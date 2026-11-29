@@ -7,7 +7,11 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 - HChaCha20, XChaCha20, XChaCha20-Poly1305: draft-irtf-cfrg-xchacha-03 (sections 2.2-2.3);
 - ChaCha20 with the original 64-bit nonce and 64-bit counter: Bernstein's "ChaCha, a variant
   of Salsa20" (2008) and libsodium's `crypto_stream_chacha20`, which share RFC 8439's block
-  function and differ only in the layout of words 12-15.
+  function and differ only in the layout of words 12-15;
+- AES-128/192/256: FIPS 197-upd1 (sections 4-5), the S-box computed from its definition
+  (inverse in GF(2^8), then the affine map), not copied as a table;
+- CTR: SP 800-38A (section 6.5, appendix B.1's incrementing function on the low m bits);
+- GCM: SP 800-38D (sections 6-7), the multiplication bit by bit as Algorithm 1.
 
 Nothing here is constant time or fast; it is what the kernels are checked against.
 Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py).
@@ -167,3 +171,237 @@ def aead_xchacha20_poly1305_open(key: bytes, nonce24: bytes, aad: bytes, ct: byt
     if len(nonce24) != 24:
         raise ValueError("XChaCha20-Poly1305 takes a 24-byte nonce")
     return aead_chacha20_poly1305_open(hchacha20(key, nonce24[:16]), b"\0" * 4 + nonce24[16:], aad, ct, tag)
+
+
+# ---- AES (FIPS 197-upd1) ----
+
+def xtime(b: int) -> int:
+    """Multiplication by x in GF(2^8) modulo x^8 + x^4 + x^3 + x + 1 (section 4.2)."""
+    b <<= 1
+    return (b ^ 0x11B) if b & 0x100 else b
+
+
+def gmul(a: int, b: int) -> int:
+    """Multiplication in GF(2^8) (section 4.2), shift and add."""
+    p = 0
+    while b:
+        if b & 1:
+            p ^= a
+        a, b = xtime(a), b >> 1
+    return p
+
+
+def _ginv(b: int) -> int:
+    """The multiplicative inverse, b^254; 0 maps to 0 (section 5.1.1)."""
+    r = 1
+    for _ in range(254):
+        r = gmul(r, b)
+    return r if b else 0
+
+
+def _sbox_entry(b: int) -> int:
+    """Section 5.1.1: the inverse, then the affine map v ^ v<<<1 ^ v<<<2 ^ v<<<3 ^ v<<<4 ^ 0x63."""
+    v = _ginv(b)
+    rot = lambda x, n: ((x << n) | (x >> (8 - n))) & 0xFF
+    return v ^ rot(v, 1) ^ rot(v, 2) ^ rot(v, 3) ^ rot(v, 4) ^ 0x63
+
+
+SBOX = tuple(_sbox_entry(b) for b in range(256))
+INV_SBOX = tuple(SBOX.index(b) for b in range(256))
+
+
+def _word(b: bytes) -> int:
+    return int.from_bytes(b, "big")
+
+
+def _sub_word(w: int) -> int:
+    return _word(bytes(SBOX[x] for x in w.to_bytes(4, "big")))
+
+
+def _rot_word(w: int) -> int:
+    return ((w << 8) | (w >> 24)) & MASK32
+
+
+def key_expansion(key: bytes) -> list:
+    """Section 5.2, Algorithm 2: the 4*(Nr+1) words w[i], big-endian as the document writes them."""
+    if len(key) not in (16, 24, 32):
+        raise ValueError("AES key must be 16, 24 or 32 bytes")
+    nk = len(key) // 4
+    nr = nk + 6
+    w = [_word(key[4 * i:4 * i + 4]) for i in range(nk)]
+    rcon = 1
+    for i in range(nk, 4 * (nr + 1)):
+        t = w[i - 1]
+        if i % nk == 0:
+            t = _sub_word(_rot_word(t)) ^ (rcon << 24)
+            rcon = xtime(rcon)
+        elif nk > 6 and i % nk == 4:
+            t = _sub_word(t)
+        w.append(w[i - nk] ^ t)
+    return w
+
+
+# The state holds the 16 bytes in input order: byte r + 4c is row r, column c (section 3.4).
+
+def _add_round_key(s: list, w: list, rnd: int) -> None:
+    for c in range(4):
+        k = w[4 * rnd + c].to_bytes(4, "big")
+        for r in range(4):
+            s[r + 4 * c] ^= k[r]
+
+
+def _shift_rows(s: list, inv: bool = False) -> list:
+    """Section 5.1.2: row r rotates left by r columns (right when decrypting, 5.3.1)."""
+    sign = -1 if inv else 1
+    return [s[r + 4 * ((c + sign * r) % 4)] for c in range(4) for r in range(4)]
+
+
+def _mix_columns(s: list, m) -> list:
+    out = [0] * 16
+    for c in range(4):
+        col = s[4 * c:4 * c + 4]
+        for r in range(4):
+            out[r + 4 * c] = (gmul(m[0], col[r]) ^ gmul(m[1], col[(r + 1) % 4])
+                              ^ gmul(m[2], col[(r + 2) % 4]) ^ gmul(m[3], col[(r + 3) % 4]))
+    return out
+
+
+MIX = (2, 3, 1, 1)            # section 5.1.3
+INV_MIX = (14, 11, 13, 9)     # section 5.3.3
+
+
+def cipher(block: bytes, w: list) -> bytes:
+    """Section 5.1, Algorithm 1."""
+    if len(block) != 16:
+        raise ValueError("AES block must be 16 bytes")
+    nr = len(w) // 4 - 1
+    s = list(block)
+    _add_round_key(s, w, 0)
+    for rnd in range(1, nr + 1):
+        s = _shift_rows([SBOX[b] for b in s])
+        if rnd != nr:
+            s = _mix_columns(s, MIX)
+        _add_round_key(s, w, rnd)
+    return bytes(s)
+
+
+def inv_cipher(block: bytes, w: list) -> bytes:
+    """Section 5.3, Algorithm 3."""
+    if len(block) != 16:
+        raise ValueError("AES block must be 16 bytes")
+    nr = len(w) // 4 - 1
+    s = list(block)
+    _add_round_key(s, w, nr)
+    for rnd in range(nr - 1, -1, -1):
+        s = [INV_SBOX[b] for b in _shift_rows(s, inv=True)]
+        _add_round_key(s, w, rnd)
+        if rnd != 0:
+            s = _mix_columns(s, INV_MIX)
+    return bytes(s)
+
+
+def aes_encrypt_block(key: bytes, block: bytes) -> bytes:
+    return cipher(block, key_expansion(key))
+
+
+def aes_decrypt_block(key: bytes, block: bytes) -> bytes:
+    return inv_cipher(block, key_expansion(key))
+
+
+# ---- CTR (SP 800-38A) ----
+
+def inc_m(block: bytes, m: int) -> bytes:
+    """Appendix B.1: the standard incrementing function on the m low bits, modulo 2^m."""
+    x = int.from_bytes(block, "big")
+    low = (x + 1) & ((1 << m) - 1)
+    return ((x >> m << m) | low).to_bytes(len(block), "big")
+
+
+def aes_ctr(key: bytes, counter: bytes, data: bytes, m: int = 128) -> bytes:
+    """Section 6.5: data XOR the cipher of counter, inc(counter), ...; refuses a message long
+    enough to repeat a counter block (more than 2^m blocks)."""
+    if len(counter) != 16 or not 1 <= m <= 128:
+        raise ValueError("CTR: 16-byte initial counter block, 1 <= m <= 128")
+    nblocks = (len(data) + 15) // 16
+    if nblocks > 1 << m:
+        raise ValueError("CTR: the counter blocks would repeat")
+    w = key_expansion(key)
+    out = bytearray()
+    for j in range(nblocks):
+        ks = cipher(counter, w)
+        out += bytes(a ^ b for a, b in zip(data[16 * j:16 * j + 16], ks))
+        counter = inc_m(counter, m)
+    return bytes(out)
+
+
+# ---- GCM (SP 800-38D) ----
+
+GCM_R = 0xE1 << 120
+
+
+def gf128_mul(x: int, y: int) -> int:
+    """Section 6.3, Algorithm 1; a block is an integer whose top bit is the document's bit 0."""
+    z, v = 0, y
+    for i in range(127, -1, -1):
+        if (x >> i) & 1:
+            z ^= v
+        v = (v >> 1) ^ GCM_R if v & 1 else v >> 1
+    return z
+
+
+def ghash(h: bytes, x: bytes) -> bytes:
+    """Section 6.4, Algorithm 2; x is a whole number of blocks."""
+    if len(x) % 16:
+        raise ValueError("GHASH input must be whole blocks")
+    hi, y = _word(h), 0
+    for i in range(0, len(x), 16):
+        y = gf128_mul(y ^ _word(x[i:i + 16]), hi)
+    return y.to_bytes(16, "big")
+
+
+def _gctr(w: list, icb: bytes, x: bytes) -> bytes:
+    """Section 6.5, Algorithm 3: CTR with inc32."""
+    out = bytearray()
+    cb = icb
+    for i in range(0, len(x), 16):
+        out += bytes(a ^ b for a, b in zip(x[i:i + 16], cipher(cb, w)))
+        cb = inc_m(cb, 32)
+    return bytes(out)
+
+
+def _gcm_j0(h: bytes, iv: bytes) -> bytes:
+    """Algorithm 4 step 2: IV || 0^31 || 1 for a 96-bit IV, otherwise GHASH of the padded IV
+    and its 64-bit length."""
+    if len(iv) == 12:
+        return iv + b"\x00\x00\x00\x01"
+    return ghash(h, iv + _pad16(iv) + bytes(8) + struct.pack(">Q", 8 * len(iv)))
+
+
+def _gcm_setup(key: bytes, iv: bytes, tag_len: int):
+    if not iv:
+        raise ValueError("GCM: the IV must not be empty")
+    if tag_len not in (4, 8, 12, 13, 14, 15, 16):
+        raise ValueError("GCM: the tag is 4, 8 or 12-16 bytes (section 5.2.1.2)")
+    w = key_expansion(key)
+    h = cipher(bytes(16), w)
+    return w, h, _gcm_j0(h, iv)
+
+
+def _gcm_tag(w, h, j0, aad, ct, tag_len):
+    s = ghash(h, aad + _pad16(aad) + ct + _pad16(ct) + struct.pack(">QQ", 8 * len(aad), 8 * len(ct)))
+    return _gctr(w, j0, s)[:tag_len]
+
+
+def aes_gcm_seal(key: bytes, iv: bytes, aad: bytes, pt: bytes, tag_len: int = 16):
+    """Section 7.1, Algorithm 4: (ciphertext, tag)."""
+    w, h, j0 = _gcm_setup(key, iv, tag_len)
+    ct = _gctr(w, inc_m(j0, 32), pt)
+    return ct, _gcm_tag(w, h, j0, aad, ct, tag_len)
+
+
+def aes_gcm_open(key: bytes, iv: bytes, aad: bytes, ct: bytes, tag: bytes):
+    """Section 7.2, Algorithm 5: the plaintext, or None when the tag does not match."""
+    w, h, j0 = _gcm_setup(key, iv, len(tag))
+    if _gcm_tag(w, h, j0, aad, ct, len(tag)) != tag:
+        return None
+    return _gctr(w, inc_m(j0, 32), ct)
