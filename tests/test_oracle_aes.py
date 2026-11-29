@@ -1,8 +1,9 @@
 """The AES, CTR and GCM oracle (nvol/oracle_crypto.py) against NIST's vectors.
 
 tests/data/crypto/aes-*.json are extracted by tests/data/crypto/extract_aes_vectors.py from
-FIPS 197-upd1 appendix A, SP 800-38A appendix F.1/F.5 and CAVP's KAT_AES and GCM files; every
-vector there must pass, and GCM must refuse the CAVP FAIL vectors and any tampered input."""
+FIPS 197-upd1 appendix A, SP 800-38A appendix F.1/F.5 and CAVP's KAT_AES, GCM and XTSGen
+files; every vector there must pass, and GCM must refuse the CAVP FAIL vectors and any tampered
+input."""
 import json
 import os
 
@@ -22,6 +23,7 @@ FIPS = _load("aes-fips197.json")
 SP = _load("aes-sp800-38a.json")
 KAT = _load("aes-cavp-kat.json")
 GCM = _load("aes-cavp-gcm.json")
+XTS = _load("aes-cavp-xts.json")
 x = bytes.fromhex
 
 
@@ -34,6 +36,9 @@ def test_vector_counts():
     assert (len(SP["ecb"]), len(SP["ctr"])) == (6, 6)
     assert [len(f["key_pt_ct"]) for f in KAT["ecb"]] == [7, 6, 5, 21, 24, 16, 128, 192, 256, 128, 128, 128]
     assert (len(GCM["seal"]), len(GCM["fail"])) == (1575, 1575)
+    assert len(XTS["xts"]) == 1000
+    assert XTS["skipped_bit_lengths"] == {"hex XTSGenAES128.rsp": 200, "hex XTSGenAES256.rsp": 400,
+                                          "seq XTSGenAES128.rsp": 200, "seq XTSGenAES256.rsp": 400}
 
 
 def test_sbox():
@@ -139,3 +144,68 @@ def test_ctr_limits_and_gcm_arguments():
             oc.aes_gcm_seal(key, bytes(12), b"", b"", bad)
     with pytest.raises(ValueError):
         oc.key_expansion(bytes(20))
+
+
+def _xts_files():
+    files = {}
+    for v in XTS["xts"]:
+        files.setdefault(" ".join(v["source"].split()[2:4]), []).append(v)
+    return sorted(files.items())
+
+
+@pytest.mark.parametrize("name,vs", _xts_files(), ids=[n for n, _ in _xts_files()])
+def test_cavp_xts(name, vs):
+    for v in vs:
+        key, pt, ct = x(v["key"]), x(v["pt"]), x(v["ct"])
+        tweak = x(v["tweak"]) if "tweak" in v else oc.xts_tweak(v["data_unit"])
+        if v["op"] == "encrypt":
+            assert oc.xts_encrypt(key, tweak, pt) == ct, v["source"]
+        assert oc.xts_decrypt(key, tweak, ct) == pt, v["source"]
+
+
+def test_xts_mul_alpha():
+    # the 16 bytes are a little-endian integer: bit 0 is byte 0's low bit, the carry out of
+    # byte 15's top bit folds back as x^7 + x^2 + x + 1 = 0x87 into byte 0
+    assert oc.xts_mul_alpha(x("01" + "00" * 15)) == x("02" + "00" * 15)
+    assert oc.xts_mul_alpha(x("80" + "00" * 15)) == x("0001" + "00" * 14)
+    assert oc.xts_mul_alpha(x("00" * 15 + "80")) == x("87" + "00" * 15)
+
+
+def test_xts_ciphertext_stealing_by_definition():
+    # CAVP has no partial-block vector for XTS-AES-256; check stealing against its definition
+    # for both key sizes: the whole blocks before the last two are plain XEX, the partial tail is
+    # the head of the last whole block's XEX, and decryption inverts it
+    for klen in (32, 64):
+        key = bytes(range(1, klen + 1))
+        tweak = oc.xts_tweak(0x1234)
+        for n in (17, 31, 33, 47, 63, 79):
+            pt = bytes((7 * i + 3) & 0xFF for i in range(n))
+            m, r = divmod(n, 16)
+            ct = oc.xts_encrypt(key, tweak, pt)
+            plain = oc.xts_encrypt(key, tweak, pt[:16 * m])
+            assert len(ct) == n
+            assert ct[:16 * (m - 1)] == plain[:16 * (m - 1)]
+            assert ct[16 * m:] == plain[16 * (m - 1):16 * (m - 1) + r]
+            assert oc.xts_decrypt(key, tweak, ct) == pt
+
+
+def test_xts_arguments(monkeypatch):
+    key = bytes(range(32))
+    assert oc.XTS_MAX_BLOCKS == 1 << 20
+    with monkeypatch.context() as mp:
+        # the limit, at a size this test can afford: 2 blocks pass, 2 blocks and a byte do not
+        mp.setattr(oc, "XTS_MAX_BLOCKS", 2)
+        assert len(oc.xts_encrypt(key, bytes(16), bytes(32))) == 32
+        for f in (oc.xts_encrypt, oc.xts_decrypt):
+            with pytest.raises(ValueError, match="data unit"):
+                f(key, bytes(16), bytes(33))
+    # each refused by XTS's own check (match=), not by a later failure inside AES
+    for f in (oc.xts_encrypt, oc.xts_decrypt):
+        with pytest.raises(ValueError, match="data unit"):
+            f(key, bytes(16), bytes(15))                     # shorter than a block
+        with pytest.raises(ValueError, match="halves"):
+            f(bytes(16) * 2, bytes(16), bytes(16))           # equal key halves
+        with pytest.raises(ValueError, match="32 or 64"):
+            f(bytes(range(48)), bytes(16), bytes(16))
+        with pytest.raises(ValueError, match="tweak"):
+            f(key, bytes(12), bytes(16))

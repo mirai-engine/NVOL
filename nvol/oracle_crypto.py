@@ -405,3 +405,75 @@ def aes_gcm_open(key: bytes, iv: bytes, aad: bytes, ct: bytes, tag: bytes):
     if _gcm_tag(w, h, j0, aad, ct, len(tag)) != tag:
         return None
     return _gctr(w, inc_m(j0, 32), ct)
+
+
+# ---- XTS (IEEE Std 1619-2007, approved by SP 800-38E) ----
+# IEEE 1619 is not freely available and was not read here: this follows its algorithm as
+# SP 800-38E names it (sections 5.3-5.4: XEX with ciphertext stealing), and CAVP's XTSGen
+# vectors are the check.
+
+XTS_MAX_BLOCKS = 1 << 20      # SP 800-38E: a data unit is at most 2^20 blocks
+
+
+def xts_mul_alpha(t: bytes) -> bytes:
+    """Multiplication by alpha in GF(2^128) mod x^128 + x^7 + x^2 + x + 1, the 16 bytes read
+    as a little-endian integer (IEEE 1619 section 5.2)."""
+    x = int.from_bytes(t, "little") << 1
+    if x >> 128:
+        x = (x ^ 0x87) & ((1 << 128) - 1)
+    return x.to_bytes(16, "little")
+
+
+def xts_tweak(data_unit: int) -> bytes:
+    """The tweak value of a data unit sequence number: 16 bytes, little-endian."""
+    return data_unit.to_bytes(16, "little")
+
+
+def _xts_setup(key: bytes, tweak: bytes, n: int):
+    if len(key) not in (32, 64):
+        raise ValueError("XTS-AES key must be 32 or 64 bytes (two AES-128 or AES-256 keys)")
+    if key[:len(key) // 2] == key[len(key) // 2:]:
+        raise ValueError("XTS: the two key halves must differ (FIPS 140-3 IG C.I)")
+    if len(tweak) != 16 or n < 16 or (n + 15) // 16 > XTS_MAX_BLOCKS:
+        raise ValueError("XTS: 16-byte tweak, data unit of 16 bytes to 2^20 blocks")
+    w1 = key_expansion(key[:len(key) // 2])
+    t = cipher(tweak, key_expansion(key[len(key) // 2:]))
+    return w1, t
+
+
+def _xex(f, w, t: bytes, b: bytes) -> bytes:
+    return bytes(a ^ c for a, c in zip(f(bytes(a ^ c for a, c in zip(b, t)), w), t))
+
+
+def xts_encrypt(key: bytes, tweak: bytes, pt: bytes) -> bytes:
+    """IEEE 1619 5.3: XEX on every whole block; a partial last block takes the head of the
+    previous block's ciphertext, and the previous block is re-encrypted as its tail."""
+    w, t = _xts_setup(key, tweak, len(pt))
+    m, r = divmod(len(pt), 16)
+    out = bytearray()
+    for j in range(m):
+        out += _xex(cipher, w, t, pt[16 * j:16 * j + 16])
+        t = xts_mul_alpha(t)
+    if r:
+        cc = bytes(out[-16:])
+        pp = pt[16 * m:] + cc[r:]
+        out[-16:] = _xex(cipher, w, t, pp)
+        out += cc[:r]
+    return bytes(out)
+
+
+def xts_decrypt(key: bytes, tweak: bytes, ct: bytes) -> bytes:
+    """IEEE 1619 5.4: with a partial last block, the last whole block is decrypted with the
+    next tweak, and the block it rebuilds with the current one."""
+    w, t = _xts_setup(key, tweak, len(ct))
+    m, r = divmod(len(ct), 16)
+    out = bytearray()
+    for j in range(m - (1 if r else 0)):
+        out += _xex(inv_cipher, w, t, ct[16 * j:16 * j + 16])
+        t = xts_mul_alpha(t)
+    if r:
+        pp = _xex(inv_cipher, w, xts_mul_alpha(t), ct[16 * (m - 1):16 * m])
+        cc = ct[16 * m:] + pp[r:]
+        out += _xex(inv_cipher, w, t, cc)
+        out += pp[:r]
+    return bytes(out)
