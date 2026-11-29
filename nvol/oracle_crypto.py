@@ -11,7 +11,10 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 - AES-128/192/256: FIPS 197-upd1 (sections 4-5), the S-box computed from its definition
   (inverse in GF(2^8), then the affine map), not copied as a table;
 - CTR: SP 800-38A (section 6.5, appendix B.1's incrementing function on the low m bits);
-- GCM: SP 800-38D (sections 6-7), the multiplication bit by bit as Algorithm 1.
+- GCM: SP 800-38D (sections 6-7), the multiplication bit by bit as Algorithm 1;
+- XTS-AES: IEEE Std 1619-2007 as SP 800-38E approves it (see its section below);
+- BLAKE3: the BLAKE3 specification (O'Connor, Aumasson, Neves, Wilcox-O'Hearn; version
+  20211102173700, github.com/BLAKE3-team/BLAKE3-specs), section 2, its tree built by recursion from the rule of 2.1.
 
 Nothing here is constant time or fast; it is what the kernels are checked against.
 Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py).
@@ -477,3 +480,102 @@ def xts_decrypt(key: bytes, tweak: bytes, ct: bytes) -> bytes:
         out += _xex(inv_cipher, w, t, cc)
         out += pp[:r]
     return bytes(out)
+
+
+# ---- BLAKE3 (the BLAKE3 specification, section 2) ----
+# The tree is built by recursion from section 2.1's rule, not incrementally as the
+# implementations do (section 5.1), so the oracle and the kernels share no structure.
+
+B3_IV = (0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+         0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19)          # table 1
+B3_PERM = (2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8)  # table 2
+CHUNK_START, CHUNK_END, PARENT, ROOT = 1 << 0, 1 << 1, 1 << 2, 1 << 3   # table 3
+KEYED_HASH, DERIVE_KEY_CONTEXT, DERIVE_KEY_MATERIAL = 1 << 4, 1 << 5, 1 << 6
+B3_CHUNK, B3_BLOCK = 1024, 64
+
+
+def rotr32(x: int, n: int) -> int:
+    return ((x >> n) | (x << (32 - n))) & MASK32
+
+
+def b3_g(v: list, a: int, b: int, c: int, d: int, mx: int, my: int) -> None:
+    """Section 2.2: the quarter round G, right rotations by 16, 12, 8, 7."""
+    v[a] = (v[a] + v[b] + mx) & MASK32; v[d] = rotr32(v[d] ^ v[a], 16)
+    v[c] = (v[c] + v[d]) & MASK32;      v[b] = rotr32(v[b] ^ v[c], 12)
+    v[a] = (v[a] + v[b] + my) & MASK32; v[d] = rotr32(v[d] ^ v[a], 8)
+    v[c] = (v[c] + v[d]) & MASK32;      v[b] = rotr32(v[b] ^ v[c], 7)
+
+
+def b3_compress(h: list, m: list, t: int, b: int, d: int) -> list:
+    """Section 2.2: the 16 output words (the first 8 are the truncated output)."""
+    v = list(h) + list(B3_IV[:4]) + [t & MASK32, (t >> 32) & MASK32, b, d]
+    m = list(m)
+    for rnd in range(7):
+        b3_g(v, 0, 4, 8, 12, m[0], m[1]);   b3_g(v, 1, 5, 9, 13, m[2], m[3])
+        b3_g(v, 2, 6, 10, 14, m[4], m[5]);  b3_g(v, 3, 7, 11, 15, m[6], m[7])
+        b3_g(v, 0, 5, 10, 15, m[8], m[9]);  b3_g(v, 1, 6, 11, 12, m[10], m[11])
+        b3_g(v, 2, 7, 8, 13, m[12], m[13]); b3_g(v, 3, 4, 9, 14, m[14], m[15])
+        if rnd != 6:
+            m = [m[B3_PERM[i]] for i in range(16)]
+    return [v[i] ^ v[i + 8] for i in range(8)] + [v[i + 8] ^ h[i] for i in range(8)]
+
+
+class _B3Node:
+    """The inputs of a node's last compression; the chaining value, or the root output."""
+
+    def __init__(self, h, m, t, b, d):
+        self.h, self.m, self.t, self.b, self.d = h, m, t, b, d
+
+    def cv(self) -> list:
+        return b3_compress(self.h, self.m, self.t, self.b, self.d)[:8]
+
+    def root_output(self, out_len: int) -> bytes:
+        """Section 2.6: the root compression repeated with t = 0, 1, ..., full 16 words each."""
+        out = bytearray()
+        t = 0
+        while len(out) < out_len:
+            out += struct.pack("<16I", *b3_compress(self.h, self.m, t, self.b, self.d | ROOT))
+            t += 1
+        return bytes(out[:out_len])
+
+
+def _b3_chunk(k: list, chunk: bytes, index: int, flags: int) -> _B3Node:
+    """Section 2.4; an empty chunk (only for an empty input) is one empty block."""
+    blocks = [chunk[i:i + B3_BLOCK] for i in range(0, len(chunk), B3_BLOCK)] or [b""]
+    h = list(k)
+    for j, blk in enumerate(blocks):
+        d = flags | (CHUNK_START if j == 0 else 0) | (CHUNK_END if j == len(blocks) - 1 else 0)
+        m = list(struct.unpack("<16I", blk + bytes(B3_BLOCK - len(blk))))
+        if j == len(blocks) - 1:
+            return _B3Node(h, m, index, len(blk), d)
+        h = b3_compress(h, m, index, len(blk), d)[:8]
+
+
+def _b3_tree(k: list, data: bytes, index: int, flags: int) -> _B3Node:
+    """Section 2.1: a left subtree of 2^(10 + floor(log2((n - 1) / 1024))) bytes; section 2.5."""
+    n = len(data)
+    if n <= B3_CHUNK:
+        return _b3_chunk(k, data, index, flags)
+    left = B3_CHUNK << (((n - 1) // B3_CHUNK).bit_length() - 1)
+    lcv = _b3_tree(k, data[:left], index, flags).cv()
+    rcv = _b3_tree(k, data[left:], index + left // B3_CHUNK, flags).cv()
+    return _B3Node(list(k), lcv + rcv, 0, B3_BLOCK, flags | PARENT)
+
+
+def blake3(data: bytes, out_len: int = 32) -> bytes:
+    """Section 2.3, the hash mode."""
+    return _b3_tree(list(B3_IV), data, 0, 0).root_output(out_len)
+
+
+def blake3_keyed(key: bytes, data: bytes, out_len: int = 32) -> bytes:
+    """Section 2.3, keyed_hash: the key words from the 32-byte key, little-endian."""
+    if len(key) != 32:
+        raise ValueError("BLAKE3 keyed_hash takes a 32-byte key")
+    return _b3_tree(list(struct.unpack("<8I", key)), data, 0, KEYED_HASH).root_output(out_len)
+
+
+def blake3_derive_key(context: bytes, material: bytes, out_len: int = 32) -> bytes:
+    """Section 2.3, derive_key: the context hashed under DERIVE_KEY_CONTEXT gives the key words
+    for hashing the material under DERIVE_KEY_MATERIAL."""
+    ck = _b3_tree(list(B3_IV), context, 0, DERIVE_KEY_CONTEXT).root_output(32)
+    return _b3_tree(list(struct.unpack("<8I", ck)), material, 0, DERIVE_KEY_MATERIAL).root_output(out_len)

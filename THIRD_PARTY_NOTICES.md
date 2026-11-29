@@ -22,6 +22,21 @@ derived work lives.
 - **bstr 1.13** (MIT or Apache-2.0; © 2018-2019 Andrew Gallant),
   <https://github.com/BurntSushi/bstr>. `nvol/kernels/ascii.py`: the `first_non_ascii` scan.
 
+## Test data
+
+The cryptography oracle's vectors in `tests/data/crypto/`. All but one are extracted, by the
+scripts next to them, from the documents named in each file's header; those documents keep
+their own terms.
+
+- **BLAKE3 1.8.8** (CC0-1.0 or Apache-2.0; © 2019 Jack O'Connor and Samuel Neves),
+  <https://github.com/BLAKE3-team/BLAKE3>. NVOL uses it under CC0-1.0.
+  `tests/data/crypto/blake3-test_vectors.json` is `test_vectors/test_vectors.json` at commit
+  `282d066`, copied as is.
+- RFC 8439 and draft-irtf-cfrg-xchacha-03 (the IETF): `rfc8439.json`, `xchacha-03.json`.
+- FIPS 197-upd1, SP 800-38A and NIST CAVP's KAT_AES, GCM and XTS files (NIST):
+  `aes-fips197.json`, `aes-sp800-38a.json`, `aes-cavp-kat.json`, `aes-cavp-gcm.json`,
+  `aes-cavp-xts.json`.
+
 ## Patches to third-party projects
 
 These patches build each project on top of NVOL, for the end-to-end tests. They contain lines
