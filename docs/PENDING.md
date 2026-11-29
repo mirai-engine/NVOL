@@ -795,7 +795,11 @@ NVOL today has one byte-typed `VEC`; no u32 lane add, no u32/u64 shifts or rotat
 add-with-carry, guaranteed rotate or bswap, and no notion of constant time. So the phase is
 mostly new primitives, in the current style (each primitive names its lane width).
 
-- **C0. References and inventory** (docs, on `main`): libsodium, intel-ipsec-mb and BLAKE3
+- **C0. References and inventory** (docs, on `main`). **Done 2026-11-29:**
+  [the inventory](CRYPTO_SIMD_INVENTORY.md), the references built and measured by `harness/crypto-e2e/`.
+  It found: phase C needs `vxor`/`vandnot` from the unmerged `feat/ir-mask64` (and `feat/clmul`
+  for `pclmulqdq`); no reference has AES-XTS (C7 needs another bar); no reference has an AVX2
+  Poly1305 that runs here; neither library stitches ChaCha20-Poly1305 on AVX2. The plan was: libsodium, intel-ipsec-mb and BLAKE3
   cloned at their latest release tags into `Research-LLOG/crypto-ref/`;
   `docs/CRYPTO_SIMD_INVENTORY.md` in the format of the simdjson one (every SIMD implementation,
   which is fastest here, operation | reference | NVOL | item); AVX-512 and VAES paths listed as
