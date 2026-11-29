@@ -5,10 +5,13 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-11-22, after phases 3-5 closed (item 25 stays open on hardware) and the
-read-only audit of that day. The list was regenerated on 2026-11-21, when item 15 (asm
-optimization) closed and the simdjson phase was added. Items 1-15 keep their numbers; the
-pending items continue from 16.
+Last review: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
+on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
+wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
+grepper's speed phase ran; 2026-11-22, after phases 3-5
+closed (item 25 stays open on hardware), and 2026-11-21, when item 15 closed and the
+simdjson phase was added. Items 1-15 keep their numbers; the pending items continue from 16,
+and the items grepper asks of NVOL are G1-G6.
 
 ## 0. Work list
 
@@ -661,7 +664,18 @@ Two consequences for the design:
     the SSE functions only run on CPUs without AVX2. The Rust and Odin lowerings are compiled
     (rustc, odin check, x86_64 and aarch64) but not run until a kernel uses them (2.3).
 35. **`feat/json-stage1`: the 64-byte block kernels**, which cover most of simdjson's SIMD
-    work:
+    work. *(Done on the branch, 2026-11-23: `nvol_json_index_raw` runs the whole loop, with
+    the masks of AVX2 (with PCLMULQDQ and BMI1), SSSE3, NEON and a scalar fallback, the
+    indexer unrolled as `bit_indexer::write`, each block written while the next is scanned, and
+    two blocks per iteration as `step<128>`; an audit of the citm gap added the escape-scanner
+    shortcut, the per-block mask order and IR branch hints. Against simdjson's own stage 1:
+    −6.7 % cycles on citm_catalog, −16.4 % on twitter, with simdjson also validating UTF-8
+    ([report](benchmarks/2026-11-23-json-stage1-wsl.md)); the like-for-like verdict comes
+    after 36. Open: the C library's scalar path is not reached by `tests/test_json.py`, because
+    the test hook cannot hide SSSE3 (`nvol check` and `test_asm` call it directly); the SSSE3,
+    NEON, Rust, Odin and asm builds are not measured.)* They go out as one kernel that runs the whole stage 1 loop, with the scanners as
+    inlined IR helpers; one public function per scanner and block was set aside because of
+    its call per 64 bytes ([the stage 1 API](SIMDJSON_SIMD_INVENTORY.md#the-stage-1-api)):
     - `classify`: the masks of whitespace and of `{}[]:,`, one `pshufb` + `cmpeq` per class,
       with simdjson's `| 0x20` that merges `[` with `{` (NVOL's *unique-nibble* byteset already
       has the single-`pshufb` search, for "first byte");
@@ -670,14 +684,71 @@ Two consequences for the design:
     - the string scanner: `prefix_xor` of the unescaped quotes, carried across blocks;
     - the structural indexer: the mask to a list of `u32` positions (`popcnt64`, then
       `tzcnt` and `blsr` unrolled, as `write_indexes` does).
-36. **`feat/utf8-validation`: UTF-8 validation** (1.13), the Keiser–Lemire lookup
+36. **`feat/utf8-validation`: UTF-8 validation** (1.13), the Keiser–Lemire lookup *(done on the
+    branch, 2026-11-23, but for the asm counters after the spill-slot change: `nvol_utf8_valid`
+    (AVX2, SSSE3, NEON, scalar) and the same check inside `nvol_json_index_raw`, both checked
+    against Python's strict decoder. Against simdjson 5.2.0 with both validating: stage 1
+    citm_catalog −0.4 %, twitter −0.2 %, a multibyte-text MB +0.8 %; the validator −0.4 %,
+    −9.5 %, −1.2 % against `validate_utf8`. On the way: the `vtail3` primitive, IR branch hints,
+    and spill slots shared in NVOL's assembler (the integrated kernel asked for a 12 KB frame))*
     (`utf8_lookup4_algorithm`: `prev<1..3>`, three `lookup_16`, `shr<4>`, saturating
     subtraction, and `any_bits_set_anywhere`, which is `!is_zero`). simdjson needs it, and ugrep's `isutf8` too.
 37. **Stage 2**, in two branches:
     - **`feat/json-numbers`:** `parse_eight_digits_unrolled` (`pmaddubsw`, `pmaddwd`,
-      `packusdw` on 128 bits);
+      `packusdw` on 128 bits) *(done on the branch, 2026-11-24: `nvol_parse_eight_digits`
+      (SSE4.1 sequence, SWAR) and `nvol_is_eight_digits`. Against simdjson 5.2.0, inlined
+      into the same loop: the same cycles in its haswell and fallback targets, −3.3 % in
+      westmere, where its 16-byte load splits a cache line once in eight numbers and NVOL's
+      8-byte load never does;
+      [benchmark](benchmarks/2026-11-24-json-numbers-wsl.md))*;
     - **`feat/json-stage2-strings`:** `copy_and_find` (copy 32 bytes and give the masks of `\`
-      and `"`), a variant of `nvol_copy_until_byteset`, and the block's `is_ascii`.
+      and `"`), a variant of `nvol_copy_until_byteset`, and the block's `is_ascii` *(done on the
+      branch, 2026-11-24: `nvol_json_copy_and_find` (AVX2, SSE2, NEON), at parity with
+      simdjson's haswell and westmere routines once `bmask64x4`'s C lowering took simdjson's
+      casts; the block's `is_ascii` is only called by the UTF-8 checker, which is item 36's
+      ASCII path, so it needs no kernel of its own;
+      [benchmark](benchmarks/2026-11-24-json-strings-wsl.md))*.
+37b. **`feat/json-stage1-sse`: the rest of stage 1**, found while measuring 37. The SSE stage 1
+    had never been compared with simdjson's westmere. Against it (best of 15, cycles per pass):
+    twitter 807k against 610k (+32 %), citm_catalog 1705k against 1432k (+19 %), with 6x the
+    branch misses on twitter. NVOL's SSE kernel targets SSSE3, simdjson's westmere SSE4.2 +
+    PCLMULQDQ + POPCNT, and it shows:
+    - the indexer's `tzcnt64` without BMI1 is `x ? ctz : 64`, a branch per slot (93 `je`, 84
+      `jmp` in the kernel, against 4 and 12 in the AVX2 one); simdjson's `trailing_zeroes` is
+      a bare `ctz`, whose value at 0 lands in a slot past the count;
+    - `popcnt64` is a software count, and `prefix_xor` the six shift/`xor` steps.
+
+    To do: a westmere-class kernel (SSE4.2, PCLMULQDQ, POPCNT) dispatched before the SSSE3
+    one, an indexer without the branch, then the SSE rows measured against westmere. Also the
+    other opens of 35: the scalar path of the C library is not reached by
+    `tests/test_json.py`, and the NEON, Rust, Odin and asm builds of stage 1 are not measured.
+
+    *In progress on `feat/json-stage1-sse`, paused 2026-11-24 for grepper (the maintainer's
+    call).* Done, one commit each:
+    - `nvol_tzcnt64` is bsf + cmovz without BMI1: SSSE3 stage 1 −12 % on twitter, branch
+      misses 6x down to simdjson's;
+    - `nvol_json_index_sse42` (POPCNT), then with the `pclmul` feature and `cpu_sse42_pclmul`;
+    - `ctz64_lax` for the indexer's slots. SSE4.2 stage 1 against westmere: −2.9 % on
+      twitter, −2.0 % on citm_catalog;
+    - the test hook's 3 forces the scalar paths (test_json reaches them);
+    - simdjson's kernels in the parity benchmarks (C, C++, Rust, Odin, asm);
+    - the x86 assembler: spilled constants rematerialized, then `blsr` in BMI1 functions.
+      The asm json kernel against gcc went from −53 % (AVX2, 4 KB) to about −23 %.
+
+    Rejected: one block per iteration on the SSE kernels, as simdjson's westmere
+    (+3.8 % on twitter).
+
+    Left:
+    - **Shared `vperm2i128`:** share the `vperm2i128` of UTF-8's three shifts in the asm (written,
+      not measured: the asm emits 18 where GCC emits 6).
+    - **`x & (x - 1)` without BMI1:** lea + and in the SSE kernels: −19 % from 4 KB, but +1.5 %
+      with one 64-byte block on SSE4.2, and not from position. The cause is still to be found.
+    - **The asm json kernel's remaining gap with gcc:** GPR spills; the bits variable of the
+      indexer was spilled.
+    - **The other languages:** Rust, Odin and C++ against the asm on the four phase 6 kernels, each
+      deviation explained.
+    - **NEON:** the NEON stage 1 under QEMU.
+    - **Docs:** the benchmark document.
 38. **`feat/simdjson-e2e`: integration and measurement.**
     - a patch to simdjson, like the one for rapidjson: its generic code calls NVOL's kernels
       instead of its own;
@@ -692,6 +763,82 @@ Two consequences for the design:
   arithmetic, not SIMD;
 - icelake (AVX-512): the i5-7400 does not have it; it goes with item 45, under Intel SDE.
 
+### Extra after phase 6: two Odin bugs, audited by building the algorithm
+
+The maintainer's other agent found two bugs in Odin's `core:crypto` (listed in
+`LowLevel-Katas-n6/N6-portmaster/BUGS.md`). Each is audited after NVOL has its own
+implementation of the same family, checked against an independent oracle, so that a report
+upstream rests on evidence and the research stays in NVOL. Nothing goes upstream without the
+maintainer's OK.
+
+- **A. `feat/chacha20`: ChaCha20** (RFC 8439 and its test vectors as the oracle): scalar, SSE2,
+  AVX2 and NEON, 4 or 8 blocks in parallel; rotations by 16 and 8 as byte shuffles, by 12 and 7
+  as shift and or. Then Odin's AVX2 ChaCha20 against both.
+- **B. `feat/p384-field`: P-384 field arithmetic**: multiprecision multiply, reduction, and the
+  square root as x^((p+1)/4) (p ≡ 3 mod 4), with Python's integers as the oracle; likely new
+  primitives (64×64→128 multiply, add with carry). Then Odin's P-384 square root against both.
+
+### Phase C. SIMD cryptography (libsodium, intel-ipsec-mb, BLAKE3)
+
+Added 2026-11-28 by the maintainer, after grepper's features. The maintainer and their lead need
+encryption for connections in two parallel projects: ChaCha20-Poly1305 and AES-GCM above all.
+Odin's AVX2 ChaCha20 bug (odin-lang/Odin#7780; extra A below) keeps one of them on a
+`.Simd128` workaround until an independent SIMD implementation exists. The bar is the usual one:
+each kernel equal to or better than the best of the three references on this machine (i5-7400:
+AES-NI, PCLMULQDQ, AVX2; no VAES, VPCLMULQDQ, SHA-NI or AVX-512), in every backend at once.
+One `feat/<kind>` branch per kind, merged with the maintainer's approval. This phase absorbs
+extra A.
+
+NVOL today has one byte-typed `VEC`; no u32 lane add, no u32/u64 shifts or rotates, no
+`pshufd`/`vperm2i128` with an immediate, no `pmuludq`, no AES-NI or ARMv8 crypto, no general
+`pclmulqdq` (the encoder knows it; only `prefix_xor64` uses it), no scalar 64x64->128 multiply,
+add-with-carry, guaranteed rotate or bswap, and no notion of constant time. So the phase is
+mostly new primitives, in the current style (each primitive names its lane width).
+
+- **C0. References and inventory** (docs, on `main`). **Done 2026-11-29:**
+  [the inventory](CRYPTO_SIMD_INVENTORY.md), the references built and measured by `harness/crypto-e2e/`.
+  It found: phase C needs `vxor`/`vandnot` from the unmerged `feat/ir-mask64` (and `feat/clmul`
+  for `pclmulqdq`); no reference has AES-XTS (C7 needs another bar); no reference has an AVX2
+  Poly1305 that runs here; neither library stitches ChaCha20-Poly1305 on AVX2. **The
+  maintainer's decision (2026-11-29):** the phase C branches start from `feat/clmul` (which holds
+  `feat/ir-mask64`), with `main` merged in for these docs; they wait on its merge. The plan was: libsodium, intel-ipsec-mb and BLAKE3
+  cloned at their latest release tags into `Research-LLOG/crypto-ref/`;
+  `docs/CRYPTO_SIMD_INVENTORY.md` in the format of the simdjson one (every SIMD implementation,
+  which is fastest here, operation | reference | NVOL | item); AVX-512 and VAES paths listed as
+  beyond this hardware (item 45, SDE); licenses (ISC, BSD-3, CC0/Apache-2.0) for
+  `THIRD_PARTY_NOTICES.md`.
+- **C1. `feat/crypto-ct`:** oracles from the specifications (RFC 8439, XChaCha draft, FIPS 197,
+  SP 800-38A/D, IEEE 1619, the AEGIS draft, the BLAKE3 spec), their vectors and C2SP Wycheproof
+  in `tests/data/crypto/`; constant time checked three ways (an IR check of `ct` functions: no
+  branch, index or cmov on secret-derived values; an asm check of the generated x86-64 and A64;
+  valgrind memcheck with the key marked undefined); API rules (constant-time tag compare, no
+  plaintext released on a bad tag, `wipe` for key state, no nonce generation inside NVOL).
+- **C2. `feat/ir-lanes32`:** `vadd32`, `vadd64`, `vrotl32`, u64 and byte shifts, `vpshufd`,
+  `vperm2i128`, 32/64-bit unpacks, `vsplat32`, `vconst32`, `vmuludq`, `vbswap128`; scalar
+  `rotl32/rotr32/rotl64`, `mul64x64_128`, `adc64`, `bswap32/64`.
+- **C3. `feat/chacha20`** (extra A): ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20;
+  scalar, SSSE3 4 blocks, AVX2 8 blocks, NEON; then Odin's simd128 and simd256 against NVOL and
+  RFC 8439 under `-debug`, `-o:none` and `-o:speed` (#7780 is already reported upstream).
+- **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
+  4-way, NEON; the RFC 8439 AEAD and XChaCha20-Poly1305.
+- **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
+  CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
+  libsodium's; a bitsliced fallback is a later item.
+- **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
+  `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
+  stitched CTR + GHASH loop.
+- **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing.
+- **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
+- **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
+  the chunk and tree glue, keyed, `derive_key` and XOF.
+- **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
+  benchmark report per family, and an integration note for the Odin and C APIs.
+
+Every kernel: each forced path, `test_asm` (three syntaxes and A64 under QEMU), the Rust and
+Odin harnesses, differential tests against the three references built in WSL, the three
+constant-time checks with a seeded secret branch as their red check, and counters in WSL (best
+of 15) against the best reference.
+
 ### Phase 7. What the external reference does and NVOL does not
 
 Since item 10 each new kernel also ships in asm, and a new primitive needs its asm lowering
@@ -699,7 +846,10 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
 
 39. 1.1e (a): `PrefilterState` saturated in `u32`, like memchr, so that it also matches beyond
     4 GiB.
-40. 1.1b: reverse `memmem` (`FinderRev`, `rfind`; `bstr` exposes it).
+40. 1.1b: reverse `memmem` (`FinderRev`, `rfind`; `bstr` exposes it). Only for parity with
+    memchr: grepper's reverse suffix and inner strategies (its P2, done 2026-11-24) find the
+    literal with the forward prefilter and run only the DFA backwards, so they did not need
+    it, though grepper's list had said so.
 41. 1.1d and 1.2b: `FinderBuilder` options (custom ranker, no prefilter) and Teddy
     `LeftmostLongest`.
 42. 1.1c: Shift-Or as a standalone algorithm.
@@ -738,6 +888,82 @@ decision). 3.2 is done (`harness/c/compile_commands.py`).
 **Closed, no action:** 1.7d (documented differences in which NVOL is equal to or more exact
 than the reference); 1.1e (b) and (c) (documented limits: needles of up to 4 GiB, state read
 as little-endian). The detail of both is in Done.
+
+### Order from phase 6 on
+
+The maintainer's order, recorded 2026-11-24 and changed 2026-11-24 (grepper ahead of the rest
+of phase 6) and 2026-11-28 (the cryptography phase after grepper's features):
+
+1. **grepper** (the port of ripgrep to Odin), with NVOL as a git submodule of its repository:
+   public, MIT, in the maintainer's name, in technical English, with a skill for agent
+   sessions (all done). Its speed phase closed 2026-11-25; its features F1-F11 are next.
+2. **Phase C, SIMD cryptography** (above), after grepper's features. It absorbs extra A.
+3. **Phase 6 to the end, without forcing it:** what 37b has left, then 38. Anything found
+   pending inside the phase is resolved first; it closes only with no debts and nothing
+   pending.
+4. **Phase 7, then phase 8.**
+5. **Extra B:** the P-384 field and Odin's `fe_sqrt`.
+6. **Phase 9, regenerated.** The project will be more mature by then, so the phase will
+   likely gain items.
+7. **The rest of this file**, including the projects below.
+
+### Where it stands (2026-11-26)
+
+- **Step 1, grepper, in progress.** grepper pins NVOL `0b25227` (on `main`; `main` is at
+  `d33e7f1`, documentation commits later). Its speed phase closed on 2026-11-25 (grepper
+  `af6e113`) without asking NVOL for a kernel: the literal sets past Teddy went to
+  aho-corasick's automata, scalar, in grepper (G1), and the page faults of a mapped file were
+  measured and left as they are (G5). Left of it: P6, the full benchmark on a quiet host (a
+  debt while the maintainer works in parallel), P12b (the full DFA under a tiny
+  `--dfa-size-limit`) and P9 (a hang to watch). Next in grepper: its features F1-F11.
+- **Phase 6, paused at 37b** on `feat/json-stage1-sse` (the maintainer's call, 2026-11-24).
+  What 37b has left is listed under it. Then 38.
+- **Branches waiting for the merge to `main`** (the maintainer's approval, per the
+  `feat/<kind>` rule; none is merged yet): `feat/ir-mask64` (33), `feat/clmul` (34),
+  `feat/json-stage1` (35), `feat/utf8-validation` (36), `feat/json-numbers` and
+  `feat/json-stage2-strings` (37), `feat/json-stage1-sse` (37b). Until they are merged,
+  grepper cannot use their kernels (G3).
+- **This file on `main` against the branches.** It is regenerated on `main`; the copy on
+  `feat/json-stage1-sse` is the one it was built from. At the merge, `main`'s copy is kept.
+
+### What grepper asks of NVOL (2026-11-26)
+
+grepper's rule: every SIMD step it needs is an NVOL kernel, written and tested here first
+(grepper `docs/PARITY.md`, "Pending"). Its open items that need NVOL:
+
+| # | For grepper's | Kernel | State |
+|---|---|---|---|
+| ~~G1~~ | P1: literal sets Teddy refuses (more than 64, or too short for it) | none | **closed 2026-11-25, no kernel:** as regex-automata, grepper searches them with aho-corasick's leftmost-first automata (a DFA up to 500 patterns, the contiguous NFA past that), scalar, with the prefilter off as upstream has it (grepper `ce6613b`, `197c67e`) |
+| G2 | F2: `-E` | UTF-16 (LE, BE) to UTF-8 transcoding, after a BOM sniff | new |
+| G3 | F2 and `--json`'s text check | UTF-8 validation | done on `feat/utf8-validation` (36); reaches grepper with the merge |
+| G4 | F6: PCRE2's features on grepper's own engine (decision D1: nothing external) | whatever SIMD steps the ported features need (look-around, backreferences) | unknown until the features are ported; each one asked here when it appears |
+| ~~G5~~ | P0: whole-file scans of a mapped file pay its page faults | none | **closed 2026-11-25, no kernel:** grepper already scans a mapped file as fast as rg or faster; `PrefetchVirtualMemory` cost +12 % on Windows and `posix_madvise` changed nothing on Linux (grepper's PARITY, P0) |
+| G6 | all of the above | the submodule moved from `0b25227` to the `main` that holds the merged phase 6 | after the merge |
+
+### After the work list: NVOL in place of other projects' SIMD
+
+The maintainer's intention, recorded 2026-11-23: once phases 6-9 and the extras are done, try
+NVOL in place of the hand-written SIMD of the projects below, with the same process as
+simdjson. For each project:
+- first an analysis of where its SIMD lives and which kernels and primitives it needs;
+- then one `feat/<kind>` branch per kind of feature;
+- then the project's own tests, plus counters against its original code.
+
+The order is decided when the work starts.
+
+- **Databases:** [ClickHouse](https://github.com/ClickHouse/ClickHouse),
+  [PostgreSQL](https://github.com/postgres/postgres), [DuckDB](https://github.com/duckdb/duckdb).
+- **Renderers, 3D simulators, game engines, 3D editors:**
+  - [O3DE](https://github.com/o3de/o3de);
+  - [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013);
+  - [Bevy](https://github.com/bevyengine/bevy);
+  - [Blender](https://github.com/blender/blender), with its [Cycles](https://github.com/blender/cycles)
+    renderer. Which of Blender's other dependencies carry SIMD worth replacing is part of its
+    analysis.
+- **Cryptography:** [libsodium](https://github.com/jedisct1/libsodium),
+  [intel-ipsec-mb](https://github.com/intel/intel-ipsec-mb),
+  [BLAKE3](https://github.com/BLAKE3-team/BLAKE3). The extras A and B (ChaCha20, P-384 field
+  arithmetic) are the first step of this group.
 
 ## 1. Parity with ripgrep's SIMD
 
