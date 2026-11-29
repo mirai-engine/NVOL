@@ -799,7 +799,9 @@ mostly new primitives, in the current style (each primitive names its lane width
   [the inventory](CRYPTO_SIMD_INVENTORY.md), the references built and measured by `harness/crypto-e2e/`.
   It found: phase C needs `vxor`/`vandnot` from the unmerged `feat/ir-mask64` (and `feat/clmul`
   for `pclmulqdq`); no reference has AES-XTS (C7 needs another bar); no reference has an AVX2
-  Poly1305 that runs here; neither library stitches ChaCha20-Poly1305 on AVX2. The plan was: libsodium, intel-ipsec-mb and BLAKE3
+  Poly1305 that runs here; neither library stitches ChaCha20-Poly1305 on AVX2. **The
+  maintainer's decision (2026-11-29):** the phase C branches start from `feat/clmul` (which holds
+  `feat/ir-mask64`), with `main` merged in for these docs; they wait on its merge. The plan was: libsodium, intel-ipsec-mb and BLAKE3
   cloned at their latest release tags into `Research-LLOG/crypto-ref/`;
   `docs/CRYPTO_SIMD_INVENTORY.md` in the format of the simdjson one (every SIMD implementation,
   which is fastest here, operation | reference | NVOL | item); AVX-512 and VAES paths listed as
