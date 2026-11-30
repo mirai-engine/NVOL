@@ -854,6 +854,21 @@ mostly new primitives, in the current style (each primitive names its lane width
   ChaCha8 and ChaCha12 (the rounds a parameter of the same kernels), the deterministic stream;
   scalar, SSSE3 4 blocks, AVX2 8 blocks, NEON; then Odin's simd128 and simd256 against NVOL and
   RFC 8439 under `-debug`, `-o:none` and `-o:speed` (#7780 is already reported upstream).
+  **Correct and audited 2026-11-30, speed open** (on `feat/chacha20`, from `feat/ir-lanes32`):
+  - c147718: the family in every language and NVOL's assembly (SSE2, SSSE3 and NEON 4 blocks,
+    AVX2 8), constant time in the three layers, tested against the oracle on every backend and
+    forced path; spill slots now shared in the register allocator.
+  - a74a3ab, measured (MB/s, 64 B / 1 KiB / 16 KiB / 1 MiB): the C 409/2447/2668/2374 against
+    libsodium 493/2258/2455/2457 and ipsec-mb 423/2347/2691/2694; NVOL's assembly
+    310/1348/1396/1328.
+  - c756574, the Odin audit (`docs/AUDIT_ODIN_CHACHA20.md`): Simd256 crashes on dev-2026-10 at
+    `-debug` and `-o:none`, as #7780 says; on dev-2026-11 (`9a69916`) all three implementations
+    agree with NVOL at every level, so the maintainer's `.Simd128` workaround can go.
+  Left for the bar: NVOL's assembly at half speed (the vector cores spill the 16 state vectors
+  and their temporaries: keep the state in registers, reuse the rotation temporaries, as
+  libsodium's dolbeau code does with one spill); the C at 64 B (a one-block SIMD path for short
+  messages: libsodium runs 64 B through its SSSE3 code) and from 16 KiB (repeated runs first:
+  the 1 MiB row is one run). Then C3 closes.
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
   AVX2 (4 and 8 blocks), NEON; against libsodium's.
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
