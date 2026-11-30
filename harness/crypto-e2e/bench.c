@@ -87,6 +87,17 @@ static void i_poly1305(void) { job_run(IMB_CIPHER_NULL, IMB_AUTH_POLY1305, NULL,
 // ---- BLAKE3
 static void b_blake3(void) { blake3_hasher h; blake3_hasher_init(&h); blake3_hasher_update(&h, src, len); blake3_hasher_finalize(&h, tag, 32); }
 static void s_blake2b(void) { crypto_generichash(tag, 32, src, len, NULL, 0); }
+static void s_xchacha20(void) { crypto_stream_xchacha20_xor(dst, src, len, nonce, key); }
+
+// ---- NVOL (bench-nvol.sh: -DNVOL_LIB="nvol-c" with the generated C, or "nvol-asm" with NVOL's
+// assembly and its C glue)
+#ifdef NVOL_LIB
+#include "nvol.h"
+static void n_chacha20(void) { nvol_chacha20_ietf_xor(dst, src, len, key, nonce, 0); }
+static void n_xchacha20(void) { nvol_xchacha20_xor(dst, src, len, key, nonce, 0); }
+static void n_chacha12(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0, 12); }
+static void n_chacha8(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0, 8); }
+#endif
 
 int main(int argc, char **argv) {
     if (sodium_init() < 0) return 1;
@@ -115,6 +126,13 @@ int main(int argc, char **argv) {
 #define ROW(op, lib, f) if (!*only || strstr(op, only)) row(op, lib, f)
         ROW("chacha20", "libsodium", s_chacha20);
         ROW("chacha20", "ipsec-mb", i_chacha20);
+        ROW("xchacha20", "libsodium", s_xchacha20);
+#ifdef NVOL_LIB
+        ROW("chacha20", NVOL_LIB, n_chacha20);
+        ROW("xchacha20", NVOL_LIB, n_xchacha20);
+        ROW("chacha12", NVOL_LIB, n_chacha12);
+        ROW("chacha8", NVOL_LIB, n_chacha8);
+#endif
         ROW("poly1305", "libsodium", s_poly1305);
         ROW("poly1305", "ipsec-mb", i_poly1305);
         ROW("chacha20-poly1305", "libsodium", s_chachapoly);
