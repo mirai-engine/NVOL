@@ -21,7 +21,7 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 
 Nothing here is constant time or fast; it is what the kernels are checked against.
 Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py, test_oracle_aes.py,
-test_oracle_blake3.py, test_oracle_aegis.py).
+test_oracle_blake3.py, test_oracle_aegis.py, test_oracle_wycheproof.py).
 """
 import struct
 
@@ -122,6 +122,15 @@ def xchacha20(key: bytes, counter: int, nonce24: bytes, data: bytes) -> bytes:
     if len(nonce24) != 24:
         raise ValueError("XChaCha20 takes a 24-byte nonce")
     return chacha20(hchacha20(key, nonce24[:16]), counter, b"\0" * 4 + nonce24[16:], data)
+
+
+def xchacha20_original(key: bytes, counter: int, nonce24: bytes, data: bytes) -> bytes:
+    """libsodium's crypto_stream_xchacha20: the HChaCha20 subkey as in the draft, then the
+    original layout with nonce[16:24] and a 64-bit counter. It equals xchacha20 while the
+    counter stays below 2^32; past that it carries into word 13 instead of refusing."""
+    if len(nonce24) != 24:
+        raise ValueError("XChaCha20 takes a 24-byte nonce")
+    return chacha20_original(hchacha20(key, nonce24[:16]), counter, nonce24[16:], data)
 
 
 P1305 = (1 << 130) - 5

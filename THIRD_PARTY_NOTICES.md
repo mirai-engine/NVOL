@@ -32,7 +32,13 @@ their own terms.
   <https://github.com/BLAKE3-team/BLAKE3>. NVOL uses it under CC0-1.0.
   `tests/data/crypto/blake3-test_vectors.json` is `test_vectors/test_vectors.json` at commit
   `282d066`, copied as is.
+- **C2SP Wycheproof `c0cfeee`** (Apache-2.0; © 2016-2026 The Wycheproof Authors),
+  <https://github.com/C2SP/wycheproof>. `tests/data/crypto/wycheproof/*.json` are seven of its
+  `testvectors_v1/` files, copied as is: `aegis128L_test`, `aegis256_test`, `aes_gcm_test`,
+  `aes_xts_test`, `chacha20_counter_test`, `chacha20_poly1305_test`,
+  `xchacha20_poly1305_test`. The Apache-2.0 text is [LICENSE-APACHE](LICENSE-APACHE).
 - RFC 8439 and draft-irtf-cfrg-xchacha-03 (the IETF): `rfc8439.json`, `xchacha-03.json`.
+- draft-irtf-cfrg-aegis-aead-18 (the IRTF): `aegis-18.json`.
 - FIPS 197-upd1, SP 800-38A and NIST CAVP's KAT_AES, GCM and XTS files (NIST):
   `aes-fips197.json`, `aes-sp800-38a.json`, `aes-cavp-kat.json`, `aes-cavp-gcm.json`,
   `aes-cavp-xts.json`.
