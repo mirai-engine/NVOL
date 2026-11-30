@@ -825,14 +825,31 @@ mostly new primitives, in the current style (each primitive names its lane width
     (`nvol/asm/ctcheck.py`), both in `python -m nvol check`; valgrind memcheck on 11 x86-64
     builds of every language (`harness/ct/`, the verify step `ct`, WSL archlinux). aarch64 is
     not run under valgrind (no valgrind under QEMU's user mode); the second layer covers it.
-- **C2. `feat/ir-lanes32`:** `vadd32`, `vadd64`, `vrotl32`, u64 and byte shifts, `vpshufd`,
-  `vperm2i128`, 32/64-bit unpacks, `vsplat32`, `vconst32`, `vmuludq`, `vbswap128`; scalar
-  `rotl32/rotr32/rotl64`, `mul64x64_128`, `adc64`, `bswap32/64`.
-- **C3. `feat/chacha20`** (extra A): ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20;
+- **C1b. The ChaCha family's oracles** (on `feat/crypto-ct`; added 2026-11-30 by the
+  maintainer: "ChaCha20 and its family, even for other uses"). The family, as read here: the
+  same core at 8 and 12 rounds (ChaCha8 and ChaCha12, the random-number generators of Rust's
+  `rand_chacha` and Go's `ChaCha8Rand`); its parent Salsa20 (20, 12 and 8 rounds), HSalsa20 and
+  XSalsa20, with XSalsa20-Poly1305 (NaCl's `secretbox`); ChaCha20 as a deterministic random
+  stream (libsodium's `randombytes_buf_deterministic`); and the hashes built on ChaCha's
+  quarter round, BLAKE2b and BLAKE2s (keyed too; BLAKE3 is C9). Oracles in
+  `nvol/oracle_crypto.py` from the specifications (Salsa20's, the NaCl paper for HSalsa20 and
+  XSalsa20, RFC 7693 for BLAKE2), vectors (draft-strombergson-chacha-test-vectors for 8 and 12
+  rounds, eSTREAM's for Salsa20, the NaCl paper's, BLAKE2's `blake2-kat.json`), and the
+  differential against libsodium (Salsa20, XSalsa20, `secretbox`, BLAKE2b, the deterministic
+  stream), RustCrypto's `chacha20` (8 and 12 rounds) and BLAKE2's reference (BLAKE2s).
+- **C2. `feat/ir-lanes32`:** `vadd32`, `vadd64`, `vrotl32` (any amount: 16, 12, 8, 7 for
+  ChaCha, 7, 9, 13, 18 for Salsa20, 16, 12, 8, 7 right for BLAKE2s), `vrotr64` (32, 24, 16, 63
+  for BLAKE2b), u64 and byte shifts, `vpshufd`, `vperm2i128`, 32/64-bit unpacks, `vsplat32`,
+  `vconst32`, `vmuludq`, `vbswap128`; scalar `rotl32/rotr32/rotl64/rotr64`, `mul64x64_128`,
+  `adc64`, `bswap32/64`.
+- **C3. `feat/chacha20`** (extra A): ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20,
+  ChaCha8 and ChaCha12 (the rounds a parameter of the same kernels), the deterministic stream;
   scalar, SSSE3 4 blocks, AVX2 8 blocks, NEON; then Odin's simd128 and simd256 against NVOL and
   RFC 8439 under `-debug`, `-o:none` and `-o:speed` (#7780 is already reported upstream).
+- **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
+  AVX2 (4 and 8 blocks), NEON; against libsodium's.
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
-  4-way, NEON; the RFC 8439 AEAD and XChaCha20-Poly1305.
+  4-way, NEON; the RFC 8439 AEAD, XChaCha20-Poly1305 and XSalsa20-Poly1305 (`secretbox`).
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
   libsodium's; a bitsliced fallback is a later item.
@@ -843,6 +860,8 @@ mostly new primitives, in the current style (each primitive names its lane width
 - **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
   the chunk and tree glue, keyed, `derive_key` and XOF.
+- **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
+  (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
   benchmark report per family, and an integration note for the Odin and C APIs.
 

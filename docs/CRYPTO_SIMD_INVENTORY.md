@@ -77,7 +77,8 @@ How to read it:
   multiplies is where NVOL can beat the bar, not only meet it.
 - **BLAKE3 at 1 KiB** is one chunk: compressed block by block with SSE4.1, the AVX2 8-way path
   needs eight chunks (8 KiB). At 16 KiB it uses AVX2.
-- **BLAKE2b** is libsodium's generic hash, given for context only. It is not in phase C.
+- **BLAKE2b** is libsodium's generic hash. Given for context at first, it joined phase C on
+  2026-11-30 with the rest of the ChaCha family (PENDING C1b, C9b).
 
 ## The implementations, file by file
 
