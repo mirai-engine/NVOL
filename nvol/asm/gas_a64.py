@@ -37,6 +37,23 @@ _VOPS = {
     "dup": ("dup", "16b", None),
     "dup2d": ("dup", "2d", None),
     "vaddp": ("addp", "16b", "16b", "16b"),
+    # phase C's lane primitives (nvol/lanes.py)
+    "vadd4s": ("add", "4s", "4s", "4s"),
+    "vzip1s": ("zip1", "4s", "4s", "4s"),
+    "vzip2s": ("zip2", "4s", "4s", "4s"),
+    "vzip1d": ("zip1", "2d", "2d", "2d"),
+    "vzip2d": ("zip2", "2d", "2d", "2d"),
+    "vshl4s": ("shl", "4s", "4s"),
+    "vushr4s": ("ushr", "4s", "4s"),
+    "vshl2d": ("shl", "2d", "2d"),
+    "vushr2d": ("ushr", "2d", "2d"),
+    "vsri4s": ("sri", "4s", "4s"),
+    "vsri2d": ("sri", "2d", "2d"),
+    "vrev32h": ("rev32", "8h", "8h"),
+    "vrev64s": ("rev64", "4s", "4s"),
+    "vxtn": ("xtn", "2s", "2d"),
+    "vumull": ("umull", "2d", "2s", "2s"),
+    "dup4s": ("dup", "4s", None),
 }
 _SCALAR_V = {8: "b", 16: "h", 32: "s", 64: "d", 128: "q"}
 
@@ -153,6 +170,8 @@ class Printer:
             return [f"    umov {reg(a[0].r, 32)}, {vreg(a[1].r, 'b')}[0]"]
         if op == "umovd":
             return [f"    umov {reg(a[0].r, 64)}, {vreg(a[1].r, 'd')}[{a[2].v}]"]
+        if op == "vinsd1":
+            return [f"    mov {vreg(a[0].r, 'd')}[1], {reg(a[1].r, 64)}"]
         if op == "vaddpd":
             return [f"    addp d{a[0].r.name[1:]}, {vreg(a[1].r, '2d')}"]
         if op in _VOPS:

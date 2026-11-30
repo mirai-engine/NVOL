@@ -30,7 +30,7 @@ from .mir import CONDJUMPS, JUMPS, Lab, Mem, Reg
 
 # x86-64: every opcode the lowering emits, by what it does to the flags
 X86_FLAGS = {"add", "and", "bsf", "bsr", "bt", "cmp", "imul", "or", "popcnt", "shl", "shr",
-             "sub", "test", "xor", "pcmpistri", "vptest"}
+             "sub", "test", "xor", "pcmpistri", "vptest", "rol", "ror", "mul"}
 X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movdqu", "movq",
             "movsxd", "movzx", "not", "pop", "push", "ret", "vzeroupper",
             "paddb", "paddq", "palignr", "pand", "pcmpeqb", "pminub", "pmovmskb", "por",
@@ -38,7 +38,12 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "vbroadcasti128", "vextracti128", "vmovd", "vmovdqa", "vmovdqu", "vmovq", "vpaddb",
             "vpaddq", "vpalignr", "vpand", "vpbroadcastb", "vpcmpeqb", "vperm2i128", "vpermq",
             "vpextrq", "vpminub", "vpmovmskb", "vpor", "vpsadbw", "vpshufb", "vpsrlw", "vpsubb",
-            "vpunpckhbw", "vpunpcklbw", "vpxor"}
+            "vpunpckhbw", "vpunpcklbw", "vpxor",
+            # phase C's lane primitives (nvol/lanes.py)
+            "bswap", "paddd", "pmuludq", "punpckldq", "punpckhdq", "punpcklqdq", "pslld", "psrld",
+            "psllq", "psrlq", "pslldq", "psrldq", "vpaddd", "vpmuludq", "vpunpckldq",
+            "vpunpckhdq", "vpunpcklqdq", "vpunpckhqdq", "vpslld", "vpsrld", "vpsllq", "vpsrlq",
+            "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd"}
 X86_SETCC = {"sete", "setne"}
 X86_CMOV = {"cmova", "cmovb", "cmovne"}
 X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vmovdqu", "vmovq",
@@ -50,7 +55,11 @@ A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx",
             "movimm", "mul", "orr", "rbit", "ret", "stp", "str", "strb", "sub", "umovb",
             "umovd", "vadd", "vadd2d", "vaddpd", "vaddvb", "vand", "vcmeq", "vcnt8b", "vext",
             "vmov", "vorr", "vshrn", "vsshr", "vsub", "vtbl", "vuaddlp2d", "vuaddlp4s",
-            "vuaddlp8h", "vumaxp", "vumin", "vushr"}
+            "vuaddlp8h", "vumaxp", "vumin", "vushr",
+            # phase C's lane primitives (nvol/lanes.py)
+            "ror", "rev", "umulh", "vadd4s", "vzip1s", "vzip2s", "vzip1d", "vzip2d", "vshl4s",
+            "vushr4s", "vshl2d", "vushr2d", "vsri4s", "vsri2d", "vrev32h", "vrev64s", "vxtn",
+            "vumull", "dup4s", "vinsd1"}
 A64_SETCC = {"cset"}
 A64_CMOV = {"csel", "csinv"}
 A64_STORES = {"str", "strb", "stp"}

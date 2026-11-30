@@ -39,6 +39,39 @@ STORES = {"ssse3": ["store32"], "avx2": []}
 HELPERS = {"ssse3": ["prefix_xor"], "avx2": []}
 
 
+def _lane_names(isa):
+    """Phase C's lane primitives (nvol/lanes.py) an ISA has: every immediate of every family.
+    vperm128 and vconst32x8 need 256-bit vectors."""
+    from nvol import lanes
+    wide = ISAS[isa].bytes == 32
+    vec = ["vadd32", "vmuludq", "unpacklo32", "unpackhi32", "unpacklo64", "unpackhi64"]
+    vec += [f"{f}_{n}" for n in lanes.R32 for f in ("vshl32", "vshr32", "vrotl32")]
+    vec += [f"{f}_{n}" for n in lanes.R64 for f in ("vshl64", "vshr64", "vrotr64")]
+    vec += [f"{f}_{n}" for n in lanes.RBYTE for f in ("vbsl", "vbsr")]
+    vec += [f"vshuf32_{i:02x}" for i in lanes.SHUF]
+    if wide:
+        vec += [f"vperm128_{i:02x}" for i in lanes.PERM]
+    return vec
+
+
+# the lane primitives: vector ones through _fn_vec, the u32 splat, the constants, and the
+# scalar rotations, byte swaps and high multiply (once, in the SSSE3 and NEON lists)
+LANES_VEC = {isa: _lane_names(isa) for isa in ("sse2", "ssse3", "avx2", "neon")}
+LANES_CONST = {"sse2": ["vconst32x4"], "ssse3": ["vconst32x4"], "avx2": ["vconst32x4", "vconst32x8"],
+               "neon": ["vconst32x4"]}
+
+
+def _scalar_lane_names():
+    from nvol import lanes
+    return ([f"rot{d}32_{n}" for n in lanes.R32 for d in "lr"] + ["bswap32"],
+            [f"rot{d}64_{n}" for n in lanes.R64 for d in "lr"] + ["bswap64"])
+
+
+LANES_U32, LANES_U64 = _scalar_lane_names()
+LANE_PRIMS = {n for v in LANES_VEC.values() for n in v} | {"vsplat32", "vconst32x4", "vconst32x8",
+                                                          "mulhi64"} | set(LANES_U32) | set(LANES_U64)
+
+
 def _fn_vec(isa, name):
     V = ISAS[isa].bytes
     b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
@@ -93,6 +126,60 @@ def _fn_u64(isa, name):
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
     b.store64(out, ir.prim(name, ir.prim("load64", src)).cast(ir.U64))
     return b.build()
+
+
+def _fn_splat32(isa):
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_vsplat32", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vsplat32", ir.prim("load32u", src)))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+def _fn_const(isa, name):
+    """The constants come from the name: the same words every build."""
+    V = ISAS[isa].bytes
+    rng = random.Random(name)
+    words = [rng.choice([0, 1, 0xFFFFFFFF, 0x80000000, rng.getrandbits(32)])
+             for _ in range(8 if name == "vconst32x8" else 4)]
+    b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
+    b.param("src", ir.PTR)
+    out = b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim(name, *[ir.Const(w, ir.U32) for w in words]))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+def _fn_u32(isa, name):
+    b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    x = b.let("x", ir.prim("load32u", src))
+    b.store64(out, ir.prim(name, x).cast(ir.U64))
+    return b.build()
+
+
+def _fn_u64x(isa, name):
+    """A u64 primitive of a let-bound load (the C templates of the rotations repeat it)."""
+    b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    x = b.let("x", ir.prim("load64", src))
+    if name == "mulhi64":
+        y = b.let("y", ir.prim("load64", src + 8))
+        b.store64(out, ir.prim(name, x, y))
+    else:
+        b.store64(out, ir.prim(name, x))
+    return b.build()
+
+
+def _lane_functions(isa):
+    fs = [_fn_vec(isa, n) for n in LANES_VEC[isa]]
+    fs += [_fn_splat32(isa)] + [_fn_const(isa, n) for n in LANES_CONST[isa]]
+    if isa in ("ssse3", "neon"):
+        fs += [_fn_u32(isa, n) for n in LANES_U32] + [_fn_u64x(isa, n) for n in LANES_U64 + ["mulhi64"]]
+    return fs
 
 
 def _fn_prefix_xor(isa):
@@ -150,6 +237,8 @@ def _module():
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
     mod.functions.append(_fn_half("load_half_bcast"))
     mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
+    for isa in ("sse2", "ssse3", "avx2"):
+        mod.functions += _lane_functions(isa)
     return mod
 
 
@@ -160,6 +249,7 @@ __declspec(dllexport)
 #endif
 int prims_cpu_has(const char *isa) {
     __builtin_cpu_init();
+    if (!strcmp(isa, "sse2")) return 1;      /* the x86-64 baseline */
     if (!strcmp(isa, "ssse3")) return __builtin_cpu_supports("ssse3");
     if (!strcmp(isa, "sse42")) return __builtin_cpu_supports("sse4.2");
     if (!strcmp(isa, "avx2")) return __builtin_cpu_supports("avx2");
@@ -306,3 +396,56 @@ def test_prefix_xor_reference():
             assert int.from_bytes(mem.region(0x9000), "little") == _prefix_xor64(None, x), (isa, hex(x))
     b = ir.Builder("t", ir.U64, isa="avx2")
     assert prefix_xor(b, ISAS["avx2"], b.param("x", ir.U64)).name == "prefix_xor64"
+
+
+@pytest.mark.parametrize("isa", ["sse2", "ssse3", "avx2"])
+def test_lane_lowerings(built, isa):
+    """Phase C's lane primitives (nvol/lanes.py), every immediate of every family, against
+    their reference: 12 random operands each (the families share one template per immediate)."""
+    mod, lib = built
+    _skip_unless(lib, isa)
+    rng = random.Random(41)
+    V = ISAS[isa].bytes
+    fs = [f for f in mod.functions if f.name.startswith(f"t_{isa}_") and
+          f.name.split("_", 2)[2] in LANE_PRIMS]
+    assert len(fs) > 500, len(fs)
+    for f in fs:
+        cfn = getattr(lib, f.name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for _ in range(12):
+            src = bytes(rng.getrandbits(8) for _ in range(2 * V)) if rng.random() < 0.7 else _vectors(rng, 2 * V)
+            out = (ctypes.c_uint8 * V)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(V), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            want = mem.region(0x9000)
+            assert bytes(out) == want, (f.name, src.hex(), bytes(out).hex(), want.hex())
+
+
+def test_lane_reference():
+    """The lane primitives' reference semantics against plain integer arithmetic."""
+    from nvol import lanes
+    from nvol.primitives import PRIMS
+
+    class C:
+        nbytes = 32
+    rng = random.Random(42)
+    for _ in range(50):
+        a, b = bytes(rng.getrandbits(8) for _ in range(32)), bytes(rng.getrandbits(8) for _ in range(32))
+        w = lambda v, s: [int.from_bytes(v[i:i + s], "little") for i in range(0, 32, s)]
+        r = lambda n, *x: bytes(PRIMS[n].ref(C, *x))
+        assert w(r("vrotl32_7", a), 4) == [((x << 7) | (x >> 25)) & 0xFFFFFFFF for x in w(a, 4)]
+        assert w(r("vrotr64_63", a), 8) == [((x >> 63) | (x << 1)) & (2**64 - 1) for x in w(a, 8)]
+        assert w(r("vmuludq", a, b), 8) == [x * y for x, y in zip(w(a, 4)[::2], w(b, 4)[::2])]
+        assert r("vshuf32_e4", a) == a                       # 0xE4 = 3 2 1 0: identity
+        assert r("vshuf32_1b", a) == b"".join(a[16 * h:16 * h + 16][4 * (3 - j):4 * (4 - j)]
+                                              for h in range(2) for j in range(4))
+        assert r("vperm128_20", a, b) == a[:16] + b[:16]
+        assert r("vperm128_31", a, b) == a[16:] + b[16:]
+        assert r("vperm128_08", a, b) == bytes(16) + a[:16]
+        assert r("vbsl_4", a)[:4] == bytes(4) and r("vbsl_4", a)[4:16] == a[:12]
+        assert r("unpacklo32", a, b)[:16] == a[0:4] + b[0:4] + a[4:8] + b[4:8]
+    assert lanes.rotl32_bytes(8)[:4] == [3, 0, 1, 2]
+    assert lanes.rotr64_bytes(16)[:8] == [2, 3, 4, 5, 6, 7, 0, 1]

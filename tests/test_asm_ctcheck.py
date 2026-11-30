@@ -65,3 +65,21 @@ def test_unknown_opcode():
     from nvol.asm.mir import Ins
     with pytest.raises(ValueError, match="opcode 'rdrand' has no constant-time rule"):
         ctcheck.check_function(f, "sysv", mod, code=[Ins("rdrand", [])])
+
+
+@pytest.mark.parametrize("abi", ABIS)
+def test_lane_primitives_are_classified(abi):
+    """Every lane primitive (nvol/lanes.py) of tests/test_prims.py, as a ct function whose input
+    is secret: each opcode its lowering emits is classified (an unknown one raises), and none
+    branches, moves conditionally or addresses memory on the secret."""
+    import dataclasses
+    import test_prims
+    isas = ("neon",) if abi == "aapcs64" else ("sse2", "ssse3", "avx2")
+    mod = ir.Module("lanes")
+    mod.arch = "aarch64" if abi == "aapcs64" else "x86_64"
+    for isa in isas:
+        mod.functions += [dataclasses.replace(f, ct=True, secret=("src",))
+                          for f in test_prims._lane_functions(isa)]
+    assert len(mod.functions) > 700
+    errors = [e for f in mod.functions for e in ctcheck.check_function(f, abi, mod)]
+    assert errors == [], errors[:5]

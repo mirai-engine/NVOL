@@ -58,3 +58,21 @@ def test_lengths_match_gnu_as(objs):
         pytest.skip("no GNU as")
     bad = samebytes.check_lengths(MOD, ABI, objs["gas"][0][0])
     assert not bad, bad[:10]
+
+
+def test_primitive_lengths_match_gnu_as(tmp_path_factory):
+    """The same two checks on the primitives module of tests/test_asm.py, which holds every
+    opcode no kernel emits yet (phase C's lane primitives): NASM's bytes are GNU as's, and every
+    length NVOL computes is what GNU as assembled."""
+    if not shutil.which("objdump"):
+        pytest.skip("no objdump")
+    import test_prims
+    mod = test_prims._module()
+    built = samebytes.build(ABI, str(tmp_path_factory.mktemp("primbytes")), mod)
+    if "gas" not in built:
+        pytest.skip("no GNU as")
+    gas = samebytes.disassemble(built["gas"])[0]
+    assert not samebytes.check_lengths(mod, ABI, gas)
+    if "nasm" in built:
+        st = samebytes.compare(samebytes.disassemble(built["nasm"])[0], gas)
+        assert st["diff"] == 0 and st["alt"] == 0, st["examples"][:10]

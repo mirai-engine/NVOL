@@ -276,4 +276,7 @@ _DEFS += [
             lambda c, a: tuple(0xFF if x & 0x80 else 0 for x in a)),
 ]
 
+# phase C's lane primitives: u32/u64 lanes, shifts, rotations, shuffles, constants (nvol/lanes.py)
+_DEFS += __import__("nvol.lanes", fromlist=["prim_defs"]).prim_defs(PrimDef)
+
 PRIMS = {p.name: p for p in _DEFS}

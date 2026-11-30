@@ -311,6 +311,17 @@ for _isa, _c, _r in ((SSE2, "_mm_storeu_si128((__m128i *)({0}), {1})", "_mm_stor
     _isa.lower[("c", "store_u")] = _c
     _isa.lower[("rust", "store_u")] = _r
 
+# the u64 lane reads are SSE2 instructions (movq, punpckhqdq): the SSE2 ISA has them too
+for _k in ("lane64_0", "lane64_1"):
+    for _lang in ("c", "rust"):
+        SSE2.lower[(_lang, _k)] = SSE128_TEDDY[(_lang, _k)]
+
+# phase C's lane primitives (nvol/lanes.py): every ISA's C and Rust templates, and the scalar ones
+from . import lanes as _lanes  # noqa: E402
+for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
+    _isa.lower.update(_lanes.isa_lowerings(_isa.name))
+SCALAR.update(_lanes.scalar_lowerings())
+
 ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 

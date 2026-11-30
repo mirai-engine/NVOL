@@ -13,6 +13,7 @@ U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
 U32x4 :: #simd[4]u32
+U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
 

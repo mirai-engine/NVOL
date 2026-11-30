@@ -11,22 +11,24 @@ from .lower import (CC, NEG, Lower, Unsupported, _bit_test, _cmp_width, _const_v
 from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads
+from .. import lanes as _lanes
 
 # element-wise vector operations: one instruction each (legacy name; VEX adds "v")
 VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxor": "pxor", "vsub8": "psubb", "vsubs8": "psubusb",
         "vmin8": "pminub", "vadd64": "paddq", "vshuffle": "pshufb", "unpacklo8": "punpcklbw",
-        "unpackhi8": "punpckhbw"}
+        "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
+        "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq"}
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
 
-RAX, RCX = PHYS["rax"], PHYS["rcx"]
+RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
 
 POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like every pool entry)
 
 # vector operations whose last source may be a memory operand (VEX: any alignment; legacy SSE:
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
-         "punpckhbw", "psadbw", "pxor"}
-_COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor"}
+         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq"}
+_COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 
 
@@ -475,6 +477,28 @@ class X86Lower(Lower):
             return self.popcnt(self.gen(e.args[0]), 64)
         if n.startswith("cpu_"):            # the C glue's cached CPU checks
             return self.call_out(Lab(f"nvol_{n}"), [], "int")
+        m = _lanes.SCALAR_ROT.fullmatch(n)
+        if m:                               # rotl32_N, rotr64_N, ...: mov, rol/ror
+            w, k = int(m.group(2)), int(m.group(3))
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.mov(d, a, w)
+            self.emit("rol" if m.group(1) == "l" else "ror", [Reg(d, w), Imm(k)], defs=[d], uses=[d])
+            return d
+        if n in ("bswap32", "bswap64"):
+            w = int(n[5:])
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.mov(d, a, w)
+            self.emit("bswap", [Reg(d, w)], defs=[d], uses=[d])
+            return d
+        if n == "mulhi64":                  # mul: rdx:rax = rax * src
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            self.mov(RAX, a)
+            self.emit("mul", [Reg(b, 64)], defs=[RAX, RDX], uses=[RAX, b])
+            d = self.new()
+            self.mov(d, RDX)
+            return d
         if n in ("is_zero", "any_nonzero"):
             cc = self.vflags(e)
             d = self.new()
@@ -638,6 +662,8 @@ class X86Lower(Lower):
                 self.emit("pcmpeqb", [Reg(ones, 128), Reg(ones, 128)], defs=[ones])
             p = self.vop("pclmulqdq", x, ones, imm=0, w=128)
             return self.lane64(p, 0, w=128)
+        if n in _lanes.VEC_FAMILIES or _lanes.VEC_IMM.fullmatch(n):
+            return self.lanes(e)
         if n == "skip_set16":
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             self.emit(self._v("pcmpistri"), [Reg(a, 128), Reg(b, 128), Imm(0x10)],
@@ -646,6 +672,67 @@ class X86Lower(Lower):
             self.emit("mov", [Reg(d, 32), Reg(RCX, 32)], defs=[d], uses=[RCX])
             return d
         raise Unsupported(f"{self.f.name}: primitive {n}")
+
+    def lanes(self, e: ir.Prim) -> VReg:
+        """Phase C's lane primitives (nvol/lanes.py): shifts, rotations, byte shifts, pshufd,
+        vperm2i128, the u32 splat and constants."""
+        n, V = e.name, self.isa.bytes
+        rep = V // 16
+        pshufb = self.isa.name != "sse2"
+        if n == "vsplat32":
+            x = e.args[0]
+            if isinstance(x, ir.Const):
+                return self.vconst((_const_value(x) & 0xFFFFFFFF).to_bytes(4, "little") * (V // 4))
+            r = self.gen(x)
+            d = self.new("v")
+            if self.vex:
+                self.emit("vmovd", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+                self.emit("vpbroadcastd", [Reg(d, self.vw), Reg(d, 128)], defs=[d], uses=[d])
+            else:
+                self.emit("movd", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+                self.emit("pshufd", [Reg(d, 128), Reg(d, 128), Imm(0)], defs=[d], uses=[d])
+            return d
+        if n in ("vconst32x4", "vconst32x8"):
+            if not all(isinstance(x, ir.Const) for x in e.args):
+                raise Unsupported(f"{self.f.name}: {n} takes constants")
+            words = [_const_value(x) & 0xFFFFFFFF for x in e.args]
+            if n == "vconst32x4":
+                words *= rep
+            return self.vconst(b"".join(w.to_bytes(4, "little") for w in words))
+        kind, k = n.rsplit("_", 1)
+        a = self.gen(e.args[0])
+        if kind == "vperm128":
+            b = self.gen(e.args[1])
+            d = self.new("v")
+            self.emit("vperm2i128", [Reg(d, 256), Reg(a, 256), Reg(b, 256), Imm(int(k, 16))],
+                      defs=[d], uses=[a, b])
+            return d
+        if kind == "vshuf32":
+            return self.pshufd(a, int(k, 16))
+        k = int(k)
+        shift = {"vshl32": "pslld", "vshr32": "psrld", "vshl64": "psllq", "vshr64": "psrlq",
+                 "vbsl": "pslldq", "vbsr": "psrldq"}
+        if kind in shift:
+            return self.vop(shift[kind], a, imm=k)
+        if kind == "vrotl32":
+            if k % 8 == 0 and pshufb:
+                return self.vop("pshufb", a, self.vconst(bytes(_lanes.rotl32_bytes(k) * rep)))
+            return self.vop("por", self.vop("pslld", a, imm=k), self.vop("psrld", a, imm=32 - k))
+        if kind == "vrotr64":
+            if k == 32:
+                return self.pshufd(a, 0xB1)
+            if k % 8 == 0 and pshufb:
+                return self.vop("pshufb", a, self.vconst(bytes(_lanes.rotr64_bytes(k) * rep)))
+            if k == 63:                     # x + x is x << 1
+                return self.vop("por", self.vop("paddq", a, a), self.vop("psrlq", a, imm=63))
+            return self.vop("por", self.vop("psrlq", a, imm=k), self.vop("psllq", a, imm=64 - k))
+        raise Unsupported(f"{self.f.name}: primitive {n}")
+
+    def pshufd(self, a: VReg, imm: int) -> VReg:
+        """pshufd/vpshufd d, a, imm: three operands in both encodings."""
+        d = self.new("v")
+        self.emit(self._v("pshufd"), [Reg(d, self.vw), Reg(a, self.vw), Imm(imm)], defs=[d], uses=[a])
+        return d
 
     def lane64(self, a: VReg, k: int, w: int = None) -> VReg:
         """64-bit lane k of a vector (lanes 2 and 3 only in 256-bit vectors)."""

@@ -19,6 +19,7 @@ from .lower import CC, NEG, Lower, Unsupported, _bit_test, _const_value, _masked
 from .mir import (CONDJUMPS, PHYS, SP, TERMINATORS, XZR, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads
+from .. import lanes as _lanes
 
 X0 = PHYS["x0"]
 # the generic condition codes as A64 spells them
@@ -27,7 +28,8 @@ JCC = {"j" + k: v for k, v in COND.items()}
 
 # element-wise vector operations: one instruction each, on 16 byte lanes
 VBIN = {"cmpeq": "vcmeq", "vor": "vorr", "mask_or": "vorr", "vand": "vand", "vxor": "veor", "vandnot": "vbic", "vsub8": "vsub", "vsubs8": "vuqsub",
-        "vmin8": "vumin"}
+        "vmin8": "vumin", "vadd32": "vadd4s", "unpacklo32": "vzip1s", "unpackhi32": "vzip2s",
+        "unpacklo64": "vzip1d", "unpackhi64": "vzip2d"}
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13}
 
 
@@ -383,6 +385,25 @@ class A64Lower(Lower):
             return self.popcnt(self.gen(e.args[0]))
         if n.startswith("cpu_"):
             raise Unsupported(f"{self.f.name}: no CPU checks on aarch64 (NEON is the baseline)")
+        m = _lanes.SCALAR_ROT.fullmatch(n)
+        if m:                               # a rotation left by k is ror by w - k
+            w, k = int(m.group(2)), int(m.group(3))
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.emit("ror", [Reg(d, w), Reg(a, w), Imm(w - k if m.group(1) == "l" else k)],
+                      defs=[d], uses=[a])
+            return d
+        if n in ("bswap32", "bswap64"):
+            w = int(n[5:])
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.emit("rev", [Reg(d, w), Reg(a, w)], defs=[d], uses=[a])
+            return d
+        if n == "mulhi64":
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            d = self.new()
+            self.emit("umulh", [Reg(d, 64), Reg(a, 64), Reg(b, 64)], defs=[d], uses=[a, b])
+            return d
         if n in ("is_zero", "any_nonzero"):
             x = self.vmax(self.gen(e.args[0]))
             self.emit("cmp", [Reg(x, 64), Imm(0)], uses=[x])
@@ -498,6 +519,73 @@ class A64Lower(Lower):
             return self.v1("vushr", self.gen(e.args[0]), 4)
         if n == "msb_lanes":
             return self.v1("vsshr", self.gen(e.args[0]), 7)
+        if n in _lanes.VEC_FAMILIES or _lanes.VEC_IMM.fullmatch(n) or n == "vmuludq":
+            return self.lanes(e)
+        raise Unsupported(f"{self.f.name}: primitive {n}")
+
+    def vconst(self, data: bytes) -> VReg:
+        """A 16-byte constant from two 64-bit immediates: fmov d, x then mov v.d[1], x."""
+        lo, hi = (int.from_bytes(data[i:i + 8], "little") for i in (0, 8))
+        d = self.new("v")
+        r = self.const(lo)
+        self.emit("fmovdx", [Reg(d, 64), Reg(r, 64)], defs=[d], uses=[r])
+        r2 = self.const(hi)
+        self.emit("vinsd1", [Reg(d, 128), Reg(r2, 64)], defs=[d], uses=[d, r2])
+        return d
+
+    def sri(self, op: str, a: VReg, left: int, right: int, shl: str) -> VReg:
+        """(a << left) | (a >> right) as shl then sri (the insert keeps the shifted bits)."""
+        t = self.v1(shl, a, left)
+        self.emit(op, [Reg(t, 128), Reg(a, 128), Imm(right)], defs=[t], uses=[t, a])
+        return t
+
+    def lanes(self, e: ir.Prim) -> VReg:
+        """Phase C's lane primitives (nvol/lanes.py) on 128-bit NEON vectors."""
+        n = e.name
+        if n == "vsplat32":
+            x = e.args[0]
+            r = self.const(_const_value(x) & 0xFFFFFFFF) if isinstance(x, ir.Const) else self.gen(x)
+            d = self.new("v")
+            self.emit("dup4s", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+            return d
+        if n == "vconst32x4":
+            if not all(isinstance(x, ir.Const) for x in e.args):
+                raise Unsupported(f"{self.f.name}: {n} takes constants")
+            return self.vconst(b"".join((_const_value(x) & 0xFFFFFFFF).to_bytes(4, "little")
+                                        for x in e.args))
+        if n in ("vconst32x8",) or n.startswith("vperm128_"):
+            raise Unsupported(f"{self.f.name}: {n} needs 256-bit vectors")
+        if n == "vmuludq":                  # xtn the low words of each u64 lane, then umull
+            ta = self.v1("vxtn", self.gen(e.args[0]))
+            tb = self.v1("vxtn", self.gen(e.args[1]))
+            return self.v2("vumull", ta, tb)
+        kind, k = n.rsplit("_", 1)
+        a = self.gen(e.args[0])
+        if kind == "vshuf32":
+            return self.v2("vtbl", a, self.vconst(bytes(_lanes.shuf32_bytes(int(k, 16)))))
+        k = int(k)
+        shift = {"vshl32": "vshl4s", "vshr32": "vushr4s", "vshl64": "vshl2d", "vshr64": "vushr2d"}
+        if kind in shift:
+            return self.v1(shift[kind], a, k)
+        if kind in ("vbsl", "vbsr"):        # ext with a zero vector
+            z = self.new("v")
+            self.emit("movi", [Reg(z, 128), Imm(0)], defs=[z])
+            lo, hi, imm = (z, a, 16 - k) if kind == "vbsl" else (a, z, k)
+            d = self.new("v")
+            self.emit("vext", [Reg(d, 128), Reg(lo, 128), Reg(hi, 128), Imm(imm)], defs=[d], uses=[lo, hi])
+            return d
+        if kind == "vrotl32":
+            if k == 16:
+                return self.v1("vrev32h", a)
+            if k % 8 == 0:
+                return self.v2("vtbl", a, self.vconst(bytes(_lanes.rotl32_bytes(k))))
+            return self.sri("vsri4s", a, k, 32 - k, "vshl4s")
+        if kind == "vrotr64":
+            if k == 32:
+                return self.v1("vrev64s", a)
+            if k % 8 == 0:
+                return self.v2("vtbl", a, self.vconst(bytes(_lanes.rotr64_bytes(k))))
+            return self.sri("vsri2d", a, 64 - k, k, "vshl2d")
         raise Unsupported(f"{self.f.name}: primitive {n}")
 
     # ---------------------------------------------------------------- calls

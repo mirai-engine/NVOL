@@ -89,6 +89,7 @@ def _neon_prims():
     mod.functions.append(test_prims._fn_u64("neon", "popcnt64"))
     mod.functions.append(test_prims._fn_store32("neon"))
     mod.functions.append(test_prims._fn_prefix_xor("neon"))
+    mod.functions += test_prims._lane_functions("neon")
     return mod
 
 
@@ -493,7 +494,8 @@ def test_primitive(primlib, name):
     V = ISAS[f.isa].bytes
     prim = name.split("_", 2)[2]
     rng = random.Random(zlib.crc32(name.encode()))
-    for _ in range(CASES):
+    # the lane primitives: hundreds of immediates, one lowering each; fewer random operands
+    for _ in range(12 if prim in test_prims.LANE_PRIMS else CASES):
         if prim == "skip_set16":
             src = test_prims._set16_operands(rng)
         elif prim in test_prims.MASK_ONLY:

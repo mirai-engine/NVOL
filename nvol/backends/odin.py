@@ -13,6 +13,7 @@ Idiomatic wrappers return `(index: int, ok: bool)`.
 from __future__ import annotations
 
 from .. import ir
+from .. import lanes as _lanes
 from ..kernels.memmem import STATE_WORDS
 from ..kernels.teddy import STATE_BYTES as TEDDY_STATE_BYTES
 from .base import BINOPS, Printer
@@ -120,6 +121,11 @@ NEON_16 = {
     "vshuffle": "nvol_tbl1({0}, {1})",
 }
 X86_16_SSE42 = {**X86_16, "skip_set16": "u32(nvol_pcmpistri128({0}, {1}, 0x10))"}
+# phase C's lane primitives (nvol/lanes.py)
+X86_16.update(_lanes.odin_lowerings(16, False))
+X86_16_SSE42.update(_lanes.odin_lowerings(16, False))
+X86_32.update(_lanes.odin_lowerings(32, False))
+NEON_16.update(_lanes.odin_lowerings(16, True))
 LOWER = {"sse2": X86_16, "ssse3": X86_16, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
 SCALAR = {
     "first_offset": "uint(intrinsics.count_trailing_zeros({0}))",
@@ -136,6 +142,7 @@ SCALAR = {
     "cpu_ssse3": "(.ssse3 in info.cpu_features())",
     "cpu_sse42": "nvol_cpu_sse42()",
 }
+SCALAR.update(_lanes.odin_scalar())
 
 ARCH = {"x86_64": ".amd64", "aarch64": ".arm64"}
 FOREIGN = {
@@ -189,6 +196,7 @@ U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
 U32x4 :: #simd[4]u32
+U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
 
