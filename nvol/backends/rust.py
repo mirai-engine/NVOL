@@ -83,6 +83,8 @@ class RustPrinter(Printer):
                 self.line("}")
             elif isinstance(s, ir.Return):
                 self.line("return;" if s.value is None else f"return {self.e(s.value)};")
+            elif isinstance(s, ir.Store8) and s.volatile:
+                self.line(f"core::ptr::write_volatile({self.e(s.ptr)}, ({self.e(s.value)}) as u8);")
             elif isinstance(s, ir.Store8):
                 self.line(f"*({self.e(s.ptr)}) = ({self.e(s.value)}) as u8;")
             elif isinstance(s, ir.Store32):

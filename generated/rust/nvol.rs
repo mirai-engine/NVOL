@@ -8975,6 +8975,32 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(st, start, end, out) }
     }
 
+    /// 1 if a[0..len) == b[0..len), else 0; the time depends on len only.
+    #[inline(always)]
+    pub unsafe fn nvol_ct_eq(a: *const u8, b: *const u8, len_: usize) -> u32 {
+        unsafe {
+            let mut d: u8 = 0u8;
+            let mut i: usize = 0usize;
+            while (i < len_) {
+                d = (d | ((*a.add(i)) ^ (*b.add(i))));
+                i = (i + 1usize);
+            }
+            return (((d as u32).wrapping_sub(1u32) >> 8u32) & 1u32);
+        }
+    }
+
+    /// Zeroes p[0..len) with stores no compiler may remove.
+    #[inline(always)]
+    pub unsafe fn nvol_wipe(p: *mut u8, len_: usize) -> () {
+        unsafe {
+            let mut i: usize = 0usize;
+            while (i < len_) {
+                core::ptr::write_volatile(p.add(i), (0u8) as u8);
+                i = (i + 1usize);
+            }
+        }
+    }
+
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 12] = [
         nvol_teddy_slim_ssse3_1,
         nvol_teddy_slim_ssse3_2,
@@ -13767,6 +13793,32 @@ pub mod raw {
     /// Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none.
     #[inline(always)]
     pub unsafe fn nvol_find_byteset_pair_mask_raw(st: *const u8, start: *const u8, end: *const u8, out: *mut u8) -> *const u8 { unsafe { nvol_find_byteset_pair_mask_entry_neon(st, start, end, out) } }
+
+    /// 1 if a[0..len) == b[0..len), else 0; the time depends on len only.
+    #[inline(always)]
+    pub unsafe fn nvol_ct_eq(a: *const u8, b: *const u8, len_: usize) -> u32 {
+        unsafe {
+            let mut d: u8 = 0u8;
+            let mut i: usize = 0usize;
+            while (i < len_) {
+                d = (d | ((*a.add(i)) ^ (*b.add(i))));
+                i = (i + 1usize);
+            }
+            return (((d as u32).wrapping_sub(1u32) >> 8u32) & 1u32);
+        }
+    }
+
+    /// Zeroes p[0..len) with stores no compiler may remove.
+    #[inline(always)]
+    pub unsafe fn nvol_wipe(p: *mut u8, len_: usize) -> () {
+        unsafe {
+            let mut i: usize = 0usize;
+            while (i < len_) {
+                core::ptr::write_volatile(p.add(i), (0u8) as u8);
+                i = (i + 1usize);
+            }
+        }
+    }
 
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 4] = [
         nvol_teddy_slim_neon_1,

@@ -143,6 +143,8 @@ nvol_find_byteset_pair_mask_raw_ptr:
     .ascii " -export:nvol_find_not_byteset_raw"
     .ascii " -export:nvol_find_byteset_pair_raw"
     .ascii " -export:nvol_find_byteset_pair_mask_raw"
+    .ascii " -export:nvol_ct_eq"
+    .ascii " -export:nvol_wipe"
 .text
 .p2align 6
 
@@ -56162,6 +56164,46 @@ nvol_find_byteset_pair_mask_raw_resolve:
     pop %rcx
     jmp *nvol_find_byteset_pair_mask_raw_ptr(%rip)
 .seh_endproc
+
+    .byte 15, 31, 64, 0
+.globl nvol_ct_eq
+.def nvol_ct_eq; .scl 2; .type 32; .endef
+nvol_ct_eq:
+    xor %eax, %eax
+    xor %r9d, %r9d
+    cmp %r8, %r9
+    {disp8} jae .Lnvol_ct_eq.L3
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_ct_eq.L2:
+    movzbl (%rcx,%r9), %r10d
+    movzbl (%rdx,%r9), %r11d
+    xor %r11, %r10
+    or %r10, %rax
+    add $1, %r9
+    cmp %r8, %r9
+    {disp8} jb .Lnvol_ct_eq.L2
+.Lnvol_ct_eq.L3:
+    sub $1, %eax
+    shr $8, %rax
+    and $1, %eax
+    ret
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
+.globl nvol_wipe
+.def nvol_wipe; .scl 2; .type 32; .endef
+nvol_wipe:
+    xor %eax, %eax
+    cmp %rdx, %rax
+    {disp8} jae .Lnvol_wipe.L3
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_wipe.L2:
+    movb $0, (%rcx,%rax)
+    add $1, %rax
+    cmp %rdx, %rax
+    {disp8} jb .Lnvol_wipe.L2
+.Lnvol_wipe.L3:
+    ret
 
 .p2align 3
 nvol_fntbl_teddy:

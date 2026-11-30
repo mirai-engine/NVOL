@@ -8286,6 +8286,26 @@ static const uint8_t * nvol_find_byteset_pair_mask_raw_resolve(const uint8_t *st
 /* Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none. */
 NVOL_API const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out) { return nvol_find_byteset_pair_mask_raw_ptr(st, start, end, out); }
 
+/* 1 if a[0..len) == b[0..len), else 0; the time depends on len only. */
+NVOL_API uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_) {
+    uint8_t d = 0u;
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        d = (d | ((*((a + i))) ^ (*((b + i)))));
+        i = (i + ((size_t)1u));
+    }
+    return ((((uint32_t)(((uint32_t)(d)) - 1u)) >> 8u) & 1u);
+}
+
+/* Zeroes p[0..len) with stores no compiler may remove. */
+NVOL_API void nvol_wipe(uint8_t *p, size_t len_) {
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        *(volatile uint8_t *)((p + i)) = (uint8_t)(0u);
+        i = (i + ((size_t)1u));
+    }
+}
+
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
@@ -12713,6 +12733,26 @@ NVOL_API const uint8_t * nvol_find_byteset_pair_raw(const uint8_t *st, const uin
 
 /* Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none. */
 NVOL_API const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out) { return nvol_find_byteset_pair_mask_entry_neon(st, start, end, out); }
+
+/* 1 if a[0..len) == b[0..len), else 0; the time depends on len only. */
+NVOL_API uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_) {
+    uint8_t d = 0u;
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        d = (d | ((*((a + i))) ^ (*((b + i)))));
+        i = (i + ((size_t)1u));
+    }
+    return ((((uint32_t)(((uint32_t)(d)) - 1u)) >> 8u) & 1u);
+}
+
+/* Zeroes p[0..len) with stores no compiler may remove. */
+NVOL_API void nvol_wipe(uint8_t *p, size_t len_) {
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        *(volatile uint8_t *)((p + i)) = (uint8_t)(0u);
+        i = (i + ((size_t)1u));
+    }
+}
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only) */

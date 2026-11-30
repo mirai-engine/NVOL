@@ -329,9 +329,11 @@ class Return(Stmt):
 
 @dataclass(eq=False)
 class Store8(Stmt):
-    """Byte store to a mutable pointer."""
+    """Byte store to a mutable pointer. A volatile one is never removed or merged by a
+    compiler (nvol_wipe's zeroing of a buffer that is freed right after)."""
     ptr: Expr
     value: Expr
+    volatile: bool = False
 
 
 @dataclass(eq=False)
@@ -374,6 +376,13 @@ class Function:
     # a function only NVOL's own assembly emits (reached from asm-only ifs): the language
     # backends drop it (see for_languages)
     asm_only: bool = False
+    # constant time (docs/CRYPTO_API.md, nvol/ctcheck.py): no branch, address or selection
+    # depends on the parameters named in `secret` (a pointer: the data it points to)
+    ct: bool = False
+    secret: tuple = ()
+
+
+# --------------------------------------------------------------------------
 # Builder
 # --------------------------------------------------------------------------
 # Keywords of every target language: a variable never gets one of these names.
@@ -396,10 +405,12 @@ max min len cap abs clamp raw_data make delete new free append swizzle context t
 class Builder:
     def __init__(self, name: str, ret: Ty, isa: Optional[str] = None,
                  public: bool = False, doc: str = "", noinline: bool = False,
-                 asm_only: bool = False):
+                 asm_only: bool = False, ct: bool = False, secret: tuple = ()):
         self.name, self.ret_ty, self.isa, self.public, self.doc = name, ret, isa, public, doc
         self.noinline = noinline
         self.asm_only = asm_only
+        assert ct or not secret, "secret parameters need ct=True"
+        self.ct, self.secret = ct, tuple(secret)
         self.params: list = []
         self._stack: list = [[]]
         self._names: dict = {}
@@ -448,9 +459,9 @@ class Builder:
         else:
             self.emit(Return(lift(value, self.ret_ty)))
 
-    def store8(self, p: Expr, value) -> None:
+    def store8(self, p: Expr, value, volatile: bool = False) -> None:
         assert p.ty is MPTR, "Store8 needs a mutable pointer"
-        self.emit(Store8(p, lift(value, U8)))
+        self.emit(Store8(p, lift(value, U8), volatile))
 
     def store_vec(self, p: Expr, value: Expr) -> None:
         assert p.ty is MPTR and value.ty is VEC, "StoreVec needs a mutable pointer and a vector"
@@ -495,7 +506,7 @@ class Builder:
         body = prune_unused_lets(self._stack[0])
         return Function(self.name, self.params, self.ret_ty, body,
                         self.isa, self.public, self.doc, noinline=self.noinline,
-                        asm_only=self.asm_only)
+                        asm_only=self.asm_only, ct=self.ct, secret=self.secret)
 
 
 # --------------------------------------------------------------------------

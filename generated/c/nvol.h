@@ -82,6 +82,10 @@ NVOL_API const uint8_t * nvol_find_not_byteset_raw(const uint8_t *st, const uint
 NVOL_API const uint8_t * nvol_find_byteset_pair_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end);
 /* Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none. */
 NVOL_API const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out);
+/* 1 if a[0..len) == b[0..len), else 0; the time depends on len only. */
+NVOL_API uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_);
+/* Zeroes p[0..len) with stores no compiler may remove. */
+NVOL_API void nvol_wipe(uint8_t *p, size_t len_);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

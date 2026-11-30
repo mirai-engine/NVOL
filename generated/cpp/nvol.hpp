@@ -8304,6 +8304,26 @@ inline const uint8_t * nvol_find_byteset_pair_mask_raw_resolve(const uint8_t *st
 /* Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none. */
 inline const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out) { return nvol_find_byteset_pair_mask_raw_ptr(st, start, end, out); }
 
+/* 1 if a[0..len) == b[0..len), else 0; the time depends on len only. */
+inline uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_) {
+    uint8_t d = 0u;
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        d = (d | ((*((a + i))) ^ (*((b + i)))));
+        i = (i + ((size_t)1u));
+    }
+    return ((((uint32_t)(((uint32_t)(d)) - 1u)) >> 8u) & 1u);
+}
+
+/* Zeroes p[0..len) with stores no compiler may remove. */
+inline void nvol_wipe(uint8_t *p, size_t len_) {
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        *(volatile uint8_t *)((p + i)) = (uint8_t)(0u);
+        i = (i + ((size_t)1u));
+    }
+}
+
 #elif defined(__aarch64__) || defined(_M_ARM64)
 inline constexpr uint8_t nvol_tbl_rank[256] = {
     55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43,
@@ -12707,6 +12727,26 @@ inline const uint8_t * nvol_find_byteset_pair_raw(const uint8_t *st, const uint8
 
 /* Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none. */
 inline const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out) { return nvol_find_byteset_pair_mask_entry_neon(st, start, end, out); }
+
+/* 1 if a[0..len) == b[0..len), else 0; the time depends on len only. */
+inline uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_) {
+    uint8_t d = 0u;
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        d = (d | ((*((a + i))) ^ (*((b + i)))));
+        i = (i + ((size_t)1u));
+    }
+    return ((((uint32_t)(((uint32_t)(d)) - 1u)) >> 8u) & 1u);
+}
+
+/* Zeroes p[0..len) with stores no compiler may remove. */
+inline void nvol_wipe(uint8_t *p, size_t len_) {
+    size_t i = ((size_t)0u);
+    while (i < len_) {
+        *(volatile uint8_t *)((p + i)) = (uint8_t)(0u);
+        i = (i + ((size_t)1u));
+    }
+}
 
 #else
 #  error "NVOL: unsupported architecture (x86_64 and aarch64 are generated)"

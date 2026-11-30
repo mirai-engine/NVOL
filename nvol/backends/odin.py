@@ -284,6 +284,8 @@ class OdinPrinter(Printer):
                 self.line("}")
             elif isinstance(s, ir.Return):
                 self.line("return" if s.value is None else f"return {self.e(s.value)}")
+            elif isinstance(s, ir.Store8) and s.volatile:
+                self.line(f"intrinsics.volatile_store(&({self.e(s.ptr)})[0], u8({self.e(s.value)}))")
             elif isinstance(s, ir.Store8):
                 self.line(f"{self.e(s.ptr)}[0] = u8({self.e(s.value)})")
             elif isinstance(s, ir.Store32):

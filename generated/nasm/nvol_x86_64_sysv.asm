@@ -53746,6 +53746,45 @@ L.nvol_find_byteset_pair_mask_raw_resolve:
     pop rdi
     jmp qword [rel L.nvol_find_byteset_pair_mask_raw_ptr]
 
+global nvol_ct_eq:function 52
+nvol_ct_eq:
+L.nvol_ct_eq:
+    xor eax, eax
+    xor ecx, ecx
+    cmp rcx, rdx
+    jae strict short L.nvol_ct_eq + 41
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L2:
+    movzx r8d, byte [rdi + rcx]
+    movzx r9d, byte [rsi + rcx]
+    xor r8, r9
+    or rax, r8
+    add rcx, 1
+    cmp rcx, rdx
+    jb strict short L.nvol_ct_eq + 16
+; .L3:
+    sub eax, 1
+    shr rax, 8
+    and eax, 1
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
+global nvol_wipe:function 30
+nvol_wipe:
+L.nvol_wipe:
+    xor eax, eax
+    cmp rax, rsi
+    jae strict short L.nvol_wipe + 29
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L2:
+    mov byte [rdi + rax], 0
+    add rax, 1
+    cmp rax, rsi
+    jb strict short L.nvol_wipe + 16
+; .L3:
+    ret
+
 align 8
 nvol_fntbl_teddy:
     dd L.nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy
@@ -54994,3 +55033,13 @@ nvol_cie:
     dd L.nvol_find_byteset_pair_mask_raw_resolve - $
     dd 64
     db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 16
+    dd $ - nvol_cie
+    dd L.nvol_ct_eq - $
+    dd 52
+    db 0, 0, 0, 0
+    dd 16
+    dd $ - nvol_cie
+    dd L.nvol_wipe - $
+    dd 30
+    db 0, 0, 0, 0

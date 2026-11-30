@@ -8354,6 +8354,26 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_find_byteset_pair_mask_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 { return nvol_find_byteset_pair_mask_raw_ptr(st, start, end, out) }
 
+	// 1 if a[0..len) == b[0..len), else 0; the time depends on len only.
+	nvol_ct_eq :: proc "contextless" (a: [^]u8, b: [^]u8, len_: uint) -> u32 #no_bounds_check {
+		d: u8 = u8(0)
+		i: uint = uint(0)
+		for (i < len_) {
+			d = (d | (a[i:][0] ~ b[i:][0]))
+			i = (i + uint(1))
+		}
+		return (((u32(d) - u32(1)) >> u32(8)) & u32(1))
+	}
+
+	// Zeroes p[0..len) with stores no compiler may remove.
+	nvol_wipe :: proc "contextless" (p: [^]u8, len_: uint) #no_bounds_check {
+		i: uint = uint(0)
+		for (i < len_) {
+			intrinsics.volatile_store(&(p[i:])[0], u8(u8(0)))
+			i = (i + uint(1))
+		}
+	}
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -12860,6 +12880,26 @@ when ODIN_ARCH == .amd64 {
 
 	// Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none.
 	nvol_find_byteset_pair_mask_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 { return nvol_find_byteset_pair_mask_entry_neon(st, start, end, out) }
+
+	// 1 if a[0..len) == b[0..len), else 0; the time depends on len only.
+	nvol_ct_eq :: proc "contextless" (a: [^]u8, b: [^]u8, len_: uint) -> u32 #no_bounds_check {
+		d: u8 = u8(0)
+		i: uint = uint(0)
+		for (i < len_) {
+			d = (d | (a[i:][0] ~ b[i:][0]))
+			i = (i + uint(1))
+		}
+		return (((u32(d) - u32(1)) >> u32(8)) & u32(1))
+	}
+
+	// Zeroes p[0..len) with stores no compiler may remove.
+	nvol_wipe :: proc "contextless" (p: [^]u8, len_: uint) #no_bounds_check {
+		i: uint = uint(0)
+		for (i < len_) {
+			intrinsics.volatile_store(&(p[i:])[0], u8(u8(0)))
+			i = (i + uint(1))
+		}
+	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {

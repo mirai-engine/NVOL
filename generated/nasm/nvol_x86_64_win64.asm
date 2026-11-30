@@ -138,6 +138,8 @@ section .drectve info
     db "-export:nvol_find_not_byteset_raw "
     db "-export:nvol_find_byteset_pair_raw "
     db "-export:nvol_find_byteset_pair_mask_raw "
+    db "-export:nvol_ct_eq "
+    db "-export:nvol_wipe "
 section .text align=64
 
 global nvol_memchr_scalar
@@ -54627,6 +54629,44 @@ nvol_find_byteset_pair_mask_raw_resolve:
     pop rcx
     jmp qword [rel nvol_find_byteset_pair_mask_raw_ptr]
 .unwind_end:
+
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_ct_eq
+nvol_ct_eq:
+    xor eax, eax
+    xor r9d, r9d
+    cmp r9, r8
+    jae strict short .L3
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+.L2:
+    movzx r10d, byte [rcx + r9]
+    movzx r11d, byte [rdx + r9]
+    xor r10, r11
+    or rax, r10
+    add r9, 1
+    cmp r9, r8
+    jb strict short .L2
+.L3:
+    sub eax, 1
+    shr rax, 8
+    and eax, 1
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
+global nvol_wipe
+nvol_wipe:
+    xor eax, eax
+    cmp rax, rdx
+    jae strict short .L3
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+.L2:
+    mov byte [rcx + rax], 0
+    add rax, 1
+    cmp rax, rdx
+    jb strict short .L2
+.L3:
+    ret
 
 align 8
 nvol_fntbl_teddy:

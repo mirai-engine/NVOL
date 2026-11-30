@@ -36,6 +36,8 @@ _DRECTVE SEGMENT INFO ALIAS(".drectve")
     DB "-export:nvol_find_not_byteset_raw "
     DB "-export:nvol_find_byteset_pair_raw "
     DB "-export:nvol_find_byteset_pair_mask_raw "
+    DB "-export:nvol_ct_eq "
+    DB "-export:nvol_wipe "
 _DRECTVE ENDS
 _NVOLK SEGMENT ALIGN(64) READ ALIAS(".rdata") 'CONST'
 ALIGN 32
@@ -55583,6 +55585,44 @@ L_done:
     pop rcx
     jmp qword ptr [nvol_find_byteset_pair_mask_raw_ptr]
 nvol_find_byteset_pair_mask_raw_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_ct_eq PROC PUBLIC
+    xor eax, eax
+    xor r9d, r9d
+    cmp r9, r8
+    jae SHORT L_L3
+    DB 102, 15, 31, 68, 0, 0
+L_L2:
+    movzx r10d, byte ptr [rcx + r9]
+    movzx r11d, byte ptr [rdx + r9]
+    xor r10, r11
+    or rax, r10
+    add r9, 1
+    cmp r9, r8
+    jb SHORT L_L2
+L_L3:
+    sub eax, 1
+    shr rax, 8
+    and eax, 1
+    ret
+nvol_ct_eq ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
+nvol_wipe PROC PUBLIC
+    xor eax, eax
+    cmp rax, rdx
+    jae SHORT L_L3
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L2:
+    mov byte ptr [rcx + rax], 0
+    add rax, 1
+    cmp rax, rdx
+    jb SHORT L_L2
+L_L3:
+    ret
+nvol_wipe ENDP
 
 ALIGN 8
 nvol_fntbl_teddy DD nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy

@@ -56900,6 +56900,53 @@ L.nvol_find_byteset_pair_mask_raw_resolve:
 .cfi_endproc
 .size nvol_find_byteset_pair_mask_raw_resolve, .-nvol_find_byteset_pair_mask_raw_resolve
 
+.globl nvol_ct_eq
+.type nvol_ct_eq, @function
+nvol_ct_eq:
+L.nvol_ct_eq:
+.cfi_startproc
+    xor %eax, %eax
+    xor %ecx, %ecx
+    cmp %rdx, %rcx
+    {disp8} jae .Lnvol_ct_eq.L3
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_ct_eq.L2:
+    movzbl (%rdi,%rcx), %r8d
+    movzbl (%rsi,%rcx), %r9d
+    xor %r9, %r8
+    or %r8, %rax
+    add $1, %rcx
+    cmp %rdx, %rcx
+    {disp8} jb .Lnvol_ct_eq.L2
+.Lnvol_ct_eq.L3:
+    sub $1, %eax
+    shr $8, %rax
+    and $1, %eax
+    ret
+.cfi_endproc
+.size nvol_ct_eq, .-nvol_ct_eq
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
+.globl nvol_wipe
+.type nvol_wipe, @function
+nvol_wipe:
+L.nvol_wipe:
+.cfi_startproc
+    xor %eax, %eax
+    cmp %rsi, %rax
+    {disp8} jae .Lnvol_wipe.L3
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_wipe.L2:
+    movb $0, (%rdi,%rax)
+    add $1, %rax
+    cmp %rsi, %rax
+    {disp8} jb .Lnvol_wipe.L2
+.Lnvol_wipe.L3:
+    ret
+.cfi_endproc
+.size nvol_wipe, .-nvol_wipe
+
 .p2align 3
 nvol_fntbl_teddy:
     .long L.nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy

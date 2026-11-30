@@ -21246,6 +21246,54 @@ L.nvol_find_byteset_pair_mask_raw:
 .cfi_endproc
 .size nvol_find_byteset_pair_mask_raw, .-nvol_find_byteset_pair_mask_raw
 
+    nop
+    nop
+    nop
+.globl nvol_ct_eq
+.type nvol_ct_eq, %function
+nvol_ct_eq:
+L.nvol_ct_eq:
+.cfi_startproc
+    movz w9, #0
+    movz w10, #0
+    cmp x10, x2
+    b.hs .Lnvol_ct_eq.L3
+.Lnvol_ct_eq.L2:
+    ldrb w11, [x0, x10]
+    ldrb w12, [x1, x10]
+    eor x11, x11, x12
+    orr x9, x9, x11
+    add x10, x10, #1
+    cmp x10, x2
+    b.lo .Lnvol_ct_eq.L2
+.Lnvol_ct_eq.L3:
+    sub w9, w9, #1
+    lsr x9, x9, #8
+    and x0, x9, #1
+    ret
+.cfi_endproc
+.size nvol_ct_eq, .-nvol_ct_eq
+
+    nop
+.globl nvol_wipe
+.type nvol_wipe, %function
+nvol_wipe:
+L.nvol_wipe:
+.cfi_startproc
+    movz w9, #0
+    cmp x9, x1
+    b.hs .Lnvol_wipe.L3
+    nop
+.Lnvol_wipe.L2:
+    strb wzr, [x0, x9]
+    add x9, x9, #1
+    cmp x9, x1
+    b.lo .Lnvol_wipe.L2
+.Lnvol_wipe.L3:
+    ret
+.cfi_endproc
+.size nvol_wipe, .-nvol_wipe
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy
