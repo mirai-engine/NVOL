@@ -825,7 +825,9 @@ mostly new primitives, in the current style (each primitive names its lane width
     (`nvol/asm/ctcheck.py`), both in `python -m nvol check`; valgrind memcheck on 11 x86-64
     builds of every language (`harness/ct/`, the verify step `ct`, WSL archlinux). aarch64 is
     not run under valgrind (no valgrind under QEMU's user mode); the second layer covers it.
-- **C1b. The ChaCha family's oracles** (on `feat/crypto-ct`; added 2026-11-30 by the
+- **C1b. The ChaCha family's oracles. Done 2026-11-30** (2ce2c3e, ac5c0d2, on `feat/crypto-ct`:
+  the oracles with 1106 document vectors, and 15000/15000 equal against libsodium, BLAKE2's SSE
+  code, RustCrypto's chacha20 and rand_chacha). Added 2026-11-30 by the
   maintainer: "ChaCha20 and its family, even for other uses"). The family, as read here: the
   same core at 8 and 12 rounds (ChaCha8 and ChaCha12, the random-number generators of Rust's
   `rand_chacha` and Go's `ChaCha8Rand`); its parent Salsa20 (20, 12 and 8 rounds), HSalsa20 and
