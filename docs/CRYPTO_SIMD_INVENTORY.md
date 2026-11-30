@@ -224,3 +224,11 @@ derive-key outputs.
    the AVX2 8-way `hash_many`. A multi-threaded BLAKE3 (Rust's rayon, C's TBB) is out of scope.
 8. **NEON has no speed bar** (QEMU only), and for ChaCha20 and Poly1305 no reference at all:
    its oracles are the specifications and the x86 paths.
+
+## Problems found in the documents
+
+Recorded here first; nothing is reported upstream until NVOL and grepper are finished.
+
+| # | Document | Problem | Status |
+|---|---|---|---|
+| D1 | draft-irtf-cfrg-aegis-aead-18, 4.2 (AEGIS-256 decryption) | `ct_blocks = Split(ZeroPad(ct, 128), 128)`: taken literally, a partial last block goes through Dec padded with zeros and then again through DecPartial, and the message comes out longer than the ciphertext. 3.2 (AEGIS-128L) has `Split(ct, 256)`, and the draft's own AEGIS-256 vectors (A.3.5, a 14-byte message) need that form. The oracle follows 3.2 for both. | already fixed upstream: the editor's copy (cfrg/draft-irtf-cfrg-aegis-aead, `draft-irtf-cfrg-aegis-aead.md`) has `Split(ct, 128)`; nothing to report |

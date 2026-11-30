@@ -14,10 +14,14 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 - GCM: SP 800-38D (sections 6-7), the multiplication bit by bit as Algorithm 1;
 - XTS-AES: IEEE Std 1619-2007 as SP 800-38E approves it (see its section below);
 - BLAKE3: the BLAKE3 specification (O'Connor, Aumasson, Neves, Wilcox-O'Hearn; version
-  20211102173700, github.com/BLAKE3-team/BLAKE3-specs), section 2, its tree built by recursion from the rule of 2.1.
+  20211102173700, github.com/BLAKE3-team/BLAKE3-specs), section 2, its tree built by
+  recursion from the rule of 2.1;
+- AEGIS-128L and AEGIS-256: draft-irtf-cfrg-aegis-aead-18, sections 2-4 (with 3.2's form of
+  decryption for both; see _aegis_open).
 
 Nothing here is constant time or fast; it is what the kernels are checked against.
-Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py).
+Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py, test_oracle_aes.py,
+test_oracle_blake3.py, test_oracle_aegis.py).
 """
 import struct
 
@@ -579,3 +583,193 @@ def blake3_derive_key(context: bytes, material: bytes, out_len: int = 32) -> byt
     for hashing the material under DERIVE_KEY_MATERIAL."""
     ck = _b3_tree(list(B3_IV), context, 0, DERIVE_KEY_CONTEXT).root_output(32)
     return _b3_tree(list(struct.unpack("<8I", ck)), material, 0, DERIVE_KEY_MATERIAL).root_output(out_len)
+
+
+# ---- AEGIS-128L and AEGIS-256 (draft-irtf-cfrg-aegis-aead-18, sections 2-4) ----
+
+AEGIS_C0 = bytes.fromhex("000101020305080d1522375990e97962")
+AEGIS_C1 = bytes.fromhex("db3d18556dc22ff12011314273b528dd")
+
+
+def _bxor(*bs: bytes) -> bytes:
+    out = bytes(len(bs[0]))
+    for b in bs:
+        out = bytes(x ^ y for x, y in zip(out, b))
+    return out
+
+
+def _band(a: bytes, b: bytes) -> bytes:
+    return bytes(x & y for x, y in zip(a, b))
+
+
+def aes_round(block: bytes, rk: bytes) -> bytes:
+    """Section 2's AESRound: SubBytes, ShiftRows, MixColumns, then XOR with the round key
+    (one middle round of FIPS 197's cipher)."""
+    s = _mix_columns(_shift_rows([SBOX[b] for b in block]), MIX)
+    return bytes(x ^ y for x, y in zip(s, rk))
+
+
+def _zero_pad(b: bytes, n: int) -> bytes:
+    return b + bytes(-len(b) % n)
+
+
+def _aegis_lengths(ad: bytes, msg_len: int) -> bytes:
+    return struct.pack("<QQ", 8 * len(ad), 8 * msg_len)
+
+
+class _Aegis128L:
+    """Section 3: eight AES blocks; 256-bit input blocks."""
+    RATE, KEY, NONCE = 32, 16, 16
+
+    def __init__(self, key: bytes, nonce: bytes):
+        kn = _bxor(key, nonce)
+        self.s = [kn, AEGIS_C1, AEGIS_C0, AEGIS_C1, kn,
+                  _bxor(key, AEGIS_C0), _bxor(key, AEGIS_C1), _bxor(key, AEGIS_C0)]
+        for _ in range(10):
+            self.update(nonce, key)
+
+    def update(self, m0: bytes, m1: bytes) -> None:
+        """Section 3.3."""
+        s = self.s
+        self.s = [aes_round(s[7], _bxor(s[0], m0)), aes_round(s[0], s[1]), aes_round(s[1], s[2]),
+                  aes_round(s[2], s[3]), aes_round(s[3], _bxor(s[4], m1)), aes_round(s[4], s[5]),
+                  aes_round(s[5], s[6]), aes_round(s[6], s[7])]
+
+    def absorb(self, a: bytes) -> None:
+        self.update(a[:16], a[16:])
+
+    def _z(self) -> bytes:
+        s = self.s
+        return _bxor(s[1], s[6], _band(s[2], s[3])) + _bxor(s[2], s[5], _band(s[6], s[7]))
+
+    def enc(self, x: bytes) -> bytes:
+        """Section 3.6."""
+        c = _bxor(x, self._z())
+        self.update(x[:16], x[16:])
+        return c
+
+    def dec(self, c: bytes) -> bytes:
+        """Section 3.7."""
+        x = _bxor(c, self._z())
+        self.update(x[:16], x[16:])
+        return x
+
+    def dec_partial(self, cn: bytes) -> bytes:
+        """Section 3.8: the tail is zero-padded, decrypted, truncated, and the truncated
+        plaintext (zero-padded again) is what updates the state."""
+        xn = _bxor(_zero_pad(cn, 32), self._z())[:len(cn)]
+        v = _zero_pad(xn, 32)
+        self.update(v[:16], v[16:])
+        return xn
+
+    def finalize(self, ad: bytes, msg_len: int, tag_len: int) -> bytes:
+        """Section 3.9."""
+        t = _bxor(self.s[2], _aegis_lengths(ad, msg_len))
+        for _ in range(7):
+            self.update(t, t)
+        s = self.s
+        if tag_len == 16:
+            return _bxor(*s[0:7])
+        return _bxor(*s[0:4]) + _bxor(*s[4:8])
+
+
+class _Aegis256:
+    """Section 4: six AES blocks; 128-bit input blocks."""
+    RATE, KEY, NONCE = 16, 32, 32
+
+    def __init__(self, key: bytes, nonce: bytes):
+        k0, k1, n0, n1 = key[:16], key[16:], nonce[:16], nonce[16:]
+        self.s = [_bxor(k0, n0), _bxor(k1, n1), AEGIS_C1, AEGIS_C0, _bxor(k0, AEGIS_C0), _bxor(k1, AEGIS_C1)]
+        for _ in range(4):
+            for m in (k0, k1, _bxor(k0, n0), _bxor(k1, n1)):
+                self.update(m)
+
+    def update(self, m: bytes) -> None:
+        """Section 4.3."""
+        s = self.s
+        self.s = [aes_round(s[5], _bxor(s[0], m))] + [aes_round(s[i - 1], s[i]) for i in range(1, 6)]
+
+    def absorb(self, a: bytes) -> None:
+        self.update(a)
+
+    def _z(self) -> bytes:
+        s = self.s
+        return _bxor(s[1], s[4], s[5], _band(s[2], s[3]))
+
+    def enc(self, x: bytes) -> bytes:
+        """Section 4.6: z is taken before the update."""
+        z = self._z()
+        self.update(x)
+        return _bxor(x, z)
+
+    def dec(self, c: bytes) -> bytes:
+        x = _bxor(c, self._z())
+        self.update(x)
+        return x
+
+    def dec_partial(self, cn: bytes) -> bytes:
+        xn = _bxor(_zero_pad(cn, 16), self._z())[:len(cn)]
+        self.update(_zero_pad(xn, 16))
+        return xn
+
+    def finalize(self, ad: bytes, msg_len: int, tag_len: int) -> bytes:
+        """Section 4.9."""
+        t = _bxor(self.s[3], _aegis_lengths(ad, msg_len))
+        for _ in range(7):
+            self.update(t)
+        s = self.s
+        if tag_len == 16:
+            return _bxor(*s[0:6])
+        return _bxor(*s[0:3]) + _bxor(*s[3:6])
+
+
+def _aegis_state(cls, key: bytes, nonce: bytes, tag_len: int):
+    if len(key) != cls.KEY or len(nonce) != cls.NONCE:
+        raise ValueError("AEGIS: %d-byte key and nonce" % cls.KEY)
+    if tag_len not in (16, 32):
+        raise ValueError("AEGIS: the tag is 16 or 32 bytes")
+    return cls(key, nonce)
+
+
+def _aegis_seal(cls, key, nonce, ad, msg, tag_len):
+    """Sections 3.1 / 4.1."""
+    st = _aegis_state(cls, key, nonce, tag_len)
+    r = cls.RATE
+    for i in range(0, len(ad), r):
+        st.absorb(_zero_pad(ad[i:i + r], r))
+    ct = b"".join(st.enc(_zero_pad(msg[i:i + r], r)) for i in range(0, len(msg), r))
+    return ct[:len(msg)], st.finalize(ad, len(msg), tag_len)
+
+
+def _aegis_open(cls, key, nonce, ad, ct, tag):
+    """Sections 3.2 / 4.2. Whole blocks go through Dec and the tail through DecPartial;
+    draft -18's 4.2 writes Split(ZeroPad(ct, 128), 128), which would also put the tail through
+    Dec, against 3.2's Split(ct, 256) and the vectors: this follows 3.2."""
+    st = _aegis_state(cls, key, nonce, len(tag))
+    r = cls.RATE
+    for i in range(0, len(ad), r):
+        st.absorb(_zero_pad(ad[i:i + r], r))
+    whole = len(ct) - len(ct) % r
+    msg = b"".join(st.dec(ct[i:i + r]) for i in range(0, whole, r))
+    if whole < len(ct):
+        msg += st.dec_partial(ct[whole:])
+    if st.finalize(ad, len(msg), len(tag)) != tag:
+        return None
+    return msg
+
+
+def aegis128l_seal(key: bytes, nonce: bytes, ad: bytes, msg: bytes, tag_len: int = 16):
+    return _aegis_seal(_Aegis128L, key, nonce, ad, msg, tag_len)
+
+
+def aegis128l_open(key: bytes, nonce: bytes, ad: bytes, ct: bytes, tag: bytes):
+    """The plaintext, or None when the tag does not match (no plaintext is released)."""
+    return _aegis_open(_Aegis128L, key, nonce, ad, ct, tag)
+
+
+def aegis256_seal(key: bytes, nonce: bytes, ad: bytes, msg: bytes, tag_len: int = 16):
+    return _aegis_seal(_Aegis256, key, nonce, ad, msg, tag_len)
+
+
+def aegis256_open(key: bytes, nonce: bytes, ad: bytes, ct: bytes, tag: bytes):
+    return _aegis_open(_Aegis256, key, nonce, ad, ct, tag)
