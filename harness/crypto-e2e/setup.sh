@@ -5,6 +5,7 @@
 #
 #   bash harness/crypto-e2e/setup.sh           # clone (once), build, and build $W/bench
 #   $W/bench [substring]                       # every row, or only the ops containing it
+#   bash harness/crypto-e2e/oracle-diff.sh     # the oracle against the three (oracle_diff.py)
 #
 # Needs git, gcc, cmake, nasm, make. Clones are made here, not copied from a Windows checkout,
 # whose CRLF endings break libsodium's configure.
