@@ -2,7 +2,7 @@
 // run-valgrind.sh with rustc, the generated module included by path, poison.c linked.
 #[path = "nvol.rs"]
 mod nvol;
-use nvol::raw::{nvol_ct_eq, nvol_wipe};
+use nvol::raw::*;
 
 extern "C" {
     fn nvol_ct_secret(p: *const u8, n: usize);
@@ -60,6 +60,55 @@ fn main() {
             if bad != 0 { failures += 1; eprintln!("FAIL wipe n={n} off={off}: {bad} bytes wrong"); }
         }
     }
+    // ChaCha: driver.c's cases (round trips with the key and the message secret, the
+    // deterministic stream against the IETF stream of zeros, RFC 8439 A.1 #1)
+    for &n in &[0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031] {
+        let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+        let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
+        let m: Vec<u8> = (0..n).map(|_| rnd()).collect();
+        let (mut c, mut d) = (vec![0u8; n + 1], vec![0u8; n + 1]);
+        unsafe {
+            nvol_ct_secret(key.as_ptr(), 32);
+            nvol_ct_secret(m.as_ptr(), n);
+            for f in 0..7 {
+                for pass in 0..2 {
+                    let (src, dst) = if pass == 0 { (m.as_ptr(), c.as_mut_ptr()) } else { (c.as_ptr(), d.as_mut_ptr()) };
+                    let (k, nn) = (key.as_ptr(), nonce.as_ptr());
+                    match f {
+                        0 => { nvol_chacha_ietf_xor(dst, src, n, k, nn, 9, 8); }
+                        1 => { nvol_chacha_xor(dst, src, n, k, nn, 0xFFFF_FFFE, 12); }
+                        2 => { nvol_chacha20_ietf_xor(dst, src, n, k, nn, 1); }
+                        3 => { nvol_chacha20_xor(dst, src, n, k, nn, 0xFFFF_FFFE); }
+                        4 => { nvol_xchacha20_xor(dst, src, n, k, nn, 0xFFFF_FFFE); }
+                        5 => { nvol_chacha_xor(dst, src, n, k, nn, 0, 20); }
+                        _ => { nvol_chacha_ietf_xor(dst, src, n, k, nn, 0, 12); }
+                    }
+                }
+                nvol_ct_public(d.as_ptr(), n);
+                nvol_ct_public(m.as_ptr(), n);
+                if d[..n] != m[..] { failures += 1; eprintln!("FAIL chacha function {f} n={n}"); }
+                nvol_ct_secret(m.as_ptr(), n);
+            }
+            let mut sub = [0u8; 32];
+            nvol_hchacha20(sub.as_mut_ptr(), key.as_ptr(), nonce.as_ptr());
+            let z = vec![0u8; n + 1];
+            nvol_random_deterministic(d.as_mut_ptr(), n, key.as_ptr());
+            nvol_chacha20_ietf_xor(c.as_mut_ptr(), z.as_ptr(), n, key.as_ptr(), b"LibsodiumDRG".as_ptr(), 0);
+            nvol_ct_public(c.as_ptr(), n);
+            nvol_ct_public(d.as_ptr(), n);
+            if c[..n] != d[..n] { failures += 1; eprintln!("FAIL random_deterministic n={n}"); }
+            nvol_ct_public(key.as_ptr(), 32);
+            nvol_ct_public(m.as_ptr(), n);
+        }
+    }
+    let (key, nonce, z) = ([0u8; 32], [0u8; 12], [0u8; 64]);
+    let mut c = [0u8; 64];
+    unsafe {
+        nvol_ct_secret(key.as_ptr(), 32);
+        nvol_chacha20_ietf_xor(c.as_mut_ptr(), z.as_ptr(), 64, key.as_ptr(), nonce.as_ptr(), 0);
+        nvol_ct_public(c.as_ptr(), 64);
+    }
+    if c[..8] != [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90] { failures += 1; eprintln!("FAIL chacha20 RFC 8439 A.1 #1"); }
     if failures != 0 { std::process::exit(1); }
     println!("ct functions under valgrind: ok");
 }

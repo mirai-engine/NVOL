@@ -5,7 +5,8 @@
 # computed from a secret; a build passes when valgrind reports nothing and the driver's checks
 # pass. Linux only (from Windows through WSL, see harness/verify.sh's ct step).
 #
-# Builds: the C with GCC and Clang at -O2 and -O3 -march=native; the C++ header with g++ and
+# Builds: the C with GCC and Clang at -O2 and -O3 -march=native (with the test hook, so the
+# ChaCha cases run on the SSE2, SSSE3 and AVX2 paths: valgrind's CPU has AVX2); the C++ header with g++ and
 # clang++; NVOL's own assembly (System V) from NASM and GNU as, with its C glue; the Rust with
 # rustc -O; the Odin with -o:speed and -o:none. aarch64 is not run: valgrind does not run
 # under QEMU's user mode (the A64 code is checked by the second layer, nvol/asm/ctcheck.py).
@@ -35,7 +36,7 @@ run() {    # NAME BINARY: every build runs, the failures are counted
 for cc in gcc clang; do
     for opt in "-O2" "-O3 -march=native"; do
         # shellcheck disable=SC2086
-        $cc $opt -std=c99 -Wall -Wextra -Werror -o "$W/c" -I"$G/c" "$HERE/driver.c" "$G/c/nvol.c" "$W/poison.o"
+        $cc $opt -std=c99 -Wall -Wextra -Werror -DNVOL_TESTING -o "$W/c" -I"$G/c" "$HERE/driver.c" "$G/c/nvol.c" "$W/poison.o"
         run "C, $cc $opt" "$W/c"
     done
 done
@@ -46,7 +47,7 @@ done
 nasm -f elf64 "$G/nasm/nvol_x86_64_sysv.asm" -o "$W/nasm.o"
 as --64 -o "$W/gas.o" "$G/gas/nvol_x86_64_sysv.s"
 for syntax in nasm gas; do
-    gcc -O2 -std=c99 -o "$W/asm" -I"$G/$syntax" "$HERE/driver.c" "$G/$syntax/nvol.c" "$W/$syntax.o" "$W/poison.o"
+    gcc -O2 -std=c99 -DNVOL_TESTING -o "$W/asm" -I"$G/$syntax" "$HERE/driver.c" "$G/$syntax/nvol.c" "$W/$syntax.o" "$W/poison.o"
     run "NVOL's assembly, $syntax (System V)" "$W/asm"
 done
 cp "$G/rust/nvol.rs" "$HERE/driver.rs" "$W/"

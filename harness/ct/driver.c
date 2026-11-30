@@ -15,6 +15,9 @@ extern "C" {
 void nvol_ct_secret(const void *p, size_t n);
 void nvol_ct_public(const void *p, size_t n);
 int nvol_ct_under_valgrind(void);
+#ifdef NVOL_TESTING
+void nvol_test_set_avx2(int v);     /* the generated C's test hook */
+#endif
 #ifdef NVOL_CT_CPP
 }
 #endif
@@ -34,8 +37,74 @@ static uint32_t eq(const uint8_t *a, const uint8_t *b, size_t n) {
     return r;
 }
 
+/* ChaCha (nvol/kernels/chacha.py): the key, the seed and the message secret. Each function run
+ * twice gives the message back; the deterministic stream is the IETF stream of zeros under the
+ * nonce "LibsodiumDRG"; RFC 8439 A.1 #1 (zero key and nonce, counter 0) gives its key stream. */
+static void chacha_cases(void) {
+    static const size_t lens[] = {0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031};
+    static uint8_t key[32], nonce[24], m[1100], c[1100], d[1100], z[1100], sub[32];
+    static const uint8_t a11[8] = {0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90};
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < 24; i++) nonce[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        for (int f = 0; f < 11; f++) {
+            static const uint32_t R[3] = {8, 12, 20};
+            uint32_t r = R[f % 3];
+            for (int pass = 0; pass < 2; pass++) {
+                const uint8_t *in = pass ? c : m;
+                uint8_t *out = pass ? d : c;
+                uint64_t c64 = 0xFFFFFFFEu;          /* crosses 2^32: the carry into word 13 */
+                switch (f) {
+                case 0: case 1: case 2: nvol_chacha_ietf_xor(out, in, n, key, nonce, 9, r); break;
+                case 3: case 4: case 5: nvol_chacha_xor(out, in, n, key, nonce, c64, r); break;
+                case 6: nvol_chacha20_ietf_xor(out, in, n, key, nonce, 1); break;
+                case 7: nvol_chacha20_xor(out, in, n, key, nonce, c64); break;
+                case 8: nvol_xchacha20_xor(out, in, n, key, nonce, c64); break;
+                case 9: nvol_xchacha20_xor(out, in, n, key, nonce, 0); break;
+                default: nvol_chacha20_xor(out, in, n, key, nonce, 0); break;
+                }
+            }
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(!memcmp(d, m, n), "chacha function %d n=%zu: no round trip", f, n);
+            nvol_ct_secret(m, n);
+        }
+        nvol_hchacha20(sub, key, nonce);
+        nvol_random_deterministic(d, n, key);
+        memset(z, 0, n);
+        nvol_chacha20_ietf_xor(c, z, n, key, (const uint8_t *)"LibsodiumDRG", 0);
+        nvol_ct_public(c, n);
+        nvol_ct_public(d, n);
+        CHECK(!memcmp(c, d, n), "random_deterministic n=%zu", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+    }
+    memset(key, 0, 32);
+    memset(nonce, 0, 12);
+    memset(z, 0, 64);
+    nvol_ct_secret(key, 32);
+    nvol_chacha20_ietf_xor(c, z, 64, key, nonce, 0);
+    nvol_ct_public(c, 64);
+    CHECK(!memcmp(c, a11, 8), "chacha20 RFC 8439 A.1 #1");
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
+#ifdef NVOL_TESTING
+    /* every x86 path, SSE2 (3), SSSE3 (0), AVX2 (1): valgrind's CPU has AVX2 */
+    static const int paths[] = {3, 0, 1};
+    for (int pi = 0; pi < 3; pi++) {
+        nvol_test_set_avx2(paths[pi]);
+        chacha_cases();
+    }
+    nvol_test_set_avx2(-1);
+#else
+    chacha_cases();
+#endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};
     for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {

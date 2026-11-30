@@ -59,7 +59,7 @@ A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx",
             # phase C's lane primitives (nvol/lanes.py)
             "ror", "rev", "umulh", "vadd4s", "vzip1s", "vzip2s", "vzip1d", "vzip2d", "vshl4s",
             "vushr4s", "vshl2d", "vushr2d", "vsri4s", "vsri2d", "vrev32h", "vrev64s", "vxtn",
-            "vumull", "dup4s", "vinsd1"}
+            "vumull", "dup4s", "vinsd1", "veor"}
 A64_SETCC = {"cset"}
 A64_CMOV = {"csel", "csinv"}
 A64_STORES = {"str", "strb", "stp"}
@@ -196,6 +196,9 @@ class _Check:
 
     def call(self, k: int, ins, st: _State) -> None:
         target = ins.args[0].name if ins.args and isinstance(ins.args[0], Lab) else None
+        sym = ins.args[0].sym if ins.args and isinstance(ins.args[0], Mem) else None
+        if isinstance(sym, str) and sym.endswith("_ptr"):
+            target = sym[:-4]       # through a dispatched function's pointer (lower._target)
         g = None
         if target and self.mod:
             try:
@@ -262,7 +265,7 @@ def check_module(mod: ir.Module) -> list:
     abis = ("aapcs64",) if getattr(mod, "arch", "x86_64") == "aarch64" else ("sysv", "win64")
     out = []
     for f in mod.functions:
-        if f.ct:
+        if f.ct and not f.ifunc:       # a dispatcher has no code of its own (the IR check checks it)
             for a in abis:
                 out += check_function(f, a, mod)
     return out

@@ -58,6 +58,55 @@ main :: proc() {
 			if bad != 0 { failures += 1; fmt.eprintln("FAIL wipe n=", n, "off=", off, ":", bad, "bytes wrong") }
 		}
 	}
+	// ChaCha: driver.c's cases (round trips with the key and the message secret, the
+	// deterministic stream against the IETF stream of zeros, RFC 8439 A.1 #1)
+	key, nonce: [32]u8
+	m, c, d, z: [1100]u8
+	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031}) {
+		for i in 0 ..< 32 { key[i] = rnd() }
+		for i in 0 ..< 24 { nonce[i] = rnd() }
+		for i in 0 ..< n { m[i] = rnd() }
+		N := uint(n)
+		nvol_ct_secret(&key[0], 32)
+		nvol_ct_secret(&m[0], N)
+		for f in 0 ..< 7 {
+			for pass in 0 ..< 2 {
+				src := pass == 0 ? raw_data(m[:]) : raw_data(c[:])
+				dst := pass == 0 ? raw_data(c[:]) : raw_data(d[:])
+				k, nn := raw_data(key[:]), raw_data(nonce[:])
+				switch f {
+				case 0: nvol.nvol_chacha_ietf_xor(dst, src, N, k, nn, 9, 8)
+				case 1: nvol.nvol_chacha_xor(dst, src, N, k, nn, 0xFFFF_FFFE, 12)
+				case 2: nvol.nvol_chacha20_ietf_xor(dst, src, N, k, nn, 1)
+				case 3: nvol.nvol_chacha20_xor(dst, src, N, k, nn, 0xFFFF_FFFE)
+				case 4: nvol.nvol_xchacha20_xor(dst, src, N, k, nn, 0xFFFF_FFFE)
+				case 5: nvol.nvol_chacha_xor(dst, src, N, k, nn, 0, 20)
+				case: nvol.nvol_chacha_ietf_xor(dst, src, N, k, nn, 0, 12)
+				}
+			}
+			nvol_ct_public(&d[0], N)
+			nvol_ct_public(&m[0], N)
+			if string(d[:n]) != string(m[:n]) { failures += 1; fmt.eprintln("FAIL chacha function", f, "n=", n) }
+			nvol_ct_secret(&m[0], N)
+		}
+		sub: [32]u8
+		nvol.nvol_hchacha20(raw_data(sub[:]), raw_data(key[:]), raw_data(nonce[:]))
+		drg := "LibsodiumDRG"
+		nvol.nvol_random_deterministic(raw_data(d[:]), N, raw_data(key[:]))
+		nvol.nvol_chacha20_ietf_xor(raw_data(c[:]), raw_data(z[:]), N, raw_data(key[:]), raw_data(drg), 0)
+		nvol_ct_public(&c[0], N)
+		nvol_ct_public(&d[0], N)
+		if string(c[:n]) != string(d[:n]) { failures += 1; fmt.eprintln("FAIL random_deterministic n=", n) }
+		nvol_ct_public(&key[0], 32)
+		nvol_ct_public(&m[0], N)
+	}
+	k0, n0: [32]u8
+	z0, c0: [64]u8
+	nvol_ct_secret(&k0[0], 32)
+	nvol.nvol_chacha20_ietf_xor(raw_data(c0[:]), raw_data(z0[:]), 64, raw_data(k0[:]), raw_data(n0[:]), 0)
+	nvol_ct_public(&c0[0], 64)
+	a11 := [8]u8{0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90}
+	if string(c0[:8]) != string(a11[:]) { failures += 1; fmt.eprintln("FAIL chacha20 RFC 8439 A.1 #1") }
 	if failures != 0 { os.exit(1) }
 	fmt.println("ct functions under valgrind: ok")
 }

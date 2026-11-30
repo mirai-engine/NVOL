@@ -86,6 +86,20 @@ NVOL_API const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, cons
 NVOL_API uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_);
 /* Zeroes p[0..len) with stores no compiler may remove. */
 NVOL_API void nvol_wipe(uint8_t *p, size_t len_);
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0. */
+NVOL_API size_t nvol_chacha_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint32_t counter, uint32_t rounds);
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0. */
+NVOL_API size_t nvol_chacha_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t rounds);
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0. */
+NVOL_API size_t nvol_chacha20_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint32_t counter);
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0. */
+NVOL_API size_t nvol_chacha20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0. */
+NVOL_API size_t nvol_xchacha20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..32) = HChaCha20(key[0..32), in16[0..16)): XChaCha20's subkey */
+NVOL_API void nvol_hchacha20(uint8_t *out, const uint8_t *key, const uint8_t *in16);
+/* out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0. */
+NVOL_API size_t nvol_random_deterministic(uint8_t *out, size_t len_, const uint8_t *seed);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

@@ -157,6 +157,29 @@ def _overlap(A, B) -> bool:
     return False
 
 
+def share_slots(code: list, spilled) -> dict:
+    """Spill slots: v -> slot number, two registers sharing a slot when their live segments do
+    not overlap (as registers are shared). One slot each made a kernel with many short-lived
+    spills (ChaCha's vector cores) need a frame past the 4 KiB a Win64 frame may take without a
+    stack probe."""
+    ranges, succ = _blocks(code)
+    live_in, live_out = _liveness(code, ranges, succ)
+    segs = _segments(code, ranges, live_in, live_out)
+    order = sorted(spilled, key=lambda r: (segs[r][0][0] if segs.get(r) else -1, r.id))
+    slots, out = [], {}
+    for v in order:
+        sv = segs.get(v, [])
+        for k, members in enumerate(slots):
+            if not any(_overlap(sv, segs.get(w, [])) for w in members):
+                members.append(v)
+                out[v] = k
+                break
+        else:
+            out[v] = len(slots)
+            slots.append([v])
+    return out
+
+
 def _fixed(code):
     """Busy ranges of the physical registers the code names directly."""
     busy, cur = {}, {}

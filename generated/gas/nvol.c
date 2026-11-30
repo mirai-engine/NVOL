@@ -179,13 +179,17 @@ const uint8_t * nvol_find_byteset_pair_raw_resolve(const uint8_t *st, const uint
 typedef const uint8_t * (*nvol_find_byteset_pair_mask_raw_fn_t)(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out);
 extern nvol_find_byteset_pair_mask_raw_fn_t nvol_find_byteset_pair_mask_raw_ptr;
 const uint8_t * nvol_find_byteset_pair_mask_raw_resolve(const uint8_t *st, const uint8_t *start, const uint8_t *end, uint8_t *out);
+typedef size_t (*nvol_chacha_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
+extern nvol_chacha_core_fn_t nvol_chacha_core_ptr;
+size_t nvol_chacha_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
 
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
-    nvol_cpu_sse42_cache = v < 0 ? -1 : v >= 1;
+    nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
+    nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
     nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
     nvol_memrchr_raw_ptr = nvol_memrchr_raw_resolve;
     nvol_memchr2_raw_ptr = nvol_memchr2_raw_resolve;
@@ -202,13 +206,14 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_find_not_byteset_raw_ptr = nvol_find_not_byteset_raw_resolve;
     nvol_find_byteset_pair_raw_ptr = nvol_find_byteset_pair_raw_resolve;
     nvol_find_byteset_pair_mask_raw_ptr = nvol_find_byteset_pair_mask_raw_resolve;
+    nvol_chacha_core_ptr = nvol_chacha_core_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)
 /* kernels, entries and dispatch: nvol_aarch64_<abi>.s (NVOL assembly backend) */
 
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     (void)v;
 }

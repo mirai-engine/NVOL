@@ -28,6 +28,48 @@ NVOL_K7:
 .p2align 5
 NVOL_K8:
     .byte 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128
+.p2align 5
+NVOL_K9:
+    .byte 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
+.p2align 5
+NVOL_K10:
+    .byte 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
+.p2align 5
+NVOL_K11:
+    .byte 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
+.p2align 5
+NVOL_K12:
+    .byte 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
+.p2align 5
+NVOL_K13:
+    .byte 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0
+.p2align 5
+NVOL_K14:
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+.p2align 5
+NVOL_K15:
+    .byte 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+.p2align 5
+NVOL_K16:
+    .byte 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
+.p2align 5
+NVOL_K17:
+    .byte 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
+.p2align 5
+NVOL_K18:
+    .byte 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
+.p2align 5
+NVOL_K19:
+    .byte 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
+.p2align 5
+NVOL_K20:
+    .byte 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0
+.p2align 5
+NVOL_K21:
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+.p2align 5
+NVOL_K22:
+    .byte 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
 .p2align 6
 nvol_tbl_rank:
     .byte 55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43
@@ -159,6 +201,13 @@ L.nvol_find_byteset_pair_raw_ptr:
 nvol_find_byteset_pair_mask_raw_ptr:
 L.nvol_find_byteset_pair_mask_raw_ptr:
     .quad L.nvol_find_byteset_pair_mask_raw_resolve
+.p2align 3
+.globl nvol_chacha_core_ptr
+.type nvol_chacha_core_ptr, @object
+.hidden nvol_chacha_core_ptr
+nvol_chacha_core_ptr:
+L.nvol_chacha_core_ptr:
+    .quad L.nvol_chacha_core_resolve
 .section .note.GNU-stack,"",@progbits
 .text
 .p2align 6
@@ -13191,8 +13240,8 @@ L.nvol_memmem_tw_sse2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $648, %rsp
-.cfi_def_cfa_offset 704
+    sub $456, %rsp
+.cfi_def_cfa_offset 512
     mov %rdi, (%rsp)
     mov %rcx, %r9
     mov %r8, 32(%rsp)
@@ -13307,44 +13356,40 @@ L.nvol_memmem_tw_sse2:
 .Lnvol_memmem_tw_sse2.L12:
     mov %rdx, %rax
     mov (%rcx), %r11
-    mov %r11, 384(%rsp)
+    mov %r11, 352(%rsp)
     mov %r11, %rdi
     mov 8(%rcx), %r8
     movzbl (%rsi,%rdi), %r11d
-    mov %r11, 416(%rsp)
     imul $16843009, %r11d, %r10d
-    mov %r10, 448(%rsp)
     mov %r10, %r11
     movd %r11d, %xmm0
     pshufd $0, %xmm0, %xmm0
     movzbl (%rsi,%r8), %r11d
-    mov %r11, 480(%rsp)
     imul $16843009, %r11d, %r10d
-    mov %r10, 512(%rsp)
     mov %r10, %r11
     movd %r11d, %xmm1
     pshufd $0, %xmm1, %xmm1
-    mov %rax, 544(%rsp)
+    mov %rax, 384(%rsp)
     mov %rdi, %r11
     cmp %r8, %r11
     cmovb %r8, %r11
-    mov %r11, 576(%rsp)
     lea 16(%r11), %r10
-    mov %r10, 608(%rsp)
+    mov %r10, 416(%rsp)
     mov %r10, %rax
-    mov 544(%rsp), %r11
+    mov 384(%rsp), %r11
     cmp %rax, %r11
-    mov 544(%rsp), %r11
+    mov 384(%rsp), %r11
     cmovb %rax, %r11
-    mov %r11, 544(%rsp)
+    mov %r11, 384(%rsp)
     mov %rbx, %rax
     sub %r11, %rax
     mov 320(%rsp), %rcx
     cmp %rax, %rcx
     {disp8} ja .Lnvol_memmem_tw_sse2.L23
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_memmem_tw_sse2.L22:
-    mov 384(%rsp), %r11
+    mov 352(%rsp), %r11
     movdqu (%rcx,%r11), %xmm2
     pcmpeqb %xmm0, %xmm2
     movdqu (%rcx,%r8), %xmm3
@@ -13511,7 +13556,7 @@ L.nvol_memmem_tw_sse2:
     xor %eax, %eax
 .Lnvol_memmem_tw_sse2.L1:
 .cfi_remember_state
-    add $648, %rsp
+    add $456, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -13552,7 +13597,7 @@ L.nvol_memmem_tw_sse2:
     lea (%r9,%r14), %rax
     {disp8} jmp .Lnvol_memmem_tw_sse2.L1
 .Lnvol_memmem_tw_sse2.Lrare1:
-    mov 384(%rsp), %r11
+    mov 352(%rsp), %r11
     movdqu (%rax,%r11), %xmm2
     pcmpeqb %xmm0, %xmm2
     movdqu (%rax,%r8), %xmm0
@@ -13566,6 +13611,10 @@ L.nvol_memmem_tw_sse2:
 .cfi_endproc
 .size nvol_memmem_tw_sse2, .-nvol_memmem_tw_sse2
 
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_memmem_pp_avx2
 .type nvol_memmem_pp_avx2, @function
 .hidden nvol_memmem_pp_avx2
@@ -13902,8 +13951,8 @@ L.nvol_memmem_tw_avx2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $648, %rsp
-.cfi_def_cfa_offset 704
+    sub $488, %rsp
+.cfi_def_cfa_offset 544
     mov %rdi, (%rsp)
     mov %rcx, %r9
     mov %r8, 32(%rsp)
@@ -14031,30 +14080,27 @@ L.nvol_memmem_tw_avx2:
     {disp32} jae .Lnvol_memmem_tw_avx2.L21
     mov %rdx, %rcx
     mov (%rdi), %r11
-    mov %r11, 416(%rsp)
+    mov %r11, 384(%rsp)
     mov %r11, %r8
     mov 8(%rdi), %r14
     movzbl (%rsi,%r8), %r11d
-    mov %r11, 448(%rsp)
     vmovd %r11d, %xmm0
     vpbroadcastb %xmm0, %xmm0
     movzbl (%rsi,%r14), %r11d
-    mov %r11, 480(%rsp)
     vmovd %r11d, %xmm1
     vpbroadcastb %xmm1, %xmm1
-    mov %rcx, 512(%rsp)
+    mov %rcx, 416(%rsp)
     mov %r8, %r11
     cmp %r14, %r11
     cmovb %r14, %r11
-    mov %r11, 544(%rsp)
     lea 16(%r11), %r10
-    mov %r10, 576(%rsp)
+    mov %r10, 448(%rsp)
     mov %r10, %rcx
-    mov 512(%rsp), %r11
+    mov 416(%rsp), %r11
     cmp %rcx, %r11
-    mov 512(%rsp), %r11
+    mov 416(%rsp), %r11
     cmovb %rcx, %r11
-    mov %r11, 512(%rsp)
+    mov %r11, 416(%rsp)
     mov %rbx, %rcx
     sub %r11, %rcx
     mov 352(%rsp), %rdi
@@ -14063,7 +14109,7 @@ L.nvol_memmem_tw_avx2:
     mov 352(%rsp), %rbx
     .byte 15, 31, 64, 0
 .Lnvol_memmem_tw_avx2.L24:
-    mov 416(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rdi,%r11), %xmm0, %xmm2
     vpcmpeqb (%rdi,%r14), %xmm1, %xmm3
     vpand %xmm3, %xmm2, %xmm2
@@ -14085,7 +14131,7 @@ L.nvol_memmem_tw_avx2:
 .Lnvol_memmem_tw_avx2.L21:
     mov %rdx, %rcx
     mov (%rdi), %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 384(%rsp)
     mov %r11, %rbx
     mov 8(%rdi), %r8
     movzbl (%rsi,%rbx), %r14d
@@ -14108,7 +14154,7 @@ L.nvol_memmem_tw_avx2:
     mov 352(%rsp), %rbx
     .byte 102, 15, 31, 68, 0, 0
 .Lnvol_memmem_tw_avx2.L33:
-    mov 608(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rcx,%r11), %ymm0, %ymm2
     vpcmpeqb (%rcx,%r8), %ymm1, %ymm3
     vpand %ymm3, %ymm2, %ymm2
@@ -14182,7 +14228,8 @@ L.nvol_memmem_tw_avx2:
     movzbl (%r9,%r8), %r8d
     cmp %r8d, %ecx
     {disp8} jne .Lnvol_memmem_tw_avx2.L52
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_memmem_tw_avx2.L51:
     add $1, %rdi
     cmp %rdx, %rdi
@@ -14277,7 +14324,7 @@ L.nvol_memmem_tw_avx2:
 .Lnvol_memmem_tw_avx2.L1:
     vzeroupper
 .cfi_remember_state
-    add $648, %rsp
+    add $488, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -14328,7 +14375,7 @@ L.nvol_memmem_tw_avx2:
     lea (%r9,%r15), %rax
     {disp8} jmp .Lnvol_memmem_tw_avx2.L1
 .Lnvol_memmem_tw_avx2.Lrare1:
-    mov 416(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rcx,%r11), %xmm0, %xmm0
     vpcmpeqb (%rcx,%r14), %xmm1, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -14338,7 +14385,7 @@ L.nvol_memmem_tw_avx2:
 .Lnvol_memmem_tw_avx2.L30:
     {disp32} jmp .Lnvol_memmem_tw_avx2.L28
 .Lnvol_memmem_tw_avx2.Lrare2:
-    mov 608(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%r14,%r11), %ymm0, %ymm0
     vpcmpeqb (%r14,%r8), %ymm1, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -14354,7 +14401,8 @@ L.nvol_memmem_tw_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_memmem_find_entry_avx2
 .type nvol_memmem_find_entry_avx2, @function
 .hidden nvol_memmem_find_entry_avx2
@@ -14379,8 +14427,8 @@ L.nvol_memmem_find_entry_avx2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $744, %rsp
-.cfi_def_cfa_offset 800
+    sub $488, %rsp
+.cfi_def_cfa_offset 544
     mov %rdi, (%rsp)
     mov %rcx, %rax
     sub %rsi, %rdx
@@ -14403,7 +14451,7 @@ L.nvol_memmem_find_entry_avx2:
     mov %r8, %rdx
     vzeroupper
 .cfi_remember_state
-    add $744, %rsp
+    add $488, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -15002,9 +15050,7 @@ L.nvol_memmem_find_entry_avx2:
     mov %rdi, %r11
     cmp %rcx, %r11
     cmovb %rcx, %r11
-    mov %r11, 224(%rsp)
     lea 16(%r11), %r10
-    mov %r10, 256(%rsp)
     mov %r10, %r9
     mov %rdx, %r11
     cmp %r9, %r11
@@ -15013,19 +15059,18 @@ L.nvol_memmem_find_entry_avx2:
     mov %rdi, %r11
     cmp %rcx, %r11
     cmovb %rcx, %r11
-    mov %r11, 320(%rsp)
     lea 32(%r11), %rcx
     mov %rdx, %r11
     cmp %rcx, %r11
     cmovb %rcx, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 224(%rsp)
     mov $1, %r13d
     xor %r11d, %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 256(%rsp)
     xor %r15d, %r15d
     xor %edi, %edi
     lea -1(%rdx), %r11
-    mov %r11, 384(%rsp)
+    mov %r11, 288(%rsp)
     lea (%r15,%rdx), %rcx
     mov 32(%rsp), %r11
     cmp %r11, %rcx
@@ -15046,7 +15091,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L178:
     lea -1(%r13), %r14
     shl $3, %r14
-    mov 352(%rsp), %r11
+    mov 256(%rsp), %r11
     cmp %r14, %r11
     {disp8} jb .Lnvol_memmem_find_entry_avx2.L180
     mov $1, %ecx
@@ -15063,23 +15108,24 @@ L.nvol_memmem_find_entry_avx2:
     mov 128(%rsp), %r9
     mov 32(%rsp), %r11
     sub %r15, %r11
-    mov %r11, 416(%rsp)
+    mov %r11, 320(%rsp)
     lea (%rax,%r15), %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 352(%rsp)
     mov $-1, %rbp
-    mov 416(%rsp), %r11
+    mov 320(%rsp), %r11
     mov 192(%rsp), %r10
     cmp %r10, %r11
     {disp8} jae .Lnvol_memmem_find_entry_avx2.L184
-    mov 448(%rsp), %r14
+    mov 352(%rsp), %r14
     cmp %r8, %r14
     {disp8} jae .Lnvol_memmem_find_entry_avx2.L187
     movzbl (%r14), %r11d
-    mov %r11, 480(%rsp)
+    mov %r11, 384(%rsp)
     cmp %ecx, %r11d
     {disp8} je .Lnvol_memmem_find_entry_avx2.L187
     mov %rcx, %rdi
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_memmem_find_entry_avx2.L186:
     add $1, %r14
     cmp %r8, %r14
@@ -15091,7 +15137,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L187:
     cmp %r8, %r14
     {disp32} jae .Lnvol_memmem_find_entry_avx2.L185
-    mov 448(%rsp), %r11
+    mov 352(%rsp), %r11
     sub %r11, %r14
     cmp %r9, %r14
     {disp8} jb .Lnvol_memmem_find_entry_avx2.L191
@@ -15102,46 +15148,42 @@ L.nvol_memmem_find_entry_avx2:
     xor %ebp, %ebp
     {disp32} jmp .Lnvol_memmem_find_entry_avx2.L185
 .Lnvol_memmem_find_entry_avx2.L184:
-    mov 448(%rsp), %r9
-    mov 416(%rsp), %r11
-    mov 288(%rsp), %r10
+    mov 352(%rsp), %r9
+    mov 320(%rsp), %r11
+    mov 224(%rsp), %r10
     cmp %r10, %r11
     {disp32} jae .Lnvol_memmem_find_entry_avx2.L193
     mov %rdx, %rcx
     mov (%rdi), %r11
-    mov %r11, 512(%rsp)
+    mov %r11, 384(%rsp)
     mov %r11, %rbp
     mov 8(%rdi), %r14
     movzbl (%rsi,%rbp), %r11d
-    mov %r11, 544(%rsp)
     vmovd %r11d, %xmm0
     vpbroadcastb %xmm0, %xmm0
     movzbl (%rsi,%r14), %r11d
-    mov %r11, 576(%rsp)
     vmovd %r11d, %xmm1
     vpbroadcastb %xmm1, %xmm1
-    mov %rcx, 608(%rsp)
+    mov %rcx, 416(%rsp)
     mov %rbp, %r11
     cmp %r14, %r11
     cmovb %r14, %r11
-    mov %r11, 640(%rsp)
     lea 16(%r11), %r10
-    mov %r10, 672(%rsp)
+    mov %r10, 448(%rsp)
     mov %r10, %rcx
-    mov 608(%rsp), %r11
+    mov 416(%rsp), %r11
     cmp %rcx, %r11
-    mov 608(%rsp), %r11
+    mov 416(%rsp), %r11
     cmovb %rcx, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 416(%rsp)
     mov %r8, %rcx
     sub %r11, %rcx
     mov %r9, %rdi
     cmp %rcx, %rdi
     {disp8} ja .Lnvol_memmem_find_entry_avx2.L197
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 144
 .Lnvol_memmem_find_entry_avx2.L196:
-    mov 512(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rdi,%r11), %xmm0, %xmm2
     vpcmpeqb (%rdi,%r14), %xmm1, %xmm3
     vpand %xmm3, %xmm2, %xmm2
@@ -15162,7 +15204,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L193:
     mov %rdx, %rcx
     mov (%rdi), %r11
-    mov %r11, 704(%rsp)
+    mov %r11, 384(%rsp)
     mov %r11, %r9
     mov 8(%rdi), %rbp
     movzbl (%rsi,%r9), %r14d
@@ -15179,13 +15221,13 @@ L.nvol_memmem_find_entry_avx2:
     cmovb %r14, %rcx
     mov %r8, %r14
     sub %rcx, %r14
-    mov 448(%rsp), %rcx
+    mov 352(%rsp), %rcx
     cmp %r14, %rcx
     {disp8} ja .Lnvol_memmem_find_entry_avx2.L206
-    mov 448(%rsp), %r9
+    mov 352(%rsp), %r9
     .byte 102, 15, 31, 68, 0, 0
 .Lnvol_memmem_find_entry_avx2.L205:
-    mov 704(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rcx,%r11), %ymm0, %ymm2
     vpcmpeqb (%rcx,%rbp), %ymm1, %ymm3
     vpand %ymm3, %ymm2, %ymm2
@@ -15207,15 +15249,15 @@ L.nvol_memmem_find_entry_avx2:
     add $1, %r13
     cmp $-1, %rbp
     {disp8} jne .Lnvol_memmem_find_entry_avx2.L213
-    mov 352(%rsp), %r11
-    mov 416(%rsp), %r10
+    mov 256(%rsp), %r11
+    mov 320(%rsp), %r10
     lea (%r11,%r10), %r11
-    mov %r11, 352(%rsp)
+    mov %r11, 256(%rsp)
     {disp8} jmp .Lnvol_memmem_find_entry_avx2.L214
 .Lnvol_memmem_find_entry_avx2.L213:
-    mov 352(%rsp), %r11
+    mov 256(%rsp), %r11
     lea (%r11,%rbp), %r11
-    mov %r11, 352(%rsp)
+    mov %r11, 256(%rsp)
 .Lnvol_memmem_find_entry_avx2.L214:
     cmp $-1, %rbp
     {disp32} je .Lnvol_memmem_find_entry_avx2.L216
@@ -15230,7 +15272,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L217:
 .Lnvol_memmem_find_entry_avx2.L182:
     xor %r14d, %r14d
-    mov 384(%rsp), %r11
+    mov 288(%rsp), %r11
     lea (%r15,%r11), %rcx
     movzbl (%rax,%rcx), %ecx
     and $63, %rcx
@@ -15353,7 +15395,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L1:
     vzeroupper
 .cfi_remember_state
-    add $744, %rsp
+    add $488, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -15471,7 +15513,7 @@ L.nvol_memmem_find_entry_avx2:
     lea (%rdi,%rcx), %rbp
     {disp32} jmp .Lnvol_memmem_find_entry_avx2.L194
 .Lnvol_memmem_find_entry_avx2.L203:
-    mov 448(%rsp), %r11
+    mov 352(%rsp), %r11
     sub %r11, %rcx
     bsf %edi, %edi
     lea (%rcx,%rdi), %rbp
@@ -15482,7 +15524,7 @@ L.nvol_memmem_find_entry_avx2:
     lea (%rcx,%rdi), %rbp
     {disp32} jmp .Lnvol_memmem_find_entry_avx2.L204
 .Lnvol_memmem_find_entry_avx2.L212:
-    mov 448(%rsp), %r11
+    mov 352(%rsp), %r11
     sub %r11, %r14
     bsf %ecx, %ecx
     lea (%r14,%rcx), %rbp
@@ -15590,7 +15632,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L170:
     {disp32} jmp .Lnvol_memmem_find_entry_avx2.L168
 .Lnvol_memmem_find_entry_avx2.Lrare13:
-    mov 512(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%rcx,%r11), %xmm0, %xmm0
     vpcmpeqb (%rcx,%r14), %xmm1, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -15600,7 +15642,7 @@ L.nvol_memmem_find_entry_avx2:
 .Lnvol_memmem_find_entry_avx2.L202:
     {disp32} jmp .Lnvol_memmem_find_entry_avx2.L200
 .Lnvol_memmem_find_entry_avx2.Lrare14:
-    mov 704(%rsp), %r11
+    mov 384(%rsp), %r11
     vpcmpeqb (%r14,%r11), %ymm0, %ymm0
     vpcmpeqb (%r14,%rbp), %ymm1, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -15612,9 +15654,7 @@ L.nvol_memmem_find_entry_avx2:
 .cfi_endproc
 .size nvol_memmem_find_entry_avx2, .-nvol_memmem_find_entry_avx2
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_memmem_find_entry_sse2
 .type nvol_memmem_find_entry_sse2, @function
 .hidden nvol_memmem_find_entry_sse2
@@ -15639,8 +15679,8 @@ L.nvol_memmem_find_entry_sse2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $680, %rsp
-.cfi_def_cfa_offset 736
+    sub $456, %rsp
+.cfi_def_cfa_offset 512
     mov %rdi, (%rsp)
     mov %rcx, %rax
     sub %rsi, %rdx
@@ -15662,7 +15702,7 @@ L.nvol_memmem_find_entry_sse2:
     mov %rax, %rsi
     mov %r8, %rdx
 .cfi_remember_state
-    add $680, %rsp
+    add $456, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -16154,44 +16194,39 @@ L.nvol_memmem_find_entry_sse2:
 .Lnvol_memmem_find_entry_sse2.L126:
     mov %rdx, %rcx
     mov (%rdi), %r11
-    mov %r11, 384(%rsp)
+    mov %r11, 352(%rsp)
     mov %r11, %rbp
     mov 8(%rdi), %r13
     movzbl (%rsi,%rbp), %r11d
-    mov %r11, 416(%rsp)
     imul $16843009, %r11d, %r10d
-    mov %r10, 448(%rsp)
     mov %r10, %r11
     movd %r11d, %xmm0
     pshufd $0, %xmm0, %xmm0
     movzbl (%rsi,%r13), %r11d
-    mov %r11, 480(%rsp)
     imul $16843009, %r11d, %r10d
-    mov %r10, 512(%rsp)
     mov %r10, %r11
     movd %r11d, %xmm1
     pshufd $0, %xmm1, %xmm1
-    mov %rcx, 544(%rsp)
+    mov %rcx, 384(%rsp)
     mov %rbp, %r11
     cmp %r13, %r11
     cmovb %r13, %r11
-    mov %r11, 576(%rsp)
     lea 16(%r11), %r10
-    mov %r10, 608(%rsp)
+    mov %r10, 416(%rsp)
     mov %r10, %rcx
-    mov 544(%rsp), %r11
+    mov 384(%rsp), %r11
     cmp %rcx, %r11
-    mov 544(%rsp), %r11
+    mov 384(%rsp), %r11
     cmovb %rcx, %r11
-    mov %r11, 544(%rsp)
+    mov %r11, 384(%rsp)
     mov %r8, %rcx
     sub %r11, %rcx
     mov 320(%rsp), %rdi
     cmp %rcx, %rdi
     {disp8} ja .Lnvol_memmem_find_entry_sse2.L137
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_memmem_find_entry_sse2.L136:
-    mov 384(%rsp), %r11
+    mov 352(%rsp), %r11
     movdqu (%rdi,%r11), %xmm2
     pcmpeqb %xmm0, %xmm2
     movdqu (%rdi,%r13), %xmm3
@@ -16236,7 +16271,7 @@ L.nvol_memmem_find_entry_sse2:
 .Lnvol_memmem_find_entry_sse2.L148:
 .Lnvol_memmem_find_entry_sse2.L124:
     xor %r11d, %r11d
-    mov %r11, 640(%rsp)
+    mov %r11, 288(%rsp)
     mov 256(%rsp), %r11
     lea (%r15,%r11), %rcx
     movzbl (%rax,%rcx), %ecx
@@ -16247,7 +16282,7 @@ L.nvol_memmem_find_entry_sse2:
     cmp $0, %rbp
     setne %cl
     movzbl %cl, %ecx
-    mov 640(%rsp), %r11
+    mov 288(%rsp), %r11
     cmp %ecx, %r11d
     {disp8} jne .Lnvol_memmem_find_entry_sse2.L150
     lea (%r15,%rdx), %r15
@@ -16361,7 +16396,7 @@ L.nvol_memmem_find_entry_sse2:
     xor %eax, %eax
 .Lnvol_memmem_find_entry_sse2.L1:
 .cfi_remember_state
-    add $680, %rsp
+    add $456, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -16524,7 +16559,7 @@ L.nvol_memmem_find_entry_sse2:
 .Lnvol_memmem_find_entry_sse2.L112:
     {disp32} jmp .Lnvol_memmem_find_entry_sse2.L110
 .Lnvol_memmem_find_entry_sse2.Lrare9:
-    mov 384(%rsp), %r11
+    mov 352(%rsp), %r11
     movdqu (%rcx,%r11), %xmm2
     pcmpeqb %xmm0, %xmm2
     movdqu (%rcx,%r13), %xmm0
@@ -16538,6 +16573,10 @@ L.nvol_memmem_find_entry_sse2:
 .cfi_endproc
 .size nvol_memmem_find_entry_sse2, .-nvol_memmem_find_entry_sse2
 
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_memmem_find_raw
 .type nvol_memmem_find_raw, @function
 nvol_memmem_find_raw:
@@ -17281,14 +17320,14 @@ L.nvol_teddy_init:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $136, %rsp
-.cfi_def_cfa_offset 192
+    sub $104, %rsp
+.cfi_def_cfa_offset 160
     mov %rdi, %rbx
     mov %rsi, %rbp
     xor %eax, %eax
     cmp $2448, %rax
     {disp8} jae .Lnvol_teddy_init.L3
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 144
 .Lnvol_teddy_init.L2:
     movq $0, (%rbp,%rax)
     add $8, %rax
@@ -17329,7 +17368,8 @@ L.nvol_teddy_init:
     xor %eax, %eax
     cmp %r12, %rax
     {disp8} jae .Lnvol_teddy_init.L14
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_init.L13:
     mov %rax, %rcx
     shl $4, %rcx
@@ -17408,11 +17448,11 @@ L.nvol_teddy_init:
     mov $1, %eax
 .Lnvol_teddy_init.L23:
     mov $8, %r11d
-    mov %r11, 96(%rsp)
+    mov %r11, 64(%rsp)
     test %eax, %eax
     {disp8} je .Lnvol_teddy_init.L24
     mov $16, %r11d
-    mov %r11, 96(%rsp)
+    mov %r11, 64(%rsp)
 .Lnvol_teddy_init.L24:
     xor %esi, %esi
     cmp %r12, %rsi
@@ -17471,7 +17511,7 @@ L.nvol_teddy_init:
 .Lnvol_teddy_init.L29:
     cmp $255, %r8
     {disp8} jne .Lnvol_teddy_init.L38
-    mov 96(%rsp), %r11
+    mov 64(%rsp), %r11
     lea -1(%r11), %r8
     mov %rsi, %rcx
     and %r8, %rcx
@@ -17580,7 +17620,7 @@ L.nvol_teddy_init:
     mov %rdx, 48(%rbp)
     mov %rsi, 56(%rbp)
 .Lnvol_teddy_init.L1:
-    add $136, %rsp
+    add $104, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -17604,7 +17644,7 @@ L.nvol_teddy_init:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_teddy_slim_ssse3_1
 .type nvol_teddy_slim_ssse3_1, @function
 .hidden nvol_teddy_slim_ssse3_1
@@ -17629,8 +17669,8 @@ L.nvol_teddy_slim_ssse3_1:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $648, %rsp
-.cfi_def_cfa_offset 704
+    sub $232, %rsp
+.cfi_def_cfa_offset 288
     mov %rdx, (%rsp)
     movdqu 64(%rdi), %xmm0
     movdqu 96(%rdi), %xmm1
@@ -17681,32 +17721,32 @@ L.nvol_teddy_slim_ssse3_1:
     pmovmskb %xmm2, %eax
     cmp $65535, %eax
     {disp32} je .Lnvol_teddy_slim_ssse3_1.L54
-    mov %r8, 384(%rsp)
+    mov %r8, 32(%rsp)
     movq %xmm0, %rax
-    mov %rax, 416(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_1.L58
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_1.L57:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %rdx
-    mov 416(%rsp), %r9
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 416(%rsp)
+    mov %r9, 64(%rsp)
     mov %rdx, %r9
     shr $3, %r9
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %rdx
     movzbl 320(%rdi,%rdx), %r11d
-    mov %r11, 448(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_1.L60
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_1.L59:
     mov %rdx, %r12
     shl $6, %r12
@@ -17733,7 +17773,8 @@ L.nvol_teddy_slim_ssse3_1:
     mov %r9, %r8
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_ssse3_1.L74
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_1.L73:
     mov (%r13), %eax
     mov (%r8), %ebx
@@ -17755,11 +17796,11 @@ L.nvol_teddy_slim_ssse3_1:
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L62
 .Lnvol_teddy_slim_ssse3_1.L61:
     lea 1(%rbp), %rbp
-    mov 448(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_1.L59
 .Lnvol_teddy_slim_ssse3_1.L60:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L57
 .Lnvol_teddy_slim_ssse3_1.L58:
@@ -17770,37 +17811,36 @@ L.nvol_teddy_slim_ssse3_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_ssse3_1.L1
 .Lnvol_teddy_slim_ssse3_1.L77:
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 512(%rsp)
+    mov %r10, 32(%rsp)
     movdqa %xmm0, %xmm1
     punpckhqdq %xmm0, %xmm1
     movq %xmm1, %rdx
-    mov %rdx, 544(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_1.L81
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
 .Lnvol_teddy_slim_ssse3_1.L80:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 544(%rsp), %r9
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 544(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 512(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 576(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_1.L83
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_1.L82:
     mov %r8, %r12
     shl $6, %r12
@@ -17849,11 +17889,11 @@ L.nvol_teddy_slim_ssse3_1:
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L85
 .Lnvol_teddy_slim_ssse3_1.L84:
     lea 1(%rbp), %rbp
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_1.L82
 .Lnvol_teddy_slim_ssse3_1.L83:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L80
 .Lnvol_teddy_slim_ssse3_1.L81:
@@ -17869,7 +17909,7 @@ L.nvol_teddy_slim_ssse3_1:
     mov $-1, %rax
 .Lnvol_teddy_slim_ssse3_1.L1:
 .cfi_remember_state
-    add $648, %rsp
+    add $232, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -17966,7 +18006,7 @@ L.nvol_teddy_slim_ssse3_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L36
     movzbl 2(%r14), %r14d
@@ -18017,7 +18057,7 @@ L.nvol_teddy_slim_ssse3_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 480(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L63
     movzbl 2(%r13), %r13d
@@ -18065,7 +18105,7 @@ L.nvol_teddy_slim_ssse3_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L86
     movzbl 2(%r13), %r13d
@@ -18090,7 +18130,7 @@ L.nvol_teddy_slim_ssse3_1:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_1.L8
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_1.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -18112,7 +18152,8 @@ L.nvol_teddy_slim_ssse3_1:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_slim_ssse3_1.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_1.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -18176,39 +18217,39 @@ L.nvol_teddy_slim_ssse3_1:
 .Lnvol_teddy_slim_ssse3_1.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 64(%rsp)
     movdqa %xmm5, %xmm3
     punpckhqdq %xmm5, %xmm3
     movq %xmm3, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_1.L31
-    .byte 144
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_slim_ssse3_1.L30:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_ssse3_1.L33
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_ssse3_1.L32:
-    mov 288(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -18255,11 +18296,11 @@ L.nvol_teddy_slim_ssse3_1:
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L35
 .Lnvol_teddy_slim_ssse3_1.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_ssse3_1.L32
 .Lnvol_teddy_slim_ssse3_1.L33:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_1.L30
 .Lnvol_teddy_slim_ssse3_1.L31:
@@ -18276,7 +18317,7 @@ L.nvol_teddy_slim_ssse3_1:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_teddy_slim_ssse3_2
 .type nvol_teddy_slim_ssse3_2, @function
 .hidden nvol_teddy_slim_ssse3_2
@@ -18301,8 +18342,8 @@ L.nvol_teddy_slim_ssse3_2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $648, %rsp
-.cfi_def_cfa_offset 704
+    sub $232, %rsp
+.cfi_def_cfa_offset 288
     mov %rdx, (%rsp)
     movdqu 64(%rdi), %xmm0
     movdqu 128(%rdi), %xmm1
@@ -18376,33 +18417,32 @@ L.nvol_teddy_slim_ssse3_2:
     cmp $65535, %eax
     {disp32} je .Lnvol_teddy_slim_ssse3_2.L54
     lea -1(%r8), %r11
-    mov %r11, 384(%rsp)
+    mov %r11, 32(%rsp)
     movq %xmm2, %rax
-    mov %rax, 416(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_2.L58
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_ssse3_2.L57:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 416(%rsp), %r9
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 416(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 448(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_2.L60
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_2.L59:
     mov %r8, %r12
     shl $6, %r12
@@ -18451,11 +18491,11 @@ L.nvol_teddy_slim_ssse3_2:
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L62
 .Lnvol_teddy_slim_ssse3_2.L61:
     lea 1(%rbp), %rbp
-    mov 448(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_2.L59
 .Lnvol_teddy_slim_ssse3_2.L60:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L57
 .Lnvol_teddy_slim_ssse3_2.L58:
@@ -18466,37 +18506,37 @@ L.nvol_teddy_slim_ssse3_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_ssse3_2.L1
 .Lnvol_teddy_slim_ssse3_2.L77:
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 512(%rsp)
+    mov %r10, 32(%rsp)
     movdqa %xmm2, %xmm0
     punpckhqdq %xmm2, %xmm0
     movq %xmm0, %rdx
-    mov %rdx, 544(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_2.L81
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_2.L80:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 544(%rsp), %r9
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 544(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 512(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 576(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_2.L83
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_2.L82:
     mov %r8, %r12
     shl $6, %r12
@@ -18545,11 +18585,11 @@ L.nvol_teddy_slim_ssse3_2:
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L85
 .Lnvol_teddy_slim_ssse3_2.L84:
     lea 1(%rbp), %rbp
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_2.L82
 .Lnvol_teddy_slim_ssse3_2.L83:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L80
 .Lnvol_teddy_slim_ssse3_2.L81:
@@ -18565,7 +18605,7 @@ L.nvol_teddy_slim_ssse3_2:
     mov $-1, %rax
 .Lnvol_teddy_slim_ssse3_2.L1:
 .cfi_remember_state
-    add $648, %rsp
+    add $232, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -18662,7 +18702,7 @@ L.nvol_teddy_slim_ssse3_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L36
     movzbl 2(%r14), %r14d
@@ -18713,7 +18753,7 @@ L.nvol_teddy_slim_ssse3_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 480(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L63
     movzbl 2(%r13), %r13d
@@ -18761,7 +18801,7 @@ L.nvol_teddy_slim_ssse3_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L86
     movzbl 2(%r13), %r13d
@@ -18787,7 +18827,7 @@ L.nvol_teddy_slim_ssse3_2:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_2.L8
-    .byte 102, 144
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_ssse3_2.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -18873,39 +18913,39 @@ L.nvol_teddy_slim_ssse3_2:
 .Lnvol_teddy_slim_ssse3_2.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 64(%rsp)
     movdqa %xmm7, %xmm8
     punpckhqdq %xmm7, %xmm8
     movq %xmm8, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_2.L31
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_ssse3_2.L30:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_ssse3_2.L33
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_ssse3_2.L32:
-    mov 288(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -18952,11 +18992,11 @@ L.nvol_teddy_slim_ssse3_2:
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L35
 .Lnvol_teddy_slim_ssse3_2.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_ssse3_2.L32
 .Lnvol_teddy_slim_ssse3_2.L33:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_2.L30
 .Lnvol_teddy_slim_ssse3_2.L31:
@@ -18969,6 +19009,9 @@ L.nvol_teddy_slim_ssse3_2:
 .cfi_endproc
 .size nvol_teddy_slim_ssse3_2, .-nvol_teddy_slim_ssse3_2
 
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_teddy_slim_ssse3_3
@@ -18995,8 +19038,8 @@ L.nvol_teddy_slim_ssse3_3:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $648, %rsp
-.cfi_def_cfa_offset 704
+    sub $232, %rsp
+.cfi_def_cfa_offset 288
     mov %rdx, (%rsp)
     movdqu 64(%rdi), %xmm0
     movdqu 128(%rdi), %xmm1
@@ -19090,32 +19133,33 @@ L.nvol_teddy_slim_ssse3_3:
     cmp $65535, %eax
     {disp32} je .Lnvol_teddy_slim_ssse3_3.L54
     lea -2(%r8), %r11
-    mov %r11, 384(%rsp)
+    mov %r11, 32(%rsp)
     movq %xmm3, %rax
-    mov %rax, 416(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_3.L58
-    .byte 15, 31, 64, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_3.L57:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 416(%rsp), %r9
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 416(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 448(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_3.L60
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_3.L59:
     mov %r8, %r12
     shl $6, %r12
@@ -19164,11 +19208,11 @@ L.nvol_teddy_slim_ssse3_3:
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L62
 .Lnvol_teddy_slim_ssse3_3.L61:
     lea 1(%rbp), %rbp
-    mov 448(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_3.L59
 .Lnvol_teddy_slim_ssse3_3.L60:
-    mov 416(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L57
 .Lnvol_teddy_slim_ssse3_3.L58:
@@ -19179,37 +19223,37 @@ L.nvol_teddy_slim_ssse3_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_ssse3_3.L1
 .Lnvol_teddy_slim_ssse3_3.L77:
-    mov 384(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 512(%rsp)
+    mov %r10, 32(%rsp)
     movdqa %xmm3, %xmm0
     punpckhqdq %xmm3, %xmm0
     movq %xmm0, %rdx
-    mov %rdx, 544(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_3.L81
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_3.L80:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 544(%rsp), %r9
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 544(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 512(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 576(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_3.L83
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_3.L82:
     mov %r8, %r12
     shl $6, %r12
@@ -19258,11 +19302,11 @@ L.nvol_teddy_slim_ssse3_3:
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L85
 .Lnvol_teddy_slim_ssse3_3.L84:
     lea 1(%rbp), %rbp
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_3.L82
 .Lnvol_teddy_slim_ssse3_3.L83:
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L80
 .Lnvol_teddy_slim_ssse3_3.L81:
@@ -19278,7 +19322,7 @@ L.nvol_teddy_slim_ssse3_3:
     mov $-1, %rax
 .Lnvol_teddy_slim_ssse3_3.L1:
 .cfi_remember_state
-    add $648, %rsp
+    add $232, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -19375,7 +19419,7 @@ L.nvol_teddy_slim_ssse3_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L36
     movzbl 2(%r14), %r14d
@@ -19426,7 +19470,7 @@ L.nvol_teddy_slim_ssse3_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 480(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L63
     movzbl 2(%r13), %r13d
@@ -19474,7 +19518,7 @@ L.nvol_teddy_slim_ssse3_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L86
     movzbl 2(%r13), %r13d
@@ -19500,7 +19544,7 @@ L.nvol_teddy_slim_ssse3_3:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_3.L8
-    .byte 102, 144
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_ssse3_3.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -19586,39 +19630,39 @@ L.nvol_teddy_slim_ssse3_3:
 .Lnvol_teddy_slim_ssse3_3.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 64(%rsp)
     movdqa %xmm10, %xmm11
     punpckhqdq %xmm10, %xmm11
     movq %xmm11, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_3.L31
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_ssse3_3.L30:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_ssse3_3.L33
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_ssse3_3.L32:
-    mov 288(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -19665,11 +19709,11 @@ L.nvol_teddy_slim_ssse3_3:
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L35
 .Lnvol_teddy_slim_ssse3_3.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_ssse3_3.L32
 .Lnvol_teddy_slim_ssse3_3.L33:
-    mov 256(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_3.L30
 .Lnvol_teddy_slim_ssse3_3.L31:
@@ -19685,7 +19729,8 @@ L.nvol_teddy_slim_ssse3_3:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_teddy_slim_ssse3_4
 .type nvol_teddy_slim_ssse3_4, @function
 .hidden nvol_teddy_slim_ssse3_4
@@ -19710,8 +19755,8 @@ L.nvol_teddy_slim_ssse3_4:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $808, %rsp
-.cfi_def_cfa_offset 864
+    sub $392, %rsp
+.cfi_def_cfa_offset 448
     mov %rdx, (%rsp)
     movdqu 64(%rdi), %xmm15
     movdqu %xmm15, 32(%rsp)
@@ -19834,32 +19879,32 @@ L.nvol_teddy_slim_ssse3_4:
     cmp $65535, %eax
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L54
     lea -3(%r8), %r11
-    mov %r11, 544(%rsp)
+    mov %r11, 32(%rsp)
     movq %xmm0, %rax
-    mov %rax, 576(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L58
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_4.L57:
-    mov 576(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 576(%rsp), %r9
-    mov 576(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 576(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 544(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 608(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_4.L60
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_4.L59:
     mov %r8, %r12
     shl $6, %r12
@@ -19886,7 +19931,8 @@ L.nvol_teddy_slim_ssse3_4:
     mov %r9, %rdx
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_ssse3_4.L74
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_4.L73:
     mov (%r13), %eax
     mov (%rdx), %ebx
@@ -19908,11 +19954,11 @@ L.nvol_teddy_slim_ssse3_4:
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L62
 .Lnvol_teddy_slim_ssse3_4.L61:
     lea 1(%rbp), %rbp
-    mov 608(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_4.L59
 .Lnvol_teddy_slim_ssse3_4.L60:
-    mov 576(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L57
 .Lnvol_teddy_slim_ssse3_4.L58:
@@ -19923,37 +19969,37 @@ L.nvol_teddy_slim_ssse3_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_ssse3_4.L1
 .Lnvol_teddy_slim_ssse3_4.L77:
-    mov 544(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 672(%rsp)
+    mov %r10, 32(%rsp)
     movdqa %xmm0, %xmm1
     punpckhqdq %xmm0, %xmm1
     movq %xmm1, %rdx
-    mov %rdx, 704(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L81
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_4.L80:
-    mov 704(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 704(%rsp), %r9
-    mov 704(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 704(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 672(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 736(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_ssse3_4.L83
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_ssse3_4.L82:
     mov %r8, %r12
     shl $6, %r12
@@ -20002,11 +20048,11 @@ L.nvol_teddy_slim_ssse3_4:
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L85
 .Lnvol_teddy_slim_ssse3_4.L84:
     lea 1(%rbp), %rbp
-    mov 736(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_ssse3_4.L82
 .Lnvol_teddy_slim_ssse3_4.L83:
-    mov 704(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L80
 .Lnvol_teddy_slim_ssse3_4.L81:
@@ -20022,7 +20068,7 @@ L.nvol_teddy_slim_ssse3_4:
     mov $-1, %rax
 .Lnvol_teddy_slim_ssse3_4.L1:
 .cfi_remember_state
-    add $808, %rsp
+    add $392, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -20119,7 +20165,7 @@ L.nvol_teddy_slim_ssse3_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 352(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L36
     movzbl 2(%r14), %r14d
@@ -20170,7 +20216,7 @@ L.nvol_teddy_slim_ssse3_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 640(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L63
     movzbl 2(%r13), %r13d
@@ -20218,7 +20264,7 @@ L.nvol_teddy_slim_ssse3_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L86
     movzbl 2(%r13), %r13d
@@ -20244,7 +20290,7 @@ L.nvol_teddy_slim_ssse3_4:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L8
-    .byte 15, 31, 64, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_ssse3_4.L7:
     mov 256(%rsp), %r11
     bsf %r11, %rbp
@@ -20330,39 +20376,39 @@ L.nvol_teddy_slim_ssse3_4:
 .Lnvol_teddy_slim_ssse3_4.L27:
     mov 224(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 224(%rsp)
     movdqa %xmm13, %xmm0
     punpckhqdq %xmm13, %xmm0
     movq %xmm0, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 256(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L31
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_ssse3_4.L30:
-    mov 416(%rsp), %r11
+    mov 256(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 256(%rsp), %rbx
+    mov 256(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 256(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 384(%rsp), %r11
+    mov 224(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 288(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 320(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_ssse3_4.L33
     .byte 15, 31, 0
 .Lnvol_teddy_slim_ssse3_4.L32:
-    mov 448(%rsp), %r13
+    mov 288(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -20409,11 +20455,11 @@ L.nvol_teddy_slim_ssse3_4:
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L35
 .Lnvol_teddy_slim_ssse3_4.L34:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 320(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_ssse3_4.L32
 .Lnvol_teddy_slim_ssse3_4.L33:
-    mov 416(%rsp), %r11
+    mov 256(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_ssse3_4.L30
 .Lnvol_teddy_slim_ssse3_4.L31:
@@ -20427,6 +20473,12 @@ L.nvol_teddy_slim_ssse3_4:
 .size nvol_teddy_slim_ssse3_4, .-nvol_teddy_slim_ssse3_4
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .globl nvol_teddy_slim_avx2_1
 .type nvol_teddy_slim_avx2_1, @function
 .hidden nvol_teddy_slim_avx2_1
@@ -20451,8 +20503,8 @@ L.nvol_teddy_slim_avx2_1:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 96(%rdi), %ymm1
@@ -20491,32 +20543,32 @@ L.nvol_teddy_slim_avx2_1:
     vpand %ymm1, %ymm0, %ymm0
     vptest %ymm0, %ymm0
     {disp32} je .Lnvol_teddy_slim_avx2_1.L100
-    mov %r8, 704(%rsp)
+    mov %r8, 32(%rsp)
     vmovq %xmm0, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L104
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_1.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %rdx
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %rdx, %r9
     shr $3, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %rdx
     movzbl 320(%rdi,%rdx), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_1.L105:
     mov %rdx, %r12
     shl $6, %r12
@@ -20543,7 +20595,8 @@ L.nvol_teddy_slim_avx2_1:
     mov %r9, %r8
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_avx2_1.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_1.L119:
     mov (%r13), %eax
     mov (%r8), %ebx
@@ -20565,11 +20618,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L108
 .Lnvol_teddy_slim_avx2_1.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L105
 .Lnvol_teddy_slim_avx2_1.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L103
 .Lnvol_teddy_slim_avx2_1.L104:
@@ -20580,34 +20633,33 @@ L.nvol_teddy_slim_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_1.L1
 .Lnvol_teddy_slim_avx2_1.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L127
-    .byte 144
 .Lnvol_teddy_slim_avx2_1.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_1.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -20656,11 +20708,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L131
 .Lnvol_teddy_slim_avx2_1.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L128
 .Lnvol_teddy_slim_avx2_1.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L126
 .Lnvol_teddy_slim_avx2_1.L127:
@@ -20671,35 +20723,34 @@ L.nvol_teddy_slim_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_1.L1
 .Lnvol_teddy_slim_avx2_1.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm0, %xmm1
     vmovq %xmm1, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L150
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_1.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L152
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
 .Lnvol_teddy_slim_avx2_1.L151:
     mov %r8, %r12
@@ -20749,11 +20800,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L154
 .Lnvol_teddy_slim_avx2_1.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L151
 .Lnvol_teddy_slim_avx2_1.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L149
 .Lnvol_teddy_slim_avx2_1.L150:
@@ -20764,36 +20815,35 @@ L.nvol_teddy_slim_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_1.L1
 .Lnvol_teddy_slim_avx2_1.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vextracti128 $1, %ymm0, %xmm0
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L173
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_1.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L175
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_1.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -20842,11 +20892,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L177
 .Lnvol_teddy_slim_avx2_1.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L174
 .Lnvol_teddy_slim_avx2_1.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L172
 .Lnvol_teddy_slim_avx2_1.L173:
@@ -20863,7 +20913,7 @@ L.nvol_teddy_slim_avx2_1:
 .Lnvol_teddy_slim_avx2_1.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -20960,7 +21010,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L36
     movzbl 2(%r14), %r14d
@@ -21011,7 +21061,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L59
     movzbl 2(%r14), %r14d
@@ -21062,7 +21112,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L82
     movzbl 2(%r14), %r14d
@@ -21113,7 +21163,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L109
     movzbl 2(%r13), %r13d
@@ -21161,7 +21211,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L132
     movzbl 2(%r13), %r13d
@@ -21209,7 +21259,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L155
     movzbl 2(%r13), %r13d
@@ -21257,7 +21307,7 @@ L.nvol_teddy_slim_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L178
     movzbl 2(%r13), %r13d
@@ -21282,7 +21332,7 @@ L.nvol_teddy_slim_avx2_1:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L8
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_1.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -21304,7 +21354,8 @@ L.nvol_teddy_slim_avx2_1:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_1.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -21368,37 +21419,37 @@ L.nvol_teddy_slim_avx2_1:
 .Lnvol_teddy_slim_avx2_1.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm3, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_1.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_1.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -21445,11 +21496,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L35
 .Lnvol_teddy_slim_avx2_1.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L32
 .Lnvol_teddy_slim_avx2_1.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L30
 .Lnvol_teddy_slim_avx2_1.L31:
@@ -21460,38 +21511,38 @@ L.nvol_teddy_slim_avx2_1:
 .Lnvol_teddy_slim_avx2_1.L50:
     mov 64(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vextracti128 $1, %ymm3, %xmm4
     vmovq %xmm4, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L54
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_1.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_1.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -21538,11 +21589,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L58
 .Lnvol_teddy_slim_avx2_1.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L55
 .Lnvol_teddy_slim_avx2_1.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L53
 .Lnvol_teddy_slim_avx2_1.L54:
@@ -21553,38 +21604,38 @@ L.nvol_teddy_slim_avx2_1:
 .Lnvol_teddy_slim_avx2_1.L73:
     mov 64(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm3, %xmm3
     vpextrq $1, %xmm3, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_1.L77
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_1.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_1.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_avx2_1.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -21631,11 +21682,11 @@ L.nvol_teddy_slim_avx2_1:
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L81
 .Lnvol_teddy_slim_avx2_1.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_1.L78
 .Lnvol_teddy_slim_avx2_1.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_1.L76
 .Lnvol_teddy_slim_avx2_1.L77:
@@ -21649,6 +21700,9 @@ L.nvol_teddy_slim_avx2_1:
 .size nvol_teddy_slim_avx2_1, .-nvol_teddy_slim_avx2_1
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_teddy_fat_avx2_1
 .type nvol_teddy_fat_avx2_1, @function
 .hidden nvol_teddy_fat_avx2_1
@@ -21673,8 +21727,8 @@ L.nvol_teddy_fat_avx2_1:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 96(%rdi), %ymm1
@@ -21713,35 +21767,35 @@ L.nvol_teddy_fat_avx2_1:
     vpand %ymm1, %ymm0, %ymm0
     vptest %ymm0, %ymm0
     {disp32} je .Lnvol_teddy_fat_avx2_1.L100
-    mov %r8, 704(%rsp)
+    mov %r8, 32(%rsp)
     vpermq $78, %ymm0, %ymm1
     vpunpcklbw %ymm1, %ymm0, %ymm2
     vpunpckhbw %ymm1, %ymm0, %ymm0
     vmovq %xmm2, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L104
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_1.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %rdx
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %rdx, %r9
     shr $4, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %rdx
     movzbl 320(%rdi,%rdx), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_1.L105:
     mov %rdx, %r12
     shl $6, %r12
@@ -21768,7 +21822,8 @@ L.nvol_teddy_fat_avx2_1:
     mov %r9, %r8
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_1.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_1.L119:
     mov (%r13), %eax
     mov (%r8), %ebx
@@ -21790,11 +21845,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L108
 .Lnvol_teddy_fat_avx2_1.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L105
 .Lnvol_teddy_fat_avx2_1.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L103
 .Lnvol_teddy_fat_avx2_1.L104:
@@ -21805,34 +21860,33 @@ L.nvol_teddy_fat_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_1.L1
 .Lnvol_teddy_fat_avx2_1.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm2, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L127
-    .byte 144
 .Lnvol_teddy_fat_avx2_1.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_1.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -21881,11 +21935,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L131
 .Lnvol_teddy_fat_avx2_1.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L128
 .Lnvol_teddy_fat_avx2_1.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L126
 .Lnvol_teddy_fat_avx2_1.L127:
@@ -21896,34 +21950,34 @@ L.nvol_teddy_fat_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_1.L1
 .Lnvol_teddy_fat_avx2_1.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vmovq %xmm0, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L150
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_1.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L152
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_1.L151:
     mov %r8, %r12
     shl $6, %r12
@@ -21972,11 +22026,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L154
 .Lnvol_teddy_fat_avx2_1.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L151
 .Lnvol_teddy_fat_avx2_1.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L149
 .Lnvol_teddy_fat_avx2_1.L150:
@@ -21987,34 +22041,34 @@ L.nvol_teddy_fat_avx2_1:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_1.L1
 .Lnvol_teddy_fat_avx2_1.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L173
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_1.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L175
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_1.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -22041,7 +22095,8 @@ L.nvol_teddy_fat_avx2_1:
     mov %r9, %rax
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_1.L189
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_1.L188:
     mov (%r13), %edx
     mov (%rax), %ebx
@@ -22063,11 +22118,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L177
 .Lnvol_teddy_fat_avx2_1.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L174
 .Lnvol_teddy_fat_avx2_1.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L172
 .Lnvol_teddy_fat_avx2_1.L173:
@@ -22084,7 +22139,7 @@ L.nvol_teddy_fat_avx2_1:
 .Lnvol_teddy_fat_avx2_1.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -22181,7 +22236,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L36
     movzbl 2(%r14), %r14d
@@ -22232,7 +22287,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L59
     movzbl 2(%r14), %r14d
@@ -22283,7 +22338,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L82
     movzbl 2(%r14), %r14d
@@ -22334,7 +22389,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L109
     movzbl 2(%r13), %r13d
@@ -22382,7 +22437,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L132
     movzbl 2(%r13), %r13d
@@ -22430,7 +22485,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L155
     movzbl 2(%r13), %r13d
@@ -22478,7 +22533,7 @@ L.nvol_teddy_fat_avx2_1:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L178
     movzbl 2(%r13), %r13d
@@ -22506,7 +22561,7 @@ L.nvol_teddy_fat_avx2_1:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L8
-    .byte 15, 31, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_1.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -22528,8 +22583,7 @@ L.nvol_teddy_fat_avx2_1:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L10
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 144
 .Lnvol_teddy_fat_avx2_1.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -22593,37 +22647,37 @@ L.nvol_teddy_fat_avx2_1:
 .Lnvol_teddy_fat_avx2_1.L27:
     mov 64(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm5, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_1.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_1.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -22670,11 +22724,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L35
 .Lnvol_teddy_fat_avx2_1.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L32
 .Lnvol_teddy_fat_avx2_1.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L30
 .Lnvol_teddy_fat_avx2_1.L31:
@@ -22685,37 +22739,37 @@ L.nvol_teddy_fat_avx2_1:
 .Lnvol_teddy_fat_avx2_1.L50:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vmovq %xmm3, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L54
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_1.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_1.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -22762,11 +22816,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L58
 .Lnvol_teddy_fat_avx2_1.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L55
 .Lnvol_teddy_fat_avx2_1.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L53
 .Lnvol_teddy_fat_avx2_1.L54:
@@ -22777,37 +22831,37 @@ L.nvol_teddy_fat_avx2_1:
 .Lnvol_teddy_fat_avx2_1.L73:
     mov 64(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm3, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_1.L77
-    .byte 15, 31, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_1.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_1.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_fat_avx2_1.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -22854,11 +22908,11 @@ L.nvol_teddy_fat_avx2_1:
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L81
 .Lnvol_teddy_fat_avx2_1.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_1.L78
 .Lnvol_teddy_fat_avx2_1.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_1.L76
 .Lnvol_teddy_fat_avx2_1.L77:
@@ -22873,7 +22927,8 @@ L.nvol_teddy_fat_avx2_1:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_teddy_slim_avx2_2
 .type nvol_teddy_slim_avx2_2, @function
 .hidden nvol_teddy_slim_avx2_2
@@ -22898,8 +22953,8 @@ L.nvol_teddy_slim_avx2_2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 128(%rdi), %ymm1
@@ -22959,32 +23014,32 @@ L.nvol_teddy_slim_avx2_2:
     vptest %ymm1, %ymm1
     {disp32} je .Lnvol_teddy_slim_avx2_2.L100
     lea -1(%r8), %r11
-    mov %r11, 704(%rsp)
+    mov %r11, 32(%rsp)
     vmovq %xmm1, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L104
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_2.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_2.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -23011,7 +23066,8 @@ L.nvol_teddy_slim_avx2_2:
     mov %r9, %rdx
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_avx2_2.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_2.L119:
     mov (%r13), %eax
     mov (%rdx), %ebx
@@ -23033,11 +23089,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L108
 .Lnvol_teddy_slim_avx2_2.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L105
 .Lnvol_teddy_slim_avx2_2.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L103
 .Lnvol_teddy_slim_avx2_2.L104:
@@ -23048,34 +23104,34 @@ L.nvol_teddy_slim_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_2.L1
 .Lnvol_teddy_slim_avx2_2.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm1, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_2.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_2.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -23124,11 +23180,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L131
 .Lnvol_teddy_slim_avx2_2.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L128
 .Lnvol_teddy_slim_avx2_2.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L126
 .Lnvol_teddy_slim_avx2_2.L127:
@@ -23139,35 +23195,34 @@ L.nvol_teddy_slim_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_2.L1
 .Lnvol_teddy_slim_avx2_2.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm1, %xmm0
     vmovq %xmm0, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L150
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_2.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L152
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
 .Lnvol_teddy_slim_avx2_2.L151:
     mov %r8, %r12
@@ -23217,11 +23272,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L154
 .Lnvol_teddy_slim_avx2_2.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L151
 .Lnvol_teddy_slim_avx2_2.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L149
 .Lnvol_teddy_slim_avx2_2.L150:
@@ -23232,36 +23287,35 @@ L.nvol_teddy_slim_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_2.L1
 .Lnvol_teddy_slim_avx2_2.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vextracti128 $1, %ymm1, %xmm0
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L173
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_2.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L175
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_2.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -23310,11 +23364,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L177
 .Lnvol_teddy_slim_avx2_2.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L174
 .Lnvol_teddy_slim_avx2_2.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L172
 .Lnvol_teddy_slim_avx2_2.L173:
@@ -23331,7 +23385,7 @@ L.nvol_teddy_slim_avx2_2:
 .Lnvol_teddy_slim_avx2_2.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -23428,7 +23482,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L36
     movzbl 2(%r14), %r14d
@@ -23479,7 +23533,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L59
     movzbl 2(%r14), %r14d
@@ -23530,7 +23584,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L82
     movzbl 2(%r14), %r14d
@@ -23581,7 +23635,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L109
     movzbl 2(%r13), %r13d
@@ -23629,7 +23683,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L132
     movzbl 2(%r13), %r13d
@@ -23677,7 +23731,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L155
     movzbl 2(%r13), %r13d
@@ -23725,7 +23779,7 @@ L.nvol_teddy_slim_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L178
     movzbl 2(%r13), %r13d
@@ -23751,7 +23805,7 @@ L.nvol_teddy_slim_avx2_2:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L8
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_2.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -23773,7 +23827,8 @@ L.nvol_teddy_slim_avx2_2:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_2.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -23837,37 +23892,37 @@ L.nvol_teddy_slim_avx2_2:
 .Lnvol_teddy_slim_avx2_2.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm7, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_2.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_2.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -23914,11 +23969,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L35
 .Lnvol_teddy_slim_avx2_2.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L32
 .Lnvol_teddy_slim_avx2_2.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L30
 .Lnvol_teddy_slim_avx2_2.L31:
@@ -23929,38 +23984,38 @@ L.nvol_teddy_slim_avx2_2:
 .Lnvol_teddy_slim_avx2_2.L50:
     mov 64(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vextracti128 $1, %ymm7, %xmm8
     vmovq %xmm8, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L54
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_2.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_2.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -24007,11 +24062,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L58
 .Lnvol_teddy_slim_avx2_2.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L55
 .Lnvol_teddy_slim_avx2_2.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L53
 .Lnvol_teddy_slim_avx2_2.L54:
@@ -24022,38 +24077,38 @@ L.nvol_teddy_slim_avx2_2:
 .Lnvol_teddy_slim_avx2_2.L73:
     mov 64(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm7, %xmm7
     vpextrq $1, %xmm7, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_2.L77
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_2.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_2.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_avx2_2.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -24100,11 +24155,11 @@ L.nvol_teddy_slim_avx2_2:
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L81
 .Lnvol_teddy_slim_avx2_2.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_2.L78
 .Lnvol_teddy_slim_avx2_2.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_2.L76
 .Lnvol_teddy_slim_avx2_2.L77:
@@ -24119,7 +24174,9 @@ L.nvol_teddy_slim_avx2_2:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_teddy_fat_avx2_2
 .type nvol_teddy_fat_avx2_2, @function
 .hidden nvol_teddy_fat_avx2_2
@@ -24144,8 +24201,8 @@ L.nvol_teddy_fat_avx2_2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 128(%rdi), %ymm1
@@ -24203,35 +24260,35 @@ L.nvol_teddy_fat_avx2_2:
     vptest %ymm1, %ymm1
     {disp32} je .Lnvol_teddy_fat_avx2_2.L100
     lea -1(%r8), %r11
-    mov %r11, 704(%rsp)
+    mov %r11, 32(%rsp)
     vpermq $78, %ymm1, %ymm0
     vpunpcklbw %ymm0, %ymm1, %ymm2
     vpunpckhbw %ymm0, %ymm1, %ymm0
     vmovq %xmm2, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L104
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_2.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_2.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -24258,7 +24315,8 @@ L.nvol_teddy_fat_avx2_2:
     mov %r9, %rdx
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_2.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L119:
     mov (%r13), %eax
     mov (%rdx), %ebx
@@ -24280,11 +24338,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L108
 .Lnvol_teddy_fat_avx2_2.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L105
 .Lnvol_teddy_fat_avx2_2.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L103
 .Lnvol_teddy_fat_avx2_2.L104:
@@ -24295,34 +24353,34 @@ L.nvol_teddy_fat_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_2.L1
 .Lnvol_teddy_fat_avx2_2.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm2, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -24371,11 +24429,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L131
 .Lnvol_teddy_fat_avx2_2.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L128
 .Lnvol_teddy_fat_avx2_2.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L126
 .Lnvol_teddy_fat_avx2_2.L127:
@@ -24386,34 +24444,34 @@ L.nvol_teddy_fat_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_2.L1
 .Lnvol_teddy_fat_avx2_2.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vmovq %xmm0, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L150
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_2.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L152
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_2.L151:
     mov %r8, %r12
     shl $6, %r12
@@ -24462,11 +24520,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L154
 .Lnvol_teddy_fat_avx2_2.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L151
 .Lnvol_teddy_fat_avx2_2.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L149
 .Lnvol_teddy_fat_avx2_2.L150:
@@ -24477,34 +24535,34 @@ L.nvol_teddy_fat_avx2_2:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_2.L1
 .Lnvol_teddy_fat_avx2_2.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L173
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_2.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L175
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_2.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -24531,7 +24589,8 @@ L.nvol_teddy_fat_avx2_2:
     mov %r9, %rax
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_2.L189
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L188:
     mov (%r13), %edx
     mov (%rax), %ebx
@@ -24553,11 +24612,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L177
 .Lnvol_teddy_fat_avx2_2.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L174
 .Lnvol_teddy_fat_avx2_2.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L172
 .Lnvol_teddy_fat_avx2_2.L173:
@@ -24574,7 +24633,7 @@ L.nvol_teddy_fat_avx2_2:
 .Lnvol_teddy_fat_avx2_2.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -24671,7 +24730,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L36
     movzbl 2(%r14), %r14d
@@ -24722,7 +24781,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L59
     movzbl 2(%r14), %r14d
@@ -24773,7 +24832,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L82
     movzbl 2(%r14), %r14d
@@ -24824,7 +24883,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L109
     movzbl 2(%r13), %r13d
@@ -24872,7 +24931,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L132
     movzbl 2(%r13), %r13d
@@ -24920,7 +24979,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L155
     movzbl 2(%r13), %r13d
@@ -24968,7 +25027,7 @@ L.nvol_teddy_fat_avx2_2:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L178
     movzbl 2(%r13), %r13d
@@ -24997,7 +25056,7 @@ L.nvol_teddy_fat_avx2_2:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L8
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_2.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -25019,7 +25078,8 @@ L.nvol_teddy_fat_avx2_2:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -25083,37 +25143,37 @@ L.nvol_teddy_fat_avx2_2:
 .Lnvol_teddy_fat_avx2_2.L27:
     mov 64(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm9, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_2.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_2.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -25160,11 +25220,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L35
 .Lnvol_teddy_fat_avx2_2.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L32
 .Lnvol_teddy_fat_avx2_2.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L30
 .Lnvol_teddy_fat_avx2_2.L31:
@@ -25175,37 +25235,37 @@ L.nvol_teddy_fat_avx2_2:
 .Lnvol_teddy_fat_avx2_2.L50:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vmovq %xmm7, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L54
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_2.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_2.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -25252,11 +25312,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L58
 .Lnvol_teddy_fat_avx2_2.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L55
 .Lnvol_teddy_fat_avx2_2.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L53
 .Lnvol_teddy_fat_avx2_2.L54:
@@ -25267,37 +25327,37 @@ L.nvol_teddy_fat_avx2_2:
 .Lnvol_teddy_fat_avx2_2.L73:
     mov 64(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm7, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_2.L77
-    .byte 15, 31, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_2.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_2.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_fat_avx2_2.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -25344,11 +25404,11 @@ L.nvol_teddy_fat_avx2_2:
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L81
 .Lnvol_teddy_fat_avx2_2.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_2.L78
 .Lnvol_teddy_fat_avx2_2.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_2.L76
 .Lnvol_teddy_fat_avx2_2.L77:
@@ -25365,9 +25425,7 @@ L.nvol_teddy_fat_avx2_2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_teddy_slim_avx2_3
 .type nvol_teddy_slim_avx2_3, @function
 .hidden nvol_teddy_slim_avx2_3
@@ -25392,8 +25450,8 @@ L.nvol_teddy_slim_avx2_3:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 128(%rdi), %ymm1
@@ -25470,32 +25528,32 @@ L.nvol_teddy_slim_avx2_3:
     vptest %ymm2, %ymm2
     {disp32} je .Lnvol_teddy_slim_avx2_3.L100
     lea -2(%r8), %r11
-    mov %r11, 704(%rsp)
+    mov %r11, 32(%rsp)
     vmovq %xmm2, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L104
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_3.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_3.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -25522,7 +25580,8 @@ L.nvol_teddy_slim_avx2_3:
     mov %r9, %rdx
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_avx2_3.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_3.L119:
     mov (%r13), %eax
     mov (%rdx), %ebx
@@ -25544,11 +25603,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L108
 .Lnvol_teddy_slim_avx2_3.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L105
 .Lnvol_teddy_slim_avx2_3.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L103
 .Lnvol_teddy_slim_avx2_3.L104:
@@ -25559,34 +25618,34 @@ L.nvol_teddy_slim_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_3.L1
 .Lnvol_teddy_slim_avx2_3.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm2, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_3.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_3.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -25635,11 +25694,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L131
 .Lnvol_teddy_slim_avx2_3.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L128
 .Lnvol_teddy_slim_avx2_3.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L126
 .Lnvol_teddy_slim_avx2_3.L127:
@@ -25650,35 +25709,34 @@ L.nvol_teddy_slim_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_3.L1
 .Lnvol_teddy_slim_avx2_3.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm2, %xmm0
     vmovq %xmm0, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L150
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_3.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L152
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
 .Lnvol_teddy_slim_avx2_3.L151:
     mov %r8, %r12
@@ -25728,11 +25786,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L154
 .Lnvol_teddy_slim_avx2_3.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L151
 .Lnvol_teddy_slim_avx2_3.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L149
 .Lnvol_teddy_slim_avx2_3.L150:
@@ -25743,36 +25801,35 @@ L.nvol_teddy_slim_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_3.L1
 .Lnvol_teddy_slim_avx2_3.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vextracti128 $1, %ymm2, %xmm0
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L173
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_3.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L175
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_3.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -25821,11 +25878,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L177
 .Lnvol_teddy_slim_avx2_3.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L174
 .Lnvol_teddy_slim_avx2_3.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L172
 .Lnvol_teddy_slim_avx2_3.L173:
@@ -25842,7 +25899,7 @@ L.nvol_teddy_slim_avx2_3:
 .Lnvol_teddy_slim_avx2_3.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -25939,7 +25996,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L36
     movzbl 2(%r14), %r14d
@@ -25990,7 +26047,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L59
     movzbl 2(%r14), %r14d
@@ -26041,7 +26098,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L82
     movzbl 2(%r14), %r14d
@@ -26092,7 +26149,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L109
     movzbl 2(%r13), %r13d
@@ -26140,7 +26197,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L132
     movzbl 2(%r13), %r13d
@@ -26188,7 +26245,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L155
     movzbl 2(%r13), %r13d
@@ -26236,7 +26293,7 @@ L.nvol_teddy_slim_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L178
     movzbl 2(%r13), %r13d
@@ -26262,7 +26319,7 @@ L.nvol_teddy_slim_avx2_3:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L8
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_3.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -26284,7 +26341,8 @@ L.nvol_teddy_slim_avx2_3:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_3.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -26348,37 +26406,37 @@ L.nvol_teddy_slim_avx2_3:
 .Lnvol_teddy_slim_avx2_3.L27:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm10, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_3.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_3.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -26425,11 +26483,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L35
 .Lnvol_teddy_slim_avx2_3.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L32
 .Lnvol_teddy_slim_avx2_3.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L30
 .Lnvol_teddy_slim_avx2_3.L31:
@@ -26440,38 +26498,38 @@ L.nvol_teddy_slim_avx2_3:
 .Lnvol_teddy_slim_avx2_3.L50:
     mov 64(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vextracti128 $1, %ymm10, %xmm11
     vmovq %xmm11, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L54
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_3.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_3.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -26518,11 +26576,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L58
 .Lnvol_teddy_slim_avx2_3.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L55
 .Lnvol_teddy_slim_avx2_3.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L53
 .Lnvol_teddy_slim_avx2_3.L54:
@@ -26533,38 +26591,38 @@ L.nvol_teddy_slim_avx2_3:
 .Lnvol_teddy_slim_avx2_3.L73:
     mov 64(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm10, %xmm10
     vpextrq $1, %xmm10, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_3.L77
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_3.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_3.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_slim_avx2_3.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -26611,11 +26669,11 @@ L.nvol_teddy_slim_avx2_3:
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L81
 .Lnvol_teddy_slim_avx2_3.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_3.L78
 .Lnvol_teddy_slim_avx2_3.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_3.L76
 .Lnvol_teddy_slim_avx2_3.L77:
@@ -26628,11 +26686,6 @@ L.nvol_teddy_slim_avx2_3:
 .cfi_endproc
 .size nvol_teddy_slim_avx2_3, .-nvol_teddy_slim_avx2_3
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 15, 31, 0
 .globl nvol_teddy_fat_avx2_3
@@ -26659,8 +26712,8 @@ L.nvol_teddy_fat_avx2_3:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1224, %rsp
-.cfi_def_cfa_offset 1280
+    sub $264, %rsp
+.cfi_def_cfa_offset 320
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm0
     vmovdqu 128(%rdi), %ymm1
@@ -26733,35 +26786,36 @@ L.nvol_teddy_fat_avx2_3:
     vptest %ymm2, %ymm2
     {disp32} je .Lnvol_teddy_fat_avx2_3.L100
     lea -2(%r8), %r11
-    mov %r11, 704(%rsp)
+    mov %r11, 32(%rsp)
     vpermq $78, %ymm2, %ymm0
     vpunpcklbw %ymm0, %ymm2, %ymm1
     vpunpckhbw %ymm0, %ymm2, %ymm0
     vmovq %xmm1, %rax
-    mov %rax, 736(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L104
-    .byte 15, 31, 64, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L103:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 736(%rsp), %r9
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 736(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 768(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_3.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -26810,11 +26864,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L108
 .Lnvol_teddy_fat_avx2_3.L107:
     lea 1(%rbp), %rbp
-    mov 768(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L105
 .Lnvol_teddy_fat_avx2_3.L106:
-    mov 736(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L103
 .Lnvol_teddy_fat_avx2_3.L104:
@@ -26825,34 +26879,34 @@ L.nvol_teddy_fat_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_3.L1
 .Lnvol_teddy_fat_avx2_3.L123:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 832(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm1, %rdx
-    mov %rdx, 864(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L126:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 864(%rsp), %r9
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 864(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 832(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 896(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -26901,11 +26955,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L131
 .Lnvol_teddy_fat_avx2_3.L130:
     lea 1(%rbp), %rbp
-    mov 896(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L128
 .Lnvol_teddy_fat_avx2_3.L129:
-    mov 864(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L126
 .Lnvol_teddy_fat_avx2_3.L127:
@@ -26916,34 +26970,34 @@ L.nvol_teddy_fat_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_3.L1
 .Lnvol_teddy_fat_avx2_3.L146:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 960(%rsp)
+    mov %r10, 64(%rsp)
     vmovq %xmm0, %rdx
-    mov %rdx, 992(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L150
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_3.L149:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 992(%rsp), %r9
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 992(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 960(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1024(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L152
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_3.L151:
     mov %r8, %r12
     shl $6, %r12
@@ -26992,11 +27046,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L154
 .Lnvol_teddy_fat_avx2_3.L153:
     lea 1(%rbp), %rbp
-    mov 1024(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L151
 .Lnvol_teddy_fat_avx2_3.L152:
-    mov 992(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L149
 .Lnvol_teddy_fat_avx2_3.L150:
@@ -27007,34 +27061,34 @@ L.nvol_teddy_fat_avx2_3:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_3.L1
 .Lnvol_teddy_fat_avx2_3.L169:
-    mov 704(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 1088(%rsp)
+    mov %r10, 32(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1120(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L173
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_3.L172:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1120(%rsp), %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1120(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 1088(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1152(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L175
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_3.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -27061,7 +27115,8 @@ L.nvol_teddy_fat_avx2_3:
     mov %r9, %rax
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_3.L189
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L188:
     mov (%r13), %edx
     mov (%rax), %ebx
@@ -27083,11 +27138,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L177
 .Lnvol_teddy_fat_avx2_3.L176:
     lea 1(%rbp), %rbp
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L174
 .Lnvol_teddy_fat_avx2_3.L175:
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L172
 .Lnvol_teddy_fat_avx2_3.L173:
@@ -27104,7 +27159,7 @@ L.nvol_teddy_fat_avx2_3:
 .Lnvol_teddy_fat_avx2_3.L1:
     vzeroupper
 .cfi_remember_state
-    add $1224, %rsp
+    add $264, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -27201,7 +27256,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 352(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L36
     movzbl 2(%r14), %r14d
@@ -27252,7 +27307,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 224(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L59
     movzbl 2(%r14), %r14d
@@ -27303,7 +27358,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 192(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L82
     movzbl 2(%r14), %r14d
@@ -27354,7 +27409,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 800(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L109
     movzbl 2(%r13), %r13d
@@ -27402,7 +27457,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L132
     movzbl 2(%r13), %r13d
@@ -27450,7 +27505,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L155
     movzbl 2(%r13), %r13d
@@ -27498,7 +27553,7 @@ L.nvol_teddy_fat_avx2_3:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L178
     movzbl 2(%r13), %r13d
@@ -27527,7 +27582,7 @@ L.nvol_teddy_fat_avx2_3:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L8
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_3.L7:
     mov 96(%rsp), %r11
     bsf %r11, %rbp
@@ -27549,7 +27604,8 @@ L.nvol_teddy_fat_avx2_3:
     mov %r10, %r11
     cmp %r11, %r14
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L10
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L9:
     mov 128(%rsp), %r15
     shl $6, %r15
@@ -27613,37 +27669,37 @@ L.nvol_teddy_fat_avx2_3:
 .Lnvol_teddy_fat_avx2_3.L27:
     mov 64(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 224(%rsp)
+    mov %r10, 96(%rsp)
     vpextrq $1, %xmm12, %rdx
-    mov %rdx, 256(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L31
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_3.L30:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 256(%rsp), %rbx
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 256(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 224(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 288(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 320(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L33
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_3.L32:
-    mov 288(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -27690,11 +27746,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L35
 .Lnvol_teddy_fat_avx2_3.L34:
     lea 1(%r12), %r12
-    mov 320(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L32
 .Lnvol_teddy_fat_avx2_3.L33:
-    mov 256(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L30
 .Lnvol_teddy_fat_avx2_3.L31:
@@ -27705,37 +27761,37 @@ L.nvol_teddy_fat_avx2_3:
 .Lnvol_teddy_fat_avx2_3.L50:
     mov 64(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 96(%rsp)
     vmovq %xmm10, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 128(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L54
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_3.L53:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %rbx
+    mov 128(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 128(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 384(%rsp), %r11
+    mov 96(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 160(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 192(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L56
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_3.L55:
-    mov 448(%rsp), %r13
+    mov 160(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -27782,11 +27838,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L58
 .Lnvol_teddy_fat_avx2_3.L57:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 192(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L55
 .Lnvol_teddy_fat_avx2_3.L56:
-    mov 416(%rsp), %r11
+    mov 128(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L53
 .Lnvol_teddy_fat_avx2_3.L54:
@@ -27797,37 +27853,37 @@ L.nvol_teddy_fat_avx2_3:
 .Lnvol_teddy_fat_avx2_3.L73:
     mov 64(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm10, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_3.L77
-    .byte 15, 31, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_3.L76:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %rbx
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 96(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 544(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 128(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 160(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_3.L79
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_teddy_fat_avx2_3.L78:
-    mov 608(%rsp), %r13
+    mov 128(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -27874,11 +27930,11 @@ L.nvol_teddy_fat_avx2_3:
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L81
 .Lnvol_teddy_fat_avx2_3.L80:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 160(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_3.L78
 .Lnvol_teddy_fat_avx2_3.L79:
-    mov 576(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_3.L76
 .Lnvol_teddy_fat_avx2_3.L77:
@@ -27894,8 +27950,7 @@ L.nvol_teddy_fat_avx2_3:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 144
 .globl nvol_teddy_slim_avx2_4
 .type nvol_teddy_slim_avx2_4, @function
 .hidden nvol_teddy_slim_avx2_4
@@ -27920,8 +27975,8 @@ L.nvol_teddy_slim_avx2_4:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1384, %rsp
-.cfi_def_cfa_offset 1440
+    sub $424, %rsp
+.cfi_def_cfa_offset 480
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm15
     vmovdqu %ymm15, 32(%rsp)
@@ -28030,32 +28085,32 @@ L.nvol_teddy_slim_avx2_4:
     vptest %ymm0, %ymm0
     {disp32} je .Lnvol_teddy_slim_avx2_4.L100
     lea -3(%r8), %r11
-    mov %r11, 864(%rsp)
+    mov %r11, 32(%rsp)
     vmovq %xmm0, %rax
-    mov %rax, 896(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L104
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_4.L103:
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 896(%rsp), %r9
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 896(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L106
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_4.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -28082,7 +28137,8 @@ L.nvol_teddy_slim_avx2_4:
     mov %r9, %rdx
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_slim_avx2_4.L120
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_avx2_4.L119:
     mov (%r13), %eax
     mov (%rdx), %ebx
@@ -28104,11 +28160,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L108
 .Lnvol_teddy_slim_avx2_4.L107:
     lea 1(%rbp), %rbp
-    mov 928(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L105
 .Lnvol_teddy_slim_avx2_4.L106:
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L103
 .Lnvol_teddy_slim_avx2_4.L104:
@@ -28119,34 +28175,34 @@ L.nvol_teddy_slim_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_4.L1
 .Lnvol_teddy_slim_avx2_4.L123:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 992(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1024(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_4.L126:
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 1024(%rsp), %r9
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1024(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 992(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_slim_avx2_4.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -28195,11 +28251,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L131
 .Lnvol_teddy_slim_avx2_4.L130:
     lea 1(%rbp), %rbp
-    mov 1056(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L128
 .Lnvol_teddy_slim_avx2_4.L129:
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L126
 .Lnvol_teddy_slim_avx2_4.L127:
@@ -28210,35 +28266,34 @@ L.nvol_teddy_slim_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_4.L1
 .Lnvol_teddy_slim_avx2_4.L146:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 1120(%rsp)
+    mov %r10, 64(%rsp)
     vextracti128 $1, %ymm0, %xmm1
     vmovq %xmm1, %rdx
-    mov %rdx, 1152(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L150
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_4.L149:
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 1152(%rsp), %r9
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1152(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L152
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
 .Lnvol_teddy_slim_avx2_4.L151:
     mov %r8, %r12
@@ -28288,11 +28343,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L154
 .Lnvol_teddy_slim_avx2_4.L153:
     lea 1(%rbp), %rbp
-    mov 1184(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L151
 .Lnvol_teddy_slim_avx2_4.L152:
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L149
 .Lnvol_teddy_slim_avx2_4.L150:
@@ -28303,36 +28358,35 @@ L.nvol_teddy_slim_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_slim_avx2_4.L1
 .Lnvol_teddy_slim_avx2_4.L169:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 1248(%rsp)
+    mov %r10, 32(%rsp)
     vextracti128 $1, %ymm0, %xmm0
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1280(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L173
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_4.L172:
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1280(%rsp), %r9
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1280(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $3, %r9
-    mov 1248(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $7, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1312(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L175
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_4.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -28381,11 +28435,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L177
 .Lnvol_teddy_slim_avx2_4.L176:
     lea 1(%rbp), %rbp
-    mov 1312(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L174
 .Lnvol_teddy_slim_avx2_4.L175:
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L172
 .Lnvol_teddy_slim_avx2_4.L173:
@@ -28402,7 +28456,7 @@ L.nvol_teddy_slim_avx2_4:
 .Lnvol_teddy_slim_avx2_4.L1:
     vzeroupper
 .cfi_remember_state
-    add $1384, %rsp
+    add $424, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -28499,7 +28553,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 384(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L36
     movzbl 2(%r14), %r14d
@@ -28550,7 +28604,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 384(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L59
     movzbl 2(%r14), %r14d
@@ -28601,7 +28655,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 832(%rsp)
+    mov %r11, 352(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L82
     movzbl 2(%r14), %r14d
@@ -28652,7 +28706,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 960(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L109
     movzbl 2(%r13), %r13d
@@ -28700,7 +28754,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1088(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L132
     movzbl 2(%r13), %r13d
@@ -28748,7 +28802,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1216(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L155
     movzbl 2(%r13), %r13d
@@ -28796,7 +28850,7 @@ L.nvol_teddy_slim_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1344(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L178
     movzbl 2(%r13), %r13d
@@ -28822,7 +28876,7 @@ L.nvol_teddy_slim_avx2_4:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L8
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_avx2_4.L7:
     mov 256(%rsp), %r11
     bsf %r11, %rbp
@@ -28908,38 +28962,37 @@ L.nvol_teddy_slim_avx2_4:
 .Lnvol_teddy_slim_avx2_4.L27:
     mov 224(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 256(%rsp)
     vpextrq $1, %xmm3, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 288(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L31
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 144
 .Lnvol_teddy_slim_avx2_4.L30:
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %rbx
+    mov 288(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 288(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 384(%rsp), %r11
+    mov 256(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 320(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 352(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L33
     .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_4.L32:
-    mov 448(%rsp), %r13
+    mov 320(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -28986,11 +29039,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L35
 .Lnvol_teddy_slim_avx2_4.L34:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 352(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L32
 .Lnvol_teddy_slim_avx2_4.L33:
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L30
 .Lnvol_teddy_slim_avx2_4.L31:
@@ -29001,38 +29054,38 @@ L.nvol_teddy_slim_avx2_4:
 .Lnvol_teddy_slim_avx2_4.L50:
     mov 224(%rsp), %r11
     lea 16(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 256(%rsp)
     vextracti128 $1, %ymm3, %xmm0
     vmovq %xmm0, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 288(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L54
     .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_4.L53:
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %rbx
+    mov 288(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 288(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 544(%rsp), %r11
+    mov 256(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 320(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 352(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L56
     .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_4.L55:
-    mov 608(%rsp), %r13
+    mov 320(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -29079,11 +29132,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L58
 .Lnvol_teddy_slim_avx2_4.L57:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 352(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L55
 .Lnvol_teddy_slim_avx2_4.L56:
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L53
 .Lnvol_teddy_slim_avx2_4.L54:
@@ -29094,38 +29147,38 @@ L.nvol_teddy_slim_avx2_4:
 .Lnvol_teddy_slim_avx2_4.L73:
     mov 224(%rsp), %r11
     lea 24(%r11), %r10
-    mov %r10, 704(%rsp)
+    mov %r10, 224(%rsp)
     vextracti128 $1, %ymm3, %xmm0
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 736(%rsp)
+    mov %rdx, 256(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_slim_avx2_4.L77
     .byte 102, 144
 .Lnvol_teddy_slim_avx2_4.L76:
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %r11
     bsf %r11, %r9
-    mov 736(%rsp), %rbx
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %rbx
+    mov 256(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 736(%rsp)
+    mov %rbx, 256(%rsp)
     mov %r9, %rbx
     shr $3, %rbx
-    mov 704(%rsp), %r11
+    mov 224(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $7, %r11
-    mov %r11, 768(%rsp)
+    mov %r11, 288(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 800(%rsp)
+    mov %r10, 320(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L79
     .byte 15, 31, 0
 .Lnvol_teddy_slim_avx2_4.L78:
-    mov 768(%rsp), %r13
+    mov 288(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -29172,11 +29225,11 @@ L.nvol_teddy_slim_avx2_4:
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L81
 .Lnvol_teddy_slim_avx2_4.L80:
     lea 1(%r12), %r12
-    mov 800(%rsp), %r11
+    mov 320(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_slim_avx2_4.L78
 .Lnvol_teddy_slim_avx2_4.L79:
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_slim_avx2_4.L76
 .Lnvol_teddy_slim_avx2_4.L77:
@@ -29214,8 +29267,8 @@ L.nvol_teddy_fat_avx2_4:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $1384, %rsp
-.cfi_def_cfa_offset 1440
+    sub $424, %rsp
+.cfi_def_cfa_offset 480
     mov %rdx, (%rsp)
     vmovdqu 64(%rdi), %ymm15
     vmovdqu %ymm15, 32(%rsp)
@@ -29318,36 +29371,35 @@ L.nvol_teddy_fat_avx2_4:
     vptest %ymm0, %ymm0
     {disp32} je .Lnvol_teddy_fat_avx2_4.L100
     lea -3(%r8), %r11
-    mov %r11, 864(%rsp)
+    mov %r11, 32(%rsp)
     vpermq $78, %ymm0, %ymm1
     vpunpcklbw %ymm1, %ymm0, %ymm2
     vpunpckhbw %ymm1, %ymm0, %ymm0
     vmovq %xmm2, %rax
-    mov %rax, 896(%rsp)
+    mov %rax, 64(%rsp)
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L104
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_4.L103:
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 896(%rsp), %r9
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 896(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 928(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L106
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_4.L105:
     mov %r8, %r12
     shl $6, %r12
@@ -29396,11 +29448,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L108
 .Lnvol_teddy_fat_avx2_4.L107:
     lea 1(%rbp), %rbp
-    mov 928(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L105
 .Lnvol_teddy_fat_avx2_4.L106:
-    mov 896(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L103
 .Lnvol_teddy_fat_avx2_4.L104:
@@ -29411,34 +29463,34 @@ L.nvol_teddy_fat_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_4.L1
 .Lnvol_teddy_fat_avx2_4.L123:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 992(%rsp)
+    mov %r10, 64(%rsp)
     vpextrq $1, %xmm2, %rdx
-    mov %rdx, 1024(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L127
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_4.L126:
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 1024(%rsp), %r9
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1024(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 992(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1056(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L129
-    .byte 102, 144
+    .byte 144
 .Lnvol_teddy_fat_avx2_4.L128:
     mov %r8, %r12
     shl $6, %r12
@@ -29487,11 +29539,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L131
 .Lnvol_teddy_fat_avx2_4.L130:
     lea 1(%rbp), %rbp
-    mov 1056(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L128
 .Lnvol_teddy_fat_avx2_4.L129:
-    mov 1024(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L126
 .Lnvol_teddy_fat_avx2_4.L127:
@@ -29502,34 +29554,34 @@ L.nvol_teddy_fat_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_4.L1
 .Lnvol_teddy_fat_avx2_4.L146:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 1120(%rsp)
+    mov %r10, 64(%rsp)
     vmovq %xmm0, %rdx
-    mov %rdx, 1152(%rsp)
+    mov %rdx, 96(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L150
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_4.L149:
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     bsf %r11, %r8
-    mov 1152(%rsp), %r9
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r9
+    mov 96(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1152(%rsp)
+    mov %r9, 96(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 1120(%rsp), %r11
+    mov 64(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1184(%rsp)
+    mov %r11, 128(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L152
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_4.L151:
     mov %r8, %r12
     shl $6, %r12
@@ -29578,11 +29630,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L154
 .Lnvol_teddy_fat_avx2_4.L153:
     lea 1(%rbp), %rbp
-    mov 1184(%rsp), %r11
+    mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L151
 .Lnvol_teddy_fat_avx2_4.L152:
-    mov 1152(%rsp), %r11
+    mov 96(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L149
 .Lnvol_teddy_fat_avx2_4.L150:
@@ -29593,34 +29645,34 @@ L.nvol_teddy_fat_avx2_4:
     mov %r9, %rax
     {disp32} jmp .Lnvol_teddy_fat_avx2_4.L1
 .Lnvol_teddy_fat_avx2_4.L169:
-    mov 864(%rsp), %r11
+    mov 32(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 1248(%rsp)
+    mov %r10, 32(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 1280(%rsp)
+    mov %rdx, 64(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L173
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_teddy_fat_avx2_4.L172:
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r11
     bsf %r11, %r8
-    mov 1280(%rsp), %r9
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r9
+    mov 64(%rsp), %r11
     lea -1(%r11), %rbx
     and %rbx, %r9
-    mov %r9, 1280(%rsp)
+    mov %r9, 64(%rsp)
     mov %r8, %r9
     shr $4, %r9
-    mov 1248(%rsp), %r11
+    mov 32(%rsp), %r11
     lea (%r11,%r9), %r9
     and $15, %r8
     movzbl 320(%rdi,%r8), %r11d
-    mov %r11, 1312(%rsp)
+    mov %r11, 96(%rsp)
     xor %ebp, %ebp
     cmp %r11, %rbp
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L175
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_4.L174:
     mov %r8, %r12
     shl $6, %r12
@@ -29647,7 +29699,8 @@ L.nvol_teddy_fat_avx2_4:
     mov %r9, %rax
     cmp %r15, %r13
     {disp8} jae .Lnvol_teddy_fat_avx2_4.L189
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_fat_avx2_4.L188:
     mov (%r13), %edx
     mov (%rax), %ebx
@@ -29669,11 +29722,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L177
 .Lnvol_teddy_fat_avx2_4.L176:
     lea 1(%rbp), %rbp
-    mov 1312(%rsp), %r11
+    mov 96(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L174
 .Lnvol_teddy_fat_avx2_4.L175:
-    mov 1280(%rsp), %r11
+    mov 64(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L172
 .Lnvol_teddy_fat_avx2_4.L173:
@@ -29690,7 +29743,7 @@ L.nvol_teddy_fat_avx2_4:
 .Lnvol_teddy_fat_avx2_4.L1:
     vzeroupper
 .cfi_remember_state
-    add $1384, %rsp
+    add $424, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -29787,7 +29840,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 512(%rsp)
+    mov %r11, 384(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L36
     movzbl 2(%r14), %r14d
@@ -29838,7 +29891,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 672(%rsp)
+    mov %r11, 384(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L59
     movzbl 2(%r14), %r14d
@@ -29889,7 +29942,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %eax, %eax
     movzwl (%r14), %r15d
     movzwl (%rbx), %r11d
-    mov %r11, 832(%rsp)
+    mov %r11, 352(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L82
     movzbl 2(%r14), %r14d
@@ -29940,7 +29993,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 960(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L109
     movzbl 2(%r13), %r13d
@@ -29988,7 +30041,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1088(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L132
     movzbl 2(%r13), %r13d
@@ -30036,7 +30089,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1216(%rsp)
+    mov %r11, 160(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L155
     movzbl 2(%r13), %r13d
@@ -30084,7 +30137,7 @@ L.nvol_teddy_fat_avx2_4:
     xor %r14d, %r14d
     movzwl (%r13), %r15d
     movzwl (%r9), %r11d
-    mov %r11, 1344(%rsp)
+    mov %r11, 128(%rsp)
     cmp %r11d, %r15d
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L178
     movzbl 2(%r13), %r13d
@@ -30113,7 +30166,7 @@ L.nvol_teddy_fat_avx2_4:
     mov %rax, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L8
-    .byte 144
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_4.L7:
     mov 256(%rsp), %r11
     bsf %r11, %rbp
@@ -30199,37 +30252,37 @@ L.nvol_teddy_fat_avx2_4:
 .Lnvol_teddy_fat_avx2_4.L27:
     mov 224(%rsp), %r11
     lea 4(%r11), %r10
-    mov %r10, 384(%rsp)
+    mov %r10, 256(%rsp)
     vpextrq $1, %xmm1, %rdx
-    mov %rdx, 416(%rsp)
+    mov %rdx, 288(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L31
     .byte 102, 144
 .Lnvol_teddy_fat_avx2_4.L30:
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %r11
     bsf %r11, %r9
-    mov 416(%rsp), %rbx
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %rbx
+    mov 288(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 416(%rsp)
+    mov %rbx, 288(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 384(%rsp), %r11
+    mov 256(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 448(%rsp)
+    mov %r11, 320(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 480(%rsp)
+    mov %r10, 352(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L33
     .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_4.L32:
-    mov 448(%rsp), %r13
+    mov 320(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -30276,11 +30329,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L35
 .Lnvol_teddy_fat_avx2_4.L34:
     lea 1(%r12), %r12
-    mov 480(%rsp), %r11
+    mov 352(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L32
 .Lnvol_teddy_fat_avx2_4.L33:
-    mov 416(%rsp), %r11
+    mov 288(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L30
 .Lnvol_teddy_fat_avx2_4.L31:
@@ -30291,37 +30344,37 @@ L.nvol_teddy_fat_avx2_4:
 .Lnvol_teddy_fat_avx2_4.L50:
     mov 224(%rsp), %r11
     lea 8(%r11), %r10
-    mov %r10, 544(%rsp)
+    mov %r10, 256(%rsp)
     vmovq %xmm0, %rdx
-    mov %rdx, 576(%rsp)
+    mov %rdx, 288(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L54
     .byte 144
 .Lnvol_teddy_fat_avx2_4.L53:
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %r11
     bsf %r11, %r9
-    mov 576(%rsp), %rbx
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %rbx
+    mov 288(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 576(%rsp)
+    mov %rbx, 288(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 544(%rsp), %r11
+    mov 256(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 608(%rsp)
+    mov %r11, 320(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 640(%rsp)
+    mov %r10, 352(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L56
     .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_4.L55:
-    mov 608(%rsp), %r13
+    mov 320(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -30368,11 +30421,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L58
 .Lnvol_teddy_fat_avx2_4.L57:
     lea 1(%r12), %r12
-    mov 640(%rsp), %r11
+    mov 352(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L55
 .Lnvol_teddy_fat_avx2_4.L56:
-    mov 576(%rsp), %r11
+    mov 288(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L53
 .Lnvol_teddy_fat_avx2_4.L54:
@@ -30383,36 +30436,36 @@ L.nvol_teddy_fat_avx2_4:
 .Lnvol_teddy_fat_avx2_4.L73:
     mov 224(%rsp), %r11
     lea 12(%r11), %r10
-    mov %r10, 704(%rsp)
+    mov %r10, 224(%rsp)
     vpextrq $1, %xmm0, %rdx
-    mov %rdx, 736(%rsp)
+    mov %rdx, 256(%rsp)
     mov %rdx, %r11
     test %r11, %r11
     {disp32} je .Lnvol_teddy_fat_avx2_4.L77
 .Lnvol_teddy_fat_avx2_4.L76:
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %r11
     bsf %r11, %r9
-    mov 736(%rsp), %rbx
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %rbx
+    mov 256(%rsp), %r11
     lea -1(%r11), %rbp
     and %rbp, %rbx
-    mov %rbx, 736(%rsp)
+    mov %rbx, 256(%rsp)
     mov %r9, %rbx
     shr $4, %rbx
-    mov 704(%rsp), %r11
+    mov 224(%rsp), %r11
     lea (%r11,%rbx), %rbx
     mov %r9, %r11
     and $15, %r11
-    mov %r11, 768(%rsp)
+    mov %r11, 288(%rsp)
     movzbl 320(%rdi,%r11), %r10d
-    mov %r10, 800(%rsp)
+    mov %r10, 320(%rsp)
     xor %r12d, %r12d
     mov %r10, %r11
     cmp %r11, %r12
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L79
     .byte 15, 31, 0
 .Lnvol_teddy_fat_avx2_4.L78:
-    mov 768(%rsp), %r13
+    mov 288(%rsp), %r13
     shl $6, %r13
     lea (%r13,%r12), %r13
     movzbl 336(%rdi,%r13), %r13d
@@ -30459,11 +30512,11 @@ L.nvol_teddy_fat_avx2_4:
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L81
 .Lnvol_teddy_fat_avx2_4.L80:
     lea 1(%r12), %r12
-    mov 800(%rsp), %r11
+    mov 320(%rsp), %r11
     cmp %r11, %r12
     {disp32} jb .Lnvol_teddy_fat_avx2_4.L78
 .Lnvol_teddy_fat_avx2_4.L79:
-    mov 736(%rsp), %r11
+    mov 256(%rsp), %r11
     test %r11, %r11
     {disp32} jne .Lnvol_teddy_fat_avx2_4.L76
 .Lnvol_teddy_fat_avx2_4.L77:
@@ -30477,6 +30530,10 @@ L.nvol_teddy_fat_avx2_4:
 .size nvol_teddy_fat_avx2_4, .-nvol_teddy_fat_avx2_4
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_teddy_find_raw
 .type nvol_teddy_find_raw, @function
 nvol_teddy_find_raw:
@@ -51682,8 +51739,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $3208, %rsp
-.cfi_def_cfa_offset 3264
+    sub $392, %rsp
+.cfi_def_cfa_offset 448
     mov %rdi, %rbx
     mov %rcx, %rbp
     mov 240(%rbx), %r12
@@ -51824,28 +51881,28 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
+    vpbroadcastb %xmm15, %xmm15
+    vmovdqu %ymm15, (%rsp)
+    movzbl 57(%rbx), %eax
+    vmovd %eax, %xmm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
+    vpbroadcastb %xmm15, %xmm15
+    vmovdqu %ymm15, 32(%rsp)
+    movzbl 168(%rbx), %eax
+    vmovd %eax, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
-    movzbl 57(%rbx), %eax
+    movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
-    movzbl 168(%rbx), %eax
-    vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
-    vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    movzbl 169(%rbx), %eax
-    vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
-    vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -51855,18 +51912,18 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L36
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L35:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 64(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 96(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 128(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 160(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -51886,15 +51943,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %xmm0
-    vmovdqu 64(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 96(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%rbx,%r13), %xmm1
-    vmovdqu 128(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 160(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -51927,40 +51984,40 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 352(%rsp)
-    vmovdqu 352(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 352(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -51970,24 +52027,23 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L50
-    .byte 15, 31, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L49:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 192(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 224(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 256(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 288(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 320(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 352(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -51997,7 +52053,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
 .Lnvol_find_byteset_pair_visit_entry_avx2.L51:
     add $16, %r14
     cmp %rbx, %r14
-    {disp32} jbe .Lnvol_find_byteset_pair_visit_entry_avx2.L49
+    {disp8} jbe .Lnvol_find_byteset_pair_visit_entry_avx2.L49
 .Lnvol_find_byteset_pair_visit_entry_avx2.L50:
     lea 16(%rbx), %rax
     cmp %rax, %r14
@@ -52007,21 +52063,21 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %xmm0
-    vmovdqu 192(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 224(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 256(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%rbx,%r13), %xmm1
-    vmovdqu 288(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 320(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 352(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52054,52 +52110,52 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 384(%rsp)
-    vmovdqu 384(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 384(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 416(%rsp)
-    vmovdqu 416(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 416(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 448(%rsp)
-    vmovdqu 448(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 448(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 480(%rsp)
-    vmovdqu 480(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 480(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 512(%rsp)
-    vmovdqu 512(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 512(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 544(%rsp)
-    vmovdqu 544(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 544(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 576(%rsp)
-    vmovdqu 576(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 576(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 608(%rsp)
-    vmovdqu 608(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 608(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52109,30 +52165,30 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L64
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L63:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 384(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 416(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 448(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 480(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 512(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 544(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 576(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 608(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52152,27 +52208,27 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %xmm0
-    vmovdqu 384(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 416(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 448(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 480(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%rbx,%r13), %xmm1
-    vmovdqu 512(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 544(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 576(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 608(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52205,64 +52261,64 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 640(%rsp)
-    vmovdqu 640(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 640(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 672(%rsp)
-    vmovdqu 672(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 672(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 704(%rsp)
-    vmovdqu 704(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 704(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 736(%rsp)
-    vmovdqu 736(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 736(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 60(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 768(%rsp)
-    vmovdqu 768(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 768(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 800(%rsp)
-    vmovdqu 800(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 800(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 832(%rsp)
-    vmovdqu 832(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 832(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 864(%rsp)
-    vmovdqu 864(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 864(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 896(%rsp)
-    vmovdqu 896(%rsp), %ymm15
+    vmovdqu %ymm15, 256(%rsp)
+    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 896(%rsp)
+    vmovdqu %ymm15, 256(%rsp)
     movzbl 172(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 928(%rsp)
-    vmovdqu 928(%rsp), %ymm15
+    vmovdqu %ymm15, 288(%rsp)
+    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 928(%rsp)
+    vmovdqu %ymm15, 288(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52272,36 +52328,36 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L78
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L77:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 640(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 672(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 704(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 736(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 768(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 800(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 832(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 864(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 896(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 928(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52321,33 +52377,33 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %xmm0
-    vmovdqu 640(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 672(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 704(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 736(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 768(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%rbx,%r13), %xmm1
-    vmovdqu 800(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 832(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 864(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 896(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 928(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52380,76 +52436,76 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 960(%rsp)
-    vmovdqu 960(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 960(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 992(%rsp)
-    vmovdqu 992(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 992(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1024(%rsp)
-    vmovdqu 1024(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1024(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1056(%rsp)
-    vmovdqu 1056(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1056(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 60(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1088(%rsp)
-    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 61(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1120(%rsp)
-    vmovdqu 1120(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1152(%rsp)
-    vmovdqu 1152(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1184(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1216(%rsp)
-    vmovdqu 1216(%rsp), %ymm15
+    vmovdqu %ymm15, 256(%rsp)
+    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu %ymm15, 256(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1248(%rsp)
-    vmovdqu 1248(%rsp), %ymm15
+    vmovdqu %ymm15, 288(%rsp)
+    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1248(%rsp)
+    vmovdqu %ymm15, 288(%rsp)
     movzbl 172(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1280(%rsp)
-    vmovdqu 1280(%rsp), %ymm15
+    vmovdqu %ymm15, 320(%rsp)
+    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1280(%rsp)
+    vmovdqu %ymm15, 320(%rsp)
     movzbl 173(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1312(%rsp)
-    vmovdqu 1312(%rsp), %ymm15
+    vmovdqu %ymm15, 352(%rsp)
+    vmovdqu 352(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
-    vmovdqu %ymm15, 1312(%rsp)
+    vmovdqu %ymm15, 352(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52459,43 +52515,42 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L92
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L91:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 960(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 992(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1024(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1056(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1120(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 1152(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1216(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1248(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1280(%rsp), %ymm15
+    vmovdqu 320(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1312(%rsp), %ymm15
+    vmovdqu 352(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52515,39 +52570,39 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %xmm0
-    vmovdqu 960(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm1
-    vmovdqu 992(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1024(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1056(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm2
     vpor %xmm2, %xmm1, %xmm1
-    vmovdqu 1120(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm0, %xmm0
     vpor %xmm0, %xmm1, %xmm0
     vmovdqu (%rbx,%r13), %xmm1
-    vmovdqu 1152(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm2
-    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1216(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1248(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1280(%rsp), %ymm15
+    vmovdqu 320(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm3
     vpor %xmm3, %xmm2, %xmm2
-    vmovdqu 1312(%rsp), %ymm15
+    vmovdqu 352(%rsp), %ymm15
     vpcmpeqb %xmm15, %xmm1, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm1, %xmm0, %xmm0
@@ -52577,21 +52632,21 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 224(%rbx), %r12
     mov 232(%rbx), %r13
     vmovdqu (%rbx), %xmm15
-    vmovdqu %ymm15, 1344(%rsp)
+    vmovdqu %ymm15, (%rsp)
     vmovdqu 16(%rbx), %xmm15
-    vmovdqu %ymm15, 1376(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     vmovdqu 32(%rbx), %xmm15
-    vmovdqu %ymm15, 1408(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     vmovdqu 112(%rbx), %xmm15
-    vmovdqu %ymm15, 1440(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     vmovdqu 128(%rbx), %xmm15
-    vmovdqu %ymm15, 1472(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     vmovdqu 144(%rbx), %xmm15
-    vmovdqu %ymm15, 1504(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     vmovdqa NVOL_K5(%rip), %xmm15
-    vmovdqu %ymm15, 1536(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     vmovdqa NVOL_K6(%rip), %xmm15
-    vmovdqu %ymm15, 1568(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52601,36 +52656,36 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L104
-    .byte 15, 31, 0
+    .byte 102, 144
 .Lnvol_find_byteset_pair_visit_entry_avx2.L103:
     vmovdqu (%r14,%r12), %xmm0
-    vmovdqu 1536(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpand %xmm15, %xmm0, %xmm1
     vpsrlw $4, %xmm0, %xmm0
     vpand NVOL_K1(%rip), %xmm0, %xmm0
-    vmovdqu 1408(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpshufb %xmm0, %xmm15, %xmm0
-    vmovdqu 1344(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm2
-    vmovdqu 1568(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpsubb %xmm15, %xmm1, %xmm1
-    vmovdqu 1376(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm0, %xmm1, %xmm1
     vpcmpeqb %xmm0, %xmm1, %xmm0
     vmovdqu (%r14,%r13), %xmm1
-    vmovdqu 1536(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpand %xmm15, %xmm1, %xmm2
     vpsrlw $4, %xmm1, %xmm1
     vpand NVOL_K1(%rip), %xmm1, %xmm1
-    vmovdqu 1504(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm1
-    vmovdqu 1440(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpshufb %xmm2, %xmm15, %xmm3
-    vmovdqu 1568(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpsubb %xmm15, %xmm2, %xmm2
-    vmovdqu 1472(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpshufb %xmm2, %xmm15, %xmm2
     vpor %xmm2, %xmm3, %xmm2
     vpand %xmm1, %xmm2, %xmm2
@@ -52647,8 +52702,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     lea 16(%rbx), %rax
     cmp %rax, %r14
     {disp32} jae .Lnvol_find_byteset_pair_visit_entry_avx2.L109
-    vmovdqu 1536(%rsp), %ymm3
-    vmovdqu 1568(%rsp), %ymm4
+    vmovdqu 192(%rsp), %ymm3
+    vmovdqu 224(%rsp), %ymm4
     sub %rbx, %r14
     mov $4294967295, %eax
     mov %r14, %rcx
@@ -52657,12 +52712,12 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand %xmm3, %xmm0, %xmm1
     vpsrlw $4, %xmm0, %xmm0
     vpand NVOL_K1(%rip), %xmm0, %xmm0
-    vmovdqu 1408(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpshufb %xmm0, %xmm15, %xmm0
-    vmovdqu 1344(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm2
     vpsubb %xmm4, %xmm1, %xmm1
-    vmovdqu 1376(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm1
     vpor %xmm1, %xmm2, %xmm1
     vpand %xmm0, %xmm1, %xmm1
@@ -52671,12 +52726,12 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand %xmm3, %xmm1, %xmm2
     vpsrlw $4, %xmm1, %xmm1
     vpand NVOL_K1(%rip), %xmm1, %xmm1
-    vmovdqu 1504(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpshufb %xmm1, %xmm15, %xmm1
-    vmovdqu 1440(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpshufb %xmm2, %xmm15, %xmm3
     vpsubb %xmm4, %xmm2, %xmm2
-    vmovdqu 1472(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpshufb %xmm2, %xmm15, %xmm2
     vpor %xmm2, %xmm3, %xmm2
     vpand %xmm1, %xmm2, %xmm2
@@ -52711,16 +52766,16 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1600(%rsp)
-    vmovdqu 1600(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1600(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1632(%rsp)
-    vmovdqu 1632(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1632(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52730,11 +52785,11 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L118
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L117:
-    vmovdqu 1600(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb (%r14,%r12), %ymm15, %ymm0
-    vmovdqu 1632(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb (%r14,%r13), %ymm15, %ymm1
     vpand %ymm1, %ymm0, %ymm0
     vpmovmskb %ymm0, %edx
@@ -52752,9 +52807,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov $4294967295, %eax
     mov %r14, %rcx
     shl %cl, %eax
-    vmovdqu 1600(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb (%rbx,%r12), %ymm15, %ymm0
-    vmovdqu 1632(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb (%rbx,%r13), %ymm15, %ymm1
     vpand %ymm1, %ymm0, %ymm0
     vpmovmskb %ymm0, %ecx
@@ -52786,28 +52841,28 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1664(%rsp)
-    vmovdqu 1664(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1664(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1696(%rsp)
-    vmovdqu 1696(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1696(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1728(%rsp)
-    vmovdqu 1728(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1728(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1760(%rsp)
-    vmovdqu 1760(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1760(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52817,18 +52872,18 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L132
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L131:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 1664(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 1696(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 1728(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 1760(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -52848,15 +52903,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %ymm0
-    vmovdqu 1664(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 1696(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%rbx,%r13), %ymm1
-    vmovdqu 1728(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 1760(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -52889,40 +52944,40 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1792(%rsp)
-    vmovdqu 1792(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1792(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1824(%rsp)
-    vmovdqu 1824(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1824(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1856(%rsp)
-    vmovdqu 1856(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1856(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1888(%rsp)
-    vmovdqu 1888(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1888(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1920(%rsp)
-    vmovdqu 1920(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1920(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1952(%rsp)
-    vmovdqu 1952(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1952(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -52932,24 +52987,24 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L146
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L145:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 1792(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 1824(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 1856(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 1888(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 1920(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 1952(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -52959,7 +53014,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
 .Lnvol_find_byteset_pair_visit_entry_avx2.L147:
     add $32, %r14
     cmp %rbx, %r14
-    {disp32} jbe .Lnvol_find_byteset_pair_visit_entry_avx2.L145
+    {disp8} jbe .Lnvol_find_byteset_pair_visit_entry_avx2.L145
 .Lnvol_find_byteset_pair_visit_entry_avx2.L146:
     lea 32(%rbx), %rax
     cmp %rax, %r14
@@ -52969,21 +53024,21 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %ymm0
-    vmovdqu 1792(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 1824(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 1856(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%rbx,%r13), %ymm1
-    vmovdqu 1888(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 1920(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 1952(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53016,52 +53071,52 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 1984(%rsp)
-    vmovdqu 1984(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 1984(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2016(%rsp)
-    vmovdqu 2016(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2016(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2048(%rsp)
-    vmovdqu 2048(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2048(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2080(%rsp)
-    vmovdqu 2080(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2080(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2112(%rsp)
-    vmovdqu 2112(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2112(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2144(%rsp)
-    vmovdqu 2144(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2144(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2176(%rsp)
-    vmovdqu 2176(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2176(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2208(%rsp)
-    vmovdqu 2208(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2208(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -53071,30 +53126,30 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L160
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L159:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 1984(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2016(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2048(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2080(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 2112(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2144(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2176(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2208(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53114,27 +53169,27 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %ymm0
-    vmovdqu 1984(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2016(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2048(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2080(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%rbx,%r13), %ymm1
-    vmovdqu 2112(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2144(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2176(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2208(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53167,64 +53222,64 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2240(%rsp)
-    vmovdqu 2240(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2240(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2272(%rsp)
-    vmovdqu 2272(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2272(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2304(%rsp)
-    vmovdqu 2304(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2304(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2336(%rsp)
-    vmovdqu 2336(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2336(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 60(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2368(%rsp)
-    vmovdqu 2368(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2368(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2400(%rsp)
-    vmovdqu 2400(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2400(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2432(%rsp)
-    vmovdqu 2432(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2432(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2464(%rsp)
-    vmovdqu 2464(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2464(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2496(%rsp)
-    vmovdqu 2496(%rsp), %ymm15
+    vmovdqu %ymm15, 256(%rsp)
+    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2496(%rsp)
+    vmovdqu %ymm15, 256(%rsp)
     movzbl 172(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2528(%rsp)
-    vmovdqu 2528(%rsp), %ymm15
+    vmovdqu %ymm15, 288(%rsp)
+    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2528(%rsp)
+    vmovdqu %ymm15, 288(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -53234,36 +53289,36 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L174
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L173:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 2240(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2272(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2304(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2336(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2368(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 2400(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2432(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2464(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2496(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2528(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53283,33 +53338,33 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %ymm0
-    vmovdqu 2240(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2272(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2304(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2336(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2368(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%rbx,%r13), %ymm1
-    vmovdqu 2400(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2432(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2464(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2496(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2528(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53342,76 +53397,76 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rbx), %r13
     movzbl 56(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2560(%rsp)
-    vmovdqu 2560(%rsp), %ymm15
+    vmovdqu %ymm15, (%rsp)
+    vmovdqu (%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2560(%rsp)
+    vmovdqu %ymm15, (%rsp)
     movzbl 57(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2592(%rsp)
-    vmovdqu 2592(%rsp), %ymm15
+    vmovdqu %ymm15, 32(%rsp)
+    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2592(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     movzbl 58(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2624(%rsp)
-    vmovdqu 2624(%rsp), %ymm15
+    vmovdqu %ymm15, 64(%rsp)
+    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2624(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     movzbl 59(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2656(%rsp)
-    vmovdqu 2656(%rsp), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2656(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     movzbl 60(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2688(%rsp)
-    vmovdqu 2688(%rsp), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2688(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     movzbl 61(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2720(%rsp)
-    vmovdqu 2720(%rsp), %ymm15
+    vmovdqu %ymm15, 160(%rsp)
+    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2720(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     movzbl 168(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2752(%rsp)
-    vmovdqu 2752(%rsp), %ymm15
+    vmovdqu %ymm15, 192(%rsp)
+    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2752(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     movzbl 169(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2784(%rsp)
-    vmovdqu 2784(%rsp), %ymm15
+    vmovdqu %ymm15, 224(%rsp)
+    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2784(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     movzbl 170(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2816(%rsp)
-    vmovdqu 2816(%rsp), %ymm15
+    vmovdqu %ymm15, 256(%rsp)
+    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2816(%rsp)
+    vmovdqu %ymm15, 256(%rsp)
     movzbl 171(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2848(%rsp)
-    vmovdqu 2848(%rsp), %ymm15
+    vmovdqu %ymm15, 288(%rsp)
+    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2848(%rsp)
+    vmovdqu %ymm15, 288(%rsp)
     movzbl 172(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2880(%rsp)
-    vmovdqu 2880(%rsp), %ymm15
+    vmovdqu %ymm15, 320(%rsp)
+    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2880(%rsp)
+    vmovdqu %ymm15, 320(%rsp)
     movzbl 173(%rbx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 2912(%rsp)
-    vmovdqu 2912(%rsp), %ymm15
+    vmovdqu %ymm15, 352(%rsp)
+    vmovdqu 352(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
-    vmovdqu %ymm15, 2912(%rsp)
+    vmovdqu %ymm15, 352(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -53421,43 +53476,42 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L188
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L187:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 2560(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2592(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2624(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2656(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2688(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2720(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 2752(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2784(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2816(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2848(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2880(%rsp), %ymm15
+    vmovdqu 320(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2912(%rsp), %ymm15
+    vmovdqu 352(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53477,39 +53531,39 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %r14, %rcx
     shl %cl, %eax
     vmovdqu (%rbx,%r12), %ymm0
-    vmovdqu 2560(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm1
-    vmovdqu 2592(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2624(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2656(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2688(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm2
     vpor %ymm2, %ymm1, %ymm1
-    vmovdqu 2720(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm0, %ymm0
     vpor %ymm0, %ymm1, %ymm0
     vmovdqu (%rbx,%r13), %ymm1
-    vmovdqu 2752(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm2
-    vmovdqu 2784(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2816(%rsp), %ymm15
+    vmovdqu 256(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2848(%rsp), %ymm15
+    vmovdqu 288(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2880(%rsp), %ymm15
+    vmovdqu 320(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm3
     vpor %ymm3, %ymm2, %ymm2
-    vmovdqu 2912(%rsp), %ymm15
+    vmovdqu 352(%rsp), %ymm15
     vpcmpeqb %ymm15, %ymm1, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm1, %ymm0, %ymm0
@@ -53539,21 +53593,21 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov 224(%rbx), %r12
     mov 232(%rbx), %r13
     vbroadcasti128 (%rbx), %ymm15
-    vmovdqu %ymm15, 2944(%rsp)
+    vmovdqu %ymm15, (%rsp)
     vbroadcasti128 16(%rbx), %ymm15
-    vmovdqu %ymm15, 2976(%rsp)
+    vmovdqu %ymm15, 32(%rsp)
     vbroadcasti128 32(%rbx), %ymm15
-    vmovdqu %ymm15, 3008(%rsp)
+    vmovdqu %ymm15, 64(%rsp)
     vbroadcasti128 112(%rbx), %ymm15
-    vmovdqu %ymm15, 3040(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     vbroadcasti128 128(%rbx), %ymm15
-    vmovdqu %ymm15, 3072(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     vbroadcasti128 144(%rbx), %ymm15
-    vmovdqu %ymm15, 3104(%rsp)
+    vmovdqu %ymm15, 160(%rsp)
     vmovdqa NVOL_K7(%rip), %ymm15
-    vmovdqu %ymm15, 3136(%rsp)
+    vmovdqu %ymm15, 192(%rsp)
     vmovdqa NVOL_K8(%rip), %ymm15
-    vmovdqu %ymm15, 3168(%rsp)
+    vmovdqu %ymm15, 224(%rsp)
     mov %rdx, %rbx
     mov %r12, %rax
     cmp %r13, %rax
@@ -53563,36 +53617,36 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     mov %rsi, %r14
     cmp %rbx, %r14
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L200
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L199:
     vmovdqu (%r14,%r12), %ymm0
-    vmovdqu 3136(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpand %ymm15, %ymm0, %ymm1
     vpsrlw $4, %ymm0, %ymm0
     vpand NVOL_K3(%rip), %ymm0, %ymm0
-    vmovdqu 3008(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpshufb %ymm0, %ymm15, %ymm0
-    vmovdqu 2944(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm2
-    vmovdqu 3168(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpsubb %ymm15, %ymm1, %ymm1
-    vmovdqu 2976(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm0, %ymm1, %ymm1
     vpcmpeqb %ymm0, %ymm1, %ymm0
     vmovdqu (%r14,%r13), %ymm1
-    vmovdqu 3136(%rsp), %ymm15
+    vmovdqu 192(%rsp), %ymm15
     vpand %ymm15, %ymm1, %ymm2
     vpsrlw $4, %ymm1, %ymm1
     vpand NVOL_K3(%rip), %ymm1, %ymm1
-    vmovdqu 3104(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm1
-    vmovdqu 3040(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpshufb %ymm2, %ymm15, %ymm3
-    vmovdqu 3168(%rsp), %ymm15
+    vmovdqu 224(%rsp), %ymm15
     vpsubb %ymm15, %ymm2, %ymm2
-    vmovdqu 3072(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpshufb %ymm2, %ymm15, %ymm2
     vpor %ymm2, %ymm3, %ymm2
     vpand %ymm1, %ymm2, %ymm2
@@ -53609,8 +53663,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     lea 32(%rbx), %rax
     cmp %rax, %r14
     {disp32} jae .Lnvol_find_byteset_pair_visit_entry_avx2.L205
-    vmovdqu 3136(%rsp), %ymm3
-    vmovdqu 3168(%rsp), %ymm4
+    vmovdqu 192(%rsp), %ymm3
+    vmovdqu 224(%rsp), %ymm4
     sub %rbx, %r14
     mov $4294967295, %eax
     mov %r14, %rcx
@@ -53619,12 +53673,12 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand %ymm3, %ymm0, %ymm1
     vpsrlw $4, %ymm0, %ymm0
     vpand NVOL_K3(%rip), %ymm0, %ymm0
-    vmovdqu 3008(%rsp), %ymm15
+    vmovdqu 64(%rsp), %ymm15
     vpshufb %ymm0, %ymm15, %ymm0
-    vmovdqu 2944(%rsp), %ymm15
+    vmovdqu (%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm2
     vpsubb %ymm4, %ymm1, %ymm1
-    vmovdqu 2976(%rsp), %ymm15
+    vmovdqu 32(%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm1
     vpor %ymm1, %ymm2, %ymm1
     vpand %ymm0, %ymm1, %ymm1
@@ -53633,12 +53687,12 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand %ymm3, %ymm1, %ymm2
     vpsrlw $4, %ymm1, %ymm1
     vpand NVOL_K3(%rip), %ymm1, %ymm1
-    vmovdqu 3104(%rsp), %ymm15
+    vmovdqu 160(%rsp), %ymm15
     vpshufb %ymm1, %ymm15, %ymm1
-    vmovdqu 3040(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm15
     vpshufb %ymm2, %ymm15, %ymm3
     vpsubb %ymm4, %ymm2, %ymm2
-    vmovdqu 3072(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm15
     vpshufb %ymm2, %ymm15, %ymm2
     vpor %ymm2, %ymm3, %ymm2
     vpand %ymm1, %ymm2, %ymm2
@@ -53668,7 +53722,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
 .Lnvol_find_byteset_pair_visit_entry_avx2.L1:
     vzeroupper
 .cfi_remember_state
-    add $3208, %rsp
+    add $392, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -53946,6 +54000,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_copy_until_byteset_entry_avx2
 .type nvol_copy_until_byteset_entry_avx2, @function
 .hidden nvol_copy_until_byteset_entry_avx2
@@ -56946,6 +57001,7667 @@ L.nvol_wipe:
     ret
 .cfi_endproc
 .size nvol_wipe, .-nvol_wipe
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
+.globl nvol_chacha_core_sse2
+.type nvol_chacha_core_sse2, @function
+.hidden nvol_chacha_core_sse2
+nvol_chacha_core_sse2:
+L.nvol_chacha_core_sse2:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $1224, %rsp
+.cfi_def_cfa_offset 1280
+    mov %rdi, (%rsp)
+    mov %rsi, 32(%rsp)
+    mov %rdx, 64(%rsp)
+    mov %r8, 96(%rsp)
+    mov %r8, %rdx
+    mov %r9, 128(%rsp)
+    mov %r9, %rsi
+    mov 1280(%rsp), %eax
+    mov (%rcx), %r11d
+    mov %r11, 160(%rsp)
+    mov 4(%rcx), %r11d
+    mov %r11, 192(%rsp)
+    mov 8(%rcx), %r11d
+    mov %r11, 224(%rsp)
+    mov 12(%rcx), %r11d
+    mov %r11, 256(%rsp)
+    mov 16(%rcx), %r11d
+    mov %r11, 288(%rsp)
+    mov 20(%rcx), %r11d
+    mov %r11, 320(%rsp)
+    mov 24(%rcx), %r11d
+    mov %r11, 352(%rsp)
+    mov 28(%rcx), %r11d
+    mov %r11, 384(%rsp)
+    mov $4294967295, %r11d
+    mov %r11, 448(%rsp)
+    mov %rsi, %r11
+    mov 448(%rsp), %r10
+    and %r10, %r11
+    mov %r11, 416(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 448(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 480(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 512(%rsp)
+    mov %rax, %r11
+    and $1536, %r11d
+    cmp $0, %r11
+    setne %r11b
+    movzbl %r11b, %r11d
+    mov %r11, 544(%rsp)
+    mov %rax, %r11
+    and $255, %r11d
+    mov %r11, 576(%rsp)
+    mov %rax, %r11
+    and $256, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_sse2.L2
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_sse2.L2:
+    mov %rax, %r11
+    and $2048, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_sse2.L4
+    mov $1935829324, %r11d
+    mov %r11, 448(%rsp)
+    mov $1969841263, %r11d
+    mov %r11, 480(%rsp)
+    mov $1196573805, %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_sse2.L4:
+    mov %rax, %r11
+    and $512, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_sse2.L6
+    mov %rsi, %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov (%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_sse2.L6:
+    mov %rax, %r11
+    and $1024, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp32} je .Lnvol_chacha_core_sse2.L8
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+    mov 12(%rdx), %r11d
+    mov %r11, 608(%rsp)
+    mov $1634760805, %esi
+    mov $857760878, %edi
+    mov $2036477234, %r9d
+    mov $1797285236, %r11d
+    mov %r11, 640(%rsp)
+    mov 160(%rsp), %rcx
+    mov 192(%rsp), %rbx
+    mov 224(%rsp), %rbp
+    mov 256(%rsp), %r12
+    mov 288(%rsp), %r13
+    mov 320(%rsp), %r14
+    mov 352(%rsp), %r11
+    mov %r11, 160(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov 448(%rsp), %rdx
+    mov 480(%rsp), %r8
+    mov 512(%rsp), %r15
+    mov 608(%rsp), %rax
+    xor %r11d, %r11d
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_chacha_core_sse2.L11
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_chacha_core_sse2.L10:
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    mov 160(%rsp), %r11
+    add %r15d, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 160(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 192(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    mov 640(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    mov 224(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_chacha_core_sse2.L10
+.Lnvol_chacha_core_sse2.L11:
+    mov %rsi, 160(%rsp)
+    mov %rdi, 192(%rsp)
+    mov %r9, 224(%rsp)
+    mov 640(%rsp), %r11
+    mov %r11, 256(%rsp)
+    mov %rdx, 288(%rsp)
+    mov %r8, 320(%rsp)
+    mov %r15, 352(%rsp)
+    mov %rax, 384(%rsp)
+    mov 128(%rsp), %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov 96(%rsp), %r11
+    mov 16(%r11), %r10d
+    mov %r10, 480(%rsp)
+    mov 96(%rsp), %r11
+    mov 20(%r11), %r10d
+    mov %r10, 512(%rsp)
+.Lnvol_chacha_core_sse2.L8:
+    mov (%rsp), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    mov %r11, 64(%rsp)
+    movdqa NVOL_K9(%rip), %xmm15
+    movdqu %xmm15, 96(%rsp)
+    movdqa NVOL_K10(%rip), %xmm15
+    movdqu %xmm15, 128(%rsp)
+    movdqa NVOL_K11(%rip), %xmm15
+    movdqu %xmm15, 608(%rsp)
+    movdqa NVOL_K12(%rip), %xmm15
+    movdqu %xmm15, 640(%rsp)
+    mov 160(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 672(%rsp)
+    movdqu 672(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 672(%rsp)
+    mov 192(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 704(%rsp)
+    movdqu 704(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 704(%rsp)
+    mov 224(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 736(%rsp)
+    movdqu 736(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 736(%rsp)
+    mov 256(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 768(%rsp)
+    movdqu 768(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 768(%rsp)
+    mov 288(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 800(%rsp)
+    movdqu 800(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 800(%rsp)
+    mov 320(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 832(%rsp)
+    movdqu 832(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 832(%rsp)
+    mov 352(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 864(%rsp)
+    movdqu 864(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 864(%rsp)
+    mov 384(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 896(%rsp)
+    movdqu 896(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 896(%rsp)
+    mov 480(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 928(%rsp)
+    movdqu 928(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 928(%rsp)
+    mov 512(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 960(%rsp)
+    movdqu 960(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 960(%rsp)
+    movdqa NVOL_K13(%rip), %xmm15
+    movdqu %xmm15, 992(%rsp)
+    mov 64(%rsp), %r11
+    cmp $256, %r11
+    {disp32} jb .Lnvol_chacha_core_sse2.L13
+    mov $4294967292, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} ja .Lnvol_chacha_core_sse2.L13
+    mov 544(%rsp), %rax
+    mov 576(%rsp), %rcx
+    .byte 144
+.Lnvol_chacha_core_sse2.L12:
+    mov 416(%rsp), %r11
+    movd %r11d, %xmm0
+    pshufd $0, %xmm0, %xmm0
+    movdqu %xmm0, 1024(%rsp)
+    movdqu 1024(%rsp), %xmm15
+    movdqu 992(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1024(%rsp)
+    mov 448(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 1056(%rsp)
+    movdqu 1056(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 1056(%rsp)
+    movdqu 96(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 128(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 608(%rsp), %xmm4
+    movdqu 640(%rsp), %xmm5
+    movdqu 672(%rsp), %xmm6
+    movdqu 704(%rsp), %xmm7
+    movdqu 736(%rsp), %xmm8
+    movdqu 768(%rsp), %xmm9
+    movdqu 800(%rsp), %xmm10
+    movdqu 832(%rsp), %xmm11
+    movdqu 864(%rsp), %xmm12
+    movdqu 896(%rsp), %xmm13
+    movdqu 1024(%rsp), %xmm0
+    movdqu 1056(%rsp), %xmm1
+    movdqu 928(%rsp), %xmm2
+    movdqu 960(%rsp), %xmm3
+    xor %r8d, %r8d
+    cmp %ecx, %r8d
+    {disp32} jae .Lnvol_chacha_core_sse2.L15
+    .byte 15, 31, 64, 0
+.Lnvol_chacha_core_sse2.L14:
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm6, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    movdqu %xmm0, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm0, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm0
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm0
+    paddd %xmm0, %xmm10
+    pxor %xmm10, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm6, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    movdqu %xmm0, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm0, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm0
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm0
+    paddd %xmm0, %xmm10
+    pxor %xmm10, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm1
+    movdqu %xmm1, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm1, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm1
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm1
+    paddd %xmm1, %xmm11
+    pxor %xmm11, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm1
+    movdqu %xmm1, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm1, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm1
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm1
+    paddd %xmm1, %xmm11
+    pxor %xmm11, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    paddd %xmm8, %xmm4
+    pxor %xmm4, %xmm2
+    movdqu %xmm2, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm2, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm2
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm2
+    paddd %xmm2, %xmm12
+    pxor %xmm12, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm8, %xmm4
+    pxor %xmm4, %xmm2
+    movdqu %xmm2, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm2, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm2
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm2
+    paddd %xmm2, %xmm12
+    pxor %xmm12, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm9, %xmm5
+    pxor %xmm5, %xmm3
+    movdqu %xmm3, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm3, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm3
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm3
+    paddd %xmm3, %xmm13
+    pxor %xmm13, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm9, %xmm5
+    pxor %xmm5, %xmm3
+    movdqu %xmm3, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm3, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm3
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm3
+    paddd %xmm3, %xmm13
+    pxor %xmm13, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm3
+    movdqu %xmm3, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm3, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm3
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm3
+    paddd %xmm3, %xmm12
+    pxor %xmm12, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm3
+    movdqu %xmm3, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm3, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm3
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm3
+    paddd %xmm3, %xmm12
+    pxor %xmm12, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm8, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    movdqu %xmm0, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm0, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm0
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm0
+    paddd %xmm0, %xmm13
+    pxor %xmm13, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm8, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    movdqu %xmm0, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm0, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm0
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm0
+    paddd %xmm0, %xmm13
+    pxor %xmm13, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm9, %xmm4
+    pxor %xmm4, %xmm1
+    movdqu %xmm1, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm1, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm1
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm1
+    paddd %xmm1, %xmm10
+    pxor %xmm10, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm9, %xmm4
+    pxor %xmm4, %xmm1
+    movdqu %xmm1, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm1, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm1
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm1
+    paddd %xmm1, %xmm10
+    pxor %xmm10, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm6, %xmm5
+    pxor %xmm5, %xmm2
+    movdqu %xmm2, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $16, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm2, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $16, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm2
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm2
+    paddd %xmm2, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    paddd %xmm6, %xmm5
+    pxor %xmm5, %xmm2
+    movdqu %xmm2, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $8, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm2, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $24, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm2
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm2
+    paddd %xmm2, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    add $2, %r8
+    cmp %ecx, %r8d
+    {disp32} jb .Lnvol_chacha_core_sse2.L14
+.Lnvol_chacha_core_sse2.L15:
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu 96(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu 128(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 608(%rsp), %xmm15
+    paddd %xmm15, %xmm4
+    movdqu 640(%rsp), %xmm15
+    paddd %xmm15, %xmm5
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    movdqu 1120(%rsp), %xmm14
+    punpckldq %xmm14, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm4, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    punpckldq %xmm5, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu 1120(%rsp), %xmm14
+    punpckhdq %xmm14, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    punpckhdq %xmm5, %xmm4
+    movdqu 1152(%rsp), %xmm5
+    movdqu 1184(%rsp), %xmm15
+    punpcklqdq %xmm15, %xmm5
+    movdqu 1152(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu 1184(%rsp), %xmm14
+    punpckhqdq %xmm14, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    punpcklqdq %xmm4, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    punpckhqdq %xmm4, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    mov 32(%rsp), %r11
+    movdqu (%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, (%r11)
+    mov 32(%rsp), %r11
+    movdqu 64(%r11), %xmm4
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 64(%r11)
+    mov 32(%rsp), %r11
+    movdqu 128(%r11), %xmm4
+    movdqu 1152(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 128(%r11)
+    mov 32(%rsp), %r11
+    movdqu 192(%r11), %xmm4
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 192(%r11)
+    movdqu 672(%rsp), %xmm15
+    paddd %xmm15, %xmm6
+    movdqu 704(%rsp), %xmm15
+    paddd %xmm15, %xmm7
+    movdqu 736(%rsp), %xmm15
+    paddd %xmm15, %xmm8
+    movdqu 768(%rsp), %xmm15
+    paddd %xmm15, %xmm9
+    movdqa %xmm6, %xmm4
+    punpckldq %xmm7, %xmm4
+    movdqa %xmm8, %xmm5
+    punpckldq %xmm9, %xmm5
+    punpckhdq %xmm7, %xmm6
+    punpckhdq %xmm9, %xmm8
+    movdqa %xmm4, %xmm7
+    punpcklqdq %xmm5, %xmm7
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm6, %xmm5
+    punpcklqdq %xmm8, %xmm5
+    punpckhqdq %xmm8, %xmm6
+    mov 32(%rsp), %r11
+    movdqu 16(%r11), %xmm8
+    pxor %xmm7, %xmm8
+    mov (%rsp), %r11
+    movdqu %xmm8, 16(%r11)
+    mov 32(%rsp), %r11
+    movdqu 80(%r11), %xmm7
+    pxor %xmm4, %xmm7
+    mov (%rsp), %r11
+    movdqu %xmm7, 80(%r11)
+    mov 32(%rsp), %r11
+    movdqu 144(%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 144(%r11)
+    mov 32(%rsp), %r11
+    movdqu 208(%r11), %xmm4
+    pxor %xmm6, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 208(%r11)
+    movdqu 800(%rsp), %xmm15
+    paddd %xmm15, %xmm10
+    movdqu 832(%rsp), %xmm15
+    paddd %xmm15, %xmm11
+    movdqu 864(%rsp), %xmm15
+    paddd %xmm15, %xmm12
+    movdqu 896(%rsp), %xmm15
+    paddd %xmm15, %xmm13
+    movdqa %xmm10, %xmm4
+    punpckldq %xmm11, %xmm4
+    movdqa %xmm12, %xmm5
+    punpckldq %xmm13, %xmm5
+    punpckhdq %xmm11, %xmm10
+    punpckhdq %xmm13, %xmm12
+    movdqa %xmm4, %xmm6
+    punpcklqdq %xmm5, %xmm6
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm10, %xmm5
+    punpcklqdq %xmm12, %xmm5
+    punpckhqdq %xmm12, %xmm10
+    mov 32(%rsp), %r11
+    movdqu 32(%r11), %xmm7
+    pxor %xmm6, %xmm7
+    mov (%rsp), %r11
+    movdqu %xmm7, 32(%r11)
+    mov 32(%rsp), %r11
+    movdqu 96(%r11), %xmm6
+    pxor %xmm4, %xmm6
+    mov (%rsp), %r11
+    movdqu %xmm6, 96(%r11)
+    mov 32(%rsp), %r11
+    movdqu 160(%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 160(%r11)
+    mov 32(%rsp), %r11
+    movdqu 224(%r11), %xmm4
+    pxor %xmm10, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 224(%r11)
+    movdqu 1024(%rsp), %xmm15
+    paddd %xmm15, %xmm0
+    movdqu 1056(%rsp), %xmm15
+    paddd %xmm15, %xmm1
+    movdqu 928(%rsp), %xmm15
+    paddd %xmm15, %xmm2
+    movdqu 960(%rsp), %xmm15
+    paddd %xmm15, %xmm3
+    movdqa %xmm0, %xmm4
+    punpckldq %xmm1, %xmm4
+    movdqa %xmm2, %xmm5
+    punpckldq %xmm3, %xmm5
+    punpckhdq %xmm1, %xmm0
+    punpckhdq %xmm3, %xmm2
+    movdqa %xmm4, %xmm1
+    punpcklqdq %xmm5, %xmm1
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm0, %xmm3
+    punpcklqdq %xmm2, %xmm3
+    punpckhqdq %xmm2, %xmm0
+    mov 32(%rsp), %r11
+    movdqu 48(%r11), %xmm2
+    pxor %xmm1, %xmm2
+    mov (%rsp), %r11
+    movdqu %xmm2, 48(%r11)
+    mov 32(%rsp), %r11
+    movdqu 112(%r11), %xmm1
+    pxor %xmm4, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 112(%r11)
+    mov 32(%rsp), %r11
+    movdqu 176(%r11), %xmm1
+    pxor %xmm3, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 176(%r11)
+    mov 32(%rsp), %r11
+    movdqu 240(%r11), %xmm1
+    pxor %xmm0, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 240(%r11)
+    mov (%rsp), %r11
+    lea 256(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 256(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -256(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $4, %r11d
+    mov %r11, 416(%rsp)
+    cmp $4, %r11d
+    {disp8} jae .Lnvol_chacha_core_sse2.L16
+    test %eax, %eax
+    {disp8} je .Lnvol_chacha_core_sse2.L16
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_sse2.L16:
+    mov 64(%rsp), %r11
+    cmp $256, %r11
+    {disp8} jb .Lnvol_chacha_core_sse2.L18
+    mov $4294967292, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} jbe .Lnvol_chacha_core_sse2.L12
+.Lnvol_chacha_core_sse2.L18:
+.Lnvol_chacha_core_sse2.L13:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_sse2.L20
+    .byte 15, 31, 68, 0, 0
+.Lnvol_chacha_core_sse2.L19:
+    mov $1634760805, %r8d
+    mov $857760878, %ebx
+    mov $2036477234, %ebp
+    mov $1797285236, %r12d
+    mov 160(%rsp), %r13
+    mov 192(%rsp), %r14
+    mov 224(%rsp), %r15
+    mov 256(%rsp), %rdi
+    mov 288(%rsp), %r9
+    mov 320(%rsp), %r11
+    mov %r11, 96(%rsp)
+    mov 352(%rsp), %r11
+    mov %r11, 128(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %rcx
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rdx
+    mov 512(%rsp), %rsi
+    xor %r11d, %r11d
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_sse2.L22
+    .byte 144
+.Lnvol_chacha_core_sse2.L21:
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 96(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 128(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 608(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 128(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    mov 608(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 96(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    mov 640(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_sse2.L21
+.Lnvol_chacha_core_sse2.L22:
+    add $1634760805, %r8d
+    add $857760878, %ebx
+    add $2036477234, %ebp
+    add $1797285236, %r12d
+    mov 160(%rsp), %r11
+    add %r11d, %r13d
+    mov 192(%rsp), %r11
+    add %r11d, %r14d
+    mov 224(%rsp), %r11
+    add %r11d, %r15d
+    mov 256(%rsp), %r11
+    add %r11d, %edi
+    mov 288(%rsp), %r11
+    add %r11d, %r9d
+    mov 96(%rsp), %r11
+    mov 320(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    mov 352(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 128(%rsp)
+    mov 608(%rsp), %r11
+    mov 384(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %r11
+    add %r11d, %ecx
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %edx
+    mov 512(%rsp), %r11
+    add %r11d, %esi
+    mov 32(%rsp), %r11
+    mov (%r11), %r10d
+    mov %r10, %r11
+    xor %r8, %r11
+    mov %r11, 640(%rsp)
+    mov (%rsp), %r11
+    mov 640(%rsp), %r10
+    mov %r10d, (%r11)
+    mov 32(%rsp), %r11
+    mov 4(%r11), %r8d
+    xor %rbx, %r8
+    mov (%rsp), %r11
+    mov %r8d, 4(%r11)
+    mov 32(%rsp), %r11
+    mov 8(%r11), %r8d
+    xor %rbp, %r8
+    mov (%rsp), %r11
+    mov %r8d, 8(%r11)
+    mov 32(%rsp), %r11
+    mov 12(%r11), %r8d
+    xor %r12, %r8
+    mov (%rsp), %r11
+    mov %r8d, 12(%r11)
+    mov 32(%rsp), %r11
+    mov 16(%r11), %r8d
+    xor %r13, %r8
+    mov (%rsp), %r11
+    mov %r8d, 16(%r11)
+    mov 32(%rsp), %r11
+    mov 20(%r11), %r8d
+    xor %r14, %r8
+    mov (%rsp), %r11
+    mov %r8d, 20(%r11)
+    mov 32(%rsp), %r11
+    mov 24(%r11), %r8d
+    xor %r15, %r8
+    mov (%rsp), %r11
+    mov %r8d, 24(%r11)
+    mov 32(%rsp), %r11
+    mov 28(%r11), %r8d
+    xor %rdi, %r8
+    mov (%rsp), %r11
+    mov %r8d, 28(%r11)
+    mov 32(%rsp), %r11
+    mov 32(%r11), %edi
+    xor %r9, %rdi
+    mov (%rsp), %r11
+    mov %edi, 32(%r11)
+    mov 32(%rsp), %r11
+    mov 36(%r11), %edi
+    mov 96(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 36(%r11)
+    mov 32(%rsp), %r11
+    mov 40(%r11), %edi
+    mov 128(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 40(%r11)
+    mov 32(%rsp), %r11
+    mov 44(%r11), %edi
+    mov 608(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 44(%r11)
+    mov 32(%rsp), %r11
+    mov 48(%r11), %edi
+    xor %rcx, %rdi
+    mov (%rsp), %r11
+    mov %edi, 48(%r11)
+    mov 32(%rsp), %r11
+    mov 52(%r11), %ecx
+    xor %rax, %rcx
+    mov (%rsp), %r11
+    mov %ecx, 52(%r11)
+    mov 32(%rsp), %r11
+    mov 56(%r11), %eax
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %eax, 56(%r11)
+    mov 32(%rsp), %r11
+    mov 60(%r11), %eax
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %eax, 60(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_sse2.L23
+    mov 544(%rsp), %r11
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_sse2.L23
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_sse2.L23:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jae .Lnvol_chacha_core_sse2.L19
+.Lnvol_chacha_core_sse2.L20:
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_chacha_core_sse2.L25
+    mov $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    mov $1797285236, %esi
+    mov 160(%rsp), %rdi
+    mov 192(%rsp), %r8
+    mov 224(%rsp), %r9
+    mov 256(%rsp), %rbx
+    mov 288(%rsp), %rbp
+    mov 320(%rsp), %r12
+    mov 352(%rsp), %r13
+    mov 384(%rsp), %r14
+    mov 416(%rsp), %r15
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rcx
+    mov 512(%rsp), %rdx
+    xor %r11d, %r11d
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_sse2.L28
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_chacha_core_sse2.L27:
+    mov 96(%rsp), %r11
+    add %edi, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 128(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 544(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    mov 96(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 128(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    mov 544(%rsp), %r11
+    add %ebx, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 608(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_sse2.L27
+.Lnvol_chacha_core_sse2.L28:
+    mov 96(%rsp), %r11
+    add $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    add $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov 544(%rsp), %r11
+    add $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    add $1797285236, %esi
+    mov 160(%rsp), %r11
+    add %r11d, %edi
+    mov 192(%rsp), %r11
+    add %r11d, %r8d
+    mov 224(%rsp), %r11
+    add %r11d, %r9d
+    mov 256(%rsp), %r11
+    add %r11d, %ebx
+    mov 288(%rsp), %r11
+    add %r11d, %ebp
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov 352(%rsp), %r11
+    add %r11d, %r13d
+    mov 384(%rsp), %r11
+    add %r11d, %r14d
+    mov 416(%rsp), %r11
+    add %r11d, %r15d
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %ecx
+    mov 512(%rsp), %r11
+    add %r11d, %edx
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L29
+    mov 32(%rsp), %r11
+    movzbl (%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, (%r11)
+.Lnvol_chacha_core_sse2.L29:
+    mov 64(%rsp), %r11
+    cmp $1, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L31
+    mov 32(%rsp), %r11
+    movzbl 1(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 1(%r11)
+.Lnvol_chacha_core_sse2.L31:
+    mov 64(%rsp), %r11
+    cmp $2, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L33
+    mov 32(%rsp), %r11
+    movzbl 2(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 2(%r11)
+.Lnvol_chacha_core_sse2.L33:
+    mov 64(%rsp), %r11
+    cmp $3, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L35
+    mov 32(%rsp), %r11
+    movzbl 3(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    mov 160(%rsp), %r11
+    mov 96(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 3(%r11)
+.Lnvol_chacha_core_sse2.L35:
+    mov 64(%rsp), %r11
+    cmp $4, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L37
+    mov 32(%rsp), %r11
+    movzbl 4(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 4(%r11)
+.Lnvol_chacha_core_sse2.L37:
+    mov 64(%rsp), %r11
+    cmp $5, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L39
+    mov 32(%rsp), %r11
+    movzbl 5(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 5(%r11)
+.Lnvol_chacha_core_sse2.L39:
+    mov 64(%rsp), %r11
+    cmp $6, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L41
+    mov 32(%rsp), %r11
+    movzbl 6(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 6(%r11)
+.Lnvol_chacha_core_sse2.L41:
+    mov 64(%rsp), %r11
+    cmp $7, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L43
+    mov 32(%rsp), %r11
+    movzbl 7(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 7(%r11)
+.Lnvol_chacha_core_sse2.L43:
+    mov 64(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L45
+    mov 32(%rsp), %r11
+    movzbl 8(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 8(%r11)
+.Lnvol_chacha_core_sse2.L45:
+    mov 64(%rsp), %r11
+    cmp $9, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L47
+    mov 32(%rsp), %r11
+    movzbl 9(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 9(%r11)
+.Lnvol_chacha_core_sse2.L47:
+    mov 64(%rsp), %r11
+    cmp $10, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L49
+    mov 32(%rsp), %r11
+    movzbl 10(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 10(%r11)
+.Lnvol_chacha_core_sse2.L49:
+    mov 64(%rsp), %r11
+    cmp $11, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L51
+    mov 32(%rsp), %r11
+    movzbl 11(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 11(%r11)
+.Lnvol_chacha_core_sse2.L51:
+    mov 64(%rsp), %r11
+    cmp $12, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L53
+    mov 32(%rsp), %r11
+    movzbl 12(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 12(%r11)
+.Lnvol_chacha_core_sse2.L53:
+    mov 64(%rsp), %r11
+    cmp $13, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L55
+    mov 32(%rsp), %r11
+    movzbl 13(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 13(%r11)
+.Lnvol_chacha_core_sse2.L55:
+    mov 64(%rsp), %r11
+    cmp $14, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L57
+    mov 32(%rsp), %r11
+    movzbl 14(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 14(%r11)
+.Lnvol_chacha_core_sse2.L57:
+    mov 64(%rsp), %r11
+    cmp $15, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L59
+    mov 32(%rsp), %r11
+    movzbl 15(%r11), %r10d
+    mov %r10, %r11
+    shr $24, %rsi
+    and $255, %esi
+    xor %rsi, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 15(%r11)
+.Lnvol_chacha_core_sse2.L59:
+    mov 64(%rsp), %r11
+    cmp $16, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L61
+    mov 32(%rsp), %r11
+    movzbl 16(%r11), %esi
+    mov %rdi, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 16(%r11)
+.Lnvol_chacha_core_sse2.L61:
+    mov 64(%rsp), %r11
+    cmp $17, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L63
+    mov 32(%rsp), %r11
+    movzbl 17(%r11), %esi
+    mov %rdi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 17(%r11)
+.Lnvol_chacha_core_sse2.L63:
+    mov 64(%rsp), %r11
+    cmp $18, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L65
+    mov 32(%rsp), %r11
+    movzbl 18(%r11), %esi
+    mov %rdi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 18(%r11)
+.Lnvol_chacha_core_sse2.L65:
+    mov 64(%rsp), %r11
+    cmp $19, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L67
+    mov 32(%rsp), %r11
+    movzbl 19(%r11), %esi
+    shr $24, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 19(%r11)
+.Lnvol_chacha_core_sse2.L67:
+    mov 64(%rsp), %r11
+    cmp $20, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L69
+    mov 32(%rsp), %r11
+    movzbl 20(%r11), %esi
+    mov %r8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 20(%r11)
+.Lnvol_chacha_core_sse2.L69:
+    mov 64(%rsp), %r11
+    cmp $21, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L71
+    mov 32(%rsp), %r11
+    movzbl 21(%r11), %esi
+    mov %r8, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 21(%r11)
+.Lnvol_chacha_core_sse2.L71:
+    mov 64(%rsp), %r11
+    cmp $22, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L73
+    mov 32(%rsp), %r11
+    movzbl 22(%r11), %esi
+    mov %r8, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 22(%r11)
+.Lnvol_chacha_core_sse2.L73:
+    mov 64(%rsp), %r11
+    cmp $23, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L75
+    mov 32(%rsp), %r11
+    movzbl 23(%r11), %esi
+    shr $24, %r8
+    and $255, %r8d
+    xor %r8, %rsi
+    mov (%rsp), %r11
+    mov %sil, 23(%r11)
+.Lnvol_chacha_core_sse2.L75:
+    mov 64(%rsp), %r11
+    cmp $24, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L77
+    mov 32(%rsp), %r11
+    movzbl 24(%r11), %esi
+    mov %r9, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 24(%r11)
+.Lnvol_chacha_core_sse2.L77:
+    mov 64(%rsp), %r11
+    cmp $25, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L79
+    mov 32(%rsp), %r11
+    movzbl 25(%r11), %esi
+    mov %r9, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 25(%r11)
+.Lnvol_chacha_core_sse2.L79:
+    mov 64(%rsp), %r11
+    cmp $26, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L81
+    mov 32(%rsp), %r11
+    movzbl 26(%r11), %esi
+    mov %r9, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 26(%r11)
+.Lnvol_chacha_core_sse2.L81:
+    mov 64(%rsp), %r11
+    cmp $27, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L83
+    mov 32(%rsp), %r11
+    movzbl 27(%r11), %esi
+    shr $24, %r9
+    and $255, %r9d
+    xor %r9, %rsi
+    mov (%rsp), %r11
+    mov %sil, 27(%r11)
+.Lnvol_chacha_core_sse2.L83:
+    mov 64(%rsp), %r11
+    cmp $28, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L85
+    mov 32(%rsp), %r11
+    movzbl 28(%r11), %esi
+    mov %rbx, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 28(%r11)
+.Lnvol_chacha_core_sse2.L85:
+    mov 64(%rsp), %r11
+    cmp $29, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L87
+    mov 32(%rsp), %r11
+    movzbl 29(%r11), %esi
+    mov %rbx, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 29(%r11)
+.Lnvol_chacha_core_sse2.L87:
+    mov 64(%rsp), %r11
+    cmp $30, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L89
+    mov 32(%rsp), %r11
+    movzbl 30(%r11), %esi
+    mov %rbx, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 30(%r11)
+.Lnvol_chacha_core_sse2.L89:
+    mov 64(%rsp), %r11
+    cmp $31, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L91
+    mov 32(%rsp), %r11
+    movzbl 31(%r11), %esi
+    shr $24, %rbx
+    and $255, %ebx
+    xor %rbx, %rsi
+    mov (%rsp), %r11
+    mov %sil, 31(%r11)
+.Lnvol_chacha_core_sse2.L91:
+    mov 64(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L93
+    mov 32(%rsp), %r11
+    movzbl 32(%r11), %esi
+    mov %rbp, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 32(%r11)
+.Lnvol_chacha_core_sse2.L93:
+    mov 64(%rsp), %r11
+    cmp $33, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L95
+    mov 32(%rsp), %r11
+    movzbl 33(%r11), %esi
+    mov %rbp, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 33(%r11)
+.Lnvol_chacha_core_sse2.L95:
+    mov 64(%rsp), %r11
+    cmp $34, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L97
+    mov 32(%rsp), %r11
+    movzbl 34(%r11), %esi
+    mov %rbp, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 34(%r11)
+.Lnvol_chacha_core_sse2.L97:
+    mov 64(%rsp), %r11
+    cmp $35, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L99
+    mov 32(%rsp), %r11
+    movzbl 35(%r11), %esi
+    shr $24, %rbp
+    and $255, %ebp
+    xor %rbp, %rsi
+    mov (%rsp), %r11
+    mov %sil, 35(%r11)
+.Lnvol_chacha_core_sse2.L99:
+    mov 64(%rsp), %r11
+    cmp $36, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L101
+    mov 32(%rsp), %r11
+    movzbl 36(%r11), %esi
+    mov %r12, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 36(%r11)
+.Lnvol_chacha_core_sse2.L101:
+    mov 64(%rsp), %r11
+    cmp $37, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L103
+    mov 32(%rsp), %r11
+    movzbl 37(%r11), %esi
+    mov %r12, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 37(%r11)
+.Lnvol_chacha_core_sse2.L103:
+    mov 64(%rsp), %r11
+    cmp $38, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L105
+    mov 32(%rsp), %r11
+    movzbl 38(%r11), %esi
+    mov %r12, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 38(%r11)
+.Lnvol_chacha_core_sse2.L105:
+    mov 64(%rsp), %r11
+    cmp $39, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L107
+    mov 32(%rsp), %r11
+    movzbl 39(%r11), %esi
+    shr $24, %r12
+    and $255, %r12d
+    xor %r12, %rsi
+    mov (%rsp), %r11
+    mov %sil, 39(%r11)
+.Lnvol_chacha_core_sse2.L107:
+    mov 64(%rsp), %r11
+    cmp $40, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L109
+    mov 32(%rsp), %r11
+    movzbl 40(%r11), %esi
+    mov %r13, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 40(%r11)
+.Lnvol_chacha_core_sse2.L109:
+    mov 64(%rsp), %r11
+    cmp $41, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L111
+    mov 32(%rsp), %r11
+    movzbl 41(%r11), %esi
+    mov %r13, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 41(%r11)
+.Lnvol_chacha_core_sse2.L111:
+    mov 64(%rsp), %r11
+    cmp $42, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L113
+    mov 32(%rsp), %r11
+    movzbl 42(%r11), %esi
+    mov %r13, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 42(%r11)
+.Lnvol_chacha_core_sse2.L113:
+    mov 64(%rsp), %r11
+    cmp $43, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L115
+    mov 32(%rsp), %r11
+    movzbl 43(%r11), %esi
+    shr $24, %r13
+    and $255, %r13d
+    xor %r13, %rsi
+    mov (%rsp), %r11
+    mov %sil, 43(%r11)
+.Lnvol_chacha_core_sse2.L115:
+    mov 64(%rsp), %r11
+    cmp $44, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L117
+    mov 32(%rsp), %r11
+    movzbl 44(%r11), %esi
+    mov %r14, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 44(%r11)
+.Lnvol_chacha_core_sse2.L117:
+    mov 64(%rsp), %r11
+    cmp $45, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L119
+    mov 32(%rsp), %r11
+    movzbl 45(%r11), %esi
+    mov %r14, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 45(%r11)
+.Lnvol_chacha_core_sse2.L119:
+    mov 64(%rsp), %r11
+    cmp $46, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L121
+    mov 32(%rsp), %r11
+    movzbl 46(%r11), %esi
+    mov %r14, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 46(%r11)
+.Lnvol_chacha_core_sse2.L121:
+    mov 64(%rsp), %r11
+    cmp $47, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L123
+    mov 32(%rsp), %r11
+    movzbl 47(%r11), %esi
+    shr $24, %r14
+    and $255, %r14d
+    xor %r14, %rsi
+    mov (%rsp), %r11
+    mov %sil, 47(%r11)
+.Lnvol_chacha_core_sse2.L123:
+    mov 64(%rsp), %r11
+    cmp $48, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L125
+    mov 32(%rsp), %r11
+    movzbl 48(%r11), %esi
+    mov %r15, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 48(%r11)
+.Lnvol_chacha_core_sse2.L125:
+    mov 64(%rsp), %r11
+    cmp $49, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L127
+    mov 32(%rsp), %r11
+    movzbl 49(%r11), %esi
+    mov %r15, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 49(%r11)
+.Lnvol_chacha_core_sse2.L127:
+    mov 64(%rsp), %r11
+    cmp $50, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L129
+    mov 32(%rsp), %r11
+    movzbl 50(%r11), %esi
+    mov %r15, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 50(%r11)
+.Lnvol_chacha_core_sse2.L129:
+    mov 64(%rsp), %r11
+    cmp $51, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L131
+    mov 32(%rsp), %r11
+    movzbl 51(%r11), %esi
+    shr $24, %r15
+    and $255, %r15d
+    xor %r15, %rsi
+    mov (%rsp), %r11
+    mov %sil, 51(%r11)
+.Lnvol_chacha_core_sse2.L131:
+    mov 64(%rsp), %r11
+    cmp $52, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L133
+    mov 32(%rsp), %r11
+    movzbl 52(%r11), %esi
+    mov %rax, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 52(%r11)
+.Lnvol_chacha_core_sse2.L133:
+    mov 64(%rsp), %r11
+    cmp $53, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L135
+    mov 32(%rsp), %r11
+    movzbl 53(%r11), %esi
+    mov %rax, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 53(%r11)
+.Lnvol_chacha_core_sse2.L135:
+    mov 64(%rsp), %r11
+    cmp $54, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L137
+    mov 32(%rsp), %r11
+    movzbl 54(%r11), %esi
+    mov %rax, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 54(%r11)
+.Lnvol_chacha_core_sse2.L137:
+    mov 64(%rsp), %r11
+    cmp $55, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L139
+    mov 32(%rsp), %r11
+    movzbl 55(%r11), %esi
+    shr $24, %rax
+    and $255, %eax
+    xor %rax, %rsi
+    mov (%rsp), %r11
+    mov %sil, 55(%r11)
+.Lnvol_chacha_core_sse2.L139:
+    mov 64(%rsp), %r11
+    cmp $56, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L141
+    mov 32(%rsp), %r11
+    movzbl 56(%r11), %eax
+    mov %rcx, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 56(%r11)
+.Lnvol_chacha_core_sse2.L141:
+    mov 64(%rsp), %r11
+    cmp $57, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L143
+    mov 32(%rsp), %r11
+    movzbl 57(%r11), %eax
+    mov %rcx, %rsi
+    shr $8, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 57(%r11)
+.Lnvol_chacha_core_sse2.L143:
+    mov 64(%rsp), %r11
+    cmp $58, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L145
+    mov 32(%rsp), %r11
+    movzbl 58(%r11), %eax
+    mov %rcx, %rsi
+    shr $16, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 58(%r11)
+.Lnvol_chacha_core_sse2.L145:
+    mov 64(%rsp), %r11
+    cmp $59, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L147
+    mov 32(%rsp), %r11
+    movzbl 59(%r11), %eax
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 59(%r11)
+.Lnvol_chacha_core_sse2.L147:
+    mov 64(%rsp), %r11
+    cmp $60, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L149
+    mov 32(%rsp), %r11
+    movzbl 60(%r11), %eax
+    mov %rdx, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 60(%r11)
+.Lnvol_chacha_core_sse2.L149:
+    mov 64(%rsp), %r11
+    cmp $61, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L151
+    mov 32(%rsp), %r11
+    movzbl 61(%r11), %eax
+    mov %rdx, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 61(%r11)
+.Lnvol_chacha_core_sse2.L151:
+    mov 64(%rsp), %r11
+    cmp $62, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L153
+    mov 32(%rsp), %r11
+    movzbl 62(%r11), %eax
+    mov %rdx, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 62(%r11)
+.Lnvol_chacha_core_sse2.L153:
+    mov 64(%rsp), %r11
+    cmp $63, %r11
+    {disp8} jbe .Lnvol_chacha_core_sse2.L155
+    mov 32(%rsp), %r11
+    movzbl 63(%r11), %eax
+    shr $24, %rdx
+    and $255, %edx
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %al, 63(%r11)
+.Lnvol_chacha_core_sse2.L155:
+.Lnvol_chacha_core_sse2.L25:
+    xor %eax, %eax
+    add $1224, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha_core_sse2, .-nvol_chacha_core_sse2
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
+.globl nvol_chacha_core_ssse3
+.type nvol_chacha_core_ssse3, @function
+.hidden nvol_chacha_core_ssse3
+nvol_chacha_core_ssse3:
+L.nvol_chacha_core_ssse3:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $1224, %rsp
+.cfi_def_cfa_offset 1280
+    mov %rdi, (%rsp)
+    mov %rsi, 32(%rsp)
+    mov %rdx, 64(%rsp)
+    mov %r8, 96(%rsp)
+    mov %r8, %rdx
+    mov %r9, 128(%rsp)
+    mov %r9, %rsi
+    mov 1280(%rsp), %eax
+    mov (%rcx), %r11d
+    mov %r11, 160(%rsp)
+    mov 4(%rcx), %r11d
+    mov %r11, 192(%rsp)
+    mov 8(%rcx), %r11d
+    mov %r11, 224(%rsp)
+    mov 12(%rcx), %r11d
+    mov %r11, 256(%rsp)
+    mov 16(%rcx), %r11d
+    mov %r11, 288(%rsp)
+    mov 20(%rcx), %r11d
+    mov %r11, 320(%rsp)
+    mov 24(%rcx), %r11d
+    mov %r11, 352(%rsp)
+    mov 28(%rcx), %r11d
+    mov %r11, 384(%rsp)
+    mov $4294967295, %r11d
+    mov %r11, 448(%rsp)
+    mov %rsi, %r11
+    mov 448(%rsp), %r10
+    and %r10, %r11
+    mov %r11, 416(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 448(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 480(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 512(%rsp)
+    mov %rax, %r11
+    and $1536, %r11d
+    cmp $0, %r11
+    setne %r11b
+    movzbl %r11b, %r11d
+    mov %r11, 544(%rsp)
+    mov %rax, %r11
+    and $255, %r11d
+    mov %r11, 576(%rsp)
+    mov %rax, %r11
+    and $256, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_ssse3.L2
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_ssse3.L2:
+    mov %rax, %r11
+    and $2048, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_ssse3.L4
+    mov $1935829324, %r11d
+    mov %r11, 448(%rsp)
+    mov $1969841263, %r11d
+    mov %r11, 480(%rsp)
+    mov $1196573805, %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_ssse3.L4:
+    mov %rax, %r11
+    and $512, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_ssse3.L6
+    mov %rsi, %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov (%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_ssse3.L6:
+    mov %rax, %r11
+    and $1024, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp32} je .Lnvol_chacha_core_ssse3.L8
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+    mov 12(%rdx), %r11d
+    mov %r11, 608(%rsp)
+    mov $1634760805, %esi
+    mov $857760878, %edi
+    mov $2036477234, %r9d
+    mov $1797285236, %r11d
+    mov %r11, 640(%rsp)
+    mov 160(%rsp), %rcx
+    mov 192(%rsp), %rbx
+    mov 224(%rsp), %rbp
+    mov 256(%rsp), %r12
+    mov 288(%rsp), %r13
+    mov 320(%rsp), %r14
+    mov 352(%rsp), %r11
+    mov %r11, 160(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov 448(%rsp), %rdx
+    mov 480(%rsp), %r8
+    mov 512(%rsp), %r15
+    mov 608(%rsp), %rax
+    xor %r11d, %r11d
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_chacha_core_ssse3.L11
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_chacha_core_ssse3.L10:
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    mov 160(%rsp), %r11
+    add %r15d, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 160(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 192(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    mov 640(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    mov 224(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_chacha_core_ssse3.L10
+.Lnvol_chacha_core_ssse3.L11:
+    mov %rsi, 160(%rsp)
+    mov %rdi, 192(%rsp)
+    mov %r9, 224(%rsp)
+    mov 640(%rsp), %r11
+    mov %r11, 256(%rsp)
+    mov %rdx, 288(%rsp)
+    mov %r8, 320(%rsp)
+    mov %r15, 352(%rsp)
+    mov %rax, 384(%rsp)
+    mov 128(%rsp), %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov 96(%rsp), %r11
+    mov 16(%r11), %r10d
+    mov %r10, 480(%rsp)
+    mov 96(%rsp), %r11
+    mov 20(%r11), %r10d
+    mov %r10, 512(%rsp)
+.Lnvol_chacha_core_ssse3.L8:
+    mov (%rsp), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    mov %r11, 64(%rsp)
+    movdqa NVOL_K9(%rip), %xmm15
+    movdqu %xmm15, 96(%rsp)
+    movdqa NVOL_K10(%rip), %xmm15
+    movdqu %xmm15, 128(%rsp)
+    movdqa NVOL_K11(%rip), %xmm15
+    movdqu %xmm15, 608(%rsp)
+    movdqa NVOL_K12(%rip), %xmm15
+    movdqu %xmm15, 640(%rsp)
+    mov 160(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 672(%rsp)
+    movdqu 672(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 672(%rsp)
+    mov 192(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 704(%rsp)
+    movdqu 704(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 704(%rsp)
+    mov 224(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 736(%rsp)
+    movdqu 736(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 736(%rsp)
+    mov 256(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 768(%rsp)
+    movdqu 768(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 768(%rsp)
+    mov 288(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 800(%rsp)
+    movdqu 800(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 800(%rsp)
+    mov 320(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 832(%rsp)
+    movdqu 832(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 832(%rsp)
+    mov 352(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 864(%rsp)
+    movdqu 864(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 864(%rsp)
+    mov 384(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 896(%rsp)
+    movdqu 896(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 896(%rsp)
+    mov 480(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 928(%rsp)
+    movdqu 928(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 928(%rsp)
+    mov 512(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 960(%rsp)
+    movdqu 960(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 960(%rsp)
+    movdqa NVOL_K13(%rip), %xmm15
+    movdqu %xmm15, 992(%rsp)
+    mov 64(%rsp), %r11
+    cmp $256, %r11
+    {disp32} jb .Lnvol_chacha_core_ssse3.L13
+    mov $4294967292, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} ja .Lnvol_chacha_core_ssse3.L13
+    mov 544(%rsp), %rax
+    mov 576(%rsp), %rcx
+    .byte 144
+.Lnvol_chacha_core_ssse3.L12:
+    mov 416(%rsp), %r11
+    movd %r11d, %xmm0
+    pshufd $0, %xmm0, %xmm0
+    movdqu %xmm0, 1024(%rsp)
+    movdqu 1024(%rsp), %xmm15
+    movdqu 992(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1024(%rsp)
+    mov 448(%rsp), %r11
+    movd %r11d, %xmm15
+    movdqu %xmm15, 1056(%rsp)
+    movdqu 1056(%rsp), %xmm15
+    pshufd $0, %xmm15, %xmm15
+    movdqu %xmm15, 1056(%rsp)
+    movdqu 96(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 128(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 608(%rsp), %xmm4
+    movdqu 640(%rsp), %xmm5
+    movdqu 672(%rsp), %xmm6
+    movdqu 704(%rsp), %xmm7
+    movdqu 736(%rsp), %xmm8
+    movdqu 768(%rsp), %xmm9
+    movdqu 800(%rsp), %xmm10
+    movdqu 832(%rsp), %xmm11
+    movdqu 864(%rsp), %xmm12
+    movdqu 896(%rsp), %xmm13
+    movdqu 1024(%rsp), %xmm0
+    movdqu 1056(%rsp), %xmm1
+    movdqu 928(%rsp), %xmm2
+    movdqu 960(%rsp), %xmm3
+    xor %r8d, %r8d
+    cmp %ecx, %r8d
+    {disp32} jae .Lnvol_chacha_core_ssse3.L15
+    .byte 15, 31, 64, 0
+.Lnvol_chacha_core_ssse3.L14:
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm6, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    pshufb NVOL_K14(%rip), %xmm0
+    paddd %xmm0, %xmm10
+    pxor %xmm10, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm6, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    pshufb NVOL_K15(%rip), %xmm0
+    paddd %xmm0, %xmm10
+    pxor %xmm10, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm1
+    pshufb NVOL_K14(%rip), %xmm1
+    paddd %xmm1, %xmm11
+    pxor %xmm11, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm1
+    pshufb NVOL_K15(%rip), %xmm1
+    paddd %xmm1, %xmm11
+    pxor %xmm11, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    paddd %xmm8, %xmm4
+    pxor %xmm4, %xmm2
+    pshufb NVOL_K14(%rip), %xmm2
+    paddd %xmm2, %xmm12
+    pxor %xmm12, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm8, %xmm4
+    pxor %xmm4, %xmm2
+    pshufb NVOL_K15(%rip), %xmm2
+    paddd %xmm2, %xmm12
+    pxor %xmm12, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm9, %xmm5
+    pxor %xmm5, %xmm3
+    pshufb NVOL_K14(%rip), %xmm3
+    paddd %xmm3, %xmm13
+    pxor %xmm13, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm9, %xmm5
+    pxor %xmm5, %xmm3
+    pshufb NVOL_K15(%rip), %xmm3
+    paddd %xmm3, %xmm13
+    pxor %xmm13, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm3
+    pshufb NVOL_K14(%rip), %xmm3
+    paddd %xmm3, %xmm12
+    pxor %xmm12, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    paddd %xmm7, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm3
+    pshufb NVOL_K15(%rip), %xmm3
+    paddd %xmm3, %xmm12
+    pxor %xmm12, %xmm7
+    movdqu %xmm7, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm7, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm7
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm7
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm8, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    pshufb NVOL_K14(%rip), %xmm0
+    paddd %xmm0, %xmm13
+    pxor %xmm13, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    paddd %xmm8, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm0
+    pshufb NVOL_K15(%rip), %xmm0
+    paddd %xmm0, %xmm13
+    pxor %xmm13, %xmm8
+    movdqu %xmm8, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm8, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm8
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm8
+    paddd %xmm9, %xmm4
+    pxor %xmm4, %xmm1
+    pshufb NVOL_K14(%rip), %xmm1
+    paddd %xmm1, %xmm10
+    pxor %xmm10, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm9, %xmm4
+    pxor %xmm4, %xmm1
+    pshufb NVOL_K15(%rip), %xmm1
+    paddd %xmm1, %xmm10
+    pxor %xmm10, %xmm9
+    movdqu %xmm9, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm9, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm9
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm9
+    paddd %xmm6, %xmm5
+    pxor %xmm5, %xmm2
+    pshufb NVOL_K14(%rip), %xmm2
+    paddd %xmm2, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $12, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $20, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    paddd %xmm6, %xmm5
+    pxor %xmm5, %xmm2
+    pshufb NVOL_K15(%rip), %xmm2
+    paddd %xmm2, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu %xmm6, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    pslld $7, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm6, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    psrld $25, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1152(%rsp), %xmm6
+    movdqu 1184(%rsp), %xmm15
+    por %xmm15, %xmm6
+    add $2, %r8
+    cmp %ecx, %r8d
+    {disp32} jb .Lnvol_chacha_core_ssse3.L14
+.Lnvol_chacha_core_ssse3.L15:
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu 96(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu 128(%rsp), %xmm14
+    paddd %xmm14, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 608(%rsp), %xmm15
+    paddd %xmm15, %xmm4
+    movdqu 640(%rsp), %xmm15
+    paddd %xmm15, %xmm5
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    movdqu 1120(%rsp), %xmm14
+    punpckldq %xmm14, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu %xmm4, 1184(%rsp)
+    movdqu 1184(%rsp), %xmm15
+    punpckldq %xmm5, %xmm15
+    movdqu %xmm15, 1184(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu 1120(%rsp), %xmm14
+    punpckhdq %xmm14, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    punpckhdq %xmm5, %xmm4
+    movdqu 1152(%rsp), %xmm5
+    movdqu 1184(%rsp), %xmm15
+    punpcklqdq %xmm15, %xmm5
+    movdqu 1152(%rsp), %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1120(%rsp), %xmm15
+    movdqu 1184(%rsp), %xmm14
+    punpckhqdq %xmm14, %xmm15
+    movdqu %xmm15, 1120(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1152(%rsp), %xmm15
+    punpcklqdq %xmm4, %xmm15
+    movdqu %xmm15, 1152(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    movdqu 1088(%rsp), %xmm15
+    punpckhqdq %xmm4, %xmm15
+    movdqu %xmm15, 1088(%rsp)
+    mov 32(%rsp), %r11
+    movdqu (%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, (%r11)
+    mov 32(%rsp), %r11
+    movdqu 64(%r11), %xmm4
+    movdqu 1120(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 64(%r11)
+    mov 32(%rsp), %r11
+    movdqu 128(%r11), %xmm4
+    movdqu 1152(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 128(%r11)
+    mov 32(%rsp), %r11
+    movdqu 192(%r11), %xmm4
+    movdqu 1088(%rsp), %xmm15
+    pxor %xmm15, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 192(%r11)
+    movdqu 672(%rsp), %xmm15
+    paddd %xmm15, %xmm6
+    movdqu 704(%rsp), %xmm15
+    paddd %xmm15, %xmm7
+    movdqu 736(%rsp), %xmm15
+    paddd %xmm15, %xmm8
+    movdqu 768(%rsp), %xmm15
+    paddd %xmm15, %xmm9
+    movdqa %xmm6, %xmm4
+    punpckldq %xmm7, %xmm4
+    movdqa %xmm8, %xmm5
+    punpckldq %xmm9, %xmm5
+    punpckhdq %xmm7, %xmm6
+    punpckhdq %xmm9, %xmm8
+    movdqa %xmm4, %xmm7
+    punpcklqdq %xmm5, %xmm7
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm6, %xmm5
+    punpcklqdq %xmm8, %xmm5
+    punpckhqdq %xmm8, %xmm6
+    mov 32(%rsp), %r11
+    movdqu 16(%r11), %xmm8
+    pxor %xmm7, %xmm8
+    mov (%rsp), %r11
+    movdqu %xmm8, 16(%r11)
+    mov 32(%rsp), %r11
+    movdqu 80(%r11), %xmm7
+    pxor %xmm4, %xmm7
+    mov (%rsp), %r11
+    movdqu %xmm7, 80(%r11)
+    mov 32(%rsp), %r11
+    movdqu 144(%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 144(%r11)
+    mov 32(%rsp), %r11
+    movdqu 208(%r11), %xmm4
+    pxor %xmm6, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 208(%r11)
+    movdqu 800(%rsp), %xmm15
+    paddd %xmm15, %xmm10
+    movdqu 832(%rsp), %xmm15
+    paddd %xmm15, %xmm11
+    movdqu 864(%rsp), %xmm15
+    paddd %xmm15, %xmm12
+    movdqu 896(%rsp), %xmm15
+    paddd %xmm15, %xmm13
+    movdqa %xmm10, %xmm4
+    punpckldq %xmm11, %xmm4
+    movdqa %xmm12, %xmm5
+    punpckldq %xmm13, %xmm5
+    punpckhdq %xmm11, %xmm10
+    punpckhdq %xmm13, %xmm12
+    movdqa %xmm4, %xmm6
+    punpcklqdq %xmm5, %xmm6
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm10, %xmm5
+    punpcklqdq %xmm12, %xmm5
+    punpckhqdq %xmm12, %xmm10
+    mov 32(%rsp), %r11
+    movdqu 32(%r11), %xmm7
+    pxor %xmm6, %xmm7
+    mov (%rsp), %r11
+    movdqu %xmm7, 32(%r11)
+    mov 32(%rsp), %r11
+    movdqu 96(%r11), %xmm6
+    pxor %xmm4, %xmm6
+    mov (%rsp), %r11
+    movdqu %xmm6, 96(%r11)
+    mov 32(%rsp), %r11
+    movdqu 160(%r11), %xmm4
+    pxor %xmm5, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 160(%r11)
+    mov 32(%rsp), %r11
+    movdqu 224(%r11), %xmm4
+    pxor %xmm10, %xmm4
+    mov (%rsp), %r11
+    movdqu %xmm4, 224(%r11)
+    movdqu 1024(%rsp), %xmm15
+    paddd %xmm15, %xmm0
+    movdqu 1056(%rsp), %xmm15
+    paddd %xmm15, %xmm1
+    movdqu 928(%rsp), %xmm15
+    paddd %xmm15, %xmm2
+    movdqu 960(%rsp), %xmm15
+    paddd %xmm15, %xmm3
+    movdqa %xmm0, %xmm4
+    punpckldq %xmm1, %xmm4
+    movdqa %xmm2, %xmm5
+    punpckldq %xmm3, %xmm5
+    punpckhdq %xmm1, %xmm0
+    punpckhdq %xmm3, %xmm2
+    movdqa %xmm4, %xmm1
+    punpcklqdq %xmm5, %xmm1
+    punpckhqdq %xmm5, %xmm4
+    movdqa %xmm0, %xmm3
+    punpcklqdq %xmm2, %xmm3
+    punpckhqdq %xmm2, %xmm0
+    mov 32(%rsp), %r11
+    movdqu 48(%r11), %xmm2
+    pxor %xmm1, %xmm2
+    mov (%rsp), %r11
+    movdqu %xmm2, 48(%r11)
+    mov 32(%rsp), %r11
+    movdqu 112(%r11), %xmm1
+    pxor %xmm4, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 112(%r11)
+    mov 32(%rsp), %r11
+    movdqu 176(%r11), %xmm1
+    pxor %xmm3, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 176(%r11)
+    mov 32(%rsp), %r11
+    movdqu 240(%r11), %xmm1
+    pxor %xmm0, %xmm1
+    mov (%rsp), %r11
+    movdqu %xmm1, 240(%r11)
+    mov (%rsp), %r11
+    lea 256(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 256(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -256(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $4, %r11d
+    mov %r11, 416(%rsp)
+    cmp $4, %r11d
+    {disp8} jae .Lnvol_chacha_core_ssse3.L16
+    test %eax, %eax
+    {disp8} je .Lnvol_chacha_core_ssse3.L16
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_ssse3.L16:
+    mov 64(%rsp), %r11
+    cmp $256, %r11
+    {disp8} jb .Lnvol_chacha_core_ssse3.L18
+    mov $4294967292, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} jbe .Lnvol_chacha_core_ssse3.L12
+.Lnvol_chacha_core_ssse3.L18:
+.Lnvol_chacha_core_ssse3.L13:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_ssse3.L20
+    .byte 15, 31, 68, 0, 0
+.Lnvol_chacha_core_ssse3.L19:
+    mov $1634760805, %r8d
+    mov $857760878, %ebx
+    mov $2036477234, %ebp
+    mov $1797285236, %r12d
+    mov 160(%rsp), %r13
+    mov 192(%rsp), %r14
+    mov 224(%rsp), %r15
+    mov 256(%rsp), %rdi
+    mov 288(%rsp), %r9
+    mov 320(%rsp), %r11
+    mov %r11, 96(%rsp)
+    mov 352(%rsp), %r11
+    mov %r11, 128(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %rcx
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rdx
+    mov 512(%rsp), %rsi
+    xor %r11d, %r11d
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_ssse3.L22
+    .byte 144
+.Lnvol_chacha_core_ssse3.L21:
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 96(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 128(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 608(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 128(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    mov 608(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 96(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    mov 640(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_ssse3.L21
+.Lnvol_chacha_core_ssse3.L22:
+    add $1634760805, %r8d
+    add $857760878, %ebx
+    add $2036477234, %ebp
+    add $1797285236, %r12d
+    mov 160(%rsp), %r11
+    add %r11d, %r13d
+    mov 192(%rsp), %r11
+    add %r11d, %r14d
+    mov 224(%rsp), %r11
+    add %r11d, %r15d
+    mov 256(%rsp), %r11
+    add %r11d, %edi
+    mov 288(%rsp), %r11
+    add %r11d, %r9d
+    mov 96(%rsp), %r11
+    mov 320(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    mov 352(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 128(%rsp)
+    mov 608(%rsp), %r11
+    mov 384(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %r11
+    add %r11d, %ecx
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %edx
+    mov 512(%rsp), %r11
+    add %r11d, %esi
+    mov 32(%rsp), %r11
+    mov (%r11), %r10d
+    mov %r10, %r11
+    xor %r8, %r11
+    mov %r11, 640(%rsp)
+    mov (%rsp), %r11
+    mov 640(%rsp), %r10
+    mov %r10d, (%r11)
+    mov 32(%rsp), %r11
+    mov 4(%r11), %r8d
+    xor %rbx, %r8
+    mov (%rsp), %r11
+    mov %r8d, 4(%r11)
+    mov 32(%rsp), %r11
+    mov 8(%r11), %r8d
+    xor %rbp, %r8
+    mov (%rsp), %r11
+    mov %r8d, 8(%r11)
+    mov 32(%rsp), %r11
+    mov 12(%r11), %r8d
+    xor %r12, %r8
+    mov (%rsp), %r11
+    mov %r8d, 12(%r11)
+    mov 32(%rsp), %r11
+    mov 16(%r11), %r8d
+    xor %r13, %r8
+    mov (%rsp), %r11
+    mov %r8d, 16(%r11)
+    mov 32(%rsp), %r11
+    mov 20(%r11), %r8d
+    xor %r14, %r8
+    mov (%rsp), %r11
+    mov %r8d, 20(%r11)
+    mov 32(%rsp), %r11
+    mov 24(%r11), %r8d
+    xor %r15, %r8
+    mov (%rsp), %r11
+    mov %r8d, 24(%r11)
+    mov 32(%rsp), %r11
+    mov 28(%r11), %r8d
+    xor %rdi, %r8
+    mov (%rsp), %r11
+    mov %r8d, 28(%r11)
+    mov 32(%rsp), %r11
+    mov 32(%r11), %edi
+    xor %r9, %rdi
+    mov (%rsp), %r11
+    mov %edi, 32(%r11)
+    mov 32(%rsp), %r11
+    mov 36(%r11), %edi
+    mov 96(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 36(%r11)
+    mov 32(%rsp), %r11
+    mov 40(%r11), %edi
+    mov 128(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 40(%r11)
+    mov 32(%rsp), %r11
+    mov 44(%r11), %edi
+    mov 608(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 44(%r11)
+    mov 32(%rsp), %r11
+    mov 48(%r11), %edi
+    xor %rcx, %rdi
+    mov (%rsp), %r11
+    mov %edi, 48(%r11)
+    mov 32(%rsp), %r11
+    mov 52(%r11), %ecx
+    xor %rax, %rcx
+    mov (%rsp), %r11
+    mov %ecx, 52(%r11)
+    mov 32(%rsp), %r11
+    mov 56(%r11), %eax
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %eax, 56(%r11)
+    mov 32(%rsp), %r11
+    mov 60(%r11), %eax
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %eax, 60(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_ssse3.L23
+    mov 544(%rsp), %r11
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_ssse3.L23
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_ssse3.L23:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jae .Lnvol_chacha_core_ssse3.L19
+.Lnvol_chacha_core_ssse3.L20:
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_chacha_core_ssse3.L25
+    mov $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    mov $1797285236, %esi
+    mov 160(%rsp), %rdi
+    mov 192(%rsp), %r8
+    mov 224(%rsp), %r9
+    mov 256(%rsp), %rbx
+    mov 288(%rsp), %rbp
+    mov 320(%rsp), %r12
+    mov 352(%rsp), %r13
+    mov 384(%rsp), %r14
+    mov 416(%rsp), %r15
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rcx
+    mov 512(%rsp), %rdx
+    xor %r11d, %r11d
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_ssse3.L28
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_chacha_core_ssse3.L27:
+    mov 96(%rsp), %r11
+    add %edi, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 128(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 544(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    mov 96(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 128(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    mov 544(%rsp), %r11
+    add %ebx, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 608(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_ssse3.L27
+.Lnvol_chacha_core_ssse3.L28:
+    mov 96(%rsp), %r11
+    add $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    add $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov 544(%rsp), %r11
+    add $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    add $1797285236, %esi
+    mov 160(%rsp), %r11
+    add %r11d, %edi
+    mov 192(%rsp), %r11
+    add %r11d, %r8d
+    mov 224(%rsp), %r11
+    add %r11d, %r9d
+    mov 256(%rsp), %r11
+    add %r11d, %ebx
+    mov 288(%rsp), %r11
+    add %r11d, %ebp
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov 352(%rsp), %r11
+    add %r11d, %r13d
+    mov 384(%rsp), %r11
+    add %r11d, %r14d
+    mov 416(%rsp), %r11
+    add %r11d, %r15d
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %ecx
+    mov 512(%rsp), %r11
+    add %r11d, %edx
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L29
+    mov 32(%rsp), %r11
+    movzbl (%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, (%r11)
+.Lnvol_chacha_core_ssse3.L29:
+    mov 64(%rsp), %r11
+    cmp $1, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L31
+    mov 32(%rsp), %r11
+    movzbl 1(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 1(%r11)
+.Lnvol_chacha_core_ssse3.L31:
+    mov 64(%rsp), %r11
+    cmp $2, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L33
+    mov 32(%rsp), %r11
+    movzbl 2(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 2(%r11)
+.Lnvol_chacha_core_ssse3.L33:
+    mov 64(%rsp), %r11
+    cmp $3, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L35
+    mov 32(%rsp), %r11
+    movzbl 3(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    mov 160(%rsp), %r11
+    mov 96(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 3(%r11)
+.Lnvol_chacha_core_ssse3.L35:
+    mov 64(%rsp), %r11
+    cmp $4, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L37
+    mov 32(%rsp), %r11
+    movzbl 4(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 4(%r11)
+.Lnvol_chacha_core_ssse3.L37:
+    mov 64(%rsp), %r11
+    cmp $5, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L39
+    mov 32(%rsp), %r11
+    movzbl 5(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 5(%r11)
+.Lnvol_chacha_core_ssse3.L39:
+    mov 64(%rsp), %r11
+    cmp $6, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L41
+    mov 32(%rsp), %r11
+    movzbl 6(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 6(%r11)
+.Lnvol_chacha_core_ssse3.L41:
+    mov 64(%rsp), %r11
+    cmp $7, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L43
+    mov 32(%rsp), %r11
+    movzbl 7(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 7(%r11)
+.Lnvol_chacha_core_ssse3.L43:
+    mov 64(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L45
+    mov 32(%rsp), %r11
+    movzbl 8(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 8(%r11)
+.Lnvol_chacha_core_ssse3.L45:
+    mov 64(%rsp), %r11
+    cmp $9, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L47
+    mov 32(%rsp), %r11
+    movzbl 9(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 9(%r11)
+.Lnvol_chacha_core_ssse3.L47:
+    mov 64(%rsp), %r11
+    cmp $10, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L49
+    mov 32(%rsp), %r11
+    movzbl 10(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 10(%r11)
+.Lnvol_chacha_core_ssse3.L49:
+    mov 64(%rsp), %r11
+    cmp $11, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L51
+    mov 32(%rsp), %r11
+    movzbl 11(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 11(%r11)
+.Lnvol_chacha_core_ssse3.L51:
+    mov 64(%rsp), %r11
+    cmp $12, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L53
+    mov 32(%rsp), %r11
+    movzbl 12(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 12(%r11)
+.Lnvol_chacha_core_ssse3.L53:
+    mov 64(%rsp), %r11
+    cmp $13, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L55
+    mov 32(%rsp), %r11
+    movzbl 13(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 13(%r11)
+.Lnvol_chacha_core_ssse3.L55:
+    mov 64(%rsp), %r11
+    cmp $14, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L57
+    mov 32(%rsp), %r11
+    movzbl 14(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 14(%r11)
+.Lnvol_chacha_core_ssse3.L57:
+    mov 64(%rsp), %r11
+    cmp $15, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L59
+    mov 32(%rsp), %r11
+    movzbl 15(%r11), %r10d
+    mov %r10, %r11
+    shr $24, %rsi
+    and $255, %esi
+    xor %rsi, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 15(%r11)
+.Lnvol_chacha_core_ssse3.L59:
+    mov 64(%rsp), %r11
+    cmp $16, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L61
+    mov 32(%rsp), %r11
+    movzbl 16(%r11), %esi
+    mov %rdi, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 16(%r11)
+.Lnvol_chacha_core_ssse3.L61:
+    mov 64(%rsp), %r11
+    cmp $17, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L63
+    mov 32(%rsp), %r11
+    movzbl 17(%r11), %esi
+    mov %rdi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 17(%r11)
+.Lnvol_chacha_core_ssse3.L63:
+    mov 64(%rsp), %r11
+    cmp $18, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L65
+    mov 32(%rsp), %r11
+    movzbl 18(%r11), %esi
+    mov %rdi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 18(%r11)
+.Lnvol_chacha_core_ssse3.L65:
+    mov 64(%rsp), %r11
+    cmp $19, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L67
+    mov 32(%rsp), %r11
+    movzbl 19(%r11), %esi
+    shr $24, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 19(%r11)
+.Lnvol_chacha_core_ssse3.L67:
+    mov 64(%rsp), %r11
+    cmp $20, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L69
+    mov 32(%rsp), %r11
+    movzbl 20(%r11), %esi
+    mov %r8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 20(%r11)
+.Lnvol_chacha_core_ssse3.L69:
+    mov 64(%rsp), %r11
+    cmp $21, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L71
+    mov 32(%rsp), %r11
+    movzbl 21(%r11), %esi
+    mov %r8, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 21(%r11)
+.Lnvol_chacha_core_ssse3.L71:
+    mov 64(%rsp), %r11
+    cmp $22, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L73
+    mov 32(%rsp), %r11
+    movzbl 22(%r11), %esi
+    mov %r8, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 22(%r11)
+.Lnvol_chacha_core_ssse3.L73:
+    mov 64(%rsp), %r11
+    cmp $23, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L75
+    mov 32(%rsp), %r11
+    movzbl 23(%r11), %esi
+    shr $24, %r8
+    and $255, %r8d
+    xor %r8, %rsi
+    mov (%rsp), %r11
+    mov %sil, 23(%r11)
+.Lnvol_chacha_core_ssse3.L75:
+    mov 64(%rsp), %r11
+    cmp $24, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L77
+    mov 32(%rsp), %r11
+    movzbl 24(%r11), %esi
+    mov %r9, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 24(%r11)
+.Lnvol_chacha_core_ssse3.L77:
+    mov 64(%rsp), %r11
+    cmp $25, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L79
+    mov 32(%rsp), %r11
+    movzbl 25(%r11), %esi
+    mov %r9, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 25(%r11)
+.Lnvol_chacha_core_ssse3.L79:
+    mov 64(%rsp), %r11
+    cmp $26, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L81
+    mov 32(%rsp), %r11
+    movzbl 26(%r11), %esi
+    mov %r9, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 26(%r11)
+.Lnvol_chacha_core_ssse3.L81:
+    mov 64(%rsp), %r11
+    cmp $27, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L83
+    mov 32(%rsp), %r11
+    movzbl 27(%r11), %esi
+    shr $24, %r9
+    and $255, %r9d
+    xor %r9, %rsi
+    mov (%rsp), %r11
+    mov %sil, 27(%r11)
+.Lnvol_chacha_core_ssse3.L83:
+    mov 64(%rsp), %r11
+    cmp $28, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L85
+    mov 32(%rsp), %r11
+    movzbl 28(%r11), %esi
+    mov %rbx, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 28(%r11)
+.Lnvol_chacha_core_ssse3.L85:
+    mov 64(%rsp), %r11
+    cmp $29, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L87
+    mov 32(%rsp), %r11
+    movzbl 29(%r11), %esi
+    mov %rbx, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 29(%r11)
+.Lnvol_chacha_core_ssse3.L87:
+    mov 64(%rsp), %r11
+    cmp $30, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L89
+    mov 32(%rsp), %r11
+    movzbl 30(%r11), %esi
+    mov %rbx, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 30(%r11)
+.Lnvol_chacha_core_ssse3.L89:
+    mov 64(%rsp), %r11
+    cmp $31, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L91
+    mov 32(%rsp), %r11
+    movzbl 31(%r11), %esi
+    shr $24, %rbx
+    and $255, %ebx
+    xor %rbx, %rsi
+    mov (%rsp), %r11
+    mov %sil, 31(%r11)
+.Lnvol_chacha_core_ssse3.L91:
+    mov 64(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L93
+    mov 32(%rsp), %r11
+    movzbl 32(%r11), %esi
+    mov %rbp, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 32(%r11)
+.Lnvol_chacha_core_ssse3.L93:
+    mov 64(%rsp), %r11
+    cmp $33, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L95
+    mov 32(%rsp), %r11
+    movzbl 33(%r11), %esi
+    mov %rbp, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 33(%r11)
+.Lnvol_chacha_core_ssse3.L95:
+    mov 64(%rsp), %r11
+    cmp $34, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L97
+    mov 32(%rsp), %r11
+    movzbl 34(%r11), %esi
+    mov %rbp, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 34(%r11)
+.Lnvol_chacha_core_ssse3.L97:
+    mov 64(%rsp), %r11
+    cmp $35, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L99
+    mov 32(%rsp), %r11
+    movzbl 35(%r11), %esi
+    shr $24, %rbp
+    and $255, %ebp
+    xor %rbp, %rsi
+    mov (%rsp), %r11
+    mov %sil, 35(%r11)
+.Lnvol_chacha_core_ssse3.L99:
+    mov 64(%rsp), %r11
+    cmp $36, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L101
+    mov 32(%rsp), %r11
+    movzbl 36(%r11), %esi
+    mov %r12, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 36(%r11)
+.Lnvol_chacha_core_ssse3.L101:
+    mov 64(%rsp), %r11
+    cmp $37, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L103
+    mov 32(%rsp), %r11
+    movzbl 37(%r11), %esi
+    mov %r12, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 37(%r11)
+.Lnvol_chacha_core_ssse3.L103:
+    mov 64(%rsp), %r11
+    cmp $38, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L105
+    mov 32(%rsp), %r11
+    movzbl 38(%r11), %esi
+    mov %r12, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 38(%r11)
+.Lnvol_chacha_core_ssse3.L105:
+    mov 64(%rsp), %r11
+    cmp $39, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L107
+    mov 32(%rsp), %r11
+    movzbl 39(%r11), %esi
+    shr $24, %r12
+    and $255, %r12d
+    xor %r12, %rsi
+    mov (%rsp), %r11
+    mov %sil, 39(%r11)
+.Lnvol_chacha_core_ssse3.L107:
+    mov 64(%rsp), %r11
+    cmp $40, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L109
+    mov 32(%rsp), %r11
+    movzbl 40(%r11), %esi
+    mov %r13, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 40(%r11)
+.Lnvol_chacha_core_ssse3.L109:
+    mov 64(%rsp), %r11
+    cmp $41, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L111
+    mov 32(%rsp), %r11
+    movzbl 41(%r11), %esi
+    mov %r13, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 41(%r11)
+.Lnvol_chacha_core_ssse3.L111:
+    mov 64(%rsp), %r11
+    cmp $42, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L113
+    mov 32(%rsp), %r11
+    movzbl 42(%r11), %esi
+    mov %r13, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 42(%r11)
+.Lnvol_chacha_core_ssse3.L113:
+    mov 64(%rsp), %r11
+    cmp $43, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L115
+    mov 32(%rsp), %r11
+    movzbl 43(%r11), %esi
+    shr $24, %r13
+    and $255, %r13d
+    xor %r13, %rsi
+    mov (%rsp), %r11
+    mov %sil, 43(%r11)
+.Lnvol_chacha_core_ssse3.L115:
+    mov 64(%rsp), %r11
+    cmp $44, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L117
+    mov 32(%rsp), %r11
+    movzbl 44(%r11), %esi
+    mov %r14, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 44(%r11)
+.Lnvol_chacha_core_ssse3.L117:
+    mov 64(%rsp), %r11
+    cmp $45, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L119
+    mov 32(%rsp), %r11
+    movzbl 45(%r11), %esi
+    mov %r14, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 45(%r11)
+.Lnvol_chacha_core_ssse3.L119:
+    mov 64(%rsp), %r11
+    cmp $46, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L121
+    mov 32(%rsp), %r11
+    movzbl 46(%r11), %esi
+    mov %r14, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 46(%r11)
+.Lnvol_chacha_core_ssse3.L121:
+    mov 64(%rsp), %r11
+    cmp $47, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L123
+    mov 32(%rsp), %r11
+    movzbl 47(%r11), %esi
+    shr $24, %r14
+    and $255, %r14d
+    xor %r14, %rsi
+    mov (%rsp), %r11
+    mov %sil, 47(%r11)
+.Lnvol_chacha_core_ssse3.L123:
+    mov 64(%rsp), %r11
+    cmp $48, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L125
+    mov 32(%rsp), %r11
+    movzbl 48(%r11), %esi
+    mov %r15, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 48(%r11)
+.Lnvol_chacha_core_ssse3.L125:
+    mov 64(%rsp), %r11
+    cmp $49, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L127
+    mov 32(%rsp), %r11
+    movzbl 49(%r11), %esi
+    mov %r15, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 49(%r11)
+.Lnvol_chacha_core_ssse3.L127:
+    mov 64(%rsp), %r11
+    cmp $50, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L129
+    mov 32(%rsp), %r11
+    movzbl 50(%r11), %esi
+    mov %r15, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 50(%r11)
+.Lnvol_chacha_core_ssse3.L129:
+    mov 64(%rsp), %r11
+    cmp $51, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L131
+    mov 32(%rsp), %r11
+    movzbl 51(%r11), %esi
+    shr $24, %r15
+    and $255, %r15d
+    xor %r15, %rsi
+    mov (%rsp), %r11
+    mov %sil, 51(%r11)
+.Lnvol_chacha_core_ssse3.L131:
+    mov 64(%rsp), %r11
+    cmp $52, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L133
+    mov 32(%rsp), %r11
+    movzbl 52(%r11), %esi
+    mov %rax, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 52(%r11)
+.Lnvol_chacha_core_ssse3.L133:
+    mov 64(%rsp), %r11
+    cmp $53, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L135
+    mov 32(%rsp), %r11
+    movzbl 53(%r11), %esi
+    mov %rax, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 53(%r11)
+.Lnvol_chacha_core_ssse3.L135:
+    mov 64(%rsp), %r11
+    cmp $54, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L137
+    mov 32(%rsp), %r11
+    movzbl 54(%r11), %esi
+    mov %rax, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 54(%r11)
+.Lnvol_chacha_core_ssse3.L137:
+    mov 64(%rsp), %r11
+    cmp $55, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L139
+    mov 32(%rsp), %r11
+    movzbl 55(%r11), %esi
+    shr $24, %rax
+    and $255, %eax
+    xor %rax, %rsi
+    mov (%rsp), %r11
+    mov %sil, 55(%r11)
+.Lnvol_chacha_core_ssse3.L139:
+    mov 64(%rsp), %r11
+    cmp $56, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L141
+    mov 32(%rsp), %r11
+    movzbl 56(%r11), %eax
+    mov %rcx, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 56(%r11)
+.Lnvol_chacha_core_ssse3.L141:
+    mov 64(%rsp), %r11
+    cmp $57, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L143
+    mov 32(%rsp), %r11
+    movzbl 57(%r11), %eax
+    mov %rcx, %rsi
+    shr $8, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 57(%r11)
+.Lnvol_chacha_core_ssse3.L143:
+    mov 64(%rsp), %r11
+    cmp $58, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L145
+    mov 32(%rsp), %r11
+    movzbl 58(%r11), %eax
+    mov %rcx, %rsi
+    shr $16, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 58(%r11)
+.Lnvol_chacha_core_ssse3.L145:
+    mov 64(%rsp), %r11
+    cmp $59, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L147
+    mov 32(%rsp), %r11
+    movzbl 59(%r11), %eax
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 59(%r11)
+.Lnvol_chacha_core_ssse3.L147:
+    mov 64(%rsp), %r11
+    cmp $60, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L149
+    mov 32(%rsp), %r11
+    movzbl 60(%r11), %eax
+    mov %rdx, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 60(%r11)
+.Lnvol_chacha_core_ssse3.L149:
+    mov 64(%rsp), %r11
+    cmp $61, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L151
+    mov 32(%rsp), %r11
+    movzbl 61(%r11), %eax
+    mov %rdx, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 61(%r11)
+.Lnvol_chacha_core_ssse3.L151:
+    mov 64(%rsp), %r11
+    cmp $62, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L153
+    mov 32(%rsp), %r11
+    movzbl 62(%r11), %eax
+    mov %rdx, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 62(%r11)
+.Lnvol_chacha_core_ssse3.L153:
+    mov 64(%rsp), %r11
+    cmp $63, %r11
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L155
+    mov 32(%rsp), %r11
+    movzbl 63(%r11), %eax
+    shr $24, %rdx
+    and $255, %edx
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %al, 63(%r11)
+.Lnvol_chacha_core_ssse3.L155:
+.Lnvol_chacha_core_ssse3.L25:
+    xor %eax, %eax
+    add $1224, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha_core_ssse3, .-nvol_chacha_core_ssse3
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_chacha_core_avx2
+.type nvol_chacha_core_avx2, @function
+.hidden nvol_chacha_core_avx2
+nvol_chacha_core_avx2:
+L.nvol_chacha_core_avx2:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $1256, %rsp
+.cfi_def_cfa_offset 1312
+    mov %rdi, (%rsp)
+    mov %rsi, 32(%rsp)
+    mov %rdx, 64(%rsp)
+    mov %r8, 96(%rsp)
+    mov %r8, %rdx
+    mov %r9, 128(%rsp)
+    mov %r9, %rsi
+    mov 1312(%rsp), %eax
+    mov (%rcx), %r11d
+    mov %r11, 160(%rsp)
+    mov 4(%rcx), %r11d
+    mov %r11, 192(%rsp)
+    mov 8(%rcx), %r11d
+    mov %r11, 224(%rsp)
+    mov 12(%rcx), %r11d
+    mov %r11, 256(%rsp)
+    mov 16(%rcx), %r11d
+    mov %r11, 288(%rsp)
+    mov 20(%rcx), %r11d
+    mov %r11, 320(%rsp)
+    mov 24(%rcx), %r11d
+    mov %r11, 352(%rsp)
+    mov 28(%rcx), %r11d
+    mov %r11, 384(%rsp)
+    mov $4294967295, %r11d
+    mov %r11, 448(%rsp)
+    mov %rsi, %r11
+    mov 448(%rsp), %r10
+    and %r10, %r11
+    mov %r11, 416(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 448(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 480(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 512(%rsp)
+    mov %rax, %r11
+    and $1536, %r11d
+    cmp $0, %r11
+    setne %r11b
+    movzbl %r11b, %r11d
+    mov %r11, 544(%rsp)
+    mov %rax, %r11
+    and $255, %r11d
+    mov %r11, 576(%rsp)
+    mov %rax, %r11
+    and $256, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_avx2.L2
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_avx2.L2:
+    mov %rax, %r11
+    and $2048, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_avx2.L4
+    mov $1935829324, %r11d
+    mov %r11, 448(%rsp)
+    mov $1969841263, %r11d
+    mov %r11, 480(%rsp)
+    mov $1196573805, %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_avx2.L4:
+    mov %rax, %r11
+    and $512, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_avx2.L6
+    mov %rsi, %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov (%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 512(%rsp)
+.Lnvol_chacha_core_avx2.L6:
+    mov %rax, %r11
+    and $1024, %r11d
+    mov %r11, 608(%rsp)
+    test %r11d, %r11d
+    {disp32} je .Lnvol_chacha_core_avx2.L8
+    mov (%rdx), %r11d
+    mov %r11, 448(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 480(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 512(%rsp)
+    mov 12(%rdx), %r11d
+    mov %r11, 608(%rsp)
+    mov $1634760805, %esi
+    mov $857760878, %edi
+    mov $2036477234, %r9d
+    mov $1797285236, %r11d
+    mov %r11, 640(%rsp)
+    mov 160(%rsp), %rcx
+    mov 192(%rsp), %rbx
+    mov 224(%rsp), %rbp
+    mov 256(%rsp), %r12
+    mov 288(%rsp), %r13
+    mov 320(%rsp), %r14
+    mov 352(%rsp), %r11
+    mov %r11, 160(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov 448(%rsp), %rdx
+    mov 480(%rsp), %r8
+    mov 512(%rsp), %r15
+    mov 608(%rsp), %rax
+    xor %r11d, %r11d
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_chacha_core_avx2.L11
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_chacha_core_avx2.L10:
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %edi
+    xor %rdi, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    mov 160(%rsp), %r11
+    add %r15d, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %r9d
+    xor %r9, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    mov 640(%rsp), %r11
+    add %r12d, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    mov 192(%rsp), %r11
+    add %eax, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 160(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 160(%rsp)
+    xor %r11, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 192(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $12, %ebp
+    add %ebp, %edi
+    xor %rdi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 192(%rsp)
+    xor %r11, %rbp
+    mov %ebp, %ebp
+    rol $7, %ebp
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $12, %r12d
+    add %r12d, %r9d
+    xor %r9, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r13d
+    xor %r13, %r12
+    mov %r12d, %r12d
+    rol $7, %r12d
+    mov 640(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $12, %ecx
+    add %ecx, %r11d
+    mov %r11, 640(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %rcx
+    mov %ecx, %ecx
+    rol $7, %ecx
+    mov 224(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 224(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_chacha_core_avx2.L10
+.Lnvol_chacha_core_avx2.L11:
+    mov %rsi, 160(%rsp)
+    mov %rdi, 192(%rsp)
+    mov %r9, 224(%rsp)
+    mov 640(%rsp), %r11
+    mov %r11, 256(%rsp)
+    mov %rdx, 288(%rsp)
+    mov %r8, 320(%rsp)
+    mov %r15, 352(%rsp)
+    mov %rax, 384(%rsp)
+    mov 128(%rsp), %r11
+    shr $32, %r11
+    mov %r11, 448(%rsp)
+    mov 96(%rsp), %r11
+    mov 16(%r11), %r10d
+    mov %r10, 480(%rsp)
+    mov 96(%rsp), %r11
+    mov 20(%r11), %r10d
+    mov %r10, 512(%rsp)
+.Lnvol_chacha_core_avx2.L8:
+    mov (%rsp), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    mov %r11, 64(%rsp)
+    vmovdqa NVOL_K16(%rip), %ymm15
+    vmovdqu %ymm15, 96(%rsp)
+    vmovdqa NVOL_K17(%rip), %ymm15
+    vmovdqu %ymm15, 128(%rsp)
+    vmovdqa NVOL_K18(%rip), %ymm15
+    vmovdqu %ymm15, 608(%rsp)
+    vmovdqa NVOL_K19(%rip), %ymm15
+    vmovdqu %ymm15, 640(%rsp)
+    mov 160(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 672(%rsp)
+    vmovdqu 672(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 672(%rsp)
+    mov 192(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 704(%rsp)
+    vmovdqu 704(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 704(%rsp)
+    mov 224(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 736(%rsp)
+    vmovdqu 736(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 736(%rsp)
+    mov 256(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 768(%rsp)
+    vmovdqu 768(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 768(%rsp)
+    mov 288(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 800(%rsp)
+    vmovdqu 800(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 800(%rsp)
+    mov 320(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 832(%rsp)
+    vmovdqu 832(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 832(%rsp)
+    mov 352(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 864(%rsp)
+    vmovdqu 864(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 864(%rsp)
+    mov 384(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 896(%rsp)
+    vmovdqu 896(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 896(%rsp)
+    mov 480(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 928(%rsp)
+    vmovdqu 928(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 928(%rsp)
+    mov 512(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 960(%rsp)
+    vmovdqu 960(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 960(%rsp)
+    vmovdqa NVOL_K20(%rip), %ymm15
+    vmovdqu %ymm15, 992(%rsp)
+    mov 64(%rsp), %r11
+    cmp $512, %r11
+    {disp32} jb .Lnvol_chacha_core_avx2.L13
+    mov $4294967288, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} ja .Lnvol_chacha_core_avx2.L13
+    mov 544(%rsp), %rax
+    mov 576(%rsp), %rcx
+    .byte 15, 31, 0
+.Lnvol_chacha_core_avx2.L12:
+    mov 416(%rsp), %r11
+    vmovd %r11d, %xmm1
+    vpbroadcastd %xmm1, %ymm1
+    vmovdqu 992(%rsp), %ymm15
+    vpaddd %ymm15, %ymm1, %ymm14
+    vmovdqu %ymm14, 1024(%rsp)
+    mov 448(%rsp), %r11
+    vmovd %r11d, %xmm15
+    vmovdqu %ymm15, 1056(%rsp)
+    vmovdqu 1056(%rsp), %ymm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 1056(%rsp)
+    vmovdqu 96(%rsp), %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu 128(%rsp), %ymm15
+    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu 608(%rsp), %ymm4
+    vmovdqu 640(%rsp), %ymm5
+    vmovdqu 672(%rsp), %ymm6
+    vmovdqu 704(%rsp), %ymm7
+    vmovdqu 736(%rsp), %ymm8
+    vmovdqu 768(%rsp), %ymm9
+    vmovdqu 800(%rsp), %ymm10
+    vmovdqu 832(%rsp), %ymm11
+    vmovdqu 864(%rsp), %ymm12
+    vmovdqu 896(%rsp), %ymm15
+    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu 1024(%rsp), %ymm2
+    vmovdqu 1056(%rsp), %ymm0
+    vmovdqu 928(%rsp), %ymm1
+    vmovdqu 960(%rsp), %ymm3
+    xor %r8d, %r8d
+    cmp %ecx, %r8d
+    {disp32} jae .Lnvol_chacha_core_avx2.L15
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_chacha_core_avx2.L14:
+    vmovdqu 1088(%rsp), %ymm15
+    vpaddd %ymm6, %ymm15, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpxor %ymm15, %ymm2, %ymm2
+    vpshufb NVOL_K21(%rip), %ymm2, %ymm2
+    vpaddd %ymm2, %ymm10, %ymm10
+    vpxor %ymm10, %ymm6, %ymm6
+    vpslld $12, %ymm6, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm6, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm6
+    vmovdqu 1088(%rsp), %ymm15
+    vpaddd %ymm6, %ymm15, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpxor %ymm15, %ymm2, %ymm2
+    vpshufb NVOL_K22(%rip), %ymm2, %ymm2
+    vpaddd %ymm2, %ymm10, %ymm10
+    vpxor %ymm10, %ymm6, %ymm6
+    vpslld $7, %ymm6, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm6, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm6
+    vmovdqu 1120(%rsp), %ymm15
+    vpaddd %ymm7, %ymm15, %ymm15
+    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu 1120(%rsp), %ymm15
+    vpxor %ymm15, %ymm0, %ymm0
+    vpshufb NVOL_K21(%rip), %ymm0, %ymm0
+    vpaddd %ymm0, %ymm11, %ymm11
+    vpxor %ymm11, %ymm7, %ymm7
+    vpslld $12, %ymm7, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm7, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm7
+    vmovdqu 1120(%rsp), %ymm15
+    vpaddd %ymm7, %ymm15, %ymm15
+    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu 1120(%rsp), %ymm15
+    vpxor %ymm15, %ymm0, %ymm0
+    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
+    vpaddd %ymm0, %ymm11, %ymm11
+    vpxor %ymm11, %ymm7, %ymm7
+    vpslld $7, %ymm7, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm7, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm7
+    vpaddd %ymm8, %ymm4, %ymm4
+    vpxor %ymm4, %ymm1, %ymm1
+    vpshufb NVOL_K21(%rip), %ymm1, %ymm1
+    vpaddd %ymm1, %ymm12, %ymm12
+    vpxor %ymm12, %ymm8, %ymm8
+    vpslld $12, %ymm8, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm8, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm8
+    vpaddd %ymm8, %ymm4, %ymm4
+    vpxor %ymm4, %ymm1, %ymm1
+    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
+    vpaddd %ymm1, %ymm12, %ymm12
+    vpxor %ymm12, %ymm8, %ymm8
+    vpslld $7, %ymm8, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm8, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm8
+    vpaddd %ymm9, %ymm5, %ymm5
+    vpxor %ymm5, %ymm3, %ymm3
+    vpshufb NVOL_K21(%rip), %ymm3, %ymm3
+    vmovdqu 1152(%rsp), %ymm15
+    vpaddd %ymm3, %ymm15, %ymm15
+    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu 1152(%rsp), %ymm15
+    vpxor %ymm15, %ymm9, %ymm9
+    vpslld $12, %ymm9, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm9, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm9
+    vpaddd %ymm9, %ymm5, %ymm5
+    vpxor %ymm5, %ymm3, %ymm3
+    vpshufb NVOL_K22(%rip), %ymm3, %ymm3
+    vmovdqu 1152(%rsp), %ymm15
+    vpaddd %ymm3, %ymm15, %ymm15
+    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu 1152(%rsp), %ymm15
+    vpxor %ymm15, %ymm9, %ymm9
+    vpslld $7, %ymm9, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm9, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm9
+    vmovdqu 1088(%rsp), %ymm15
+    vpaddd %ymm7, %ymm15, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpxor %ymm15, %ymm3, %ymm3
+    vpshufb NVOL_K21(%rip), %ymm3, %ymm3
+    vpaddd %ymm3, %ymm12, %ymm12
+    vpxor %ymm12, %ymm7, %ymm7
+    vpslld $12, %ymm7, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm7, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm7
+    vmovdqu 1088(%rsp), %ymm15
+    vpaddd %ymm7, %ymm15, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpxor %ymm15, %ymm3, %ymm3
+    vpshufb NVOL_K22(%rip), %ymm3, %ymm3
+    vpaddd %ymm3, %ymm12, %ymm12
+    vpxor %ymm12, %ymm7, %ymm7
+    vpslld $7, %ymm7, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm7, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm7
+    vmovdqu 1120(%rsp), %ymm15
+    vpaddd %ymm8, %ymm15, %ymm15
+    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu 1120(%rsp), %ymm15
+    vpxor %ymm15, %ymm2, %ymm2
+    vpshufb NVOL_K21(%rip), %ymm2, %ymm2
+    vmovdqu 1152(%rsp), %ymm15
+    vpaddd %ymm2, %ymm15, %ymm15
+    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu 1152(%rsp), %ymm15
+    vpxor %ymm15, %ymm8, %ymm8
+    vpslld $12, %ymm8, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm8, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm8
+    vmovdqu 1120(%rsp), %ymm15
+    vpaddd %ymm8, %ymm15, %ymm15
+    vmovdqu %ymm15, 1120(%rsp)
+    vmovdqu 1120(%rsp), %ymm15
+    vpxor %ymm15, %ymm2, %ymm2
+    vpshufb NVOL_K22(%rip), %ymm2, %ymm2
+    vmovdqu 1152(%rsp), %ymm15
+    vpaddd %ymm2, %ymm15, %ymm15
+    vmovdqu %ymm15, 1152(%rsp)
+    vmovdqu 1152(%rsp), %ymm15
+    vpxor %ymm15, %ymm8, %ymm8
+    vpslld $7, %ymm8, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm8, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm8
+    vpaddd %ymm9, %ymm4, %ymm4
+    vpxor %ymm4, %ymm0, %ymm0
+    vpshufb NVOL_K21(%rip), %ymm0, %ymm0
+    vpaddd %ymm0, %ymm10, %ymm10
+    vpxor %ymm10, %ymm9, %ymm9
+    vpslld $12, %ymm9, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm9, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm9
+    vpaddd %ymm9, %ymm4, %ymm4
+    vpxor %ymm4, %ymm0, %ymm0
+    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
+    vpaddd %ymm0, %ymm10, %ymm10
+    vpxor %ymm10, %ymm9, %ymm9
+    vpslld $7, %ymm9, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm9, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm9
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm1, %ymm1
+    vpshufb NVOL_K21(%rip), %ymm1, %ymm1
+    vpaddd %ymm1, %ymm11, %ymm11
+    vpxor %ymm11, %ymm6, %ymm6
+    vpslld $12, %ymm6, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $20, %ymm6, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm1, %ymm1
+    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
+    vpaddd %ymm1, %ymm11, %ymm11
+    vpxor %ymm11, %ymm6, %ymm6
+    vpslld $7, %ymm6, %ymm15
+    vmovdqu %ymm15, 1184(%rsp)
+    vpsrld $25, %ymm6, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpor %ymm14, %ymm15, %ymm6
+    add $2, %r8
+    cmp %ecx, %r8d
+    {disp32} jb .Lnvol_chacha_core_avx2.L14
+.Lnvol_chacha_core_avx2.L15:
+    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 96(%rsp), %ymm14
+    vpaddd %ymm14, %ymm15, %ymm13
+    vmovdqu %ymm13, 1088(%rsp)
+    vmovdqu 1120(%rsp), %ymm15
+    vmovdqu 128(%rsp), %ymm14
+    vpaddd %ymm14, %ymm15, %ymm13
+    vmovdqu %ymm13, 1120(%rsp)
+    vmovdqu 608(%rsp), %ymm15
+    vpaddd %ymm15, %ymm4, %ymm4
+    vmovdqu 640(%rsp), %ymm15
+    vpaddd %ymm15, %ymm5, %ymm5
+    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 1120(%rsp), %ymm14
+    vpunpckldq %ymm14, %ymm15, %ymm13
+    vmovdqu %ymm13, 1184(%rsp)
+    vpunpckldq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 1120(%rsp), %ymm14
+    vpunpckhdq %ymm14, %ymm15, %ymm13
+    vmovdqu %ymm13, 1088(%rsp)
+    vpunpckhdq %ymm5, %ymm4, %ymm4
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpunpcklqdq %ymm14, %ymm15, %ymm5
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpunpckhqdq %ymm14, %ymm15, %ymm13
+    vmovdqu %ymm13, 1120(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpunpcklqdq %ymm4, %ymm15, %ymm14
+    vmovdqu %ymm14, 1184(%rsp)
+    vmovdqu 1088(%rsp), %ymm15
+    vpunpckhqdq %ymm4, %ymm15, %ymm4
+    vmovdqu 672(%rsp), %ymm15
+    vpaddd %ymm15, %ymm6, %ymm6
+    vmovdqu 704(%rsp), %ymm15
+    vpaddd %ymm15, %ymm7, %ymm7
+    vmovdqu 736(%rsp), %ymm15
+    vpaddd %ymm15, %ymm8, %ymm8
+    vmovdqu 768(%rsp), %ymm15
+    vpaddd %ymm15, %ymm9, %ymm9
+    vpunpckldq %ymm7, %ymm6, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vpunpckldq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1216(%rsp)
+    vpunpckhdq %ymm7, %ymm6, %ymm6
+    vpunpckhdq %ymm9, %ymm8, %ymm7
+    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpunpcklqdq %ymm14, %ymm15, %ymm8
+    vmovdqu 1088(%rsp), %ymm15
+    vmovdqu 1216(%rsp), %ymm14
+    vpunpckhqdq %ymm14, %ymm15, %ymm9
+    vpunpcklqdq %ymm7, %ymm6, %ymm15
+    vmovdqu %ymm15, 1088(%rsp)
+    vpunpckhqdq %ymm7, %ymm6, %ymm6
+    vperm2i128 $32, %ymm8, %ymm5, %ymm7
+    mov 32(%rsp), %r11
+    vpxor (%r11), %ymm7, %ymm7
+    mov (%rsp), %r11
+    vmovdqu %ymm7, (%r11)
+    vperm2i128 $49, %ymm8, %ymm5, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 256(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 256(%r11)
+    vmovdqu 1120(%rsp), %ymm15
+    vperm2i128 $32, %ymm9, %ymm15, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 64(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 64(%r11)
+    vmovdqu 1120(%rsp), %ymm15
+    vperm2i128 $49, %ymm9, %ymm15, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 320(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 320(%r11)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1088(%rsp), %ymm14
+    vperm2i128 $32, %ymm14, %ymm15, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 128(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 128(%r11)
+    vmovdqu 1184(%rsp), %ymm15
+    vmovdqu 1088(%rsp), %ymm14
+    vperm2i128 $49, %ymm14, %ymm15, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 384(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 384(%r11)
+    vperm2i128 $32, %ymm6, %ymm4, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 192(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 192(%r11)
+    vperm2i128 $49, %ymm6, %ymm4, %ymm4
+    mov 32(%rsp), %r11
+    vpxor 448(%r11), %ymm4, %ymm4
+    mov (%rsp), %r11
+    vmovdqu %ymm4, 448(%r11)
+    vmovdqu 800(%rsp), %ymm15
+    vpaddd %ymm15, %ymm10, %ymm4
+    vmovdqu 832(%rsp), %ymm15
+    vpaddd %ymm15, %ymm11, %ymm5
+    vmovdqu 864(%rsp), %ymm15
+    vpaddd %ymm15, %ymm12, %ymm6
+    vmovdqu 1152(%rsp), %ymm15
+    vmovdqu 896(%rsp), %ymm14
+    vpaddd %ymm14, %ymm15, %ymm7
+    vpunpckldq %ymm5, %ymm4, %ymm8
+    vpunpckldq %ymm7, %ymm6, %ymm9
+    vpunpckhdq %ymm5, %ymm4, %ymm4
+    vpunpckhdq %ymm7, %ymm6, %ymm5
+    vpunpcklqdq %ymm9, %ymm8, %ymm6
+    vpunpckhqdq %ymm9, %ymm8, %ymm7
+    vpunpcklqdq %ymm5, %ymm4, %ymm8
+    vpunpckhqdq %ymm5, %ymm4, %ymm4
+    vmovdqu 1024(%rsp), %ymm15
+    vpaddd %ymm15, %ymm2, %ymm2
+    vmovdqu 1056(%rsp), %ymm15
+    vpaddd %ymm15, %ymm0, %ymm0
+    vmovdqu 928(%rsp), %ymm15
+    vpaddd %ymm15, %ymm1, %ymm1
+    vmovdqu 960(%rsp), %ymm15
+    vpaddd %ymm15, %ymm3, %ymm3
+    vpunpckldq %ymm0, %ymm2, %ymm5
+    vpunpckldq %ymm3, %ymm1, %ymm9
+    vpunpckhdq %ymm0, %ymm2, %ymm0
+    vpunpckhdq %ymm3, %ymm1, %ymm1
+    vpunpcklqdq %ymm9, %ymm5, %ymm2
+    vpunpckhqdq %ymm9, %ymm5, %ymm3
+    vpunpcklqdq %ymm1, %ymm0, %ymm5
+    vpunpckhqdq %ymm1, %ymm0, %ymm0
+    vperm2i128 $32, %ymm2, %ymm6, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 32(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 32(%r11)
+    vperm2i128 $49, %ymm2, %ymm6, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 288(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 288(%r11)
+    vperm2i128 $32, %ymm3, %ymm7, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 96(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 96(%r11)
+    vperm2i128 $49, %ymm3, %ymm7, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 352(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 352(%r11)
+    vperm2i128 $32, %ymm5, %ymm8, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 160(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 160(%r11)
+    vperm2i128 $49, %ymm5, %ymm8, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 416(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 416(%r11)
+    vperm2i128 $32, %ymm0, %ymm4, %ymm1
+    mov 32(%rsp), %r11
+    vpxor 224(%r11), %ymm1, %ymm1
+    mov (%rsp), %r11
+    vmovdqu %ymm1, 224(%r11)
+    vperm2i128 $49, %ymm0, %ymm4, %ymm0
+    mov 32(%rsp), %r11
+    vpxor 480(%r11), %ymm0, %ymm0
+    mov (%rsp), %r11
+    vmovdqu %ymm0, 480(%r11)
+    mov (%rsp), %r11
+    lea 512(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 512(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -512(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $8, %r11d
+    mov %r11, 416(%rsp)
+    cmp $8, %r11d
+    {disp8} jae .Lnvol_chacha_core_avx2.L16
+    test %eax, %eax
+    {disp8} je .Lnvol_chacha_core_avx2.L16
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_avx2.L16:
+    mov 64(%rsp), %r11
+    cmp $512, %r11
+    {disp8} jb .Lnvol_chacha_core_avx2.L18
+    mov $4294967288, %r8d
+    mov 416(%rsp), %r11
+    cmp %r8d, %r11d
+    {disp32} jbe .Lnvol_chacha_core_avx2.L12
+.Lnvol_chacha_core_avx2.L18:
+.Lnvol_chacha_core_avx2.L13:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_avx2.L20
+.Lnvol_chacha_core_avx2.L19:
+    mov $1634760805, %r8d
+    mov $857760878, %ebx
+    mov $2036477234, %ebp
+    mov $1797285236, %r12d
+    mov 160(%rsp), %r13
+    mov 192(%rsp), %r14
+    mov 224(%rsp), %r15
+    mov 256(%rsp), %rdi
+    mov 288(%rsp), %r9
+    mov 320(%rsp), %r11
+    mov %r11, 96(%rsp)
+    mov 352(%rsp), %r11
+    mov %r11, 128(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %rcx
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rdx
+    mov 512(%rsp), %rsi
+    xor %r11d, %r11d
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_avx2.L22
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_chacha_core_avx2.L21:
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r8d
+    xor %r8, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r9d
+    xor %r9, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    mov 96(%rsp), %r11
+    add %eax, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %ebx
+    xor %rbx, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 128(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 608(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r12d
+    xor %r12, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $16, %esi
+    mov 128(%rsp), %r11
+    add %esi, %r11d
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $12, %r14d
+    add %r14d, %r8d
+    xor %r8, %rsi
+    mov %esi, %esi
+    rol $8, %esi
+    add %esi, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r14
+    mov %r14d, %r14d
+    rol $7, %r14d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    mov 608(%rsp), %r11
+    add %ecx, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $12, %r15d
+    add %r15d, %ebx
+    xor %rbx, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r11d
+    mov %r11, 608(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $7, %r15d
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %ebp
+    xor %rbp, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r9d
+    xor %r9, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    mov 96(%rsp), %r11
+    add %edx, %r11d
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $12, %r13d
+    add %r13d, %r12d
+    xor %r12, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r13
+    mov %r13d, %r13d
+    rol $7, %r13d
+    mov 640(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 640(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_avx2.L21
+.Lnvol_chacha_core_avx2.L22:
+    add $1634760805, %r8d
+    add $857760878, %ebx
+    add $2036477234, %ebp
+    add $1797285236, %r12d
+    mov 160(%rsp), %r11
+    add %r11d, %r13d
+    mov 192(%rsp), %r11
+    add %r11d, %r14d
+    mov 224(%rsp), %r11
+    add %r11d, %r15d
+    mov 256(%rsp), %r11
+    add %r11d, %edi
+    mov 288(%rsp), %r11
+    add %r11d, %r9d
+    mov 96(%rsp), %r11
+    mov 320(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    mov 352(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 128(%rsp)
+    mov 608(%rsp), %r11
+    mov 384(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 608(%rsp)
+    mov 416(%rsp), %r11
+    add %r11d, %ecx
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %edx
+    mov 512(%rsp), %r11
+    add %r11d, %esi
+    mov 32(%rsp), %r11
+    mov (%r11), %r10d
+    mov %r10, %r11
+    xor %r8, %r11
+    mov %r11, 640(%rsp)
+    mov (%rsp), %r11
+    mov 640(%rsp), %r10
+    mov %r10d, (%r11)
+    mov 32(%rsp), %r11
+    mov 4(%r11), %r8d
+    xor %rbx, %r8
+    mov (%rsp), %r11
+    mov %r8d, 4(%r11)
+    mov 32(%rsp), %r11
+    mov 8(%r11), %r8d
+    xor %rbp, %r8
+    mov (%rsp), %r11
+    mov %r8d, 8(%r11)
+    mov 32(%rsp), %r11
+    mov 12(%r11), %r8d
+    xor %r12, %r8
+    mov (%rsp), %r11
+    mov %r8d, 12(%r11)
+    mov 32(%rsp), %r11
+    mov 16(%r11), %r8d
+    xor %r13, %r8
+    mov (%rsp), %r11
+    mov %r8d, 16(%r11)
+    mov 32(%rsp), %r11
+    mov 20(%r11), %r8d
+    xor %r14, %r8
+    mov (%rsp), %r11
+    mov %r8d, 20(%r11)
+    mov 32(%rsp), %r11
+    mov 24(%r11), %r8d
+    xor %r15, %r8
+    mov (%rsp), %r11
+    mov %r8d, 24(%r11)
+    mov 32(%rsp), %r11
+    mov 28(%r11), %r8d
+    xor %rdi, %r8
+    mov (%rsp), %r11
+    mov %r8d, 28(%r11)
+    mov 32(%rsp), %r11
+    mov 32(%r11), %edi
+    xor %r9, %rdi
+    mov (%rsp), %r11
+    mov %edi, 32(%r11)
+    mov 32(%rsp), %r11
+    mov 36(%r11), %edi
+    mov 96(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 36(%r11)
+    mov 32(%rsp), %r11
+    mov 40(%r11), %edi
+    mov 128(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 40(%r11)
+    mov 32(%rsp), %r11
+    mov 44(%r11), %edi
+    mov 608(%rsp), %r11
+    xor %r11, %rdi
+    mov (%rsp), %r11
+    mov %edi, 44(%r11)
+    mov 32(%rsp), %r11
+    mov 48(%r11), %edi
+    xor %rcx, %rdi
+    mov (%rsp), %r11
+    mov %edi, 48(%r11)
+    mov 32(%rsp), %r11
+    mov 52(%r11), %ecx
+    xor %rax, %rcx
+    mov (%rsp), %r11
+    mov %ecx, 52(%r11)
+    mov 32(%rsp), %r11
+    mov 56(%r11), %eax
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %eax, 56(%r11)
+    mov 32(%rsp), %r11
+    mov 60(%r11), %eax
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %eax, 60(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_avx2.L23
+    mov 544(%rsp), %r11
+    test %r11d, %r11d
+    {disp8} je .Lnvol_chacha_core_avx2.L23
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_avx2.L23:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jae .Lnvol_chacha_core_avx2.L19
+.Lnvol_chacha_core_avx2.L20:
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_chacha_core_avx2.L25
+    mov $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    mov $1797285236, %esi
+    mov 160(%rsp), %rdi
+    mov 192(%rsp), %r8
+    mov 224(%rsp), %r9
+    mov 256(%rsp), %rbx
+    mov 288(%rsp), %rbp
+    mov 320(%rsp), %r12
+    mov 352(%rsp), %r13
+    mov 384(%rsp), %r14
+    mov 416(%rsp), %r15
+    mov 448(%rsp), %rax
+    mov 480(%rsp), %rcx
+    mov 512(%rsp), %rdx
+    xor %r11d, %r11d
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jae .Lnvol_chacha_core_avx2.L28
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_chacha_core_avx2.L27:
+    mov 96(%rsp), %r11
+    add %edi, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %ebp
+    xor %rbp, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 128(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 544(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %esi
+    xor %rsi, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r14d
+    xor %r14, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    mov 96(%rsp), %r11
+    add %r8d, %r11d
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $16, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rdx
+    mov %edx, %edx
+    rol $8, %edx
+    add %edx, %r13d
+    xor %r13, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    mov 128(%rsp), %r11
+    add %r9d, %r11d
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $16, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11, %r15
+    mov %r15d, %r15d
+    rol $8, %r15d
+    add %r15d, %r14d
+    xor %r14, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    mov 544(%rsp), %r11
+    add %ebx, %r11d
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $16, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $12, %ebx
+    add %ebx, %r11d
+    mov %r11, 544(%rsp)
+    xor %r11, %rax
+    mov %eax, %eax
+    rol $8, %eax
+    add %eax, %ebp
+    xor %rbp, %rbx
+    mov %ebx, %ebx
+    rol $7, %ebx
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $16, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $12, %edi
+    add %edi, %esi
+    xor %rsi, %rcx
+    mov %ecx, %ecx
+    rol $8, %ecx
+    add %ecx, %r12d
+    xor %r12, %rdi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 608(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 608(%rsp)
+    mov 576(%rsp), %r10
+    cmp %r10d, %r11d
+    {disp32} jb .Lnvol_chacha_core_avx2.L27
+.Lnvol_chacha_core_avx2.L28:
+    mov 96(%rsp), %r11
+    add $1634760805, %r11d
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    add $857760878, %r11d
+    mov %r11, 128(%rsp)
+    mov 544(%rsp), %r11
+    add $2036477234, %r11d
+    mov %r11, 544(%rsp)
+    add $1797285236, %esi
+    mov 160(%rsp), %r11
+    add %r11d, %edi
+    mov 192(%rsp), %r11
+    add %r11d, %r8d
+    mov 224(%rsp), %r11
+    add %r11d, %r9d
+    mov 256(%rsp), %r11
+    add %r11d, %ebx
+    mov 288(%rsp), %r11
+    add %r11d, %ebp
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov 352(%rsp), %r11
+    add %r11d, %r13d
+    mov 384(%rsp), %r11
+    add %r11d, %r14d
+    mov 416(%rsp), %r11
+    add %r11d, %r15d
+    mov 448(%rsp), %r11
+    add %r11d, %eax
+    mov 480(%rsp), %r11
+    add %r11d, %ecx
+    mov 512(%rsp), %r11
+    add %r11d, %edx
+    mov 64(%rsp), %r11
+    cmp $0, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L29
+    mov 32(%rsp), %r11
+    movzbl (%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, (%r11)
+.Lnvol_chacha_core_avx2.L29:
+    mov 64(%rsp), %r11
+    cmp $1, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L31
+    mov 32(%rsp), %r11
+    movzbl 1(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 1(%r11)
+.Lnvol_chacha_core_avx2.L31:
+    mov 64(%rsp), %r11
+    cmp $2, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L33
+    mov 32(%rsp), %r11
+    movzbl 2(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 192(%rsp)
+    mov 160(%rsp), %r11
+    mov 192(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 2(%r11)
+.Lnvol_chacha_core_avx2.L33:
+    mov 64(%rsp), %r11
+    cmp $3, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L35
+    mov 32(%rsp), %r11
+    movzbl 3(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    mov 160(%rsp), %r11
+    mov 96(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 160(%rsp)
+    mov (%rsp), %r11
+    mov 160(%rsp), %r10
+    mov %r10b, 3(%r11)
+.Lnvol_chacha_core_avx2.L35:
+    mov 64(%rsp), %r11
+    cmp $4, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L37
+    mov 32(%rsp), %r11
+    movzbl 4(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 4(%r11)
+.Lnvol_chacha_core_avx2.L37:
+    mov 64(%rsp), %r11
+    cmp $5, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L39
+    mov 32(%rsp), %r11
+    movzbl 5(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 5(%r11)
+.Lnvol_chacha_core_avx2.L39:
+    mov 64(%rsp), %r11
+    cmp $6, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L41
+    mov 32(%rsp), %r11
+    movzbl 6(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 160(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 6(%r11)
+.Lnvol_chacha_core_avx2.L41:
+    mov 64(%rsp), %r11
+    cmp $7, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L43
+    mov 32(%rsp), %r11
+    movzbl 7(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 128(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 7(%r11)
+.Lnvol_chacha_core_avx2.L43:
+    mov 64(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L45
+    mov 32(%rsp), %r11
+    movzbl 8(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 8(%r11)
+.Lnvol_chacha_core_avx2.L45:
+    mov 64(%rsp), %r11
+    cmp $9, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L47
+    mov 32(%rsp), %r11
+    movzbl 9(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 9(%r11)
+.Lnvol_chacha_core_avx2.L47:
+    mov 64(%rsp), %r11
+    cmp $10, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L49
+    mov 32(%rsp), %r11
+    movzbl 10(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 10(%r11)
+.Lnvol_chacha_core_avx2.L49:
+    mov 64(%rsp), %r11
+    cmp $11, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L51
+    mov 32(%rsp), %r11
+    movzbl 11(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov 544(%rsp), %r11
+    shr $24, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 11(%r11)
+.Lnvol_chacha_core_avx2.L51:
+    mov 64(%rsp), %r11
+    cmp $12, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L53
+    mov 32(%rsp), %r11
+    movzbl 12(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 12(%r11)
+.Lnvol_chacha_core_avx2.L53:
+    mov 64(%rsp), %r11
+    cmp $13, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L55
+    mov 32(%rsp), %r11
+    movzbl 13(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 13(%r11)
+.Lnvol_chacha_core_avx2.L55:
+    mov 64(%rsp), %r11
+    cmp $14, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L57
+    mov 32(%rsp), %r11
+    movzbl 14(%r11), %r10d
+    mov %r10, %r11
+    mov %r11, 96(%rsp)
+    mov %rsi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 128(%rsp)
+    mov 96(%rsp), %r11
+    mov 128(%rsp), %r10
+    xor %r10, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 14(%r11)
+.Lnvol_chacha_core_avx2.L57:
+    mov 64(%rsp), %r11
+    cmp $15, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L59
+    mov 32(%rsp), %r11
+    movzbl 15(%r11), %r10d
+    mov %r10, %r11
+    shr $24, %rsi
+    and $255, %esi
+    xor %rsi, %r11
+    mov %r11, 96(%rsp)
+    mov (%rsp), %r11
+    mov 96(%rsp), %r10
+    mov %r10b, 15(%r11)
+.Lnvol_chacha_core_avx2.L59:
+    mov 64(%rsp), %r11
+    cmp $16, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L61
+    mov 32(%rsp), %r11
+    movzbl 16(%r11), %esi
+    mov %rdi, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 16(%r11)
+.Lnvol_chacha_core_avx2.L61:
+    mov 64(%rsp), %r11
+    cmp $17, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L63
+    mov 32(%rsp), %r11
+    movzbl 17(%r11), %esi
+    mov %rdi, %r11
+    shr $8, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 17(%r11)
+.Lnvol_chacha_core_avx2.L63:
+    mov 64(%rsp), %r11
+    cmp $18, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L65
+    mov 32(%rsp), %r11
+    movzbl 18(%r11), %esi
+    mov %rdi, %r11
+    shr $16, %r11
+    and $255, %r11d
+    mov %r11, 96(%rsp)
+    xor %r11, %rsi
+    mov (%rsp), %r11
+    mov %sil, 18(%r11)
+.Lnvol_chacha_core_avx2.L65:
+    mov 64(%rsp), %r11
+    cmp $19, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L67
+    mov 32(%rsp), %r11
+    movzbl 19(%r11), %esi
+    shr $24, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 19(%r11)
+.Lnvol_chacha_core_avx2.L67:
+    mov 64(%rsp), %r11
+    cmp $20, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L69
+    mov 32(%rsp), %r11
+    movzbl 20(%r11), %esi
+    mov %r8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 20(%r11)
+.Lnvol_chacha_core_avx2.L69:
+    mov 64(%rsp), %r11
+    cmp $21, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L71
+    mov 32(%rsp), %r11
+    movzbl 21(%r11), %esi
+    mov %r8, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 21(%r11)
+.Lnvol_chacha_core_avx2.L71:
+    mov 64(%rsp), %r11
+    cmp $22, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L73
+    mov 32(%rsp), %r11
+    movzbl 22(%r11), %esi
+    mov %r8, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 22(%r11)
+.Lnvol_chacha_core_avx2.L73:
+    mov 64(%rsp), %r11
+    cmp $23, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L75
+    mov 32(%rsp), %r11
+    movzbl 23(%r11), %esi
+    shr $24, %r8
+    and $255, %r8d
+    xor %r8, %rsi
+    mov (%rsp), %r11
+    mov %sil, 23(%r11)
+.Lnvol_chacha_core_avx2.L75:
+    mov 64(%rsp), %r11
+    cmp $24, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L77
+    mov 32(%rsp), %r11
+    movzbl 24(%r11), %esi
+    mov %r9, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 24(%r11)
+.Lnvol_chacha_core_avx2.L77:
+    mov 64(%rsp), %r11
+    cmp $25, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L79
+    mov 32(%rsp), %r11
+    movzbl 25(%r11), %esi
+    mov %r9, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 25(%r11)
+.Lnvol_chacha_core_avx2.L79:
+    mov 64(%rsp), %r11
+    cmp $26, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L81
+    mov 32(%rsp), %r11
+    movzbl 26(%r11), %esi
+    mov %r9, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 26(%r11)
+.Lnvol_chacha_core_avx2.L81:
+    mov 64(%rsp), %r11
+    cmp $27, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L83
+    mov 32(%rsp), %r11
+    movzbl 27(%r11), %esi
+    shr $24, %r9
+    and $255, %r9d
+    xor %r9, %rsi
+    mov (%rsp), %r11
+    mov %sil, 27(%r11)
+.Lnvol_chacha_core_avx2.L83:
+    mov 64(%rsp), %r11
+    cmp $28, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L85
+    mov 32(%rsp), %r11
+    movzbl 28(%r11), %esi
+    mov %rbx, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 28(%r11)
+.Lnvol_chacha_core_avx2.L85:
+    mov 64(%rsp), %r11
+    cmp $29, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L87
+    mov 32(%rsp), %r11
+    movzbl 29(%r11), %esi
+    mov %rbx, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 29(%r11)
+.Lnvol_chacha_core_avx2.L87:
+    mov 64(%rsp), %r11
+    cmp $30, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L89
+    mov 32(%rsp), %r11
+    movzbl 30(%r11), %esi
+    mov %rbx, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 30(%r11)
+.Lnvol_chacha_core_avx2.L89:
+    mov 64(%rsp), %r11
+    cmp $31, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L91
+    mov 32(%rsp), %r11
+    movzbl 31(%r11), %esi
+    shr $24, %rbx
+    and $255, %ebx
+    xor %rbx, %rsi
+    mov (%rsp), %r11
+    mov %sil, 31(%r11)
+.Lnvol_chacha_core_avx2.L91:
+    mov 64(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L93
+    mov 32(%rsp), %r11
+    movzbl 32(%r11), %esi
+    mov %rbp, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 32(%r11)
+.Lnvol_chacha_core_avx2.L93:
+    mov 64(%rsp), %r11
+    cmp $33, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L95
+    mov 32(%rsp), %r11
+    movzbl 33(%r11), %esi
+    mov %rbp, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 33(%r11)
+.Lnvol_chacha_core_avx2.L95:
+    mov 64(%rsp), %r11
+    cmp $34, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L97
+    mov 32(%rsp), %r11
+    movzbl 34(%r11), %esi
+    mov %rbp, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 34(%r11)
+.Lnvol_chacha_core_avx2.L97:
+    mov 64(%rsp), %r11
+    cmp $35, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L99
+    mov 32(%rsp), %r11
+    movzbl 35(%r11), %esi
+    shr $24, %rbp
+    and $255, %ebp
+    xor %rbp, %rsi
+    mov (%rsp), %r11
+    mov %sil, 35(%r11)
+.Lnvol_chacha_core_avx2.L99:
+    mov 64(%rsp), %r11
+    cmp $36, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L101
+    mov 32(%rsp), %r11
+    movzbl 36(%r11), %esi
+    mov %r12, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 36(%r11)
+.Lnvol_chacha_core_avx2.L101:
+    mov 64(%rsp), %r11
+    cmp $37, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L103
+    mov 32(%rsp), %r11
+    movzbl 37(%r11), %esi
+    mov %r12, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 37(%r11)
+.Lnvol_chacha_core_avx2.L103:
+    mov 64(%rsp), %r11
+    cmp $38, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L105
+    mov 32(%rsp), %r11
+    movzbl 38(%r11), %esi
+    mov %r12, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 38(%r11)
+.Lnvol_chacha_core_avx2.L105:
+    mov 64(%rsp), %r11
+    cmp $39, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L107
+    mov 32(%rsp), %r11
+    movzbl 39(%r11), %esi
+    shr $24, %r12
+    and $255, %r12d
+    xor %r12, %rsi
+    mov (%rsp), %r11
+    mov %sil, 39(%r11)
+.Lnvol_chacha_core_avx2.L107:
+    mov 64(%rsp), %r11
+    cmp $40, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L109
+    mov 32(%rsp), %r11
+    movzbl 40(%r11), %esi
+    mov %r13, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 40(%r11)
+.Lnvol_chacha_core_avx2.L109:
+    mov 64(%rsp), %r11
+    cmp $41, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L111
+    mov 32(%rsp), %r11
+    movzbl 41(%r11), %esi
+    mov %r13, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 41(%r11)
+.Lnvol_chacha_core_avx2.L111:
+    mov 64(%rsp), %r11
+    cmp $42, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L113
+    mov 32(%rsp), %r11
+    movzbl 42(%r11), %esi
+    mov %r13, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 42(%r11)
+.Lnvol_chacha_core_avx2.L113:
+    mov 64(%rsp), %r11
+    cmp $43, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L115
+    mov 32(%rsp), %r11
+    movzbl 43(%r11), %esi
+    shr $24, %r13
+    and $255, %r13d
+    xor %r13, %rsi
+    mov (%rsp), %r11
+    mov %sil, 43(%r11)
+.Lnvol_chacha_core_avx2.L115:
+    mov 64(%rsp), %r11
+    cmp $44, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L117
+    mov 32(%rsp), %r11
+    movzbl 44(%r11), %esi
+    mov %r14, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 44(%r11)
+.Lnvol_chacha_core_avx2.L117:
+    mov 64(%rsp), %r11
+    cmp $45, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L119
+    mov 32(%rsp), %r11
+    movzbl 45(%r11), %esi
+    mov %r14, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 45(%r11)
+.Lnvol_chacha_core_avx2.L119:
+    mov 64(%rsp), %r11
+    cmp $46, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L121
+    mov 32(%rsp), %r11
+    movzbl 46(%r11), %esi
+    mov %r14, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 46(%r11)
+.Lnvol_chacha_core_avx2.L121:
+    mov 64(%rsp), %r11
+    cmp $47, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L123
+    mov 32(%rsp), %r11
+    movzbl 47(%r11), %esi
+    shr $24, %r14
+    and $255, %r14d
+    xor %r14, %rsi
+    mov (%rsp), %r11
+    mov %sil, 47(%r11)
+.Lnvol_chacha_core_avx2.L123:
+    mov 64(%rsp), %r11
+    cmp $48, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L125
+    mov 32(%rsp), %r11
+    movzbl 48(%r11), %esi
+    mov %r15, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 48(%r11)
+.Lnvol_chacha_core_avx2.L125:
+    mov 64(%rsp), %r11
+    cmp $49, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L127
+    mov 32(%rsp), %r11
+    movzbl 49(%r11), %esi
+    mov %r15, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 49(%r11)
+.Lnvol_chacha_core_avx2.L127:
+    mov 64(%rsp), %r11
+    cmp $50, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L129
+    mov 32(%rsp), %r11
+    movzbl 50(%r11), %esi
+    mov %r15, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 50(%r11)
+.Lnvol_chacha_core_avx2.L129:
+    mov 64(%rsp), %r11
+    cmp $51, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L131
+    mov 32(%rsp), %r11
+    movzbl 51(%r11), %esi
+    shr $24, %r15
+    and $255, %r15d
+    xor %r15, %rsi
+    mov (%rsp), %r11
+    mov %sil, 51(%r11)
+.Lnvol_chacha_core_avx2.L131:
+    mov 64(%rsp), %r11
+    cmp $52, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L133
+    mov 32(%rsp), %r11
+    movzbl 52(%r11), %esi
+    mov %rax, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 52(%r11)
+.Lnvol_chacha_core_avx2.L133:
+    mov 64(%rsp), %r11
+    cmp $53, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L135
+    mov 32(%rsp), %r11
+    movzbl 53(%r11), %esi
+    mov %rax, %rdi
+    shr $8, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 53(%r11)
+.Lnvol_chacha_core_avx2.L135:
+    mov 64(%rsp), %r11
+    cmp $54, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L137
+    mov 32(%rsp), %r11
+    movzbl 54(%r11), %esi
+    mov %rax, %rdi
+    shr $16, %rdi
+    and $255, %edi
+    xor %rdi, %rsi
+    mov (%rsp), %r11
+    mov %sil, 54(%r11)
+.Lnvol_chacha_core_avx2.L137:
+    mov 64(%rsp), %r11
+    cmp $55, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L139
+    mov 32(%rsp), %r11
+    movzbl 55(%r11), %esi
+    shr $24, %rax
+    and $255, %eax
+    xor %rax, %rsi
+    mov (%rsp), %r11
+    mov %sil, 55(%r11)
+.Lnvol_chacha_core_avx2.L139:
+    mov 64(%rsp), %r11
+    cmp $56, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L141
+    mov 32(%rsp), %r11
+    movzbl 56(%r11), %eax
+    mov %rcx, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 56(%r11)
+.Lnvol_chacha_core_avx2.L141:
+    mov 64(%rsp), %r11
+    cmp $57, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L143
+    mov 32(%rsp), %r11
+    movzbl 57(%r11), %eax
+    mov %rcx, %rsi
+    shr $8, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 57(%r11)
+.Lnvol_chacha_core_avx2.L143:
+    mov 64(%rsp), %r11
+    cmp $58, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L145
+    mov 32(%rsp), %r11
+    movzbl 58(%r11), %eax
+    mov %rcx, %rsi
+    shr $16, %rsi
+    and $255, %esi
+    xor %rsi, %rax
+    mov (%rsp), %r11
+    mov %al, 58(%r11)
+.Lnvol_chacha_core_avx2.L145:
+    mov 64(%rsp), %r11
+    cmp $59, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L147
+    mov 32(%rsp), %r11
+    movzbl 59(%r11), %eax
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 59(%r11)
+.Lnvol_chacha_core_avx2.L147:
+    mov 64(%rsp), %r11
+    cmp $60, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L149
+    mov 32(%rsp), %r11
+    movzbl 60(%r11), %eax
+    mov %rdx, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 60(%r11)
+.Lnvol_chacha_core_avx2.L149:
+    mov 64(%rsp), %r11
+    cmp $61, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L151
+    mov 32(%rsp), %r11
+    movzbl 61(%r11), %eax
+    mov %rdx, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 61(%r11)
+.Lnvol_chacha_core_avx2.L151:
+    mov 64(%rsp), %r11
+    cmp $62, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L153
+    mov 32(%rsp), %r11
+    movzbl 62(%r11), %eax
+    mov %rdx, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov %al, 62(%r11)
+.Lnvol_chacha_core_avx2.L153:
+    mov 64(%rsp), %r11
+    cmp $63, %r11
+    {disp8} jbe .Lnvol_chacha_core_avx2.L155
+    mov 32(%rsp), %r11
+    movzbl 63(%r11), %eax
+    shr $24, %rdx
+    and $255, %edx
+    xor %rdx, %rax
+    mov (%rsp), %r11
+    mov %al, 63(%r11)
+.Lnvol_chacha_core_avx2.L155:
+.Lnvol_chacha_core_avx2.L25:
+    xor %eax, %eax
+    vzeroupper
+    add $1256, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha_core_avx2, .-nvol_chacha_core_avx2
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_chacha_core
+.type nvol_chacha_core, @function
+nvol_chacha_core:
+L.nvol_chacha_core:
+.cfi_startproc
+    jmp *L.nvol_chacha_core_ptr(%rip)
+.cfi_endproc
+.size nvol_chacha_core, .-nvol_chacha_core
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_chacha_core_resolve
+.type nvol_chacha_core_resolve, @function
+.hidden nvol_chacha_core_resolve
+nvol_chacha_core_resolve:
+L.nvol_chacha_core_resolve:
+.cfi_startproc
+    push %rdi
+.cfi_def_cfa_offset 16
+.cfi_offset %rdi, -16
+    push %rsi
+.cfi_def_cfa_offset 24
+.cfi_offset %rsi, -24
+    push %rdx
+.cfi_def_cfa_offset 32
+.cfi_offset %rdx, -32
+    push %rcx
+.cfi_def_cfa_offset 40
+.cfi_offset %rcx, -40
+    push %r8
+.cfi_def_cfa_offset 48
+.cfi_offset %r8, -48
+    push %r9
+.cfi_def_cfa_offset 56
+.cfi_offset %r9, -56
+    sub $8, %rsp
+.cfi_def_cfa_offset 64
+    call nvol_cpu_avx2@PLT
+    test %eax, %eax
+    {disp8} jne .Lnvol_chacha_core_resolve.T0
+    call nvol_cpu_ssse3@PLT
+    test %eax, %eax
+    {disp8} jne .Lnvol_chacha_core_resolve.T1
+    lea L.nvol_chacha_core_sse2(%rip), %rax
+    {disp8} jmp .Lnvol_chacha_core_resolve.done
+.Lnvol_chacha_core_resolve.T0:
+    lea L.nvol_chacha_core_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_chacha_core_resolve.done
+.Lnvol_chacha_core_resolve.T1:
+    lea L.nvol_chacha_core_ssse3(%rip), %rax
+    {disp8} jmp .Lnvol_chacha_core_resolve.done
+.Lnvol_chacha_core_resolve.done:
+    mov %rax, L.nvol_chacha_core_ptr(%rip)
+    add $8, %rsp
+.cfi_def_cfa_offset 56
+    pop %r9
+.cfi_def_cfa_offset 48
+    pop %r8
+.cfi_def_cfa_offset 40
+    pop %rcx
+.cfi_def_cfa_offset 32
+    pop %rdx
+.cfi_def_cfa_offset 24
+    pop %rsi
+.cfi_def_cfa_offset 16
+    pop %rdi
+.cfi_def_cfa_offset 8
+    jmp *L.nvol_chacha_core_ptr(%rip)
+.cfi_endproc
+.size nvol_chacha_core_resolve, .-nvol_chacha_core_resolve
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.globl nvol_chacha_ietf_xor
+.type nvol_chacha_ietf_xor, @function
+nvol_chacha_ietf_xor:
+L.nvol_chacha_ietf_xor:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov %r9d, %r9d
+    mov 32(%rsp), %eax
+    or $256, %eax
+    mov %rax, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha_ietf_xor, .-nvol_chacha_ietf_xor
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
+.globl nvol_chacha_xor
+.type nvol_chacha_xor, @function
+nvol_chacha_xor:
+L.nvol_chacha_xor:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov 32(%rsp), %eax
+    or $512, %eax
+    mov %rax, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha_xor, .-nvol_chacha_xor
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_chacha20_ietf_xor
+.type nvol_chacha20_ietf_xor, @function
+nvol_chacha20_ietf_xor:
+L.nvol_chacha20_ietf_xor:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov %r9d, %r9d
+    mov $276, %eax
+    mov %rax, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha20_ietf_xor, .-nvol_chacha20_ietf_xor
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.globl nvol_chacha20_xor
+.type nvol_chacha20_xor, @function
+nvol_chacha20_xor:
+L.nvol_chacha20_xor:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov $532, %eax
+    mov %rax, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_chacha20_xor, .-nvol_chacha20_xor
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_xchacha20_xor
+.type nvol_xchacha20_xor, @function
+nvol_xchacha20_xor:
+L.nvol_xchacha20_xor:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov $1044, %eax
+    mov %rax, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_xchacha20_xor, .-nvol_xchacha20_xor
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_hchacha20
+.type nvol_hchacha20, @function
+nvol_hchacha20:
+L.nvol_hchacha20:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $424, %rsp
+.cfi_def_cfa_offset 480
+    mov %rdi, (%rsp)
+    mov (%rsi), %r11d
+    mov %r11, 32(%rsp)
+    mov 4(%rsi), %r11d
+    mov %r11, 64(%rsp)
+    mov 8(%rsi), %r11d
+    mov %r11, 96(%rsp)
+    mov 12(%rsi), %r11d
+    mov %r11, 128(%rsp)
+    mov 16(%rsi), %r11d
+    mov %r11, 160(%rsp)
+    mov 20(%rsi), %r11d
+    mov %r11, 192(%rsp)
+    mov 24(%rsi), %r11d
+    mov %r11, 224(%rsp)
+    mov 28(%rsi), %r11d
+    mov %r11, 256(%rsp)
+    mov (%rdx), %r11d
+    mov %r11, 288(%rsp)
+    mov 4(%rdx), %r11d
+    mov %r11, 320(%rsp)
+    mov 8(%rdx), %r11d
+    mov %r11, 352(%rsp)
+    mov 12(%rdx), %r11d
+    mov %r11, 384(%rsp)
+    mov $1634760805, %r15d
+    mov $857760878, %eax
+    mov $2036477234, %ecx
+    mov $1797285236, %edx
+    mov 32(%rsp), %rsi
+    mov 64(%rsp), %r8
+    mov 96(%rsp), %r9
+    mov 128(%rsp), %r10
+    mov 160(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 192(%rsp), %r11
+    mov %r11, 64(%rsp)
+    mov 224(%rsp), %r12
+    mov 256(%rsp), %r13
+    mov 288(%rsp), %r14
+    mov 320(%rsp), %rdi
+    mov 352(%rsp), %rbx
+    mov 384(%rsp), %rbp
+    xor %r11d, %r11d
+    mov %r11, 96(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_hchacha20.L3
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_hchacha20.L2:
+    add %esi, %r15d
+    xor %r15, %r14
+    mov %r14d, %r14d
+    rol $16, %r14d
+    mov 32(%rsp), %r11
+    add %r14d, %r11d
+    xor %r11, %rsi
+    mov %esi, %esi
+    rol $12, %esi
+    add %esi, %r15d
+    xor %r15, %r14
+    mov %r14d, %r14d
+    rol $8, %r14d
+    add %r14d, %r11d
+    mov %r11, 32(%rsp)
+    xor %r11, %rsi
+    mov %esi, %esi
+    rol $7, %esi
+    add %r8d, %eax
+    xor %rax, %rdi
+    mov %edi, %edi
+    rol $16, %edi
+    mov 64(%rsp), %r11
+    add %edi, %r11d
+    xor %r11, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %eax
+    xor %rax, %rdi
+    mov %edi, %edi
+    rol $8, %edi
+    add %edi, %r11d
+    mov %r11, 64(%rsp)
+    xor %r11, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    add %r9d, %ecx
+    xor %rcx, %rbx
+    mov %ebx, %ebx
+    rol $16, %ebx
+    add %ebx, %r12d
+    xor %r12, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %ecx
+    xor %rcx, %rbx
+    mov %ebx, %ebx
+    rol $8, %ebx
+    add %ebx, %r12d
+    xor %r12, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    add %r10d, %edx
+    xor %rdx, %rbp
+    mov %ebp, %ebp
+    rol $16, %ebp
+    add %ebp, %r13d
+    xor %r13, %r10
+    mov %r10d, %r10d
+    rol $12, %r10d
+    add %r10d, %edx
+    xor %rdx, %rbp
+    mov %ebp, %ebp
+    rol $8, %ebp
+    add %ebp, %r13d
+    xor %r13, %r10
+    mov %r10d, %r10d
+    rol $7, %r10d
+    add %r8d, %r15d
+    xor %r15, %rbp
+    mov %ebp, %ebp
+    rol $16, %ebp
+    add %ebp, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $12, %r8d
+    add %r8d, %r15d
+    xor %r15, %rbp
+    mov %ebp, %ebp
+    rol $8, %ebp
+    add %ebp, %r12d
+    xor %r12, %r8
+    mov %r8d, %r8d
+    rol $7, %r8d
+    add %r9d, %eax
+    xor %rax, %r14
+    mov %r14d, %r14d
+    rol $16, %r14d
+    add %r14d, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %eax
+    xor %rax, %r14
+    mov %r14d, %r14d
+    rol $8, %r14d
+    add %r14d, %r13d
+    xor %r13, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
+    add %r10d, %ecx
+    xor %rcx, %rdi
+    mov %edi, %edi
+    rol $16, %edi
+    mov 32(%rsp), %r11
+    add %edi, %r11d
+    xor %r11, %r10
+    mov %r10d, %r10d
+    rol $12, %r10d
+    add %r10d, %ecx
+    xor %rcx, %rdi
+    mov %edi, %edi
+    rol $8, %edi
+    add %edi, %r11d
+    mov %r11, 32(%rsp)
+    xor %r11, %r10
+    mov %r10d, %r10d
+    rol $7, %r10d
+    add %esi, %edx
+    xor %rdx, %rbx
+    mov %ebx, %ebx
+    rol $16, %ebx
+    mov 64(%rsp), %r11
+    add %ebx, %r11d
+    xor %r11, %rsi
+    mov %esi, %esi
+    rol $12, %esi
+    add %esi, %edx
+    xor %rdx, %rbx
+    mov %ebx, %ebx
+    rol $8, %ebx
+    add %ebx, %r11d
+    mov %r11, 64(%rsp)
+    xor %r11, %rsi
+    mov %esi, %esi
+    rol $7, %esi
+    mov 96(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 96(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_hchacha20.L2
+.Lnvol_hchacha20.L3:
+    mov (%rsp), %r11
+    mov %r15d, (%r11)
+    mov (%rsp), %r11
+    mov %eax, 4(%r11)
+    mov (%rsp), %r11
+    mov %ecx, 8(%r11)
+    mov (%rsp), %r11
+    mov %edx, 12(%r11)
+    mov (%rsp), %r11
+    mov %r14d, 16(%r11)
+    mov (%rsp), %r11
+    mov %edi, 20(%r11)
+    mov (%rsp), %r11
+    mov %ebx, 24(%r11)
+    mov (%rsp), %r11
+    mov %ebp, 28(%r11)
+    add $424, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_hchacha20, .-nvol_hchacha20
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_random_deterministic
+.type nvol_random_deterministic, @function
+nvol_random_deterministic:
+L.nvol_random_deterministic:
+.cfi_startproc
+    sub $24, %rsp
+.cfi_def_cfa_offset 32
+    mov %rdi, %r8
+    mov %rsi, %rax
+    mov %rdx, %rcx
+    xor %edx, %edx
+    cmp %rax, %rdx
+    {disp8} jae .Lnvol_random_deterministic.L3
+    .byte 15, 31, 64, 0
+.Lnvol_random_deterministic.L2:
+    movb $0, (%r8,%rdx)
+    add $1, %rdx
+    cmp %rax, %rdx
+    {disp8} jb .Lnvol_random_deterministic.L2
+.Lnvol_random_deterministic.L3:
+    xor %r9d, %r9d
+    mov $2068, %r10d
+    mov %r8, %rdi
+    mov %r8, %rsi
+    mov %rax, %rdx
+    mov %r10, (%rsp)
+    call *L.nvol_chacha_core_ptr(%rip)
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_random_deterministic, .-nvol_random_deterministic
 
 .p2align 3
 nvol_fntbl_teddy:

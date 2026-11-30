@@ -19317,20 +19317,19 @@ L.nvol_find_byteset_pair_mask_entry_neon:
 nvol_find_byteset_pair_visit_entry_neon:
 L.nvol_find_byteset_pair_visit_entry_neon:
 .cfi_startproc
-    sub sp, sp, #864
-.cfi_def_cfa_offset 864
-    stp x29, x30, [sp]
-.cfi_offset 29, -864
-.cfi_offset 30, -856
+    stp x29, x30, [sp, #-256]!
+.cfi_def_cfa_offset 256
+.cfi_offset 29, -256
+.cfi_offset 30, -248
     stp x19, x20, [sp, #16]
-.cfi_offset 19, -848
-.cfi_offset 20, -840
+.cfi_offset 19, -240
+.cfi_offset 20, -232
     stp x21, x22, [sp, #32]
-.cfi_offset 21, -832
-.cfi_offset 22, -824
+.cfi_offset 21, -224
+.cfi_offset 22, -216
     stp x23, x24, [sp, #48]
-.cfi_offset 23, -816
-.cfi_offset 24, -808
+.cfi_offset 23, -208
+.cfi_offset 24, -200
     mov x19, x0
     mov x20, x3
     ldr x21, [x19, #240]
@@ -19361,6 +19360,7 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     mov x24, x1
     cmp x24, x23
     b.hi .Lnvol_find_byteset_pair_visit_entry_neon.L10
+    nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L9:
     ldrb w9, [x24, x21]
     lsr x10, x9, #7
@@ -19454,16 +19454,16 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x22, [x19, #232]
     ldrb w9, [x19, #56]
     dup v31.16b, w9
-    str q31, [sp, #96]
+    str q31, [sp, #64]
     ldrb w9, [x19, #57]
     dup v31.16b, w9
-    str q31, [sp, #112]
+    str q31, [sp, #80]
     ldrb w9, [x19, #168]
     dup v31.16b, w9
-    str q31, [sp, #128]
+    str q31, [sp, #96]
     ldrb w9, [x19, #169]
     dup v31.16b, w9
-    str q31, [sp, #144]
+    str q31, [sp, #112]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -19474,15 +19474,15 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L33:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #96]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #112]
+    ldr q31, [sp, #80]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #128]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #144]
+    ldr q31, [sp, #112]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19503,15 +19503,15 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     movn x10, #0
     lsl x9, x10, x9
     ldr q0, [x19, x21]
-    ldr q31, [sp, #96]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #112]
+    ldr q31, [sp, #80]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x19, x22]
-    ldr q31, [sp, #128]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #144]
+    ldr q31, [sp, #112]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19541,22 +19541,22 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x22, [x19, #232]
     ldrb w9, [x19, #56]
     dup v31.16b, w9
-    str q31, [sp, #160]
+    str q31, [sp, #64]
     ldrb w9, [x19, #57]
     dup v31.16b, w9
-    str q31, [sp, #176]
+    str q31, [sp, #80]
     ldrb w9, [x19, #58]
     dup v31.16b, w9
-    str q31, [sp, #192]
+    str q31, [sp, #96]
     ldrb w9, [x19, #168]
     dup v31.16b, w9
-    str q31, [sp, #208]
+    str q31, [sp, #112]
     ldrb w9, [x19, #169]
     dup v31.16b, w9
-    str q31, [sp, #224]
+    str q31, [sp, #128]
     ldrb w9, [x19, #170]
     dup v31.16b, w9
-    str q31, [sp, #240]
+    str q31, [sp, #144]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -19567,21 +19567,21 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L47:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #160]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #176]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #192]
+    ldr q31, [sp, #96]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #208]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #224]
+    ldr q31, [sp, #128]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #240]
+    ldr q31, [sp, #144]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19602,21 +19602,21 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     movn x10, #0
     lsl x9, x10, x9
     ldr q0, [x19, x21]
-    ldr q31, [sp, #160]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #176]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #192]
+    ldr q31, [sp, #96]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x19, x22]
-    ldr q31, [sp, #208]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #224]
+    ldr q31, [sp, #128]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #240]
+    ldr q31, [sp, #144]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19646,28 +19646,28 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x22, [x19, #232]
     ldrb w9, [x19, #56]
     dup v31.16b, w9
-    str q31, [sp, #256]
+    str q31, [sp, #64]
     ldrb w9, [x19, #57]
     dup v31.16b, w9
-    str q31, [sp, #272]
+    str q31, [sp, #80]
     ldrb w9, [x19, #58]
     dup v31.16b, w9
-    str q31, [sp, #288]
+    str q31, [sp, #96]
     ldrb w9, [x19, #59]
     dup v31.16b, w9
-    str q31, [sp, #304]
+    str q31, [sp, #112]
     ldrb w9, [x19, #168]
     dup v31.16b, w9
-    str q31, [sp, #320]
+    str q31, [sp, #128]
     ldrb w9, [x19, #169]
     dup v31.16b, w9
-    str q31, [sp, #336]
+    str q31, [sp, #144]
     ldrb w9, [x19, #170]
     dup v31.16b, w9
-    str q31, [sp, #352]
+    str q31, [sp, #160]
     ldrb w9, [x19, #171]
     dup v31.16b, w9
-    str q31, [sp, #368]
+    str q31, [sp, #176]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -19678,27 +19678,27 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L61:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #256]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #272]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #288]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #304]
+    ldr q31, [sp, #112]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #320]
+    ldr q31, [sp, #128]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #336]
+    ldr q31, [sp, #144]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #352]
+    ldr q31, [sp, #160]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #368]
+    ldr q31, [sp, #176]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19719,27 +19719,27 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     movn x10, #0
     lsl x9, x10, x9
     ldr q0, [x19, x21]
-    ldr q31, [sp, #256]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #272]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #288]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #304]
+    ldr q31, [sp, #112]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x19, x22]
-    ldr q31, [sp, #320]
+    ldr q31, [sp, #128]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #336]
+    ldr q31, [sp, #144]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #352]
+    ldr q31, [sp, #160]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #368]
+    ldr q31, [sp, #176]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19769,34 +19769,34 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x22, [x19, #232]
     ldrb w9, [x19, #56]
     dup v31.16b, w9
-    str q31, [sp, #384]
+    str q31, [sp, #64]
     ldrb w9, [x19, #57]
     dup v31.16b, w9
-    str q31, [sp, #400]
+    str q31, [sp, #80]
     ldrb w9, [x19, #58]
     dup v31.16b, w9
-    str q31, [sp, #416]
+    str q31, [sp, #96]
     ldrb w9, [x19, #59]
     dup v31.16b, w9
-    str q31, [sp, #432]
+    str q31, [sp, #112]
     ldrb w9, [x19, #60]
     dup v31.16b, w9
-    str q31, [sp, #448]
+    str q31, [sp, #128]
     ldrb w9, [x19, #168]
     dup v31.16b, w9
-    str q31, [sp, #464]
+    str q31, [sp, #144]
     ldrb w9, [x19, #169]
     dup v31.16b, w9
-    str q31, [sp, #480]
+    str q31, [sp, #160]
     ldrb w9, [x19, #170]
     dup v31.16b, w9
-    str q31, [sp, #496]
+    str q31, [sp, #176]
     ldrb w9, [x19, #171]
     dup v31.16b, w9
-    str q31, [sp, #512]
+    str q31, [sp, #192]
     ldrb w9, [x19, #172]
     dup v31.16b, w9
-    str q31, [sp, #528]
+    str q31, [sp, #208]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -19807,33 +19807,33 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L75:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #384]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #400]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #416]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #432]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #448]
+    ldr q31, [sp, #128]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #464]
+    ldr q31, [sp, #144]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #480]
+    ldr q31, [sp, #160]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #496]
+    ldr q31, [sp, #176]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #512]
+    ldr q31, [sp, #192]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #528]
+    ldr q31, [sp, #208]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19854,33 +19854,33 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     movn x10, #0
     lsl x9, x10, x9
     ldr q0, [x19, x21]
-    ldr q31, [sp, #384]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #400]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #416]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #432]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #448]
+    ldr q31, [sp, #128]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x19, x22]
-    ldr q31, [sp, #464]
+    ldr q31, [sp, #144]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #480]
+    ldr q31, [sp, #160]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #496]
+    ldr q31, [sp, #176]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #512]
+    ldr q31, [sp, #192]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #528]
+    ldr q31, [sp, #208]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -19910,40 +19910,40 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x22, [x19, #232]
     ldrb w9, [x19, #56]
     dup v31.16b, w9
-    str q31, [sp, #544]
+    str q31, [sp, #64]
     ldrb w9, [x19, #57]
     dup v31.16b, w9
-    str q31, [sp, #560]
+    str q31, [sp, #80]
     ldrb w9, [x19, #58]
     dup v31.16b, w9
-    str q31, [sp, #576]
+    str q31, [sp, #96]
     ldrb w9, [x19, #59]
     dup v31.16b, w9
-    str q31, [sp, #592]
+    str q31, [sp, #112]
     ldrb w9, [x19, #60]
     dup v31.16b, w9
-    str q31, [sp, #608]
+    str q31, [sp, #128]
     ldrb w9, [x19, #61]
     dup v31.16b, w9
-    str q31, [sp, #624]
+    str q31, [sp, #144]
     ldrb w9, [x19, #168]
     dup v31.16b, w9
-    str q31, [sp, #640]
+    str q31, [sp, #160]
     ldrb w9, [x19, #169]
     dup v31.16b, w9
-    str q31, [sp, #656]
+    str q31, [sp, #176]
     ldrb w9, [x19, #170]
     dup v31.16b, w9
-    str q31, [sp, #672]
+    str q31, [sp, #192]
     ldrb w9, [x19, #171]
     dup v31.16b, w9
-    str q31, [sp, #688]
+    str q31, [sp, #208]
     ldrb w9, [x19, #172]
     dup v31.16b, w9
-    str q31, [sp, #704]
+    str q31, [sp, #224]
     ldrb w9, [x19, #173]
     dup v31.16b, w9
-    str q31, [sp, #720]
+    str q31, [sp, #240]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -19954,39 +19954,39 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L89:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #544]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #560]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #576]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #592]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #608]
+    ldr q31, [sp, #128]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #624]
+    ldr q31, [sp, #144]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #640]
+    ldr q31, [sp, #160]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #656]
+    ldr q31, [sp, #176]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #672]
+    ldr q31, [sp, #192]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #688]
+    ldr q31, [sp, #208]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #704]
+    ldr q31, [sp, #224]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #720]
+    ldr q31, [sp, #240]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -20007,39 +20007,39 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     movn x10, #0
     lsl x9, x10, x9
     ldr q0, [x19, x21]
-    ldr q31, [sp, #544]
+    ldr q31, [sp, #64]
     cmeq v1.16b, v0.16b, v31.16b
-    ldr q31, [sp, #560]
+    ldr q31, [sp, #80]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #576]
+    ldr q31, [sp, #96]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #592]
+    ldr q31, [sp, #112]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #608]
+    ldr q31, [sp, #128]
     cmeq v2.16b, v0.16b, v31.16b
     orr v1.16b, v1.16b, v2.16b
-    ldr q31, [sp, #624]
+    ldr q31, [sp, #144]
     cmeq v0.16b, v0.16b, v31.16b
     orr v0.16b, v1.16b, v0.16b
     ldr q1, [x19, x22]
-    ldr q31, [sp, #640]
+    ldr q31, [sp, #160]
     cmeq v2.16b, v1.16b, v31.16b
-    ldr q31, [sp, #656]
+    ldr q31, [sp, #176]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #672]
+    ldr q31, [sp, #192]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #688]
+    ldr q31, [sp, #208]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #704]
+    ldr q31, [sp, #224]
     cmeq v3.16b, v1.16b, v31.16b
     orr v2.16b, v2.16b, v3.16b
-    ldr q31, [sp, #720]
+    ldr q31, [sp, #240]
     cmeq v1.16b, v1.16b, v31.16b
     orr v1.16b, v2.16b, v1.16b
     and v0.16b, v0.16b, v1.16b
@@ -20066,21 +20066,21 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr x21, [x19, #224]
     ldr x22, [x19, #232]
     ldr q31, [x19]
-    str q31, [sp, #736]
+    str q31, [sp, #64]
     ldr q31, [x19, #16]
-    str q31, [sp, #752]
+    str q31, [sp, #80]
     ldr q31, [x19, #32]
-    str q31, [sp, #768]
+    str q31, [sp, #96]
     ldr q31, [x19, #112]
-    str q31, [sp, #784]
+    str q31, [sp, #112]
     ldr q31, [x19, #128]
-    str q31, [sp, #800]
+    str q31, [sp, #128]
     ldr q31, [x19, #144]
-    str q31, [sp, #816]
+    str q31, [sp, #144]
     movi v31.16b, #143
-    str q31, [sp, #832]
+    str q31, [sp, #160]
     movi v31.16b, #128
-    str q31, [sp, #848]
+    str q31, [sp, #176]
     cmp x21, x22
     csel x9, x21, x22, hs
     add x9, x9, #16
@@ -20091,31 +20091,31 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     nop
 .Lnvol_find_byteset_pair_visit_entry_neon.L101:
     ldr q0, [x23, x21]
-    ldr q31, [sp, #832]
+    ldr q31, [sp, #160]
     and v1.16b, v0.16b, v31.16b
     ushr v0.16b, v0.16b, #4
-    ldr q31, [sp, #768]
+    ldr q31, [sp, #96]
     tbl v0.16b, {v31.16b}, v0.16b
-    ldr q31, [sp, #736]
+    ldr q31, [sp, #64]
     tbl v2.16b, {v31.16b}, v1.16b
-    ldr q31, [sp, #848]
+    ldr q31, [sp, #176]
     sub v1.16b, v1.16b, v31.16b
-    ldr q31, [sp, #752]
+    ldr q31, [sp, #80]
     tbl v1.16b, {v31.16b}, v1.16b
     orr v1.16b, v2.16b, v1.16b
     and v1.16b, v1.16b, v0.16b
     cmeq v0.16b, v1.16b, v0.16b
     ldr q1, [x23, x22]
-    ldr q31, [sp, #832]
+    ldr q31, [sp, #160]
     and v2.16b, v1.16b, v31.16b
     ushr v1.16b, v1.16b, #4
-    ldr q31, [sp, #816]
+    ldr q31, [sp, #144]
     tbl v1.16b, {v31.16b}, v1.16b
-    ldr q31, [sp, #784]
+    ldr q31, [sp, #112]
     tbl v3.16b, {v31.16b}, v2.16b
-    ldr q31, [sp, #848]
+    ldr q31, [sp, #176]
     sub v2.16b, v2.16b, v31.16b
-    ldr q31, [sp, #800]
+    ldr q31, [sp, #128]
     tbl v2.16b, {v31.16b}, v2.16b
     orr v2.16b, v3.16b, v2.16b
     and v2.16b, v2.16b, v1.16b
@@ -20133,8 +20133,8 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     add x9, x19, #16
     cmp x23, x9
     b.hs .Lnvol_find_byteset_pair_visit_entry_neon.L107
-    ldr q3, [sp, #832]
-    ldr q4, [sp, #848]
+    ldr q3, [sp, #160]
+    ldr q4, [sp, #176]
     sub x9, x23, x19
     lsl x9, x9, #2
     movn x10, #0
@@ -20142,12 +20142,12 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr q0, [x19, x21]
     and v1.16b, v0.16b, v3.16b
     ushr v0.16b, v0.16b, #4
-    ldr q31, [sp, #768]
+    ldr q31, [sp, #96]
     tbl v0.16b, {v31.16b}, v0.16b
-    ldr q31, [sp, #736]
+    ldr q31, [sp, #64]
     tbl v2.16b, {v31.16b}, v1.16b
     sub v1.16b, v1.16b, v4.16b
-    ldr q31, [sp, #752]
+    ldr q31, [sp, #80]
     tbl v1.16b, {v31.16b}, v1.16b
     orr v1.16b, v2.16b, v1.16b
     and v1.16b, v1.16b, v0.16b
@@ -20155,12 +20155,12 @@ L.nvol_find_byteset_pair_visit_entry_neon:
     ldr q1, [x19, x22]
     and v2.16b, v1.16b, v3.16b
     ushr v1.16b, v1.16b, #4
-    ldr q31, [sp, #816]
+    ldr q31, [sp, #144]
     tbl v1.16b, {v31.16b}, v1.16b
-    ldr q31, [sp, #784]
+    ldr q31, [sp, #112]
     tbl v3.16b, {v31.16b}, v2.16b
     sub v2.16b, v2.16b, v4.16b
-    ldr q31, [sp, #800]
+    ldr q31, [sp, #128]
     tbl v2.16b, {v31.16b}, v2.16b
     orr v2.16b, v3.16b, v2.16b
     and v2.16b, v2.16b, v1.16b
@@ -20185,11 +20185,10 @@ L.nvol_find_byteset_pair_visit_entry_neon:
 .Lnvol_find_byteset_pair_visit_entry_neon.L107:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_entry_neon.L1:
-    ldp x29, x30, [sp]
     ldp x19, x20, [sp, #16]
     ldp x21, x22, [sp, #32]
     ldp x23, x24, [sp, #48]
-    add sp, sp, #864
+    ldp x29, x30, [sp], #256
     ret
 .Lnvol_find_byteset_pair_visit_entry_neon.L16:
     mov x0, x24
@@ -20313,6 +20312,7 @@ L.nvol_find_byteset_pair_visit_entry_neon:
 .cfi_endproc
 .size nvol_find_byteset_pair_visit_entry_neon, .-nvol_find_byteset_pair_visit_entry_neon
 
+    nop
     nop
     nop
 .globl nvol_copy_until_byteset_entry_neon
@@ -21293,6 +21293,1769 @@ L.nvol_wipe:
     ret
 .cfi_endproc
 .size nvol_wipe, .-nvol_wipe
+
+    nop
+    nop
+    nop
+.globl nvol_chacha_core_neon
+.type nvol_chacha_core_neon, %function
+.hidden nvol_chacha_core_neon
+nvol_chacha_core_neon:
+L.nvol_chacha_core_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-320]!
+.cfi_def_cfa_offset 320
+.cfi_offset 19, -320
+.cfi_offset 20, -312
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -304
+.cfi_offset 22, -296
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -288
+.cfi_offset 24, -280
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -272
+.cfi_offset 26, -264
+    stp x27, x28, [sp, #64]
+.cfi_offset 27, -256
+.cfi_offset 28, -248
+    str d8, [sp, #80]
+.cfi_offset 72, -240
+    str d9, [sp, #88]
+.cfi_offset 73, -232
+    str d10, [sp, #96]
+.cfi_offset 74, -224
+    str d11, [sp, #104]
+.cfi_offset 75, -216
+    str d12, [sp, #112]
+.cfi_offset 76, -208
+    str d13, [sp, #120]
+.cfi_offset 77, -200
+    str d14, [sp, #128]
+.cfi_offset 78, -192
+    str d15, [sp, #136]
+.cfi_offset 79, -184
+    mov w6, w6
+    ldr w16, [x3]
+    str x16, [sp, #144]
+    ldr w16, [x3, #4]
+    str x16, [sp, #160]
+    ldr w16, [x3, #8]
+    str x16, [sp, #176]
+    ldr w16, [x3, #12]
+    str x16, [sp, #192]
+    ldr w16, [x3, #16]
+    str x16, [sp, #208]
+    ldr w16, [x3, #20]
+    str x16, [sp, #224]
+    ldr w15, [x3, #24]
+    ldr w3, [x3, #28]
+    and x7, x5, #4294967295
+    movz w8, #0
+    movz w17, #0
+    movz w19, #0
+    and x20, x6, #1536
+    cmp x20, #0
+    cset w16, ne
+    str x16, [sp, #240]
+    and x21, x6, #255
+    and x22, x6, #256
+    cbz x22, .Lnvol_chacha_core_neon.L2
+    ldr w8, [x4]
+    ldr w17, [x4, #4]
+    ldr w19, [x4, #8]
+.Lnvol_chacha_core_neon.L2:
+    and x22, x6, #2048
+    cbz x22, .Lnvol_chacha_core_neon.L4
+    movz w8, #26956
+    movk w8, #29538, lsl #16
+    movz w17, #25711
+    movk w17, #30057, lsl #16
+    movz w19, #17517
+    movk w19, #18258, lsl #16
+.Lnvol_chacha_core_neon.L4:
+    and x22, x6, #512
+    cbz x22, .Lnvol_chacha_core_neon.L6
+    lsr x8, x5, #32
+    ldr w17, [x4]
+    ldr w19, [x4, #4]
+.Lnvol_chacha_core_neon.L6:
+    and x6, x6, #1024
+    cbz x6, .Lnvol_chacha_core_neon.L8
+    ldr w6, [x4]
+    ldr w8, [x4, #4]
+    ldr w17, [x4, #8]
+    ldr w19, [x4, #12]
+    movz w22, #30821
+    movk w22, #24944, lsl #16
+    movz w23, #25710
+    movk w23, #13088, lsl #16
+    movz w24, #11570
+    movk w24, #31074, lsl #16
+    movz w25, #25972
+    movk w25, #27424, lsl #16
+    ldr x9, [sp, #144]
+    ldr x10, [sp, #160]
+    ldr x11, [sp, #176]
+    ldr x12, [sp, #192]
+    ldr x13, [sp, #208]
+    ldr x14, [sp, #224]
+    movz w26, #0
+    cmp x26, #20
+    b.hs .Lnvol_chacha_core_neon.L11
+    nop
+    nop
+.Lnvol_chacha_core_neon.L10:
+    add w22, w22, w9
+    eor x6, x6, x22
+    ror w6, w6, #16
+    add w13, w13, w6
+    eor x9, x9, x13
+    ror w9, w9, #20
+    add w22, w22, w9
+    eor x6, x6, x22
+    ror w6, w6, #24
+    add w13, w13, w6
+    eor x9, x9, x13
+    ror w9, w9, #25
+    add w23, w23, w10
+    eor x8, x8, x23
+    ror w8, w8, #16
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #20
+    add w23, w23, w10
+    eor x8, x8, x23
+    ror w8, w8, #24
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #25
+    add w24, w24, w11
+    eor x17, x17, x24
+    ror w17, w17, #16
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #20
+    add w24, w24, w11
+    eor x17, x17, x24
+    ror w17, w17, #24
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #25
+    add w25, w25, w12
+    eor x19, x19, x25
+    ror w19, w19, #16
+    add w3, w3, w19
+    eor x12, x12, x3
+    ror w12, w12, #20
+    add w25, w25, w12
+    eor x19, x19, x25
+    ror w19, w19, #24
+    add w3, w3, w19
+    eor x12, x12, x3
+    ror w12, w12, #25
+    add w22, w22, w10
+    eor x19, x19, x22
+    ror w19, w19, #16
+    add w15, w15, w19
+    eor x10, x10, x15
+    ror w10, w10, #20
+    add w22, w22, w10
+    eor x19, x19, x22
+    ror w19, w19, #24
+    add w15, w15, w19
+    eor x10, x10, x15
+    ror w10, w10, #25
+    add w23, w23, w11
+    eor x6, x6, x23
+    ror w6, w6, #16
+    add w3, w3, w6
+    eor x11, x11, x3
+    ror w11, w11, #20
+    add w23, w23, w11
+    eor x6, x6, x23
+    ror w6, w6, #24
+    add w3, w3, w6
+    eor x11, x11, x3
+    ror w11, w11, #25
+    add w24, w24, w12
+    eor x8, x8, x24
+    ror w8, w8, #16
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #20
+    add w24, w24, w12
+    eor x8, x8, x24
+    ror w8, w8, #24
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #25
+    add w25, w25, w9
+    eor x17, x17, x25
+    ror w17, w17, #16
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #20
+    add w25, w25, w9
+    eor x17, x17, x25
+    ror w17, w17, #24
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #25
+    add x26, x26, #2
+    cmp x26, #20
+    b.lo .Lnvol_chacha_core_neon.L10
+.Lnvol_chacha_core_neon.L11:
+    str x22, [sp, #144]
+    str x23, [sp, #160]
+    str x24, [sp, #176]
+    str x25, [sp, #192]
+    str x6, [sp, #208]
+    str x8, [sp, #224]
+    mov x15, x17
+    mov x3, x19
+    lsr x8, x5, #32
+    ldr w17, [x4, #16]
+    ldr w19, [x4, #20]
+.Lnvol_chacha_core_neon.L8:
+    movz w4, #30821
+    movk w4, #24944, lsl #16
+    dup v31.4s, w4
+    str q31, [sp, #256]
+    movz w4, #25710
+    movk w4, #13088, lsl #16
+    dup v31.4s, w4
+    str q31, [sp, #272]
+    movz w4, #11570
+    movk w4, #31074, lsl #16
+    dup v31.4s, w4
+    str q31, [sp, #288]
+    movz w4, #25972
+    movk w4, #27424, lsl #16
+    dup v3.4s, w4
+    ldr x16, [sp, #144]
+    dup v4.4s, w16
+    ldr x16, [sp, #160]
+    dup v5.4s, w16
+    ldr x16, [sp, #176]
+    dup v6.4s, w16
+    ldr x16, [sp, #192]
+    dup v7.4s, w16
+    ldr x16, [sp, #208]
+    dup v16.4s, w16
+    ldr x16, [sp, #224]
+    dup v17.4s, w16
+    dup v18.4s, w15
+    dup v19.4s, w3
+    dup v20.4s, w17
+    dup v21.4s, w19
+    orr x4, xzr, #4294967296
+    fmov d31, x4
+    str q31, [sp, #304]
+    movz x4, #2
+    movk x4, #3, lsl #32
+    ldr q31, [sp, #304]
+    mov v31.d[1], x4
+    str q31, [sp, #304]
+    cmp x2, #256
+    b.lo .Lnvol_chacha_core_neon.L13
+    orr w4, wzr, #4294967292
+    cmp x7, x4
+    b.hi .Lnvol_chacha_core_neon.L13
+    ldr x9, [sp, #240]
+    nop
+.Lnvol_chacha_core_neon.L12:
+    dup v23.4s, w7
+    ldr q31, [sp, #304]
+    add v23.4s, v23.4s, v31.4s
+    dup v24.4s, w8
+    ldr q25, [sp, #256]
+    ldr q26, [sp, #272]
+    ldr q27, [sp, #288]
+    mov v28.16b, v3.16b
+    mov v29.16b, v4.16b
+    mov v30.16b, v5.16b
+    mov v8.16b, v6.16b
+    mov v9.16b, v7.16b
+    mov v10.16b, v16.16b
+    mov v11.16b, v17.16b
+    mov v12.16b, v18.16b
+    mov v13.16b, v19.16b
+    mov v14.16b, v23.16b
+    mov v15.16b, v24.16b
+    mov v22.16b, v20.16b
+    mov v0.16b, v21.16b
+    movz w4, #0
+    cmp x4, x21
+    b.hs .Lnvol_chacha_core_neon.L15
+    nop
+.Lnvol_chacha_core_neon.L14:
+    add v25.4s, v25.4s, v29.4s
+    eor v14.16b, v14.16b, v25.16b
+    rev32 v14.8h, v14.8h
+    add v10.4s, v10.4s, v14.4s
+    eor v29.16b, v29.16b, v10.16b
+    shl v1.4s, v29.4s, #12
+    sri v1.4s, v29.4s, #20
+    mov v29.16b, v1.16b
+    add v25.4s, v25.4s, v29.4s
+    eor v14.16b, v14.16b, v25.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v14.16b, {v14.16b}, v1.16b
+    add v10.4s, v10.4s, v14.4s
+    eor v29.16b, v29.16b, v10.16b
+    shl v1.4s, v29.4s, #7
+    sri v1.4s, v29.4s, #25
+    mov v29.16b, v1.16b
+    add v26.4s, v26.4s, v30.4s
+    eor v15.16b, v15.16b, v26.16b
+    rev32 v15.8h, v15.8h
+    add v11.4s, v11.4s, v15.4s
+    eor v30.16b, v30.16b, v11.16b
+    shl v1.4s, v30.4s, #12
+    sri v1.4s, v30.4s, #20
+    mov v30.16b, v1.16b
+    add v26.4s, v26.4s, v30.4s
+    eor v15.16b, v15.16b, v26.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v15.16b, {v15.16b}, v1.16b
+    add v11.4s, v11.4s, v15.4s
+    eor v30.16b, v30.16b, v11.16b
+    shl v1.4s, v30.4s, #7
+    sri v1.4s, v30.4s, #25
+    mov v30.16b, v1.16b
+    add v27.4s, v27.4s, v8.4s
+    eor v22.16b, v22.16b, v27.16b
+    rev32 v22.8h, v22.8h
+    add v12.4s, v12.4s, v22.4s
+    eor v8.16b, v8.16b, v12.16b
+    shl v1.4s, v8.4s, #12
+    sri v1.4s, v8.4s, #20
+    mov v8.16b, v1.16b
+    add v27.4s, v27.4s, v8.4s
+    eor v22.16b, v22.16b, v27.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v22.16b, {v22.16b}, v1.16b
+    add v12.4s, v12.4s, v22.4s
+    eor v8.16b, v8.16b, v12.16b
+    shl v1.4s, v8.4s, #7
+    sri v1.4s, v8.4s, #25
+    mov v8.16b, v1.16b
+    add v28.4s, v28.4s, v9.4s
+    eor v0.16b, v0.16b, v28.16b
+    rev32 v0.8h, v0.8h
+    add v13.4s, v13.4s, v0.4s
+    eor v9.16b, v9.16b, v13.16b
+    shl v1.4s, v9.4s, #12
+    sri v1.4s, v9.4s, #20
+    mov v9.16b, v1.16b
+    add v28.4s, v28.4s, v9.4s
+    eor v0.16b, v0.16b, v28.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v0.16b, {v0.16b}, v1.16b
+    add v13.4s, v13.4s, v0.4s
+    eor v9.16b, v9.16b, v13.16b
+    shl v1.4s, v9.4s, #7
+    sri v1.4s, v9.4s, #25
+    mov v9.16b, v1.16b
+    add v25.4s, v25.4s, v30.4s
+    eor v0.16b, v0.16b, v25.16b
+    rev32 v0.8h, v0.8h
+    add v12.4s, v12.4s, v0.4s
+    eor v30.16b, v30.16b, v12.16b
+    shl v1.4s, v30.4s, #12
+    sri v1.4s, v30.4s, #20
+    mov v30.16b, v1.16b
+    add v25.4s, v25.4s, v30.4s
+    eor v0.16b, v0.16b, v25.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v0.16b, {v0.16b}, v1.16b
+    add v12.4s, v12.4s, v0.4s
+    eor v30.16b, v30.16b, v12.16b
+    shl v1.4s, v30.4s, #7
+    sri v1.4s, v30.4s, #25
+    mov v30.16b, v1.16b
+    add v26.4s, v26.4s, v8.4s
+    eor v14.16b, v14.16b, v26.16b
+    rev32 v14.8h, v14.8h
+    add v13.4s, v13.4s, v14.4s
+    eor v8.16b, v8.16b, v13.16b
+    shl v1.4s, v8.4s, #12
+    sri v1.4s, v8.4s, #20
+    mov v8.16b, v1.16b
+    add v26.4s, v26.4s, v8.4s
+    eor v14.16b, v14.16b, v26.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v14.16b, {v14.16b}, v1.16b
+    add v13.4s, v13.4s, v14.4s
+    eor v8.16b, v8.16b, v13.16b
+    shl v1.4s, v8.4s, #7
+    sri v1.4s, v8.4s, #25
+    mov v8.16b, v1.16b
+    add v27.4s, v27.4s, v9.4s
+    eor v15.16b, v15.16b, v27.16b
+    rev32 v15.8h, v15.8h
+    add v10.4s, v10.4s, v15.4s
+    eor v9.16b, v9.16b, v10.16b
+    shl v1.4s, v9.4s, #12
+    sri v1.4s, v9.4s, #20
+    mov v9.16b, v1.16b
+    add v27.4s, v27.4s, v9.4s
+    eor v15.16b, v15.16b, v27.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v15.16b, {v15.16b}, v1.16b
+    add v10.4s, v10.4s, v15.4s
+    eor v9.16b, v9.16b, v10.16b
+    shl v1.4s, v9.4s, #7
+    sri v1.4s, v9.4s, #25
+    mov v9.16b, v1.16b
+    add v28.4s, v28.4s, v29.4s
+    eor v22.16b, v22.16b, v28.16b
+    rev32 v22.8h, v22.8h
+    add v11.4s, v11.4s, v22.4s
+    eor v29.16b, v29.16b, v11.16b
+    shl v1.4s, v29.4s, #12
+    sri v1.4s, v29.4s, #20
+    mov v29.16b, v1.16b
+    add v28.4s, v28.4s, v29.4s
+    eor v22.16b, v22.16b, v28.16b
+    movz x5, #3
+    movk x5, #513, lsl #16
+    movk x5, #1031, lsl #32
+    movk x5, #1541, lsl #48
+    fmov d1, x5
+    movz x5, #2059
+    movk x5, #2569, lsl #16
+    movk x5, #3087, lsl #32
+    movk x5, #3597, lsl #48
+    mov v1.d[1], x5
+    tbl v22.16b, {v22.16b}, v1.16b
+    add v11.4s, v11.4s, v22.4s
+    eor v29.16b, v29.16b, v11.16b
+    shl v1.4s, v29.4s, #7
+    sri v1.4s, v29.4s, #25
+    mov v29.16b, v1.16b
+    add x4, x4, #2
+    cmp x4, x21
+    b.lo .Lnvol_chacha_core_neon.L14
+.Lnvol_chacha_core_neon.L15:
+    ldr q31, [sp, #256]
+    add v1.4s, v25.4s, v31.4s
+    ldr q31, [sp, #272]
+    add v25.4s, v26.4s, v31.4s
+    ldr q31, [sp, #288]
+    add v26.4s, v27.4s, v31.4s
+    add v27.4s, v28.4s, v3.4s
+    zip1 v28.4s, v1.4s, v25.4s
+    zip1 v2.4s, v26.4s, v27.4s
+    zip2 v1.4s, v1.4s, v25.4s
+    zip2 v25.4s, v26.4s, v27.4s
+    zip1 v26.2d, v28.2d, v2.2d
+    zip2 v2.2d, v28.2d, v2.2d
+    zip1 v27.2d, v1.2d, v25.2d
+    zip2 v1.2d, v1.2d, v25.2d
+    ldr q25, [x1]
+    eor v25.16b, v25.16b, v26.16b
+    str q25, [x0]
+    ldr q25, [x1, #64]
+    eor v2.16b, v25.16b, v2.16b
+    str q2, [x0, #64]
+    ldr q2, [x1, #128]
+    eor v2.16b, v2.16b, v27.16b
+    str q2, [x0, #128]
+    ldr q2, [x1, #192]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #192]
+    add v1.4s, v29.4s, v4.4s
+    add v2.4s, v30.4s, v5.4s
+    add v25.4s, v8.4s, v6.4s
+    add v26.4s, v9.4s, v7.4s
+    zip1 v27.4s, v1.4s, v2.4s
+    zip1 v28.4s, v25.4s, v26.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v2.4s, v25.4s, v26.4s
+    zip1 v25.2d, v27.2d, v28.2d
+    zip2 v26.2d, v27.2d, v28.2d
+    zip1 v27.2d, v1.2d, v2.2d
+    zip2 v1.2d, v1.2d, v2.2d
+    ldr q2, [x1, #16]
+    eor v2.16b, v2.16b, v25.16b
+    str q2, [x0, #16]
+    ldr q2, [x1, #80]
+    eor v2.16b, v2.16b, v26.16b
+    str q2, [x0, #80]
+    ldr q2, [x1, #144]
+    eor v2.16b, v2.16b, v27.16b
+    str q2, [x0, #144]
+    ldr q2, [x1, #208]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #208]
+    add v1.4s, v10.4s, v16.4s
+    add v2.4s, v11.4s, v17.4s
+    add v25.4s, v12.4s, v18.4s
+    add v26.4s, v13.4s, v19.4s
+    zip1 v27.4s, v1.4s, v2.4s
+    zip1 v28.4s, v25.4s, v26.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v2.4s, v25.4s, v26.4s
+    zip1 v25.2d, v27.2d, v28.2d
+    zip2 v26.2d, v27.2d, v28.2d
+    zip1 v27.2d, v1.2d, v2.2d
+    zip2 v1.2d, v1.2d, v2.2d
+    ldr q2, [x1, #32]
+    eor v2.16b, v2.16b, v25.16b
+    str q2, [x0, #32]
+    ldr q2, [x1, #96]
+    eor v2.16b, v2.16b, v26.16b
+    str q2, [x0, #96]
+    ldr q2, [x1, #160]
+    eor v2.16b, v2.16b, v27.16b
+    str q2, [x0, #160]
+    ldr q2, [x1, #224]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #224]
+    add v1.4s, v14.4s, v23.4s
+    add v2.4s, v15.4s, v24.4s
+    add v22.4s, v22.4s, v20.4s
+    add v0.4s, v0.4s, v21.4s
+    zip1 v23.4s, v1.4s, v2.4s
+    zip1 v24.4s, v22.4s, v0.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v0.4s, v22.4s, v0.4s
+    zip1 v2.2d, v23.2d, v24.2d
+    zip2 v22.2d, v23.2d, v24.2d
+    zip1 v23.2d, v1.2d, v0.2d
+    zip2 v0.2d, v1.2d, v0.2d
+    ldr q1, [x1, #48]
+    eor v1.16b, v1.16b, v2.16b
+    str q1, [x0, #48]
+    ldr q1, [x1, #112]
+    eor v1.16b, v1.16b, v22.16b
+    str q1, [x0, #112]
+    ldr q1, [x1, #176]
+    eor v1.16b, v1.16b, v23.16b
+    str q1, [x0, #176]
+    ldr q1, [x1, #240]
+    eor v0.16b, v1.16b, v0.16b
+    str q0, [x0, #240]
+    add x0, x0, #256
+    add x1, x1, #256
+    sub x2, x2, #256
+    add w7, w7, #4
+    cmp x7, #4
+    b.hs .Lnvol_chacha_core_neon.L16
+    cbz x9, .Lnvol_chacha_core_neon.L16
+    add w8, w8, #1
+.Lnvol_chacha_core_neon.L16:
+    cmp x2, #256
+    b.lo .Lnvol_chacha_core_neon.L18
+    orr w4, wzr, #4294967292
+    cmp x7, x4
+    b.ls .Lnvol_chacha_core_neon.L12
+.Lnvol_chacha_core_neon.L18:
+.Lnvol_chacha_core_neon.L13:
+    cmp x2, #64
+    b.lo .Lnvol_chacha_core_neon.L20
+    nop
+.Lnvol_chacha_core_neon.L19:
+    movz w4, #30821
+    movk w4, #24944, lsl #16
+    movz w5, #25710
+    movk w5, #13088, lsl #16
+    movz w6, #11570
+    movk w6, #31074, lsl #16
+    movz w22, #25972
+    movk w22, #27424, lsl #16
+    ldr x23, [sp, #144]
+    ldr x24, [sp, #160]
+    ldr x25, [sp, #176]
+    ldr x26, [sp, #192]
+    ldr x27, [sp, #208]
+    ldr x28, [sp, #224]
+    mov x20, x15
+    mov x9, x3
+    mov x10, x7
+    mov x11, x8
+    mov x12, x17
+    mov x13, x19
+    movz w14, #0
+    cmp x14, x21
+    b.hs .Lnvol_chacha_core_neon.L22
+    nop
+.Lnvol_chacha_core_neon.L21:
+    add w4, w4, w23
+    eor x10, x10, x4
+    ror w10, w10, #16
+    add w27, w27, w10
+    eor x23, x23, x27
+    ror w23, w23, #20
+    add w4, w4, w23
+    eor x10, x10, x4
+    ror w10, w10, #24
+    add w27, w27, w10
+    eor x23, x23, x27
+    ror w23, w23, #25
+    add w5, w5, w24
+    eor x11, x11, x5
+    ror w11, w11, #16
+    add w28, w28, w11
+    eor x24, x24, x28
+    ror w24, w24, #20
+    add w5, w5, w24
+    eor x11, x11, x5
+    ror w11, w11, #24
+    add w28, w28, w11
+    eor x24, x24, x28
+    ror w24, w24, #25
+    add w6, w6, w25
+    eor x12, x12, x6
+    ror w12, w12, #16
+    add w20, w20, w12
+    eor x25, x25, x20
+    ror w25, w25, #20
+    add w6, w6, w25
+    eor x12, x12, x6
+    ror w12, w12, #24
+    add w20, w20, w12
+    eor x25, x25, x20
+    ror w25, w25, #25
+    add w22, w22, w26
+    eor x13, x13, x22
+    ror w13, w13, #16
+    add w9, w9, w13
+    eor x26, x26, x9
+    ror w26, w26, #20
+    add w22, w22, w26
+    eor x13, x13, x22
+    ror w13, w13, #24
+    add w9, w9, w13
+    eor x26, x26, x9
+    ror w26, w26, #25
+    add w4, w4, w24
+    eor x13, x13, x4
+    ror w13, w13, #16
+    add w20, w20, w13
+    eor x24, x24, x20
+    ror w24, w24, #20
+    add w4, w4, w24
+    eor x13, x13, x4
+    ror w13, w13, #24
+    add w20, w20, w13
+    eor x24, x24, x20
+    ror w24, w24, #25
+    add w5, w5, w25
+    eor x10, x10, x5
+    ror w10, w10, #16
+    add w9, w9, w10
+    eor x25, x25, x9
+    ror w25, w25, #20
+    add w5, w5, w25
+    eor x10, x10, x5
+    ror w10, w10, #24
+    add w9, w9, w10
+    eor x25, x25, x9
+    ror w25, w25, #25
+    add w6, w6, w26
+    eor x11, x11, x6
+    ror w11, w11, #16
+    add w27, w27, w11
+    eor x26, x26, x27
+    ror w26, w26, #20
+    add w6, w6, w26
+    eor x11, x11, x6
+    ror w11, w11, #24
+    add w27, w27, w11
+    eor x26, x26, x27
+    ror w26, w26, #25
+    add w22, w22, w23
+    eor x12, x12, x22
+    ror w12, w12, #16
+    add w28, w28, w12
+    eor x23, x23, x28
+    ror w23, w23, #20
+    add w22, w22, w23
+    eor x12, x12, x22
+    ror w12, w12, #24
+    add w28, w28, w12
+    eor x23, x23, x28
+    ror w23, w23, #25
+    add x14, x14, #2
+    cmp x14, x21
+    b.lo .Lnvol_chacha_core_neon.L21
+.Lnvol_chacha_core_neon.L22:
+    movz w14, #30821
+    movk w14, #24944, lsl #16
+    add w14, w4, w14
+    movz w4, #25710
+    movk w4, #13088, lsl #16
+    add w4, w5, w4
+    movz w5, #11570
+    movk w5, #31074, lsl #16
+    add w5, w6, w5
+    movz w6, #25972
+    movk w6, #27424, lsl #16
+    add w6, w22, w6
+    ldr x16, [sp, #144]
+    add w22, w23, w16
+    ldr x16, [sp, #160]
+    add w23, w24, w16
+    ldr x16, [sp, #176]
+    add w24, w25, w16
+    ldr x16, [sp, #192]
+    add w25, w26, w16
+    ldr x16, [sp, #208]
+    add w26, w27, w16
+    ldr x16, [sp, #224]
+    add w27, w28, w16
+    add w20, w20, w15
+    add w9, w9, w3
+    add w10, w10, w7
+    add w11, w11, w8
+    add w12, w12, w17
+    add w13, w13, w19
+    ldr w28, [x1]
+    eor x14, x28, x14
+    str w14, [x0]
+    ldr w14, [x1, #4]
+    eor x14, x14, x4
+    str w14, [x0, #4]
+    ldr w14, [x1, #8]
+    eor x14, x14, x5
+    str w14, [x0, #8]
+    ldr w14, [x1, #12]
+    eor x14, x14, x6
+    str w14, [x0, #12]
+    ldr w14, [x1, #16]
+    eor x14, x14, x22
+    str w14, [x0, #16]
+    ldr w14, [x1, #20]
+    eor x14, x14, x23
+    str w14, [x0, #20]
+    ldr w14, [x1, #24]
+    eor x14, x14, x24
+    str w14, [x0, #24]
+    ldr w14, [x1, #28]
+    eor x14, x14, x25
+    str w14, [x0, #28]
+    ldr w14, [x1, #32]
+    eor x14, x14, x26
+    str w14, [x0, #32]
+    ldr w14, [x1, #36]
+    eor x14, x14, x27
+    str w14, [x0, #36]
+    ldr w14, [x1, #40]
+    eor x14, x14, x20
+    str w14, [x0, #40]
+    ldr w14, [x1, #44]
+    eor x9, x14, x9
+    str w9, [x0, #44]
+    ldr w9, [x1, #48]
+    eor x9, x9, x10
+    str w9, [x0, #48]
+    ldr w9, [x1, #52]
+    eor x9, x9, x11
+    str w9, [x0, #52]
+    ldr w9, [x1, #56]
+    eor x9, x9, x12
+    str w9, [x0, #56]
+    ldr w9, [x1, #60]
+    eor x9, x9, x13
+    str w9, [x0, #60]
+    add x0, x0, #64
+    add x1, x1, #64
+    sub x2, x2, #64
+    add w7, w7, #1
+    cmp x7, #1
+    b.hs .Lnvol_chacha_core_neon.L23
+    ldr x16, [sp, #240]
+    cbz x16, .Lnvol_chacha_core_neon.L23
+    add w8, w8, #1
+.Lnvol_chacha_core_neon.L23:
+    cmp x2, #64
+    b.hs .Lnvol_chacha_core_neon.L19
+.Lnvol_chacha_core_neon.L20:
+    cmp x2, #0
+    b.ls .Lnvol_chacha_core_neon.L25
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    movz w10, #25710
+    movk w10, #13088, lsl #16
+    movz w11, #11570
+    movk w11, #31074, lsl #16
+    movz w12, #25972
+    movk w12, #27424, lsl #16
+    ldr x13, [sp, #144]
+    ldr x14, [sp, #160]
+    ldr x4, [sp, #176]
+    ldr x5, [sp, #192]
+    ldr x6, [sp, #208]
+    ldr x20, [sp, #224]
+    mov x22, x15
+    mov x23, x3
+    mov x24, x7
+    mov x25, x8
+    mov x26, x17
+    mov x27, x19
+    movz w28, #0
+    cmp x28, x21
+    b.hs .Lnvol_chacha_core_neon.L28
+    nop
+.Lnvol_chacha_core_neon.L27:
+    add w9, w9, w13
+    eor x24, x24, x9
+    ror w24, w24, #16
+    add w6, w6, w24
+    eor x13, x13, x6
+    ror w13, w13, #20
+    add w9, w9, w13
+    eor x24, x24, x9
+    ror w24, w24, #24
+    add w6, w6, w24
+    eor x13, x13, x6
+    ror w13, w13, #25
+    add w10, w10, w14
+    eor x25, x25, x10
+    ror w25, w25, #16
+    add w20, w20, w25
+    eor x14, x14, x20
+    ror w14, w14, #20
+    add w10, w10, w14
+    eor x25, x25, x10
+    ror w25, w25, #24
+    add w20, w20, w25
+    eor x14, x14, x20
+    ror w14, w14, #25
+    add w11, w11, w4
+    eor x26, x26, x11
+    ror w26, w26, #16
+    add w22, w22, w26
+    eor x4, x4, x22
+    ror w4, w4, #20
+    add w11, w11, w4
+    eor x26, x26, x11
+    ror w26, w26, #24
+    add w22, w22, w26
+    eor x4, x4, x22
+    ror w4, w4, #25
+    add w12, w12, w5
+    eor x27, x27, x12
+    ror w27, w27, #16
+    add w23, w23, w27
+    eor x5, x5, x23
+    ror w5, w5, #20
+    add w12, w12, w5
+    eor x27, x27, x12
+    ror w27, w27, #24
+    add w23, w23, w27
+    eor x5, x5, x23
+    ror w5, w5, #25
+    add w9, w9, w14
+    eor x27, x27, x9
+    ror w27, w27, #16
+    add w22, w22, w27
+    eor x14, x14, x22
+    ror w14, w14, #20
+    add w9, w9, w14
+    eor x27, x27, x9
+    ror w27, w27, #24
+    add w22, w22, w27
+    eor x14, x14, x22
+    ror w14, w14, #25
+    add w10, w10, w4
+    eor x24, x24, x10
+    ror w24, w24, #16
+    add w23, w23, w24
+    eor x4, x4, x23
+    ror w4, w4, #20
+    add w10, w10, w4
+    eor x24, x24, x10
+    ror w24, w24, #24
+    add w23, w23, w24
+    eor x4, x4, x23
+    ror w4, w4, #25
+    add w11, w11, w5
+    eor x25, x25, x11
+    ror w25, w25, #16
+    add w6, w6, w25
+    eor x5, x5, x6
+    ror w5, w5, #20
+    add w11, w11, w5
+    eor x25, x25, x11
+    ror w25, w25, #24
+    add w6, w6, w25
+    eor x5, x5, x6
+    ror w5, w5, #25
+    add w12, w12, w13
+    eor x26, x26, x12
+    ror w26, w26, #16
+    add w20, w20, w26
+    eor x13, x13, x20
+    ror w13, w13, #20
+    add w12, w12, w13
+    eor x26, x26, x12
+    ror w26, w26, #24
+    add w20, w20, w26
+    eor x13, x13, x20
+    ror w13, w13, #25
+    add x28, x28, #2
+    cmp x28, x21
+    b.lo .Lnvol_chacha_core_neon.L27
+.Lnvol_chacha_core_neon.L28:
+    movz w21, #30821
+    movk w21, #24944, lsl #16
+    add w9, w9, w21
+    movz w21, #25710
+    movk w21, #13088, lsl #16
+    add w10, w10, w21
+    movz w21, #11570
+    movk w21, #31074, lsl #16
+    add w11, w11, w21
+    movz w21, #25972
+    movk w21, #27424, lsl #16
+    add w12, w12, w21
+    ldr x16, [sp, #144]
+    add w13, w13, w16
+    ldr x16, [sp, #160]
+    add w14, w14, w16
+    ldr x16, [sp, #176]
+    add w4, w4, w16
+    ldr x16, [sp, #192]
+    add w5, w5, w16
+    ldr x16, [sp, #208]
+    add w6, w6, w16
+    ldr x16, [sp, #224]
+    add w20, w20, w16
+    add w15, w22, w15
+    add w3, w23, w3
+    add w7, w24, w7
+    add w8, w25, w8
+    add w17, w26, w17
+    add w19, w27, w19
+    cmp x2, #0
+    b.ls .Lnvol_chacha_core_neon.L29
+    ldrb w21, [x1]
+    and x22, x9, #255
+    eor x21, x21, x22
+    strb w21, [x0]
+.Lnvol_chacha_core_neon.L29:
+    cmp x2, #1
+    b.ls .Lnvol_chacha_core_neon.L31
+    ldrb w21, [x1, #1]
+    lsr x22, x9, #8
+    and x22, x22, #255
+    eor x21, x21, x22
+    strb w21, [x0, #1]
+.Lnvol_chacha_core_neon.L31:
+    cmp x2, #2
+    b.ls .Lnvol_chacha_core_neon.L33
+    ldrb w21, [x1, #2]
+    lsr x22, x9, #16
+    and x22, x22, #255
+    eor x21, x21, x22
+    strb w21, [x0, #2]
+.Lnvol_chacha_core_neon.L33:
+    cmp x2, #3
+    b.ls .Lnvol_chacha_core_neon.L35
+    ldrb w21, [x1, #3]
+    lsr x9, x9, #24
+    and x9, x9, #255
+    eor x9, x21, x9
+    strb w9, [x0, #3]
+.Lnvol_chacha_core_neon.L35:
+    cmp x2, #4
+    b.ls .Lnvol_chacha_core_neon.L37
+    ldrb w9, [x1, #4]
+    and x21, x10, #255
+    eor x9, x9, x21
+    strb w9, [x0, #4]
+.Lnvol_chacha_core_neon.L37:
+    cmp x2, #5
+    b.ls .Lnvol_chacha_core_neon.L39
+    ldrb w9, [x1, #5]
+    lsr x21, x10, #8
+    and x21, x21, #255
+    eor x9, x9, x21
+    strb w9, [x0, #5]
+.Lnvol_chacha_core_neon.L39:
+    cmp x2, #6
+    b.ls .Lnvol_chacha_core_neon.L41
+    ldrb w9, [x1, #6]
+    lsr x21, x10, #16
+    and x21, x21, #255
+    eor x9, x9, x21
+    strb w9, [x0, #6]
+.Lnvol_chacha_core_neon.L41:
+    cmp x2, #7
+    b.ls .Lnvol_chacha_core_neon.L43
+    ldrb w9, [x1, #7]
+    lsr x10, x10, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #7]
+.Lnvol_chacha_core_neon.L43:
+    cmp x2, #8
+    b.ls .Lnvol_chacha_core_neon.L45
+    ldrb w9, [x1, #8]
+    and x10, x11, #255
+    eor x9, x9, x10
+    strb w9, [x0, #8]
+.Lnvol_chacha_core_neon.L45:
+    cmp x2, #9
+    b.ls .Lnvol_chacha_core_neon.L47
+    ldrb w9, [x1, #9]
+    lsr x10, x11, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #9]
+.Lnvol_chacha_core_neon.L47:
+    cmp x2, #10
+    b.ls .Lnvol_chacha_core_neon.L49
+    ldrb w9, [x1, #10]
+    lsr x10, x11, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #10]
+.Lnvol_chacha_core_neon.L49:
+    cmp x2, #11
+    b.ls .Lnvol_chacha_core_neon.L51
+    ldrb w9, [x1, #11]
+    lsr x10, x11, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #11]
+.Lnvol_chacha_core_neon.L51:
+    cmp x2, #12
+    b.ls .Lnvol_chacha_core_neon.L53
+    ldrb w9, [x1, #12]
+    and x10, x12, #255
+    eor x9, x9, x10
+    strb w9, [x0, #12]
+.Lnvol_chacha_core_neon.L53:
+    cmp x2, #13
+    b.ls .Lnvol_chacha_core_neon.L55
+    ldrb w9, [x1, #13]
+    lsr x10, x12, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #13]
+.Lnvol_chacha_core_neon.L55:
+    cmp x2, #14
+    b.ls .Lnvol_chacha_core_neon.L57
+    ldrb w9, [x1, #14]
+    lsr x10, x12, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #14]
+.Lnvol_chacha_core_neon.L57:
+    cmp x2, #15
+    b.ls .Lnvol_chacha_core_neon.L59
+    ldrb w9, [x1, #15]
+    lsr x10, x12, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #15]
+.Lnvol_chacha_core_neon.L59:
+    cmp x2, #16
+    b.ls .Lnvol_chacha_core_neon.L61
+    ldrb w9, [x1, #16]
+    and x10, x13, #255
+    eor x9, x9, x10
+    strb w9, [x0, #16]
+.Lnvol_chacha_core_neon.L61:
+    cmp x2, #17
+    b.ls .Lnvol_chacha_core_neon.L63
+    ldrb w9, [x1, #17]
+    lsr x10, x13, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #17]
+.Lnvol_chacha_core_neon.L63:
+    cmp x2, #18
+    b.ls .Lnvol_chacha_core_neon.L65
+    ldrb w9, [x1, #18]
+    lsr x10, x13, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #18]
+.Lnvol_chacha_core_neon.L65:
+    cmp x2, #19
+    b.ls .Lnvol_chacha_core_neon.L67
+    ldrb w9, [x1, #19]
+    lsr x10, x13, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #19]
+.Lnvol_chacha_core_neon.L67:
+    cmp x2, #20
+    b.ls .Lnvol_chacha_core_neon.L69
+    ldrb w9, [x1, #20]
+    and x10, x14, #255
+    eor x9, x9, x10
+    strb w9, [x0, #20]
+.Lnvol_chacha_core_neon.L69:
+    cmp x2, #21
+    b.ls .Lnvol_chacha_core_neon.L71
+    ldrb w9, [x1, #21]
+    lsr x10, x14, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #21]
+.Lnvol_chacha_core_neon.L71:
+    cmp x2, #22
+    b.ls .Lnvol_chacha_core_neon.L73
+    ldrb w9, [x1, #22]
+    lsr x10, x14, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #22]
+.Lnvol_chacha_core_neon.L73:
+    cmp x2, #23
+    b.ls .Lnvol_chacha_core_neon.L75
+    ldrb w9, [x1, #23]
+    lsr x10, x14, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #23]
+.Lnvol_chacha_core_neon.L75:
+    cmp x2, #24
+    b.ls .Lnvol_chacha_core_neon.L77
+    ldrb w9, [x1, #24]
+    and x10, x4, #255
+    eor x9, x9, x10
+    strb w9, [x0, #24]
+.Lnvol_chacha_core_neon.L77:
+    cmp x2, #25
+    b.ls .Lnvol_chacha_core_neon.L79
+    ldrb w9, [x1, #25]
+    lsr x10, x4, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #25]
+.Lnvol_chacha_core_neon.L79:
+    cmp x2, #26
+    b.ls .Lnvol_chacha_core_neon.L81
+    ldrb w9, [x1, #26]
+    lsr x10, x4, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #26]
+.Lnvol_chacha_core_neon.L81:
+    cmp x2, #27
+    b.ls .Lnvol_chacha_core_neon.L83
+    ldrb w9, [x1, #27]
+    lsr x10, x4, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #27]
+.Lnvol_chacha_core_neon.L83:
+    cmp x2, #28
+    b.ls .Lnvol_chacha_core_neon.L85
+    ldrb w9, [x1, #28]
+    and x10, x5, #255
+    eor x9, x9, x10
+    strb w9, [x0, #28]
+.Lnvol_chacha_core_neon.L85:
+    cmp x2, #29
+    b.ls .Lnvol_chacha_core_neon.L87
+    ldrb w9, [x1, #29]
+    lsr x10, x5, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #29]
+.Lnvol_chacha_core_neon.L87:
+    cmp x2, #30
+    b.ls .Lnvol_chacha_core_neon.L89
+    ldrb w9, [x1, #30]
+    lsr x10, x5, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #30]
+.Lnvol_chacha_core_neon.L89:
+    cmp x2, #31
+    b.ls .Lnvol_chacha_core_neon.L91
+    ldrb w9, [x1, #31]
+    lsr x10, x5, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #31]
+.Lnvol_chacha_core_neon.L91:
+    cmp x2, #32
+    b.ls .Lnvol_chacha_core_neon.L93
+    ldrb w9, [x1, #32]
+    and x10, x6, #255
+    eor x9, x9, x10
+    strb w9, [x0, #32]
+.Lnvol_chacha_core_neon.L93:
+    cmp x2, #33
+    b.ls .Lnvol_chacha_core_neon.L95
+    ldrb w9, [x1, #33]
+    lsr x10, x6, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #33]
+.Lnvol_chacha_core_neon.L95:
+    cmp x2, #34
+    b.ls .Lnvol_chacha_core_neon.L97
+    ldrb w9, [x1, #34]
+    lsr x10, x6, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #34]
+.Lnvol_chacha_core_neon.L97:
+    cmp x2, #35
+    b.ls .Lnvol_chacha_core_neon.L99
+    ldrb w9, [x1, #35]
+    lsr x10, x6, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #35]
+.Lnvol_chacha_core_neon.L99:
+    cmp x2, #36
+    b.ls .Lnvol_chacha_core_neon.L101
+    ldrb w9, [x1, #36]
+    and x10, x20, #255
+    eor x9, x9, x10
+    strb w9, [x0, #36]
+.Lnvol_chacha_core_neon.L101:
+    cmp x2, #37
+    b.ls .Lnvol_chacha_core_neon.L103
+    ldrb w9, [x1, #37]
+    lsr x10, x20, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #37]
+.Lnvol_chacha_core_neon.L103:
+    cmp x2, #38
+    b.ls .Lnvol_chacha_core_neon.L105
+    ldrb w9, [x1, #38]
+    lsr x10, x20, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #38]
+.Lnvol_chacha_core_neon.L105:
+    cmp x2, #39
+    b.ls .Lnvol_chacha_core_neon.L107
+    ldrb w9, [x1, #39]
+    lsr x10, x20, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #39]
+.Lnvol_chacha_core_neon.L107:
+    cmp x2, #40
+    b.ls .Lnvol_chacha_core_neon.L109
+    ldrb w9, [x1, #40]
+    and x10, x15, #255
+    eor x9, x9, x10
+    strb w9, [x0, #40]
+.Lnvol_chacha_core_neon.L109:
+    cmp x2, #41
+    b.ls .Lnvol_chacha_core_neon.L111
+    ldrb w9, [x1, #41]
+    lsr x10, x15, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #41]
+.Lnvol_chacha_core_neon.L111:
+    cmp x2, #42
+    b.ls .Lnvol_chacha_core_neon.L113
+    ldrb w9, [x1, #42]
+    lsr x10, x15, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #42]
+.Lnvol_chacha_core_neon.L113:
+    cmp x2, #43
+    b.ls .Lnvol_chacha_core_neon.L115
+    ldrb w9, [x1, #43]
+    lsr x10, x15, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #43]
+.Lnvol_chacha_core_neon.L115:
+    cmp x2, #44
+    b.ls .Lnvol_chacha_core_neon.L117
+    ldrb w9, [x1, #44]
+    and x10, x3, #255
+    eor x9, x9, x10
+    strb w9, [x0, #44]
+.Lnvol_chacha_core_neon.L117:
+    cmp x2, #45
+    b.ls .Lnvol_chacha_core_neon.L119
+    ldrb w9, [x1, #45]
+    lsr x10, x3, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #45]
+.Lnvol_chacha_core_neon.L119:
+    cmp x2, #46
+    b.ls .Lnvol_chacha_core_neon.L121
+    ldrb w9, [x1, #46]
+    lsr x10, x3, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #46]
+.Lnvol_chacha_core_neon.L121:
+    cmp x2, #47
+    b.ls .Lnvol_chacha_core_neon.L123
+    ldrb w9, [x1, #47]
+    lsr x10, x3, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #47]
+.Lnvol_chacha_core_neon.L123:
+    cmp x2, #48
+    b.ls .Lnvol_chacha_core_neon.L125
+    ldrb w9, [x1, #48]
+    and x10, x7, #255
+    eor x9, x9, x10
+    strb w9, [x0, #48]
+.Lnvol_chacha_core_neon.L125:
+    cmp x2, #49
+    b.ls .Lnvol_chacha_core_neon.L127
+    ldrb w9, [x1, #49]
+    lsr x10, x7, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #49]
+.Lnvol_chacha_core_neon.L127:
+    cmp x2, #50
+    b.ls .Lnvol_chacha_core_neon.L129
+    ldrb w9, [x1, #50]
+    lsr x10, x7, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #50]
+.Lnvol_chacha_core_neon.L129:
+    cmp x2, #51
+    b.ls .Lnvol_chacha_core_neon.L131
+    ldrb w9, [x1, #51]
+    lsr x10, x7, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #51]
+.Lnvol_chacha_core_neon.L131:
+    cmp x2, #52
+    b.ls .Lnvol_chacha_core_neon.L133
+    ldrb w9, [x1, #52]
+    and x10, x8, #255
+    eor x9, x9, x10
+    strb w9, [x0, #52]
+.Lnvol_chacha_core_neon.L133:
+    cmp x2, #53
+    b.ls .Lnvol_chacha_core_neon.L135
+    ldrb w9, [x1, #53]
+    lsr x10, x8, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #53]
+.Lnvol_chacha_core_neon.L135:
+    cmp x2, #54
+    b.ls .Lnvol_chacha_core_neon.L137
+    ldrb w9, [x1, #54]
+    lsr x10, x8, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #54]
+.Lnvol_chacha_core_neon.L137:
+    cmp x2, #55
+    b.ls .Lnvol_chacha_core_neon.L139
+    ldrb w9, [x1, #55]
+    lsr x10, x8, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #55]
+.Lnvol_chacha_core_neon.L139:
+    cmp x2, #56
+    b.ls .Lnvol_chacha_core_neon.L141
+    ldrb w9, [x1, #56]
+    and x10, x17, #255
+    eor x9, x9, x10
+    strb w9, [x0, #56]
+.Lnvol_chacha_core_neon.L141:
+    cmp x2, #57
+    b.ls .Lnvol_chacha_core_neon.L143
+    ldrb w9, [x1, #57]
+    lsr x10, x17, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #57]
+.Lnvol_chacha_core_neon.L143:
+    cmp x2, #58
+    b.ls .Lnvol_chacha_core_neon.L145
+    ldrb w9, [x1, #58]
+    lsr x10, x17, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #58]
+.Lnvol_chacha_core_neon.L145:
+    cmp x2, #59
+    b.ls .Lnvol_chacha_core_neon.L147
+    ldrb w9, [x1, #59]
+    lsr x10, x17, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #59]
+.Lnvol_chacha_core_neon.L147:
+    cmp x2, #60
+    b.ls .Lnvol_chacha_core_neon.L149
+    ldrb w9, [x1, #60]
+    and x10, x19, #255
+    eor x9, x9, x10
+    strb w9, [x0, #60]
+.Lnvol_chacha_core_neon.L149:
+    cmp x2, #61
+    b.ls .Lnvol_chacha_core_neon.L151
+    ldrb w9, [x1, #61]
+    lsr x10, x19, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #61]
+.Lnvol_chacha_core_neon.L151:
+    cmp x2, #62
+    b.ls .Lnvol_chacha_core_neon.L153
+    ldrb w9, [x1, #62]
+    lsr x10, x19, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #62]
+.Lnvol_chacha_core_neon.L153:
+    cmp x2, #63
+    b.ls .Lnvol_chacha_core_neon.L155
+    ldrb w9, [x1, #63]
+    lsr x10, x19, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #63]
+.Lnvol_chacha_core_neon.L155:
+.Lnvol_chacha_core_neon.L25:
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+    ldp x23, x24, [sp, #32]
+    ldp x25, x26, [sp, #48]
+    ldp x27, x28, [sp, #64]
+    ldr d8, [sp, #80]
+    ldr d9, [sp, #88]
+    ldr d10, [sp, #96]
+    ldr d11, [sp, #104]
+    ldr d12, [sp, #112]
+    ldr d13, [sp, #120]
+    ldr d14, [sp, #128]
+    ldr d15, [sp, #136]
+    ldp x19, x20, [sp], #320
+    ret
+.cfi_endproc
+.size nvol_chacha_core_neon, .-nvol_chacha_core_neon
+
+.globl nvol_chacha_core
+.type nvol_chacha_core, %function
+.hidden nvol_chacha_core
+nvol_chacha_core:
+L.nvol_chacha_core:
+.cfi_startproc
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_chacha_core, .-nvol_chacha_core
+
+    nop
+    nop
+.globl nvol_chacha_ietf_xor
+.type nvol_chacha_ietf_xor, %function
+nvol_chacha_ietf_xor:
+L.nvol_chacha_ietf_xor:
+.cfi_startproc
+    mov w5, w5
+    mov w6, w6
+    orr x6, x6, #256
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_chacha_ietf_xor, .-nvol_chacha_ietf_xor
+
+    nop
+    nop
+    nop
+.globl nvol_chacha_xor
+.type nvol_chacha_xor, %function
+nvol_chacha_xor:
+L.nvol_chacha_xor:
+.cfi_startproc
+    mov w6, w6
+    orr x6, x6, #512
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_chacha_xor, .-nvol_chacha_xor
+
+.globl nvol_chacha20_ietf_xor
+.type nvol_chacha20_ietf_xor, %function
+nvol_chacha20_ietf_xor:
+L.nvol_chacha20_ietf_xor:
+.cfi_startproc
+    mov w5, w5
+    movz w6, #276
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_chacha20_ietf_xor, .-nvol_chacha20_ietf_xor
+
+.globl nvol_chacha20_xor
+.type nvol_chacha20_xor, %function
+nvol_chacha20_xor:
+L.nvol_chacha20_xor:
+.cfi_startproc
+    movz w6, #532
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_chacha20_xor, .-nvol_chacha20_xor
+
+    nop
+.globl nvol_xchacha20_xor
+.type nvol_xchacha20_xor, %function
+nvol_xchacha20_xor:
+L.nvol_xchacha20_xor:
+.cfi_startproc
+    movz w6, #1044
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_xchacha20_xor, .-nvol_xchacha20_xor
+
+    nop
+.globl nvol_hchacha20
+.type nvol_hchacha20, %function
+nvol_hchacha20:
+L.nvol_hchacha20:
+.cfi_startproc
+    ldr w9, [x1]
+    ldr w10, [x1, #4]
+    ldr w11, [x1, #8]
+    ldr w12, [x1, #12]
+    ldr w13, [x1, #16]
+    ldr w14, [x1, #20]
+    ldr w15, [x1, #24]
+    ldr w1, [x1, #28]
+    ldr w3, [x2]
+    ldr w4, [x2, #4]
+    ldr w5, [x2, #8]
+    ldr w2, [x2, #12]
+    movz w6, #30821
+    movk w6, #24944, lsl #16
+    movz w7, #25710
+    movk w7, #13088, lsl #16
+    movz w8, #11570
+    movk w8, #31074, lsl #16
+    movz w16, #25972
+    movk w16, #27424, lsl #16
+    movz w17, #0
+    cmp x17, #20
+    b.hs .Lnvol_hchacha20.L3
+    nop
+.Lnvol_hchacha20.L2:
+    add w6, w6, w9
+    eor x3, x3, x6
+    ror w3, w3, #16
+    add w13, w13, w3
+    eor x9, x9, x13
+    ror w9, w9, #20
+    add w6, w6, w9
+    eor x3, x3, x6
+    ror w3, w3, #24
+    add w13, w13, w3
+    eor x9, x9, x13
+    ror w9, w9, #25
+    add w7, w7, w10
+    eor x4, x4, x7
+    ror w4, w4, #16
+    add w14, w14, w4
+    eor x10, x10, x14
+    ror w10, w10, #20
+    add w7, w7, w10
+    eor x4, x4, x7
+    ror w4, w4, #24
+    add w14, w14, w4
+    eor x10, x10, x14
+    ror w10, w10, #25
+    add w8, w8, w11
+    eor x5, x5, x8
+    ror w5, w5, #16
+    add w15, w15, w5
+    eor x11, x11, x15
+    ror w11, w11, #20
+    add w8, w8, w11
+    eor x5, x5, x8
+    ror w5, w5, #24
+    add w15, w15, w5
+    eor x11, x11, x15
+    ror w11, w11, #25
+    add w16, w16, w12
+    eor x2, x2, x16
+    ror w2, w2, #16
+    add w1, w1, w2
+    eor x12, x12, x1
+    ror w12, w12, #20
+    add w16, w16, w12
+    eor x2, x2, x16
+    ror w2, w2, #24
+    add w1, w1, w2
+    eor x12, x12, x1
+    ror w12, w12, #25
+    add w6, w6, w10
+    eor x2, x2, x6
+    ror w2, w2, #16
+    add w15, w15, w2
+    eor x10, x10, x15
+    ror w10, w10, #20
+    add w6, w6, w10
+    eor x2, x2, x6
+    ror w2, w2, #24
+    add w15, w15, w2
+    eor x10, x10, x15
+    ror w10, w10, #25
+    add w7, w7, w11
+    eor x3, x3, x7
+    ror w3, w3, #16
+    add w1, w1, w3
+    eor x11, x11, x1
+    ror w11, w11, #20
+    add w7, w7, w11
+    eor x3, x3, x7
+    ror w3, w3, #24
+    add w1, w1, w3
+    eor x11, x11, x1
+    ror w11, w11, #25
+    add w8, w8, w12
+    eor x4, x4, x8
+    ror w4, w4, #16
+    add w13, w13, w4
+    eor x12, x12, x13
+    ror w12, w12, #20
+    add w8, w8, w12
+    eor x4, x4, x8
+    ror w4, w4, #24
+    add w13, w13, w4
+    eor x12, x12, x13
+    ror w12, w12, #25
+    add w16, w16, w9
+    eor x5, x5, x16
+    ror w5, w5, #16
+    add w14, w14, w5
+    eor x9, x9, x14
+    ror w9, w9, #20
+    add w16, w16, w9
+    eor x5, x5, x16
+    ror w5, w5, #24
+    add w14, w14, w5
+    eor x9, x9, x14
+    ror w9, w9, #25
+    add x17, x17, #2
+    cmp x17, #20
+    b.lo .Lnvol_hchacha20.L2
+.Lnvol_hchacha20.L3:
+    str w6, [x0]
+    str w7, [x0, #4]
+    str w8, [x0, #8]
+    str w16, [x0, #12]
+    str w3, [x0, #16]
+    str w4, [x0, #20]
+    str w5, [x0, #24]
+    str w2, [x0, #28]
+    ret
+.cfi_endproc
+.size nvol_hchacha20, .-nvol_hchacha20
+
+.globl nvol_random_deterministic
+.type nvol_random_deterministic, %function
+nvol_random_deterministic:
+L.nvol_random_deterministic:
+.cfi_startproc
+    mov x4, x0
+    mov x9, x1
+    mov x3, x2
+    movz w10, #0
+    cmp x10, x9
+    b.hs .Lnvol_random_deterministic.L3
+    nop
+    nop
+.Lnvol_random_deterministic.L2:
+    strb wzr, [x4, x10]
+    add x10, x10, #1
+    cmp x10, x9
+    b.lo .Lnvol_random_deterministic.L2
+.Lnvol_random_deterministic.L3:
+    movz w5, #0
+    movz w6, #2068
+    mov x0, x4
+    mov x1, x4
+    mov x2, x9
+    b L.nvol_chacha_core_neon
+    ret
+.cfi_endproc
+.size nvol_random_deterministic, .-nvol_random_deterministic
 
 .p2align 3
 nvol_fntbl_teddy:

@@ -154,7 +154,15 @@ def check_function(f: ir.Function, mod: ir.Module = None) -> list:
     if unknown:
         return [f"{f.name}: secret names no parameter: {sorted(unknown)}"]
     if f.ifunc:
-        return [f"{f.name}: a ct function cannot dispatch (its targets would need the check)"]
+        # dispatch on the CPU only (public): every target ct, with the same parameters secret
+        errs = []
+        for cond, target in f.ifunc:
+            if cond is not None and not (isinstance(cond, ir.Prim) and cond.name.startswith("cpu_")):
+                errs.append(f"{f.name}: dispatch on something other than the CPU")
+            g = mod.fn(target) if mod is not None else None
+            if g is None or not g.ct or set(g.secret) != set(f.secret):
+                errs.append(f"{f.name}: dispatch target {target} is not ct with the same secrets")
+        return errs
     t = _Taint(f, mod)
     while t.block(f.body):
         t.errors.clear()
