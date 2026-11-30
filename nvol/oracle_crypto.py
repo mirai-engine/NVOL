@@ -8,6 +8,17 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 - ChaCha20 with the original 64-bit nonce and 64-bit counter: Bernstein's "ChaCha, a variant
   of Salsa20" (2008) and libsodium's `crypto_stream_chacha20`, which share RFC 8439's block
   function and differ only in the layout of words 12-15;
+- ChaCha8 and ChaCha12, and ChaCha with a 128-bit key: the same paper (8 and 12 rounds; the
+  constant "expand 16-byte k" and the key twice), checked against
+  draft-strombergson-chacha-test-vectors-01;
+- Salsa20 (20, 12 and 8 rounds): Bernstein's "Salsa20 specification" (2005), sections 3-10;
+  HSalsa20, XSalsa20 and XSalsa20-Poly1305 (`secretbox`): "Cryptography in NaCl" (2009),
+  sections 7-10;
+- libsodium's deterministic stream (`randombytes_buf_deterministic`): RFC 8439's ChaCha20
+  keyed by the seed with the nonce "LibsodiumDRG";
+- BLAKE2b and BLAKE2s: RFC 7693 (sections 2-3), with the parameter block of the BLAKE2 paper
+  (Aumasson, Neves, Wilcox-O'Hearn, Winnerlein, 2013) section 2.5 for the salt and
+  personalization that libsodium exposes;
 - AES-128/192/256: FIPS 197-upd1 (sections 4-5), the S-box computed from its definition
   (inverse in GF(2^8), then the affine map), not copied as a table;
 - CTR: SP 800-38A (section 6.5, appendix B.1's incrementing function on the low m bits);
@@ -21,7 +32,8 @@ Like `oracle.py`: the most obvious Python, independent of the IR and of the refe
 
 Nothing here is constant time or fast; it is what the kernels are checked against.
 Test vectors: tests/data/crypto/ (tests/test_oracle_crypto.py, test_oracle_aes.py,
-test_oracle_blake3.py, test_oracle_aegis.py, test_oracle_wycheproof.py).
+test_oracle_blake3.py, test_oracle_aegis.py, test_oracle_wycheproof.py,
+test_oracle_chacha_family.py).
 """
 import struct
 
@@ -41,10 +53,13 @@ def quarter_round(s: list, a: int, b: int, c: int, d: int) -> None:
     s[c] = (s[c] + s[d]) & MASK32; s[b] = rotl32(s[b] ^ s[c], 7)
 
 
-def rounds(s: list) -> list:
-    """20 rounds: 10 times a column round then a diagonal round."""
+def rounds(s: list, n: int = 20) -> list:
+    """n rounds (20; 12 and 8 for ChaCha12 and ChaCha8): n/2 times a column round then a
+    diagonal round."""
+    if n not in (8, 12, 20):
+        raise ValueError("ChaCha takes 8, 12 or 20 rounds")
     x = list(s)
-    for _ in range(10):
+    for _ in range(n // 2):
         quarter_round(x, 0, 4, 8, 12)
         quarter_round(x, 1, 5, 9, 13)
         quarter_round(x, 2, 6, 10, 14)
@@ -131,6 +146,59 @@ def xchacha20_original(key: bytes, counter: int, nonce24: bytes, data: bytes) ->
     if len(nonce24) != 24:
         raise ValueError("XChaCha20 takes a 24-byte nonce")
     return chacha20_original(hchacha20(key, nonce24[:16]), counter, nonce24[16:], data)
+
+
+TAU = (0x61707865, 0x3120646E, 0x79622D36, 0x6B206574)     # "expand 16-byte k"
+
+
+def _key_words(key: bytes) -> list:
+    """Words 0-11: the constant and the key; a 16-byte key goes in twice, after "expand
+    16-byte k" (as Salsa20's section 9)."""
+    if len(key) == 32:
+        return list(SIGMA) + _words(key)
+    if len(key) == 16:
+        return list(TAU) + _words(key) * 2
+    raise ValueError("ChaCha takes a 16- or 32-byte key")
+
+
+def chacha_block(key: bytes, counter: int, nonce: bytes, n: int = 20) -> bytes:
+    """The paper's block: a 16- or 32-byte key, a 64-bit counter, an 8-byte nonce, n rounds."""
+    if len(nonce) != 8 or not 0 <= counter < 1 << 64:
+        raise ValueError("ChaCha block: 8-byte nonce, 64-bit counter")
+    st = _key_words(key) + [counter & MASK32, counter >> 32] + _words(nonce)
+    x = rounds(st, n)
+    return struct.pack("<16I", *[(a + b) & MASK32 for a, b in zip(x, st)])
+
+
+def chacha(key: bytes, counter: int, nonce: bytes, data: bytes, n: int = 20) -> bytes:
+    """The paper's cipher (ChaCha8, ChaCha12, ChaCha20; the layout of chacha20_original)."""
+    return _xor(data, lambda c: chacha_block(key, c, nonce, n), counter, 1 << 64)
+
+
+def chacha_ietf(key: bytes, counter: int, nonce: bytes, data: bytes, n: int = 20) -> bytes:
+    """RFC 8439's layout (32-bit counter, 12-byte nonce) at n rounds: RustCrypto's ChaCha8
+    and ChaCha12."""
+    if len(nonce) != 12:
+        raise ValueError("12-byte nonce")
+    st0 = _state(key, [0] + _words(nonce))
+
+    def block(c):
+        st = st0[:12] + [c] + st0[13:]
+        x = rounds(st, n)
+        return struct.pack("<16I", *[(a + b) & MASK32 for a, b in zip(x, st)])
+    return _xor(data, block, counter, 1 << 32)
+
+
+DRG_NONCE = b"LibsodiumDRG"
+DRG_MAX = 1 << 38     # libsodium's randombytes_BYTES_MAX: 2^32 blocks
+
+
+def random_deterministic(seed: bytes, size: int) -> bytes:
+    """libsodium's randombytes_buf_deterministic: the ChaCha20 (RFC 8439) key stream from
+    counter 0 under the 32-byte seed and the nonce "LibsodiumDRG"."""
+    if len(seed) != 32 or not 0 <= size <= DRG_MAX:
+        raise ValueError("a 32-byte seed and at most 2^38 bytes")
+    return chacha20(seed, 0, DRG_NONCE, bytes(size))
 
 
 P1305 = (1 << 130) - 5
@@ -782,3 +850,220 @@ def aegis256_seal(key: bytes, nonce: bytes, ad: bytes, msg: bytes, tag_len: int 
 
 def aegis256_open(key: bytes, nonce: bytes, ad: bytes, ct: bytes, tag: bytes):
     return _aegis_open(_Aegis256, key, nonce, ad, ct, tag)
+
+
+# ---- Salsa20, HSalsa20, XSalsa20, XSalsa20-Poly1305 (Salsa20 specification; NaCl) ----
+# The specification's functions as it defines them, on lists of 16 words: quarterround (3),
+# rowround (4), columnround (5), doubleround (6), the hash (8), the expansion (9). Salsa20/12
+# and Salsa20/8 run 6 and 4 doublerounds (eSTREAM's reduced versions, libsodium's
+# crypto_stream_salsa2012 and _salsa208).
+
+def salsa_quarterround(y0: int, y1: int, y2: int, y3: int) -> tuple:
+    z1 = y1 ^ rotl32((y0 + y3) & MASK32, 7)
+    z2 = y2 ^ rotl32((z1 + y0) & MASK32, 9)
+    z3 = y3 ^ rotl32((z2 + z1) & MASK32, 13)
+    z0 = y0 ^ rotl32((z3 + z2) & MASK32, 18)
+    return z0, z1, z2, z3
+
+
+def salsa_rowround(y: list) -> list:
+    z = [0] * 16
+    z[0], z[1], z[2], z[3] = salsa_quarterround(y[0], y[1], y[2], y[3])
+    z[5], z[6], z[7], z[4] = salsa_quarterround(y[5], y[6], y[7], y[4])
+    z[10], z[11], z[8], z[9] = salsa_quarterround(y[10], y[11], y[8], y[9])
+    z[15], z[12], z[13], z[14] = salsa_quarterround(y[15], y[12], y[13], y[14])
+    return z
+
+
+def salsa_columnround(x: list) -> list:
+    y = [0] * 16
+    y[0], y[4], y[8], y[12] = salsa_quarterround(x[0], x[4], x[8], x[12])
+    y[5], y[9], y[13], y[1] = salsa_quarterround(x[5], x[9], x[13], x[1])
+    y[10], y[14], y[2], y[6] = salsa_quarterround(x[10], x[14], x[2], x[6])
+    y[15], y[3], y[7], y[11] = salsa_quarterround(x[15], x[3], x[7], x[11])
+    return y
+
+
+def salsa_doubleround(x: list) -> list:
+    return salsa_rowround(salsa_columnround(x))
+
+
+def _salsa_rounds(x: list, n: int) -> list:
+    if n not in (8, 12, 20):
+        raise ValueError("Salsa20 takes 8, 12 or 20 rounds")
+    z = list(x)
+    for _ in range(n // 2):
+        z = salsa_doubleround(z)
+    return z
+
+
+def salsa20_hash(b: bytes, n: int = 20) -> bytes:
+    """Section 8: Salsa20(x) = x + doubleround^10(x), word by word, little-endian."""
+    if len(b) != 64:
+        raise ValueError("the Salsa20 hash takes 64 bytes")
+    x = _words(b)
+    return struct.pack("<16I", *[(a + c) & MASK32 for a, c in zip(_salsa_rounds(x, n), x)])
+
+
+def _salsa_input(key: bytes, n16: bytes) -> list:
+    """Section 9's input: (sigma0, k0, sigma1, n, sigma2, k1, sigma3), or tau and k twice."""
+    if len(n16) != 16:
+        raise ValueError("16 bytes of nonce and counter")
+    if len(key) == 32:
+        c, k0, k1 = SIGMA, _words(key[:16]), _words(key[16:])
+    elif len(key) == 16:
+        c, k0, k1 = TAU, _words(key), _words(key)
+    else:
+        raise ValueError("Salsa20 takes a 16- or 32-byte key")
+    return [c[0]] + k0 + [c[1]] + _words(n16) + [c[2]] + k1 + [c[3]]
+
+
+def salsa20_expand(key: bytes, n16: bytes, n: int = 20) -> bytes:
+    """Section 9: Salsa20_k(n)."""
+    return salsa20_hash(struct.pack("<16I", *_salsa_input(key, n16)), n)
+
+
+def salsa20(key: bytes, counter: int, nonce: bytes, data: bytes, n: int = 20) -> bytes:
+    """Section 10: data XOR Salsa20_k(v, counter), Salsa20_k(v, counter + 1), ...; v the
+    8-byte nonce, the block number a 64-bit little-endian counter. n = 12 and 8 give
+    Salsa20/12 and Salsa20/8."""
+    if len(nonce) != 8:
+        raise ValueError("Salsa20 takes an 8-byte nonce")
+    return _xor(data, lambda c: salsa20_expand(key, nonce + struct.pack("<Q", c), n), counter,
+                1 << 64)
+
+
+def hsalsa20(key: bytes, n16: bytes) -> bytes:
+    """NaCl section 7 (and its "core_salsa20 vs. core_hsalsa20" check): Salsa20's 20 rounds on
+    the expansion input without the final addition, output words 0, 5, 10, 15, 6, 7, 8, 9
+    (the diagonal, then the input's nonce positions)."""
+    if len(key) != 32:
+        raise ValueError("HSalsa20 takes a 32-byte key")
+    z = _salsa_rounds(_salsa_input(key, n16), 20)
+    return struct.pack("<8I", *[z[i] for i in (0, 5, 10, 15, 6, 7, 8, 9)])
+
+
+def xsalsa20(key: bytes, nonce24: bytes, data: bytes, counter: int = 0) -> bytes:
+    """NaCl section 7: Salsa20 under HSalsa20(k, n[0:16]) with the nonce n[16:24]."""
+    if len(nonce24) != 24:
+        raise ValueError("XSalsa20 takes a 24-byte nonce")
+    return salsa20(hsalsa20(key, nonce24[:16]), counter, nonce24[16:], data)
+
+
+def secretbox_seal(key: bytes, nonce24: bytes, msg: bytes):
+    """NaCl section 9 (crypto_secretbox_xsalsa20poly1305): the XSalsa20 stream's first 32
+    bytes are the Poly1305 key, the rest encrypts the message; (ciphertext, tag), the tag over
+    the ciphertext alone. NaCl's API pads with 32 zero bytes in and 16 out; libsodium's
+    crypto_secretbox_easy writes tag || ciphertext."""
+    s = xsalsa20(key, nonce24, bytes(32) + msg)
+    return s[32:], poly1305(s[:32], s[32:])
+
+
+def secretbox_open(key: bytes, nonce24: bytes, ct: bytes, tag: bytes):
+    """The message, or None when the tag does not match (no plaintext is released)."""
+    if poly1305(xsalsa20(key, nonce24, bytes(32)), ct) != tag:
+        return None
+    return xsalsa20(key, nonce24, bytes(32) + ct)[32:]
+
+
+# ---- BLAKE2b and BLAKE2s (RFC 7693) ----
+# The RFC's G (3.1), F (3.2) and the hash (3.3), for both widths from one table each: word
+# size, rounds, rotations, IV. The parameter block (the BLAKE2 paper's 2.5; the RFC's
+# p[0] = 0x0101kknn) carries digest length, key length, fanout 1, depth 1, then the salt in
+# h[4..5] and the personalization in h[6..7], zero unless given.
+
+B2_SIGMA = (
+    (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+    (14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3),
+    (11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4),
+    (7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8),
+    (9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13),
+    (2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9),
+    (12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11),
+    (13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10),
+    (6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5),
+    (10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0),
+)   # RFC 7693 2.7
+
+B2B_IV = (0x6A09E667F3BCC908, 0xBB67AE8584CAA73B, 0x3C6EF372FE94F82B, 0xA54FF53A5F1D36F1,
+          0x510E527FADE682D1, 0x9B05688C2B3E6C1F, 0x1F83D9ABFB41BD6B, 0x5BE0CD19137E2179)
+B2S_IV = (0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+          0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19)
+
+
+class _B2:
+    """One width of BLAKE2 (RFC 7693 2.1): w bits a word, r rounds, rotations R1-R4, a block
+    of 16 words, up to half a block of digest and of key."""
+    def __init__(self, w, r, rot, iv, code):
+        self.w, self.r, self.rot, self.iv, self.code = w, r, rot, iv, code
+        self.mask = (1 << w) - 1
+        self.bb = 2 * w            # 16 words of w/8 bytes
+
+    def rotr(self, x, n):
+        return ((x >> n) | (x << (self.w - n))) & self.mask
+
+    def g(self, v, a, b, c, d, x, y):
+        r1, r2, r3, r4 = self.rot
+        m = self.mask
+        v[a] = (v[a] + v[b] + x) & m; v[d] = self.rotr(v[d] ^ v[a], r1)
+        v[c] = (v[c] + v[d]) & m;     v[b] = self.rotr(v[b] ^ v[c], r2)
+        v[a] = (v[a] + v[b] + y) & m; v[d] = self.rotr(v[d] ^ v[a], r3)
+        v[c] = (v[c] + v[d]) & m;     v[b] = self.rotr(v[b] ^ v[c], r4)
+
+    def f(self, h, block, t, last):
+        """3.2: the compression of one block; t the byte counter (2w bits)."""
+        m = list(struct.unpack("<16" + self.code, block))
+        v = list(h) + list(self.iv)
+        v[12] ^= t & self.mask
+        v[13] ^= t >> self.w
+        if last:
+            v[14] ^= self.mask
+        for i in range(self.r):
+            s = B2_SIGMA[i % 10]
+            self.g(v, 0, 4, 8, 12, m[s[0]], m[s[1]])
+            self.g(v, 1, 5, 9, 13, m[s[2]], m[s[3]])
+            self.g(v, 2, 6, 10, 14, m[s[4]], m[s[5]])
+            self.g(v, 3, 7, 11, 15, m[s[6]], m[s[7]])
+            self.g(v, 0, 5, 10, 15, m[s[8]], m[s[9]])
+            self.g(v, 1, 6, 11, 12, m[s[10]], m[s[11]])
+            self.g(v, 2, 7, 8, 13, m[s[12]], m[s[13]])
+            self.g(v, 3, 4, 9, 14, m[s[14]], m[s[15]])
+        return [h[i] ^ v[i] ^ v[i + 8] for i in range(8)]
+
+    def hash(self, data, nn, key, salt, person):
+        half = self.bb // 2
+        if not 1 <= nn <= half or len(key) > half:
+            raise ValueError("digest 1..%d bytes, key at most %d" % (half, half))
+        wb = self.w // 8
+        if len(salt) not in (0, 2 * wb) or len(person) not in (0, 2 * wb):
+            raise ValueError("salt and personalization are %d bytes" % (2 * wb))
+        h = list(self.iv)
+        h[0] ^= 0x01010000 ^ (len(key) << 8) ^ nn
+        for i, extra in ((4, salt), (6, person)):
+            for j in range(len(extra) // wb):
+                h[i + j] ^= int.from_bytes(extra[j * wb:(j + 1) * wb], "little")
+        d = (key + bytes(self.bb - len(key)) if key else b"") + data
+        nblocks = max(1, (len(d) + self.bb - 1) // self.bb)
+        for i in range(nblocks - 1):
+            h = self.f(h, d[i * self.bb:(i + 1) * self.bb], (i + 1) * self.bb, False)
+        tail = d[(nblocks - 1) * self.bb:]
+        h = self.f(h, tail + bytes(self.bb - len(tail)), len(d), True)
+        return struct.pack("<8" + self.code, *h)[:nn]
+
+
+_B2B = _B2(64, 12, (32, 24, 16, 63), B2B_IV, "Q")
+_B2S = _B2(32, 10, (16, 12, 8, 7), B2S_IV, "I")
+
+
+def blake2b(data: bytes, out_len: int = 64, key: bytes = b"", salt: bytes = b"",
+            person: bytes = b"") -> bytes:
+    """RFC 7693: BLAKE2b, 1-64 bytes of digest, a key of up to 64 bytes; salt and
+    personalization 16 bytes each (libsodium's crypto_generichash_blake2b_salt_personal)."""
+    return _B2B.hash(data, out_len, key, salt, person)
+
+
+def blake2s(data: bytes, out_len: int = 32, key: bytes = b"", salt: bytes = b"",
+            person: bytes = b"") -> bytes:
+    """RFC 7693: BLAKE2s, 1-32 bytes of digest, a key of up to 32 bytes; salt and
+    personalization 8 bytes each."""
+    return _B2S.hash(data, out_len, key, salt, person)

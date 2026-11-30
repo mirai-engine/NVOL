@@ -37,7 +37,13 @@ their own terms.
   `testvectors_v1/` files, copied as is: `aegis128L_test`, `aegis256_test`, `aes_gcm_test`,
   `aes_xts_test`, `chacha20_counter_test`, `chacha20_poly1305_test`,
   `xchacha20_poly1305_test`. The Apache-2.0 text is [LICENSE-APACHE](LICENSE-APACHE).
+- **BLAKE2 `ed1974e`** (CC0-1.0, its `COPYING`; © 2012 Samuel Neves),
+  <https://github.com/BLAKE2/BLAKE2>. `tests/data/crypto/blake2-kat.json` holds the blake2b
+  and blake2s entries of `testvectors/blake2-kat.json`, their inputs and keys (the bytes 0, 1,
+  2, ...) stored as lengths by `extract_family_vectors.py`.
 - RFC 8439 and draft-irtf-cfrg-xchacha-03 (the IETF): `rfc8439.json`, `xchacha-03.json`.
+- draft-strombergson-chacha-test-vectors-01 (the IETF), RFC 7693 (the IETF), Bernstein's
+  "Salsa20 specification" and "Cryptography in NaCl": `chacha-family.json`.
 - draft-irtf-cfrg-aegis-aead-18 (the IRTF): `aegis-18.json`.
 - FIPS 197-upd1, SP 800-38A and NIST CAVP's KAT_AES, GCM and XTS files (NIST):
   `aes-fips197.json`, `aes-sp800-38a.json`, `aes-cavp-kat.json`, `aes-cavp-gcm.json`,
