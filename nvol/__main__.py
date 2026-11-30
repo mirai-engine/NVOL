@@ -1,7 +1,7 @@
 """NVOL command line.
 
     python -m nvol gen   --lang c,cpp,rust,python,odin,nasm,masm,gas --out generated/
-    python -m nvol check [--cases N]        # interpreter vs oracle
+    python -m nvol check [--cases N]        # interpreter vs oracle, constant-time checks
     python -m nvol list                     # kernels, primitives, ISAs
 """
 from __future__ import annotations
@@ -347,7 +347,20 @@ def check(mod, cases: int, seed: int) -> int:
     rc = check_memmem(mod, cases * 8, seed) if any(k == "memmem" for k, _, _ in mod.api) else 0
     rc |= check_teddy(mod, cases * 4, seed) if any(k == "teddy" for k, _, _ in mod.api) else 0
     rc |= check_byteset(mod, cases * 4, seed) if any(f.name == "nvol_find_byteset_raw" for f in mod.functions) else 0
+    rc |= check_ct(mod)
     return 1 if bad or rc else 0
+
+
+def check_ct(mod) -> int:
+    """Constant time (docs/CRYPTO_API.md): the IR of every ct function."""
+    from . import ctcheck
+    arch = getattr(mod, "arch", "x86_64")
+    cts = [f for f in mod.functions if f.ct]
+    errors = ctcheck.check_module(mod)
+    for e in errors:
+        print(f"CONSTANT TIME [{arch}] {e}")
+    print(f"[{arch}] constant time, IR: {len(cts)} ct functions, {len(errors)} violations")
+    return 1 if errors else 0
 
 
 def main(argv=None) -> int:
