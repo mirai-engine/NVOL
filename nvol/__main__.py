@@ -352,15 +352,19 @@ def check(mod, cases: int, seed: int) -> int:
 
 
 def check_ct(mod) -> int:
-    """Constant time (docs/CRYPTO_API.md): the IR of every ct function."""
+    """Constant time (docs/CRYPTO_API.md): the IR, then NVOL's machine code, of every ct function."""
     from . import ctcheck
+    from .asm import ctcheck as asm_ctcheck
     arch = getattr(mod, "arch", "x86_64")
     cts = [f for f in mod.functions if f.ct]
-    errors = ctcheck.check_module(mod)
-    for e in errors:
-        print(f"CONSTANT TIME [{arch}] {e}")
-    print(f"[{arch}] constant time, IR: {len(cts)} ct functions, {len(errors)} violations")
-    return 1 if errors else 0
+    rc = 0
+    for layer, check in (("IR", ctcheck.check_module), ("asm", asm_ctcheck.check_module)):
+        errors = check(mod)
+        for e in errors:
+            print(f"CONSTANT TIME [{arch}] {layer}: {e}")
+        print(f"[{arch}] constant time, {layer}: {len(cts)} ct functions, {len(errors)} violations")
+        rc |= 1 if errors else 0
+    return rc
 
 
 def main(argv=None) -> int:
