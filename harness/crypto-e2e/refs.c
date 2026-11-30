@@ -13,6 +13,18 @@
 //          gcm128, gcm192, gcm256 (intel-ipsec-mb, any IV length, the tag length of TAG,
 //          or TAGLEN for seal, given as a sixth argument)
 //   blake3        MSG OUTLEN | blake3_keyed KEY MSG OUTLEN | blake3_derive CONTEXT MSG OUTLEN
+//   salsa20       KEY NONCE8 CTR64 MSG         crypto_stream_salsa20_xor_ic
+//   salsa2012, salsa208  KEY NONCE8 MSG        crypto_stream_salsa2012_xor, _salsa208_xor
+//                                              (from block 0: libsodium has no _ic for them)
+//   xsalsa20      KEY NONCE24 CTR64 MSG        crypto_stream_xsalsa20_xor_ic
+//   hsalsa20      KEY IN16                     crypto_core_hsalsa20
+//   seal_secretbox KEY NONCE24 MSG             crypto_secretbox_detached: CT || TAG
+//   open_secretbox KEY NONCE24 CT TAG          crypto_secretbox_open_detached: MSG or FAIL
+//   drg           SEED SIZE                    randombytes_buf_deterministic
+//   blake2b_sodium MSG OUTLEN KEY SALT PERSON  crypto_generichash_blake2b_salt_personal
+//                                              (OUTLEN 16-64, KEY empty or 16-64 bytes)
+//   blake2b, blake2s  MSG OUTLEN KEY SALT PERSON  BLAKE2's own SSE4.1 code (sse/), any lengths
+//   (SALT, PERSON: "-" for none)
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +32,7 @@
 #include <sodium.h>
 #include <intel-ipsec-mb.h>
 #include "blake3.h"
+#include "blake2.h"     // BLAKE2's sse/: blake2b.c and blake2s.c
 
 static IMB_MGR *mgr;
 enum { MAXARG = 8 };
@@ -168,6 +181,123 @@ static void blake3_op(const char *op, int argc) {
     free(out);
 }
 
+// BLAKE2's parameter block (sse/blake2.h), filled as its init_key does, plus salt and
+// personalization; the key block as its init_key feeds it
+static void blake2b_op(int argc) {
+    need(argc, 6, 0, 0);
+    size_t outlen = (size_t)le(2);
+    if (!outlen || outlen > BLAKE2B_OUTBYTES || alen[3] > BLAKE2B_KEYBYTES) die("blake2: lengths");
+    blake2b_param P;
+    memset(&P, 0, sizeof P);
+    P.digest_length = (uint8_t)outlen;
+    P.key_length = (uint8_t)alen[3];
+    P.fanout = 1;
+    P.depth = 1;
+    if (alen[4] && alen[4] != sizeof P.salt) die("blake2: salt length");
+    if (alen[5] && alen[5] != sizeof P.personal) die("blake2: person length");
+    if (alen[4]) memcpy(P.salt, arg[4], alen[4]);
+    if (alen[5]) memcpy(P.personal, arg[5], alen[5]);
+    blake2b_state S;
+    if (blake2b_init_param(&S, &P) < 0) die("blake2: init");
+    if (alen[3]) {
+        uint8_t block[BLAKE2B_BLOCKBYTES] = {0};
+        memcpy(block, arg[3], alen[3]);
+        blake2b_update(&S, block, sizeof block);
+    }
+    blake2b_update(&S, arg[1], alen[1]);
+    unsigned char out[BLAKE2B_OUTBYTES];
+    if (blake2b_final(&S, out, outlen) < 0) die("blake2: final");
+    put(out, outlen);
+}
+
+static void blake2s_op(int argc) {
+    need(argc, 6, 0, 0);
+    size_t outlen = (size_t)le(2);
+    if (!outlen || outlen > BLAKE2S_OUTBYTES || alen[3] > BLAKE2S_KEYBYTES) die("blake2: lengths");
+    blake2s_param P;
+    memset(&P, 0, sizeof P);
+    P.digest_length = (uint8_t)outlen;
+    P.key_length = (uint8_t)alen[3];
+    P.fanout = 1;
+    P.depth = 1;
+    if (alen[4] && alen[4] != sizeof P.salt) die("blake2: salt length");
+    if (alen[5] && alen[5] != sizeof P.personal) die("blake2: person length");
+    if (alen[4]) memcpy(P.salt, arg[4], alen[4]);
+    if (alen[5]) memcpy(P.personal, arg[5], alen[5]);
+    blake2s_state S;
+    if (blake2s_init_param(&S, &P) < 0) die("blake2: init");
+    if (alen[3]) {
+        uint8_t block[BLAKE2S_BLOCKBYTES] = {0};
+        memcpy(block, arg[3], alen[3]);
+        blake2s_update(&S, block, sizeof block);
+    }
+    blake2s_update(&S, arg[1], alen[1]);
+    unsigned char out[BLAKE2S_OUTBYTES];
+    if (blake2s_final(&S, out, outlen) < 0) die("blake2: final");
+    put(out, outlen);
+}
+
+static int family_op(const char *op, int argc) {
+    unsigned char out[64];
+    if (!strcmp(op, "salsa20") || !strcmp(op, "xsalsa20")) {
+        int x = op[0] == 'x';
+        need(argc, 5, 32, x ? 24 : 8);
+        unsigned char *c = malloc(alen[4] + 1);
+        if (x) crypto_stream_xsalsa20_xor_ic(c, arg[4], alen[4], arg[2], le(3), arg[1]);
+        else crypto_stream_salsa20_xor_ic(c, arg[4], alen[4], arg[2], le(3), arg[1]);
+        put(c, alen[4]);
+        free(c);
+    } else if (!strcmp(op, "salsa2012") || !strcmp(op, "salsa208")) {
+        need(argc, 4, 32, 8);
+        unsigned char *c = malloc(alen[3] + 1);
+        if (!strcmp(op, "salsa2012")) crypto_stream_salsa2012_xor(c, arg[3], alen[3], arg[2], arg[1]);
+        else crypto_stream_salsa208_xor(c, arg[3], alen[3], arg[2], arg[1]);
+        put(c, alen[3]);
+        free(c);
+    } else if (!strcmp(op, "hsalsa20")) {
+        need(argc, 3, 32, 16);
+        crypto_core_hsalsa20(out, arg[2], arg[1], NULL);
+        put(out, 32);
+    } else if (!strcmp(op, "seal_secretbox")) {
+        need(argc, 4, 32, 24);
+        unsigned char *c = malloc(alen[3] + 16);
+        crypto_secretbox_detached(c, c + alen[3], arg[3], alen[3], arg[2], arg[1]);
+        put(c, alen[3] + 16);
+        free(c);
+    } else if (!strcmp(op, "open_secretbox")) {
+        need(argc, 5, 32, 24);
+        if (alen[4] != 16) die("secretbox: tag length");
+        unsigned char *m = malloc(alen[3] + 1);
+        if (crypto_secretbox_open_detached(m, arg[3], arg[4], alen[3], arg[2], arg[1]))
+            puts("FAIL");
+        else
+            put(m, alen[3]);
+        free(m);
+    } else if (!strcmp(op, "drg")) {
+        need(argc, 3, 32, 0);
+        size_t n = (size_t)le(2);
+        unsigned char *b = malloc(n + 1);
+        randombytes_buf_deterministic(b, n, arg[1]);
+        put(b, n);
+        free(b);
+    } else if (!strcmp(op, "blake2b_sodium")) {
+        need(argc, 6, 0, 0);
+        size_t outlen = (size_t)le(2);
+        if (crypto_generichash_blake2b_salt_personal(out, outlen, arg[1], alen[1],
+                alen[3] ? arg[3] : NULL, alen[3], alen[4] ? arg[4] : NULL,
+                alen[5] ? arg[5] : NULL))
+            die("crypto_generichash_blake2b_salt_personal refused");
+        put(out, outlen);
+    } else if (!strcmp(op, "blake2b")) {
+        blake2b_op(argc);
+    } else if (!strcmp(op, "blake2s")) {
+        blake2s_op(argc);
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     if (sodium_init() < 0) die("sodium_init");
     if (!crypto_aead_aes256gcm_is_available()) die("libsodium's AES-256-GCM needs AES-NI");
@@ -209,7 +339,7 @@ int main(void) {
             put(out, 16);
         } else if (!strncmp(op, "blake3", 6)) {
             blake3_op(op, argc);
-        } else if (!sodium_aead(op, argc) && !ipsec_gcm(op, argc)) {
+        } else if (!family_op(op, argc) && !sodium_aead(op, argc) && !ipsec_gcm(op, argc)) {
             die("unknown operation");
         }
     }

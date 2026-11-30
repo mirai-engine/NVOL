@@ -5,7 +5,7 @@
 #
 #   bash harness/crypto-e2e/setup.sh           # clone (once), build, and build $W/bench
 #   $W/bench [substring]                       # every row, or only the ops containing it
-#   bash harness/crypto-e2e/oracle-diff.sh     # the oracle against the three (oracle_diff.py)
+#   bash harness/crypto-e2e/oracle-diff.sh     # the oracle against them (oracle_diff.py)
 #
 # Needs git, gcc, cmake, nasm, make. Clones are made here, not copied from a Windows checkout,
 # whose CRLF endings break libsodium's configure.
@@ -23,6 +23,9 @@ clone() {   # name tag url commit
 clone libsodium      1.0.22-RELEASE https://github.com/jedisct1/libsodium.git    77e1ce5d6dee871c49ef211222ba18ef0c486bda
 clone intel-ipsec-mb v3.0.1         https://github.com/intel/intel-ipsec-mb.git  0d026dc7e53061e53554d1121a641dad8df344b4
 clone BLAKE3         1.8.8          https://github.com/BLAKE3-team/BLAKE3.git    282d06646f0f47d90091e3413d0be2ba5bee3b1e
+# BLAKE2's reference and SSE code (oracle-diff.sh compiles sse/ itself): no release tag since
+# 20190724, so master at its last commit
+clone BLAKE2         master         https://github.com/BLAKE2/BLAKE2.git         ed1974ea83433eba7b2d95c5dcd9ac33cb847913
 
 if [ ! -f "$W/libsodium/src/libsodium/.libs/libsodium.a" ]; then
   (cd "$W/libsodium" && ./configure --disable-shared --enable-static CFLAGS="-O3 -march=native" \
