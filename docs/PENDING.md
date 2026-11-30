@@ -807,12 +807,24 @@ mostly new primitives, in the current style (each primitive names its lane width
   which is fastest here, operation | reference | NVOL | item); AVX-512 and VAES paths listed as
   beyond this hardware (item 45, SDE); licenses (ISC, BSD-3, CC0/Apache-2.0) for
   `THIRD_PARTY_NOTICES.md`.
-- **C1. `feat/crypto-ct`:** oracles from the specifications (RFC 8439, XChaCha draft, FIPS 197,
-  SP 800-38A/D, IEEE 1619, the AEGIS draft, the BLAKE3 spec), their vectors and C2SP Wycheproof
-  in `tests/data/crypto/`; constant time checked three ways (an IR check of `ct` functions: no
-  branch, index or cmov on secret-derived values; an asm check of the generated x86-64 and A64;
-  valgrind memcheck with the key marked undefined); API rules (constant-time tag compare, no
-  plaintext released on a bad tag, `wipe` for key state, no nonce generation inside NVOL).
+- **C1. `feat/crypto-ct`. Done 2026-11-30** (on the branch, waiting for its merge):
+  - the oracles, pure Python in `nvol/oracle_crypto.py` from the specifications: ChaCha20, Poly1305
+    and the RFC 8439 AEAD, XChaCha20 (the draft), AES with CTR and GCM (FIPS 197, SP 800-38A/D),
+    XTS-AES (IEEE 1619), AEGIS-128L and AEGIS-256 (draft 18), BLAKE3 (keyed, derive_key, XOF);
+    each with its document's vectors in `tests/data/crypto/` (NIST CAVP for AES, GCM and XTS,
+    BLAKE3's `test_vectors.json`) and C2SP Wycheproof (the AEADs, ChaCha20, XTS);
+  - the differential against the references (`harness/crypto-e2e/oracle-diff.sh`, built in
+    WSL): libsodium, intel-ipsec-mb (GCM 128/192/256 with any IV length) and BLAKE3, random
+    lengths around every block edge, 9600/9600 equal at 300 cases; it alone catches an
+    XChaCha20 subkey taken from the wrong nonce half, which every vector passes;
+  - the rules, `docs/CRYPTO_API.md`: secrets and public values, tags compared with the new
+    `nvol_ct_eq`, no plaintext from a failed open, key state in the caller's buffers wiped with
+    `nvol_wipe`, no nonce generation (each specification's random-nonce limit);
+  - constant time in three layers, each with a seeded early exit in `nvol_ct_eq` as its red
+    check: the IR (`nvol/ctcheck.py`) and NVOL's machine code for System V, Win64 and AAPCS64
+    (`nvol/asm/ctcheck.py`), both in `python -m nvol check`; valgrind memcheck on 11 x86-64
+    builds of every language (`harness/ct/`, the verify step `ct`, WSL archlinux). aarch64 is
+    not run under valgrind (no valgrind under QEMU's user mode); the second layer covers it.
 - **C2. `feat/ir-lanes32`:** `vadd32`, `vadd64`, `vrotl32`, u64 and byte shifts, `vpshufd`,
   `vperm2i128`, 32/64-bit unpacks, `vsplat32`, `vconst32`, `vmuludq`, `vbswap128`; scalar
   `rotl32/rotr32/rotl64`, `mul64x64_128`, `adc64`, `bswap32/64`.
