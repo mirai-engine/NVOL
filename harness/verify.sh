@@ -10,21 +10,22 @@
 # --changed takes the files that differ from REV (default HEAD: the uncommitted changes,
 # untracked files included; e.g. `--changed HEAD~1` checks the last commit) and maps them to
 # steps:
-#   nvol/ (the generator)                 check, pytest (it also checks generated/ is in sync)
-#   generated/c/                          pytest, cpp-a64, asm-a64
-#   generated/cpp/                        cpp, cpp-a64
-#   generated/rust/                       rust, rust-a64
-#   generated/odin/                       odin, odin-a64
+#   nvol/ (the generator)                 check, pytest (it also checks generated/ is in sync), ct
+#   generated/c/                          pytest, cpp-a64, asm-a64, ct
+#   generated/cpp/                        cpp, cpp-a64, ct
+#   generated/rust/                       rust, rust-a64, ct
+#   generated/odin/                       odin, odin-a64, ct
 #   generated/python/                     pytest
-#   generated/nasm/, masm/, gas/ x86_64   asm, asm-sysv, pytest
+#   generated/nasm/, masm/, gas/ x86_64   asm, asm-sysv, pytest, ct
 #   generated/gas/ aarch64, gas/nvol.c    asm-a64 (gas/nvol.c: also asm, asm-sysv)
-#   tests/                                pytest, asm-sysv, asm-a64
+#   tests/                                pytest, asm-sysv, asm-a64, ct
 #   harness/rust/, harness/run-aarch64.sh rust, rust-a64
 #   harness/odin/                         odin, odin-a64
 #   harness/cpp/                          cpp, cpp-a64, asm-a64 (the aarch64 sysroot)
 #   harness/asm/run-sysv.sh               asm-sysv
 #   harness/asm/run-a64.sh                asm-a64
 #   harness/asm/assemble.py, build_msvc.py, smoke.py   asm, asm-sysv, asm-a64
+#   harness/ct/                           ct
 #   docs/, *.md, archive/ (nothing builds it), harness/*-e2e/, the measurement tools in
 #   harness/asm/ and harness/parity/, harness/c/compile_commands.py       nothing
 #   anything else (harness/verify.sh, pyproject.toml, ...)            every step
@@ -61,6 +62,11 @@
 #             and Clang give the same bytes, the committed generated/gas library built and
 #             smoke-tested, then test_asm and the native suites under QEMU (emulated:
 #             correctness only)
+#   ct        constant time, the third layer of docs/CRYPTO_API.md: harness/ct/run-valgrind.sh,
+#             the ct functions of the C (GCC, Clang), C++, NVOL's System V assembly (NASM,
+#             GNU as), Rust and Odin run under valgrind memcheck with their secrets marked
+#             undefined; natively on Linux or through WSL (CT_DISTRO, default archlinux:
+#             needs valgrind, gcc, g++, clang, nasm, binutils, rustc, odin there)
 #
 # A step passes only on exit status 0 of its own command; nothing is decided by
 # reading its output. A step that cannot run (tool missing) is SKIPPED and makes
@@ -71,29 +77,30 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-STEPS="check pytest c-clang c-msvc cpp cpp-a64 rust rust-a64 odin odin-a64 asm asm-sysv asm-a64"
+STEPS="check pytest c-clang c-msvc cpp cpp-a64 rust rust-a64 odin odin-a64 asm asm-sysv asm-a64 ct"
 
 # the files that differ from $1 (tracked changes and untracked files) -> the steps they reach
 changed_steps() {
     local rev=$1 f out=""
     for f in $( { git diff --name-only "$rev" --; git ls-files --others --exclude-standard; } | sort -u); do
         case $f in
-            nvol/*)                              out+=" check pytest c-clang c-msvc" ;;
-            generated/c/*)                       out+=" pytest c-clang c-msvc cpp-a64 asm-a64" ;;
-            generated/cpp/*)                     out+=" cpp cpp-a64" ;;
-            generated/rust/*)                    out+=" rust rust-a64" ;;
-            generated/odin/*)                    out+=" odin odin-a64" ;;
+            nvol/*)                              out+=" check pytest c-clang c-msvc ct" ;;
+            generated/c/*)                       out+=" pytest c-clang c-msvc cpp-a64 asm-a64 ct" ;;
+            generated/cpp/*)                     out+=" cpp cpp-a64 ct" ;;
+            generated/rust/*)                    out+=" rust rust-a64 ct" ;;
+            generated/odin/*)                    out+=" odin odin-a64 ct" ;;
             generated/python/*)                  out+=" pytest" ;;
-            generated/gas/nvol.c|generated/gas/nvol.h)  out+=" asm asm-sysv asm-a64" ;;
+            generated/gas/nvol.c|generated/gas/nvol.h)  out+=" asm asm-sysv asm-a64 ct" ;;
             generated/gas/*aarch64*)             out+=" asm-a64" ;;
-            generated/nasm/*|generated/masm/*|generated/gas/*)  out+=" asm asm-sysv pytest" ;;
-            tests/*)                             out+=" pytest c-clang c-msvc asm-sysv asm-a64" ;;
+            generated/nasm/*|generated/masm/*|generated/gas/*)  out+=" asm asm-sysv pytest ct" ;;
+            tests/*)                             out+=" pytest c-clang c-msvc asm-sysv asm-a64 ct" ;;
             harness/rust/*|harness/run-aarch64.sh)  out+=" rust rust-a64" ;;
             harness/odin/*)                      out+=" odin odin-a64" ;;
             harness/cpp/*)                       out+=" cpp cpp-a64 asm-a64" ;;
             harness/asm/run-sysv.sh)             out+=" asm-sysv" ;;
             harness/c/run-clang.sh)              out+=" c-clang" ;;
             harness/asm/run-a64.sh)              out+=" asm-a64" ;;
+            harness/ct/*)                        out+=" ct" ;;
             harness/asm/build_msvc.py)           out+=" asm asm-sysv asm-a64 c-msvc" ;;
             harness/asm/assemble.py|harness/asm/smoke.py)
                                                  out+=" asm asm-sysv asm-a64" ;;
@@ -235,6 +242,18 @@ c_msvc() {
 odin_native() { odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:speed; }
 odin_a64() { need_qemu && bash "$ROOT/harness/odin/run-aarch64.sh"; }
 asm_a64() { need_qemu && linux_sh "$ROOT/harness/asm/run-a64.sh"; }
+# valgrind, rustc and odin: in archlinux, not in Alpine (WSL_DISTRO, the QEMU steps' distro)
+ct_valgrind() {
+    local script="$ROOT/harness/ct/run-valgrind.sh"
+    if [[ "$(uname -s)" == Linux ]]; then sh "$script"
+    elif command -v wsl >/dev/null 2>&1; then
+        local win path
+        win=$(cygpath -w "$script" 2>/dev/null || echo "$script")
+        path=$(echo "$win" | sed -E 's#^([A-Za-z]):#/mnt/\L\1#; s#\\#/#g')
+        MSYS_NO_PATHCONV=1 wsl -d "${CT_DISTRO:-archlinux}" -- sh "$path"
+    else echo "no Linux and no WSL"; return 1
+    fi
+}
 
 # one worker per CPU when pytest-xdist is installed (each worker builds its own libraries);
 # PYTEST_K narrows it to the tests whose names match that -k expression
@@ -259,6 +278,7 @@ step odin-a64 odin    odin_a64
 step asm      nasm    asm_win
 step asm-sysv ""      asm_sysv
 step asm-a64  ""      asm_a64
+step ct       ""      ct_valgrind
 
 echo
 echo "passed:  ${passed[*]:-none}"
