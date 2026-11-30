@@ -839,7 +839,13 @@ mostly new primitives, in the current style (each primitive names its lane width
   rounds, eSTREAM's for Salsa20, the NaCl paper's, BLAKE2's `blake2-kat.json`), and the
   differential against libsodium (Salsa20, XSalsa20, `secretbox`, BLAKE2b, the deterministic
   stream), RustCrypto's `chacha20` (8 and 12 rounds) and BLAKE2's reference (BLAKE2s).
-- **C2. `feat/ir-lanes32`:** `vadd32`, `vadd64`, `vrotl32` (any amount: 16, 12, 8, 7 for
+- **C2. `feat/ir-lanes32`. Done 2026-11-30** (b2e8b75, from `feat/crypto-ct`): `nvol/lanes.py`
+  generates every family for all of its immediates (shifts, rotations, byte shifts, `vshuf32`,
+  `vperm128`, unpacks, `vadd32`, `vmuludq`, `vsplat32`, `vconst32x4/x8`; scalar rotations,
+  `bswap32/64`, `mulhi64`) in every language and NVOL's assembly, tested in C, asm (three
+  syntaxes, System V, NEON under QEMU) and the asm ct check, and run by hand in NEON C, Rust and
+  Odin. Left out: `adc64` (C4 decides its form: the IR has no two-result primitive) and
+  `vbswap128` (`vshuffle` with a constant). The plan was: `vadd32`, `vadd64`, `vrotl32` (any amount: 16, 12, 8, 7 for
   ChaCha, 7, 9, 13, 18 for Salsa20, 16, 12, 8, 7 right for BLAKE2s), `vrotr64` (32, 24, 16, 63
   for BLAKE2b), u64 and byte shifts, `vpshufd`, `vperm2i128`, 32/64-bit unpacks, `vsplat32`,
   `vconst32`, `vmuludq`, `vbswap128`; scalar `rotl32/rotr32/rotl64/rotr64`, `mul64x64_128`,
