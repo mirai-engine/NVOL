@@ -399,6 +399,11 @@ class A64Lower(Lower):
             d = self.new()
             self.emit("rev", [Reg(d, w), Reg(a, w)], defs=[d], uses=[a])
             return d
+        if n == "barrier64":                # nothing to hide from: NVOL's own code
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.mov(d, a)
+            return d
         if n == "mulhi64":
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             d = self.new()

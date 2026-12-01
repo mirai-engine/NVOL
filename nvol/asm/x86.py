@@ -492,6 +492,11 @@ class X86Lower(Lower):
             self.mov(d, a, w)
             self.emit("bswap", [Reg(d, w)], defs=[d], uses=[d])
             return d
+        if n == "barrier64":                # nothing to hide from: NVOL's own code
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.mov(d, a)
+            return d
         if n == "mulhi64":                  # mul: rdx:rax = rax * src
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             self.mov(RAX, a)

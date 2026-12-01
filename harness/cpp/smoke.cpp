@@ -127,9 +127,57 @@ static void poly1305() {
     }
 }
 
+// ChaCha20-Poly1305 (RFC 8439 2.8) against the references above; XChaCha20-Poly1305 by its round
+// trip; for both, a changed tag is refused with the output zeroed
+static void aead() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x2545F4914F6CDD1Du;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 15, 16, 17, 64, 255, 256, 257, 513, 1031}) {
+        for (int x = 0; x < 2; x++) {
+            std::uint8_t key[32], nonce[24], tag[16];
+            for (auto &b : key) b = rnd();
+            for (auto &b : nonce) b = rnd();
+            std::vector<std::uint8_t> ad(n % 19), m(n + 1), c(n + 1), back(n + 1);
+            for (auto &b : ad) b = rnd();
+            for (std::size_t i = 0; i < n; i++) m[i] = rnd();
+            if (x) nvol_xchacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
+            else nvol_chacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
+            if (!x) {
+                std::uint32_t k[8];
+                for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+                std::vector<std::uint8_t> mm(m.begin(), m.begin() + n), z(32, 0);
+                auto want = ref_xor(mm, k, 1, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
+                auto otk = ref_xor(z, k, 0, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
+                for (std::size_t i = 0; i < n; i++) assert(c[i] == want[i]);
+                std::vector<std::uint8_t> mac(ad);
+                mac.resize((mac.size() + 15) / 16 * 16, 0);
+                mac.insert(mac.end(), want.begin(), want.end());
+                mac.resize((mac.size() + 15) / 16 * 16, 0);
+                for (int i = 0; i < 8; i++) mac.push_back(std::uint8_t(std::uint64_t(ad.size()) >> 8 * i));
+                for (int i = 0; i < 8; i++) mac.push_back(std::uint8_t(std::uint64_t(n) >> 8 * i));
+                std::uint8_t wt[16];
+                ref_poly1305(wt, otk.data(), mac.data(), mac.size());
+                for (int i = 0; i < 16; i++) assert(tag[i] == wt[i]);
+            }
+            auto dec = x ? nvol_xchacha20_poly1305_ietf_decrypt : nvol_chacha20_poly1305_ietf_decrypt;
+            auto ver = x ? nvol_xchacha20_poly1305_ietf_verify : nvol_chacha20_poly1305_ietf_verify;
+            assert(ver(tag, c.data(), n, ad.data(), ad.size(), nonce, key) == 1);
+            assert(dec(back.data(), c.data(), n, tag, ad.data(), ad.size(), nonce, key) == 0);
+            for (std::size_t i = 0; i < n; i++) assert(back[i] == m[i]);
+            tag[11] ^= 2;
+            std::fill(back.begin(), back.end(), std::uint8_t(0xAA));
+            assert(ver(tag, c.data(), n, ad.data(), ad.size(), nonce, key) == 0);
+            assert(dec(back.data(), c.data(), n, tag, ad.data(), ad.size(), nonce, key) == 1);
+            for (std::size_t i = 0; i < n; i++) assert(back[i] == 0);
+        }
+    }
+}
+
 int main() {
     chacha();
     poly1305();
+    aead();
     std::string s(10000, 'a'); s[7777] = 'z'; s[9000] = '\n';
     std::span<const std::uint8_t> h(reinterpret_cast<const std::uint8_t*>(s.data()), s.size());
     assert(nvol::memchr('z', h) == 7777u);

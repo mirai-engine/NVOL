@@ -108,6 +108,18 @@ NVOL_API size_t nvol_poly1305_blocks(uint8_t *st, const uint8_t *msg, size_t len
 NVOL_API void nvol_poly1305_finish(uint8_t *out, uint8_t *st, const uint8_t *msg, size_t len_);
 /* out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0. */
 NVOL_API size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
+/* c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0. */
+NVOL_API size_t nvol_chacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce. */
+NVOL_API uint32_t nvol_chacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce. */
+NVOL_API uint32_t nvol_chacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_xchacha20poly1305_ietf_encrypt_detached): 32-byte key, 24-byte nonce. Returns 0. */
+NVOL_API size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_xchacha20poly1305_ietf_decrypt_detached; 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

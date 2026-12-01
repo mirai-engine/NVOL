@@ -234,6 +234,12 @@ Visitor :: struct {
 	visit: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool,
 	ctx:   rawptr,
 }
+
+// barrier64 (nvol/lanes.py): x through a volatile load, which LLVM may not see through
+@(private) nvol_barrier64 :: #force_inline proc "contextless" (x: u64) -> u64 {
+	v := x
+	return intrinsics.volatile_load(&v)
+}
 """
 
 

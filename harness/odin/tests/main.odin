@@ -455,6 +455,7 @@ main :: proc() {
 		if r == 3 {                             // SSE2 alone: only ChaCha has a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
+			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 			continue
 		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
@@ -464,8 +465,65 @@ main :: proc() {
 		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
 		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
+		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }
 	fmt.println("all Odin tests passed")
+}
+
+// ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
+ref_aead :: proc(c: []u8, key, nonce, ad, m: []u8, x: bool) -> (tag: [16]u8) {
+	k0: [8]u32
+	for i in 0..<8 { k0[i] = word(key, i) }
+	k := x ? ref_hchacha(k0, nonce[:16]) : k0
+	w0 := x ? 0 : word(nonce, 0)
+	w1 := x ? word(nonce, 4) : word(nonce, 1)
+	w2 := x ? word(nonce, 5) : word(nonce, 2)
+	zero, otk: [32]u8
+	ref_xor(otk[:], zero[:], k, 0, w0, w1, w2, false, 20)
+	ref_xor(c, m, k, 1, w0, w1, w2, false, 20)
+	mac := make([dynamic]u8, context.temp_allocator)
+	append(&mac, ..ad)
+	for len(mac) % 16 != 0 { append(&mac, 0) }
+	append(&mac, ..c)
+	for len(mac) % 16 != 0 { append(&mac, 0) }
+	for i in 0..<8 { append(&mac, u8(u64(len(ad)) >> (8 * u64(i)))) }
+	for i in 0..<8 { append(&mac, u8(u64(len(c)) >> (8 * u64(i)))) }
+	return ref_poly1305(otk[:], mac[:])
+}
+
+aead_tests :: proc() {
+	rng := Rng{0x2545F4914F6CDD1D}
+	key, nonce: [32]u8
+	ad: [20]u8
+	m, c, want_c, back: [1100]u8
+	for n in ([]int{0, 1, 15, 16, 17, 64, 255, 256, 257, 513, 1031}) {
+		for x in ([]bool{false, true}) {
+			for &b in key { b = u8(next(&rng)) }
+			for &b in nonce { b = u8(next(&rng)) }
+			na := n % 19
+			for i in 0..<na { ad[i] = u8(next(&rng)) }
+			for i in 0..<n { m[i] = u8(next(&rng)) }
+			want_t := ref_aead(want_c[:n], key[:], nonce[:], ad[:na], m[:n], x)
+			tag: [16]u8
+			if x {
+				_ = nvol.nvol_xchacha20_poly1305_ietf_encrypt(&c[0], &tag[0], &m[0], uint(n), &ad[0], uint(na), &nonce[0], &key[0])
+			} else {
+				_ = nvol.nvol_chacha20_poly1305_ietf_encrypt(&c[0], &tag[0], &m[0], uint(n), &ad[0], uint(na), &nonce[0], &key[0])
+			}
+			check(string(c[:n]) == string(want_c[:n]) && tag == want_t, "aead encrypt", n, x)
+			for i in 0..<n { back[i] = 0xAA }
+			ok := x ? nvol.nvol_xchacha20_poly1305_ietf_decrypt(&back[0], &c[0], uint(n), &tag[0], &ad[0], uint(na), &nonce[0], &key[0]) : nvol.nvol_chacha20_poly1305_ietf_decrypt(&back[0], &c[0], uint(n), &tag[0], &ad[0], uint(na), &nonce[0], &key[0])
+			check(ok == 0 && string(back[:n]) == string(m[:n]), "aead decrypt", n, x)
+			tag[3] ~= 0x40
+			for i in 0..<n { back[i] = 0xAA }
+			bad := x ? nvol.nvol_xchacha20_poly1305_ietf_decrypt(&back[0], &c[0], uint(n), &tag[0], &ad[0], uint(na), &nonce[0], &key[0]) : nvol.nvol_chacha20_poly1305_ietf_decrypt(&back[0], &c[0], uint(n), &tag[0], &ad[0], uint(na), &nonce[0], &key[0])
+			ver := x ? nvol.nvol_xchacha20_poly1305_ietf_verify(&tag[0], &c[0], uint(n), &ad[0], uint(na), &nonce[0], &key[0]) : nvol.nvol_chacha20_poly1305_ietf_verify(&tag[0], &c[0], uint(n), &ad[0], uint(na), &nonce[0], &key[0])
+			zeroed := true
+			for i in 0..<n { if back[i] != 0 { zeroed = false } }
+			check(bad == 1 && ver == 0 && zeroed, "aead forged", n, x)
+		}
+	}
+	free_all(context.temp_allocator)
 }

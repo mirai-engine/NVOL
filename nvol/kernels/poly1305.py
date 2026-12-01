@@ -104,11 +104,13 @@ def _key_r(b, key):
     """r from key[0..16), clamped (RFC 8439 2.5: r &= 0x0ffffffc0ffffffc0ffffffc0fffffff), in
     radix 2^44; and s1, s2 = 20 r1, 20 r2 (a limb product that passes 2^130 comes back times 5,
     and radix 2^44 has 132 bits: 2^132 = 4 * 2^130 = 20 mod 2^130 - 5)."""
-    t0 = b.let("k0", prim("load64", key))
-    t1 = b.let("k1", prim("load64", key + 8))
-    r = [b.let("r0", t0 & 0xFFC0FFFFFFF), b.let("r1", ((t0 >> 44) | (t1 << 20)) & 0xFFFFFC0FFFF),
-         b.let("r2", (t1 >> 24) & 0x00FFFFFFC0F)]
-    return r
+    return clamp(b, b.let("k0", prim("load64", key)), b.let("k1", prim("load64", key + 8)))
+
+
+def clamp(b, t0, t1):
+    """r from its 16 bytes as two little-endian u64, clamped, in radix 2^44."""
+    return [b.let("r0", t0 & 0xFFC0FFFFFFF), b.let("r1", ((t0 >> 44) | (t1 << 20)) & 0xFFFFFC0FFFF),
+            b.let("r2", (t1 >> 24) & 0x00FFFFFFC0F)]
 
 
 def _s(b, r):
@@ -260,8 +262,9 @@ def _last(b, r, s, h, msg, length):
         _block(b, r, s, h, t0, t1, Const(0, U64))
 
 
-def _tag(b, h, s0, s1, out):
-    """out[0..16) = (h mod 2^130 - 5) + s mod 2^128, h fully carried and reduced by masks."""
+def _tag(b, h, s0, s1, out=None):
+    """(h mod 2^130 - 5) + s mod 2^128, h fully carried and reduced by masks: stored at out[0..16)
+    when out is given; returned as two little-endian u64."""
     h0, h1, h2 = h
     c = b.var("c", h1 >> 44)
     b.set(h1, h1 & M44)
@@ -289,8 +292,11 @@ def _tag(b, h, s0, s1, out):
     w0 = b.let("w0", h0 | (h1 << 44))
     w1 = b.let("w1", (h1 >> 20) | (h2 << 24))
     o0 = b.let("o0", w0.wadd(s0))
-    b.store64(out, o0)
-    b.store64(out + 8, w1.wadd(s1).wadd(_carry(o0, w0, s0)))
+    o1 = b.let("o1", w1.wadd(s1).wadd(_carry(o0, w0, s0)))
+    if out is not None:
+        b.store64(out, o0)
+        b.store64(out + 8, o1)
+    return o0, o1
 
 
 def _load_state(b, st):

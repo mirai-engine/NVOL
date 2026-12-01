@@ -130,6 +130,45 @@ main :: proc() {
 		nvol_ct_public(&m[0], N)
 		if t1 != t2 { failures += 1; fmt.eprintln("FAIL poly1305 n=", n, ": one-shot and incremental differ") }
 	}
+	// ChaCha20-Poly1305 and XChaCha20-Poly1305: driver.c's cases (a round trip; a changed tag
+	// refused with the output zeroed, on the same branch-free path)
+	ad: [20]u8
+	for n in ([]int{0, 1, 17, 64, 255, 300, 1031}) {
+		for x in ([]bool{false, true}) {
+			for i in 0 ..< 32 { key[i] = rnd() }
+			for i in 0 ..< 24 { nonce[i] = rnd() }
+			na := n % 19
+			for i in 0 ..< na { ad[i] = rnd() }
+			for i in 0 ..< n { m[i] = rnd() }
+			N, NA := uint(n), uint(na)
+			tag: [16]u8
+			nvol_ct_secret(&key[0], 32)
+			nvol_ct_secret(&m[0], N)
+			if x {
+				_ = nvol.nvol_xchacha20_poly1305_ietf_encrypt(&c[0], &tag[0], &m[0], N, &ad[0], NA, &nonce[0], &key[0])
+			} else {
+				_ = nvol.nvol_chacha20_poly1305_ietf_encrypt(&c[0], &tag[0], &m[0], N, &ad[0], NA, &nonce[0], &key[0])
+			}
+			nvol_ct_public(&c[0], N)
+			nvol_ct_public(&tag[0], 16)
+			for bad in ([]bool{false, true}) {
+				if bad { tag[5] ~= 1 }
+				v := x ? nvol.nvol_xchacha20_poly1305_ietf_verify(&tag[0], &c[0], N, &ad[0], NA, &nonce[0], &key[0]) : nvol.nvol_chacha20_poly1305_ietf_verify(&tag[0], &c[0], N, &ad[0], NA, &nonce[0], &key[0])
+				r := x ? nvol.nvol_xchacha20_poly1305_ietf_decrypt(&d[0], &c[0], N, &tag[0], &ad[0], NA, &nonce[0], &key[0]) : nvol.nvol_chacha20_poly1305_ietf_decrypt(&d[0], &c[0], N, &tag[0], &ad[0], NA, &nonce[0], &key[0])
+				nvol_ct_public(&v, size_of(v))
+				nvol_ct_public(&r, size_of(r))
+				nvol_ct_public(&d[0], N)
+				nvol_ct_public(&m[0], N)
+				zero := true
+				for i in 0 ..< n { if d[i] != 0 { zero = false } }
+				good := bad ? (v == 0 && r == 1 && zero) : (v == 1 && r == 0 && string(d[:n]) == string(m[:n]))
+				if !good { failures += 1; fmt.eprintln("FAIL aead x=", x, "n=", n, "bad=", bad, "v=", v, "r=", r) }
+				nvol_ct_secret(&m[0], N)
+			}
+			nvol_ct_public(&key[0], 32)
+			nvol_ct_public(&m[0], N)
+		}
+	}
 	if failures != 0 { os.exit(1) }
 	fmt.println("ct functions under valgrind: ok")
 }

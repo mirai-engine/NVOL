@@ -23,6 +23,8 @@ static __forceinline uint32_t nvol_popcnt64(uint64_t x) { return nvol_popcnt32((
 #  define nvol_bswap32(x) ((uint32_t)_byteswap_ulong(x))
 #  define nvol_bswap64(x) ((uint64_t)_byteswap_uint64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)__umulh((a), (b)))
+/* barrier64 (nvol/lanes.py): a volatile round trip, which MSVC may not fold */
+static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v = x; return v; }
 #else
 #  define NVOL_NOINLINE __attribute__((noinline))
 #  define NVOL_INLINE static inline __attribute__((always_inline))
@@ -40,6 +42,8 @@ static __forceinline uint32_t nvol_popcnt64(uint64_t x) { return nvol_popcnt32((
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)(((unsigned __int128)(a) * (b)) >> 64))
+/* barrier64 (nvol/lanes.py): an empty asm that may have changed x */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_barrier64(uint64_t x) { __asm__("" : "+r"(x)); return x; }
 /* the bit count as the SWAR idiom, not __builtin_popcount: GCC and Clang turn it into POPCNT in
    a function whose target has it (AVX2, SSE4.2, and what is inlined there) and keep it inline
    elsewhere, where GCC's builtin is a call to libgcc's __popcountdi2 (parity, PENDING item 20) */
@@ -211,6 +215,24 @@ size_t nvol_poly1305_blocks_core_resolve(uint8_t *st, const uint8_t *msg, size_t
 typedef size_t (*nvol_poly1305_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
 extern nvol_poly1305_core_fn_t nvol_poly1305_core_ptr;
 size_t nvol_poly1305_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
+typedef size_t (*nvol_chacha20_poly1305_ietf_encrypt_core_fn_t)(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_chacha20_poly1305_ietf_encrypt_core_fn_t nvol_chacha20_poly1305_ietf_encrypt_core_ptr;
+size_t nvol_chacha20_poly1305_ietf_encrypt_core_resolve(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_chacha20_poly1305_ietf_decrypt_core_fn_t)(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_chacha20_poly1305_ietf_decrypt_core_fn_t nvol_chacha20_poly1305_ietf_decrypt_core_ptr;
+uint32_t nvol_chacha20_poly1305_ietf_decrypt_core_resolve(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_chacha20_poly1305_ietf_verify_core_fn_t)(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_chacha20_poly1305_ietf_verify_core_fn_t nvol_chacha20_poly1305_ietf_verify_core_ptr;
+uint32_t nvol_chacha20_poly1305_ietf_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef size_t (*nvol_xchacha20_poly1305_ietf_encrypt_core_fn_t)(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_xchacha20_poly1305_ietf_encrypt_core_fn_t nvol_xchacha20_poly1305_ietf_encrypt_core_ptr;
+size_t nvol_xchacha20_poly1305_ietf_encrypt_core_resolve(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_xchacha20_poly1305_ietf_decrypt_core_fn_t)(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_xchacha20_poly1305_ietf_decrypt_core_fn_t nvol_xchacha20_poly1305_ietf_decrypt_core_ptr;
+uint32_t nvol_xchacha20_poly1305_ietf_decrypt_core_resolve(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_xchacha20_poly1305_ietf_verify_core_fn_t)(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_xchacha20_poly1305_ietf_verify_core_fn_t nvol_xchacha20_poly1305_ietf_verify_core_ptr;
+uint32_t nvol_xchacha20_poly1305_ietf_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
@@ -238,6 +260,12 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_chacha_core_ptr = nvol_chacha_core_resolve;
     nvol_poly1305_blocks_core_ptr = nvol_poly1305_blocks_core_resolve;
     nvol_poly1305_core_ptr = nvol_poly1305_core_resolve;
+    nvol_chacha20_poly1305_ietf_encrypt_core_ptr = nvol_chacha20_poly1305_ietf_encrypt_core_resolve;
+    nvol_chacha20_poly1305_ietf_decrypt_core_ptr = nvol_chacha20_poly1305_ietf_decrypt_core_resolve;
+    nvol_chacha20_poly1305_ietf_verify_core_ptr = nvol_chacha20_poly1305_ietf_verify_core_resolve;
+    nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = nvol_xchacha20_poly1305_ietf_encrypt_core_resolve;
+    nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve;
+    nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)

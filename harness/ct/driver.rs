@@ -131,6 +131,42 @@ fn main() {
         }
         if t1 != t2 { failures += 1; eprintln!("FAIL poly1305 n={n}: one-shot and incremental differ"); }
     }
+    // ChaCha20-Poly1305 and XChaCha20-Poly1305: driver.c's cases (a round trip; a changed tag
+    // refused with the output zeroed, on the same branch-free path)
+    for &n in &[0usize, 1, 17, 64, 255, 300, 1031] {
+        for x in [false, true] {
+            let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+            let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
+            let ad: Vec<u8> = (0..n % 19 + 1).map(|_| rnd()).collect();
+            let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+            let (mut c, mut d, mut tag) = (vec![0u8; n + 1], vec![0u8; n + 1], [0u8; 16]);
+            let na = n % 19;
+            unsafe {
+                nvol_ct_secret(key.as_ptr(), 32);
+                nvol_ct_secret(m.as_ptr(), n);
+                if x { nvol_xchacha20_poly1305_ietf_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()); }
+                else { nvol_chacha20_poly1305_ietf_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()); }
+                nvol_ct_public(c.as_ptr(), n);
+                nvol_ct_public(tag.as_ptr(), 16);
+                for bad in [false, true] {
+                    if bad { tag[5] ^= 1; }
+                    let v = if x { nvol_xchacha20_poly1305_ietf_verify(tag.as_ptr(), c.as_ptr(), n, ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()) }
+                            else { nvol_chacha20_poly1305_ietf_verify(tag.as_ptr(), c.as_ptr(), n, ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()) };
+                    let r = if x { nvol_xchacha20_poly1305_ietf_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()) }
+                            else { nvol_chacha20_poly1305_ietf_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), ad.as_ptr(), na, nonce.as_ptr(), key.as_ptr()) };
+                    nvol_ct_public(&v as *const u32 as *const u8, 4);
+                    nvol_ct_public(&r as *const u32 as *const u8, 4);
+                    nvol_ct_public(d.as_ptr(), n);
+                    nvol_ct_public(m.as_ptr(), n);
+                    let good = if bad { v == 0 && r == 1 && d[..n].iter().all(|&b| b == 0) } else { v == 1 && r == 0 && d[..n] == m[..n] };
+                    if !good { failures += 1; eprintln!("FAIL aead x={x} n={n} bad={bad}: v={v} r={r}"); }
+                    nvol_ct_secret(m.as_ptr(), n);
+                }
+                nvol_ct_public(key.as_ptr(), 32);
+                nvol_ct_public(m.as_ptr(), n);
+            }
+        }
+    }
     if failures != 0 { std::process::exit(1); }
     println!("ct functions under valgrind: ok");
 }

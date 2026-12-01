@@ -52,6 +52,18 @@ _DRECTVE SEGMENT INFO ALIAS(".drectve")
     DB "-export:nvol_poly1305_blocks "
     DB "-export:nvol_poly1305_finish "
     DB "-export:nvol_poly1305 "
+    DB "-export:nvol_chacha20_poly1305_ietf_encrypt_core "
+    DB "-export:nvol_chacha20_poly1305_ietf_encrypt "
+    DB "-export:nvol_chacha20_poly1305_ietf_decrypt_core "
+    DB "-export:nvol_chacha20_poly1305_ietf_decrypt "
+    DB "-export:nvol_chacha20_poly1305_ietf_verify_core "
+    DB "-export:nvol_chacha20_poly1305_ietf_verify "
+    DB "-export:nvol_xchacha20_poly1305_ietf_encrypt_core "
+    DB "-export:nvol_xchacha20_poly1305_ietf_encrypt "
+    DB "-export:nvol_xchacha20_poly1305_ietf_decrypt_core "
+    DB "-export:nvol_xchacha20_poly1305_ietf_decrypt "
+    DB "-export:nvol_xchacha20_poly1305_ietf_verify_core "
+    DB "-export:nvol_xchacha20_poly1305_ietf_verify "
 _DRECTVE ENDS
 _NVOLK SEGMENT ALIGN(64) READ ALIAS(".rdata") 'CONST'
 ALIGN 32
@@ -216,6 +228,24 @@ nvol_poly1305_blocks_core_ptr DQ nvol_poly1305_blocks_core_resolve
 ALIGN 8
 PUBLIC nvol_poly1305_core_ptr
 nvol_poly1305_core_ptr DQ nvol_poly1305_core_resolve
+ALIGN 8
+PUBLIC nvol_chacha20_poly1305_ietf_encrypt_core_ptr
+nvol_chacha20_poly1305_ietf_encrypt_core_ptr DQ nvol_chacha20_poly1305_ietf_encrypt_core_resolve
+ALIGN 8
+PUBLIC nvol_chacha20_poly1305_ietf_decrypt_core_ptr
+nvol_chacha20_poly1305_ietf_decrypt_core_ptr DQ nvol_chacha20_poly1305_ietf_decrypt_core_resolve
+ALIGN 8
+PUBLIC nvol_chacha20_poly1305_ietf_verify_core_ptr
+nvol_chacha20_poly1305_ietf_verify_core_ptr DQ nvol_chacha20_poly1305_ietf_verify_core_resolve
+ALIGN 8
+PUBLIC nvol_xchacha20_poly1305_ietf_encrypt_core_ptr
+nvol_xchacha20_poly1305_ietf_encrypt_core_ptr DQ nvol_xchacha20_poly1305_ietf_encrypt_core_resolve
+ALIGN 8
+PUBLIC nvol_xchacha20_poly1305_ietf_decrypt_core_ptr
+nvol_xchacha20_poly1305_ietf_decrypt_core_ptr DQ nvol_xchacha20_poly1305_ietf_decrypt_core_resolve
+ALIGN 8
+PUBLIC nvol_xchacha20_poly1305_ietf_verify_core_ptr
+nvol_xchacha20_poly1305_ietf_verify_core_ptr DQ nvol_xchacha20_poly1305_ietf_verify_core_resolve
 _DATA ENDS
 _NVOLT SEGMENT ALIGN(64) READ EXECUTE ALIAS(".text") 'CODE'
 
@@ -64870,17 +64900,18 @@ L_L4:
     or r13, r14
     mov rdx, r12
     add rdx, rax
-    mov r11, [rsp]
-    mov qword ptr [r11], rdx
     add r13, rcx
     mov rcx, r12
     and rcx, rax
     or r12, rax
-    not rdx
-    and r12, rdx
+    mov rax, rdx
+    not rax
+    and r12, rax
     or rcx, r12
     shr rcx, 63
     add r13, rcx
+    mov r11, [rsp]
+    mov qword ptr [r11], rdx
     mov r11, [rsp]
     mov qword ptr [r11 + 8], r13
     xor eax, eax
@@ -64899,7 +64930,7 @@ nvol_poly1305_core_scalar ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 144
 nvol_poly1305_core_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -66762,17 +66793,18 @@ L_L8:
     or r13, r14
     mov rdx, r12
     add rdx, rax
-    mov r11, [rsp]
-    mov qword ptr [r11], rdx
     add r13, rcx
     mov rcx, r12
     and rcx, rax
     or r12, rax
-    not rdx
-    and r12, rdx
+    mov rax, rdx
+    not rax
+    and r12, rax
     or rcx, r12
     shr rcx, 63
     add r13, rcx
+    mov r11, [rsp]
+    mov qword ptr [r11], rdx
     mov r11, [rsp]
     mov qword ptr [r11 + 8], r13
     xor eax, eax
@@ -66805,7 +66837,7 @@ nvol_poly1305_core_avx2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 144
 nvol_poly1305_blocks_core PROC PUBLIC
     jmp qword ptr [nvol_poly1305_blocks_core_ptr]
 nvol_poly1305_blocks_core ENDP
@@ -67292,17 +67324,18 @@ L_L2:
     or r13, r14
     mov rdx, r12
     add rdx, rax
-    mov r11, [rsp]
-    mov qword ptr [r11], rdx
     add r13, rcx
     mov rcx, r12
     and rcx, rax
     or r12, rax
-    not rdx
-    and r12, rdx
+    mov rax, rdx
+    not rax
+    and r12, rax
     or rcx, r12
     shr rcx, 63
     add r13, rcx
+    mov r11, [rsp]
+    mov qword ptr [r11], rdx
     mov r11, [rsp]
     mov qword ptr [r11 + 8], r13
     add rsp, 104
@@ -67322,12 +67355,27635 @@ nvol_poly1305_finish ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 nvol_poly1305 PROC PUBLIC
     jmp qword ptr [nvol_poly1305_core_ptr]
     ret
 nvol_poly1305 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
+nvol_chacha20_poly1305_ietf_encrypt_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 616
+    .ALLOCSTACK 616
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 720]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 728]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 736]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 744]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 408], r11
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov edi, dword ptr [rcx + 24]
+    mov r12d, dword ptr [rcx + 28]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 472], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 504], r11
+    mov r8d, 1634760805
+    mov eax, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 536], r11
+    mov r11d, 1797285236
+    mov [rsp + 568], r11
+    mov r10, qword ptr [rsp + 312]
+    mov rdx, qword ptr [rsp + 344]
+    mov rcx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 408]
+    xor ebx, ebx
+    mov rbp, qword ptr [rsp + 440]
+    mov r13, qword ptr [rsp + 472]
+    mov r9, qword ptr [rsp + 504]
+    xor r11d, r11d
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L2:
+    add r8d, r10d
+    xor rbx, r8
+    mov ebx, ebx
+    rol ebx, 16
+    add r14d, ebx
+    xor r10, r14
+    mov r10d, r10d
+    rol r10d, 12
+    add r8d, r10d
+    xor rbx, r8
+    mov ebx, ebx
+    rol ebx, 8
+    add r14d, ebx
+    xor r10, r14
+    mov r10d, r10d
+    rol r10d, 7
+    add eax, edx
+    xor rbp, rax
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add eax, edx
+    xor rbp, rax
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, ecx
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edi, r13d
+    xor rcx, rdi
+    mov ecx, ecx
+    rol ecx, 12
+    add r11d, ecx
+    mov [rsp + 536], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edi, r13d
+    xor rcx, rdi
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, esi
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 16
+    add r12d, r9d
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 568], r11
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 8
+    add r12d, r9d
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 7
+    add r8d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 16
+    add edi, r9d
+    xor rdx, rdi
+    mov edx, edx
+    rol edx, 12
+    add r8d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 8
+    add edi, r9d
+    xor rdx, rdi
+    mov edx, edx
+    rol edx, 7
+    add eax, ecx
+    xor rbx, rax
+    mov ebx, ebx
+    rol ebx, 16
+    add r12d, ebx
+    xor rcx, r12
+    mov ecx, ecx
+    rol ecx, 12
+    add eax, ecx
+    xor rbx, rax
+    mov ebx, ebx
+    rol ebx, 8
+    add r12d, ebx
+    xor rcx, r12
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, esi
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor rsi, r14
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 536], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor rsi, r14
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r10d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r15d, r13d
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 568], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r15d, r13d
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, [rsp + 440]
+    lea r11, [r11 + 2]
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add r8d, 1634760805
+    add eax, 857760878
+    mov r9, qword ptr [rsp + 536]
+    add r9d, 2036477234
+    mov rdi, qword ptr [rsp + 568]
+    add edi, 1797285236
+    mov r11, [rsp + 312]
+    add r10d, r11d
+    mov r11, [rsp + 344]
+    add edx, r11d
+    mov r11, [rsp + 376]
+    add ecx, r11d
+    mov r11, [rsp + 408]
+    add esi, r11d
+    shl rax, 32
+    or r8, rax
+    shl rdi, 32
+    or r9, rdi
+    mov rax, 17575274610687
+    mov r11, r8
+    and r11, rax
+    mov [rsp + 312], r11
+    shr r8, 44
+    mov rax, r9
+    shl rax, 20
+    or r8, rax
+    mov rax, 17592181915647
+    mov r11, r8
+    and r11, rax
+    mov [rsp + 344], r11
+    shr r9, 24
+    mov rax, 68719475727
+    mov r11, r9
+    and r11, rax
+    mov [rsp + 376], r11
+    shl rdx, 32
+    mov r11, r10
+    or r11, rdx
+    mov [rsp + 408], r11
+    shl rsi, 32
+    mov r11, rcx
+    or r11, rsi
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    mov eax, 1
+    mov r10d, 276
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 120]
+    mov r8, qword ptr [rsp + 152]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    call qword ptr [nvol_chacha_core_ptr]
+    mov qword ptr [rsp + 120], rax
+    xor r9d, r9d
+    xor r10d, r10d
+    xor r15d, r15d
+    mov r8, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L5
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L4:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r12, 17592186044415
+    and rdx, r12
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r12, rdx
+    mov rbp, r10
+    mov r11, [rsp + 504]
+    imul rbp, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rbp
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, rbp
+    mov rsi, rcx
+    or rsi, rbp
+    mov rbp, rax
+    not rbp
+    and rsi, rbp
+    or rdx, rsi
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rbp, rcx
+    or rbp, rsi
+    mov rsi, rax
+    not rsi
+    and rbp, rsi
+    or rdx, rbp
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rbp, rdx
+    mov rbx, r10
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rbp, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rbp, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov rdi, r10
+    mov r11, [rsp + 344]
+    imul rdi, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, rdi
+    add r14, rdx
+    mov rdx, rbx
+    and rdx, rdi
+    mov r13, rbx
+    or r13, rdi
+    mov rdi, rax
+    not rdi
+    and r13, rdi
+    or rdx, r13
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rax
+    mov rdi, r15
+    mov r11, [rsp + 312]
+    imul rdi, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, rdi
+    add r14, rdx
+    mov rdx, rbx
+    and rdx, rdi
+    mov r13, rbx
+    or r13, rdi
+    mov rdi, rax
+    not rdi
+    and r13, rdi
+    or rdx, r13
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov rdi, rsi
+    or rdi, rax
+    mov r12, rcx
+    not r12
+    and rdi, r12
+    or rdx, rdi
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov rsi, rbx
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp r11, 0
+    jbe NEAR PTR L_L6
+    mov rbp, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov r14, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, r11
+    jae SHORT L_L9
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L8:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L10
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L11:
+    lea rsi, [rsi + 1]
+    mov r11, [rsp + 184]
+    cmp rsi, r11
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, rbp
+    mov rax, r9
+    mul rbp
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, r14
+    mov rax, r10
+    mul r14
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L6:
+    mov r8, qword ptr [rsp + 56]
+    mov r11, qword ptr [rsp + 152]
+    mov qword ptr [rsp + 56], r11
+    cmp r11, 16
+    jb NEAR PTR L_L13
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L12:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov rdi, 17592186044415
+    and rdx, rdi
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov rbp, rcx
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rcx, rax
+    mov rbx, r15
+    mov r11, [rsp + 472]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov rbp, rcx
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rcx, rax
+    mov rbx, r9
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r9
+    mov r11, [rsp + 376]
+    imul r12, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov r13, rdx
+    mov r14, r10
+    mov r11, [rsp + 344]
+    imul r14, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rsi, r12
+    or rsi, r14
+    mov r14, rax
+    not r14
+    and rsi, r14
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rsi, r15
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov r14, r12
+    or r14, rsi
+    mov rsi, rax
+    not rsi
+    and r14, rsi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rax, rcx
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov rsi, rbx
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r10, rbx
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r12
+    add rcx, rax
+    mov rdx, r12
+    and rdx, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rcx
+    mov rax, r12
+    shr rax, 42
+    shl r13, 22
+    or rax, r13
+    mov r15, r12
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 56]
+    lea r11, [r11 - 16]
+    mov [rsp + 56], r11
+    cmp r11, 16
+    jae NEAR PTR L_L12
+L_L13:
+    cmp r11, 0
+    jbe NEAR PTR L_L14
+    mov rbp, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov r14, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, r11
+    jae SHORT L_L17
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L16:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L18
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L19
+L_L18:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L19:
+    lea rsi, [rsi + 1]
+    mov r11, [rsp + 56]
+    cmp rsi, r11
+    jb SHORT L_L16
+L_L17:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, rbp
+    mov rax, r9
+    mul rbp
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, r14
+    mov rax, r10
+    mul r14
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L14:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r9, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 152]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 152]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r15, rax
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r9
+    add rax, 5
+    mov rcx, r10
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r15
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov rsi, r8
+    not rsi
+    and r9, rsi
+    mov rdi, 17592186044415
+    and rax, rdi
+    and rax, r8
+    or r9, rax
+    and r10, rsi
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r10, rcx
+    and r15, rsi
+    and rdx, r8
+    or r15, rdx
+    mov rax, r10
+    shl rax, 44
+    or r9, rax
+    shr r10, 20
+    shl r15, 24
+    or r10, r15
+    mov rax, r9
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r10, r11
+    mov rcx, r9
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or r9, r11
+    mov rdx, rax
+    not rdx
+    and r9, rdx
+    or rcx, r9
+    shr rcx, 63
+    add r10, rcx
+    mov r11, [rsp + 88]
+    mov qword ptr [r11], rax
+    mov r11, [rsp + 88]
+    mov qword ptr [r11 + 8], r10
+    mov rax, qword ptr [rsp + 120]
+    add rsp, 616
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_encrypt_scalar ENDP
+
+    DB 15, 31, 68, 0, 0
+nvol_chacha20_poly1305_ietf_encrypt_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1288
+    .ALLOCSTACK 1288
+    vmovdqu xmmword ptr [rsp + 1120], xmm6
+    .SAVEXMM128 xmm6, 1120
+    vmovdqu xmmword ptr [rsp + 1136], xmm7
+    .SAVEXMM128 xmm7, 1136
+    vmovdqu xmmword ptr [rsp + 1152], xmm8
+    .SAVEXMM128 xmm8, 1152
+    vmovdqu xmmword ptr [rsp + 1168], xmm9
+    .SAVEXMM128 xmm9, 1168
+    vmovdqu xmmword ptr [rsp + 1184], xmm10
+    .SAVEXMM128 xmm10, 1184
+    vmovdqu xmmword ptr [rsp + 1200], xmm11
+    .SAVEXMM128 xmm11, 1200
+    vmovdqu xmmword ptr [rsp + 1216], xmm12
+    .SAVEXMM128 xmm12, 1216
+    vmovdqu xmmword ptr [rsp + 1232], xmm13
+    .SAVEXMM128 xmm13, 1232
+    vmovdqu xmmword ptr [rsp + 1248], xmm14
+    .SAVEXMM128 xmm14, 1248
+    vmovdqu xmmword ptr [rsp + 1264], xmm15
+    .SAVEXMM128 xmm15, 1264
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 1392]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 1400]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 1408]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 1416]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 408], r11
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov edi, dword ptr [rcx + 24]
+    mov r12d, dword ptr [rcx + 28]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 472], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 504], r11
+    mov r8d, 1634760805
+    mov eax, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 536], r11
+    mov r11d, 1797285236
+    mov [rsp + 568], r11
+    mov r10, qword ptr [rsp + 312]
+    mov rdx, qword ptr [rsp + 344]
+    mov rcx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 408]
+    xor ebx, ebx
+    mov rbp, qword ptr [rsp + 440]
+    mov r13, qword ptr [rsp + 472]
+    mov r9, qword ptr [rsp + 504]
+    xor r11d, r11d
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L2:
+    add r8d, r10d
+    xor rbx, r8
+    mov ebx, ebx
+    rol ebx, 16
+    add r14d, ebx
+    xor r10, r14
+    mov r10d, r10d
+    rol r10d, 12
+    add r8d, r10d
+    xor rbx, r8
+    mov ebx, ebx
+    rol ebx, 8
+    add r14d, ebx
+    xor r10, r14
+    mov r10d, r10d
+    rol r10d, 7
+    add eax, edx
+    xor rbp, rax
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add eax, edx
+    xor rbp, rax
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, ecx
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edi, r13d
+    xor rcx, rdi
+    mov ecx, ecx
+    rol ecx, 12
+    add r11d, ecx
+    mov [rsp + 536], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edi, r13d
+    xor rcx, rdi
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, esi
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 16
+    add r12d, r9d
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 568], r11
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 8
+    add r12d, r9d
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 7
+    add r8d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 16
+    add edi, r9d
+    xor rdx, rdi
+    mov edx, edx
+    rol edx, 12
+    add r8d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 8
+    add edi, r9d
+    xor rdx, rdi
+    mov edx, edx
+    rol edx, 7
+    add eax, ecx
+    xor rbx, rax
+    mov ebx, ebx
+    rol ebx, 16
+    add r12d, ebx
+    xor rcx, r12
+    mov ecx, ecx
+    rol ecx, 12
+    add eax, ecx
+    xor rbx, rax
+    mov ebx, ebx
+    rol ebx, 8
+    add r12d, ebx
+    xor rcx, r12
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, esi
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor rsi, r14
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 536], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor rsi, r14
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r10d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r15d, r13d
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 568], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r15d, r13d
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, [rsp + 440]
+    lea r11, [r11 + 2]
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add r8d, 1634760805
+    add eax, 857760878
+    mov r9, qword ptr [rsp + 536]
+    add r9d, 2036477234
+    mov rdi, qword ptr [rsp + 568]
+    add edi, 1797285236
+    mov r11, [rsp + 312]
+    add r10d, r11d
+    mov r11, [rsp + 344]
+    add edx, r11d
+    mov r11, [rsp + 376]
+    add ecx, r11d
+    mov r11, [rsp + 408]
+    add esi, r11d
+    shl rax, 32
+    or r8, rax
+    shl rdi, 32
+    or r9, rdi
+    mov rax, 17575274610687
+    mov r11, r8
+    and r11, rax
+    mov [rsp + 312], r11
+    shr r8, 44
+    mov rax, r9
+    shl rax, 20
+    or r8, rax
+    mov rax, 17592181915647
+    mov r11, r8
+    and r11, rax
+    mov [rsp + 344], r11
+    shr r9, 24
+    mov rax, 68719475727
+    mov r11, r9
+    and r11, rax
+    mov [rsp + 376], r11
+    shl rdx, 32
+    mov r11, r10
+    or r11, rdx
+    mov [rsp + 408], r11
+    shl rsi, 32
+    mov r11, rcx
+    or r11, rsi
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    mov eax, 1
+    mov r10d, 276
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 120]
+    mov r8, qword ptr [rsp + 152]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    vzeroupper
+    call qword ptr [nvol_chacha_core_ptr]
+    mov qword ptr [rsp + 120], rax
+    xor r9d, r9d
+    xor r10d, r10d
+    xor r15d, r15d
+    mov r8, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L5
+    DB 102, 15, 31, 68, 0, 0
+L_L4:
+    mov rax, qword ptr [r8]
+    mov rdx, qword ptr [r8 + 8]
+    mov r13, rax
+    mov r12, 17592186044415
+    and r13, r12
+    add r9, r13
+    shr rax, 44
+    mov r12, rdx
+    shl r12, 20
+    or rax, r12
+    mov r12, 17592186044415
+    and rax, r12
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov r12, r9
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r13, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov rbp, r12
+    or rbp, rsi
+    mov rsi, rax
+    not rsi
+    and rbp, rsi
+    or rdx, rbp
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov rbp, r12
+    or rbp, rsi
+    mov rsi, rax
+    not rsi
+    and rbp, rsi
+    or rdx, rbp
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rbp, rdx
+    mov rdi, r10
+    mov r11, [rsp + 312]
+    imul rdi, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rdi
+    add rbp, rdx
+    mov rdx, rsi
+    and rdx, rdi
+    mov rbx, rsi
+    or rbx, rdi
+    mov rdi, rax
+    not rdi
+    and rbx, rdi
+    or rdx, rbx
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rax
+    mov rdi, r15
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rdi
+    add rbp, rdx
+    mov rdx, rsi
+    and rdx, rdi
+    mov rbx, rsi
+    or rbx, rdi
+    mov rdi, rax
+    not rdi
+    and rbx, rdi
+    or rdx, rbx
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rax
+    mov rdi, r9
+    mov r11, [rsp + 376]
+    imul rdi, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbx, rdx
+    mov r14, r10
+    mov r11, [rsp + 344]
+    imul r14, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rdi
+    add rax, r14
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r14
+    mov rcx, rdi
+    or rcx, r14
+    mov r14, rax
+    not r14
+    and rcx, r14
+    or rdx, rcx
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rcx, r15
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rdi
+    add rax, rcx
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rcx
+    mov r14, rdi
+    or r14, rcx
+    mov rcx, rax
+    not rcx
+    and r14, rcx
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rax, r12
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov r9, r12
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r12, rsi
+    or r12, rax
+    mov r13, rcx
+    not r13
+    and r12, r13
+    or rdx, r12
+    shr rdx, 63
+    add rbp, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rdi
+    add rcx, rax
+    mov rdx, rdi
+    and rdx, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbp, rcx
+    not rbp
+    and rsi, rbp
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rcx
+    mov rax, rdi
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov r15, rdi
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp r11, 0
+    jbe NEAR PTR L_L6
+    mov rcx, r11
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 472]
+    mov rbp, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, rcx
+    jae SHORT L_L9
+    mov r12, rcx
+    DB 15, 31, 0
+L_L8:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L10
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L11:
+    add rsi, 1
+    cmp rsi, r12
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L6:
+    mov r11, qword ptr [rsp + 56]
+    mov qword ptr [rsp + 56], r11
+    mov r11, qword ptr [rsp + 152]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 256
+    jb NEAR PTR L_L12
+    mov rcx, qword ptr [rsp + 312]
+    mov r8, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rdi, qword ptr [rsp + 472]
+    mov rbx, qword ptr [rsp + 504]
+    mov qword ptr [rsp + 536], rsi
+    mov rbp, rcx
+    imul rbp, rcx
+    mov rax, rcx
+    mul rcx
+    mov r12, rdx
+    mov r13, r8
+    imul r13, rbx
+    mov rax, r8
+    mul rbx
+    mov rax, rbp
+    add rax, r13
+    add r12, rdx
+    mov rdx, rbp
+    and rdx, r13
+    mov r14, rbp
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add r12, rdx
+    mov rbp, rax
+    mov r13, rsi
+    imul r13, rdi
+    mov rax, rsi
+    mul rdi
+    mov rax, rbp
+    add rax, r13
+    add r12, rdx
+    mov rdx, rbp
+    and rdx, r13
+    mov r14, rbp
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add r12, rdx
+    mov rbp, rax
+    mov r13, rcx
+    imul r13, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov rbx, r8
+    imul rbx, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, r13
+    add rax, rbx
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rbx
+    mov rdi, r13
+    or rdi, rbx
+    mov rbx, rax
+    not rbx
+    and rdi, rbx
+    or rdx, rdi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rdi, rsi
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, rsi
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r13
+    add rax, rdi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rdi
+    mov rbx, r13
+    or rbx, rdi
+    mov rdi, rax
+    not rdi
+    and rbx, rdi
+    or rdx, rbx
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rdi, rcx
+    imul rdi, rsi
+    mov rax, rcx
+    mul rsi
+    mov rbx, rdx
+    mov rsi, r8
+    imul rsi, r8
+    mov rax, r8
+    mul r8
+    mov rax, rdi
+    add rax, rsi
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rsi
+    mov r8, rdi
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r8, qword ptr [rsp + 536]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 536]
+    mul rcx
+    mov rax, rdi
+    add rax, r8
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r8
+    mov rsi, rdi
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rax, rbp
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov rdx, 17592186044415
+    mov r11, rbp
+    and r11, rdx
+    mov [rsp + 248], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r8, r13
+    and r8, rax
+    mov rsi, r13
+    or rsi, rax
+    mov rbp, rdx
+    not rbp
+    and rsi, rbp
+    or r8, rsi
+    shr r8, 63
+    add r14, r8
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 280], r11
+    mov rdx, rdi
+    add rdx, rax
+    mov r8, rdi
+    and r8, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbp, rdx
+    not rbp
+    and rsi, rbp
+    or r8, rsi
+    shr r8, 63
+    add rbx, r8
+    mov rdi, rdx
+    mov rax, rdi
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov rdx, 4398046511103
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 536], r11
+    mov r11, qword ptr [rsp + 248]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 248], r11
+    mov r11, qword ptr [rsp + 280]
+    add r11, rax
+    mov [rsp + 280], r11
+    mov r11, qword ptr [rsp + 248]
+    mov qword ptr [rsp + 568], r11
+    mov r11, qword ptr [rsp + 280]
+    mov qword ptr [rsp + 600], r11
+    mov r11, qword ptr [rsp + 536]
+    mov qword ptr [rsp + 632], r11
+    mov rbx, qword ptr [rsp + 568]
+    imul rbx, rcx
+    mov rax, qword ptr [rsp + 568]
+    mul rcx
+    mov rbp, rdx
+    mov r12, qword ptr [rsp + 600]
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 600]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 632]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 632]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 568]
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 568]
+    mov r11, [rsp + 344]
+    mul r11
+    mov r13, rdx
+    mov r14, qword ptr [rsp + 600]
+    imul r14, rcx
+    mov rax, qword ptr [rsp + 600]
+    mul rcx
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rdi, r12
+    or rdi, r14
+    mov r14, rax
+    not r14
+    and rdi, r14
+    or rdx, rdi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 632]
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 632]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rdi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rdi
+    mov r14, r12
+    or r14, rdi
+    mov rdi, rax
+    not rdi
+    and r14, rdi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 568]
+    mov r11, [rsp + 376]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 568]
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov rsi, qword ptr [rsp + 600]
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 600]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rdi
+    add rax, rsi
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rsi
+    mov r8, rdi
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov r8, qword ptr [rsp + 632]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 632]
+    mul rcx
+    mov rax, rdi
+    add rax, r8
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, r8
+    mov rsi, rdi
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov rdx, 17592186044415
+    mov r11, rbx
+    and r11, rdx
+    mov [rsp + 568], r11
+    mov rdx, r12
+    add rdx, rax
+    mov r8, r12
+    and r8, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rbx, rdx
+    not rbx
+    and rsi, rbx
+    or r8, rsi
+    shr r8, 63
+    add r13, r8
+    mov r12, rdx
+    mov rax, r12
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rdx, 17592186044415
+    mov r11, r12
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov rdx, rdi
+    add rdx, rax
+    mov r8, rdi
+    and r8, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbx, rdx
+    not rbx
+    and rsi, rbx
+    or r8, rsi
+    shr r8, 63
+    add r14, r8
+    mov rdi, rdx
+    mov rax, rdi
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov rdx, 4398046511103
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 632], r11
+    mov r11, qword ptr [rsp + 568]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 568], r11
+    mov r11, qword ptr [rsp + 600]
+    add r11, rax
+    mov [rsp + 600], r11
+    mov r8, qword ptr [rsp + 568]
+    mov qword ptr [rsp + 664], r11
+    mov r11, qword ptr [rsp + 632]
+    mov qword ptr [rsp + 696], r11
+    mov rbx, r8
+    imul rbx, rcx
+    mov rax, r8
+    mul rcx
+    mov rbp, rdx
+    mov r12, qword ptr [rsp + 664]
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 664]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 696]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r8
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r8
+    mov r11, [rsp + 344]
+    mul r11
+    mov r13, rdx
+    mov r14, qword ptr [rsp + 664]
+    imul r14, rcx
+    mov rax, qword ptr [rsp + 664]
+    mul rcx
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rdi, r12
+    or rdi, r14
+    mov r14, rax
+    not r14
+    and rdi, r14
+    or rdx, rdi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 696]
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rdi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rdi
+    mov r14, r12
+    or r14, rdi
+    mov rdi, rax
+    not rdi
+    and r14, rdi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, r8
+    mov r11, [rsp + 376]
+    imul rdi, r11
+    mov rax, r8
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov rcx, qword ptr [rsp + 664]
+    mov r11, [rsp + 344]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 664]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rdi
+    add rax, rcx
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rcx
+    mov rsi, rdi
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rcx, qword ptr [rsp + 696]
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rdi
+    add rax, rcx
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rcx
+    mov rsi, rdi
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r8, rbx
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, r12
+    add rcx, rax
+    mov rdx, r12
+    and rdx, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rbx, rcx
+    not rbx
+    and rsi, rbx
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rcx
+    mov rax, r12
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rcx, 17592186044415
+    mov r11, r12
+    and r11, rcx
+    mov [rsp + 664], r11
+    mov rcx, rdi
+    add rcx, rax
+    mov rdx, rdi
+    and rdx, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbx, rcx
+    not rbx
+    and rsi, rbx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rcx
+    mov rax, rdi
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov rcx, 4398046511103
+    mov r11, rdi
+    and r11, rcx
+    mov [rsp + 696], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov r11, qword ptr [rsp + 664]
+    add r11, rax
+    mov [rsp + 664], r11
+    mov rax, qword ptr [rsp + 344]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 376]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 312]
+    and r11, 67108863
+    mov [rsp + 728], r11
+    mov rdx, qword ptr [rsp + 312]
+    shr rdx, 26
+    mov rsi, qword ptr [rsp + 344]
+    shl rsi, 18
+    or rdx, rsi
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 760], r11
+    mov rsi, qword ptr [rsp + 344]
+    shr rsi, 8
+    mov r11, rsi
+    and r11, 67108863
+    mov [rsp + 792], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 824], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 856], r11
+    mov rbx, qword ptr [rsp + 280]
+    shr rbx, 34
+    mov rbp, qword ptr [rsp + 536]
+    shl rbp, 10
+    add rbx, rbp
+    mov rbp, qword ptr [rsp + 248]
+    and rbp, 67108863
+    mov r12, qword ptr [rsp + 248]
+    shr r12, 26
+    mov r13, qword ptr [rsp + 280]
+    shl r13, 18
+    or r12, r13
+    and r12, 67108863
+    mov r13, qword ptr [rsp + 280]
+    shr r13, 8
+    mov r11, r13
+    and r11, 67108863
+    mov [rsp + 248], r11
+    mov r11, rbx
+    and r11, 67108863
+    mov [rsp + 280], r11
+    mov r11, rbx
+    shr r11, 26
+    mov [rsp + 536], r11
+    mov rax, qword ptr [rsp + 600]
+    shr rax, 34
+    mov rdi, qword ptr [rsp + 632]
+    shl rdi, 10
+    add rax, rdi
+    mov rdi, qword ptr [rsp + 568]
+    and rdi, 67108863
+    mov rsi, qword ptr [rsp + 568]
+    shr rsi, 26
+    mov rdx, qword ptr [rsp + 600]
+    shl rdx, 18
+    or rsi, rdx
+    and rsi, 67108863
+    mov rdx, qword ptr [rsp + 600]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rbx, rax
+    and rbx, 67108863
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 568], r11
+    mov rcx, qword ptr [rsp + 664]
+    shr rcx, 34
+    mov r14, qword ptr [rsp + 696]
+    shl r14, 10
+    add rcx, r14
+    mov r14, r8
+    and r14, 67108863
+    shr r8, 26
+    mov r13, qword ptr [rsp + 664]
+    shl r13, 18
+    or r8, r13
+    and r8, 67108863
+    mov r13, qword ptr [rsp + 664]
+    shr r13, 8
+    and r13, 67108863
+    mov rax, rcx
+    and rax, 67108863
+    shr rcx, 26
+    vmovd xmm0, r14d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r13d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 600], ymm15
+    vmovd xmm15, eax
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 632], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 664], ymm15
+    vmovd xmm5, r14d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebp
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, edi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 728]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 696], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, r12d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, esi
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 760]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 728], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r13d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 248]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 792]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 248], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, eax
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 280]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, ebx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 824]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 280], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 536]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    mov r11, [rsp + 568]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 856]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 568], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 760], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 792], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 824], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 856], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 888], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 920], ymm15
+    mov rax, r10
+    shr rax, 34
+    shl r15, 10
+    add rax, r15
+    mov rcx, r9
+    and rcx, 67108863
+    shr r9, 26
+    mov rdx, r10
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vmovd xmm8, r9d
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovd xmm4, r10d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 184]
+    cmp r11, 128
+    jb NEAR PTR L_L15
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L14:
+    mov r11, [rsp + 56]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 56]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 568]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 64]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 64]
+    mov [rsp + 184], r11
+    cmp r11, 128
+    jae NEAR PTR L_L14
+L_L15:
+    mov r11, [rsp + 56]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 56]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 280]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 280]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 64]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 64]
+    mov [rsp + 184], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    mov rsi, r9
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r9, xmm0, 1
+    add rsi, r9
+    mov r9, rax
+    shr r9, 26
+    and rax, 67108863
+    add rcx, r9
+    mov r9, rcx
+    shr r9, 26
+    and rcx, 67108863
+    add rdx, r9
+    mov r9, rdx
+    shr r9, 26
+    and rdx, 67108863
+    add r8, r9
+    mov r9, r8
+    shr r9, 26
+    and r8, 67108863
+    add rsi, r9
+    mov r9, rsi
+    shr r9, 26
+    and rsi, 67108863
+    mov r10, r9
+    mov edi, 5
+    imul r10, rdi
+    add rax, r10
+    mov r9, rax
+    shr r9, 26
+    and rax, 67108863
+    add rcx, r9
+    mov r9, rax
+    mov rax, rcx
+    shl rax, 26
+    or r9, rax
+    mov rax, 17592186044415
+    and r9, rax
+    mov r10, rcx
+    shr r10, 18
+    shl rdx, 8
+    or r10, rdx
+    mov rax, r8
+    shl rax, 34
+    or r10, rax
+    mov rax, 17592186044415
+    and r10, rax
+    mov r15, r8
+    shr r15, 10
+    shl rsi, 16
+    or r15, rsi
+L_L12:
+    cmp r11, 16
+    jb NEAR PTR L_L17
+    mov r14, qword ptr [rsp + 312]
+    DB 102, 15, 31, 68, 0, 0
+L_L16:
+    mov r11, [rsp + 56]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 56]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 16]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L16
+L_L17:
+    cmp r11, 0
+    jbe NEAR PTR L_L18
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov rdi, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L21
+    mov rbp, qword ptr [rsp + 56]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L20:
+    movzx esi, byte ptr [rbp + r8]
+    cmp r8, 8
+    jae SHORT L_L22
+    mov rcx, r8
+    shl rcx, 3
+    shl rsi, cl
+    or rax, rsi
+    jmp SHORT L_L23
+L_L22:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl rsi, cl
+    or rdx, rsi
+L_L23:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 184]
+    cmp r8, r11
+    jb SHORT L_L20
+L_L21:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, rdi
+    mov rax, r10
+    mul rdi
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L18:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r9, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 152]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 152]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r15, rax
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r9
+    add rax, 5
+    mov rcx, r10
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r15
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov rsi, r8
+    not rsi
+    and r9, rsi
+    mov rdi, 17592186044415
+    and rax, rdi
+    and rax, r8
+    or r9, rax
+    and r10, rsi
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r10, rcx
+    and r15, rsi
+    and rdx, r8
+    or r15, rdx
+    mov rax, r10
+    shl rax, 44
+    or r9, rax
+    shr r10, 20
+    shl r15, 24
+    or r10, r15
+    mov rax, r9
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r10, r11
+    mov rcx, r9
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or r9, r11
+    mov rdx, rax
+    not rdx
+    and r9, rdx
+    or rcx, r9
+    shr rcx, 63
+    add r10, rcx
+    mov r11, [rsp + 88]
+    mov qword ptr [r11], rax
+    mov r11, [rsp + 88]
+    mov qword ptr [r11 + 8], r10
+    mov rax, qword ptr [rsp + 120]
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1120]
+    vmovdqu xmm7, xmmword ptr [rsp + 1136]
+    vmovdqu xmm8, xmmword ptr [rsp + 1152]
+    vmovdqu xmm9, xmmword ptr [rsp + 1168]
+    vmovdqu xmm10, xmmword ptr [rsp + 1184]
+    vmovdqu xmm11, xmmword ptr [rsp + 1200]
+    vmovdqu xmm12, xmmword ptr [rsp + 1216]
+    vmovdqu xmm13, xmmword ptr [rsp + 1232]
+    vmovdqu xmm14, xmmword ptr [rsp + 1248]
+    vmovdqu xmm15, xmmword ptr [rsp + 1264]
+    add rsp, 1288
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_encrypt_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
+nvol_chacha20_poly1305_ietf_encrypt_core PROC PUBLIC
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
+nvol_chacha20_poly1305_ietf_encrypt_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_encrypt_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_chacha20_poly1305_ietf_encrypt_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_chacha20_poly1305_ietf_encrypt_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
+nvol_chacha20_poly1305_ietf_encrypt_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_encrypt PROC PUBLIC FRAME
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov rsi, qword ptr [rsp + 136]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    mov qword ptr [rsp + 56], rsi
+    call qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
+    add rsp, 64
+    pop rsi
+    ret
+nvol_chacha20_poly1305_ietf_encrypt ENDP
+
+    DB 144
+nvol_chacha20_poly1305_ietf_decrypt_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 584
+    .ALLOCSTACK 584
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 688]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 696]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 704]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 712]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 408], r11
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov r10d, dword ptr [rcx + 24]
+    mov ebx, dword ptr [rcx + 28]
+    mov ebp, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 472], r11
+    mov r8d, 1634760805
+    mov edi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 504], r11
+    mov r11d, 1797285236
+    mov [rsp + 536], r11
+    mov r12, qword ptr [rsp + 312]
+    mov rdx, qword ptr [rsp + 344]
+    mov rcx, qword ptr [rsp + 376]
+    mov r9, qword ptr [rsp + 408]
+    xor esi, esi
+    mov r13, qword ptr [rsp + 440]
+    mov rax, qword ptr [rsp + 472]
+    xor r11d, r11d
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L2:
+    add r8d, r12d
+    xor rsi, r8
+    mov esi, esi
+    rol esi, 16
+    add r14d, esi
+    xor r12, r14
+    mov r12d, r12d
+    rol r12d, 12
+    add r8d, r12d
+    xor rsi, r8
+    mov esi, esi
+    rol esi, 8
+    add r14d, esi
+    xor r12, r14
+    mov r12d, r12d
+    rol r12d, 7
+    add edi, edx
+    xor rbp, rdi
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add edi, edx
+    xor rbp, rdi
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, ecx
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r10d, r13d
+    xor rcx, r10
+    mov ecx, ecx
+    rol ecx, 12
+    add r11d, ecx
+    mov [rsp + 504], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r10d, r13d
+    xor rcx, r10
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r9d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add ebx, eax
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 536], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add ebx, eax
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 7
+    add r8d, edx
+    xor rax, r8
+    mov eax, eax
+    rol eax, 16
+    add r10d, eax
+    xor rdx, r10
+    mov edx, edx
+    rol edx, 12
+    add r8d, edx
+    xor rax, r8
+    mov eax, eax
+    rol eax, 8
+    add r10d, eax
+    xor rdx, r10
+    mov edx, edx
+    rol edx, 7
+    add edi, ecx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 16
+    add ebx, esi
+    xor rcx, rbx
+    mov ecx, ecx
+    rol ecx, 12
+    add edi, ecx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 8
+    add ebx, esi
+    xor rcx, rbx
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r9d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r9, r14
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 504], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r9, r14
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r12d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r15d, r13d
+    xor r12, r15
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 536], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r15d, r13d
+    xor r12, r15
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, [rsp + 440]
+    lea r11, [r11 + 2]
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add r8d, 1634760805
+    add edi, 857760878
+    mov rax, qword ptr [rsp + 504]
+    add eax, 2036477234
+    mov r10, qword ptr [rsp + 536]
+    add r10d, 1797285236
+    mov r11, [rsp + 312]
+    add r12d, r11d
+    mov r11, [rsp + 344]
+    add edx, r11d
+    mov r11, [rsp + 376]
+    add ecx, r11d
+    mov r11, [rsp + 408]
+    add r9d, r11d
+    shl rdi, 32
+    or r8, rdi
+    shl r10, 32
+    or rax, r10
+    mov rsi, 17575274610687
+    mov r11, r8
+    and r11, rsi
+    mov [rsp + 312], r11
+    shr r8, 44
+    mov rsi, rax
+    shl rsi, 20
+    or r8, rsi
+    mov rsi, 17592181915647
+    mov r11, r8
+    and r11, rsi
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl rdx, 32
+    mov r11, r12
+    or r11, rdx
+    mov [rsp + 408], r11
+    shl r9, 32
+    mov r11, rcx
+    or r11, r9
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    xor ebp, ebp
+    xor r13d, r13d
+    xor r14d, r14d
+    mov r15, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L5
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L4:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r12, 17592186044415
+    and rdx, r12
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r12, rdx
+    mov rsi, r13
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov r9, rcx
+    or r9, rsi
+    mov rsi, rax
+    not rsi
+    and r9, rsi
+    or rdx, r9
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov r9, r14
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rsi, rcx
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rsi, rdx
+    mov r8, r13
+    mov r11, [rsp + 312]
+    imul r8, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, r8
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, r8
+    mov rbx, r9
+    or rbx, r8
+    mov r8, rax
+    not r8
+    and rbx, r8
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, r14
+    mov r11, [rsp + 504]
+    imul r8, r11
+    mov rax, r14
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, r8
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, r8
+    mov rbx, r9
+    or rbx, r8
+    mov r8, rax
+    not r8
+    and rbx, r8
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, rbp
+    mov r11, [rsp + 376]
+    imul r8, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbx, rdx
+    mov r10, r13
+    mov r11, [rsp + 344]
+    imul r10, r11
+    mov rax, r13
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r8
+    add rax, r10
+    add rbx, rdx
+    mov rdx, r8
+    and rdx, r10
+    mov rdi, r8
+    or rdi, r10
+    mov r10, rax
+    not r10
+    and rdi, r10
+    or rdx, rdi
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rax
+    mov r10, r14
+    mov r11, [rsp + 312]
+    imul r10, r11
+    mov rax, r14
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r8
+    add rax, r10
+    add rbx, rdx
+    mov rdx, r8
+    and rdx, r10
+    mov rdi, r8
+    or rdi, r10
+    mov r10, rax
+    not r10
+    and rdi, r10
+    or rdx, rdi
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r10, r9
+    or r10, rax
+    mov rdi, rcx
+    not rdi
+    and r10, rdi
+    or rdx, r10
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl rsi, 20
+    or rax, rsi
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov r9, r8
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov r14, r8
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    lea r15, [r15 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp r11, 0
+    jbe NEAR PTR L_L6
+    mov rdi, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r10, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L9
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L8:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L10
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L11:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 184]
+    cmp r8, r11
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r10
+    mov rax, r13
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r12
+    mov rax, rbp
+    mul r12
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, rdi
+    mov rax, r13
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r12
+    mov rax, r13
+    mul r12
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+L_L6:
+    mov r8, qword ptr [rsp + 88]
+    mov r11, qword ptr [rsp + 120]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L13
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L12:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r10, 17592186044415
+    and rdx, r10
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, r14
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, rbp
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, rbp
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov r12, rdx
+    mov r15, r13
+    mov r11, [rsp + 344]
+    imul r15, r11
+    mov rax, r13
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r15
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, r15
+    mov r9, rbx
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov r9, r14
+    mov r11, [rsp + 312]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r9
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, r9
+    mov r15, rbx
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r9, rsi
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r13, rsi
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r9, rbx
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl r12, 22
+    or rax, r12
+    mov r14, rbx
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L12
+L_L13:
+    cmp r11, 0
+    jbe NEAR PTR L_L14
+    mov rdi, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r15, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r9d, r9d
+    cmp r9, r11
+    jae SHORT L_L17
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L16:
+    movzx r10d, byte ptr [r8 + r9]
+    cmp r9, 8
+    jae SHORT L_L18
+    mov rcx, r9
+    shl rcx, 3
+    shl r10, cl
+    or rax, r10
+    jmp SHORT L_L19
+L_L18:
+    lea rcx, [r9 - 8]
+    shl rcx, 3
+    shl r10, cl
+    or rdx, r10
+L_L19:
+    lea r9, [r9 + 1]
+    mov r11, [rsp + 184]
+    cmp r9, r11
+    jb SHORT L_L16
+L_L17:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r15
+    mov rax, r13
+    mul r15
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r12
+    mov rax, rbp
+    mul r12
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, rdi
+    mov rax, r13
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r12
+    mov rax, r13
+    mul r12
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+L_L14:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 120]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov rax, qword ptr [rsp + 120]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r14, rax
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r13
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r14
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r13, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r13, rcx
+    and r14, r9
+    and rdx, r8
+    or r14, rdx
+    mov rax, r13
+    shl rax, 44
+    or rbp, rax
+    shr r13, 20
+    shl r14, 24
+    or r13, r14
+    mov rax, rbp
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r13, r11
+    mov rcx, rbp
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r13, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11 + 8]
+    xor r13, rcx
+    or rax, r13
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    mov rsi, rcx
+    xor rsi, 1
+    mov eax, 1
+    mov r10d, 276
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 88]
+    mov r8, qword ptr [rsp + 120]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    call qword ptr [nvol_chacha_core_ptr]
+    xor ecx, ecx
+    sub rcx, rsi
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    mov r11, [rsp + 120]
+    cmp r9, r11
+    ja SHORT L_L21
+    mov r10, qword ptr [rsp + 56]
+    mov rdi, qword ptr [rsp + 120]
+    DB 15, 31, 0
+L_L20:
+    mov r9, qword ptr [r10 + r8]
+    and r9, rcx
+    mov qword ptr [r10 + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rdi
+    jbe SHORT L_L20
+L_L21:
+    mov r11, [rsp + 120]
+    cmp r8, r11
+    jae SHORT L_L23
+    mov r9, qword ptr [rsp + 56]
+    mov r10, qword ptr [rsp + 120]
+    DB 15, 31, 64, 0
+L_L22:
+    movzx ecx, byte ptr [r9 + r8]
+    and rcx, rdx
+    mov byte ptr [r9 + r8], cl
+    add r8, 1
+    cmp r8, r10
+    jb SHORT L_L22
+L_L23:
+    xor rsi, 1
+    or rsi, rax
+    mov rax, rsi
+    add rsp, 584
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_decrypt_scalar ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_chacha20_poly1305_ietf_decrypt_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1384
+    .ALLOCSTACK 1384
+    vmovdqu xmmword ptr [rsp + 1216], xmm6
+    .SAVEXMM128 xmm6, 1216
+    vmovdqu xmmword ptr [rsp + 1232], xmm7
+    .SAVEXMM128 xmm7, 1232
+    vmovdqu xmmword ptr [rsp + 1248], xmm8
+    .SAVEXMM128 xmm8, 1248
+    vmovdqu xmmword ptr [rsp + 1264], xmm9
+    .SAVEXMM128 xmm9, 1264
+    vmovdqu xmmword ptr [rsp + 1280], xmm10
+    .SAVEXMM128 xmm10, 1280
+    vmovdqu xmmword ptr [rsp + 1296], xmm11
+    .SAVEXMM128 xmm11, 1296
+    vmovdqu xmmword ptr [rsp + 1312], xmm12
+    .SAVEXMM128 xmm12, 1312
+    vmovdqu xmmword ptr [rsp + 1328], xmm13
+    .SAVEXMM128 xmm13, 1328
+    vmovdqu xmmword ptr [rsp + 1344], xmm14
+    .SAVEXMM128 xmm14, 1344
+    vmovdqu xmmword ptr [rsp + 1360], xmm15
+    .SAVEXMM128 xmm15, 1360
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 1488]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 1496]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 1504]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 1512]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 408], r11
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov r10d, dword ptr [rcx + 24]
+    mov ebx, dword ptr [rcx + 28]
+    mov ebp, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 472], r11
+    mov r8d, 1634760805
+    mov edi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 504], r11
+    mov r11d, 1797285236
+    mov [rsp + 536], r11
+    mov r12, qword ptr [rsp + 312]
+    mov rdx, qword ptr [rsp + 344]
+    mov rcx, qword ptr [rsp + 376]
+    mov r9, qword ptr [rsp + 408]
+    xor esi, esi
+    mov r13, qword ptr [rsp + 440]
+    mov rax, qword ptr [rsp + 472]
+    xor r11d, r11d
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+L_L2:
+    add r8d, r12d
+    xor rsi, r8
+    mov esi, esi
+    rol esi, 16
+    add r14d, esi
+    xor r12, r14
+    mov r12d, r12d
+    rol r12d, 12
+    add r8d, r12d
+    xor rsi, r8
+    mov esi, esi
+    rol esi, 8
+    add r14d, esi
+    xor r12, r14
+    mov r12d, r12d
+    rol r12d, 7
+    add edi, edx
+    xor rbp, rdi
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add edi, edx
+    xor rbp, rdi
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, ecx
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r10d, r13d
+    xor rcx, r10
+    mov ecx, ecx
+    rol ecx, 12
+    add r11d, ecx
+    mov [rsp + 504], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r10d, r13d
+    xor rcx, r10
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r9d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add ebx, eax
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 536], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add ebx, eax
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 7
+    add r8d, edx
+    xor rax, r8
+    mov eax, eax
+    rol eax, 16
+    add r10d, eax
+    xor rdx, r10
+    mov edx, edx
+    rol edx, 12
+    add r8d, edx
+    xor rax, r8
+    mov eax, eax
+    rol eax, 8
+    add r10d, eax
+    xor rdx, r10
+    mov edx, edx
+    rol edx, 7
+    add edi, ecx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 16
+    add ebx, esi
+    xor rcx, rbx
+    mov ecx, ecx
+    rol ecx, 12
+    add edi, ecx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 8
+    add ebx, esi
+    xor rcx, rbx
+    mov ecx, ecx
+    rol ecx, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r9d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r9, r14
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 504], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r9, r14
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r12d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add r15d, r13d
+    xor r12, r15
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 536], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add r15d, r13d
+    xor r12, r15
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, [rsp + 440]
+    lea r11, [r11 + 2]
+    mov [rsp + 440], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add r8d, 1634760805
+    add edi, 857760878
+    mov rax, qword ptr [rsp + 504]
+    add eax, 2036477234
+    mov r10, qword ptr [rsp + 536]
+    add r10d, 1797285236
+    mov r11, [rsp + 312]
+    add r12d, r11d
+    mov r11, [rsp + 344]
+    add edx, r11d
+    mov r11, [rsp + 376]
+    add ecx, r11d
+    mov r11, [rsp + 408]
+    add r9d, r11d
+    shl rdi, 32
+    or r8, rdi
+    shl r10, 32
+    or rax, r10
+    mov rsi, 17575274610687
+    mov r11, r8
+    and r11, rsi
+    mov [rsp + 312], r11
+    shr r8, 44
+    mov rsi, rax
+    shl rsi, 20
+    or r8, rsi
+    mov rsi, 17592181915647
+    mov r11, r8
+    and r11, rsi
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl rdx, 32
+    mov r11, r12
+    or r11, rdx
+    mov [rsp + 408], r11
+    shl r9, 32
+    mov r11, rcx
+    or r11, r9
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    xor ebp, ebp
+    xor r13d, r13d
+    xor r11d, r11d
+    mov [rsp + 536], r11
+    mov r15, qword ptr [rsp + 184]
+    mov rdi, qword ptr [rsp + 216]
+    cmp rdi, 16
+    jb NEAR PTR L_L5
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L4:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r12, 17592186044415
+    and rdx, r12
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r12, rdx
+    mov r9, r13
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rsi, rcx
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r12, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rsi, rcx
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add r12, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rsi, rdx
+    mov r8, r13
+    mov r11, [rsp + 312]
+    imul r8, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, r8
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, r8
+    mov r10, r9
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul r8, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, r8
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, r8
+    mov r10, r9
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, rbp
+    mov r11, [rsp + 376]
+    imul r8, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov r10, rdx
+    mov rbx, r13
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r8
+    add rax, rbx
+    add r10, rdx
+    mov rdx, r8
+    and rdx, rbx
+    mov r14, r8
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add r10, rdx
+    mov r8, rax
+    mov rbx, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r8
+    add rax, rbx
+    add r10, rdx
+    mov rdx, r8
+    and rdx, rbx
+    mov r14, r8
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add r10, rdx
+    mov r8, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rbx, r9
+    or rbx, rax
+    mov r12, rcx
+    not r12
+    and rbx, r12
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl rsi, 20
+    or rax, rsi
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov r9, r8
+    or r9, rax
+    mov rsi, rcx
+    not rsi
+    and r9, rsi
+    or rdx, r9
+    shr rdx, 63
+    add r10, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 42
+    shl r10, 22
+    or rax, r10
+    mov rcx, 4398046511103
+    mov r11, r8
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    lea r15, [r15 + 16]
+    add rdi, -16
+    cmp rdi, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp rdi, 0
+    jbe NEAR PTR L_L6
+    mov r14, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r10, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, rdi
+    jae SHORT L_L9
+    DB 102, 144
+L_L8:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L10
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L11:
+    add r8, 1
+    cmp r8, rdi
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r10
+    mov rax, r13
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r12
+    mov rax, rbp
+    mul r12
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r12
+    mov rax, r13
+    mul r12
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 536]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+L_L6:
+    mov r11, qword ptr [rsp + 88]
+    mov qword ptr [rsp + 184], r11
+    mov r11, qword ptr [rsp + 120]
+    mov qword ptr [rsp + 568], r11
+    cmp r11, 256
+    jb NEAR PTR L_L12
+    mov rcx, qword ptr [rsp + 312]
+    mov r8, qword ptr [rsp + 344]
+    mov r9, qword ptr [rsp + 376]
+    mov r10, qword ptr [rsp + 472]
+    mov rsi, qword ptr [rsp + 504]
+    mov qword ptr [rsp + 664], r9
+    mov rdi, rcx
+    imul rdi, rcx
+    mov rax, rcx
+    mul rcx
+    mov rbx, rdx
+    mov r12, r8
+    imul r12, rsi
+    mov rax, r8
+    mul rsi
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, r9
+    imul r12, r10
+    mov rax, r9
+    mul r10
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, rcx
+    imul r12, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov r15, r8
+    imul r15, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, r12
+    add rax, r15
+    add r14, rdx
+    mov rdx, r12
+    and rdx, r15
+    mov rsi, r12
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov rsi, r9
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov r15, r12
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov rsi, rcx
+    imul rsi, r9
+    mov rax, rcx
+    mul r9
+    mov r15, rdx
+    mov r10, r8
+    imul r10, r8
+    mov rax, r8
+    mul r8
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r9, rsi
+    or r9, r10
+    mov r10, rax
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r9, qword ptr [rsp + 664]
+    imul r9, rcx
+    mov rax, qword ptr [rsp + 664]
+    mul rcx
+    mov rax, rsi
+    add rax, r9
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r9
+    mov r10, rsi
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov rdx, r12
+    add rdx, rax
+    mov r9, r12
+    and r9, rax
+    mov r10, r12
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r14, r9
+    mov r12, rdx
+    mov rax, r12
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r12
+    and r11, rdx
+    mov [rsp + 632], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r9, rsi
+    and r9, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r15, r9
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 664], r11
+    mov r11, qword ptr [rsp + 600]
+    mov rdx, rax
+    mov r9d, 5
+    imul rdx, r9
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov r11, qword ptr [rsp + 632]
+    add r11, rax
+    mov [rsp + 632], r11
+    mov r11, qword ptr [rsp + 600]
+    mov qword ptr [rsp + 696], r11
+    mov r11, qword ptr [rsp + 632]
+    mov qword ptr [rsp + 728], r11
+    mov r11, qword ptr [rsp + 664]
+    mov qword ptr [rsp + 760], r11
+    mov rdi, qword ptr [rsp + 696]
+    imul rdi, rcx
+    mov rax, qword ptr [rsp + 696]
+    mul rcx
+    mov rbx, rdx
+    mov r12, qword ptr [rsp + 728]
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 728]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, qword ptr [rsp + 760]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 760]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, qword ptr [rsp + 696]
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 344]
+    mul r11
+    mov r14, rdx
+    mov r15, qword ptr [rsp + 728]
+    imul r15, rcx
+    mov rax, qword ptr [rsp + 728]
+    mul rcx
+    mov rax, r12
+    add rax, r15
+    add r14, rdx
+    mov rdx, r12
+    and rdx, r15
+    mov rsi, r12
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov rsi, qword ptr [rsp + 760]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 760]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov r15, r12
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov rsi, qword ptr [rsp + 696]
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 376]
+    mul r11
+    mov r15, rdx
+    mov r10, qword ptr [rsp + 728]
+    mov r11, [rsp + 344]
+    imul r10, r11
+    mov rax, qword ptr [rsp + 728]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r8, rsi
+    or r8, r10
+    mov r10, rax
+    not r10
+    and r8, r10
+    or rdx, r8
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r8, qword ptr [rsp + 760]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 760]
+    mul rcx
+    mov rax, rsi
+    add rax, r8
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r8
+    mov r10, rsi
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 696], r11
+    mov rdx, r12
+    add rdx, rax
+    mov r8, r12
+    and r8, rax
+    mov r10, r12
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r14, r8
+    mov r12, rdx
+    mov rax, r12
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r12
+    and r11, rdx
+    mov [rsp + 728], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r8, rsi
+    and r8, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r15, r8
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 760], r11
+    mov r11, qword ptr [rsp + 696]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 696], r11
+    mov r11, qword ptr [rsp + 728]
+    add r11, rax
+    mov [rsp + 728], r11
+    mov r8, qword ptr [rsp + 696]
+    mov r10, r11
+    mov r11, qword ptr [rsp + 760]
+    mov qword ptr [rsp + 792], r11
+    mov rdi, r8
+    imul rdi, rcx
+    mov rax, r8
+    mul rcx
+    mov rbx, rdx
+    mov r12, r10
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, qword ptr [rsp + 792]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rdi
+    add rax, r12
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r12
+    mov r14, rdi
+    or r14, r12
+    mov r12, rax
+    not r12
+    and r14, r12
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r12, r8
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r8
+    mov r11, [rsp + 344]
+    mul r11
+    mov r14, rdx
+    mov r15, r10
+    imul r15, rcx
+    mov rax, r10
+    mul rcx
+    mov rax, r12
+    add rax, r15
+    add r14, rdx
+    mov rdx, r12
+    and rdx, r15
+    mov r9, r12
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov r9, qword ptr [rsp + 792]
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, r9
+    add r14, rdx
+    mov rdx, r12
+    and rdx, r9
+    mov r15, r12
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rax
+    mov r9, r8
+    mov r11, [rsp + 376]
+    imul r9, r11
+    mov rax, r8
+    mov r11, [rsp + 376]
+    mul r11
+    mov r15, rdx
+    mov rsi, r10
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rcx, r9
+    or rcx, rsi
+    mov rsi, rax
+    not rsi
+    and rcx, rsi
+    or rdx, rcx
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rcx, qword ptr [rsp + 792]
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rcx
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rcx
+    mov rsi, r9
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov r8, rdi
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, r12
+    add rcx, rax
+    mov rdx, r12
+    and rdx, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r12, rcx
+    mov rax, r12
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r10, r12
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rsi, r9
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rcx, 4398046511103
+    mov r11, r9
+    and r11, rcx
+    mov [rsp + 792], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 344]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 376]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 312]
+    and r11, 67108863
+    mov [rsp + 824], r11
+    mov rdx, qword ptr [rsp + 312]
+    shr rdx, 26
+    mov r9, qword ptr [rsp + 344]
+    shl r9, 18
+    or rdx, r9
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 856], r11
+    mov r9, qword ptr [rsp + 344]
+    shr r9, 8
+    mov r11, r9
+    and r11, 67108863
+    mov [rsp + 888], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 920], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 952], r11
+    mov rdi, qword ptr [rsp + 632]
+    shr rdi, 34
+    mov rbx, qword ptr [rsp + 664]
+    shl rbx, 10
+    add rdi, rbx
+    mov rbx, qword ptr [rsp + 600]
+    and rbx, 67108863
+    mov r12, qword ptr [rsp + 600]
+    shr r12, 26
+    mov r14, qword ptr [rsp + 632]
+    shl r14, 18
+    or r12, r14
+    and r12, 67108863
+    mov r14, qword ptr [rsp + 632]
+    shr r14, 8
+    mov r11, r14
+    and r11, 67108863
+    mov [rsp + 600], r11
+    mov r11, rdi
+    and r11, 67108863
+    mov [rsp + 632], r11
+    mov r11, rdi
+    shr r11, 26
+    mov [rsp + 664], r11
+    mov rax, qword ptr [rsp + 728]
+    shr rax, 34
+    mov rsi, qword ptr [rsp + 760]
+    shl rsi, 10
+    add rax, rsi
+    mov rsi, qword ptr [rsp + 696]
+    and rsi, 67108863
+    mov r9, qword ptr [rsp + 696]
+    shr r9, 26
+    mov rdx, qword ptr [rsp + 728]
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    mov rdx, qword ptr [rsp + 728]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rdi, rax
+    and rdi, 67108863
+    shr rax, 26
+    mov rcx, r10
+    shr rcx, 34
+    mov r15, qword ptr [rsp + 792]
+    shl r15, 10
+    add rcx, r15
+    mov r15, r8
+    and r15, 67108863
+    shr r8, 26
+    mov r14, r10
+    shl r14, 18
+    or r8, r14
+    and r8, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov r14, rcx
+    and r14, 67108863
+    shr rcx, 26
+    vmovd xmm0, r15d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r10d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 696], ymm15
+    vmovd xmm15, r14d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 728], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 760], ymm15
+    vmovd xmm5, r15d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebx
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, esi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 824]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 792], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, r12d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, r9d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 856]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 824], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r10d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 600]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 888]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 600], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, r14d
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 632]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, edi
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 920]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 632], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 664]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 952]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 664], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 856], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 888], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 920], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    mov rax, r13
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 536]
+    shl rcx, 10
+    add rax, rcx
+    mov rcx, rbp
+    and rcx, 67108863
+    shr rbp, 26
+    mov rdx, r13
+    shl rdx, 18
+    or rbp, rdx
+    and rbp, 67108863
+    shr r13, 8
+    and r13, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vmovd xmm8, ebp
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovd xmm4, r13d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 568]
+    cmp r11, 128
+    jb NEAR PTR L_L15
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L14:
+    mov r11, [rsp + 184]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 184]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 64]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 64]
+    mov [rsp + 568], r11
+    cmp r11, 128
+    jae NEAR PTR L_L14
+L_L15:
+    mov r11, [rsp + 184]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 184]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 64]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 64]
+    mov [rsp + 568], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r10, xmm0, 1
+    add r9, r10
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov r10, rcx
+    shr r10, 26
+    and rcx, 67108863
+    add rdx, r10
+    mov r10, rdx
+    shr r10, 26
+    and rdx, 67108863
+    add r8, r10
+    mov r10, r8
+    shr r10, 26
+    and r8, 67108863
+    add r9, r10
+    mov r10, r9
+    shr r10, 26
+    and r9, 67108863
+    mov rsi, r10
+    mov edi, 5
+    imul rsi, rdi
+    add rax, rsi
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov rbp, rax
+    mov rax, rcx
+    shl rax, 26
+    or rbp, rax
+    mov rax, 17592186044415
+    and rbp, rax
+    mov r13, rcx
+    shr r13, 18
+    shl rdx, 8
+    or r13, rdx
+    mov rax, r8
+    shl rax, 34
+    or r13, rax
+    mov rax, 17592186044415
+    and r13, rax
+    mov r11, r8
+    shr r11, 10
+    shl r9, 16
+    or r11, r9
+    mov [rsp + 536], r11
+L_L12:
+    mov r11, [rsp + 568]
+    cmp r11, 16
+    jb NEAR PTR L_L17
+    mov r14, qword ptr [rsp + 312]
+    mov r15, qword ptr [rsp + 344]
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L16:
+    mov r11, [rsp + 184]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 184]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r15
+    mov rax, rbp
+    mul r15
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r15
+    mov rax, r13
+    mul r15
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 536]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 16]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 16]
+    mov [rsp + 568], r11
+    cmp r11, 16
+    jae NEAR PTR L_L16
+L_L17:
+    mov r11, [rsp + 568]
+    cmp r11, 0
+    jbe NEAR PTR L_L18
+    mov rbx, qword ptr [rsp + 504]
+    mov r14, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    mov r15, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r10, rbx
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    mov r11, [rsp + 568]
+    cmp r8, r11
+    jae SHORT L_L21
+    mov rdi, qword ptr [rsp + 184]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L20:
+    movzx r9d, byte ptr [rdi + r8]
+    cmp r8, 8
+    jae SHORT L_L22
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L23
+L_L22:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L23:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 568]
+    cmp r8, r11
+    jb SHORT L_L20
+L_L21:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r10
+    mov rax, r13
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r12
+    mov rax, rbp
+    mul r12
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    imul rsi, rbx
+    mov rax, r11
+    mul rbx
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, r15
+    mov rax, rbp
+    mul r15
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r12
+    mov rax, r13
+    mul r12
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r11
+    imul rbx, r14
+    mov rax, r11
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+L_L18:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 120]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 536]
+    mov rax, qword ptr [rsp + 120]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r11, rax
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r12, rsi
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r13
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r11
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r13, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r13, rcx
+    and r11, r9
+    and rdx, r8
+    or r11, rdx
+    mov [rsp + 536], r11
+    mov rax, r13
+    shl rax, 44
+    or rbp, rax
+    shr r13, 20
+    mov rax, r11
+    shl rax, 24
+    or r13, rax
+    mov rax, rbp
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r13, r11
+    mov rcx, rbp
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r13, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11 + 8]
+    xor r13, rcx
+    or rax, r13
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    mov rsi, rcx
+    xor rsi, 1
+    mov eax, 1
+    mov r10d, 276
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 88]
+    mov r8, qword ptr [rsp + 120]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    vzeroupper
+    call qword ptr [nvol_chacha_core_ptr]
+    xor ecx, ecx
+    sub rcx, rsi
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    mov r11, [rsp + 120]
+    cmp r9, r11
+    ja SHORT L_L25
+    mov r10, qword ptr [rsp + 56]
+    mov rdi, qword ptr [rsp + 120]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L24:
+    mov r9, qword ptr [r10 + r8]
+    and r9, rcx
+    mov qword ptr [r10 + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rdi
+    jbe SHORT L_L24
+L_L25:
+    mov r11, [rsp + 120]
+    cmp r8, r11
+    jae SHORT L_L27
+    mov r9, qword ptr [rsp + 56]
+    mov r10, qword ptr [rsp + 120]
+    DB 15, 31, 64, 0
+L_L26:
+    movzx ecx, byte ptr [r9 + r8]
+    and rcx, rdx
+    mov byte ptr [r9 + r8], cl
+    add r8, 1
+    cmp r8, r10
+    jb SHORT L_L26
+L_L27:
+    xor rsi, 1
+    or rsi, rax
+    mov rax, rsi
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1216]
+    vmovdqu xmm7, xmmword ptr [rsp + 1232]
+    vmovdqu xmm8, xmmword ptr [rsp + 1248]
+    vmovdqu xmm9, xmmword ptr [rsp + 1264]
+    vmovdqu xmm10, xmmword ptr [rsp + 1280]
+    vmovdqu xmm11, xmmword ptr [rsp + 1296]
+    vmovdqu xmm12, xmmword ptr [rsp + 1312]
+    vmovdqu xmm13, xmmword ptr [rsp + 1328]
+    vmovdqu xmm14, xmmword ptr [rsp + 1344]
+    vmovdqu xmm15, xmmword ptr [rsp + 1360]
+    add rsp, 1384
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_decrypt_avx2 ENDP
+
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_chacha20_poly1305_ietf_decrypt_core PROC PUBLIC
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_decrypt_core_ptr]
+nvol_chacha20_poly1305_ietf_decrypt_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_decrypt_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_chacha20_poly1305_ietf_decrypt_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_chacha20_poly1305_ietf_decrypt_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_chacha20_poly1305_ietf_decrypt_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_decrypt_core_ptr]
+nvol_chacha20_poly1305_ietf_decrypt_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_decrypt PROC PUBLIC FRAME
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov rsi, qword ptr [rsp + 136]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    mov qword ptr [rsp + 56], rsi
+    call qword ptr [nvol_chacha20_poly1305_ietf_decrypt_core_ptr]
+    mov eax, eax
+    add rsp, 64
+    pop rsi
+    ret
+nvol_chacha20_poly1305_ietf_decrypt ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+nvol_chacha20_poly1305_ietf_verify_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 456
+    .ALLOCSTACK 456
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    mov qword ptr [rsp + 96], r9
+    mov r11, qword ptr [rsp + 560]
+    mov [rsp + 128], r11
+    mov rax, qword ptr [rsp + 568]
+    mov rcx, qword ptr [rsp + 576]
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 192], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 224], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 256], r11
+    mov r13d, dword ptr [rcx + 16]
+    mov r14d, dword ptr [rcx + 20]
+    mov r15d, dword ptr [rcx + 24]
+    mov ecx, dword ptr [rcx + 28]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 288], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 320], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 352], r11
+    mov r8d, 1634760805
+    mov edi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 384], r11
+    mov r11d, 1797285236
+    mov [rsp + 416], r11
+    mov rbp, qword ptr [rsp + 160]
+    mov rbx, qword ptr [rsp + 192]
+    mov rdx, qword ptr [rsp + 224]
+    mov rax, qword ptr [rsp + 256]
+    xor r10d, r10d
+    mov rsi, qword ptr [rsp + 288]
+    mov r12, qword ptr [rsp + 320]
+    mov r9, qword ptr [rsp + 352]
+    xor r11d, r11d
+    mov [rsp + 288], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 144
+L_L2:
+    add r8d, ebp
+    xor r10, r8
+    mov r10d, r10d
+    rol r10d, 16
+    add r13d, r10d
+    xor rbp, r13
+    mov ebp, ebp
+    rol ebp, 12
+    add r8d, ebp
+    xor r10, r8
+    mov r10d, r10d
+    rol r10d, 8
+    add r13d, r10d
+    xor rbp, r13
+    mov ebp, ebp
+    rol ebp, 7
+    add edi, ebx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 16
+    add r14d, esi
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 12
+    add edi, ebx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 8
+    add r14d, esi
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, edx
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add r15d, r12d
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 384], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add r15d, r12d
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, eax
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 16
+    add ecx, r9d
+    xor rax, rcx
+    mov eax, eax
+    rol eax, 12
+    add r11d, eax
+    mov [rsp + 416], r11
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 8
+    add ecx, r9d
+    xor rax, rcx
+    mov eax, eax
+    rol eax, 7
+    add r8d, ebx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 16
+    add r15d, r9d
+    xor rbx, r15
+    mov ebx, ebx
+    rol ebx, 12
+    add r8d, ebx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 8
+    add r15d, r9d
+    xor rbx, r15
+    mov ebx, ebx
+    rol ebx, 7
+    add edi, edx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 16
+    add ecx, r10d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 12
+    add edi, edx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 8
+    add ecx, r10d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, eax
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r13d, esi
+    xor rax, r13
+    mov eax, eax
+    rol eax, 12
+    add r11d, eax
+    mov [rsp + 384], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r13d, esi
+    xor rax, r13
+    mov eax, eax
+    rol eax, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, ebp
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add r14d, r12d
+    xor rbp, r14
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 416], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add r14d, r12d
+    xor rbp, r14
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, [rsp + 288]
+    lea r11, [r11 + 2]
+    mov [rsp + 288], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add r8d, 1634760805
+    add edi, 857760878
+    mov rcx, qword ptr [rsp + 384]
+    add ecx, 2036477234
+    mov r9, qword ptr [rsp + 416]
+    add r9d, 1797285236
+    mov r11, [rsp + 160]
+    add ebp, r11d
+    mov r11, [rsp + 192]
+    add ebx, r11d
+    mov r11, [rsp + 224]
+    add edx, r11d
+    mov r11, [rsp + 256]
+    add eax, r11d
+    shl rdi, 32
+    or r8, rdi
+    shl r9, 32
+    or rcx, r9
+    mov r10, 17575274610687
+    mov r11, r8
+    and r11, r10
+    mov [rsp + 160], r11
+    shr r8, 44
+    mov r10, rcx
+    shl r10, 20
+    or r8, r10
+    mov r10, 17592181915647
+    mov r11, r8
+    and r11, r10
+    mov [rsp + 192], r11
+    shr rcx, 24
+    mov qword ptr [rsp + 224], rcx
+    mov rcx, 68719475727
+    mov r11, [rsp + 224]
+    and r11, rcx
+    mov [rsp + 224], r11
+    shl rbx, 32
+    mov r11, rbp
+    or r11, rbx
+    mov [rsp + 256], r11
+    shl rax, 32
+    mov r11, rdx
+    or r11, rax
+    mov [rsp + 288], r11
+    mov r11, qword ptr [rsp + 192]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 320], r11
+    mov r11, qword ptr [rsp + 224]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 352], r11
+    xor r12d, r12d
+    xor r13d, r13d
+    xor r14d, r14d
+    mov r15, qword ptr [rsp + 96]
+    mov r11, qword ptr [rsp + 128]
+    mov qword ptr [rsp + 96], r11
+    cmp r11, 16
+    jb NEAR PTR L_L5
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L4:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov rbp, 17592186044415
+    and rdx, rbp
+    add r12, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, r12
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rbp, rdx
+    mov r10, r13
+    mov r11, [rsp + 352]
+    imul r10, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r10
+    add rbp, rdx
+    mov rdx, rcx
+    and rdx, r10
+    mov rdi, rcx
+    or rdi, r10
+    mov r10, rax
+    not r10
+    and rdi, r10
+    or rdx, rdi
+    shr rdx, 63
+    add rbp, rdx
+    mov rcx, rax
+    mov r10, r14
+    mov r11, [rsp + 320]
+    imul r10, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r10
+    add rbp, rdx
+    mov rdx, rcx
+    and rdx, r10
+    mov rdi, rcx
+    or rdi, r10
+    mov r10, rax
+    not r10
+    and rdi, r10
+    or rdx, rdi
+    shr rdx, 63
+    add rbp, rdx
+    mov rcx, rax
+    mov r10, r12
+    mov r11, [rsp + 192]
+    imul r10, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rdi, rdx
+    mov r8, r13
+    mov r11, [rsp + 160]
+    imul r8, r11
+    mov rax, r13
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r10
+    add rax, r8
+    add rdi, rdx
+    mov rdx, r10
+    and rdx, r8
+    mov rbx, r10
+    or rbx, r8
+    mov r8, rax
+    not r8
+    and rbx, r8
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov r10, rax
+    mov r8, r14
+    mov r11, [rsp + 352]
+    imul r8, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r10
+    add rax, r8
+    add rdi, rdx
+    mov rdx, r10
+    and rdx, r8
+    mov rbx, r10
+    or rbx, r8
+    mov r8, rax
+    not r8
+    and rbx, r8
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov r10, rax
+    mov r8, r12
+    mov r11, [rsp + 224]
+    imul r8, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rbx, rdx
+    mov r9, r13
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r8
+    add rax, r9
+    add rbx, rdx
+    mov rdx, r8
+    and rdx, r9
+    mov rsi, r8
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rax
+    mov r9, r14
+    mov r11, [rsp + 160]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r8
+    add rax, r9
+    add rbx, rdx
+    mov rdx, r8
+    and rdx, r9
+    mov rsi, r8
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rax
+    mov rax, rcx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r10
+    add rcx, rax
+    mov rdx, r10
+    and rdx, rax
+    mov r9, r10
+    or r9, rax
+    mov rsi, rcx
+    not rsi
+    and r9, rsi
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov r10, rcx
+    mov rax, r10
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r13, r10
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov r9, r8
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rbx, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov r14, r8
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    lea r15, [r15 + 16]
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 16]
+    mov [rsp + 96], r11
+    cmp r11, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp r11, 0
+    jbe NEAR PTR L_L6
+    mov rdi, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r10, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L9
+    DB 102, 15, 31, 68, 0, 0
+L_L8:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L10
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L11:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 96]
+    cmp r8, r11
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r12, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, r12
+    imul rcx, rdi
+    mov rax, r12
+    mul rdi
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r10
+    mov rax, r13
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    imul r9, rbp
+    mov rax, r12
+    mul rbp
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, rdi
+    mov rax, r13
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    imul rsi, rbx
+    mov rax, r12
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, rbp
+    mov rax, r13
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+L_L6:
+    mov r8, qword ptr [rsp + 32]
+    mov r11, qword ptr [rsp + 64]
+    mov qword ptr [rsp + 32], r11
+    cmp r11, 16
+    jb NEAR PTR L_L13
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L12:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r10, 17592186044415
+    and rdx, r10
+    add r12, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, r12
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, r14
+    mov r11, [rsp + 320]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, r12
+    mov r11, [rsp + 192]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 352]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r12
+    mov r11, [rsp + 224]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rbp, rdx
+    mov r15, r13
+    mov r11, [rsp + 192]
+    imul r15, r11
+    mov rax, r13
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rbx
+    add rax, r15
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r15
+    mov r9, rbx
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r9, r14
+    mov r11, [rsp + 160]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rbx
+    add rax, r9
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r9
+    mov r15, rbx
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r9, rsi
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r13, rsi
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r9, rbx
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r14, rbx
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 32]
+    lea r11, [r11 - 16]
+    mov [rsp + 32], r11
+    cmp r11, 16
+    jae NEAR PTR L_L12
+L_L13:
+    cmp r11, 0
+    jbe NEAR PTR L_L14
+    mov r15, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov rdi, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r9d, r9d
+    cmp r9, r11
+    jae SHORT L_L17
+    DB 102, 15, 31, 68, 0, 0
+L_L16:
+    movzx r10d, byte ptr [r8 + r9]
+    cmp r9, 8
+    jae SHORT L_L18
+    mov rcx, r9
+    shl rcx, 3
+    shl r10, cl
+    or rax, r10
+    jmp SHORT L_L19
+L_L18:
+    lea rcx, [r9 - 8]
+    shl rcx, 3
+    shl r10, cl
+    or rdx, r10
+L_L19:
+    lea r9, [r9 + 1]
+    mov r11, [rsp + 32]
+    cmp r9, r11
+    jb SHORT L_L16
+L_L17:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r12, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, r12
+    imul rcx, r15
+    mov rax, r12
+    mul r15
+    mov r8, rdx
+    mov r9, r13
+    imul r9, rdi
+    mov rax, r13
+    mul rdi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    imul r9, rbp
+    mov rax, r12
+    mul rbp
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r15
+    mov rax, r13
+    mul r15
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    imul rsi, rbx
+    mov rax, r12
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, rbp
+    mov rax, r13
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    imul rbx, r15
+    mov rax, r14
+    mul r15
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+L_L14:
+    mov rax, qword ptr [rsp + 128]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov rax, qword ptr [rsp + 128]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 64]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov rax, qword ptr [rsp + 64]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r14, rax
+    mov rcx, r12
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 160]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r14, rax
+    mov rax, r12
+    add rax, 5
+    mov rcx, r13
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r14
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and r12, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or r12, rax
+    and r13, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r13, rcx
+    and r14, r9
+    and rdx, r8
+    or r14, rdx
+    mov rax, r13
+    shl rax, 44
+    or r12, rax
+    shr r13, 20
+    shl r14, 24
+    or r13, r14
+    mov rax, r12
+    mov r11, [rsp + 256]
+    add rax, r11
+    mov r11, [rsp + 288]
+    add r13, r11
+    mov rcx, r12
+    mov r11, [rsp + 256]
+    and rcx, r11
+    mov r11, [rsp + 256]
+    or r12, r11
+    mov rdx, rax
+    not rdx
+    and r12, rdx
+    or rcx, r12
+    shr rcx, 63
+    add r13, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11 + 8]
+    xor r13, rcx
+    or rax, r13
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    xor rcx, 1
+    mov rax, rcx
+    add rsp, 456
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_verify_scalar ENDP
+
+    DB 15, 31, 0
+nvol_chacha20_poly1305_ietf_verify_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1192
+    .ALLOCSTACK 1192
+    vmovdqu xmmword ptr [rsp + 1024], xmm6
+    .SAVEXMM128 xmm6, 1024
+    vmovdqu xmmword ptr [rsp + 1040], xmm7
+    .SAVEXMM128 xmm7, 1040
+    vmovdqu xmmword ptr [rsp + 1056], xmm8
+    .SAVEXMM128 xmm8, 1056
+    vmovdqu xmmword ptr [rsp + 1072], xmm9
+    .SAVEXMM128 xmm9, 1072
+    vmovdqu xmmword ptr [rsp + 1088], xmm10
+    .SAVEXMM128 xmm10, 1088
+    vmovdqu xmmword ptr [rsp + 1104], xmm11
+    .SAVEXMM128 xmm11, 1104
+    vmovdqu xmmword ptr [rsp + 1120], xmm12
+    .SAVEXMM128 xmm12, 1120
+    vmovdqu xmmword ptr [rsp + 1136], xmm13
+    .SAVEXMM128 xmm13, 1136
+    vmovdqu xmmword ptr [rsp + 1152], xmm14
+    .SAVEXMM128 xmm14, 1152
+    vmovdqu xmmword ptr [rsp + 1168], xmm15
+    .SAVEXMM128 xmm15, 1168
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    mov qword ptr [rsp + 96], r9
+    mov r11, qword ptr [rsp + 1296]
+    mov [rsp + 128], r11
+    mov rax, qword ptr [rsp + 1304]
+    mov rcx, qword ptr [rsp + 1312]
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 192], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 224], r11
+    mov r11d, dword ptr [rcx + 12]
+    mov [rsp + 256], r11
+    mov r13d, dword ptr [rcx + 16]
+    mov r14d, dword ptr [rcx + 20]
+    mov r15d, dword ptr [rcx + 24]
+    mov ecx, dword ptr [rcx + 28]
+    mov r10d, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 288], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 320], r11
+    mov edi, 1634760805
+    mov esi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 352], r11
+    mov r11d, 1797285236
+    mov [rsp + 384], r11
+    mov rbp, qword ptr [rsp + 160]
+    mov rbx, qword ptr [rsp + 192]
+    mov rdx, qword ptr [rsp + 224]
+    mov rax, qword ptr [rsp + 256]
+    xor r8d, r8d
+    mov r12, qword ptr [rsp + 288]
+    mov r9, qword ptr [rsp + 320]
+    xor r11d, r11d
+    mov [rsp + 288], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L2:
+    add edi, ebp
+    xor r8, rdi
+    mov r8d, r8d
+    rol r8d, 16
+    add r13d, r8d
+    xor rbp, r13
+    mov ebp, ebp
+    rol ebp, 12
+    add edi, ebp
+    xor r8, rdi
+    mov r8d, r8d
+    rol r8d, 8
+    add r13d, r8d
+    xor rbp, r13
+    mov ebp, ebp
+    rol ebp, 7
+    add esi, ebx
+    xor r10, rsi
+    mov r10d, r10d
+    rol r10d, 16
+    add r14d, r10d
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 12
+    add esi, ebx
+    xor r10, rsi
+    mov r10d, r10d
+    rol r10d, 8
+    add r14d, r10d
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 352]
+    add r11d, edx
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add r15d, r12d
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 352], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add r15d, r12d
+    xor rdx, r15
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, eax
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 16
+    add ecx, r9d
+    xor rax, rcx
+    mov eax, eax
+    rol eax, 12
+    add r11d, eax
+    mov [rsp + 384], r11
+    xor r9, r11
+    mov r9d, r9d
+    rol r9d, 8
+    add ecx, r9d
+    xor rax, rcx
+    mov eax, eax
+    rol eax, 7
+    add edi, ebx
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 16
+    add r15d, r9d
+    xor rbx, r15
+    mov ebx, ebx
+    rol ebx, 12
+    add edi, ebx
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 8
+    add r15d, r9d
+    xor rbx, r15
+    mov ebx, ebx
+    rol ebx, 7
+    add esi, edx
+    xor r8, rsi
+    mov r8d, r8d
+    rol r8d, 16
+    add ecx, r8d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 12
+    add esi, edx
+    xor r8, rsi
+    mov r8d, r8d
+    rol r8d, 8
+    add ecx, r8d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 352]
+    add r11d, eax
+    xor r10, r11
+    mov r10d, r10d
+    rol r10d, 16
+    add r13d, r10d
+    xor rax, r13
+    mov eax, eax
+    rol eax, 12
+    add r11d, eax
+    mov [rsp + 352], r11
+    xor r10, r11
+    mov r10d, r10d
+    rol r10d, 8
+    add r13d, r10d
+    xor rax, r13
+    mov eax, eax
+    rol eax, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, ebp
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add r14d, r12d
+    xor rbp, r14
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 384], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add r14d, r12d
+    xor rbp, r14
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, [rsp + 288]
+    lea r11, [r11 + 2]
+    mov [rsp + 288], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    add edi, 1634760805
+    add esi, 857760878
+    mov rcx, qword ptr [rsp + 352]
+    add ecx, 2036477234
+    mov r8, qword ptr [rsp + 384]
+    add r8d, 1797285236
+    mov r11, [rsp + 160]
+    add ebp, r11d
+    mov r11, [rsp + 192]
+    add ebx, r11d
+    mov r11, [rsp + 224]
+    add edx, r11d
+    mov r11, [rsp + 256]
+    add eax, r11d
+    shl rsi, 32
+    or rdi, rsi
+    shl r8, 32
+    or rcx, r8
+    mov r9, 17575274610687
+    mov r11, rdi
+    and r11, r9
+    mov [rsp + 160], r11
+    shr rdi, 44
+    mov r9, rcx
+    shl r9, 20
+    or rdi, r9
+    mov r9, 17592181915647
+    mov r11, rdi
+    and r11, r9
+    mov [rsp + 192], r11
+    shr rcx, 24
+    mov qword ptr [rsp + 224], rcx
+    mov rcx, 68719475727
+    mov r11, [rsp + 224]
+    and r11, rcx
+    mov [rsp + 224], r11
+    shl rbx, 32
+    mov r11, rbp
+    or r11, rbx
+    mov [rsp + 256], r11
+    shl rax, 32
+    mov r11, rdx
+    or r11, rax
+    mov [rsp + 288], r11
+    mov r11, qword ptr [rsp + 192]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 320], r11
+    mov r11, qword ptr [rsp + 224]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 352], r11
+    xor r12d, r12d
+    xor r13d, r13d
+    xor r11d, r11d
+    mov [rsp + 384], r11
+    mov r15, qword ptr [rsp + 96]
+    mov r10, qword ptr [rsp + 128]
+    cmp r10, 16
+    jb NEAR PTR L_L5
+    DB 102, 144
+L_L4:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov rbp, 17592186044415
+    and rdx, rbp
+    add r12, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, r12
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rbp, rdx
+    mov rsi, r13
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add rbp, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov r9, rcx
+    or r9, rsi
+    mov rsi, rax
+    not rsi
+    and r9, rsi
+    or rdx, r9
+    shr rdx, 63
+    add rbp, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add rbp, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rsi, rcx
+    or rsi, r9
+    mov r9, rax
+    not r9
+    and rsi, r9
+    or rdx, rsi
+    shr rdx, 63
+    add rbp, rdx
+    mov rcx, rax
+    mov r9, r12
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rsi, rdx
+    mov rdi, r13
+    mov r11, [rsp + 160]
+    imul rdi, r11
+    mov rax, r13
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rdi
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, rdi
+    mov r8, r9
+    or r8, rdi
+    mov rdi, rax
+    not rdi
+    and r8, rdi
+    or rdx, r8
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul r8, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, r8
+    add rsi, rdx
+    mov rdx, r9
+    and rdx, r8
+    mov rdi, r9
+    or rdi, r8
+    mov r8, rax
+    not r8
+    and rdi, r8
+    or rdx, rdi
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rax
+    mov r8, r12
+    mov r11, [rsp + 224]
+    imul r8, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r8
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, r8
+    and rdx, rbx
+    mov r14, r8
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov r8, rax
+    mov rbx, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r8
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, r8
+    and rdx, rbx
+    mov r14, r8
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov r8, rax
+    mov rax, rcx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rbx, r9
+    or rbx, rax
+    mov rbp, rcx
+    not rbp
+    and rbx, rbp
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl rsi, 20
+    or rax, rsi
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov r9, r8
+    or r9, rax
+    mov rsi, rcx
+    not rsi
+    and r9, rsi
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, r8
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    lea r15, [r15 + 16]
+    add r10, -16
+    cmp r10, 16
+    jae NEAR PTR L_L4
+L_L5:
+    cmp r10, 0
+    jbe NEAR PTR L_L6
+    mov r14, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov rdi, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r10
+    jae SHORT L_L9
+    DB 102, 144
+L_L8:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L10
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L11
+L_L10:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L11:
+    add r8, 1
+    cmp r8, r10
+    jb SHORT L_L8
+L_L9:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r12, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov [rsp + 384], r11
+    mov rcx, r12
+    imul rcx, r14
+    mov rax, r12
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    imul r9, rdi
+    mov rax, r13
+    mul rdi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    imul r9, rbp
+    mov rax, r12
+    mul rbp
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    imul rsi, rbx
+    mov rax, r12
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, rbp
+    mov rax, r13
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 384]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+L_L6:
+    mov r11, qword ptr [rsp + 32]
+    mov qword ptr [rsp + 32], r11
+    mov r11, qword ptr [rsp + 64]
+    mov qword ptr [rsp + 96], r11
+    cmp r11, 256
+    jb NEAR PTR L_L12
+    mov rcx, qword ptr [rsp + 160]
+    mov r8, qword ptr [rsp + 192]
+    mov r9, qword ptr [rsp + 224]
+    mov r10, qword ptr [rsp + 320]
+    mov rsi, qword ptr [rsp + 352]
+    mov qword ptr [rsp + 480], r9
+    mov rdi, rcx
+    imul rdi, rcx
+    mov rax, rcx
+    mul rcx
+    mov rbx, rdx
+    mov rbp, r8
+    imul rbp, rsi
+    mov rax, r8
+    mul rsi
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, r9
+    imul rbp, r10
+    mov rax, r9
+    mul r10
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, rcx
+    imul rbp, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov r15, r8
+    imul r15, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, rbp
+    add rax, r15
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, r15
+    mov rsi, rbp
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rsi, r9
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rbp
+    add rax, rsi
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, rsi
+    mov r15, rbp
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rsi, rcx
+    imul rsi, r9
+    mov rax, rcx
+    mul r9
+    mov r15, rdx
+    mov r10, r8
+    mov r11, [rsp + 192]
+    imul r10, r11
+    mov rax, r8
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r9, rsi
+    or r9, r10
+    mov r10, rax
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r9, qword ptr [rsp + 480]
+    mov r11, [rsp + 160]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 480]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, r9
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r9
+    mov r10, rsi
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 416], r11
+    mov rdx, rbp
+    add rdx, rax
+    mov r9, rbp
+    and r9, rax
+    mov r10, rbp
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r14, r9
+    mov rbp, rdx
+    mov rax, rbp
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, rbp
+    and r11, rdx
+    mov [rsp + 448], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r9, rsi
+    and r9, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r15, r9
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 480], r11
+    mov r11, qword ptr [rsp + 416]
+    mov rdx, rax
+    mov r9d, 5
+    imul rdx, r9
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 416], r11
+    mov r11, qword ptr [rsp + 448]
+    add r11, rax
+    mov [rsp + 448], r11
+    mov r11, qword ptr [rsp + 416]
+    mov qword ptr [rsp + 512], r11
+    mov r11, qword ptr [rsp + 448]
+    mov qword ptr [rsp + 544], r11
+    mov r11, qword ptr [rsp + 480]
+    mov qword ptr [rsp + 576], r11
+    mov rdi, qword ptr [rsp + 512]
+    mov r11, [rsp + 160]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 512]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rbx, rdx
+    mov rbp, qword ptr [rsp + 544]
+    mov r11, [rsp + 352]
+    imul rbp, r11
+    mov rax, qword ptr [rsp + 544]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, qword ptr [rsp + 576]
+    mov r11, [rsp + 320]
+    imul rbp, r11
+    mov rax, qword ptr [rsp + 576]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, qword ptr [rsp + 512]
+    mov r11, [rsp + 192]
+    imul rbp, r11
+    mov rax, qword ptr [rsp + 512]
+    mov r11, [rsp + 192]
+    mul r11
+    mov r14, rdx
+    mov r15, qword ptr [rsp + 544]
+    mov r11, [rsp + 160]
+    imul r15, r11
+    mov rax, qword ptr [rsp + 544]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rbp
+    add rax, r15
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, r15
+    mov rsi, rbp
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rsi, qword ptr [rsp + 576]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 576]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rbp
+    add rax, rsi
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, rsi
+    mov r15, rbp
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rsi, qword ptr [rsp + 512]
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 512]
+    mov r11, [rsp + 224]
+    mul r11
+    mov r15, rdx
+    mov r8, qword ptr [rsp + 544]
+    mov r11, [rsp + 192]
+    imul r8, r11
+    mov rax, qword ptr [rsp + 544]
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, r8
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r8
+    mov r10, rsi
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r8, qword ptr [rsp + 576]
+    mov r11, [rsp + 160]
+    imul r8, r11
+    mov rax, qword ptr [rsp + 576]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, r8
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r8
+    mov r10, rsi
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 512], r11
+    mov rdx, rbp
+    add rdx, rax
+    mov r8, rbp
+    and r8, rax
+    mov r10, rbp
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r14, r8
+    mov rbp, rdx
+    mov rax, rbp
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, rbp
+    and r11, rdx
+    mov [rsp + 544], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r8, rsi
+    and r8, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r15, r8
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 576], r11
+    mov r11, qword ptr [rsp + 512]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 512], r11
+    mov r11, qword ptr [rsp + 544]
+    add r11, rax
+    mov [rsp + 544], r11
+    mov r8, qword ptr [rsp + 512]
+    mov r10, r11
+    mov r11, qword ptr [rsp + 576]
+    mov qword ptr [rsp + 608], r11
+    mov rdi, r8
+    mov r11, [rsp + 160]
+    imul rdi, r11
+    mov rax, r8
+    mov r11, [rsp + 160]
+    mul r11
+    mov rbx, rdx
+    mov rbp, r10
+    mov r11, [rsp + 352]
+    imul rbp, r11
+    mov rax, r10
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, qword ptr [rsp + 608]
+    mov r11, [rsp + 320]
+    imul rbp, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rdi
+    add rax, rbp
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rbp
+    mov r14, rdi
+    or r14, rbp
+    mov rbp, rax
+    not rbp
+    and r14, rbp
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rbp, r8
+    mov r11, [rsp + 192]
+    imul rbp, r11
+    mov rax, r8
+    mov r11, [rsp + 192]
+    mul r11
+    mov r14, rdx
+    mov r15, r10
+    mov r11, [rsp + 160]
+    imul r15, r11
+    mov rax, r10
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rbp
+    add rax, r15
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, r15
+    mov r9, rbp
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov r9, qword ptr [rsp + 608]
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rbp
+    add rax, r9
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, r9
+    mov r15, rbp
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov r9, r8
+    mov r11, [rsp + 224]
+    imul r9, r11
+    mov rax, r8
+    mov r11, [rsp + 224]
+    mul r11
+    mov r15, rdx
+    mov rsi, r10
+    mov r11, [rsp + 192]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rcx, r9
+    or rcx, rsi
+    mov rsi, rax
+    not rsi
+    and rcx, rsi
+    or rdx, rcx
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rcx, qword ptr [rsp + 608]
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rcx
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rcx
+    mov rsi, r9
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov r8, rdi
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, rbp
+    add rcx, rax
+    mov rdx, rbp
+    and rdx, rax
+    mov rsi, rbp
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r10, rbp
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rsi, r9
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rcx, 4398046511103
+    mov r11, r9
+    and r11, rcx
+    mov [rsp + 608], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 192]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 224]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 160]
+    and r11, 67108863
+    mov [rsp + 640], r11
+    mov rdx, qword ptr [rsp + 160]
+    shr rdx, 26
+    mov r9, qword ptr [rsp + 192]
+    shl r9, 18
+    or rdx, r9
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 672], r11
+    mov r9, qword ptr [rsp + 192]
+    shr r9, 8
+    mov r11, r9
+    and r11, 67108863
+    mov [rsp + 704], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 736], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 768], r11
+    mov rdi, qword ptr [rsp + 448]
+    shr rdi, 34
+    mov rbx, qword ptr [rsp + 480]
+    shl rbx, 10
+    add rdi, rbx
+    mov rbx, qword ptr [rsp + 416]
+    and rbx, 67108863
+    mov rbp, qword ptr [rsp + 416]
+    shr rbp, 26
+    mov r14, qword ptr [rsp + 448]
+    shl r14, 18
+    or rbp, r14
+    and rbp, 67108863
+    mov r14, qword ptr [rsp + 448]
+    shr r14, 8
+    mov r11, r14
+    and r11, 67108863
+    mov [rsp + 416], r11
+    mov r11, rdi
+    and r11, 67108863
+    mov [rsp + 448], r11
+    mov r11, rdi
+    shr r11, 26
+    mov [rsp + 480], r11
+    mov rax, qword ptr [rsp + 544]
+    shr rax, 34
+    mov rsi, qword ptr [rsp + 576]
+    shl rsi, 10
+    add rax, rsi
+    mov rsi, qword ptr [rsp + 512]
+    and rsi, 67108863
+    mov r9, qword ptr [rsp + 512]
+    shr r9, 26
+    mov rdx, qword ptr [rsp + 544]
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    mov rdx, qword ptr [rsp + 544]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rdi, rax
+    and rdi, 67108863
+    shr rax, 26
+    mov rcx, r10
+    shr rcx, 34
+    mov r15, qword ptr [rsp + 608]
+    shl r15, 10
+    add rcx, r15
+    mov r15, r8
+    and r15, 67108863
+    shr r8, 26
+    mov r14, r10
+    shl r14, 18
+    or r8, r14
+    and r8, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov r14, rcx
+    and r14, 67108863
+    shr rcx, 26
+    vmovd xmm0, r15d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r10d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 512], ymm15
+    vmovd xmm15, r14d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 544], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 576], ymm15
+    vmovd xmm5, r15d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebx
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, esi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 640]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 608], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, ebp
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, r9d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 672]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 640], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r10d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 416]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 704]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 416], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, r14d
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 448]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, edi
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 736]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 448], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 480]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 768]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 480], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 672], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 704], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 736], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 768], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 800], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 832], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 864], ymm15
+    mov rax, r13
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 384]
+    shl rcx, 10
+    add rax, rcx
+    mov rcx, r12
+    and rcx, 67108863
+    shr r12, 26
+    mov rdx, r13
+    shl rdx, 18
+    or r12, rdx
+    and r12, 67108863
+    shr r13, 8
+    and r13, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vmovd xmm8, r12d
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovd xmm4, r13d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 96]
+    cmp r11, 128
+    jb NEAR PTR L_L15
+    DB 102, 144
+L_L14:
+    mov r11, [rsp + 32]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 32]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 864]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 704]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 672]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 704]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 64]
+    mov [rsp + 96], r11
+    cmp r11, 128
+    jae NEAR PTR L_L14
+L_L15:
+    mov r11, [rsp + 32]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 32]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 864]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 768]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 736]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 768]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 448]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 480]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 448]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 64]
+    mov [rsp + 96], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r10, xmm0, 1
+    add r9, r10
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov r10, rcx
+    shr r10, 26
+    and rcx, 67108863
+    add rdx, r10
+    mov r10, rdx
+    shr r10, 26
+    and rdx, 67108863
+    add r8, r10
+    mov r10, r8
+    shr r10, 26
+    and r8, 67108863
+    add r9, r10
+    mov r10, r9
+    shr r10, 26
+    and r9, 67108863
+    mov rsi, r10
+    mov edi, 5
+    imul rsi, rdi
+    add rax, rsi
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov r12, rax
+    mov rax, rcx
+    shl rax, 26
+    or r12, rax
+    mov rax, 17592186044415
+    and r12, rax
+    mov r13, rcx
+    shr r13, 18
+    shl rdx, 8
+    or r13, rdx
+    mov rax, r8
+    shl rax, 34
+    or r13, rax
+    mov rax, 17592186044415
+    and r13, rax
+    mov r11, r8
+    shr r11, 10
+    shl r9, 16
+    or r11, r9
+    mov [rsp + 384], r11
+L_L12:
+    mov r11, [rsp + 96]
+    cmp r11, 16
+    jb NEAR PTR L_L17
+    mov r14, qword ptr [rsp + 160]
+    mov r15, qword ptr [rsp + 192]
+L_L16:
+    mov r11, [rsp + 32]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 32]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add r12, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r13, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, r12
+    imul rcx, r14
+    mov rax, r12
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    imul r9, r15
+    mov rax, r12
+    mul r15
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, r15
+    mov rax, r13
+    mul r15
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 384]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 16]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 16]
+    mov [rsp + 96], r11
+    cmp r11, 16
+    jae NEAR PTR L_L16
+L_L17:
+    mov r11, [rsp + 96]
+    cmp r11, 0
+    jbe NEAR PTR L_L18
+    mov rcx, qword ptr [rsp + 96]
+    mov r14, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r15, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, rcx
+    jae SHORT L_L21
+    mov r10, qword ptr [rsp + 32]
+    mov rdi, rcx
+    DB 102, 144
+L_L20:
+    movzx r9d, byte ptr [r10 + r8]
+    cmp r8, 8
+    jae SHORT L_L22
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L23
+L_L22:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L23:
+    add r8, 1
+    cmp r8, rdi
+    jb SHORT L_L20
+L_L21:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r12, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov rcx, r12
+    imul rcx, r14
+    mov rax, r12
+    mul r14
+    mov r8, rdx
+    mov r9, r13
+    imul r9, r15
+    mov rax, r13
+    mul r15
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    imul r9, rbp
+    mov rax, r12
+    mul rbp
+    mov r10, rdx
+    mov rsi, r13
+    imul rsi, r14
+    mov rax, r13
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    imul rsi, r15
+    mov rax, r11
+    mul r15
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    imul rsi, rbx
+    mov rax, r12
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r13
+    imul rbx, rbp
+    mov rax, r13
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r11
+    imul rbx, r14
+    mov rax, r11
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+L_L18:
+    mov rax, qword ptr [rsp + 128]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov rax, qword ptr [rsp + 128]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 64]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r13, rax
+    mov r11, qword ptr [rsp + 384]
+    mov rax, qword ptr [rsp + 64]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r11, rax
+    mov [rsp + 384], r11
+    mov rcx, r12
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov r8, rdx
+    mov r9, r13
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r12
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov r10, rdx
+    mov rsi, r13
+    mov r11, [rsp + 160]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r12
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r13
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r12, rcx
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r13, r9
+    mov rcx, 17592186044415
+    and r13, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r12, rcx
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r13, rcx
+    add r11, rax
+    mov rax, r12
+    add rax, 5
+    mov rcx, r13
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r11
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and r12, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or r12, rax
+    and r13, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r13, rcx
+    and r11, r9
+    and rdx, r8
+    or r11, rdx
+    mov [rsp + 384], r11
+    mov rax, r13
+    shl rax, 44
+    or r12, rax
+    shr r13, 20
+    mov rax, r11
+    shl rax, 24
+    or r13, rax
+    mov rax, r12
+    mov r11, [rsp + 256]
+    add rax, r11
+    mov r11, [rsp + 288]
+    add r13, r11
+    mov rcx, r12
+    mov r11, [rsp + 256]
+    and rcx, r11
+    mov r11, [rsp + 256]
+    or r12, r11
+    mov rdx, rax
+    not rdx
+    and r12, rdx
+    or rcx, r12
+    shr rcx, 63
+    add r13, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11 + 8]
+    xor r13, rcx
+    or rax, r13
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    xor rcx, 1
+    mov rax, rcx
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1024]
+    vmovdqu xmm7, xmmword ptr [rsp + 1040]
+    vmovdqu xmm8, xmmword ptr [rsp + 1056]
+    vmovdqu xmm9, xmmword ptr [rsp + 1072]
+    vmovdqu xmm10, xmmword ptr [rsp + 1088]
+    vmovdqu xmm11, xmmword ptr [rsp + 1104]
+    vmovdqu xmm12, xmmword ptr [rsp + 1120]
+    vmovdqu xmm13, xmmword ptr [rsp + 1136]
+    vmovdqu xmm14, xmmword ptr [rsp + 1152]
+    vmovdqu xmm15, xmmword ptr [rsp + 1168]
+    add rsp, 1192
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_chacha20_poly1305_ietf_verify_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
+nvol_chacha20_poly1305_ietf_verify_core PROC PUBLIC
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_verify_core_ptr]
+nvol_chacha20_poly1305_ietf_verify_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_verify_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_chacha20_poly1305_ietf_verify_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_chacha20_poly1305_ietf_verify_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_chacha20_poly1305_ietf_verify_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_chacha20_poly1305_ietf_verify_core_ptr]
+nvol_chacha20_poly1305_ietf_verify_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_chacha20_poly1305_ietf_verify PROC PUBLIC FRAME
+    sub rsp, 72
+    .ALLOCSTACK 72
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    call qword ptr [nvol_chacha20_poly1305_ietf_verify_core_ptr]
+    mov eax, eax
+    add rsp, 72
+    ret
+nvol_chacha20_poly1305_ietf_verify ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
+nvol_xchacha20_poly1305_ietf_encrypt_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 680
+    .ALLOCSTACK 680
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 784]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 792]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 800]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 808]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r13d, dword ptr [rcx + 12]
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov edi, dword ptr [rcx + 24]
+    mov r12d, dword ptr [rcx + 28]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 408], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 472], r11
+    mov r11d, dword ptr [rax + 12]
+    mov [rsp + 504], r11
+    mov r11d, 1634760805
+    mov [rsp + 536], r11
+    mov r11d, 857760878
+    mov [rsp + 568], r11
+    mov r11d, 2036477234
+    mov [rsp + 600], r11
+    mov r11d, 1797285236
+    mov [rsp + 632], r11
+    mov r8, qword ptr [rsp + 312]
+    mov r10, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 408]
+    mov rbp, qword ptr [rsp + 440]
+    mov rdx, qword ptr [rsp + 472]
+    mov rcx, qword ptr [rsp + 504]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 15, 31, 68, 0, 0
+L_L2:
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r8d
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 16
+    add r14d, ebx
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 536], r11
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 8
+    add r14d, ebx
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r10d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 568], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 600]
+    add r11d, esi
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add edi, edx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 600], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add edi, edx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 632]
+    add r11d, r13d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r12d, ecx
+    xor r13, r12
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 632], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r12d, ecx
+    xor r13, r12
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r10d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add edi, ecx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 536], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add edi, ecx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, esi
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 16
+    add r12d, ebx
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 568], r11
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 8
+    add r12d, ebx
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 600]
+    add r11d, r13d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 600], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 632]
+    add r11d, r8d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 632], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [rax + 16]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rax + 20]
+    mov [rsp + 344], r11
+    mov esi, 1634760805
+    mov edi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 376], r11
+    mov r11d, 1797285236
+    mov [rsp + 408], r11
+    mov r14, qword ptr [rsp + 536]
+    mov r15, qword ptr [rsp + 568]
+    mov r8, qword ptr [rsp + 600]
+    mov r10, qword ptr [rsp + 632]
+    xor r9d, r9d
+    xor eax, eax
+    mov r13, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 102, 15, 31, 68, 0, 0
+L_L4:
+    add esi, r14d
+    xor r9, rsi
+    mov r9d, r9d
+    rol r9d, 16
+    add ebx, r9d
+    xor r14, rbx
+    mov r14d, r14d
+    rol r14d, 12
+    add esi, r14d
+    xor r9, rsi
+    mov r9d, r9d
+    rol r9d, 8
+    add ebx, r9d
+    xor r14, rbx
+    mov r14d, r14d
+    rol r14d, 7
+    add edi, r15d
+    xor rax, rdi
+    mov eax, eax
+    rol eax, 16
+    add ebp, eax
+    xor r15, rbp
+    mov r15d, r15d
+    rol r15d, 12
+    add edi, r15d
+    xor rax, rdi
+    mov eax, eax
+    rol eax, 8
+    add ebp, eax
+    xor r15, rbp
+    mov r15d, r15d
+    rol r15d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r8d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 376], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r10d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor r10, rcx
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 408], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor r10, rcx
+    mov r10d, r10d
+    rol r10d, 7
+    add esi, r15d
+    xor r12, rsi
+    mov r12d, r12d
+    rol r12d, 16
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 12
+    add esi, r15d
+    xor r12, rsi
+    mov r12d, r12d
+    rol r12d, 8
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 7
+    add edi, r8d
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 16
+    add ecx, r9d
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 12
+    add edi, r8d
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 8
+    add ecx, r9d
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r10d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add ebx, eax
+    xor r10, rbx
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 376], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add ebx, eax
+    xor r10, rbx
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r14d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add ebp, r13d
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 12
+    add r11d, r14d
+    mov [rsp + 408], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add ebp, r13d
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add esi, 1634760805
+    add edi, 857760878
+    mov rax, qword ptr [rsp + 376]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 408]
+    add ecx, 1797285236
+    mov r11, [rsp + 536]
+    add r14d, r11d
+    mov r11, [rsp + 568]
+    add r15d, r11d
+    mov r11, [rsp + 600]
+    add r8d, r11d
+    mov r11, [rsp + 632]
+    add r10d, r11d
+    shl rdi, 32
+    or rsi, rdi
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 312], r11
+    shr rsi, 44
+    mov rcx, rax
+    shl rcx, 20
+    or rsi, rcx
+    mov rcx, 17592181915647
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl r15, 32
+    mov r11, r14
+    or r11, r15
+    mov [rsp + 408], r11
+    shl r10, 32
+    mov r11, r8
+    or r11, r10
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    mov eax, 1
+    mov r10d, 1044
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 120]
+    mov r8, qword ptr [rsp + 152]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    call qword ptr [nvol_chacha_core_ptr]
+    mov qword ptr [rsp + 120], rax
+    xor r9d, r9d
+    xor r10d, r10d
+    xor r15d, r15d
+    mov r8, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L7
+    DB 102, 15, 31, 68, 0, 0
+L_L6:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r14, 17592186044415
+    and rdx, r14
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r14, rdx
+    mov rbx, r10
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov r12, rcx
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov rbx, r15
+    mov r11, [rsp + 472]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov r12, rcx
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov rbx, r9
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov r12, rdx
+    mov rsi, r10
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, rsi
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, rsi
+    mov r13, rbx
+    or r13, rsi
+    mov rsi, rax
+    not rsi
+    and r13, rsi
+    or rdx, r13
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov rsi, r15
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, rsi
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, rsi
+    mov r13, rbx
+    or r13, rsi
+    mov rsi, rax
+    not rsi
+    and r13, rsi
+    or rdx, r13
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov rsi, r9
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov r13, rdx
+    mov rdi, r10
+    mov r11, [rsp + 344]
+    imul rdi, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, rdi
+    add r13, rdx
+    mov rdx, rsi
+    and rdx, rdi
+    mov rbp, rsi
+    or rbp, rdi
+    mov rdi, rax
+    not rdi
+    and rbp, rdi
+    or rdx, rbp
+    shr rdx, 63
+    add r13, rdx
+    mov rsi, rax
+    mov rdi, r15
+    mov r11, [rsp + 312]
+    imul rdi, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rdi
+    add r13, rdx
+    mov rdx, rsi
+    and rdx, rdi
+    mov rbp, rsi
+    or rbp, rdi
+    mov rdi, rax
+    not rdi
+    and rbp, rdi
+    or rdx, rbp
+    shr rdx, 63
+    add r13, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov rdi, rbx
+    or rdi, rax
+    mov rbp, rcx
+    not rbp
+    and rdi, rbp
+    or rdx, rdi
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov r10, rbx
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov rdi, rsi
+    or rdi, rax
+    mov rbx, rcx
+    not rbx
+    and rdi, rbx
+    or rdx, rdi
+    shr rdx, 63
+    add r13, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl r13, 22
+    or rax, r13
+    mov r15, rsi
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp r11, 0
+    jbe NEAR PTR L_L8
+    mov rbp, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov r14, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, r11
+    jae SHORT L_L11
+    DB 144
+L_L10:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L12
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L13:
+    lea rsi, [rsi + 1]
+    mov r11, [rsp + 184]
+    cmp rsi, r11
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, rbp
+    mov rax, r9
+    mul rbp
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, r14
+    mov rax, r10
+    mul r14
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L8:
+    mov r8, qword ptr [rsp + 56]
+    mov r11, qword ptr [rsp + 152]
+    mov qword ptr [rsp + 56], r11
+    cmp r11, 16
+    jb NEAR PTR L_L15
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L14:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov rdi, 17592186044415
+    and rdx, rdi
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov rbp, rcx
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rcx, rax
+    mov rbx, r15
+    mov r11, [rsp + 472]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rcx
+    and rdx, rbx
+    mov rbp, rcx
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rcx, rax
+    mov rbx, r9
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r9
+    mov r11, [rsp + 376]
+    imul r12, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov r13, rdx
+    mov r14, r10
+    mov r11, [rsp + 344]
+    imul r14, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rsi, r12
+    or rsi, r14
+    mov r14, rax
+    not r14
+    and rsi, r14
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rsi, r15
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r12
+    add rax, rsi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rsi
+    mov r14, r12
+    or r14, rsi
+    mov rsi, rax
+    not rsi
+    and r14, rsi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rax, rcx
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov rsi, rbx
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r10, rbx
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r12
+    add rcx, rax
+    mov rdx, r12
+    and rdx, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rcx
+    mov rax, r12
+    shr rax, 42
+    shl r13, 22
+    or rax, r13
+    mov r15, r12
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 56]
+    lea r11, [r11 - 16]
+    mov [rsp + 56], r11
+    cmp r11, 16
+    jae NEAR PTR L_L14
+L_L15:
+    cmp r11, 0
+    jbe NEAR PTR L_L16
+    mov rbp, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov r14, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, r11
+    jae SHORT L_L19
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L18:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L20
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L21
+L_L20:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L21:
+    lea rsi, [rsi + 1]
+    mov r11, [rsp + 56]
+    cmp rsi, r11
+    jb SHORT L_L18
+L_L19:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, rbp
+    mov rax, r9
+    mul rbp
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, r14
+    mov rax, r10
+    mul r14
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L16:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r9, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 152]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 152]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r15, rax
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r9
+    add rax, 5
+    mov rcx, r10
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r15
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov rsi, r8
+    not rsi
+    and r9, rsi
+    mov rdi, 17592186044415
+    and rax, rdi
+    and rax, r8
+    or r9, rax
+    and r10, rsi
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r10, rcx
+    and r15, rsi
+    and rdx, r8
+    or r15, rdx
+    mov rax, r10
+    shl rax, 44
+    or r9, rax
+    shr r10, 20
+    shl r15, 24
+    or r10, r15
+    mov rax, r9
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r10, r11
+    mov rcx, r9
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or r9, r11
+    mov rdx, rax
+    not rdx
+    and r9, rdx
+    or rcx, r9
+    shr rcx, 63
+    add r10, rcx
+    mov r11, [rsp + 88]
+    mov qword ptr [r11], rax
+    mov r11, [rsp + 88]
+    mov qword ptr [r11 + 8], r10
+    mov rax, qword ptr [rsp + 120]
+    add rsp, 680
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_encrypt_scalar ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_xchacha20_poly1305_ietf_encrypt_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1288
+    .ALLOCSTACK 1288
+    vmovdqu xmmword ptr [rsp + 1120], xmm6
+    .SAVEXMM128 xmm6, 1120
+    vmovdqu xmmword ptr [rsp + 1136], xmm7
+    .SAVEXMM128 xmm7, 1136
+    vmovdqu xmmword ptr [rsp + 1152], xmm8
+    .SAVEXMM128 xmm8, 1152
+    vmovdqu xmmword ptr [rsp + 1168], xmm9
+    .SAVEXMM128 xmm9, 1168
+    vmovdqu xmmword ptr [rsp + 1184], xmm10
+    .SAVEXMM128 xmm10, 1184
+    vmovdqu xmmword ptr [rsp + 1200], xmm11
+    .SAVEXMM128 xmm11, 1200
+    vmovdqu xmmword ptr [rsp + 1216], xmm12
+    .SAVEXMM128 xmm12, 1216
+    vmovdqu xmmword ptr [rsp + 1232], xmm13
+    .SAVEXMM128 xmm13, 1232
+    vmovdqu xmmword ptr [rsp + 1248], xmm14
+    .SAVEXMM128 xmm14, 1248
+    vmovdqu xmmword ptr [rsp + 1264], xmm15
+    .SAVEXMM128 xmm15, 1264
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 1392]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 1400]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 1408]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 1416]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r11d, dword ptr [rcx + 8]
+    mov [rsp + 376], r11
+    mov r13d, dword ptr [rcx + 12]
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov edi, dword ptr [rcx + 24]
+    mov r12d, dword ptr [rcx + 28]
+    mov ebx, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 408], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 440], r11
+    mov r11d, dword ptr [rax + 12]
+    mov [rsp + 472], r11
+    mov r11d, 1634760805
+    mov [rsp + 504], r11
+    mov r11d, 857760878
+    mov [rsp + 536], r11
+    mov r11d, 2036477234
+    mov [rsp + 568], r11
+    mov r11d, 1797285236
+    mov [rsp + 600], r11
+    mov r8, qword ptr [rsp + 312]
+    mov r10, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rbp, qword ptr [rsp + 408]
+    mov rdx, qword ptr [rsp + 440]
+    mov rcx, qword ptr [rsp + 472]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 15, 31, 68, 0, 0
+L_L2:
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r8d
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 16
+    add r14d, ebx
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 504], r11
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 8
+    add r14d, ebx
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r10d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r15d, ebp
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 536], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r15d, ebp
+    xor r10, r15
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, esi
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add edi, edx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 568], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add edi, edx
+    xor rsi, rdi
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 600]
+    add r11d, r13d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r12d, ecx
+    xor r13, r12
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 600], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r12d, ecx
+    xor r13, r12
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r10d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add edi, ecx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 504], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add edi, ecx
+    xor r10, rdi
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, esi
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 16
+    add r12d, ebx
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 12
+    add r11d, esi
+    mov [rsp + 536], r11
+    xor rbx, r11
+    mov ebx, ebx
+    rol ebx, 8
+    add r12d, ebx
+    xor rsi, r12
+    mov esi, esi
+    rol esi, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r13d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 568], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 600]
+    add r11d, r8d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 600], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [rax + 16]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rax + 20]
+    mov [rsp + 344], r11
+    mov esi, 1634760805
+    mov edi, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 376], r11
+    mov r11d, 1797285236
+    mov [rsp + 408], r11
+    mov r14, qword ptr [rsp + 504]
+    mov r15, qword ptr [rsp + 536]
+    mov r8, qword ptr [rsp + 568]
+    mov r10, qword ptr [rsp + 600]
+    xor r9d, r9d
+    xor eax, eax
+    mov r13, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 102, 15, 31, 68, 0, 0
+L_L4:
+    add esi, r14d
+    xor r9, rsi
+    mov r9d, r9d
+    rol r9d, 16
+    add ebx, r9d
+    xor r14, rbx
+    mov r14d, r14d
+    rol r14d, 12
+    add esi, r14d
+    xor r9, rsi
+    mov r9d, r9d
+    rol r9d, 8
+    add ebx, r9d
+    xor r14, rbx
+    mov r14d, r14d
+    rol r14d, 7
+    add edi, r15d
+    xor rax, rdi
+    mov eax, eax
+    rol eax, 16
+    add ebp, eax
+    xor r15, rbp
+    mov r15d, r15d
+    rol r15d, 12
+    add edi, r15d
+    xor rax, rdi
+    mov eax, eax
+    rol eax, 8
+    add ebp, eax
+    xor r15, rbp
+    mov r15d, r15d
+    rol r15d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r8d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 376], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r10d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor r10, rcx
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 408], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor r10, rcx
+    mov r10d, r10d
+    rol r10d, 7
+    add esi, r15d
+    xor r12, rsi
+    mov r12d, r12d
+    rol r12d, 16
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 12
+    add esi, r15d
+    xor r12, rsi
+    mov r12d, r12d
+    rol r12d, 8
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 7
+    add edi, r8d
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 16
+    add ecx, r9d
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 12
+    add edi, r8d
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 8
+    add ecx, r9d
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r10d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add ebx, eax
+    xor r10, rbx
+    mov r10d, r10d
+    rol r10d, 12
+    add r11d, r10d
+    mov [rsp + 376], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add ebx, eax
+    xor r10, rbx
+    mov r10d, r10d
+    rol r10d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r14d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add ebp, r13d
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 12
+    add r11d, r14d
+    mov [rsp + 408], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add ebp, r13d
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add esi, 1634760805
+    add edi, 857760878
+    mov rax, qword ptr [rsp + 376]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 408]
+    add ecx, 1797285236
+    mov r11, [rsp + 504]
+    add r14d, r11d
+    mov r11, [rsp + 536]
+    add r15d, r11d
+    mov r11, [rsp + 568]
+    add r8d, r11d
+    mov r11, [rsp + 600]
+    add r10d, r11d
+    shl rdi, 32
+    or rsi, rdi
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 312], r11
+    shr rsi, 44
+    mov rcx, rax
+    shl rcx, 20
+    or rsi, rcx
+    mov rcx, 17592181915647
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl r15, 32
+    mov r11, r14
+    or r11, r15
+    mov [rsp + 408], r11
+    shl r10, 32
+    mov r11, r8
+    or r11, r10
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    mov eax, 1
+    mov r10d, 1044
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 120]
+    mov r8, qword ptr [rsp + 152]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    vzeroupper
+    call qword ptr [nvol_chacha_core_ptr]
+    mov qword ptr [rsp + 120], rax
+    xor r9d, r9d
+    xor r10d, r10d
+    xor r15d, r15d
+    mov r8, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L7
+    DB 15, 31, 0
+L_L6:
+    mov rax, qword ptr [r8]
+    mov rdx, qword ptr [r8 + 8]
+    mov rbp, rax
+    mov r14, 17592186044415
+    and rbp, r14
+    add r9, rbp
+    shr rax, 44
+    mov rbp, rdx
+    shl rbp, 20
+    or rax, rbp
+    mov rbp, 17592186044415
+    and rax, rbp
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rbp, r9
+    mov r11, [rsp + 312]
+    imul rbp, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r14, rdx
+    mov r12, r10
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbp
+    add rax, r12
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, r12
+    mov rbx, rbp
+    or rbx, r12
+    mov r12, rax
+    not r12
+    and rbx, r12
+    or rdx, rbx
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rbx, r15
+    mov r11, [rsp + 472]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rbp
+    add rax, rbx
+    add r14, rdx
+    mov rdx, rbp
+    and rdx, rbx
+    mov r12, rbp
+    or r12, rbx
+    mov rbx, rax
+    not rbx
+    and r12, rbx
+    or rdx, r12
+    shr rdx, 63
+    add r14, rdx
+    mov rbp, rax
+    mov rbx, r9
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov r12, rdx
+    mov rdi, r10
+    mov r11, [rsp + 312]
+    imul rdi, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, rdi
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, rdi
+    mov rsi, rbx
+    or rsi, rdi
+    mov rdi, rax
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov rsi, r15
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, rsi
+    add r12, rdx
+    mov rdx, rbx
+    and rdx, rsi
+    mov rdi, rbx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rax
+    mov rsi, r9
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov r13, r10
+    mov r11, [rsp + 344]
+    imul r13, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, r13
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, r13
+    mov rcx, rsi
+    or rcx, r13
+    mov r13, rax
+    not r13
+    and rcx, r13
+    or rdx, rcx
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rcx, r15
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rcx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rcx
+    mov r13, rsi
+    or r13, rcx
+    mov rcx, rax
+    not rcx
+    and r13, rcx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rbp
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r9, rbp
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov rbp, rbx
+    or rbp, rax
+    mov r13, rcx
+    not r13
+    and rbp, r13
+    or rdx, rbp
+    shr rdx, 63
+    add r12, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov r10, rbx
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov rbx, rsi
+    or rbx, rax
+    mov rbp, rcx
+    not rbp
+    and rbx, rbp
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r15, rsi
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp r11, 0
+    jbe NEAR PTR L_L8
+    mov rcx, r11
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 472]
+    mov rbp, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor esi, esi
+    cmp rsi, rcx
+    jae SHORT L_L11
+    mov r12, rcx
+    DB 15, 31, 0
+L_L10:
+    movzx edi, byte ptr [r8 + rsi]
+    cmp rsi, 8
+    jae SHORT L_L12
+    mov rcx, rsi
+    shl rcx, 3
+    shl rdi, cl
+    or rax, rdi
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [rsi - 8]
+    shl rcx, 3
+    shl rdi, cl
+    or rdx, rdi
+L_L13:
+    add rsi, 1
+    cmp rsi, r12
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, rbp
+    mov rax, r10
+    mul rbp
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L8:
+    mov r11, qword ptr [rsp + 56]
+    mov qword ptr [rsp + 56], r11
+    mov r11, qword ptr [rsp + 152]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 256
+    jb NEAR PTR L_L14
+    mov rcx, qword ptr [rsp + 312]
+    mov r8, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rdi, qword ptr [rsp + 472]
+    mov rbx, qword ptr [rsp + 504]
+    mov qword ptr [rsp + 536], rsi
+    mov rbp, rcx
+    imul rbp, rcx
+    mov rax, rcx
+    mul rcx
+    mov r12, rdx
+    mov r13, r8
+    imul r13, rbx
+    mov rax, r8
+    mul rbx
+    mov rax, rbp
+    add rax, r13
+    add r12, rdx
+    mov rdx, rbp
+    and rdx, r13
+    mov r14, rbp
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add r12, rdx
+    mov rbp, rax
+    mov r13, rsi
+    imul r13, rdi
+    mov rax, rsi
+    mul rdi
+    mov rax, rbp
+    add rax, r13
+    add r12, rdx
+    mov rdx, rbp
+    and rdx, r13
+    mov r14, rbp
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add r12, rdx
+    mov rbp, rax
+    mov r13, rcx
+    imul r13, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov rbx, r8
+    imul rbx, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, r13
+    add rax, rbx
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rbx
+    mov rdi, r13
+    or rdi, rbx
+    mov rbx, rax
+    not rbx
+    and rdi, rbx
+    or rdx, rdi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rdi, rsi
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, rsi
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r13
+    add rax, rdi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rdi
+    mov rbx, r13
+    or rbx, rdi
+    mov rdi, rax
+    not rdi
+    and rbx, rdi
+    or rdx, rbx
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rdi, rcx
+    imul rdi, rsi
+    mov rax, rcx
+    mul rsi
+    mov rbx, rdx
+    mov rsi, r8
+    imul rsi, r8
+    mov rax, r8
+    mul r8
+    mov rax, rdi
+    add rax, rsi
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, rsi
+    mov r8, rdi
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r8, qword ptr [rsp + 536]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 536]
+    mul rcx
+    mov rax, rdi
+    add rax, r8
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r8
+    mov rsi, rdi
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov rax, rbp
+    shr rax, 44
+    shl r12, 20
+    or rax, r12
+    mov rdx, 17592186044415
+    mov r11, rbp
+    and r11, rdx
+    mov [rsp + 248], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r8, r13
+    and r8, rax
+    mov rsi, r13
+    or rsi, rax
+    mov rbp, rdx
+    not rbp
+    and rsi, rbp
+    or r8, rsi
+    shr r8, 63
+    add r14, r8
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 280], r11
+    mov rdx, rdi
+    add rdx, rax
+    mov r8, rdi
+    and r8, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbp, rdx
+    not rbp
+    and rsi, rbp
+    or r8, rsi
+    shr r8, 63
+    add rbx, r8
+    mov rdi, rdx
+    mov rax, rdi
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov rdx, 4398046511103
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 536], r11
+    mov r11, qword ptr [rsp + 248]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 248], r11
+    mov r11, qword ptr [rsp + 280]
+    add r11, rax
+    mov [rsp + 280], r11
+    mov r11, qword ptr [rsp + 248]
+    mov qword ptr [rsp + 568], r11
+    mov r11, qword ptr [rsp + 280]
+    mov qword ptr [rsp + 600], r11
+    mov r11, qword ptr [rsp + 536]
+    mov qword ptr [rsp + 632], r11
+    mov rbx, qword ptr [rsp + 568]
+    imul rbx, rcx
+    mov rax, qword ptr [rsp + 568]
+    mul rcx
+    mov rbp, rdx
+    mov r12, qword ptr [rsp + 600]
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 600]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 632]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 632]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 568]
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 568]
+    mov r11, [rsp + 344]
+    mul r11
+    mov r13, rdx
+    mov r14, qword ptr [rsp + 600]
+    imul r14, rcx
+    mov rax, qword ptr [rsp + 600]
+    mul rcx
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rdi, r12
+    or rdi, r14
+    mov r14, rax
+    not r14
+    and rdi, r14
+    or rdx, rdi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 632]
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 632]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rdi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rdi
+    mov r14, r12
+    or r14, rdi
+    mov rdi, rax
+    not rdi
+    and r14, rdi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 568]
+    mov r11, [rsp + 376]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 568]
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov rsi, qword ptr [rsp + 600]
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 600]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rdi
+    add rax, rsi
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rsi
+    mov r8, rdi
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov r8, qword ptr [rsp + 632]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 632]
+    mul rcx
+    mov rax, rdi
+    add rax, r8
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, r8
+    mov rsi, rdi
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov rdx, 17592186044415
+    mov r11, rbx
+    and r11, rdx
+    mov [rsp + 568], r11
+    mov rdx, r12
+    add rdx, rax
+    mov r8, r12
+    and r8, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rbx, rdx
+    not rbx
+    and rsi, rbx
+    or r8, rsi
+    shr r8, 63
+    add r13, r8
+    mov r12, rdx
+    mov rax, r12
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rdx, 17592186044415
+    mov r11, r12
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov rdx, rdi
+    add rdx, rax
+    mov r8, rdi
+    and r8, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbx, rdx
+    not rbx
+    and rsi, rbx
+    or r8, rsi
+    shr r8, 63
+    add r14, r8
+    mov rdi, rdx
+    mov rax, rdi
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov rdx, 4398046511103
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 632], r11
+    mov r11, qword ptr [rsp + 568]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 568], r11
+    mov r11, qword ptr [rsp + 600]
+    add r11, rax
+    mov [rsp + 600], r11
+    mov r8, qword ptr [rsp + 568]
+    mov qword ptr [rsp + 664], r11
+    mov r11, qword ptr [rsp + 632]
+    mov qword ptr [rsp + 696], r11
+    mov rbx, r8
+    imul rbx, rcx
+    mov rax, r8
+    mul rcx
+    mov rbp, rdx
+    mov r12, qword ptr [rsp + 664]
+    mov r11, [rsp + 504]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 664]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, qword ptr [rsp + 696]
+    mov r11, [rsp + 472]
+    imul r12, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r8
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r8
+    mov r11, [rsp + 344]
+    mul r11
+    mov r13, rdx
+    mov r14, qword ptr [rsp + 664]
+    imul r14, rcx
+    mov rax, qword ptr [rsp + 664]
+    mul rcx
+    mov rax, r12
+    add rax, r14
+    add r13, rdx
+    mov rdx, r12
+    and rdx, r14
+    mov rdi, r12
+    or rdi, r14
+    mov r14, rax
+    not r14
+    and rdi, r14
+    or rdx, rdi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, qword ptr [rsp + 696]
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r12
+    add rax, rdi
+    add r13, rdx
+    mov rdx, r12
+    and rdx, rdi
+    mov r14, r12
+    or r14, rdi
+    mov rdi, rax
+    not rdi
+    and r14, rdi
+    or rdx, r14
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rax
+    mov rdi, r8
+    mov r11, [rsp + 376]
+    imul rdi, r11
+    mov rax, r8
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov rcx, qword ptr [rsp + 664]
+    mov r11, [rsp + 344]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 664]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rdi
+    add rax, rcx
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rcx
+    mov rsi, rdi
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rcx, qword ptr [rsp + 696]
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rdi
+    add rax, rcx
+    add r14, rdx
+    mov rdx, rdi
+    and rdx, rcx
+    mov rsi, rdi
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rax
+    mov rax, rbx
+    shr rax, 44
+    shl rbp, 20
+    or rax, rbp
+    mov r8, rbx
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, r12
+    add rcx, rax
+    mov rdx, r12
+    and rdx, rax
+    mov rsi, r12
+    or rsi, rax
+    mov rbx, rcx
+    not rbx
+    and rsi, rbx
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov r12, rcx
+    mov rax, r12
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rcx, 17592186044415
+    mov r11, r12
+    and r11, rcx
+    mov [rsp + 664], r11
+    mov rcx, rdi
+    add rcx, rax
+    mov rdx, rdi
+    and rdx, rax
+    mov rsi, rdi
+    or rsi, rax
+    mov rbx, rcx
+    not rbx
+    and rsi, rbx
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov rdi, rcx
+    mov rax, rdi
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov rcx, 4398046511103
+    mov r11, rdi
+    and r11, rcx
+    mov [rsp + 696], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov r11, qword ptr [rsp + 664]
+    add r11, rax
+    mov [rsp + 664], r11
+    mov rax, qword ptr [rsp + 344]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 376]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 312]
+    and r11, 67108863
+    mov [rsp + 728], r11
+    mov rdx, qword ptr [rsp + 312]
+    shr rdx, 26
+    mov rsi, qword ptr [rsp + 344]
+    shl rsi, 18
+    or rdx, rsi
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 760], r11
+    mov rsi, qword ptr [rsp + 344]
+    shr rsi, 8
+    mov r11, rsi
+    and r11, 67108863
+    mov [rsp + 792], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 824], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 856], r11
+    mov rbx, qword ptr [rsp + 280]
+    shr rbx, 34
+    mov rbp, qword ptr [rsp + 536]
+    shl rbp, 10
+    add rbx, rbp
+    mov rbp, qword ptr [rsp + 248]
+    and rbp, 67108863
+    mov r12, qword ptr [rsp + 248]
+    shr r12, 26
+    mov r13, qword ptr [rsp + 280]
+    shl r13, 18
+    or r12, r13
+    and r12, 67108863
+    mov r13, qword ptr [rsp + 280]
+    shr r13, 8
+    mov r11, r13
+    and r11, 67108863
+    mov [rsp + 248], r11
+    mov r11, rbx
+    and r11, 67108863
+    mov [rsp + 280], r11
+    mov r11, rbx
+    shr r11, 26
+    mov [rsp + 536], r11
+    mov rax, qword ptr [rsp + 600]
+    shr rax, 34
+    mov rdi, qword ptr [rsp + 632]
+    shl rdi, 10
+    add rax, rdi
+    mov rdi, qword ptr [rsp + 568]
+    and rdi, 67108863
+    mov rsi, qword ptr [rsp + 568]
+    shr rsi, 26
+    mov rdx, qword ptr [rsp + 600]
+    shl rdx, 18
+    or rsi, rdx
+    and rsi, 67108863
+    mov rdx, qword ptr [rsp + 600]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rbx, rax
+    and rbx, 67108863
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 568], r11
+    mov rcx, qword ptr [rsp + 664]
+    shr rcx, 34
+    mov r14, qword ptr [rsp + 696]
+    shl r14, 10
+    add rcx, r14
+    mov r14, r8
+    and r14, 67108863
+    shr r8, 26
+    mov r13, qword ptr [rsp + 664]
+    shl r13, 18
+    or r8, r13
+    and r8, 67108863
+    mov r13, qword ptr [rsp + 664]
+    shr r13, 8
+    and r13, 67108863
+    mov rax, rcx
+    and rax, 67108863
+    shr rcx, 26
+    vmovd xmm0, r14d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r13d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 600], ymm15
+    vmovd xmm15, eax
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 632], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 664], ymm15
+    vmovd xmm5, r14d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebp
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, edi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 728]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 696], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, r12d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, esi
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 760]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 728], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r13d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 248]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 792]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 248], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, eax
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 280]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, ebx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 824]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 280], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 536]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    mov r11, [rsp + 568]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 856]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 568], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 760], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 792], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 824], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 856], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 888], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 920], ymm15
+    mov rax, r10
+    shr rax, 34
+    shl r15, 10
+    add rax, r15
+    mov rcx, r9
+    and rcx, 67108863
+    shr r9, 26
+    mov rdx, r10
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vmovd xmm8, r9d
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovd xmm4, r10d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 184]
+    cmp r11, 128
+    jb NEAR PTR L_L17
+    DB 102, 144
+L_L16:
+    mov r11, [rsp + 56]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 56]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 568]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 64]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 64]
+    mov [rsp + 184], r11
+    cmp r11, 128
+    jae NEAR PTR L_L16
+L_L17:
+    mov r11, [rsp + 56]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 56]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 280]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 280]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 248]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 64]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 64]
+    mov [rsp + 184], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    mov rsi, r9
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r9, xmm0, 1
+    add rsi, r9
+    mov r9, rax
+    shr r9, 26
+    and rax, 67108863
+    add rcx, r9
+    mov r9, rcx
+    shr r9, 26
+    and rcx, 67108863
+    add rdx, r9
+    mov r9, rdx
+    shr r9, 26
+    and rdx, 67108863
+    add r8, r9
+    mov r9, r8
+    shr r9, 26
+    and r8, 67108863
+    add rsi, r9
+    mov r9, rsi
+    shr r9, 26
+    and rsi, 67108863
+    mov r10, r9
+    mov edi, 5
+    imul r10, rdi
+    add rax, r10
+    mov r9, rax
+    shr r9, 26
+    and rax, 67108863
+    add rcx, r9
+    mov r9, rax
+    mov rax, rcx
+    shl rax, 26
+    or r9, rax
+    mov rax, 17592186044415
+    and r9, rax
+    mov r10, rcx
+    shr r10, 18
+    shl rdx, 8
+    or r10, rdx
+    mov rax, r8
+    shl rax, 34
+    or r10, rax
+    mov rax, 17592186044415
+    and r10, rax
+    mov r15, r8
+    shr r15, 10
+    shl rsi, 16
+    or r15, rsi
+L_L14:
+    cmp r11, 16
+    jb NEAR PTR L_L19
+    mov r14, qword ptr [rsp + 312]
+    DB 102, 15, 31, 68, 0, 0
+L_L18:
+    mov r11, [rsp + 56]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 56]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add r9, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r10, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r15, rcx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov r11, [rsp + 56]
+    lea r11, [r11 + 16]
+    mov [rsp + 56], r11
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L18
+L_L19:
+    cmp r11, 0
+    jbe NEAR PTR L_L20
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r12, qword ptr [rsp + 376]
+    mov rbx, qword ptr [rsp + 472]
+    mov rdi, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L23
+    mov rbp, qword ptr [rsp + 56]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L22:
+    movzx esi, byte ptr [rbp + r8]
+    cmp r8, 8
+    jae SHORT L_L24
+    mov rcx, r8
+    shl rcx, 3
+    shl rsi, cl
+    or rax, rsi
+    jmp SHORT L_L25
+L_L24:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl rsi, cl
+    or rdx, rsi
+L_L25:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 184]
+    cmp r8, r11
+    jb SHORT L_L22
+L_L23:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add r9, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r15, rdx
+    mov rcx, r9
+    imul rcx, r14
+    mov rax, r9
+    mul r14
+    mov r8, rdx
+    mov rsi, r10
+    imul rsi, rdi
+    mov rax, r10
+    mul rdi
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    imul rsi, rbx
+    mov rax, r15
+    mul rbx
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    imul rsi, r13
+    mov rax, r9
+    mul r13
+    mov rdi, rdx
+    mov rbx, r10
+    imul rbx, r14
+    mov rax, r10
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    imul rbx, r12
+    mov rax, r9
+    mul r12
+    mov rbp, rdx
+    mov r12, r10
+    imul r12, r13
+    mov rax, r10
+    mul r13
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    imul r12, r14
+    mov rax, r15
+    mul r14
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+L_L20:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r9, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 152]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 152]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r15, rax
+    mov rcx, r9
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, r9
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov rsi, r10
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r15
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r15
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov rsi, r9
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r10
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r10
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r15
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r15
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov rbp, rsi
+    or rbp, rbx
+    mov rbx, rax
+    not rbx
+    and rbp, rbx
+    or rdx, rbp
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r9
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, r9
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbp, rdx
+    mov r12, r10
+    mov r11, [rsp + 344]
+    imul r12, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov r12, r15
+    mov r11, [rsp + 312]
+    imul r12, r11
+    mov rax, r15
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r12
+    add rbp, rdx
+    mov rdx, rbx
+    and rdx, r12
+    mov r13, rbx
+    or r13, r12
+    mov r12, rax
+    not r12
+    and r13, r12
+    or rdx, r13
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov r9, rcx
+    mov rcx, 17592186044415
+    and r9, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r12, rcx
+    not r12
+    and r8, r12
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r10, rsi
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r8, rbx
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbp, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl rbp, 22
+    or rax, rbp
+    mov r15, rbx
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r15
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r15, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r9, rcx
+    mov rax, r9
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r9, rcx
+    add r10, rax
+    mov rax, r10
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r10, rcx
+    add r15, rax
+    mov rax, r9
+    add rax, 5
+    mov rcx, r10
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r15
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov rsi, r8
+    not rsi
+    and r9, rsi
+    mov rdi, 17592186044415
+    and rax, rdi
+    and rax, r8
+    or r9, rax
+    and r10, rsi
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r10, rcx
+    and r15, rsi
+    and rdx, r8
+    or r15, rdx
+    mov rax, r10
+    shl rax, 44
+    or r9, rax
+    shr r10, 20
+    shl r15, 24
+    or r10, r15
+    mov rax, r9
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r10, r11
+    mov rcx, r9
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or r9, r11
+    mov rdx, rax
+    not rdx
+    and r9, rdx
+    or rcx, r9
+    shr rcx, 63
+    add r10, rcx
+    mov r11, [rsp + 88]
+    mov qword ptr [r11], rax
+    mov r11, [rsp + 88]
+    mov qword ptr [r11 + 8], r10
+    mov rax, qword ptr [rsp + 120]
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1120]
+    vmovdqu xmm7, xmmword ptr [rsp + 1136]
+    vmovdqu xmm8, xmmword ptr [rsp + 1152]
+    vmovdqu xmm9, xmmword ptr [rsp + 1168]
+    vmovdqu xmm10, xmmword ptr [rsp + 1184]
+    vmovdqu xmm11, xmmword ptr [rsp + 1200]
+    vmovdqu xmm12, xmmword ptr [rsp + 1216]
+    vmovdqu xmm13, xmmword ptr [rsp + 1232]
+    vmovdqu xmm14, xmmword ptr [rsp + 1248]
+    vmovdqu xmm15, xmmword ptr [rsp + 1264]
+    add rsp, 1288
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_encrypt_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
+nvol_xchacha20_poly1305_ietf_encrypt_core PROC PUBLIC
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_encrypt_core_ptr]
+nvol_xchacha20_poly1305_ietf_encrypt_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_encrypt_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_xchacha20_poly1305_ietf_encrypt_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_xchacha20_poly1305_ietf_encrypt_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_xchacha20_poly1305_ietf_encrypt_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_encrypt_core_ptr]
+nvol_xchacha20_poly1305_ietf_encrypt_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_encrypt PROC PUBLIC FRAME
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov rsi, qword ptr [rsp + 136]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    mov qword ptr [rsp + 56], rsi
+    call qword ptr [nvol_xchacha20_poly1305_ietf_encrypt_core_ptr]
+    add rsp, 64
+    pop rsi
+    ret
+nvol_xchacha20_poly1305_ietf_encrypt ENDP
+
+    DB 144
+nvol_xchacha20_poly1305_ietf_decrypt_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 616
+    .ALLOCSTACK 616
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 720]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 728]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 736]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 744]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r12d, dword ptr [rcx + 8]
+    mov r13d, dword ptr [rcx + 12]
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov r10d, dword ptr [rcx + 24]
+    mov ebx, dword ptr [rcx + 28]
+    mov ebp, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 408], r11
+    mov r11d, dword ptr [rax + 12]
+    mov [rsp + 440], r11
+    mov r11d, 1634760805
+    mov [rsp + 472], r11
+    mov r11d, 857760878
+    mov [rsp + 504], r11
+    mov r11d, 2036477234
+    mov [rsp + 536], r11
+    mov r11d, 1797285236
+    mov [rsp + 568], r11
+    mov r8, qword ptr [rsp + 312]
+    mov r9, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rdx, qword ptr [rsp + 408]
+    mov rcx, qword ptr [rsp + 440]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L2:
+    mov r11, qword ptr [rsp + 472]
+    add r11d, r8d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 472], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r9d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r15d, esi
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 504], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r15d, esi
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r12d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r10d, edx
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 536], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r10d, edx
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r13d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add ebx, ecx
+    xor r13, rbx
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 568], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add ebx, ecx
+    xor r13, rbx
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 472]
+    add r11d, r9d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r10d, ecx
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 472], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r10d, ecx
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r12d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add ebx, ebp
+    xor r12, rbx
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 504], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add ebx, ebp
+    xor r12, rbx
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r13d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r14d, esi
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 536], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r14d, esi
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r8d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 568], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [rax + 16]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rax + 20]
+    mov [rsp + 344], r11
+    mov r10d, 1634760805
+    mov ebx, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 376], r11
+    mov r11d, 1797285236
+    mov [rsp + 408], r11
+    mov r14, qword ptr [rsp + 472]
+    mov r15, qword ptr [rsp + 504]
+    mov r8, qword ptr [rsp + 536]
+    mov r9, qword ptr [rsp + 568]
+    xor edi, edi
+    xor eax, eax
+    mov r13, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 102, 15, 31, 68, 0, 0
+L_L4:
+    add r10d, r14d
+    xor rdi, r10
+    mov edi, edi
+    rol edi, 16
+    add ebp, edi
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 12
+    add r10d, r14d
+    xor rdi, r10
+    mov edi, edi
+    rol edi, 8
+    add ebp, edi
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 7
+    add ebx, r15d
+    xor rax, rbx
+    mov eax, eax
+    rol eax, 16
+    add esi, eax
+    xor r15, rsi
+    mov r15d, r15d
+    rol r15d, 12
+    add ebx, r15d
+    xor rax, rbx
+    mov eax, eax
+    rol eax, 8
+    add esi, eax
+    xor r15, rsi
+    mov r15d, r15d
+    rol r15d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r8d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 376], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r9d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor r9, rcx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 408], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor r9, rcx
+    mov r9d, r9d
+    rol r9d, 7
+    add r10d, r15d
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 16
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 12
+    add r10d, r15d
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 8
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 7
+    add ebx, r8d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 16
+    add ecx, edi
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 12
+    add ebx, r8d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 8
+    add ecx, edi
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r9d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add ebp, eax
+    xor r9, rbp
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 376], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add ebp, eax
+    xor r9, rbp
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r14d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add esi, r13d
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 12
+    add r11d, r14d
+    mov [rsp + 408], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add esi, r13d
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add r10d, 1634760805
+    add ebx, 857760878
+    mov rax, qword ptr [rsp + 376]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 408]
+    add ecx, 1797285236
+    mov r11, [rsp + 472]
+    add r14d, r11d
+    mov r11, [rsp + 504]
+    add r15d, r11d
+    mov r11, [rsp + 536]
+    add r8d, r11d
+    mov r11, [rsp + 568]
+    add r9d, r11d
+    shl rbx, 32
+    or r10, rbx
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 312], r11
+    shr r10, 44
+    mov rcx, rax
+    shl rcx, 20
+    or r10, rcx
+    mov rcx, 17592181915647
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl r15, 32
+    mov r11, r14
+    or r11, r15
+    mov [rsp + 408], r11
+    shl r9, 32
+    mov r11, r8
+    or r11, r9
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    xor ebp, ebp
+    xor r12d, r12d
+    xor r13d, r13d
+    mov r15, qword ptr [rsp + 184]
+    mov r11, qword ptr [rsp + 216]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L7
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L6:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r14, 17592186044415
+    and rdx, r14
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r13, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r14, rdx
+    mov rdi, r12
+    mov r11, [rsp + 504]
+    imul rdi, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rdi
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, rdi
+    mov r9, rcx
+    or r9, rdi
+    mov rdi, rax
+    not rdi
+    and r9, rdi
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov r9, r13
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rdi, rcx
+    or rdi, r9
+    mov r9, rax
+    not r9
+    and rdi, r9
+    or rdx, rdi
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov r10, r12
+    mov r11, [rsp + 312]
+    imul r10, r11
+    mov rax, r12
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, r10
+    add rdi, rdx
+    mov rdx, r9
+    and rdx, r10
+    mov rbx, r9
+    or rbx, r10
+    mov r10, rax
+    not r10
+    and rbx, r10
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rax
+    mov r10, r13
+    mov r11, [rsp + 504]
+    imul r10, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, r10
+    add rdi, rdx
+    mov rdx, r9
+    and rdx, r10
+    mov rbx, r9
+    or rbx, r10
+    mov r10, rax
+    not r10
+    and rbx, r10
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rax
+    mov r10, rbp
+    mov r11, [rsp + 376]
+    imul r10, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rbx, rdx
+    mov rsi, r12
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r10
+    add rax, rsi
+    add rbx, rdx
+    mov rdx, r10
+    and rdx, rsi
+    mov r8, r10
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rax
+    mov r8, r13
+    mov r11, [rsp + 312]
+    imul r8, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r10
+    add rax, r8
+    add rbx, rdx
+    mov rdx, r10
+    and rdx, r8
+    mov rsi, r10
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r10
+    add rcx, rax
+    mov rdx, r10
+    and rdx, rax
+    mov r8, r10
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rcx
+    mov rax, r10
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov r13, r10
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r15, [r15 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp r11, 0
+    jbe NEAR PTR L_L8
+    mov rdi, qword ptr [rsp + 312]
+    mov r14, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r10, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L11
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L10:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L12
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L13:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 184]
+    cmp r8, r11
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r13, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r10
+    mov rax, r12
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r13
+    imul r9, rsi
+    mov rax, r13
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r14
+    mov rax, rbp
+    mul r14
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, rdi
+    mov rax, r12
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r13
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r14
+    mov rax, r12
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r13
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r13, rsi
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L8:
+    mov r8, qword ptr [rsp + 88]
+    mov r11, qword ptr [rsp + 120]
+    mov qword ptr [rsp + 184], r11
+    cmp r11, 16
+    jb NEAR PTR L_L15
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L14:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r10, 17592186044415
+    and rdx, r10
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r13, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, r13
+    mov r11, [rsp + 472]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, rbp
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r13
+    mov r11, [rsp + 504]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, rbp
+    mov r11, [rsp + 376]
+    imul rbx, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov r14, rdx
+    mov r15, r12
+    mov r11, [rsp + 344]
+    imul r15, r11
+    mov rax, r12
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rbx
+    add rax, r15
+    add r14, rdx
+    mov rdx, rbx
+    and rdx, r15
+    mov r9, rbx
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rax
+    mov r9, r13
+    mov r11, [rsp + 312]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rbx
+    add rax, r9
+    add r14, rdx
+    mov rdx, rbx
+    and rdx, r9
+    mov r15, rbx
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r9, rsi
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r12, rsi
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r9, rbx
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl r14, 22
+    or rax, r14
+    mov r13, rbx
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 184]
+    lea r11, [r11 - 16]
+    mov [rsp + 184], r11
+    cmp r11, 16
+    jae NEAR PTR L_L14
+L_L15:
+    cmp r11, 0
+    jbe NEAR PTR L_L16
+    mov rdi, qword ptr [rsp + 312]
+    mov r14, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r15, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r9d, r9d
+    cmp r9, r11
+    jae SHORT L_L19
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L18:
+    movzx r10d, byte ptr [r8 + r9]
+    cmp r9, 8
+    jae SHORT L_L20
+    mov rcx, r9
+    shl rcx, 3
+    shl r10, cl
+    or rax, r10
+    jmp SHORT L_L21
+L_L20:
+    lea rcx, [r9 - 8]
+    shl rcx, 3
+    shl r10, cl
+    or rdx, r10
+L_L21:
+    lea r9, [r9 + 1]
+    mov r11, [rsp + 184]
+    cmp r9, r11
+    jb SHORT L_L18
+L_L19:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r13, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r15
+    mov rax, r12
+    mul r15
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r13
+    imul r9, rsi
+    mov rax, r13
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r14
+    mov rax, rbp
+    mul r14
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, rdi
+    mov rax, r12
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r13
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r14
+    mov rax, r12
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r13
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r13, rsi
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L16:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 120]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov rax, qword ptr [rsp + 120]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r13, rax
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r13
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, r13
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r13
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r13
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r13
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, r13
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r14, rsi
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r13, rsi
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, r13
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r13, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r13, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r12
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r13
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r12, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r12, rcx
+    and r13, r9
+    and rdx, r8
+    or r13, rdx
+    mov rax, r12
+    shl rax, 44
+    or rbp, rax
+    shr r12, 20
+    shl r13, 24
+    or r12, r13
+    mov rax, rbp
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r12, r11
+    mov rcx, rbp
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r12, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11 + 8]
+    xor r12, rcx
+    or rax, r12
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    mov rsi, rcx
+    xor rsi, 1
+    mov eax, 1
+    mov r10d, 1044
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 88]
+    mov r8, qword ptr [rsp + 120]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    call qword ptr [nvol_chacha_core_ptr]
+    xor ecx, ecx
+    sub rcx, rsi
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    mov r11, [rsp + 120]
+    cmp r9, r11
+    ja SHORT L_L23
+    mov r10, qword ptr [rsp + 56]
+    mov rdi, qword ptr [rsp + 120]
+    DB 15, 31, 0
+L_L22:
+    mov r9, qword ptr [r10 + r8]
+    and r9, rcx
+    mov qword ptr [r10 + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rdi
+    jbe SHORT L_L22
+L_L23:
+    mov r11, [rsp + 120]
+    cmp r8, r11
+    jae SHORT L_L25
+    mov r9, qword ptr [rsp + 56]
+    mov r10, qword ptr [rsp + 120]
+    DB 15, 31, 64, 0
+L_L24:
+    movzx ecx, byte ptr [r9 + r8]
+    and rcx, rdx
+    mov byte ptr [r9 + r8], cl
+    add r8, 1
+    cmp r8, r10
+    jb SHORT L_L24
+L_L25:
+    xor rsi, 1
+    or rsi, rax
+    mov rax, rsi
+    add rsp, 616
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_decrypt_scalar ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_xchacha20_poly1305_ietf_decrypt_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1384
+    .ALLOCSTACK 1384
+    vmovdqu xmmword ptr [rsp + 1216], xmm6
+    .SAVEXMM128 xmm6, 1216
+    vmovdqu xmmword ptr [rsp + 1232], xmm7
+    .SAVEXMM128 xmm7, 1232
+    vmovdqu xmmword ptr [rsp + 1248], xmm8
+    .SAVEXMM128 xmm8, 1248
+    vmovdqu xmmword ptr [rsp + 1264], xmm9
+    .SAVEXMM128 xmm9, 1264
+    vmovdqu xmmword ptr [rsp + 1280], xmm10
+    .SAVEXMM128 xmm10, 1280
+    vmovdqu xmmword ptr [rsp + 1296], xmm11
+    .SAVEXMM128 xmm11, 1296
+    vmovdqu xmmword ptr [rsp + 1312], xmm12
+    .SAVEXMM128 xmm12, 1312
+    vmovdqu xmmword ptr [rsp + 1328], xmm13
+    .SAVEXMM128 xmm13, 1328
+    vmovdqu xmmword ptr [rsp + 1344], xmm14
+    .SAVEXMM128 xmm14, 1344
+    vmovdqu xmmword ptr [rsp + 1360], xmm15
+    .SAVEXMM128 xmm15, 1360
+    .ENDPROLOG
+    mov qword ptr [rsp + 56], rcx
+    mov qword ptr [rsp + 88], rdx
+    mov qword ptr [rsp + 120], r8
+    mov qword ptr [rsp + 152], r9
+    mov r11, qword ptr [rsp + 1488]
+    mov [rsp + 184], r11
+    mov r11, qword ptr [rsp + 1496]
+    mov [rsp + 216], r11
+    mov r11, qword ptr [rsp + 1504]
+    mov [rsp + 248], r11
+    mov rax, r11
+    mov r11, qword ptr [rsp + 1512]
+    mov [rsp + 280], r11
+    mov rcx, r11
+    mov r11d, dword ptr [rcx]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rcx + 4]
+    mov [rsp + 344], r11
+    mov r12d, dword ptr [rcx + 8]
+    mov r13d, dword ptr [rcx + 12]
+    mov r14d, dword ptr [rcx + 16]
+    mov r15d, dword ptr [rcx + 20]
+    mov r10d, dword ptr [rcx + 24]
+    mov ebx, dword ptr [rcx + 28]
+    mov ebp, dword ptr [rax]
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 376], r11
+    mov r11d, dword ptr [rax + 8]
+    mov [rsp + 408], r11
+    mov r11d, dword ptr [rax + 12]
+    mov [rsp + 440], r11
+    mov r11d, 1634760805
+    mov [rsp + 472], r11
+    mov r11d, 857760878
+    mov [rsp + 504], r11
+    mov r11d, 2036477234
+    mov [rsp + 536], r11
+    mov r11d, 1797285236
+    mov [rsp + 568], r11
+    mov r8, qword ptr [rsp + 312]
+    mov r9, qword ptr [rsp + 344]
+    mov rsi, qword ptr [rsp + 376]
+    mov rdx, qword ptr [rsp + 408]
+    mov rcx, qword ptr [rsp + 440]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 15, 31, 68, 0, 0
+L_L2:
+    mov r11, qword ptr [rsp + 472]
+    add r11d, r8d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add r14d, ebp
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 472], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add r14d, ebp
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r9d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r15d, esi
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 504], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r15d, esi
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r12d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r10d, edx
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 536], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r10d, edx
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r13d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add ebx, ecx
+    xor r13, rbx
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 568], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add ebx, ecx
+    xor r13, rbx
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 472]
+    add r11d, r9d
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r10d, ecx
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 472], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r10d, ecx
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 504]
+    add r11d, r12d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add ebx, ebp
+    xor r12, rbx
+    mov r12d, r12d
+    rol r12d, 12
+    add r11d, r12d
+    mov [rsp + 504], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add ebx, ebp
+    xor r12, rbx
+    mov r12d, r12d
+    rol r12d, 7
+    mov r11, qword ptr [rsp + 536]
+    add r11d, r13d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r14d, esi
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 536], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r14d, esi
+    xor r13, r14
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, qword ptr [rsp + 568]
+    add r11d, r8d
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 16
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 568], r11
+    xor rdx, r11
+    mov edx, edx
+    rol edx, 8
+    add r15d, edx
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [rax + 16]
+    mov [rsp + 312], r11
+    mov r11d, dword ptr [rax + 20]
+    mov [rsp + 344], r11
+    mov r10d, 1634760805
+    mov ebx, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 376], r11
+    mov r11d, 1797285236
+    mov [rsp + 408], r11
+    mov r14, qword ptr [rsp + 472]
+    mov r15, qword ptr [rsp + 504]
+    mov r8, qword ptr [rsp + 536]
+    mov r9, qword ptr [rsp + 568]
+    xor eax, eax
+    xor edi, edi
+    mov r13, qword ptr [rsp + 312]
+    mov r12, qword ptr [rsp + 344]
+    xor r11d, r11d
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 102, 15, 31, 68, 0, 0
+L_L4:
+    add r10d, r14d
+    xor rax, r10
+    mov eax, eax
+    rol eax, 16
+    add ebp, eax
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 12
+    add r10d, r14d
+    xor rax, r10
+    mov eax, eax
+    rol eax, 8
+    add ebp, eax
+    xor r14, rbp
+    mov r14d, r14d
+    rol r14d, 7
+    add ebx, r15d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 16
+    add esi, edi
+    xor r15, rsi
+    mov r15d, r15d
+    rol r15d, 12
+    add ebx, r15d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 8
+    add esi, edi
+    xor r15, rsi
+    mov r15d, r15d
+    rol r15d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r8d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 376], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add edx, r13d
+    xor r8, rdx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r9d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor r9, rcx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 408], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor r9, rcx
+    mov r9d, r9d
+    rol r9d, 7
+    add r10d, r15d
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 16
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 12
+    add r10d, r15d
+    xor r12, r10
+    mov r12d, r12d
+    rol r12d, 8
+    add edx, r12d
+    xor r15, rdx
+    mov r15d, r15d
+    rol r15d, 7
+    add ebx, r8d
+    xor rax, rbx
+    mov eax, eax
+    rol eax, 16
+    add ecx, eax
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 12
+    add ebx, r8d
+    xor rax, rbx
+    mov eax, eax
+    rol eax, 8
+    add ecx, eax
+    xor r8, rcx
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 376]
+    add r11d, r9d
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 16
+    add ebp, edi
+    xor r9, rbp
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
+    mov [rsp + 376], r11
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 8
+    add ebp, edi
+    xor r9, rbp
+    mov r9d, r9d
+    rol r9d, 7
+    mov r11, qword ptr [rsp + 408]
+    add r11d, r14d
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 16
+    add esi, r13d
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 12
+    add r11d, r14d
+    mov [rsp + 408], r11
+    xor r13, r11
+    mov r13d, r13d
+    rol r13d, 8
+    add esi, r13d
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, [rsp + 312]
+    lea r11, [r11 + 2]
+    mov [rsp + 312], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add r10d, 1634760805
+    add ebx, 857760878
+    mov rax, qword ptr [rsp + 376]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 408]
+    add ecx, 1797285236
+    mov r11, [rsp + 472]
+    add r14d, r11d
+    mov r11, [rsp + 504]
+    add r15d, r11d
+    mov r11, [rsp + 536]
+    add r8d, r11d
+    mov r11, [rsp + 568]
+    add r9d, r11d
+    shl rbx, 32
+    or r10, rbx
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 312], r11
+    shr r10, 44
+    mov rcx, rax
+    shl rcx, 20
+    or r10, rcx
+    mov rcx, 17592181915647
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 344], r11
+    shr rax, 24
+    mov qword ptr [rsp + 376], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 376]
+    and r11, rax
+    mov [rsp + 376], r11
+    shl r15, 32
+    mov r11, r14
+    or r11, r15
+    mov [rsp + 408], r11
+    shl r9, 32
+    mov r11, r8
+    or r11, r9
+    mov [rsp + 440], r11
+    mov r11, qword ptr [rsp + 344]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 472], r11
+    mov r11, qword ptr [rsp + 376]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 504], r11
+    xor ebp, ebp
+    xor r12d, r12d
+    xor r11d, r11d
+    mov [rsp + 536], r11
+    mov r15, qword ptr [rsp + 184]
+    mov r8, qword ptr [rsp + 216]
+    cmp r8, 16
+    jb NEAR PTR L_L7
+    DB 144
+L_L6:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r14, 17592186044415
+    and rdx, r14
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r14, rdx
+    mov r9, r12
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rdi, rcx
+    or rdi, r9
+    mov r9, rax
+    not r9
+    and rdi, r9
+    or rdx, rdi
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r14, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov rdi, rcx
+    or rdi, r9
+    mov r9, rax
+    not r9
+    and rdi, r9
+    or rdx, rdi
+    shr rdx, 63
+    add r14, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov rdi, rdx
+    mov r10, r12
+    mov r11, [rsp + 312]
+    imul r10, r11
+    mov rax, r12
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, r10
+    add rdi, rdx
+    mov rdx, r9
+    and rdx, r10
+    mov rsi, r9
+    or rsi, r10
+    mov r10, rax
+    not r10
+    and rsi, r10
+    or rdx, rsi
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rax
+    mov r10, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul r10, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, r10
+    add rdi, rdx
+    mov rdx, r9
+    and rdx, r10
+    mov rsi, r9
+    or rsi, r10
+    mov r10, rax
+    not r10
+    and rsi, r10
+    or rdx, rsi
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rax
+    mov r10, rbp
+    mov r11, [rsp + 376]
+    imul r10, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rsi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r10
+    add rax, rbx
+    add rsi, rdx
+    mov rdx, r10
+    and rdx, rbx
+    mov r13, r10
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rsi, rdx
+    mov r10, rax
+    mov rbx, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r10
+    add rax, rbx
+    add rsi, rdx
+    mov rdx, r10
+    and rdx, rbx
+    mov r13, r10
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rsi, rdx
+    mov r10, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rbx, r9
+    or rbx, rax
+    mov r13, rcx
+    not r13
+    and rbx, r13
+    or rdx, rbx
+    shr rdx, 63
+    add rdi, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r10
+    add rcx, rax
+    mov rdx, r10
+    and rdx, rax
+    mov r9, r10
+    or r9, rax
+    mov rdi, rcx
+    not rdi
+    and r9, rdi
+    or rdx, r9
+    shr rdx, 63
+    add rsi, rdx
+    mov r10, rcx
+    mov rax, r10
+    shr rax, 42
+    shl rsi, 22
+    or rax, rsi
+    mov rcx, 4398046511103
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r15, [r15 + 16]
+    add r8, -16
+    cmp r8, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp r8, 0
+    jbe NEAR PTR L_L8
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov rbx, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov rdi, qword ptr [rsp + 504]
+    xor eax, eax
+    xor edx, edx
+    xor r9d, r9d
+    cmp r9, r8
+    jae SHORT L_L11
+    DB 102, 144
+L_L10:
+    movzx r10d, byte ptr [r15 + r9]
+    cmp r9, 8
+    jae SHORT L_L12
+    mov rcx, r9
+    shl rcx, 3
+    shl r10, cl
+    or rax, r10
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [r9 - 8]
+    shl rcx, 3
+    shl r10, cl
+    or rdx, r10
+L_L13:
+    add r9, 1
+    cmp r9, r8
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    imul r9, rdi
+    mov rax, r12
+    mul rdi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 536]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L8:
+    mov r11, qword ptr [rsp + 88]
+    mov qword ptr [rsp + 184], r11
+    mov r11, qword ptr [rsp + 120]
+    mov qword ptr [rsp + 568], r11
+    cmp r11, 256
+    jb NEAR PTR L_L14
+    mov rcx, qword ptr [rsp + 312]
+    mov r8, qword ptr [rsp + 344]
+    mov r9, qword ptr [rsp + 376]
+    mov r10, qword ptr [rsp + 472]
+    mov rsi, qword ptr [rsp + 504]
+    mov qword ptr [rsp + 664], r9
+    mov rdi, rcx
+    imul rdi, rcx
+    mov rax, rcx
+    mul rcx
+    mov rbx, rdx
+    mov r13, r8
+    imul r13, rsi
+    mov rax, r8
+    mul rsi
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, r9
+    imul r13, r10
+    mov rax, r9
+    mul r10
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, rcx
+    imul r13, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov r15, r8
+    imul r15, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov rsi, r13
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, r9
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r13
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rsi
+    mov r15, r13
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, rcx
+    imul rsi, r9
+    mov rax, rcx
+    mul r9
+    mov r15, rdx
+    mov r10, r8
+    imul r10, r8
+    mov rax, r8
+    mul r8
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r9, rsi
+    or r9, r10
+    mov r10, rax
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r9, qword ptr [rsp + 664]
+    imul r9, rcx
+    mov rax, qword ptr [rsp + 664]
+    mul rcx
+    mov rax, rsi
+    add rax, r9
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r9
+    mov r10, rsi
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r9, r13
+    and r9, rax
+    mov r10, r13
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r14, r9
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 632], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r9, rsi
+    and r9, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r15, r9
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 664], r11
+    mov r11, qword ptr [rsp + 600]
+    mov rdx, rax
+    mov r9d, 5
+    imul rdx, r9
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 600], r11
+    mov r11, qword ptr [rsp + 632]
+    add r11, rax
+    mov [rsp + 632], r11
+    mov r11, qword ptr [rsp + 600]
+    mov qword ptr [rsp + 696], r11
+    mov r11, qword ptr [rsp + 632]
+    mov qword ptr [rsp + 728], r11
+    mov r11, qword ptr [rsp + 664]
+    mov qword ptr [rsp + 760], r11
+    mov rdi, qword ptr [rsp + 696]
+    imul rdi, rcx
+    mov rax, qword ptr [rsp + 696]
+    mul rcx
+    mov rbx, rdx
+    mov r13, qword ptr [rsp + 728]
+    mov r11, [rsp + 504]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 728]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 760]
+    mov r11, [rsp + 472]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 760]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 696]
+    mov r11, [rsp + 344]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 344]
+    mul r11
+    mov r14, rdx
+    mov r15, qword ptr [rsp + 728]
+    imul r15, rcx
+    mov rax, qword ptr [rsp + 728]
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov rsi, r13
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, qword ptr [rsp + 760]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 760]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r13
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rsi
+    mov r15, r13
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, qword ptr [rsp + 696]
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 696]
+    mov r11, [rsp + 376]
+    mul r11
+    mov r15, rdx
+    mov r10, qword ptr [rsp + 728]
+    mov r11, [rsp + 344]
+    imul r10, r11
+    mov rax, qword ptr [rsp + 728]
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r8, rsi
+    or r8, r10
+    mov r10, rax
+    not r10
+    and r8, r10
+    or rdx, r8
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r8, qword ptr [rsp + 760]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 760]
+    mul rcx
+    mov rax, rsi
+    add rax, r8
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r8
+    mov r10, rsi
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 696], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r8, r13
+    and r8, rax
+    mov r10, r13
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r14, r8
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 728], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r8, rsi
+    and r8, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r15, r8
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 760], r11
+    mov r11, qword ptr [rsp + 696]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 696], r11
+    mov r11, qword ptr [rsp + 728]
+    add r11, rax
+    mov [rsp + 728], r11
+    mov r8, qword ptr [rsp + 696]
+    mov r10, r11
+    mov r11, qword ptr [rsp + 760]
+    mov qword ptr [rsp + 792], r11
+    mov rdi, r8
+    imul rdi, rcx
+    mov rax, r8
+    mul rcx
+    mov rbx, rdx
+    mov r13, r10
+    mov r11, [rsp + 504]
+    imul r13, r11
+    mov rax, r10
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 792]
+    mov r11, [rsp + 472]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, r8
+    mov r11, [rsp + 344]
+    imul r13, r11
+    mov rax, r8
+    mov r11, [rsp + 344]
+    mul r11
+    mov r14, rdx
+    mov r15, r10
+    imul r15, rcx
+    mov rax, r10
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov r9, r13
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov r9, qword ptr [rsp + 792]
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r13
+    add rax, r9
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r9
+    mov r15, r13
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov r9, r8
+    mov r11, [rsp + 376]
+    imul r9, r11
+    mov rax, r8
+    mov r11, [rsp + 376]
+    mul r11
+    mov r15, rdx
+    mov rsi, r10
+    mov r11, [rsp + 344]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rcx, r9
+    or rcx, rsi
+    mov rsi, rax
+    not rsi
+    and rcx, rsi
+    or rdx, rcx
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rcx, qword ptr [rsp + 792]
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 792]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rcx
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rcx
+    mov rsi, r9
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov r8, rdi
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, r13
+    add rcx, rax
+    mov rdx, r13
+    and rdx, rax
+    mov rsi, r13
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rcx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r10, r13
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rsi, r9
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rcx, 4398046511103
+    mov r11, r9
+    and r11, rcx
+    mov [rsp + 792], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 344]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 376]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 312]
+    and r11, 67108863
+    mov [rsp + 824], r11
+    mov rdx, qword ptr [rsp + 312]
+    shr rdx, 26
+    mov r9, qword ptr [rsp + 344]
+    shl r9, 18
+    or rdx, r9
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 856], r11
+    mov r9, qword ptr [rsp + 344]
+    shr r9, 8
+    mov r11, r9
+    and r11, 67108863
+    mov [rsp + 888], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 920], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 952], r11
+    mov rdi, qword ptr [rsp + 632]
+    shr rdi, 34
+    mov rbx, qword ptr [rsp + 664]
+    shl rbx, 10
+    add rdi, rbx
+    mov rbx, qword ptr [rsp + 600]
+    and rbx, 67108863
+    mov r13, qword ptr [rsp + 600]
+    shr r13, 26
+    mov r14, qword ptr [rsp + 632]
+    shl r14, 18
+    or r13, r14
+    and r13, 67108863
+    mov r14, qword ptr [rsp + 632]
+    shr r14, 8
+    mov r11, r14
+    and r11, 67108863
+    mov [rsp + 600], r11
+    mov r11, rdi
+    and r11, 67108863
+    mov [rsp + 632], r11
+    mov r11, rdi
+    shr r11, 26
+    mov [rsp + 664], r11
+    mov rax, qword ptr [rsp + 728]
+    shr rax, 34
+    mov rsi, qword ptr [rsp + 760]
+    shl rsi, 10
+    add rax, rsi
+    mov rsi, qword ptr [rsp + 696]
+    and rsi, 67108863
+    mov r9, qword ptr [rsp + 696]
+    shr r9, 26
+    mov rdx, qword ptr [rsp + 728]
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    mov rdx, qword ptr [rsp + 728]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rdi, rax
+    and rdi, 67108863
+    shr rax, 26
+    mov rcx, r10
+    shr rcx, 34
+    mov r15, qword ptr [rsp + 792]
+    shl r15, 10
+    add rcx, r15
+    mov r15, r8
+    and r15, 67108863
+    shr r8, 26
+    mov r14, r10
+    shl r14, 18
+    or r8, r14
+    and r8, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov r14, rcx
+    and r14, 67108863
+    shr rcx, 26
+    vmovd xmm0, r15d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r10d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 696], ymm15
+    vmovd xmm15, r14d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 728], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 760], ymm15
+    vmovd xmm5, r15d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebx
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, esi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 824]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 792], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, r13d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, r9d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 856]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 824], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r10d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 600]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 888]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 600], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, r14d
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 632]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, edi
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 920]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 632], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 664]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 952]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 664], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 856], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 888], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 920], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 952], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 984], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 1016], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 1048], ymm15
+    mov rax, r12
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 536]
+    shl rcx, 10
+    add rax, rcx
+    mov rcx, rbp
+    and rcx, 67108863
+    shr rbp, 26
+    mov rdx, r12
+    shl rdx, 18
+    or rbp, rdx
+    and rbp, 67108863
+    shr r12, 8
+    and r12, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vmovd xmm8, ebp
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovd xmm4, r12d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 568]
+    cmp r11, 128
+    jb NEAR PTR L_L17
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L16:
+    mov r11, [rsp + 184]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 184]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 856]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 888]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 760]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 728]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 696]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 64]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 64]
+    mov [rsp + 568], r11
+    cmp r11, 128
+    jae NEAR PTR L_L16
+L_L17:
+    mov r11, [rsp + 184]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 184]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 1048]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 920]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 536], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 952]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1080], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 984]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1112], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 1016]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 1144], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 664]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 632]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 600]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 824]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 792]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 1176], ymm15
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 64]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 64]
+    mov [rsp + 568], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1080]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1112]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1144]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 1176]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 536]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r10, xmm0, 1
+    add r9, r10
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov r10, rcx
+    shr r10, 26
+    and rcx, 67108863
+    add rdx, r10
+    mov r10, rdx
+    shr r10, 26
+    and rdx, 67108863
+    add r8, r10
+    mov r10, r8
+    shr r10, 26
+    and r8, 67108863
+    add r9, r10
+    mov r10, r9
+    shr r10, 26
+    and r9, 67108863
+    mov rsi, r10
+    mov edi, 5
+    imul rsi, rdi
+    add rax, rsi
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov rbp, rax
+    mov rax, rcx
+    shl rax, 26
+    or rbp, rax
+    mov rax, 17592186044415
+    and rbp, rax
+    mov r12, rcx
+    shr r12, 18
+    shl rdx, 8
+    or r12, rdx
+    mov rax, r8
+    shl rax, 34
+    or r12, rax
+    mov rax, 17592186044415
+    and r12, rax
+    mov r11, r8
+    shr r11, 10
+    shl r9, 16
+    or r11, r9
+    mov [rsp + 536], r11
+L_L14:
+    mov r11, [rsp + 568]
+    cmp r11, 16
+    jb NEAR PTR L_L19
+    mov r14, qword ptr [rsp + 312]
+    mov r15, qword ptr [rsp + 344]
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L18:
+    mov r11, [rsp + 184]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 184]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r15
+    mov rax, rbp
+    mul r15
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r15
+    mov rax, r12
+    mul r15
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 536]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov r11, [rsp + 184]
+    lea r11, [r11 + 16]
+    mov [rsp + 184], r11
+    mov r11, [rsp + 568]
+    lea r11, [r11 - 16]
+    mov [rsp + 568], r11
+    cmp r11, 16
+    jae NEAR PTR L_L18
+L_L19:
+    mov r11, [rsp + 568]
+    cmp r11, 0
+    jbe NEAR PTR L_L20
+    mov rbx, qword ptr [rsp + 504]
+    mov r14, qword ptr [rsp + 312]
+    mov r13, qword ptr [rsp + 344]
+    mov r15, qword ptr [rsp + 376]
+    mov rsi, qword ptr [rsp + 472]
+    mov r10, rbx
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    mov r11, [rsp + 568]
+    cmp r8, r11
+    jae SHORT L_L23
+    mov rdi, qword ptr [rsp + 184]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L22:
+    movzx r9d, byte ptr [rdi + r8]
+    cmp r8, 8
+    jae SHORT L_L24
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L25
+L_L24:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L25:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 568]
+    cmp r8, r11
+    jb SHORT L_L22
+L_L23:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 536]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r10
+    mov rax, r12
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    imul rsi, rbx
+    mov rax, r11
+    mul rbx
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, r15
+    mov rax, rbp
+    mul r15
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r11
+    imul rbx, r14
+    mov rax, r11
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 536], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L20:
+    mov rax, qword ptr [rsp + 216]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 216]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 120]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 536]
+    mov rax, qword ptr [rsp + 120]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r11, rax
+    mov [rsp + 536], r11
+    mov rcx, rbp
+    mov r11, [rsp + 312]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 312]
+    mul r11
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 504]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 472]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 344]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 344]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 312]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 504]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 376]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 376]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 344]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 344]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 536]
+    mov r11, [rsp + 312]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r12
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r11
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r12, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r12, rcx
+    and r11, r9
+    and rdx, r8
+    or r11, rdx
+    mov [rsp + 536], r11
+    mov rax, r12
+    shl rax, 44
+    or rbp, rax
+    shr r12, 20
+    mov rax, r11
+    shl rax, 24
+    or r12, rax
+    mov rax, rbp
+    mov r11, [rsp + 408]
+    add rax, r11
+    mov r11, [rsp + 440]
+    add r12, r11
+    mov rcx, rbp
+    mov r11, [rsp + 408]
+    and rcx, r11
+    mov r11, [rsp + 408]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r12, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp + 152]
+    mov rcx, qword ptr [r11 + 8]
+    xor r12, rcx
+    or rax, r12
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    mov rsi, rcx
+    xor rsi, 1
+    mov eax, 1
+    mov r10d, 1044
+    mov rcx, qword ptr [rsp + 56]
+    mov rdx, qword ptr [rsp + 88]
+    mov r8, qword ptr [rsp + 120]
+    mov r9, qword ptr [rsp + 280]
+    mov r11, [rsp + 248]
+    mov qword ptr [rsp + 32], r11
+    mov qword ptr [rsp + 40], rax
+    mov qword ptr [rsp + 48], r10
+    vzeroupper
+    call qword ptr [nvol_chacha_core_ptr]
+    xor ecx, ecx
+    sub rcx, rsi
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    mov r11, [rsp + 120]
+    cmp r9, r11
+    ja SHORT L_L27
+    mov r10, qword ptr [rsp + 56]
+    mov rdi, qword ptr [rsp + 120]
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L26:
+    mov r9, qword ptr [r10 + r8]
+    and r9, rcx
+    mov qword ptr [r10 + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rdi
+    jbe SHORT L_L26
+L_L27:
+    mov r11, [rsp + 120]
+    cmp r8, r11
+    jae SHORT L_L29
+    mov r9, qword ptr [rsp + 56]
+    mov r10, qword ptr [rsp + 120]
+    DB 15, 31, 64, 0
+L_L28:
+    movzx ecx, byte ptr [r9 + r8]
+    and rcx, rdx
+    mov byte ptr [r9 + r8], cl
+    add r8, 1
+    cmp r8, r10
+    jb SHORT L_L28
+L_L29:
+    xor rsi, 1
+    or rsi, rax
+    mov rax, rsi
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1216]
+    vmovdqu xmm7, xmmword ptr [rsp + 1232]
+    vmovdqu xmm8, xmmword ptr [rsp + 1248]
+    vmovdqu xmm9, xmmword ptr [rsp + 1264]
+    vmovdqu xmm10, xmmword ptr [rsp + 1280]
+    vmovdqu xmm11, xmmword ptr [rsp + 1296]
+    vmovdqu xmm12, xmmword ptr [rsp + 1312]
+    vmovdqu xmm13, xmmword ptr [rsp + 1328]
+    vmovdqu xmm14, xmmword ptr [rsp + 1344]
+    vmovdqu xmm15, xmmword ptr [rsp + 1360]
+    add rsp, 1384
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_decrypt_avx2 ENDP
+
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_xchacha20_poly1305_ietf_decrypt_core PROC PUBLIC
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_decrypt_core_ptr]
+nvol_xchacha20_poly1305_ietf_decrypt_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_decrypt_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_xchacha20_poly1305_ietf_decrypt_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_xchacha20_poly1305_ietf_decrypt_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_xchacha20_poly1305_ietf_decrypt_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_decrypt_core_ptr]
+nvol_xchacha20_poly1305_ietf_decrypt_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_decrypt PROC PUBLIC FRAME
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov rsi, qword ptr [rsp + 136]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    mov qword ptr [rsp + 56], rsi
+    call qword ptr [nvol_xchacha20_poly1305_ietf_decrypt_core_ptr]
+    mov eax, eax
+    add rsp, 64
+    pop rsi
+    ret
+nvol_xchacha20_poly1305_ietf_decrypt ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+nvol_xchacha20_poly1305_ietf_verify_scalar PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 488
+    .ALLOCSTACK 488
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    mov qword ptr [rsp + 96], r9
+    mov r11, qword ptr [rsp + 592]
+    mov [rsp + 128], r11
+    mov rax, qword ptr [rsp + 600]
+    mov r9, rax
+    mov rax, qword ptr [rsp + 608]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 192], r11
+    mov ebx, dword ptr [rax + 8]
+    mov ebp, dword ptr [rax + 12]
+    mov r12d, dword ptr [rax + 16]
+    mov r13d, dword ptr [rax + 20]
+    mov r14d, dword ptr [rax + 24]
+    mov r11d, dword ptr [rax + 28]
+    mov [rsp + 224], r11
+    mov r15d, dword ptr [r9]
+    mov r11d, dword ptr [r9 + 4]
+    mov [rsp + 256], r11
+    mov r11d, dword ptr [r9 + 8]
+    mov [rsp + 288], r11
+    mov r11d, dword ptr [r9 + 12]
+    mov [rsp + 320], r11
+    mov r11d, 1634760805
+    mov [rsp + 352], r11
+    mov r11d, 857760878
+    mov [rsp + 384], r11
+    mov r11d, 2036477234
+    mov [rsp + 416], r11
+    mov r11d, 1797285236
+    mov [rsp + 448], r11
+    mov rdx, qword ptr [rsp + 160]
+    mov r8, qword ptr [rsp + 192]
+    mov r10, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 256]
+    mov rcx, qword ptr [rsp + 288]
+    mov rax, qword ptr [rsp + 320]
+    xor r11d, r11d
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 102, 15, 31, 68, 0, 0
+L_L2:
+    mov r11, qword ptr [rsp + 352]
+    add r11d, edx
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 16
+    add r12d, r15d
+    xor rdx, r12
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 352], r11
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 8
+    add r12d, r15d
+    xor rdx, r12
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, r8d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r13d, esi
+    xor r8, r13
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 384], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r13d, esi
+    xor r8, r13
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, ebx
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r14d, ecx
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 12
+    add r11d, ebx
+    mov [rsp + 416], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r14d, ecx
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 448]
+    add r11d, ebp
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add r10d, eax
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 448], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add r10d, eax
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, qword ptr [rsp + 352]
+    add r11d, r8d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add r14d, eax
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 352], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add r14d, eax
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, ebx
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 16
+    add r10d, r15d
+    xor rbx, r10
+    mov ebx, ebx
+    rol ebx, 12
+    add r11d, ebx
+    mov [rsp + 384], r11
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 8
+    add r10d, r15d
+    xor rbx, r10
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, ebp
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r12d, esi
+    xor rbp, r12
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 416], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r12d, esi
+    xor rbp, r12
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, qword ptr [rsp + 448]
+    add r11d, edx
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r13d, ecx
+    xor rdx, r13
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 448], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r13d, ecx
+    xor rdx, r13
+    mov edx, edx
+    rol edx, 7
+    mov r11, [rsp + 160]
+    lea r11, [r11 + 2]
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [r9 + 16]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [r9 + 20]
+    mov [rsp + 192], r11
+    mov r10d, 1634760805
+    mov ebx, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 224], r11
+    mov r11d, 1797285236
+    mov [rsp + 256], r11
+    mov r13, qword ptr [rsp + 352]
+    mov r14, qword ptr [rsp + 384]
+    mov rdx, qword ptr [rsp + 416]
+    mov r8, qword ptr [rsp + 448]
+    xor r9d, r9d
+    xor edi, edi
+    mov r12, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    xor r11d, r11d
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 144
+L_L4:
+    add r10d, r13d
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 16
+    add r15d, r9d
+    xor r13, r15
+    mov r13d, r13d
+    rol r13d, 12
+    add r10d, r13d
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 8
+    add r15d, r9d
+    xor r13, r15
+    mov r13d, r13d
+    rol r13d, 7
+    add ebx, r14d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 16
+    add esi, edi
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 12
+    add ebx, r14d
+    xor rdi, rbx
+    mov edi, edi
+    rol edi, 8
+    add esi, edi
+    xor r14, rsi
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, qword ptr [rsp + 224]
+    add r11d, edx
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 224], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 256]
+    add r11d, r8d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add eax, ebp
+    xor r8, rax
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 256], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add eax, ebp
+    xor r8, rax
+    mov r8d, r8d
+    rol r8d, 7
+    add r10d, r14d
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 16
+    add ecx, ebp
+    xor r14, rcx
+    mov r14d, r14d
+    rol r14d, 12
+    add r10d, r14d
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 8
+    add ecx, ebp
+    xor r14, rcx
+    mov r14d, r14d
+    rol r14d, 7
+    add ebx, edx
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 16
+    add eax, r9d
+    xor rdx, rax
+    mov edx, edx
+    rol edx, 12
+    add ebx, edx
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 8
+    add eax, r9d
+    xor rdx, rax
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 224]
+    add r11d, r8d
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 16
+    add r15d, edi
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 224], r11
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 8
+    add r15d, edi
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 256]
+    add r11d, r13d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add esi, r12d
+    xor r13, rsi
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 256], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add esi, r12d
+    xor r13, rsi
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, [rsp + 160]
+    lea r11, [r11 + 2]
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add r10d, 1634760805
+    add ebx, 857760878
+    mov rax, qword ptr [rsp + 224]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 256]
+    add ecx, 1797285236
+    mov r11, [rsp + 352]
+    add r13d, r11d
+    mov r11, [rsp + 384]
+    add r14d, r11d
+    mov r11, [rsp + 416]
+    add edx, r11d
+    mov r11, [rsp + 448]
+    add r8d, r11d
+    shl rbx, 32
+    or r10, rbx
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 160], r11
+    shr r10, 44
+    mov rcx, rax
+    shl rcx, 20
+    or r10, rcx
+    mov rcx, 17592181915647
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 192], r11
+    shr rax, 24
+    mov qword ptr [rsp + 224], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 224]
+    and r11, rax
+    mov [rsp + 224], r11
+    shl r14, 32
+    mov r11, r13
+    or r11, r14
+    mov [rsp + 256], r11
+    shl r8, 32
+    mov r11, rdx
+    or r11, r8
+    mov [rsp + 288], r11
+    mov r11, qword ptr [rsp + 192]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 320], r11
+    mov r11, qword ptr [rsp + 224]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 352], r11
+    xor ebp, ebp
+    xor r12d, r12d
+    xor r14d, r14d
+    mov r15, qword ptr [rsp + 96]
+    mov r11, qword ptr [rsp + 128]
+    mov qword ptr [rsp + 96], r11
+    cmp r11, 16
+    jb NEAR PTR L_L7
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L6:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r13, 17592186044415
+    and rdx, r13
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 160]
+    mul r11
+    mov r13, rdx
+    mov rsi, r12
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r13, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov r8, rcx
+    or r8, rsi
+    mov rsi, rax
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add r13, rdx
+    mov rcx, rax
+    mov r8, r14
+    mov r11, [rsp + 320]
+    imul r8, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r8
+    add r13, rdx
+    mov rdx, rcx
+    and rdx, r8
+    mov rsi, rcx
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov rcx, rax
+    mov r8, rbp
+    mov r11, [rsp + 192]
+    imul r8, r11
+    mov rax, rbp
+    mov r11, [rsp + 192]
+    mul r11
+    mov rsi, rdx
+    mov r10, r12
+    mov r11, [rsp + 160]
+    imul r10, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r8
+    add rax, r10
+    add rsi, rdx
+    mov rdx, r8
+    and rdx, r10
+    mov rbx, r8
+    or rbx, r10
+    mov r10, rax
+    not r10
+    and rbx, r10
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rax
+    mov r10, r14
+    mov r11, [rsp + 352]
+    imul r10, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r8
+    add rax, r10
+    add rsi, rdx
+    mov rdx, r8
+    and rdx, r10
+    mov rbx, r8
+    or rbx, r10
+    mov r10, rax
+    not r10
+    and rbx, r10
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rax
+    mov r10, rbp
+    mov r11, [rsp + 224]
+    imul r10, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov rbx, rdx
+    mov r9, r12
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r10
+    add rax, r9
+    add rbx, rdx
+    mov rdx, r10
+    and rdx, r9
+    mov rdi, r10
+    or rdi, r9
+    mov r9, rax
+    not r9
+    and rdi, r9
+    or rdx, rdi
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rax
+    mov r9, r14
+    mov r11, [rsp + 160]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r10
+    add rax, r9
+    add rbx, rdx
+    mov rdx, r10
+    and rdx, r9
+    mov rdi, r10
+    or rdi, r9
+    mov r9, rax
+    not r9
+    and rdi, r9
+    or rdx, rdi
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov r9, r8
+    or r9, rax
+    mov rdi, rcx
+    not rdi
+    and r9, rdi
+    or rdx, r9
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 44
+    shl rsi, 20
+    or rax, rsi
+    mov r12, r8
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r10
+    add rcx, rax
+    mov rdx, r10
+    and rdx, rax
+    mov r8, r10
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rbx, rdx
+    mov r10, rcx
+    mov rax, r10
+    shr rax, 42
+    shl rbx, 22
+    or rax, rbx
+    mov r14, r10
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r15, [r15 + 16]
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 16]
+    mov [rsp + 96], r11
+    cmp r11, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp r11, 0
+    jbe NEAR PTR L_L8
+    mov rdi, qword ptr [rsp + 160]
+    mov r13, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r10, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, r11
+    jae SHORT L_L11
+    DB 102, 15, 31, 68, 0, 0
+L_L10:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L12
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L13:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 96]
+    cmp r8, r11
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r10
+    mov rax, r12
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, rdi
+    mov rax, r12
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L8:
+    mov r8, qword ptr [rsp + 32]
+    mov r11, qword ptr [rsp + 64]
+    mov qword ptr [rsp + 32], r11
+    cmp r11, 16
+    jb NEAR PTR L_L15
+L_L14:
+    mov rax, qword ptr [r8]
+    mov rcx, qword ptr [r8 + 8]
+    mov rdx, rax
+    mov r10, 17592186044415
+    and rdx, r10
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r14, rcx
+    mov rcx, rbp
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 160]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, r14
+    mov r11, [rsp + 320]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, rsi
+    add r10, rdx
+    mov rdx, rcx
+    and rdx, rsi
+    mov rdi, rcx
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov rcx, rax
+    mov rsi, rbp
+    mov r11, [rsp + 192]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 192]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 352]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, rbp
+    mov r11, [rsp + 224]
+    imul rbx, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov r13, rdx
+    mov r15, r12
+    mov r11, [rsp + 192]
+    imul r15, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rbx
+    add rax, r15
+    add r13, rdx
+    mov rdx, rbx
+    and rdx, r15
+    mov r9, rbx
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r13, rdx
+    mov rbx, rax
+    mov r9, r14
+    mov r11, [rsp + 160]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rbx
+    add rax, r9
+    add r13, rdx
+    mov rdx, rbx
+    and rdx, r9
+    mov r15, rbx
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r13, rdx
+    mov rbx, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r9, rsi
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 44
+    shl rdi, 20
+    or rax, rdi
+    mov r12, rsi
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rbx
+    add rcx, rax
+    mov rdx, rbx
+    and rdx, rax
+    mov r9, rbx
+    or r9, rax
+    mov r10, rcx
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r13, rdx
+    mov rbx, rcx
+    mov rax, rbx
+    shr rax, 42
+    shl r13, 22
+    or rax, r13
+    mov r14, rbx
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r8, [r8 + 16]
+    mov r11, [rsp + 32]
+    lea r11, [r11 - 16]
+    mov [rsp + 32], r11
+    cmp r11, 16
+    jae NEAR PTR L_L14
+L_L15:
+    cmp r11, 0
+    jbe NEAR PTR L_L16
+    mov rdi, qword ptr [rsp + 160]
+    mov r13, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r15, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r9d, r9d
+    cmp r9, r11
+    jae SHORT L_L19
+    DB 102, 15, 31, 68, 0, 0
+L_L18:
+    movzx r10d, byte ptr [r8 + r9]
+    cmp r9, 8
+    jae SHORT L_L20
+    mov rcx, r9
+    shl rcx, 3
+    shl r10, cl
+    or rax, r10
+    jmp SHORT L_L21
+L_L20:
+    lea rcx, [r9 - 8]
+    shl rcx, 3
+    shl r10, cl
+    or rdx, r10
+L_L21:
+    lea r9, [r9 + 1]
+    mov r11, [rsp + 32]
+    cmp r9, r11
+    jb SHORT L_L18
+L_L19:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r14, rdx
+    mov rcx, rbp
+    imul rcx, rdi
+    mov rax, rbp
+    mul rdi
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r15
+    mov rax, r12
+    mul r15
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    imul r9, rsi
+    mov rax, r14
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, rdi
+    mov rax, r12
+    mul rdi
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L16:
+    mov rax, qword ptr [rsp + 128]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 128]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 64]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov rax, qword ptr [rsp + 64]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r14, rax
+    mov rcx, rbp
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 160]
+    mul r11
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r14
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, r14
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 192]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 160]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r14
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r14
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r14
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, r14
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov r14, rsi
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r14, rax
+    mov rax, r14
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r14, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r14, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r12
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r14
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r12, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r12, rcx
+    and r14, r9
+    and rdx, r8
+    or r14, rdx
+    mov rax, r12
+    shl rax, 44
+    or rbp, rax
+    shr r12, 20
+    shl r14, 24
+    or r12, r14
+    mov rax, rbp
+    mov r11, [rsp + 256]
+    add rax, r11
+    mov r11, [rsp + 288]
+    add r12, r11
+    mov rcx, rbp
+    mov r11, [rsp + 256]
+    and rcx, r11
+    mov r11, [rsp + 256]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r12, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11 + 8]
+    xor r12, rcx
+    or rax, r12
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    xor rcx, 1
+    mov rax, rcx
+    add rsp, 488
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_verify_scalar ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+nvol_xchacha20_poly1305_ietf_verify_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 1192
+    .ALLOCSTACK 1192
+    vmovdqu xmmword ptr [rsp + 1024], xmm6
+    .SAVEXMM128 xmm6, 1024
+    vmovdqu xmmword ptr [rsp + 1040], xmm7
+    .SAVEXMM128 xmm7, 1040
+    vmovdqu xmmword ptr [rsp + 1056], xmm8
+    .SAVEXMM128 xmm8, 1056
+    vmovdqu xmmword ptr [rsp + 1072], xmm9
+    .SAVEXMM128 xmm9, 1072
+    vmovdqu xmmword ptr [rsp + 1088], xmm10
+    .SAVEXMM128 xmm10, 1088
+    vmovdqu xmmword ptr [rsp + 1104], xmm11
+    .SAVEXMM128 xmm11, 1104
+    vmovdqu xmmword ptr [rsp + 1120], xmm12
+    .SAVEXMM128 xmm12, 1120
+    vmovdqu xmmword ptr [rsp + 1136], xmm13
+    .SAVEXMM128 xmm13, 1136
+    vmovdqu xmmword ptr [rsp + 1152], xmm14
+    .SAVEXMM128 xmm14, 1152
+    vmovdqu xmmword ptr [rsp + 1168], xmm15
+    .SAVEXMM128 xmm15, 1168
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    mov qword ptr [rsp + 96], r9
+    mov r11, qword ptr [rsp + 1296]
+    mov [rsp + 128], r11
+    mov rax, qword ptr [rsp + 1304]
+    mov r9, rax
+    mov rax, qword ptr [rsp + 1312]
+    mov r11d, dword ptr [rax]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [rax + 4]
+    mov [rsp + 192], r11
+    mov ebx, dword ptr [rax + 8]
+    mov ebp, dword ptr [rax + 12]
+    mov r12d, dword ptr [rax + 16]
+    mov r13d, dword ptr [rax + 20]
+    mov r14d, dword ptr [rax + 24]
+    mov r11d, dword ptr [rax + 28]
+    mov [rsp + 224], r11
+    mov r15d, dword ptr [r9]
+    mov r11d, dword ptr [r9 + 4]
+    mov [rsp + 256], r11
+    mov r11d, dword ptr [r9 + 8]
+    mov [rsp + 288], r11
+    mov r11d, dword ptr [r9 + 12]
+    mov [rsp + 320], r11
+    mov r11d, 1634760805
+    mov [rsp + 352], r11
+    mov r11d, 857760878
+    mov [rsp + 384], r11
+    mov r11d, 2036477234
+    mov [rsp + 416], r11
+    mov r11d, 1797285236
+    mov [rsp + 448], r11
+    mov rdx, qword ptr [rsp + 160]
+    mov r8, qword ptr [rsp + 192]
+    mov r10, qword ptr [rsp + 224]
+    mov rdi, qword ptr [rsp + 256]
+    mov rcx, qword ptr [rsp + 288]
+    mov rax, qword ptr [rsp + 320]
+    xor r11d, r11d
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L3
+    DB 15, 31, 64, 0
+L_L2:
+    mov r11, qword ptr [rsp + 352]
+    add r11d, edx
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 16
+    add r12d, r15d
+    xor rdx, r12
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 352], r11
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 8
+    add r12d, r15d
+    xor rdx, r12
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, r8d
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 16
+    add r13d, edi
+    xor r8, r13
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 384], r11
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 8
+    add r13d, edi
+    xor r8, r13
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, ebx
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r14d, ecx
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 12
+    add r11d, ebx
+    mov [rsp + 416], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r14d, ecx
+    xor rbx, r14
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 448]
+    add r11d, ebp
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add r10d, eax
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 448], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add r10d, eax
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, qword ptr [rsp + 352]
+    add r11d, r8d
+    xor rax, r11
+    mov eax, eax
+    rol eax, 16
+    add r14d, eax
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 352], r11
+    xor rax, r11
+    mov eax, eax
+    rol eax, 8
+    add r14d, eax
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 384]
+    add r11d, ebx
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 16
+    add r10d, r15d
+    xor rbx, r10
+    mov ebx, ebx
+    rol ebx, 12
+    add r11d, ebx
+    mov [rsp + 384], r11
+    xor r15, r11
+    mov r15d, r15d
+    rol r15d, 8
+    add r10d, r15d
+    xor rbx, r10
+    mov ebx, ebx
+    rol ebx, 7
+    mov r11, qword ptr [rsp + 416]
+    add r11d, ebp
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 16
+    add r12d, edi
+    xor rbp, r12
+    mov ebp, ebp
+    rol ebp, 12
+    add r11d, ebp
+    mov [rsp + 416], r11
+    xor rdi, r11
+    mov edi, edi
+    rol edi, 8
+    add r12d, edi
+    xor rbp, r12
+    mov ebp, ebp
+    rol ebp, 7
+    mov r11, qword ptr [rsp + 448]
+    add r11d, edx
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 16
+    add r13d, ecx
+    xor rdx, r13
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 448], r11
+    xor rcx, r11
+    mov ecx, ecx
+    rol ecx, 8
+    add r13d, ecx
+    xor rdx, r13
+    mov edx, edx
+    rol edx, 7
+    mov r11, [rsp + 160]
+    lea r11, [r11 + 2]
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L2
+L_L3:
+    mov r11d, dword ptr [r9 + 16]
+    mov [rsp + 160], r11
+    mov r11d, dword ptr [r9 + 20]
+    mov [rsp + 192], r11
+    mov r10d, 1634760805
+    mov ebx, 857760878
+    mov r11d, 2036477234
+    mov [rsp + 224], r11
+    mov r11d, 1797285236
+    mov [rsp + 256], r11
+    mov r13, qword ptr [rsp + 352]
+    mov r14, qword ptr [rsp + 384]
+    mov rdx, qword ptr [rsp + 416]
+    mov r8, qword ptr [rsp + 448]
+    xor r9d, r9d
+    xor esi, esi
+    mov r12, qword ptr [rsp + 160]
+    mov rbp, qword ptr [rsp + 192]
+    xor r11d, r11d
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jae NEAR PTR L_L5
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L4:
+    add r10d, r13d
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 16
+    add r15d, r9d
+    xor r13, r15
+    mov r13d, r13d
+    rol r13d, 12
+    add r10d, r13d
+    xor r9, r10
+    mov r9d, r9d
+    rol r9d, 8
+    add r15d, r9d
+    xor r13, r15
+    mov r13d, r13d
+    rol r13d, 7
+    add ebx, r14d
+    xor rsi, rbx
+    mov esi, esi
+    rol esi, 16
+    add edi, esi
+    xor r14, rdi
+    mov r14d, r14d
+    rol r14d, 12
+    add ebx, r14d
+    xor rsi, rbx
+    mov esi, esi
+    rol esi, 8
+    add edi, esi
+    xor r14, rdi
+    mov r14d, r14d
+    rol r14d, 7
+    mov r11, qword ptr [rsp + 224]
+    add r11d, edx
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add ecx, r12d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 12
+    add r11d, edx
+    mov [rsp + 224], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add ecx, r12d
+    xor rdx, rcx
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 256]
+    add r11d, r8d
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 16
+    add eax, ebp
+    xor r8, rax
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 256], r11
+    xor rbp, r11
+    mov ebp, ebp
+    rol ebp, 8
+    add eax, ebp
+    xor r8, rax
+    mov r8d, r8d
+    rol r8d, 7
+    add r10d, r14d
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 16
+    add ecx, ebp
+    xor r14, rcx
+    mov r14d, r14d
+    rol r14d, 12
+    add r10d, r14d
+    xor rbp, r10
+    mov ebp, ebp
+    rol ebp, 8
+    add ecx, ebp
+    xor r14, rcx
+    mov r14d, r14d
+    rol r14d, 7
+    add ebx, edx
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 16
+    add eax, r9d
+    xor rdx, rax
+    mov edx, edx
+    rol edx, 12
+    add ebx, edx
+    xor r9, rbx
+    mov r9d, r9d
+    rol r9d, 8
+    add eax, r9d
+    xor rdx, rax
+    mov edx, edx
+    rol edx, 7
+    mov r11, qword ptr [rsp + 224]
+    add r11d, r8d
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 16
+    add r15d, esi
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 12
+    add r11d, r8d
+    mov [rsp + 224], r11
+    xor rsi, r11
+    mov esi, esi
+    rol esi, 8
+    add r15d, esi
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 7
+    mov r11, qword ptr [rsp + 256]
+    add r11d, r13d
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 16
+    add edi, r12d
+    xor r13, rdi
+    mov r13d, r13d
+    rol r13d, 12
+    add r11d, r13d
+    mov [rsp + 256], r11
+    xor r12, r11
+    mov r12d, r12d
+    rol r12d, 8
+    add edi, r12d
+    xor r13, rdi
+    mov r13d, r13d
+    rol r13d, 7
+    mov r11, [rsp + 160]
+    lea r11, [r11 + 2]
+    mov [rsp + 160], r11
+    cmp r11d, 20
+    jb NEAR PTR L_L4
+L_L5:
+    add r10d, 1634760805
+    add ebx, 857760878
+    mov rax, qword ptr [rsp + 224]
+    add eax, 2036477234
+    mov rcx, qword ptr [rsp + 256]
+    add ecx, 1797285236
+    mov r11, [rsp + 352]
+    add r13d, r11d
+    mov r11, [rsp + 384]
+    add r14d, r11d
+    mov r11, [rsp + 416]
+    add edx, r11d
+    mov r11, [rsp + 448]
+    add r8d, r11d
+    shl rbx, 32
+    or r10, rbx
+    shl rcx, 32
+    or rax, rcx
+    mov rcx, 17575274610687
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 160], r11
+    shr r10, 44
+    mov rcx, rax
+    shl rcx, 20
+    or r10, rcx
+    mov rcx, 17592181915647
+    mov r11, r10
+    and r11, rcx
+    mov [rsp + 192], r11
+    shr rax, 24
+    mov qword ptr [rsp + 224], rax
+    mov rax, 68719475727
+    mov r11, [rsp + 224]
+    and r11, rax
+    mov [rsp + 224], r11
+    shl r14, 32
+    mov r11, r13
+    or r11, r14
+    mov [rsp + 256], r11
+    shl r8, 32
+    mov r11, rdx
+    or r11, r8
+    mov [rsp + 288], r11
+    mov r11, qword ptr [rsp + 192]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 320], r11
+    mov r11, qword ptr [rsp + 224]
+    mov eax, 20
+    imul r11, rax
+    mov [rsp + 352], r11
+    xor ebp, ebp
+    xor r12d, r12d
+    xor r11d, r11d
+    mov [rsp + 384], r11
+    mov r15, qword ptr [rsp + 96]
+    mov rdi, qword ptr [rsp + 128]
+    cmp rdi, 16
+    jb NEAR PTR L_L7
+    DB 15, 31, 64, 0
+L_L6:
+    mov rax, qword ptr [r15]
+    mov rcx, qword ptr [r15 + 8]
+    mov rdx, rax
+    mov r13, 17592186044415
+    and rdx, r13
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rbp
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 160]
+    mul r11
+    mov r13, rdx
+    mov r8, r12
+    mov r11, [rsp + 352]
+    imul r8, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r8
+    add r13, rdx
+    mov rdx, rcx
+    and rdx, r8
+    mov rsi, rcx
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov rcx, rax
+    mov r8, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r8, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r8
+    add r13, rdx
+    mov rdx, rcx
+    and rdx, r8
+    mov rsi, rcx
+    or rsi, r8
+    mov r8, rax
+    not r8
+    and rsi, r8
+    or rdx, rsi
+    shr rdx, 63
+    add r13, rdx
+    mov rcx, rax
+    mov r8, rbp
+    mov r11, [rsp + 192]
+    imul r8, r11
+    mov rax, rbp
+    mov r11, [rsp + 192]
+    mul r11
+    mov rsi, rdx
+    mov r10, r12
+    mov r11, [rsp + 160]
+    imul r10, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r8
+    add rax, r10
+    add rsi, rdx
+    mov rdx, r8
+    and rdx, r10
+    mov r9, r8
+    or r9, r10
+    mov r10, rax
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r8
+    add rax, r9
+    add rsi, rdx
+    mov rdx, r8
+    and rdx, r9
+    mov r10, r8
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rax
+    mov r9, rbp
+    mov r11, [rsp + 224]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov r10, rdx
+    mov rbx, r12
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r9
+    add rax, rbx
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rbx
+    mov r14, r9
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rbx, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rbx
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rbx
+    mov r14, r9
+    or r14, rbx
+    mov rbx, rax
+    not rbx
+    and r14, rbx
+    or rdx, r14
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r13, 20
+    or rax, r13
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r8
+    add rcx, rax
+    mov rdx, r8
+    and rdx, rax
+    mov rbx, r8
+    or rbx, rax
+    mov r13, rcx
+    not r13
+    and rbx, r13
+    or rdx, rbx
+    shr rdx, 63
+    add rsi, rdx
+    mov r8, rcx
+    mov rax, r8
+    shr rax, 44
+    shl rsi, 20
+    or rax, rsi
+    mov r12, r8
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rsi, rcx
+    not rsi
+    and r8, rsi
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 42
+    shl r10, 22
+    or rax, r10
+    mov rcx, 4398046511103
+    mov r11, r9
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    lea r15, [r15 + 16]
+    add rdi, -16
+    cmp rdi, 16
+    jae NEAR PTR L_L6
+L_L7:
+    cmp rdi, 0
+    jbe NEAR PTR L_L8
+    mov r14, qword ptr [rsp + 160]
+    mov r13, qword ptr [rsp + 192]
+    mov rbx, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r10, qword ptr [rsp + 352]
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    cmp r8, rdi
+    jae SHORT L_L11
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L10:
+    movzx r9d, byte ptr [r15 + r8]
+    cmp r8, 8
+    jae SHORT L_L12
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L13
+L_L12:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L13:
+    add r8, 1
+    cmp r8, rdi
+    jb SHORT L_L10
+L_L11:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov [rsp + 384], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r10
+    mov rax, r12
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, rbx
+    mov rax, rbp
+    mul rbx
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 384]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L8:
+    mov r11, qword ptr [rsp + 32]
+    mov qword ptr [rsp + 32], r11
+    mov r11, qword ptr [rsp + 64]
+    mov qword ptr [rsp + 96], r11
+    cmp r11, 256
+    jb NEAR PTR L_L14
+    mov rcx, qword ptr [rsp + 160]
+    mov r8, qword ptr [rsp + 192]
+    mov r9, qword ptr [rsp + 224]
+    mov r10, qword ptr [rsp + 320]
+    mov rsi, qword ptr [rsp + 352]
+    mov qword ptr [rsp + 480], r9
+    mov rdi, rcx
+    imul rdi, rcx
+    mov rax, rcx
+    mul rcx
+    mov rbx, rdx
+    mov r13, r8
+    imul r13, rsi
+    mov rax, r8
+    mul rsi
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, r9
+    imul r13, r10
+    mov rax, r9
+    mul r10
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, rcx
+    imul r13, r8
+    mov rax, rcx
+    mul r8
+    mov r14, rdx
+    mov r15, r8
+    imul r15, rcx
+    mov rax, r8
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov rsi, r13
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, r9
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, r9
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r13
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rsi
+    mov r15, r13
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, rcx
+    imul rsi, r9
+    mov rax, rcx
+    mul r9
+    mov r15, rdx
+    mov r10, r8
+    imul r10, r8
+    mov rax, r8
+    mul r8
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r9, rsi
+    or r9, r10
+    mov r10, rax
+    not r10
+    and r9, r10
+    or rdx, r9
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r9, qword ptr [rsp + 480]
+    imul r9, rcx
+    mov rax, qword ptr [rsp + 480]
+    mul rcx
+    mov rax, rsi
+    add rax, r9
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r9
+    mov r10, rsi
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 416], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r9, r13
+    and r9, rax
+    mov r10, r13
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r14, r9
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 448], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r9, rsi
+    and r9, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r9, r10
+    shr r9, 63
+    add r15, r9
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 480], r11
+    mov r11, qword ptr [rsp + 416]
+    mov rdx, rax
+    mov r9d, 5
+    imul rdx, r9
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 416], r11
+    mov r11, qword ptr [rsp + 448]
+    add r11, rax
+    mov [rsp + 448], r11
+    mov r11, qword ptr [rsp + 416]
+    mov qword ptr [rsp + 512], r11
+    mov r11, qword ptr [rsp + 448]
+    mov qword ptr [rsp + 544], r11
+    mov r11, qword ptr [rsp + 480]
+    mov qword ptr [rsp + 576], r11
+    mov rdi, qword ptr [rsp + 512]
+    imul rdi, rcx
+    mov rax, qword ptr [rsp + 512]
+    mul rcx
+    mov rbx, rdx
+    mov r13, qword ptr [rsp + 544]
+    mov r11, [rsp + 352]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 544]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 576]
+    mov r11, [rsp + 320]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 576]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 512]
+    mov r11, [rsp + 192]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 512]
+    mov r11, [rsp + 192]
+    mul r11
+    mov r14, rdx
+    mov r15, qword ptr [rsp + 544]
+    imul r15, rcx
+    mov rax, qword ptr [rsp + 544]
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov rsi, r13
+    or rsi, r15
+    mov r15, rax
+    not r15
+    and rsi, r15
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, qword ptr [rsp + 576]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 576]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r13
+    add rax, rsi
+    add r14, rdx
+    mov rdx, r13
+    and rdx, rsi
+    mov r15, r13
+    or r15, rsi
+    mov rsi, rax
+    not rsi
+    and r15, rsi
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov rsi, qword ptr [rsp + 512]
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 512]
+    mov r11, [rsp + 224]
+    mul r11
+    mov r15, rdx
+    mov r10, qword ptr [rsp + 544]
+    mov r11, [rsp + 192]
+    imul r10, r11
+    mov rax, qword ptr [rsp + 544]
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, r10
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r10
+    mov r8, rsi
+    or r8, r10
+    mov r10, rax
+    not r10
+    and r8, r10
+    or rdx, r8
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov r8, qword ptr [rsp + 576]
+    imul r8, rcx
+    mov rax, qword ptr [rsp + 576]
+    mul rcx
+    mov rax, rsi
+    add rax, r8
+    add r15, rdx
+    mov rdx, rsi
+    and rdx, r8
+    mov r10, rsi
+    or r10, r8
+    mov r8, rax
+    not r8
+    and r10, r8
+    or rdx, r10
+    shr rdx, 63
+    add r15, rdx
+    mov rsi, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov rdx, 17592186044415
+    mov r11, rdi
+    and r11, rdx
+    mov [rsp + 512], r11
+    mov rdx, r13
+    add rdx, rax
+    mov r8, r13
+    and r8, rax
+    mov r10, r13
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r14, r8
+    mov r13, rdx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov rdx, 17592186044415
+    mov r11, r13
+    and r11, rdx
+    mov [rsp + 544], r11
+    mov rdx, rsi
+    add rdx, rax
+    mov r8, rsi
+    and r8, rax
+    mov r10, rsi
+    or r10, rax
+    mov rdi, rdx
+    not rdi
+    and r10, rdi
+    or r8, r10
+    shr r8, 63
+    add r15, r8
+    mov rsi, rdx
+    mov rax, rsi
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rdx, 4398046511103
+    mov r11, rsi
+    and r11, rdx
+    mov [rsp + 576], r11
+    mov r11, qword ptr [rsp + 512]
+    mov rdx, rax
+    mov r8d, 5
+    imul rdx, r8
+    add r11, rdx
+    mov rax, r11
+    shr rax, 44
+    mov rdx, 17592186044415
+    and r11, rdx
+    mov [rsp + 512], r11
+    mov r11, qword ptr [rsp + 544]
+    add r11, rax
+    mov [rsp + 544], r11
+    mov r8, qword ptr [rsp + 512]
+    mov r10, r11
+    mov r11, qword ptr [rsp + 576]
+    mov qword ptr [rsp + 608], r11
+    mov rdi, r8
+    imul rdi, rcx
+    mov rax, r8
+    mul rcx
+    mov rbx, rdx
+    mov r13, r10
+    mov r11, [rsp + 352]
+    imul r13, r11
+    mov rax, r10
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, qword ptr [rsp + 608]
+    mov r11, [rsp + 320]
+    imul r13, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rdi
+    add rax, r13
+    add rbx, rdx
+    mov rdx, rdi
+    and rdx, r13
+    mov r14, rdi
+    or r14, r13
+    mov r13, rax
+    not r13
+    and r14, r13
+    or rdx, r14
+    shr rdx, 63
+    add rbx, rdx
+    mov rdi, rax
+    mov r13, r8
+    mov r11, [rsp + 192]
+    imul r13, r11
+    mov rax, r8
+    mov r11, [rsp + 192]
+    mul r11
+    mov r14, rdx
+    mov r15, r10
+    imul r15, rcx
+    mov rax, r10
+    mul rcx
+    mov rax, r13
+    add rax, r15
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r15
+    mov r9, r13
+    or r9, r15
+    mov r15, rax
+    not r15
+    and r9, r15
+    or rdx, r9
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov r9, qword ptr [rsp + 608]
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r13
+    add rax, r9
+    add r14, rdx
+    mov rdx, r13
+    and rdx, r9
+    mov r15, r13
+    or r15, r9
+    mov r9, rax
+    not r9
+    and r15, r9
+    or rdx, r15
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rax
+    mov r9, r8
+    mov r11, [rsp + 224]
+    imul r9, r11
+    mov rax, r8
+    mov r11, [rsp + 224]
+    mul r11
+    mov r15, rdx
+    mov rsi, r10
+    mov r11, [rsp + 192]
+    imul rsi, r11
+    mov rax, r10
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rcx, r9
+    or rcx, rsi
+    mov rsi, rax
+    not rsi
+    and rcx, rsi
+    or rdx, rcx
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rcx, qword ptr [rsp + 608]
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, qword ptr [rsp + 608]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rcx
+    add r15, rdx
+    mov rdx, r9
+    and rdx, rcx
+    mov rsi, r9
+    or rsi, rcx
+    mov rcx, rax
+    not rcx
+    and rsi, rcx
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rax
+    mov rax, rdi
+    shr rax, 44
+    shl rbx, 20
+    or rax, rbx
+    mov r8, rdi
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov rcx, r13
+    add rcx, rax
+    mov rdx, r13
+    and rdx, rax
+    mov rsi, r13
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r14, rdx
+    mov r13, rcx
+    mov rax, r13
+    shr rax, 44
+    shl r14, 20
+    or rax, r14
+    mov r10, r13
+    mov rcx, 17592186044415
+    and r10, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov rsi, r9
+    or rsi, rax
+    mov rdi, rcx
+    not rdi
+    and rsi, rdi
+    or rdx, rsi
+    shr rdx, 63
+    add r15, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 42
+    shl r15, 22
+    or rax, r15
+    mov rcx, 4398046511103
+    mov r11, r9
+    and r11, rcx
+    mov [rsp + 608], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add r8, rcx
+    mov rax, r8
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r8, rcx
+    add r10, rax
+    mov rax, qword ptr [rsp + 192]
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 224]
+    shl rcx, 10
+    add rax, rcx
+    mov r11, qword ptr [rsp + 160]
+    and r11, 67108863
+    mov [rsp + 640], r11
+    mov rdx, qword ptr [rsp + 160]
+    shr rdx, 26
+    mov r9, qword ptr [rsp + 192]
+    shl r9, 18
+    or rdx, r9
+    mov r11, rdx
+    and r11, 67108863
+    mov [rsp + 672], r11
+    mov r9, qword ptr [rsp + 192]
+    shr r9, 8
+    mov r11, r9
+    and r11, 67108863
+    mov [rsp + 704], r11
+    mov r11, rax
+    and r11, 67108863
+    mov [rsp + 736], r11
+    mov r11, rax
+    shr r11, 26
+    mov [rsp + 768], r11
+    mov rdi, qword ptr [rsp + 448]
+    shr rdi, 34
+    mov rbx, qword ptr [rsp + 480]
+    shl rbx, 10
+    add rdi, rbx
+    mov rbx, qword ptr [rsp + 416]
+    and rbx, 67108863
+    mov r13, qword ptr [rsp + 416]
+    shr r13, 26
+    mov r14, qword ptr [rsp + 448]
+    shl r14, 18
+    or r13, r14
+    and r13, 67108863
+    mov r14, qword ptr [rsp + 448]
+    shr r14, 8
+    mov r11, r14
+    and r11, 67108863
+    mov [rsp + 416], r11
+    mov r11, rdi
+    and r11, 67108863
+    mov [rsp + 448], r11
+    mov r11, rdi
+    shr r11, 26
+    mov [rsp + 480], r11
+    mov rax, qword ptr [rsp + 544]
+    shr rax, 34
+    mov rsi, qword ptr [rsp + 576]
+    shl rsi, 10
+    add rax, rsi
+    mov rsi, qword ptr [rsp + 512]
+    and rsi, 67108863
+    mov r9, qword ptr [rsp + 512]
+    shr r9, 26
+    mov rdx, qword ptr [rsp + 544]
+    shl rdx, 18
+    or r9, rdx
+    and r9, 67108863
+    mov rdx, qword ptr [rsp + 544]
+    shr rdx, 8
+    and rdx, 67108863
+    mov rdi, rax
+    and rdi, 67108863
+    shr rax, 26
+    mov rcx, r10
+    shr rcx, 34
+    mov r15, qword ptr [rsp + 608]
+    shl r15, 10
+    add rcx, r15
+    mov r15, r8
+    and r15, 67108863
+    shr r8, 26
+    mov r14, r10
+    shl r14, 18
+    or r8, r14
+    and r8, 67108863
+    shr r10, 8
+    and r10, 67108863
+    mov r14, rcx
+    and r14, 67108863
+    shr rcx, 26
+    vmovd xmm0, r15d
+    vpbroadcastd ymm0, xmm0
+    vmovd xmm1, r8d
+    vpbroadcastd ymm1, xmm1
+    vmovd xmm15, r10d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 512], ymm15
+    vmovd xmm15, r14d
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 544], ymm15
+    vmovd xmm15, ecx
+    vpbroadcastd ymm15, xmm15
+    vmovdqu ymmword ptr [rsp + 576], ymm15
+    vmovd xmm5, r15d
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ebx
+    vpbroadcastd ymm6, xmm6
+    vpunpcklqdq ymm5, ymm5, ymm6
+    vmovd xmm6, esi
+    vpbroadcastd ymm6, xmm6
+    mov r11, [rsp + 640]
+    vmovd xmm7, r11d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vperm2i128 ymm15, ymm5, ymm6, 32
+    vmovdqu ymmword ptr [rsp + 608], ymm15
+    vmovd xmm6, r8d
+    vpbroadcastd ymm6, xmm6
+    vmovd xmm7, r13d
+    vpbroadcastd ymm7, xmm7
+    vpunpcklqdq ymm6, ymm6, ymm7
+    vmovd xmm7, r9d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 672]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vperm2i128 ymm15, ymm6, ymm7, 32
+    vmovdqu ymmword ptr [rsp + 640], ymm15
+    DB 197, 125, 127, 250    ; vmovdqa ymm2, ymm15
+    vmovd xmm7, r10d
+    vpbroadcastd ymm7, xmm7
+    mov r11, [rsp + 416]
+    vmovd xmm8, r11d
+    vpbroadcastd ymm8, xmm8
+    vpunpcklqdq ymm7, ymm7, ymm8
+    vmovd xmm8, edx
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 704]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vperm2i128 ymm15, ymm7, ymm8, 32
+    vmovdqu ymmword ptr [rsp + 416], ymm15
+    DB 197, 125, 127, 251    ; vmovdqa ymm3, ymm15
+    vmovd xmm8, r14d
+    vpbroadcastd ymm8, xmm8
+    mov r11, [rsp + 448]
+    vmovd xmm9, r11d
+    vpbroadcastd ymm9, xmm9
+    vpunpcklqdq ymm8, ymm8, ymm9
+    vmovd xmm9, edi
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 736]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vperm2i128 ymm15, ymm8, ymm9, 32
+    vmovdqu ymmword ptr [rsp + 448], ymm15
+    DB 197, 125, 127, 252    ; vmovdqa ymm4, ymm15
+    vmovd xmm9, ecx
+    vpbroadcastd ymm9, xmm9
+    mov r11, [rsp + 480]
+    vmovd xmm10, r11d
+    vpbroadcastd ymm10, xmm10
+    vpunpcklqdq ymm9, ymm9, ymm10
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    mov r11, [rsp + 768]
+    vmovd xmm11, r11d
+    vpbroadcastd ymm11, xmm11
+    vpunpcklqdq ymm10, ymm10, ymm11
+    vperm2i128 ymm15, ymm9, ymm10, 32
+    vmovdqu ymmword ptr [rsp + 480], ymm15
+    DB 197, 125, 127, 253    ; vmovdqa ymm5, ymm15
+    vpsllq ymm10, ymm1, 2
+    vpaddq ymm15, ymm1, ymm10
+    vmovdqu ymmword ptr [rsp + 672], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpsllq ymm11, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpaddq ymm14, ymm15, ymm11
+    vmovdqu ymmword ptr [rsp + 704], ymm14
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpsllq ymm12, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpaddq ymm12, ymm15, ymm12
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpsllq ymm13, ymm15, 2
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpaddq ymm13, ymm15, ymm13
+    vpsllq ymm9, ymm2, 2
+    vpaddq ymm15, ymm2, ymm9
+    vmovdqu ymmword ptr [rsp + 736], ymm15
+    vpsllq ymm9, ymm3, 2
+    vpaddq ymm15, ymm3, ymm9
+    vmovdqu ymmword ptr [rsp + 768], ymm15
+    vpsllq ymm9, ymm4, 2
+    vpaddq ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 800], ymm15
+    vpsllq ymm8, ymm5, 2
+    vpaddq ymm15, ymm5, ymm8
+    vmovdqu ymmword ptr [rsp + 832], ymm15
+    vmovdqa ymm7, ymmword ptr [NVOL_K26]
+    vmovdqa ymm9, ymmword ptr [NVOL_K27]
+    mov eax, 1
+    shl eax, 24
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm7
+    vmovdqu ymmword ptr [rsp + 864], ymm15
+    mov rax, r12
+    shr rax, 34
+    mov rcx, qword ptr [rsp + 384]
+    shl rcx, 10
+    add rax, rcx
+    mov rcx, rbp
+    and rcx, 67108863
+    shr rbp, 26
+    mov rdx, r12
+    shl rdx, 18
+    or rbp, rdx
+    and rbp, 67108863
+    shr r12, 8
+    and r12, 67108863
+    mov rdx, rax
+    and rdx, 67108863
+    shr rax, 26
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpand ymm15, ymm6, ymm9
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vmovd xmm8, ebp
+    vpbroadcastd ymm8, xmm8
+    vpand ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovd xmm4, r12d
+    vpbroadcastd ymm4, xmm4
+    vpand ymm15, ymm4, ymm9
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovd xmm5, edx
+    vpbroadcastd ymm5, xmm5
+    vpand ymm15, ymm5, ymm9
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovd xmm10, eax
+    vpbroadcastd ymm10, xmm10
+    vpand ymm15, ymm10, ymm9
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 96]
+    cmp r11, 128
+    jb NEAR PTR L_L17
+    DB 102, 144
+L_L16:
+    mov r11, [rsp + 32]
+    vmovdqu ymm10, ymmword ptr [r11]
+    mov r11, [rsp + 32]
+    vmovdqu ymm3, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm8, ymm10, ymm3
+    vpunpckhqdq ymm3, ymm10, ymm3
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm10, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm10, ymm15, ymm10
+    vpsrlq ymm4, ymm10, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm9, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm9, ymm15, ymm9
+    vpsrlq ymm11, ymm9, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm2, ymm15, ymm7
+    vpsllq ymm6, ymm11, 2
+    vpaddq ymm6, ymm11, ymm6
+    vpaddq ymm2, ymm2, ymm6
+    vpsrlq ymm6, ymm2, 26
+    vpand ymm2, ymm2, ymm7
+    vpand ymm11, ymm8, ymm7
+    vpaddq ymm2, ymm2, ymm11
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm10, ymm6
+    vpsrlq ymm10, ymm8, 26
+    vpand ymm10, ymm10, ymm7
+    vpaddq ymm6, ymm6, ymm10
+    vpand ymm4, ymm4, ymm7
+    vpsrlq ymm8, ymm8, 52
+    vpsllq ymm10, ymm3, 12
+    vpor ymm8, ymm8, ymm10
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm4, ymm4, ymm8
+    vpand ymm5, ymm5, ymm7
+    vpsrlq ymm8, ymm3, 14
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm5, ymm5, ymm8
+    vpand ymm8, ymm9, ymm7
+    vpsrlq ymm3, ymm3, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 864]
+    vpor ymm3, ymm3, ymm15
+    vpaddq ymm3, ymm8, ymm3
+    vpmuludq ymm8, ymm2, ymm0
+    vpmuludq ymm9, ymm6, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 704]
+    vpmuludq ymm9, ymm5, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 672]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vpmuludq ymm8, ymm2, ymm1
+    vpmuludq ymm9, ymm6, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm12
+    vpaddq ymm8, ymm8, ymm9
+    vmovdqu ymm15, ymmword ptr [rsp + 704]
+    vpmuludq ymm9, ymm3, ymm15
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm8, ymm2, ymm15
+    vpmuludq ymm9, ymm6, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm13
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm12
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpmuludq ymm8, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm9, ymm6, ymm15
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm4, ymm1
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm5, ymm0
+    vpaddq ymm8, ymm8, ymm9
+    vpmuludq ymm9, ymm3, ymm13
+    vpaddq ymm15, ymm8, ymm9
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 576]
+    vpmuludq ymm2, ymm2, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 544]
+    vpmuludq ymm6, ymm6, ymm15
+    vpaddq ymm2, ymm2, ymm6
+    vmovdqu ymm15, ymmword ptr [rsp + 512]
+    vpmuludq ymm4, ymm4, ymm15
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm4, ymm5, ymm1
+    vpaddq ymm2, ymm2, ymm4
+    vpmuludq ymm3, ymm3, ymm0
+    vpaddq ymm15, ymm2, ymm3
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 64]
+    mov [rsp + 96], r11
+    cmp r11, 128
+    jae NEAR PTR L_L16
+L_L17:
+    mov r11, [rsp + 32]
+    vmovdqu ymm0, ymmword ptr [r11]
+    mov r11, [rsp + 32]
+    vmovdqu ymm1, ymmword ptr [r11 + 32]
+    vpunpcklqdq ymm2, ymm0, ymm1
+    vpunpckhqdq ymm0, ymm0, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm1, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm3, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm4, ymm15, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm5, ymm15, ymm5
+    vpsrlq ymm6, ymm5, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm8, ymm15, ymm7
+    vpsllq ymm9, ymm6, 2
+    vpaddq ymm6, ymm6, ymm9
+    vpaddq ymm6, ymm8, ymm6
+    vpsrlq ymm8, ymm6, 26
+    vpand ymm6, ymm6, ymm7
+    vpand ymm9, ymm2, ymm7
+    vpaddq ymm6, ymm6, ymm9
+    vpand ymm1, ymm1, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpsrlq ymm8, ymm2, 26
+    vpand ymm8, ymm8, ymm7
+    vpaddq ymm1, ymm1, ymm8
+    vpand ymm3, ymm3, ymm7
+    vpsrlq ymm2, ymm2, 52
+    vpsllq ymm8, ymm0, 12
+    vpor ymm2, ymm2, ymm8
+    vpand ymm2, ymm2, ymm7
+    vpaddq ymm2, ymm3, ymm2
+    vpand ymm3, ymm4, ymm7
+    vpsrlq ymm4, ymm0, 14
+    vpand ymm4, ymm4, ymm7
+    vpaddq ymm3, ymm3, ymm4
+    vpand ymm4, ymm5, ymm7
+    vpsrlq ymm0, ymm0, 40
+    vmovdqu ymm15, ymmword ptr [rsp + 864]
+    vpor ymm0, ymm0, ymm15
+    vpaddq ymm0, ymm4, ymm0
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 768]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 736]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 384], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 768]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 896], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 800]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 928], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 448]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm5, ymm1, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm5, ymm2, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm5, ymm3, ymm15
+    vpaddq ymm4, ymm4, ymm5
+    vmovdqu ymm15, ymmword ptr [rsp + 832]
+    vpmuludq ymm5, ymm0, ymm15
+    vpaddq ymm15, ymm4, ymm5
+    vmovdqu ymmword ptr [rsp + 960], ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 480]
+    vpmuludq ymm4, ymm6, ymm15
+    vmovdqu ymm15, ymmword ptr [rsp + 448]
+    vpmuludq ymm1, ymm1, ymm15
+    vpaddq ymm1, ymm4, ymm1
+    vmovdqu ymm15, ymmword ptr [rsp + 416]
+    vpmuludq ymm2, ymm2, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 640]
+    vpmuludq ymm2, ymm3, ymm15
+    vpaddq ymm1, ymm1, ymm2
+    vmovdqu ymm15, ymmword ptr [rsp + 608]
+    vpmuludq ymm0, ymm0, ymm15
+    vpaddq ymm15, ymm1, ymm0
+    vmovdqu ymmword ptr [rsp + 992], ymm15
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 64]
+    mov [rsp + 96], r11
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpsrlq ymm0, ymm15, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 896]
+    vpaddq ymm0, ymm15, ymm0
+    vpsrlq ymm1, ymm0, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 928]
+    vpaddq ymm1, ymm15, ymm1
+    vpsrlq ymm2, ymm1, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 960]
+    vpaddq ymm2, ymm15, ymm2
+    vpsrlq ymm3, ymm2, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 992]
+    vpaddq ymm3, ymm15, ymm3
+    vpsrlq ymm4, ymm3, 26
+    vmovdqu ymm15, ymmword ptr [rsp + 384]
+    vpand ymm5, ymm15, ymm7
+    vpsllq ymm6, ymm4, 2
+    vpaddq ymm4, ymm4, ymm6
+    vpaddq ymm4, ymm5, ymm4
+    vpsrlq ymm5, ymm4, 26
+    vpand ymm4, ymm4, ymm7
+    vpand ymm0, ymm0, ymm7
+    vpaddq ymm0, ymm0, ymm5
+    vpand ymm1, ymm1, ymm7
+    vpand ymm2, ymm2, ymm7
+    vpand ymm3, ymm3, ymm7
+    vmovq rax, xmm4
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vextracti128 xmm5, ymm4, 1
+    vmovq rcx, xmm5
+    add rax, rcx
+    vextracti128 xmm4, ymm4, 1
+    vpextrq rcx, xmm4, 1
+    add rax, rcx
+    vmovq rcx, xmm0
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vextracti128 xmm4, ymm0, 1
+    vmovq rdx, xmm4
+    add rcx, rdx
+    vextracti128 xmm0, ymm0, 1
+    vpextrq rdx, xmm0, 1
+    add rcx, rdx
+    vmovq rdx, xmm1
+    vpextrq r8, xmm1, 1
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vmovq r8, xmm0
+    add rdx, r8
+    vextracti128 xmm0, ymm1, 1
+    vpextrq r8, xmm0, 1
+    add rdx, r8
+    vmovq r8, xmm2
+    vpextrq r9, xmm2, 1
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vmovq r9, xmm0
+    add r8, r9
+    vextracti128 xmm0, ymm2, 1
+    vpextrq r9, xmm0, 1
+    add r8, r9
+    vmovq r9, xmm3
+    vpextrq r10, xmm3, 1
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vmovq r10, xmm0
+    add r9, r10
+    vextracti128 xmm0, ymm3, 1
+    vpextrq r10, xmm0, 1
+    add r9, r10
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov r10, rcx
+    shr r10, 26
+    and rcx, 67108863
+    add rdx, r10
+    mov r10, rdx
+    shr r10, 26
+    and rdx, 67108863
+    add r8, r10
+    mov r10, r8
+    shr r10, 26
+    and r8, 67108863
+    add r9, r10
+    mov r10, r9
+    shr r10, 26
+    and r9, 67108863
+    mov rsi, r10
+    mov edi, 5
+    imul rsi, rdi
+    add rax, rsi
+    mov r10, rax
+    shr r10, 26
+    and rax, 67108863
+    add rcx, r10
+    mov rbp, rax
+    mov rax, rcx
+    shl rax, 26
+    or rbp, rax
+    mov rax, 17592186044415
+    and rbp, rax
+    mov r12, rcx
+    shr r12, 18
+    shl rdx, 8
+    or r12, rdx
+    mov rax, r8
+    shl rax, 34
+    or r12, rax
+    mov rax, 17592186044415
+    and r12, rax
+    mov r11, r8
+    shr r11, 10
+    shl r9, 16
+    or r11, r9
+    mov [rsp + 384], r11
+L_L14:
+    mov r11, [rsp + 96]
+    cmp r11, 16
+    jb NEAR PTR L_L19
+    mov r14, qword ptr [rsp + 160]
+    mov r15, qword ptr [rsp + 192]
+L_L18:
+    mov r11, [rsp + 32]
+    mov rax, qword ptr [r11]
+    mov r11, [rsp + 32]
+    mov rcx, qword ptr [r11 + 8]
+    mov rdx, rax
+    mov r8, 17592186044415
+    and rdx, r8
+    add rbp, rdx
+    shr rax, 44
+    mov rdx, rcx
+    shl rdx, 20
+    or rax, rdx
+    mov rdx, 17592186044415
+    and rax, rdx
+    add r12, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rcx, 24
+    mov rax, 4398046511103
+    and rcx, rax
+    mov eax, 1
+    shl rax, 40
+    or rcx, rax
+    add r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r15
+    mov rax, rbp
+    mul r15
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r15
+    mov rax, r12
+    mul r15
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    imul rbx, r14
+    mov rax, qword ptr [rsp + 384]
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 16]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 96]
+    lea r11, [r11 - 16]
+    mov [rsp + 96], r11
+    cmp r11, 16
+    jae NEAR PTR L_L18
+L_L19:
+    mov r11, [rsp + 96]
+    cmp r11, 0
+    jbe NEAR PTR L_L20
+    mov rbx, qword ptr [rsp + 352]
+    mov r14, qword ptr [rsp + 160]
+    mov r13, qword ptr [rsp + 192]
+    mov r15, qword ptr [rsp + 224]
+    mov rsi, qword ptr [rsp + 320]
+    mov r10, rbx
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    mov r11, [rsp + 96]
+    cmp r8, r11
+    jae SHORT L_L23
+    mov rdi, qword ptr [rsp + 32]
+    DB 102, 144
+L_L22:
+    movzx r9d, byte ptr [rdi + r8]
+    cmp r8, 8
+    jae SHORT L_L24
+    mov rcx, r8
+    shl rcx, 3
+    shl r9, cl
+    or rax, r9
+    jmp SHORT L_L25
+L_L24:
+    lea rcx, [r8 - 8]
+    shl rcx, 3
+    shl r9, cl
+    or rdx, r9
+L_L25:
+    lea r8, [r8 + 1]
+    mov r11, [rsp + 96]
+    cmp r8, r11
+    jb SHORT L_L22
+L_L23:
+    mov rcx, rax
+    mov r8, 17592186044415
+    and rcx, r8
+    add rbp, rcx
+    shr rax, 44
+    mov rcx, rdx
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 384]
+    shr rdx, 24
+    mov rax, 4398046511103
+    and rdx, rax
+    mov eax, 1
+    shl rax, 40
+    or rdx, rax
+    add r11, rdx
+    mov rcx, rbp
+    imul rcx, r14
+    mov rax, rbp
+    mul r14
+    mov r8, rdx
+    mov r9, r12
+    imul r9, r10
+    mov rax, r12
+    mul r10
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, r11
+    imul r9, rsi
+    mov rax, r11
+    mul rsi
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    imul r9, r13
+    mov rax, rbp
+    mul r13
+    mov r10, rdx
+    mov rsi, r12
+    imul rsi, r14
+    mov rax, r12
+    mul r14
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, r11
+    imul rsi, rbx
+    mov rax, r11
+    mul rbx
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    imul rsi, r15
+    mov rax, rbp
+    mul r15
+    mov rdi, rdx
+    mov rbx, r12
+    imul rbx, r13
+    mov rax, r12
+    mul r13
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, r11
+    imul rbx, r14
+    mov rax, r11
+    mul r14
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov [rsp + 384], r11
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+L_L20:
+    mov rax, qword ptr [rsp + 128]
+    mov rcx, 17592186044415
+    and rax, rcx
+    add rbp, rax
+    mov rax, qword ptr [rsp + 128]
+    shr rax, 44
+    mov rcx, qword ptr [rsp + 64]
+    shl rcx, 20
+    or rax, rcx
+    mov rcx, 17592186044415
+    and rax, rcx
+    add r12, rax
+    mov r11, qword ptr [rsp + 384]
+    mov rax, qword ptr [rsp + 64]
+    shr rax, 24
+    mov rcx, 4398046511103
+    and rax, rcx
+    mov ecx, 1
+    shl rcx, 40
+    or rax, rcx
+    add r11, rax
+    mov [rsp + 384], r11
+    mov rcx, rbp
+    mov r11, [rsp + 160]
+    imul rcx, r11
+    mov rax, rbp
+    mov r11, [rsp + 160]
+    mul r11
+    mov r8, rdx
+    mov r9, r12
+    mov r11, [rsp + 352]
+    imul r9, r11
+    mov rax, r12
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    imul r9, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 320]
+    mul r11
+    mov rax, rcx
+    add rax, r9
+    add r8, rdx
+    mov rdx, rcx
+    and rdx, r9
+    mov r10, rcx
+    or r10, r9
+    mov r9, rax
+    not r9
+    and r10, r9
+    or rdx, r10
+    shr rdx, 63
+    add r8, rdx
+    mov rcx, rax
+    mov r9, rbp
+    mov r11, [rsp + 192]
+    imul r9, r11
+    mov rax, rbp
+    mov r11, [rsp + 192]
+    mul r11
+    mov r10, rdx
+    mov rsi, r12
+    mov r11, [rsp + 160]
+    imul rsi, r11
+    mov rax, r12
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    imul rsi, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 352]
+    mul r11
+    mov rax, r9
+    add rax, rsi
+    add r10, rdx
+    mov rdx, r9
+    and rdx, rsi
+    mov rdi, r9
+    or rdi, rsi
+    mov rsi, rax
+    not rsi
+    and rdi, rsi
+    or rdx, rdi
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rax
+    mov rsi, rbp
+    mov r11, [rsp + 224]
+    imul rsi, r11
+    mov rax, rbp
+    mov r11, [rsp + 224]
+    mul r11
+    mov rdi, rdx
+    mov rbx, r12
+    mov r11, [rsp + 192]
+    imul rbx, r11
+    mov rax, r12
+    mov r11, [rsp + 192]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rbx, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    imul rbx, r11
+    mov rax, qword ptr [rsp + 384]
+    mov r11, [rsp + 160]
+    mul r11
+    mov rax, rsi
+    add rax, rbx
+    add rdi, rdx
+    mov rdx, rsi
+    and rdx, rbx
+    mov r13, rsi
+    or r13, rbx
+    mov rbx, rax
+    not rbx
+    and r13, rbx
+    or rdx, r13
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rax
+    mov rax, rcx
+    shr rax, 44
+    shl r8, 20
+    or rax, r8
+    mov rbp, rcx
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov rcx, r9
+    add rcx, rax
+    mov rdx, r9
+    and rdx, rax
+    mov r8, r9
+    or r8, rax
+    mov rbx, rcx
+    not rbx
+    and r8, rbx
+    or rdx, r8
+    shr rdx, 63
+    add r10, rdx
+    mov r9, rcx
+    mov rax, r9
+    shr rax, 44
+    shl r10, 20
+    or rax, r10
+    mov r12, r9
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov rcx, rsi
+    add rcx, rax
+    mov rdx, rsi
+    and rdx, rax
+    mov r8, rsi
+    or r8, rax
+    mov r9, rcx
+    not r9
+    and r8, r9
+    or rdx, r8
+    shr rdx, 63
+    add rdi, rdx
+    mov rsi, rcx
+    mov rax, rsi
+    shr rax, 42
+    shl rdi, 22
+    or rax, rdi
+    mov rcx, 4398046511103
+    mov r11, rsi
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, r11
+    shr rax, 42
+    mov rcx, 4398046511103
+    and r11, rcx
+    mov rcx, rax
+    mov edx, 5
+    imul rcx, rdx
+    add rbp, rcx
+    mov rax, rbp
+    shr rax, 44
+    mov rcx, 17592186044415
+    and rbp, rcx
+    add r12, rax
+    mov rax, r12
+    shr rax, 44
+    mov rcx, 17592186044415
+    and r12, rcx
+    add r11, rax
+    mov rax, rbp
+    add rax, 5
+    mov rcx, r12
+    mov rdx, rax
+    shr rdx, 44
+    add rcx, rdx
+    mov rdx, r11
+    mov r8, rcx
+    shr r8, 44
+    add rdx, r8
+    mov r8, 4398046511104
+    sub rdx, r8
+    mov r8, rdx
+    shr r8, 63
+    sub r8, 1
+    mov r9, r8
+    not r9
+    and rbp, r9
+    mov r10, 17592186044415
+    and rax, r10
+    and rax, r8
+    or rbp, rax
+    and r12, r9
+    mov rax, 17592186044415
+    and rcx, rax
+    and rcx, r8
+    or r12, rcx
+    and r11, r9
+    and rdx, r8
+    or r11, rdx
+    mov [rsp + 384], r11
+    mov rax, r12
+    shl rax, 44
+    or rbp, rax
+    shr r12, 20
+    mov rax, r11
+    shl rax, 24
+    or r12, rax
+    mov rax, rbp
+    mov r11, [rsp + 256]
+    add rax, r11
+    mov r11, [rsp + 288]
+    add r12, r11
+    mov rcx, rbp
+    mov r11, [rsp + 256]
+    and rcx, r11
+    mov r11, [rsp + 256]
+    or rbp, r11
+    mov rdx, rax
+    not rdx
+    and rbp, rdx
+    or rcx, rbp
+    shr rcx, 63
+    add r12, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11]
+    xor rax, rcx
+    mov r11, [rsp]
+    mov rcx, qword ptr [r11 + 8]
+    xor r12, rcx
+    or rax, r12
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    xor rcx, 1
+    mov rax, rcx
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 1024]
+    vmovdqu xmm7, xmmword ptr [rsp + 1040]
+    vmovdqu xmm8, xmmword ptr [rsp + 1056]
+    vmovdqu xmm9, xmmword ptr [rsp + 1072]
+    vmovdqu xmm10, xmmword ptr [rsp + 1088]
+    vmovdqu xmm11, xmmword ptr [rsp + 1104]
+    vmovdqu xmm12, xmmword ptr [rsp + 1120]
+    vmovdqu xmm13, xmmword ptr [rsp + 1136]
+    vmovdqu xmm14, xmmword ptr [rsp + 1152]
+    vmovdqu xmm15, xmmword ptr [rsp + 1168]
+    add rsp, 1192
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_xchacha20_poly1305_ietf_verify_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
+nvol_xchacha20_poly1305_ietf_verify_core PROC PUBLIC
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_verify_core_ptr]
+nvol_xchacha20_poly1305_ietf_verify_core ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_verify_core_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_xchacha20_poly1305_ietf_verify_scalar]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_xchacha20_poly1305_ietf_verify_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_xchacha20_poly1305_ietf_verify_core_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_xchacha20_poly1305_ietf_verify_core_ptr]
+nvol_xchacha20_poly1305_ietf_verify_core_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_xchacha20_poly1305_ietf_verify PROC PUBLIC FRAME
+    sub rsp, 72
+    .ALLOCSTACK 72
+    .ENDPROLOG
+    mov rax, qword ptr [rsp + 112]
+    mov r10, qword ptr [rsp + 120]
+    mov r11, qword ptr [rsp + 128]
+    mov qword ptr [rsp + 32], rax
+    mov qword ptr [rsp + 40], r10
+    mov qword ptr [rsp + 48], r11
+    call qword ptr [nvol_xchacha20_poly1305_ietf_verify_core_ptr]
+    mov eax, eax
+    add rsp, 72
+    ret
+nvol_xchacha20_poly1305_ietf_verify ENDP
 
 ALIGN 8
 nvol_fntbl_teddy DD nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy

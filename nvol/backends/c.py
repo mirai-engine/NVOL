@@ -34,6 +34,8 @@ static __forceinline uint32_t nvol_popcnt64(uint64_t x) { return nvol_popcnt32((
 #  define nvol_bswap32(x) ((uint32_t)_byteswap_ulong(x))
 #  define nvol_bswap64(x) ((uint64_t)_byteswap_uint64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)__umulh((a), (b)))
+/* barrier64 (nvol/lanes.py): a volatile round trip, which MSVC may not fold */
+static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v = x; return v; }
 #else
 #  define NVOL_NOINLINE __attribute__((noinline))
 #  define NVOL_INLINE static inline __attribute__((always_inline))
@@ -51,6 +53,8 @@ static __forceinline uint32_t nvol_popcnt64(uint64_t x) { return nvol_popcnt32((
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)(((unsigned __int128)(a) * (b)) >> 64))
+/* barrier64 (nvol/lanes.py): an empty asm that may have changed x */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_barrier64(uint64_t x) { __asm__("" : "+r"(x)); return x; }
 /* the bit count as the SWAR idiom, not __builtin_popcount: GCC and Clang turn it into POPCNT in
    a function whose target has it (AVX2, SSE4.2, and what is inlined there) and keep it inline
    elsewhere, where GCC's builtin is a call to libgcc's __popcountdi2 (parity, PENDING item 20) */

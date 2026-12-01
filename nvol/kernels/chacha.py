@@ -38,7 +38,7 @@ QR = ((0, 4, 8, 12), (1, 5, 9, 13), (2, 6, 10, 14), (3, 7, 11, 15),
       (0, 5, 10, 15), (1, 6, 11, 12), (2, 7, 8, 13), (3, 4, 9, 14))
 # mode = rounds | layout
 IETF, ORIGINAL, XCHACHA, DRG_MODE = 0x100, 0x200, 0x400, 0x800
-SECRET = ("msg", "key")
+SECRET = ("msg", "key", "out")      # out: the key stream XOR msg is written through it (a decrypt's plaintext)
 CORE = "nvol_chacha_core"
 
 

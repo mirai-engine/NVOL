@@ -554,4 +554,61 @@ mod tests {
         assert_eq!(tag, [0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9],
                    "RFC 8439 2.5.2");
     }
+
+    // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
+    fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
+        let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));
+        let (k, w) = if x {
+            (ref_hchacha(&k0, &nonce[..16]), [0, word(nonce, 4), word(nonce, 5)])
+        } else {
+            (k0, [word(nonce, 0), word(nonce, 1), word(nonce, 2)])
+        };
+        let otk = ref_xor(&[0u8; 32], &k, [0, w[0], w[1], w[2]], false, 20);
+        let c = ref_xor(m, &k, [1, w[0], w[1], w[2]], false, 20);
+        let mut mac = ad.to_vec();
+        mac.resize(ad.len().div_ceil(16) * 16, 0);
+        mac.extend_from_slice(&c);
+        mac.resize(mac.len().div_ceil(16) * 16, 0);
+        mac.extend_from_slice(&(ad.len() as u64).to_le_bytes());
+        mac.extend_from_slice(&(c.len() as u64).to_le_bytes());
+        (c, ref_poly1305(&otk, &mac))
+    }
+
+    /// encrypt, verify and decrypt of both AEADs against the reference; a changed tag is refused
+    /// with the output zeroed.
+    #[test]
+    fn aead() {
+        let mut rng = Rng(0x2545F4914F6CDD1D);
+        for n in [0usize, 1, 15, 16, 17, 64, 255, 256, 257, 513, 1031] {
+            for x in [false, true] {
+                let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+                let nonce: Vec<u8> = (0..24).map(|_| rng.next() as u8).collect();
+                let ad: Vec<u8> = (0..(n % 19)).map(|_| rng.next() as u8).collect();
+                let m: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+                let (want_c, want_t) = ref_aead(&key, &nonce, &ad, &m, x);
+                let (mut c, mut tag, mut back) = (vec![0u8; n + 1], [0u8; 16], vec![0xAAu8; n + 1]);
+                unsafe {
+                    let (enc, dec, ver) = if x {
+                        (raw::nvol_xchacha20_poly1305_ietf_encrypt as unsafe fn(*mut u8, *mut u8, *const u8, usize, *const u8, usize, *const u8, *const u8) -> usize,
+                         raw::nvol_xchacha20_poly1305_ietf_decrypt as unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, usize, *const u8, *const u8) -> u32,
+                         raw::nvol_xchacha20_poly1305_ietf_verify as unsafe fn(*const u8, *const u8, usize, *const u8, usize, *const u8, *const u8) -> u32)
+                    } else {
+                        (raw::nvol_chacha20_poly1305_ietf_encrypt as unsafe fn(*mut u8, *mut u8, *const u8, usize, *const u8, usize, *const u8, *const u8) -> usize,
+                         raw::nvol_chacha20_poly1305_ietf_decrypt as unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, usize, *const u8, *const u8) -> u32,
+                         raw::nvol_chacha20_poly1305_ietf_verify as unsafe fn(*const u8, *const u8, usize, *const u8, usize, *const u8, *const u8) -> u32)
+                    };
+                    enc(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, ad.as_ptr(), ad.len(), nonce.as_ptr(), key.as_ptr());
+                    assert_eq!((&c[..n], tag), (&want_c[..], want_t), "encrypt n={n} x={x}");
+                    assert_eq!(ver(tag.as_ptr(), c.as_ptr(), n, ad.as_ptr(), ad.len(), nonce.as_ptr(), key.as_ptr()), 1);
+                    assert_eq!(dec(back.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), ad.as_ptr(), ad.len(), nonce.as_ptr(), key.as_ptr()), 0);
+                    assert_eq!(&back[..n], &m[..], "decrypt n={n} x={x}");
+                    tag[7] ^= 0x10;
+                    back.fill(0xAA);
+                    assert_eq!(ver(tag.as_ptr(), c.as_ptr(), n, ad.as_ptr(), ad.len(), nonce.as_ptr(), key.as_ptr()), 0);
+                    assert_eq!(dec(back.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), ad.as_ptr(), ad.len(), nonce.as_ptr(), key.as_ptr()), 1);
+                    assert!(back[..n].iter().all(|&b| b == 0), "forged n={n} x={x}: plaintext released");
+                }
+            }
+        }
+    }
 }

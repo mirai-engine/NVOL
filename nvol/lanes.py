@@ -27,7 +27,9 @@ Vector (per 128-bit lane where x86 works per lane, so a 256-bit VEC is two indep
   vmuludq                u64 lane k = u32 lane 2k of a times u32 lane 2k of b (pmuludq)
 Scalar:
   rotl32_N, rotr32_N (1-31), rotl64_N, rotr64_N (1-63), bswap32, bswap64, mulhi64 (the high 64
-  bits of the 128-bit product).
+  bits of the 128-bit product), barrier64 (x, which no compiler may see through: LLVM unswitched
+  ChaCha20-Poly1305's output-masking loop on a mask it knew was 0 or all ones, a branch on the
+  tag's check).
 """
 from __future__ import annotations
 
@@ -138,6 +140,10 @@ def prim_defs(PrimDef):
                 lambda c, x: int.from_bytes((x & MASK64).to_bytes(8, "little"), "big")),
         PrimDef("mulhi64", (U64, U64), U64, "the high 64 bits of the 128-bit product a * b",
                 lambda c, a, b: ((a & MASK64) * (b & MASK64)) >> 64),
+        PrimDef("barrier64", (U64,), U64,
+                "x unchanged, through an optimization barrier: no compiler may infer its value "
+                "(a constant-time mask stays a mask, not a branch)",
+                lambda c, x: x & MASK64),
     ]
     for size, hi in ((4, False), (4, True), (8, False), (8, True)):
         name = "unpack%s%d" % ("hi" if hi else "lo", 8 * size)
@@ -362,9 +368,12 @@ def scalar_lowerings():
         ("c", "bswap32"): "nvol_bswap32({0})",
         ("c", "bswap64"): "nvol_bswap64({0})",
         ("c", "mulhi64"): "nvol_mulhi64({0}, {1})",
+        ("c", "barrier64"): "nvol_barrier64({0})",
         ("rust", "bswap32"): "({0}).swap_bytes()",
         ("rust", "bswap64"): "({0}).swap_bytes()",
         ("rust", "mulhi64"): "((({0} as u128) * ({1} as u128)) >> 64) as u64",
+        ("rust", "barrier64"): "{{ let mut v: u64 = {0}; unsafe {{ core::arch::asm!(\"/* {{0}} */\", "
+                               "inout(reg) v, options(pure, nomem, nostack, preserves_flags)); }} v }}",
     })
     return out
 
@@ -463,4 +472,5 @@ def odin_scalar():
     out["bswap32"] = "intrinsics.byte_swap({0})"
     out["bswap64"] = "intrinsics.byte_swap({0})"
     out["mulhi64"] = "u64((u128({0}) * u128({1})) >> 64)"
+    out["barrier64"] = "nvol_barrier64({0})"
     return out
