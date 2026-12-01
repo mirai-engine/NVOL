@@ -1,0 +1,19 @@
+[package]
+name = "nvol-chacha-rs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The generated Rust's ChaCha20 as C symbols, for bench.c (bench-langs.sh)"
+
+[lib]
+path = "lib.rs"
+crate-type = ["staticlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+panic = "abort"
