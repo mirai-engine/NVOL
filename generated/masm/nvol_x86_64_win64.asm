@@ -18978,7 +18978,7 @@ nvol_teddy_slim_ssse3_4 PROC PUBLIC FRAME
     movdqa xmm8, xmmword ptr [NVOL_K1]
     movdqa xmm15, xmmword ptr [NVOL_K2]
     movdqu xmmword ptr [rsp + 224], xmm15
-    movdqu xmm12, xmmword ptr [rsp + 224]
+    movdqa xmm12, xmm15
     movdqa xmm10, xmm12
     movdqa xmm11, xmm12
     lea r11, [r8 + 3]
@@ -18990,7 +18990,7 @@ nvol_teddy_slim_ssse3_4 PROC PUBLIC FRAME
     cmp r11, r10
     ja NEAR PTR L_L3
     mov r9, r8
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 L_L2:
     mov r11, [rsp + 256]
     movdqu xmm13, xmmword ptr [r11]
@@ -19187,7 +19187,8 @@ L_L77:
     movq rcx, xmm0
     test rcx, rcx
     je NEAR PTR L_L81
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L80:
     bsf r8, rcx
     mov r9, rcx
@@ -27009,7 +27010,7 @@ nvol_teddy_slim_avx2_4 PROC PUBLIC FRAME
     vmovdqa ymm8, ymmword ptr [NVOL_K3]
     vmovdqa ymm15, ymmword ptr [NVOL_K4]
     vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm12, ymmword ptr [rsp + 224]
+    vmovdqa ymm12, ymm15
     vmovdqa ymm10, ymm12
     vmovdqa ymm11, ymm12
     lea r11, [r8 + 3]
@@ -27021,7 +27022,6 @@ nvol_teddy_slim_avx2_4 PROC PUBLIC FRAME
     cmp r11, r10
     ja NEAR PTR L_L3
     mov r9, r8
-    DB 15, 31, 64, 0
 L_L2:
     mov r11, [rsp + 256]
     vmovdqu ymm13, ymmword ptr [r11]
@@ -27219,6 +27219,7 @@ L_L126:
     xor edi, edi
     cmp rdi, rsi
     jae NEAR PTR L_L129
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L128:
     mov rbx, r8
     shl rbx, 6
@@ -28288,7 +28289,7 @@ nvol_teddy_fat_avx2_4 PROC PUBLIC FRAME
     vmovdqa ymm8, ymmword ptr [NVOL_K3]
     vmovdqa ymm15, ymmword ptr [NVOL_K4]
     vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm12, ymmword ptr [rsp + 224]
+    vmovdqa ymm12, ymm15
     vmovdqa ymm10, ymm12
     vmovdqa ymm11, ymm12
     lea r11, [r8 + 3]
@@ -28300,7 +28301,6 @@ nvol_teddy_fat_avx2_4 PROC PUBLIC FRAME
     cmp r11, r10
     ja NEAR PTR L_L3
     mov r9, r8
-    DB 15, 31, 64, 0
 L_L2:
     mov r11, [rsp + 256]
     vbroadcasti128 ymm13, xmmword ptr [r11]
@@ -28495,7 +28495,6 @@ L_L126:
     xor edi, edi
     cmp rdi, rsi
     jae NEAR PTR L_L129
-    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L128:
     mov rbx, r8
     shl rbx, 6
@@ -29502,12 +29501,7 @@ L_L96:
 nvol_teddy_fat_avx2_4 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 nvol_teddy_find_raw PROC PUBLIC
     mov rax, qword ptr [rcx]
     test rax, rax
@@ -36404,15 +36398,11 @@ nvol_find_byteset_pair_visit_ssse3_k6 PROC PUBLIC FRAME
     movzx eax, byte ptr [rcx + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu xmmword ptr [rsp + 32], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 32], xmm15
     movzx eax, byte ptr [rcx + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu xmmword ptr [rsp + 64], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 64], xmm15
     movzx eax, byte ptr [rcx + 58]
@@ -36434,8 +36424,6 @@ nvol_find_byteset_pair_visit_ssse3_k6 PROC PUBLIC FRAME
     movzx eax, byte ptr [rcx + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu xmmword ptr [rsp + 96], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 96], xmm15
     movzx eax, byte ptr [rcx + 169]
@@ -36467,7 +36455,7 @@ nvol_find_byteset_pair_visit_ssse3_k6 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja NEAR PTR L_L3
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 144
 L_L2:
     movdqu xmm0, xmmword ptr [r12 + rdi]
     movdqa xmm1, xmm0
@@ -36620,8 +36608,6 @@ nvol_find_byteset_pair_visit_ssse3_k6 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 128, 0, 0, 0, 0
 nvol_find_byteset_avx2 PROC PUBLIC FRAME
     sub rsp, 40
     .ALLOCSTACK 40
@@ -41064,14 +41050,10 @@ nvol_find_byteset_pair_visit_avx2_k1 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     mov rbp, r8
@@ -41083,7 +41065,8 @@ nvol_find_byteset_pair_visit_avx2_k1 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja SHORT L_L3
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L2:
     vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpcmpeqb ymm0, ymm15, ymmword ptr [r12 + rdi]
@@ -41159,12 +41142,7 @@ L_L6:
     jmp NEAR PTR L_L4
 nvol_find_byteset_pair_visit_avx2_k1 ENDP
 
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 144
 nvol_find_byteset_pair_visit_avx2_k2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -41186,26 +41164,18 @@ nvol_find_byteset_pair_visit_avx2_k2 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rcx + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     mov rbp, r8
@@ -41217,7 +41187,7 @@ nvol_find_byteset_pair_visit_avx2_k2 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja SHORT L_L3
-    DB 102, 144
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L2:
     vmovdqu ymm0, ymmword ptr [r12 + rdi]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -41309,7 +41279,12 @@ L_L6:
     jmp NEAR PTR L_L4
 nvol_find_byteset_pair_visit_avx2_k2 ENDP
 
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 nvol_find_byteset_pair_visit_avx2_k3 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -41331,38 +41306,26 @@ nvol_find_byteset_pair_visit_avx2_k3 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rcx + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rcx + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rcx + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     mov rbp, r8
@@ -41374,7 +41337,7 @@ nvol_find_byteset_pair_visit_avx2_k3 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja NEAR PTR L_L3
-    DB 15, 31, 0
+    DB 15, 31, 68, 0, 0
 L_L2:
     vmovdqu ymm0, ymmword ptr [r12 + rdi]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -41481,7 +41444,9 @@ nvol_find_byteset_pair_visit_avx2_k3 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_find_byteset_pair_visit_avx2_k4 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -41503,50 +41468,34 @@ nvol_find_byteset_pair_visit_avx2_k4 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rcx + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rcx + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rcx + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rcx + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rcx + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     mov rbp, r8
@@ -41558,7 +41507,7 @@ nvol_find_byteset_pair_visit_avx2_k4 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja NEAR PTR L_L3
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L2:
     vmovdqu ymm0, ymmword ptr [r12 + rdi]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -41702,62 +41651,42 @@ nvol_find_byteset_pair_visit_avx2_k5 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rcx + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rcx + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rcx + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rcx + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rcx + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rcx + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rcx + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     mov rbp, r8
@@ -41769,7 +41698,7 @@ nvol_find_byteset_pair_visit_avx2_k5 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja NEAR PTR L_L3
-    DB 15, 31, 68, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L2:
     vmovdqu ymm0, ymmword ptr [r12 + rdi]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -41897,11 +41826,7 @@ L_L6:
     jmp NEAR PTR L_L4
 nvol_find_byteset_pair_visit_avx2_k5 ENDP
 
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 102, 15, 31, 68, 0, 0
 nvol_find_byteset_pair_visit_avx2_k6 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -41923,74 +41848,50 @@ nvol_find_byteset_pair_visit_avx2_k6 PROC PUBLIC FRAME
     mov rbx, qword ptr [rcx + 232]
     movzx eax, byte ptr [rcx + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rcx + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rcx + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rcx + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rcx + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rcx + 61]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rcx + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rcx + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rcx + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rcx + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     movzx eax, byte ptr [rcx + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 352], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 352]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 352], ymm15
     movzx eax, byte ptr [rcx + 173]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 384], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 384]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 384], ymm15
     mov rbp, r8
@@ -42002,7 +41903,7 @@ nvol_find_byteset_pair_visit_avx2_k6 PROC PUBLIC FRAME
     mov r12, rdx
     cmp r12, rbp
     ja NEAR PTR L_L3
-    DB 102, 144
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L2:
     vmovdqu ymm0, ymmword ptr [r12 + rdi]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -50362,14 +50263,10 @@ L_L5:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     mov rsi, r8
@@ -50381,6 +50278,7 @@ L_L5:
     mov r12, rdx
     cmp r12, rsi
     ja SHORT L_L22
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L21:
     vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpcmpeqb xmm0, xmm15, xmmword ptr [r12 + rbx]
@@ -50436,26 +50334,18 @@ L_L19:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     mov rsi, r8
@@ -50467,7 +50357,7 @@ L_L19:
     mov r12, rdx
     cmp r12, rsi
     ja SHORT L_L36
-    DB 102, 15, 31, 68, 0, 0
+    DB 15, 31, 64, 0
 L_L35:
     vmovdqu xmm0, xmmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -50539,38 +50429,26 @@ L_L33:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     mov rsi, r8
@@ -50582,7 +50460,7 @@ L_L33:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L50
-    DB 15, 31, 68, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L49:
     vmovdqu xmm0, xmmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -50666,50 +50544,34 @@ L_L47:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     mov rsi, r8
@@ -50721,7 +50583,7 @@ L_L47:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L64
-    DB 102, 15, 31, 68, 0, 0
+    DB 15, 31, 64, 0
 L_L63:
     vmovdqu xmm0, xmmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -50817,62 +50679,42 @@ L_L61:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rsi + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     mov rsi, r8
@@ -50884,7 +50726,7 @@ L_L61:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L78
-    DB 15, 31, 0
+    DB 15, 31, 68, 0, 0
 L_L77:
     vmovdqu xmm0, xmmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -50992,74 +50834,50 @@ L_L75:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 61]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     movzx eax, byte ptr [rsi + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 352], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 352]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 352], ymm15
     movzx eax, byte ptr [rsi + 173]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 384], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 384]
     vpbroadcastb xmm15, xmm15
     vmovdqu ymmword ptr [rsp + 384], ymm15
     mov rsi, r8
@@ -51071,7 +50889,7 @@ L_L75:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L92
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L91:
     vmovdqu xmm0, xmmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -51322,14 +51140,10 @@ L_L17:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     mov rsi, r8
@@ -51397,26 +51211,18 @@ L_L115:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     mov rsi, r8
@@ -51428,7 +51234,7 @@ L_L115:
     mov r12, rdx
     cmp r12, rsi
     ja SHORT L_L132
-    DB 102, 15, 31, 68, 0, 0
+    DB 15, 31, 64, 0
 L_L131:
     vmovdqu ymm0, ymmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -51500,38 +51306,26 @@ L_L129:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     mov rsi, r8
@@ -51543,7 +51337,7 @@ L_L129:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L146
-    DB 15, 31, 68, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L145:
     vmovdqu ymm0, ymmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -51627,50 +51421,34 @@ L_L143:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     mov rsi, r8
@@ -51682,7 +51460,7 @@ L_L143:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L160
-    DB 102, 15, 31, 68, 0, 0
+    DB 15, 31, 64, 0
 L_L159:
     vmovdqu ymm0, ymmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -51778,62 +51556,42 @@ L_L157:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rsi + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     mov rsi, r8
@@ -51845,7 +51603,7 @@ L_L157:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L174
-    DB 15, 31, 0
+    DB 15, 31, 68, 0, 0
 L_L173:
     vmovdqu ymm0, ymmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -51953,74 +51711,50 @@ L_L171:
     mov rbp, qword ptr [rsi + 232]
     movzx eax, byte ptr [rsi + 56]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 32], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 32], ymm15
     movzx eax, byte ptr [rsi + 57]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 64], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 64], ymm15
     movzx eax, byte ptr [rsi + 58]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 96], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 96], ymm15
     movzx eax, byte ptr [rsi + 59]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 128], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 128], ymm15
     movzx eax, byte ptr [rsi + 60]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 160], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 160], ymm15
     movzx eax, byte ptr [rsi + 61]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 192], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 192], ymm15
     movzx eax, byte ptr [rsi + 168]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 224], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 224], ymm15
     movzx eax, byte ptr [rsi + 169]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 256], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 256], ymm15
     movzx eax, byte ptr [rsi + 170]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 288], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 288], ymm15
     movzx eax, byte ptr [rsi + 171]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 320], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 320], ymm15
     movzx eax, byte ptr [rsi + 172]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 352], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 352]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 352], ymm15
     movzx eax, byte ptr [rsi + 173]
     vmovd xmm15, eax
-    vmovdqu ymmword ptr [rsp + 384], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 384]
     vpbroadcastb ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 384], ymm15
     mov rsi, r8
@@ -52032,6 +51766,7 @@ L_L171:
     mov r12, rdx
     cmp r12, rsi
     ja NEAR PTR L_L188
+    DB 102, 15, 31, 68, 0, 0
 L_L187:
     vmovdqu ymm0, ymmword ptr [r12 + rbx]
     vmovdqu ymm15, ymmword ptr [rsp + 32]
@@ -52543,12 +52278,7 @@ L_L203:
     jmp NEAR PTR L_L201
 nvol_find_byteset_pair_visit_entry_avx2 ENDP
 
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 15, 31, 64, 0
 nvol_copy_until_byteset_entry_avx2 PROC PUBLIC FRAME
     push rdi
     .PUSHREG rdi
@@ -55660,62 +55390,42 @@ L_L8:
     movdqu xmmword ptr [rsp + 640], xmm15
     mov r11, [rsp + 160]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 672], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 672]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 672], xmm15
     mov r11, [rsp + 192]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 704], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 704]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 704], xmm15
     mov r11, [rsp + 224]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 736], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 736]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 736], xmm15
     mov r11, [rsp + 256]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 768], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 768]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 768], xmm15
     mov r11, [rsp + 288]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 800], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 800]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 800], xmm15
     mov r11, [rsp + 320]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 832], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 832]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 832], xmm15
     mov r11, [rsp + 352]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 864], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 864]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 864], xmm15
     mov r11, [rsp + 384]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 896], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 896]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 896], xmm15
     mov r11, [rsp + 480]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 928], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 928]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 928], xmm15
     mov r11, [rsp + 512]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 960], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 960]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 960], xmm15
     movdqa xmm15, xmmword ptr [NVOL_K13]
@@ -55734,15 +55444,12 @@ L_L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
     pshufd xmm0, xmm0, 0
-    movdqu xmmword ptr [rsp + 1024], xmm0
-    movdqu xmm15, xmmword ptr [rsp + 1024]
+    movdqa xmm15, xmm0
     movdqu xmm14, xmmword ptr [rsp + 992]
     paddd xmm15, xmm14
     movdqu xmmword ptr [rsp + 1024], xmm15
     mov r11, [rsp + 448]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 1056], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1056]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 1056], xmm15
     movdqu xmm2, xmmword ptr [rsp + 96]
@@ -55768,7 +55475,7 @@ L_L12:
     xor edi, edi
     cmp edi, ecx
     jae NEAR PTR L_L15
-    DB 102, 144
+    DB 15, 31, 64, 0
 L_L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
@@ -55779,11 +55486,7 @@ L_L14:
     movdqa xmm0, xmm11
     por xmm0, xmm10
     movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm0
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -55799,12 +55502,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm0, xmm10
     por xmm0, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -55821,11 +55520,7 @@ L_L14:
     movdqa xmm1, xmm10
     por xmm1, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm1
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -55841,12 +55536,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm1, xmm10
     por xmm1, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -55863,11 +55554,7 @@ L_L14:
     movdqa xmm13, xmm10
     por xmm13, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm13
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -55883,12 +55570,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm13, xmm10
     por xmm13, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -55905,11 +55588,7 @@ L_L14:
     movdqa xmm12, xmm10
     por xmm12, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm12
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -55925,12 +55604,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm12, xmm10
     por xmm12, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -55947,11 +55622,7 @@ L_L14:
     movdqa xmm12, xmm10
     por xmm12, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm12
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -55967,12 +55638,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm12, xmm10
     por xmm12, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -55989,11 +55656,7 @@ L_L14:
     movdqa xmm0, xmm10
     por xmm0, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm0
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -56009,12 +55672,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm0, xmm10
     por xmm0, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -56031,11 +55690,7 @@ L_L14:
     movdqa xmm1, xmm10
     por xmm1, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm1
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -56051,12 +55706,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm1, xmm10
     por xmm1, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -56073,11 +55724,7 @@ L_L14:
     movdqa xmm13, xmm10
     por xmm13, xmm11
     movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm13
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -56093,12 +55740,8 @@ L_L14:
     psrld xmm11, 24
     movdqa xmm13, xmm10
     por xmm13, xmm11
-    movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -56332,6 +55975,7 @@ L_L19:
     mov r10, [rsp + 576]
     cmp r11d, r10d
     jae NEAR PTR L_L22
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L21:
     add edi, r12d
     xor rdx, rdi
@@ -57605,11 +57249,7 @@ L_L25:
 nvol_chacha_core_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 102, 15, 31, 68, 0, 0
 nvol_chacha_core_ssse3 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -57944,62 +57584,42 @@ L_L8:
     movdqu xmmword ptr [rsp + 640], xmm15
     mov r11, [rsp + 160]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 672], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 672]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 672], xmm15
     mov r11, [rsp + 192]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 704], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 704]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 704], xmm15
     mov r11, [rsp + 224]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 736], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 736]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 736], xmm15
     mov r11, [rsp + 256]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 768], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 768]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 768], xmm15
     mov r11, [rsp + 288]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 800], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 800]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 800], xmm15
     mov r11, [rsp + 320]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 832], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 832]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 832], xmm15
     mov r11, [rsp + 352]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 864], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 864]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 864], xmm15
     mov r11, [rsp + 384]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 896], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 896]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 896], xmm15
     mov r11, [rsp + 480]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 928], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 928]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 928], xmm15
     mov r11, [rsp + 512]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 960], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 960]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 960], xmm15
     movdqa xmm15, xmmword ptr [NVOL_K13]
@@ -58018,15 +57638,12 @@ L_L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
     pshufd xmm0, xmm0, 0
-    movdqu xmmword ptr [rsp + 1024], xmm0
-    movdqu xmm15, xmmword ptr [rsp + 1024]
+    movdqa xmm15, xmm0
     movdqu xmm14, xmmword ptr [rsp + 992]
     paddd xmm15, xmm14
     movdqu xmmword ptr [rsp + 1024], xmm15
     mov r11, [rsp + 448]
     movd xmm15, r11d
-    movdqu xmmword ptr [rsp + 1056], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1056]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 1056], xmm15
     movdqu xmm2, xmmword ptr [rsp + 96]
@@ -58052,17 +57669,13 @@ L_L12:
     xor edi, edi
     cmp edi, ecx
     jae NEAR PTR L_L15
-    DB 102, 144
+    DB 15, 31, 64, 0
 L_L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
     pshufb xmm0, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm0
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm11, xmm6
     pslld xmm11, 12
@@ -58073,12 +57686,8 @@ L_L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
     pshufb xmm0, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -58090,11 +57699,7 @@ L_L14:
     pxor xmm1, xmm3
     pshufb xmm1, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm1
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -58105,12 +57710,8 @@ L_L14:
     paddd xmm3, xmm7
     pxor xmm1, xmm3
     pshufb xmm1, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -58122,11 +57723,7 @@ L_L14:
     pxor xmm13, xmm4
     pshufb xmm13, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm13
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -58137,12 +57734,8 @@ L_L14:
     paddd xmm4, xmm8
     pxor xmm13, xmm4
     pshufb xmm13, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -58154,11 +57747,7 @@ L_L14:
     pxor xmm12, xmm5
     pshufb xmm12, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm12
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -58169,12 +57758,8 @@ L_L14:
     paddd xmm5, xmm9
     pxor xmm12, xmm5
     pshufb xmm12, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -58186,11 +57771,7 @@ L_L14:
     pxor xmm12, xmm2
     pshufb xmm12, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm12
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -58201,12 +57782,8 @@ L_L14:
     paddd xmm2, xmm7
     pxor xmm12, xmm2
     pshufb xmm12, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1152]
-    movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1152], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -58218,11 +57795,7 @@ L_L14:
     pxor xmm0, xmm3
     pshufb xmm0, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm0
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -58233,12 +57806,8 @@ L_L14:
     paddd xmm3, xmm8
     pxor xmm0, xmm3
     pshufb xmm0, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1184]
-    movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1184], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -58250,11 +57819,7 @@ L_L14:
     pxor xmm1, xmm4
     pshufb xmm1, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm1
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -58265,12 +57830,8 @@ L_L14:
     paddd xmm4, xmm9
     pxor xmm1, xmm4
     pshufb xmm1, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1088]
-    movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1088], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -58282,11 +57843,7 @@ L_L14:
     pxor xmm13, xmm5
     pshufb xmm13, xmmword ptr [NVOL_K14]
     movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm13
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -58297,12 +57854,8 @@ L_L14:
     paddd xmm5, xmm6
     pxor xmm13, xmm5
     pshufb xmm13, xmmword ptr [NVOL_K15]
-    movdqu xmm15, xmmword ptr [rsp + 1120]
-    movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1120], xmm15
-    movdqu xmm15, xmmword ptr [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -58536,7 +58089,6 @@ L_L19:
     mov r10, [rsp + 576]
     cmp r11d, r10d
     jae NEAR PTR L_L22
-    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L21:
     add edi, r12d
     xor rdx, rdi
@@ -59810,7 +59362,12 @@ L_L25:
 nvol_chacha_core_ssse3 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_chacha_core_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -60145,62 +59702,42 @@ L_L8:
     vmovdqu ymmword ptr [rsp + 640], ymm15
     mov r11, [rsp + 160]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 672], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 672]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 672], ymm15
     mov r11, [rsp + 192]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 704], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 704]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 704], ymm15
     mov r11, [rsp + 224]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 736], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 736]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 736], ymm15
     mov r11, [rsp + 256]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 768], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 768]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 768], ymm15
     mov r11, [rsp + 288]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 800], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 800]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 800], ymm15
     mov r11, [rsp + 320]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 832], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 832]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 832], ymm15
     mov r11, [rsp + 352]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 864], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 864]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 864], ymm15
     mov r11, [rsp + 384]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 896], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 896]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 896], ymm15
     mov r11, [rsp + 480]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 928], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 928]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 928], ymm15
     mov r11, [rsp + 512]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 960], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 960]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 960], ymm15
     vmovdqa ymm15, ymmword ptr [NVOL_K20]
@@ -60214,7 +59751,8 @@ L_L8:
     ja NEAR PTR L_L13
     mov rax, qword ptr [rsp + 544]
     mov rcx, qword ptr [rsp + 576]
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L12:
     mov r11, [rsp + 416]
     vmovd xmm0, r11d
@@ -60224,8 +59762,6 @@ L_L12:
     vmovdqu ymmword ptr [rsp + 1024], ymm14
     mov r11, [rsp + 448]
     vmovd xmm15, r11d
-    vmovdqu ymmword ptr [rsp + 1056], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1056]
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 1056], ymm15
     vmovdqu ymm2, ymmword ptr [rsp + 96]
@@ -60244,22 +59780,20 @@ L_L12:
     vmovdqu ymmword ptr [rsp + 1152], ymm15
     vmovdqu ymm15, ymmword ptr [rsp + 896]
     vmovdqu ymmword ptr [rsp + 1184], ymm15
-    vmovdqu ymm0, ymmword ptr [rsp + 1024]
+    DB 197, 125, 127, 240    ; vmovdqa ymm0, ymm14
     vmovdqu ymm1, ymmword ptr [rsp + 1056]
     vmovdqu ymm10, ymmword ptr [rsp + 928]
     vmovdqu ymm11, ymmword ptr [rsp + 960]
     xor edi, edi
     cmp edi, ecx
     jae NEAR PTR L_L15
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L14:
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
     vpshufb ymm0, ymm0, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm0
-    vmovdqu ymmword ptr [rsp + 1088], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 12
     vpsrld ymm13, ymm6, 20
@@ -60267,10 +59801,8 @@ L_L14:
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
     vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu ymmword ptr [rsp + 1088], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 7
     vpsrld ymm13, ymm6, 25
@@ -60280,8 +59812,6 @@ L_L14:
     vpshufb ymm1, ymm1, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm1
-    vmovdqu ymmword ptr [rsp + 1120], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 12
     vpsrld ymm13, ymm7, 20
@@ -60289,10 +59819,8 @@ L_L14:
     vpaddd ymm3, ymm3, ymm7
     vpxor ymm1, ymm1, ymm3
     vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu ymmword ptr [rsp + 1120], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 7
     vpsrld ymm13, ymm7, 25
@@ -60302,8 +59830,6 @@ L_L14:
     vpshufb ymm10, ymm10, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm10
-    vmovdqu ymmword ptr [rsp + 1152], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 12
     vpsrld ymm13, ymm8, 20
@@ -60311,10 +59837,8 @@ L_L14:
     vpaddd ymm4, ymm4, ymm8
     vpxor ymm10, ymm10, ymm4
     vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu ymmword ptr [rsp + 1152], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 7
     vpsrld ymm13, ymm8, 25
@@ -60324,8 +59848,6 @@ L_L14:
     vpshufb ymm11, ymm11, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm11
-    vmovdqu ymmword ptr [rsp + 1184], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 12
     vpsrld ymm13, ymm9, 20
@@ -60333,10 +59855,8 @@ L_L14:
     vpaddd ymm5, ymm5, ymm9
     vpxor ymm11, ymm11, ymm5
     vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu ymmword ptr [rsp + 1184], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 7
     vpsrld ymm13, ymm9, 25
@@ -60346,8 +59866,6 @@ L_L14:
     vpshufb ymm11, ymm11, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm11
-    vmovdqu ymmword ptr [rsp + 1152], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 12
     vpsrld ymm13, ymm7, 20
@@ -60355,10 +59873,8 @@ L_L14:
     vpaddd ymm2, ymm2, ymm7
     vpxor ymm11, ymm11, ymm2
     vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu ymmword ptr [rsp + 1152], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 7
     vpsrld ymm13, ymm7, 25
@@ -60368,8 +59884,6 @@ L_L14:
     vpshufb ymm0, ymm0, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm0
-    vmovdqu ymmword ptr [rsp + 1184], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 12
     vpsrld ymm13, ymm8, 20
@@ -60377,10 +59891,8 @@ L_L14:
     vpaddd ymm3, ymm3, ymm8
     vpxor ymm0, ymm0, ymm3
     vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu ymmword ptr [rsp + 1184], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 7
     vpsrld ymm13, ymm8, 25
@@ -60390,8 +59902,6 @@ L_L14:
     vpshufb ymm1, ymm1, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm1
-    vmovdqu ymmword ptr [rsp + 1088], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 12
     vpsrld ymm13, ymm9, 20
@@ -60399,10 +59909,8 @@ L_L14:
     vpaddd ymm4, ymm4, ymm9
     vpxor ymm1, ymm1, ymm4
     vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu ymmword ptr [rsp + 1088], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 7
     vpsrld ymm13, ymm9, 25
@@ -60412,8 +59920,6 @@ L_L14:
     vpshufb ymm10, ymm10, ymmword ptr [NVOL_K21]
     vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm10
-    vmovdqu ymmword ptr [rsp + 1120], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 12
     vpsrld ymm13, ymm6, 20
@@ -60421,10 +59927,8 @@ L_L14:
     vpaddd ymm5, ymm5, ymm6
     vpxor ymm10, ymm10, ymm5
     vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu ymmword ptr [rsp + 1120], ymm15
-    vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 7
     vpsrld ymm13, ymm6, 25
@@ -60639,7 +60143,6 @@ L_L19:
     mov r10, [rsp + 576]
     cmp r11d, r10d
     jae NEAR PTR L_L22
-    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L21:
     add edi, r12d
     xor rdx, rdi
@@ -61913,9 +61416,7 @@ L_L25:
     ret
 nvol_chacha_core_avx2 ENDP
 
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 15, 31, 64, 0
 nvol_chacha_core PROC PUBLIC
     jmp qword ptr [nvol_chacha_core_ptr]
 nvol_chacha_core ENDP

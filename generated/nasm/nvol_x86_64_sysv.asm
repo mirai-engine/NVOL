@@ -18143,7 +18143,7 @@ L.nvol_teddy_slim_ssse3_4:
     movdqa xmm8, [rel NVOL_K1]
     movdqa xmm15, [rel NVOL_K2]
     movdqu [rsp + 224], xmm15
-    movdqu xmm12, [rsp + 224]
+    movdqa xmm12, xmm15
     movdqa xmm10, xmm12
     movdqa xmm11, xmm12
     lea r11, [rdx + 3]
@@ -18153,10 +18153,10 @@ L.nvol_teddy_slim_ssse3_4:
     mov [rsp + 288], r10
     mov r11, [rsp + 256]
     cmp r11, r10
-    ja strict near L.nvol_teddy_slim_ssse3_4 + 525
+    ja strict near L.nvol_teddy_slim_ssse3_4 + 517
     mov rcx, rax
     mov rdi, rdx
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L2:
     mov r11, [rsp + 256]
     movdqu xmm13, [r11]
@@ -18208,7 +18208,7 @@ L.nvol_teddy_slim_ssse3_4:
     mov [rsp + 256], r11
     mov r10, [rsp + 288]
     cmp r11, r10
-    jbe strict near L.nvol_teddy_slim_ssse3_4 + 240
+    jbe strict near L.nvol_teddy_slim_ssse3_4 + 232
 ; .L3:
     mov r11, [rsp + 256]
     mov r10, [rsp + 64]
@@ -18264,7 +18264,7 @@ L.nvol_teddy_slim_ssse3_4:
     mov [rsp + 96], r10
     movq rax, xmm2
     test rax, rax
-    je strict near L.nvol_teddy_slim_ssse3_4 + 1059
+    je strict near L.nvol_teddy_slim_ssse3_4 + 1051
     db 0xf, 0x1f, 0x0
 ; .L57:
     bsf r8, rax
@@ -18281,7 +18281,7 @@ L.nvol_teddy_slim_ssse3_4:
     movzx ebx, byte [r11 + r8 + 320]
     xor ebp, ebp
     cmp rbp, rbx
-    jae strict near L.nvol_teddy_slim_ssse3_4 + 1050
+    jae strict near L.nvol_teddy_slim_ssse3_4 + 1042
     db 0xf, 0x1f, 0x0
 ; .L59:
     mov r12, r8
@@ -18299,7 +18299,7 @@ L.nvol_teddy_slim_ssse3_4:
     mov r15, qword [rsp + 64]
     sub r15, r9
     cmp r14, r15
-    ja strict short L.nvol_teddy_slim_ssse3_4 + 1037
+    ja strict short L.nvol_teddy_slim_ssse3_4 + 1029
     cmp r14, 4
     jb strict near L.nvol_teddy_slim_ssse3_4 + 1794
 ; .L64:
@@ -18309,7 +18309,7 @@ L.nvol_teddy_slim_ssse3_4:
     lea r14, [r9 + r14]
     mov r15, r9
     cmp r13, rdx
-    jae strict short L.nvol_teddy_slim_ssse3_4 + 1012
+    jae strict short L.nvol_teddy_slim_ssse3_4 + 1004
     db 0xf, 0x1f, 0x40, 0x0
 ; .L73:
     mov edi, dword [r13]
@@ -18320,7 +18320,7 @@ L.nvol_teddy_slim_ssse3_4:
     lea r13, [r13 + 4]
     add r15, 4
     cmp r13, rdx
-    jb strict short L.nvol_teddy_slim_ssse3_4 + 984
+    jb strict short L.nvol_teddy_slim_ssse3_4 + 976
 ; .L74:
     mov ecx, dword [rdx]
     mov edx, dword [r14]
@@ -18333,15 +18333,15 @@ L.nvol_teddy_slim_ssse3_4:
 ; .L61:
     add rbp, 1
     cmp rbp, rbx
-    jb strict near L.nvol_teddy_slim_ssse3_4 + 880
+    jb strict near L.nvol_teddy_slim_ssse3_4 + 872
 ; .L60:
     test rax, rax
-    jne strict near L.nvol_teddy_slim_ssse3_4 + 816
+    jne strict near L.nvol_teddy_slim_ssse3_4 + 808
 ; .L58:
     mov r9, -1
 ; .L56:
     cmp r9, -1
-    je strict short L.nvol_teddy_slim_ssse3_4 + 1080
+    je strict short L.nvol_teddy_slim_ssse3_4 + 1072
     mov rax, r9
     jmp strict near L.nvol_teddy_slim_ssse3_4 + 1400
 ; .L77:
@@ -18370,7 +18370,8 @@ L.nvol_teddy_slim_ssse3_4:
     xor r9d, r9d
     cmp r9, r8
     jae strict near L.nvol_teddy_slim_ssse3_4 + 1366
-    db 0x66, 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L82:
     mov rbx, rdx
     shl rbx, 6
@@ -18425,7 +18426,7 @@ L.nvol_teddy_slim_ssse3_4:
     jb strict near L.nvol_teddy_slim_ssse3_4 + 1184
 ; .L83:
     test rcx, rcx
-    jne strict near L.nvol_teddy_slim_ssse3_4 + 1120
+    jne strict near L.nvol_teddy_slim_ssse3_4 + 1112
 ; .L81:
     mov rdi, -1
 ; .L79:
@@ -18546,21 +18547,21 @@ L.nvol_teddy_slim_ssse3_4:
     jmp strict near L.nvol_teddy_slim_ssse3_4 + 1400
 ; .L67:
     mov r14d, 1
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1020
 ; .L69:
     movzx r13d, byte [r13]
     movzx r14d, byte [r9]
     cmp r13, r14
     sete r14b
     movzx r14d, r14b
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1020
 ; .L71:
     movzx r13d, word [r13]
     movzx r14d, word [r9]
     cmp r13, r14
     sete r14b
     movzx r14d, r14b
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1020
 ; .L65:
     test r14, r14
     je strict short L.nvol_teddy_slim_ssse3_4 + 1733
@@ -18575,22 +18576,22 @@ L.nvol_teddy_slim_ssse3_4:
     movzx r15d, word [r13]
     movzx edx, word [r9]
     cmp r15d, edx
-    jne strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jne strict near L.nvol_teddy_slim_ssse3_4 + 1020
     movzx edx, byte [r13 + 2]
     movzx r13d, byte [r9 + 2]
     cmp edx, r13d
-    jne strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jne strict near L.nvol_teddy_slim_ssse3_4 + 1020
     mov r14d, 1
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1020
 ; .L76:
     xor r14d, r14d
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1028
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1020
 ; .L62:
     mov r11, [rsp + 32]
     sub r9, r11
     shl r9, 8
     or r9, r12
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1066
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 1058
 ; .L90:
     mov r12d, 1
     jmp strict near L.nvol_teddy_slim_ssse3_4 + 1344
@@ -18819,7 +18820,7 @@ L.nvol_teddy_slim_ssse3_4:
     cmp r9, -1
     jne strict near L.nvol_teddy_slim_ssse3_4 + 1725
 ; .L50:
-    jmp strict near L.nvol_teddy_slim_ssse3_4 + 488
+    jmp strict near L.nvol_teddy_slim_ssse3_4 + 480
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
@@ -25983,7 +25984,7 @@ L.nvol_teddy_slim_avx2_4:
     vmovdqa ymm8, [rel NVOL_K3]
     vmovdqa ymm15, [rel NVOL_K4]
     vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm12, [rsp + 224]
+    vmovdqa ymm12, ymm15
     vmovdqa ymm10, ymm12
     vmovdqa ymm11, ymm12
     lea r11, [rdx + 3]
@@ -25996,7 +25997,7 @@ L.nvol_teddy_slim_avx2_4:
     ja strict near L.nvol_teddy_slim_avx2_4 + 455
     mov rcx, rax
     mov rdi, rdx
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     mov r11, [rsp + 256]
     vmovdqu ymm13, [r11]
@@ -27221,7 +27222,7 @@ L.nvol_teddy_fat_avx2_4:
     vmovdqa ymm8, [rel NVOL_K3]
     vmovdqa ymm15, [rel NVOL_K4]
     vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm12, [rsp + 224]
+    vmovdqa ymm12, ymm15
     vmovdqa ymm10, ymm12
     vmovdqa ymm11, ymm12
     lea r11, [rdx + 3]
@@ -27234,7 +27235,7 @@ L.nvol_teddy_fat_avx2_4:
     ja strict near L.nvol_teddy_fat_avx2_4 + 437
     mov rcx, rax
     mov rdi, rdx
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     mov r11, [rsp + 256]
     vbroadcasti128 ymm13, oword [r11]
@@ -33942,7 +33943,7 @@ L.nvol_find_byteset_pair_visit_ssse3:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_ssse3_k1:function hidden 359
+global nvol_find_byteset_pair_visit_ssse3_k1:function hidden 335
 nvol_find_byteset_pair_visit_ssse3_k1:
 L.nvol_find_byteset_pair_visit_ssse3_k1:
     push rbx
@@ -33957,15 +33958,11 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     mov r13, rdx
@@ -33976,8 +33973,8 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 204
-    db 0xf, 0x1f, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 180
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqu xmm15, [rsp]
@@ -33988,15 +33985,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     pand xmm0, xmm1
     pmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k1 + 330
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k1 + 306
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 144
+    jbe strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 120
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 310
+    jae strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 286
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -34011,7 +34008,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     pmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 310
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 286
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -34021,9 +34018,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 310
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 286
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 312
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 288
 ; .L12:
 ; .L10:
 ; .L8:
@@ -34038,7 +34035,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 312
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 288
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -34048,14 +34045,17 @@ L.nvol_find_byteset_pair_visit_ssse3_k1:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 325
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k1 + 301
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k1 + 195
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k1 + 171
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_ssse3_k2:function hidden 542
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_find_byteset_pair_visit_ssse3_k2:function hidden 486
 nvol_find_byteset_pair_visit_ssse3_k2:
 L.nvol_find_byteset_pair_visit_ssse3_k2:
     push rbx
@@ -34070,29 +34070,21 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 64], xmm15
-    movdqu xmm15, [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 64], xmm15
     movzx eax, byte [rdi + 169]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 96], xmm15
-    movdqu xmm15, [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 96], xmm15
     mov r13, rdx
@@ -34103,8 +34095,8 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 340
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 284
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqa xmm1, xmm0
@@ -34123,15 +34115,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     pand xmm1, xmm2
     pmovmskb edx, xmm1
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 513
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 457
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 240
+    jbe strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 184
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 490
+    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 434
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -34154,7 +34146,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     pmovmskb ecx, xmm1
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 490
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 434
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -34164,9 +34156,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 490
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 434
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 492
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 436
 ; .L12:
 ; .L10:
 ; .L8:
@@ -34181,7 +34173,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 492
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 436
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -34191,15 +34183,14 @@ L.nvol_find_byteset_pair_visit_ssse3_k2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 508
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k2 + 452
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 331
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k2 + 275
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_ssse3_k3:function hidden 742
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_find_byteset_pair_visit_ssse3_k3:function hidden 654
 nvol_find_byteset_pair_visit_ssse3_k3:
 L.nvol_find_byteset_pair_visit_ssse3_k3:
     push rbx
@@ -34214,43 +34205,31 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     movzx eax, byte [rdi + 58]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 64], xmm15
-    movdqu xmm15, [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 64], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 96], xmm15
-    movdqu xmm15, [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 96], xmm15
     movzx eax, byte [rdi + 169]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 128], xmm15
-    movdqu xmm15, [rsp + 128]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 128], xmm15
     movzx eax, byte [rdi + 170]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 160], xmm15
-    movdqu xmm15, [rsp + 160]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 160], xmm15
     mov r13, rdx
@@ -34261,8 +34240,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 494
-    db 0xf, 0x1f, 0x40, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 406
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqa xmm1, xmm0
@@ -34289,15 +34269,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     pand xmm1, xmm2
     pmovmskb edx, xmm1
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 713
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 625
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 344
+    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 256
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 690
+    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 602
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -34328,7 +34308,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     pmovmskb ecx, xmm1
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 690
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 602
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -34338,9 +34318,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 690
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 602
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 692
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 604
 ; .L12:
 ; .L10:
 ; .L8:
@@ -34355,7 +34335,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 692
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 604
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -34365,14 +34345,17 @@ L.nvol_find_byteset_pair_visit_ssse3_k3:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 708
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k3 + 620
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 481
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k3 + 393
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_ssse3_k4:function hidden 938
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_find_byteset_pair_visit_ssse3_k4:function hidden 810
 nvol_find_byteset_pair_visit_ssse3_k4:
 L.nvol_find_byteset_pair_visit_ssse3_k4:
     push rbx
@@ -34387,57 +34370,41 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     movzx eax, byte [rdi + 58]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 64], xmm15
-    movdqu xmm15, [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 64], xmm15
     movzx eax, byte [rdi + 59]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 96], xmm15
-    movdqu xmm15, [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 96], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 128], xmm15
-    movdqu xmm15, [rsp + 128]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 128], xmm15
     movzx eax, byte [rdi + 169]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 160], xmm15
-    movdqu xmm15, [rsp + 160]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 160], xmm15
     movzx eax, byte [rdi + 170]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 192], xmm15
-    movdqu xmm15, [rsp + 192]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 192], xmm15
     movzx eax, byte [rdi + 171]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 224], xmm15
-    movdqu xmm15, [rsp + 224]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 224], xmm15
     mov r13, rdx
@@ -34448,8 +34415,8 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 644
-    db 0xf, 0x1f, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 516
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqa xmm1, xmm0
@@ -34484,15 +34451,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     pand xmm1, xmm2
     pmovmskb edx, xmm1
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 909
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 781
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 448
+    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 320
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 886
+    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 758
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -34531,7 +34498,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     pmovmskb ecx, xmm1
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 886
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 758
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -34541,9 +34508,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 886
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 758
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 888
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 760
 ; .L12:
 ; .L10:
 ; .L8:
@@ -34558,7 +34525,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 888
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 760
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -34568,14 +34535,14 @@ L.nvol_find_byteset_pair_visit_ssse3_k4:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 904
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k4 + 776
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 631
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k4 + 503
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x40, 0x0
-global nvol_find_byteset_pair_visit_ssse3_k5:function hidden 1142
+global nvol_find_byteset_pair_visit_ssse3_k5:function hidden 966
 nvol_find_byteset_pair_visit_ssse3_k5:
 L.nvol_find_byteset_pair_visit_ssse3_k5:
     push rbx
@@ -34590,71 +34557,51 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     movzx eax, byte [rdi + 58]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 64], xmm15
-    movdqu xmm15, [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 64], xmm15
     movzx eax, byte [rdi + 59]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 96], xmm15
-    movdqu xmm15, [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 96], xmm15
     movzx eax, byte [rdi + 60]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 128], xmm15
-    movdqu xmm15, [rsp + 128]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 128], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 160], xmm15
-    movdqu xmm15, [rsp + 160]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 160], xmm15
     movzx eax, byte [rdi + 169]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 192], xmm15
-    movdqu xmm15, [rsp + 192]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 192], xmm15
     movzx eax, byte [rdi + 170]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 224], xmm15
-    movdqu xmm15, [rsp + 224]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 224], xmm15
     movzx eax, byte [rdi + 171]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 256], xmm15
-    movdqu xmm15, [rsp + 256]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 256], xmm15
     movzx eax, byte [rdi + 172]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 288], xmm15
-    movdqu xmm15, [rsp + 288]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 288], xmm15
     mov r13, rdx
@@ -34665,9 +34612,8 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 802
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
+    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 626
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqa xmm1, xmm0
@@ -34710,15 +34656,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     pand xmm1, xmm2
     pmovmskb edx, xmm1
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 1113
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 937
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 560
+    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 384
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 1090
+    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 914
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -34765,7 +34711,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     pmovmskb ecx, xmm1
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 1090
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 914
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -34775,9 +34721,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 1090
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 914
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 1092
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 916
 ; .L12:
 ; .L10:
 ; .L8:
@@ -34792,7 +34738,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 1092
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 916
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -34802,13 +34748,18 @@ L.nvol_find_byteset_pair_visit_ssse3_k5:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 1108
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k5 + 932
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 789
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k5 + 613
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
-global nvol_find_byteset_pair_visit_ssse3_k6:function hidden 1330
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_find_byteset_pair_visit_ssse3_k6:function hidden 1122
 nvol_find_byteset_pair_visit_ssse3_k6:
 L.nvol_find_byteset_pair_visit_ssse3_k6:
     push rbx
@@ -34823,85 +34774,61 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     movzx eax, byte [rdi + 56]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp], xmm15
-    movdqu xmm15, [rsp]
     pshufd xmm15, xmm15, 0
     movdqu [rsp], xmm15
     movzx eax, byte [rdi + 57]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 32], xmm15
-    movdqu xmm15, [rsp + 32]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 32], xmm15
     movzx eax, byte [rdi + 58]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 64], xmm15
-    movdqu xmm15, [rsp + 64]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 64], xmm15
     movzx eax, byte [rdi + 59]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 96], xmm15
-    movdqu xmm15, [rsp + 96]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 96], xmm15
     movzx eax, byte [rdi + 60]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 128], xmm15
-    movdqu xmm15, [rsp + 128]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 128], xmm15
     movzx eax, byte [rdi + 61]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 160], xmm15
-    movdqu xmm15, [rsp + 160]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 160], xmm15
     movzx eax, byte [rdi + 168]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 192], xmm15
-    movdqu xmm15, [rsp + 192]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 192], xmm15
     movzx eax, byte [rdi + 169]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 224], xmm15
-    movdqu xmm15, [rsp + 224]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 224], xmm15
     movzx eax, byte [rdi + 170]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 256], xmm15
-    movdqu xmm15, [rsp + 256]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 256], xmm15
     movzx eax, byte [rdi + 171]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 288], xmm15
-    movdqu xmm15, [rsp + 288]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 288], xmm15
     movzx eax, byte [rdi + 172]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 320], xmm15
-    movdqu xmm15, [rsp + 320]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 320], xmm15
     movzx eax, byte [rdi + 173]
     imul eax, eax, 16843009
     movd xmm15, eax
-    movdqu [rsp + 352], xmm15
-    movdqu xmm15, [rsp + 352]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 352], xmm15
     mov r13, rdx
@@ -34912,8 +34839,8 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 944
-    db 0x90
+    ja strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 736
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     movdqu xmm0, [r14 + rbp]
     movdqa xmm1, xmm0
@@ -34964,15 +34891,15 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     pand xmm1, xmm2
     pmovmskb edx, xmm1
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 1301
+    jne strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 1093
 ; .L4:
     add r14, 16
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 656
+    jbe strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 448
 ; .L3:
     lea rax, [r13 + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 1278
+    jae strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 1070
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -35027,7 +34954,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     pmovmskb ecx, xmm1
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1278
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1070
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -35037,9 +34964,9 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1278
+    je strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1070
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1280
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1072
 ; .L12:
 ; .L10:
 ; .L8:
@@ -35054,7 +34981,7 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1280
+    jmp strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1072
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -35064,12 +34991,14 @@ L.nvol_find_byteset_pair_visit_ssse3_k6:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1296
+    jne strict short L.nvol_find_byteset_pair_visit_ssse3_k6 + 1088
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 931
+    jmp strict near L.nvol_find_byteset_pair_visit_ssse3_k6 + 723
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
 global nvol_find_byteset_avx2:function hidden 230
 nvol_find_byteset_avx2:
 L.nvol_find_byteset_avx2:
@@ -39118,7 +39047,7 @@ L.nvol_find_byteset_pair_visit_avx2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_avx2_k1:function hidden 328
+global nvol_find_byteset_pair_visit_avx2_k1:function hidden 304
 nvol_find_byteset_pair_visit_avx2_k1:
 L.nvol_find_byteset_pair_visit_avx2_k1:
     push rbx
@@ -39132,14 +39061,10 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     mov r13, rdx
@@ -39150,8 +39075,8 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 176
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 152
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
 ; .L2:
     vmovdqu ymm15, [rsp]
     vpcmpeqb ymm0, ymm15, [r14 + rbp]
@@ -39160,15 +39085,15 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k1 + 296
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k1 + 272
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 128
+    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 104
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 273
+    jae strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 249
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -39181,7 +39106,7 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 273
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 249
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -39192,9 +39117,9 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 273
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 249
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 275
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 251
 ; .L12:
 ; .L10:
 ; .L8:
@@ -39210,7 +39135,7 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 275
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 251
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -39221,18 +39146,13 @@ L.nvol_find_byteset_pair_visit_avx2_k1:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 291
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k1 + 267
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k1 + 167
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k1 + 143
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0x90
-global nvol_find_byteset_pair_visit_avx2_k2:function hidden 479
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+global nvol_find_byteset_pair_visit_avx2_k2:function hidden 431
 nvol_find_byteset_pair_visit_avx2_k2:
 L.nvol_find_byteset_pair_visit_avx2_k2:
     push rbx
@@ -39246,26 +39166,18 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rdi + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     mov r13, rdx
@@ -39276,8 +39188,8 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 280
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 232
+    db 0xf, 0x1f, 0x0
 ; .L2:
     vmovdqu ymm0, [r14 + rbp]
     vmovdqu ymm15, [rsp]
@@ -39294,15 +39206,15 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 447
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 399
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 192
+    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 144
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 421
+    jae strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 373
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -39323,7 +39235,7 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 421
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 373
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -39334,9 +39246,9 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 421
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 373
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 423
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 375
 ; .L12:
 ; .L10:
 ; .L8:
@@ -39352,7 +39264,7 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 423
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 375
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -39363,15 +39275,13 @@ L.nvol_find_byteset_pair_visit_avx2_k2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 442
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k2 + 394
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 271
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k2 + 223
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
-global nvol_find_byteset_pair_visit_avx2_k3:function hidden 631
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_find_byteset_pair_visit_avx2_k3:function hidden 551
 nvol_find_byteset_pair_visit_avx2_k3:
 L.nvol_find_byteset_pair_visit_avx2_k3:
     push rbx
@@ -39385,38 +39295,26 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rdi + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rdi + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rdi + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     mov r13, rdx
@@ -39427,8 +39325,7 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 396
-    db 0x66, 0x90
+    ja strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 316
 ; .L2:
     vmovdqu ymm0, [r14 + rbp]
     vmovdqu ymm15, [rsp]
@@ -39451,15 +39348,15 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 599
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 519
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 272
+    jbe strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 192
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 573
+    jae strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 493
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -39486,7 +39383,7 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 573
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 493
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -39497,9 +39394,9 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 573
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 493
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 575
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 495
 ; .L12:
 ; .L10:
 ; .L8:
@@ -39515,7 +39412,7 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 575
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 495
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -39526,12 +39423,14 @@ L.nvol_find_byteset_pair_visit_avx2_k3:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 594
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k3 + 514
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 387
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k3 + 307
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_find_byteset_pair_visit_avx2_k4:function hidden 795
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+global nvol_find_byteset_pair_visit_avx2_k4:function hidden 675
 nvol_find_byteset_pair_visit_avx2_k4:
 L.nvol_find_byteset_pair_visit_avx2_k4:
     push rbx
@@ -39545,50 +39444,34 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rdi + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rdi + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rdi + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rdi + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rdi + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     mov r13, rdx
@@ -39599,8 +39482,8 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 524
-    db 0xf, 0x1f, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 404
+    db 0x90
 ; .L2:
     vmovdqu ymm0, [r14 + rbp]
     vmovdqu ymm15, [rsp]
@@ -39629,15 +39512,15 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 763
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 643
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 360
+    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 240
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 737
+    jae strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 617
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -39670,7 +39553,7 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 737
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 617
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -39681,9 +39564,9 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 737
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 617
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 739
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 619
 ; .L12:
 ; .L10:
 ; .L8:
@@ -39699,7 +39582,7 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 739
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 619
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -39710,16 +39593,15 @@ L.nvol_find_byteset_pair_visit_avx2_k4:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 758
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k4 + 638
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 511
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k4 + 391
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
-global nvol_find_byteset_pair_visit_avx2_k5:function hidden 955
+    db 0x66, 0x90
+global nvol_find_byteset_pair_visit_avx2_k5:function hidden 795
 nvol_find_byteset_pair_visit_avx2_k5:
 L.nvol_find_byteset_pair_visit_avx2_k5:
     push rbx
@@ -39733,62 +39615,42 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rdi + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rdi + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rdi + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rdi + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rdi + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rdi + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rdi + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 288], ymm15
     mov r13, rdx
@@ -39799,8 +39661,8 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 648
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 488
+    db 0x66, 0x90
 ; .L2:
     vmovdqu ymm0, [r14 + rbp]
     vmovdqu ymm15, [rsp]
@@ -39835,15 +39697,15 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 923
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 763
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 448
+    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 288
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 897
+    jae strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 737
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -39882,7 +39744,7 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 897
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 737
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -39893,9 +39755,9 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 897
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 737
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 899
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 739
 ; .L12:
 ; .L10:
 ; .L8:
@@ -39911,7 +39773,7 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 899
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 739
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -39922,12 +39784,16 @@ L.nvol_find_byteset_pair_visit_avx2_k5:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 918
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k5 + 758
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 635
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k5 + 475
 
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
-global nvol_find_byteset_pair_visit_avx2_k6:function hidden 1107
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+global nvol_find_byteset_pair_visit_avx2_k6:function hidden 915
 nvol_find_byteset_pair_visit_avx2_k6:
 L.nvol_find_byteset_pair_visit_avx2_k6:
     push rbx
@@ -39941,74 +39807,50 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     mov r12, qword [rdi + 232]
     movzx eax, byte [rdi + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rdi + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rdi + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rdi + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rdi + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rdi + 61]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rdi + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rdi + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rdi + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rdi + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 288], ymm15
     movzx eax, byte [rdi + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 320], ymm15
-    vmovdqu ymm15, [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 320], ymm15
     movzx eax, byte [rdi + 173]
     vmovd xmm15, eax
-    vmovdqu [rsp + 352], ymm15
-    vmovdqu ymm15, [rsp + 352]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 352], ymm15
     mov r13, rdx
@@ -40019,8 +39861,8 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     sub r13, rax
     mov r14, rsi
     cmp r14, r13
-    ja strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 764
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 572
+    db 0xf, 0x1f, 0x0
 ; .L2:
     vmovdqu ymm0, [r14 + rbp]
     vmovdqu ymm15, [rsp]
@@ -40061,15 +39903,15 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 1075
+    jne strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 883
 ; .L4:
     add r14, 32
     cmp r14, r13
-    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 528
+    jbe strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 336
 ; .L3:
     lea rax, [r13 + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 1049
+    jae strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 857
     sub r14, r13
     mov eax, 4294967295
     mov rcx, r14
@@ -40114,7 +39956,7 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 1049
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 857
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
     mov rsi, r13
@@ -40125,9 +39967,9 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 1049
+    je strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 857
     mov rax, r13
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 1051
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 859
 ; .L12:
 ; .L10:
 ; .L8:
@@ -40143,7 +39985,7 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     ret
 ; .L7:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 1051
+    jmp strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 859
 ; .Lrare1:
     mov rax, qword [rbx]
     mov rdi, qword [rbx + 8]
@@ -40154,9 +39996,9 @@ L.nvol_find_byteset_pair_visit_avx2_k6:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 1070
+    jne strict short L.nvol_find_byteset_pair_visit_avx2_k6 + 878
 ; .L6:
-    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 751
+    jmp strict near L.nvol_find_byteset_pair_visit_avx2_k6 + 559
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
@@ -48420,7 +48262,7 @@ L.nvol_find_byteset_pair_mask_entry_avx2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x0
-global nvol_find_byteset_pair_visit_entry_avx2:function hidden 10083
+global nvol_find_byteset_pair_visit_entry_avx2:function hidden 8867
 nvol_find_byteset_pair_visit_entry_avx2:
 L.nvol_find_byteset_pair_visit_entry_avx2:
     push rbx
@@ -48442,7 +48284,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 60
 ; .L4:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L2:
     sub r13, rcx
     cmp r13, 16
@@ -48458,7 +48300,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     cmp rax, rcx
     jae strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 119
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L7:
     mov r14, rdx
     sub r14, rcx
@@ -48478,31 +48320,27 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     shr rax, 4
     and rax, 7
     bt ecx, eax
-    jb strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9515
+    jb strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8299
 ; .L11:
     add r15, 1
     cmp r15, r14
     jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 136
 ; .L10:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L5:
     cmp r13, 32
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4792
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4184
     cmp r12, 1
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 482
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 458
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     mov rbx, rdx
@@ -48513,8 +48351,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 376
-    db 0xf, 0x1f, 0x40, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 352
+    db 0x66, 0x90
 ; .L21:
     vmovdqu ymm15, [rsp]
     vpcmpeqb xmm0, xmm15, [r14 + r12]
@@ -48523,15 +48361,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9565
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8349
 ; .L23:
     add r14, 16
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 328
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 304
 ; .L22:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 475
+    jae strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 451
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -48544,7 +48382,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 475
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 451
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -48555,41 +48393,33 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 475
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 451
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L31:
 ; .L29:
 ; .L27:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L19:
     cmp r12, 2
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 902
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 830
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 96], ymm15
     mov rbx, rdx
@@ -48600,8 +48430,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 752
-    db 0xf, 0x1f, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 680
+    db 0x90
 ; .L35:
     vmovdqu xmm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -48618,15 +48448,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9602
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8386
 ; .L37:
     add r14, 16
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 664
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 592
 ; .L36:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 895
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 823
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -48647,7 +48477,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 895
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 823
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -48658,53 +48488,41 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 895
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 823
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L45:
 ; .L43:
 ; .L41:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L33:
     cmp r12, 3
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1478
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1334
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 160], ymm15
     mov rbx, rdx
@@ -48715,7 +48533,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1292
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1148
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L49:
     vmovdqu xmm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -48738,15 +48558,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9639
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8423
 ; .L51:
     add r14, 16
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1168
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1024
 ; .L50:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1471
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1327
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -48773,7 +48593,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1471
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1327
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -48784,65 +48604,49 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1471
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1327
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L59:
 ; .L57:
 ; .L55:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L47:
     cmp r12, 4
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2218
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1954
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 224], ymm15
     mov rbx, rdx
@@ -48853,8 +48657,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1996
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1732
+    db 0xf, 0x1f, 0x0
 ; .L63:
     vmovdqu xmm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -48883,15 +48687,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9676
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8460
 ; .L65:
     add r14, 16
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1832
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1568
 ; .L64:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2211
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1947
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -48924,7 +48728,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 2211
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1947
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -48935,77 +48739,57 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 2211
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 1947
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L73:
 ; .L71:
 ; .L69:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L61:
     cmp r12, 5
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3114
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2698
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rbx + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 288], ymm15
     mov rbx, rdx
@@ -49016,8 +48800,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2856
-    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2440
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L77:
     vmovdqu xmm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -49052,15 +48836,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9713
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8497
 ; .L79:
     add r14, 16
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2656
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2240
 ; .L78:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3107
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2691
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49099,7 +48883,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 3107
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 2691
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49110,89 +48894,65 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 3107
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 2691
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L87:
 ; .L85:
 ; .L83:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L75:
     cmp r12, 6
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4162
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3554
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 61]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 288], ymm15
     movzx eax, byte [rbx + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 320], ymm15
-    vmovdqu ymm15, [rsp + 320]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 320], ymm15
     movzx eax, byte [rbx + 173]
     vmovd xmm15, eax
-    vmovdqu [rsp + 352], ymm15
-    vmovdqu ymm15, [rsp + 352]
     vpbroadcastb xmm15, xmm15
     vmovdqu [rsp + 352], ymm15
     mov rbx, rdx
@@ -49203,8 +48963,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3868
-    db 0xf, 0x1f, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3260
+    db 0x90
 ; .L91:
     vmovdqu xmm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -49245,15 +49005,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9750
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8534
 ; .L93:
     add r14, 16
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3632
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3024
 ; .L92:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4155
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3547
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49298,7 +49058,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4155
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 3547
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49309,14 +49069,14 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4155
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 3547
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L101:
 ; .L99:
 ; .L97:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L89:
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
@@ -49344,7 +49104,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4538
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3930
     db 0x66, 0x90
 ; .L103:
     vmovdqu xmm0, [r14 + r12]
@@ -49382,15 +49142,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand xmm0, xmm0, xmm1
     vpmovmskb edx, xmm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9787
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8571
 ; .L105:
     add r14, 16
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4320
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3712
 ; .L104:
     lea rax, [rbx + 16]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4785
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4177
     vmovdqu ymm3, [rsp + 192]
     vmovdqu ymm4, [rsp + 224]
     sub r14, rbx
@@ -49429,7 +49189,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, xmm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4785
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4177
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49440,29 +49200,25 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4785
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4177
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L113:
 ; .L111:
 ; .L109:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L17:
     cmp r12, 1
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5066
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4434
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     mov rbx, rdx
@@ -49473,8 +49229,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4960
-    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4328
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L117:
     vmovdqu ymm15, [rsp]
     vpcmpeqb ymm0, ymm15, [r14 + r12]
@@ -49483,15 +49239,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9824
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8608
 ; .L119:
     add r14, 32
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4912
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4280
 ; .L118:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5059
+    jae strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4427
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49504,7 +49260,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5059
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4427
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49515,41 +49271,33 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5059
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4427
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L127:
 ; .L125:
 ; .L123:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L115:
     cmp r12, 2
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5486
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4814
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     mov rbx, rdx
@@ -49560,8 +49308,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5336
-    db 0xf, 0x1f, 0x0
+    ja strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4664
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L131:
     vmovdqu ymm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -49578,15 +49326,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9861
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8645
 ; .L133:
     add r14, 32
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5248
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4576
 ; .L132:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5479
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4807
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49607,7 +49355,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5479
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4807
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49618,53 +49366,41 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5479
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 4807
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L141:
 ; .L139:
 ; .L137:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L129:
     cmp r12, 3
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6070
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5318
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     mov rbx, rdx
@@ -49675,8 +49411,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5884
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5132
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L145:
     vmovdqu ymm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -49699,15 +49436,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9898
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8682
 ; .L147:
     add r14, 32
     cmp r14, rbx
-    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5760
+    jbe strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5008
 ; .L146:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6063
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5311
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49734,7 +49471,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6063
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5311
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49745,65 +49482,49 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6063
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5311
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L155:
 ; .L153:
 ; .L151:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L143:
     cmp r12, 4
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6810
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5938
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     mov rbx, rdx
@@ -49814,8 +49535,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6588
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5716
+    db 0xf, 0x1f, 0x0
 ; .L159:
     vmovdqu ymm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -49844,15 +49565,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9935
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8719
 ; .L161:
     add r14, 32
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6424
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5552
 ; .L160:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6803
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5931
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -49885,7 +49606,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6803
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5931
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -49896,77 +49617,57 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6803
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 5931
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L169:
 ; .L167:
 ; .L165:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L157:
     cmp r12, 5
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7706
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6682
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rbx + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 288], ymm15
     mov rbx, rdx
@@ -49977,8 +49678,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7448
-    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6424
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L173:
     vmovdqu ymm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -50013,15 +49714,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9972
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8756
 ; .L175:
     add r14, 32
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7248
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6224
 ; .L174:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7699
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6675
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -50060,7 +49761,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 7699
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6675
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -50071,89 +49772,65 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 7699
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 6675
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L183:
 ; .L181:
 ; .L179:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L171:
     cmp r12, 6
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8754
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7538
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
     movzx eax, byte [rbx + 56]
     vmovd xmm15, eax
-    vmovdqu [rsp], ymm15
-    vmovdqu ymm15, [rsp]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp], ymm15
     movzx eax, byte [rbx + 57]
     vmovd xmm15, eax
-    vmovdqu [rsp + 32], ymm15
-    vmovdqu ymm15, [rsp + 32]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 32], ymm15
     movzx eax, byte [rbx + 58]
     vmovd xmm15, eax
-    vmovdqu [rsp + 64], ymm15
-    vmovdqu ymm15, [rsp + 64]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 64], ymm15
     movzx eax, byte [rbx + 59]
     vmovd xmm15, eax
-    vmovdqu [rsp + 96], ymm15
-    vmovdqu ymm15, [rsp + 96]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 96], ymm15
     movzx eax, byte [rbx + 60]
     vmovd xmm15, eax
-    vmovdqu [rsp + 128], ymm15
-    vmovdqu ymm15, [rsp + 128]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 128], ymm15
     movzx eax, byte [rbx + 61]
     vmovd xmm15, eax
-    vmovdqu [rsp + 160], ymm15
-    vmovdqu ymm15, [rsp + 160]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 160], ymm15
     movzx eax, byte [rbx + 168]
     vmovd xmm15, eax
-    vmovdqu [rsp + 192], ymm15
-    vmovdqu ymm15, [rsp + 192]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 192], ymm15
     movzx eax, byte [rbx + 169]
     vmovd xmm15, eax
-    vmovdqu [rsp + 224], ymm15
-    vmovdqu ymm15, [rsp + 224]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 224], ymm15
     movzx eax, byte [rbx + 170]
     vmovd xmm15, eax
-    vmovdqu [rsp + 256], ymm15
-    vmovdqu ymm15, [rsp + 256]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 256], ymm15
     movzx eax, byte [rbx + 171]
     vmovd xmm15, eax
-    vmovdqu [rsp + 288], ymm15
-    vmovdqu ymm15, [rsp + 288]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 288], ymm15
     movzx eax, byte [rbx + 172]
     vmovd xmm15, eax
-    vmovdqu [rsp + 320], ymm15
-    vmovdqu ymm15, [rsp + 320]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 320], ymm15
     movzx eax, byte [rbx + 173]
     vmovd xmm15, eax
-    vmovdqu [rsp + 352], ymm15
-    vmovdqu ymm15, [rsp + 352]
     vpbroadcastb ymm15, xmm15
     vmovdqu [rsp + 352], ymm15
     mov rbx, rdx
@@ -50164,8 +49841,8 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8460
-    db 0xf, 0x1f, 0x0
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7244
+    db 0x90
 ; .L187:
     vmovdqu ymm0, [r14 + r12]
     vmovdqu ymm15, [rsp]
@@ -50206,15 +49883,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 10009
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8793
 ; .L189:
     add r14, 32
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8224
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7008
 ; .L188:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8747
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7531
     sub r14, rbx
     mov eax, 4294967295
     mov rcx, r14
@@ -50259,7 +49936,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8747
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 7531
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -50270,14 +49947,14 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8747
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 7531
     mov rax, rbx
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L197:
 ; .L195:
 ; .L193:
     xor eax, eax
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L185:
     mov r12, qword [rbx + 224]
     mov r13, qword [rbx + 232]
@@ -50305,7 +49982,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     sub rbx, rax
     mov r14, rsi
     cmp r14, rbx
-    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9138
+    ja strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7922
     db 0xf, 0x1f, 0x40, 0x0
 ; .L199:
     vmovdqu ymm0, [r14 + r12]
@@ -50343,15 +50020,15 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpand ymm0, ymm0, ymm1
     vpmovmskb edx, ymm0
     test edx, edx
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 10046
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8830
 ; .L201:
     add r14, 32
     cmp r14, rbx
-    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8920
+    jbe strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7704
 ; .L200:
     lea rax, [rbx + 32]
     cmp r14, rax
-    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9382
+    jae strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8166
     vmovdqu ymm3, [rsp + 192]
     vmovdqu ymm4, [rsp + 224]
     sub r14, rbx
@@ -50390,7 +50067,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     vpmovmskb ecx, ymm0
     and rcx, rax
     test ecx, ecx
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9382
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8166
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
     mov rsi, rbx
@@ -50401,9 +50078,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9382
+    je strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8166
     mov rax, rbx
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L209:
 ; .L207:
 ; .L205:
@@ -50420,49 +50097,49 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     ret
 ; .L16:
     mov rax, r15
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L26:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L40:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L54:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L68:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L82:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L96:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L108:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L122:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L136:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L150:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L164:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L178:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L192:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .L204:
     mov rax, r14
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9384
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8168
 ; .Lrare1:
     mov edx, 1
     mov rax, qword [rbp]
@@ -50474,9 +50151,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9405
+    jne strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8189
 ; .L15:
-    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9560
+    jmp strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8344
 ; .Lrare2:
     movzx eax, byte [r15 + r13]
     mov rcx, rax
@@ -50489,7 +50166,7 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     shr rax, 4
     and rax, 7
     bt ecx, eax
-    jb strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 9480
+    jb strict short L.nvol_find_byteset_pair_visit_entry_avx2 + 8264
 ; .L13:
     jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 184
 ; .Lrare3:
@@ -50502,9 +50179,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9410
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8194
 ; .L25:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 367
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 343
 ; .Lrare4:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50515,9 +50192,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9415
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8199
 ; .L39:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 743
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 671
 ; .Lrare5:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50528,9 +50205,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9420
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8204
 ; .L53:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1283
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1139
 ; .Lrare6:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50541,9 +50218,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9425
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8209
 ; .L67:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1983
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 1719
 ; .Lrare7:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50554,9 +50231,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9430
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8214
 ; .L81:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2843
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 2427
 ; .Lrare8:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50567,9 +50244,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9435
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8219
 ; .L95:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3855
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3247
 ; .Lrare9:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50580,9 +50257,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9440
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8224
 ; .L107:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4525
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 3917
 ; .Lrare10:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50593,9 +50270,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9445
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8229
 ; .L121:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4951
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4319
 ; .Lrare11:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50606,9 +50283,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9450
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8234
 ; .L135:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5327
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 4655
 ; .Lrare12:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50619,9 +50296,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9455
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8239
 ; .L149:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5875
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5123
 ; .Lrare13:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50632,9 +50309,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9460
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8244
 ; .L163:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6575
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 5703
 ; .Lrare14:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50645,9 +50322,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9465
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8249
 ; .L177:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7435
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 6411
 ; .Lrare15:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50658,9 +50335,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9470
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8254
 ; .L191:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8447
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7231
 ; .Lrare16:
     mov rax, qword [rbp]
     mov rdi, qword [rbp + 8]
@@ -50671,9 +50348,9 @@ L.nvol_find_byteset_pair_visit_entry_avx2:
     setne al
     movzx eax, al
     test eax, eax
-    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9475
+    jne strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 8259
 ; .L203:
-    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 9125
+    jmp strict near L.nvol_find_byteset_pair_visit_entry_avx2 + 7909
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
@@ -53492,7 +53169,7 @@ L.nvol_wipe:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
-global nvol_chacha_core_sse2:function hidden 10638
+global nvol_chacha_core_sse2:function hidden 9774
 nvol_chacha_core_sse2:
 L.nvol_chacha_core_sse2:
     push rbx
@@ -53794,89 +53471,67 @@ L.nvol_chacha_core_sse2:
     movdqu [rsp + 640], xmm15
     mov r11, [rsp + 160]
     movd xmm15, r11d
-    movdqu [rsp + 672], xmm15
-    movdqu xmm15, [rsp + 672]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 672], xmm15
     mov r11, [rsp + 192]
     movd xmm15, r11d
-    movdqu [rsp + 704], xmm15
-    movdqu xmm15, [rsp + 704]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 704], xmm15
     mov r11, [rsp + 224]
     movd xmm15, r11d
-    movdqu [rsp + 736], xmm15
-    movdqu xmm15, [rsp + 736]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 736], xmm15
     mov r11, [rsp + 256]
     movd xmm15, r11d
-    movdqu [rsp + 768], xmm15
-    movdqu xmm15, [rsp + 768]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 768], xmm15
     mov r11, [rsp + 288]
     movd xmm15, r11d
-    movdqu [rsp + 800], xmm15
-    movdqu xmm15, [rsp + 800]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 800], xmm15
     mov r11, [rsp + 320]
     movd xmm15, r11d
-    movdqu [rsp + 832], xmm15
-    movdqu xmm15, [rsp + 832]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 832], xmm15
     mov r11, [rsp + 352]
     movd xmm15, r11d
-    movdqu [rsp + 864], xmm15
-    movdqu xmm15, [rsp + 864]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 864], xmm15
     mov r11, [rsp + 384]
     movd xmm15, r11d
-    movdqu [rsp + 896], xmm15
-    movdqu xmm15, [rsp + 896]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 896], xmm15
     mov r11, [rsp + 480]
     movd xmm15, r11d
-    movdqu [rsp + 928], xmm15
-    movdqu xmm15, [rsp + 928]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 928], xmm15
     mov r11, [rsp + 512]
     movd xmm15, r11d
-    movdqu [rsp + 960], xmm15
-    movdqu xmm15, [rsp + 960]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 960], xmm15
     movdqa xmm15, [rel NVOL_K13]
     movdqu [rsp + 992], xmm15
     mov r11, [rsp + 64]
     cmp r11, 256
-    jb strict near L.nvol_chacha_core_sse2 + 5476
+    jb strict near L.nvol_chacha_core_sse2 + 4604
     mov esi, 4294967292
     mov r11, [rsp + 416]
     cmp r11d, esi
-    ja strict near L.nvol_chacha_core_sse2 + 5476
+    ja strict near L.nvol_chacha_core_sse2 + 4604
     mov rax, qword [rsp + 544]
     mov rcx, qword [rsp + 576]
-    db 0x66, 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
     pshufd xmm0, xmm0, 0
-    movdqu [rsp + 1024], xmm0
-    movdqu xmm15, [rsp + 1024]
+    movdqa xmm15, xmm0
     movdqu xmm14, [rsp + 992]
     paddd xmm15, xmm14
     movdqu [rsp + 1024], xmm15
     mov r11, [rsp + 448]
     movd xmm15, r11d
-    movdqu [rsp + 1056], xmm15
-    movdqu xmm15, [rsp + 1056]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 1056], xmm15
     movdqu xmm2, [rsp + 96]
@@ -53901,9 +53556,8 @@ L.nvol_chacha_core_sse2:
     movdqu xmm12, [rsp + 960]
     xor esi, esi
     cmp esi, ecx
-    jae strict near L.nvol_chacha_core_sse2 + 4412
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
+    jae strict near L.nvol_chacha_core_sse2 + 3540
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
@@ -53914,11 +53568,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm0, xmm11
     por xmm0, xmm10
     movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm0
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -53934,12 +53584,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm0, xmm10
     por xmm0, xmm11
-    movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm0
     movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -53956,11 +53602,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm1, xmm10
     por xmm1, xmm11
     movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm1
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -53976,12 +53618,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm1, xmm10
     por xmm1, xmm11
-    movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm1
     movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -53998,11 +53636,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm13, xmm10
     por xmm13, xmm11
     movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm13
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -54018,12 +53652,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm13, xmm10
     por xmm13, xmm11
-    movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm13
     movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -54040,11 +53670,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm12, xmm10
     por xmm12, xmm11
     movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm12
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -54060,12 +53686,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm12, xmm10
     por xmm12, xmm11
-    movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm12
     movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -54082,11 +53704,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm12, xmm10
     por xmm12, xmm11
     movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm12
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -54102,12 +53720,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm12, xmm10
     por xmm12, xmm11
-    movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm12
     movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -54124,11 +53738,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm0, xmm10
     por xmm0, xmm11
     movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm0
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -54144,12 +53754,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm0, xmm10
     por xmm0, xmm11
-    movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm0
     movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -54166,11 +53772,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm1, xmm10
     por xmm1, xmm11
     movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm1
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -54186,12 +53788,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm1, xmm10
     por xmm1, xmm11
-    movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm1
     movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -54208,11 +53806,7 @@ L.nvol_chacha_core_sse2:
     movdqa xmm13, xmm10
     por xmm13, xmm11
     movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm13
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -54228,12 +53822,8 @@ L.nvol_chacha_core_sse2:
     psrld xmm11, 24
     movdqa xmm13, xmm10
     por xmm13, xmm11
-    movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm13
     movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -54243,7 +53833,7 @@ L.nvol_chacha_core_sse2:
     por xmm6, xmm11
     add rsi, 2
     cmp esi, ecx
-    jb strict near L.nvol_chacha_core_sse2 + 2272
+    jb strict near L.nvol_chacha_core_sse2 + 2040
 ; .L15:
     movdqu xmm15, [rsp + 96]
     paddd xmm2, xmm15
@@ -54422,25 +54012,25 @@ L.nvol_chacha_core_sse2:
     add r11d, 4
     mov [rsp + 416], r11
     cmp r11d, 4
-    jae strict short L.nvol_chacha_core_sse2 + 5440
+    jae strict short L.nvol_chacha_core_sse2 + 4568
     test eax, eax
-    je strict short L.nvol_chacha_core_sse2 + 5440
+    je strict short L.nvol_chacha_core_sse2 + 4568
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L16:
     mov r11, [rsp + 64]
     cmp r11, 256
-    jb strict short L.nvol_chacha_core_sse2 + 5476
+    jb strict short L.nvol_chacha_core_sse2 + 4604
     mov esi, 4294967292
     mov r11, [rsp + 416]
     cmp r11d, esi
-    jbe strict near L.nvol_chacha_core_sse2 + 1952
+    jbe strict near L.nvol_chacha_core_sse2 + 1760
 ; .L18:
 ; .L13:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict near L.nvol_chacha_core_sse2 + 6824
+    jb strict near L.nvol_chacha_core_sse2 + 5960
     db 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L19:
     mov esi, 1634760805
@@ -54466,7 +54056,8 @@ L.nvol_chacha_core_sse2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_sse2 + 6151
+    jae strict near L.nvol_chacha_core_sse2 + 5287
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L21:
     add esi, r12d
     xor rcx, rsi
@@ -54613,7 +54204,7 @@ L.nvol_chacha_core_sse2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_sse2 + 5664
+    jb strict near L.nvol_chacha_core_sse2 + 4800
 ; .L22:
     add esi, 1634760805
     add r13d, 857760878
@@ -54748,21 +54339,21 @@ L.nvol_chacha_core_sse2:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae strict short L.nvol_chacha_core_sse2 + 6809
+    jae strict short L.nvol_chacha_core_sse2 + 5945
     mov r11, [rsp + 544]
     test r11d, r11d
-    je strict short L.nvol_chacha_core_sse2 + 6809
+    je strict short L.nvol_chacha_core_sse2 + 5945
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L23:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae strict near L.nvol_chacha_core_sse2 + 5496
+    jae strict near L.nvol_chacha_core_sse2 + 4624
 ; .L20:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict near L.nvol_chacha_core_sse2 + 10618
+    jbe strict near L.nvol_chacha_core_sse2 + 9754
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -54786,7 +54377,7 @@ L.nvol_chacha_core_sse2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_sse2 + 7521
+    jae strict near L.nvol_chacha_core_sse2 + 6657
     db 0xf, 0x1f, 0x40, 0x0
 ; .L27:
     add eax, edi
@@ -54934,7 +54525,7 @@ L.nvol_chacha_core_sse2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_sse2 + 7008
+    jb strict near L.nvol_chacha_core_sse2 + 6144
 ; .L28:
     add eax, 1634760805
     add ecx, 857760878
@@ -54976,7 +54567,7 @@ L.nvol_chacha_core_sse2:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict short L.nvol_chacha_core_sse2 + 7780
+    jbe strict short L.nvol_chacha_core_sse2 + 6916
     mov r11, [rsp + 32]
     movzx r12d, byte [r11]
     mov r13, rax
@@ -54987,7 +54578,7 @@ L.nvol_chacha_core_sse2:
 ; .L29:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe strict short L.nvol_chacha_core_sse2 + 7826
+    jbe strict short L.nvol_chacha_core_sse2 + 6962
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 1]
     mov r13, rax
@@ -54999,7 +54590,7 @@ L.nvol_chacha_core_sse2:
 ; .L31:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe strict short L.nvol_chacha_core_sse2 + 7872
+    jbe strict short L.nvol_chacha_core_sse2 + 7008
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 2]
     mov r13, rax
@@ -55011,7 +54602,7 @@ L.nvol_chacha_core_sse2:
 ; .L33:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe strict short L.nvol_chacha_core_sse2 + 7913
+    jbe strict short L.nvol_chacha_core_sse2 + 7049
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 3]
     shr rax, 24
@@ -55022,7 +54613,7 @@ L.nvol_chacha_core_sse2:
 ; .L35:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe strict short L.nvol_chacha_core_sse2 + 7955
+    jbe strict short L.nvol_chacha_core_sse2 + 7091
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 4]
     mov r12, rcx
@@ -55033,7 +54624,7 @@ L.nvol_chacha_core_sse2:
 ; .L37:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe strict short L.nvol_chacha_core_sse2 + 8001
+    jbe strict short L.nvol_chacha_core_sse2 + 7137
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 5]
     mov r12, rcx
@@ -55045,7 +54636,7 @@ L.nvol_chacha_core_sse2:
 ; .L39:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe strict short L.nvol_chacha_core_sse2 + 8047
+    jbe strict short L.nvol_chacha_core_sse2 + 7183
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 6]
     mov r12, rcx
@@ -55057,7 +54648,7 @@ L.nvol_chacha_core_sse2:
 ; .L41:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe strict short L.nvol_chacha_core_sse2 + 8089
+    jbe strict short L.nvol_chacha_core_sse2 + 7225
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 7]
     shr rcx, 24
@@ -55068,7 +54659,7 @@ L.nvol_chacha_core_sse2:
 ; .L43:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe strict short L.nvol_chacha_core_sse2 + 8130
+    jbe strict short L.nvol_chacha_core_sse2 + 7266
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 8]
     mov rcx, rdx
@@ -55079,7 +54670,7 @@ L.nvol_chacha_core_sse2:
 ; .L45:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe strict short L.nvol_chacha_core_sse2 + 8175
+    jbe strict short L.nvol_chacha_core_sse2 + 7311
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 9]
     mov rcx, rdx
@@ -55091,7 +54682,7 @@ L.nvol_chacha_core_sse2:
 ; .L47:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe strict short L.nvol_chacha_core_sse2 + 8220
+    jbe strict short L.nvol_chacha_core_sse2 + 7356
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 10]
     mov rcx, rdx
@@ -55103,7 +54694,7 @@ L.nvol_chacha_core_sse2:
 ; .L49:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe strict short L.nvol_chacha_core_sse2 + 8262
+    jbe strict short L.nvol_chacha_core_sse2 + 7398
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 11]
     shr rdx, 24
@@ -55114,7 +54705,7 @@ L.nvol_chacha_core_sse2:
 ; .L51:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe strict short L.nvol_chacha_core_sse2 + 8303
+    jbe strict short L.nvol_chacha_core_sse2 + 7439
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 12]
     mov rcx, rsi
@@ -55125,7 +54716,7 @@ L.nvol_chacha_core_sse2:
 ; .L53:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe strict short L.nvol_chacha_core_sse2 + 8348
+    jbe strict short L.nvol_chacha_core_sse2 + 7484
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 13]
     mov rcx, rsi
@@ -55137,7 +54728,7 @@ L.nvol_chacha_core_sse2:
 ; .L55:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe strict short L.nvol_chacha_core_sse2 + 8393
+    jbe strict short L.nvol_chacha_core_sse2 + 7529
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 14]
     mov rcx, rsi
@@ -55149,7 +54740,7 @@ L.nvol_chacha_core_sse2:
 ; .L57:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe strict short L.nvol_chacha_core_sse2 + 8435
+    jbe strict short L.nvol_chacha_core_sse2 + 7571
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 15]
     shr rsi, 24
@@ -55160,7 +54751,7 @@ L.nvol_chacha_core_sse2:
 ; .L59:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe strict short L.nvol_chacha_core_sse2 + 8476
+    jbe strict short L.nvol_chacha_core_sse2 + 7612
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 16]
     mov rcx, rdi
@@ -55171,7 +54762,7 @@ L.nvol_chacha_core_sse2:
 ; .L61:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe strict short L.nvol_chacha_core_sse2 + 8521
+    jbe strict short L.nvol_chacha_core_sse2 + 7657
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 17]
     mov rcx, rdi
@@ -55183,7 +54774,7 @@ L.nvol_chacha_core_sse2:
 ; .L63:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe strict short L.nvol_chacha_core_sse2 + 8566
+    jbe strict short L.nvol_chacha_core_sse2 + 7702
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 18]
     mov rcx, rdi
@@ -55195,7 +54786,7 @@ L.nvol_chacha_core_sse2:
 ; .L65:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe strict short L.nvol_chacha_core_sse2 + 8608
+    jbe strict short L.nvol_chacha_core_sse2 + 7744
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 19]
     shr rdi, 24
@@ -55206,7 +54797,7 @@ L.nvol_chacha_core_sse2:
 ; .L67:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe strict short L.nvol_chacha_core_sse2 + 8649
+    jbe strict short L.nvol_chacha_core_sse2 + 7785
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 20]
     mov rcx, r8
@@ -55217,7 +54808,7 @@ L.nvol_chacha_core_sse2:
 ; .L69:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe strict short L.nvol_chacha_core_sse2 + 8694
+    jbe strict short L.nvol_chacha_core_sse2 + 7830
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 21]
     mov rcx, r8
@@ -55229,7 +54820,7 @@ L.nvol_chacha_core_sse2:
 ; .L71:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe strict short L.nvol_chacha_core_sse2 + 8739
+    jbe strict short L.nvol_chacha_core_sse2 + 7875
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 22]
     mov rcx, r8
@@ -55241,7 +54832,7 @@ L.nvol_chacha_core_sse2:
 ; .L73:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe strict short L.nvol_chacha_core_sse2 + 8782
+    jbe strict short L.nvol_chacha_core_sse2 + 7918
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 23]
     shr r8, 24
@@ -55252,7 +54843,7 @@ L.nvol_chacha_core_sse2:
 ; .L75:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe strict short L.nvol_chacha_core_sse2 + 8823
+    jbe strict short L.nvol_chacha_core_sse2 + 7959
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 24]
     mov rcx, r9
@@ -55263,7 +54854,7 @@ L.nvol_chacha_core_sse2:
 ; .L77:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe strict short L.nvol_chacha_core_sse2 + 8868
+    jbe strict short L.nvol_chacha_core_sse2 + 8004
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 25]
     mov rcx, r9
@@ -55275,7 +54866,7 @@ L.nvol_chacha_core_sse2:
 ; .L79:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe strict short L.nvol_chacha_core_sse2 + 8913
+    jbe strict short L.nvol_chacha_core_sse2 + 8049
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 26]
     mov rcx, r9
@@ -55287,7 +54878,7 @@ L.nvol_chacha_core_sse2:
 ; .L81:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe strict short L.nvol_chacha_core_sse2 + 8956
+    jbe strict short L.nvol_chacha_core_sse2 + 8092
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 27]
     shr r9, 24
@@ -55298,7 +54889,7 @@ L.nvol_chacha_core_sse2:
 ; .L83:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe strict short L.nvol_chacha_core_sse2 + 8997
+    jbe strict short L.nvol_chacha_core_sse2 + 8133
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 28]
     mov rcx, rbx
@@ -55309,7 +54900,7 @@ L.nvol_chacha_core_sse2:
 ; .L85:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe strict short L.nvol_chacha_core_sse2 + 9042
+    jbe strict short L.nvol_chacha_core_sse2 + 8178
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 29]
     mov rcx, rbx
@@ -55321,7 +54912,7 @@ L.nvol_chacha_core_sse2:
 ; .L87:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe strict short L.nvol_chacha_core_sse2 + 9087
+    jbe strict short L.nvol_chacha_core_sse2 + 8223
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 30]
     mov rcx, rbx
@@ -55333,7 +54924,7 @@ L.nvol_chacha_core_sse2:
 ; .L89:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe strict short L.nvol_chacha_core_sse2 + 9129
+    jbe strict short L.nvol_chacha_core_sse2 + 8265
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 31]
     shr rbx, 24
@@ -55344,7 +54935,7 @@ L.nvol_chacha_core_sse2:
 ; .L91:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe strict short L.nvol_chacha_core_sse2 + 9170
+    jbe strict short L.nvol_chacha_core_sse2 + 8306
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 32]
     mov rcx, rbp
@@ -55355,7 +54946,7 @@ L.nvol_chacha_core_sse2:
 ; .L93:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe strict short L.nvol_chacha_core_sse2 + 9215
+    jbe strict short L.nvol_chacha_core_sse2 + 8351
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 33]
     mov rcx, rbp
@@ -55367,7 +54958,7 @@ L.nvol_chacha_core_sse2:
 ; .L95:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe strict short L.nvol_chacha_core_sse2 + 9260
+    jbe strict short L.nvol_chacha_core_sse2 + 8396
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 34]
     mov rcx, rbp
@@ -55379,7 +54970,7 @@ L.nvol_chacha_core_sse2:
 ; .L97:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe strict short L.nvol_chacha_core_sse2 + 9302
+    jbe strict short L.nvol_chacha_core_sse2 + 8438
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 35]
     shr rbp, 24
@@ -55390,7 +54981,7 @@ L.nvol_chacha_core_sse2:
 ; .L99:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe strict short L.nvol_chacha_core_sse2 + 9345
+    jbe strict short L.nvol_chacha_core_sse2 + 8481
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 36]
     mov rcx, qword [rsp + 96]
@@ -55401,7 +54992,7 @@ L.nvol_chacha_core_sse2:
 ; .L101:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe strict short L.nvol_chacha_core_sse2 + 9392
+    jbe strict short L.nvol_chacha_core_sse2 + 8528
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 37]
     mov rcx, qword [rsp + 96]
@@ -55413,7 +55004,7 @@ L.nvol_chacha_core_sse2:
 ; .L103:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe strict short L.nvol_chacha_core_sse2 + 9439
+    jbe strict short L.nvol_chacha_core_sse2 + 8575
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 38]
     mov rcx, qword [rsp + 96]
@@ -55425,7 +55016,7 @@ L.nvol_chacha_core_sse2:
 ; .L105:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe strict short L.nvol_chacha_core_sse2 + 9486
+    jbe strict short L.nvol_chacha_core_sse2 + 8622
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 39]
     mov rcx, qword [rsp + 96]
@@ -55437,7 +55028,7 @@ L.nvol_chacha_core_sse2:
 ; .L107:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe strict short L.nvol_chacha_core_sse2 + 9532
+    jbe strict short L.nvol_chacha_core_sse2 + 8668
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 40]
     mov rcx, qword [rsp + 128]
@@ -55448,7 +55039,7 @@ L.nvol_chacha_core_sse2:
 ; .L109:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe strict short L.nvol_chacha_core_sse2 + 9582
+    jbe strict short L.nvol_chacha_core_sse2 + 8718
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 41]
     mov rcx, qword [rsp + 128]
@@ -55460,7 +55051,7 @@ L.nvol_chacha_core_sse2:
 ; .L111:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe strict short L.nvol_chacha_core_sse2 + 9632
+    jbe strict short L.nvol_chacha_core_sse2 + 8768
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 42]
     mov rcx, qword [rsp + 128]
@@ -55472,7 +55063,7 @@ L.nvol_chacha_core_sse2:
 ; .L113:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe strict short L.nvol_chacha_core_sse2 + 9682
+    jbe strict short L.nvol_chacha_core_sse2 + 8818
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 43]
     mov rcx, qword [rsp + 128]
@@ -55484,7 +55075,7 @@ L.nvol_chacha_core_sse2:
 ; .L115:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe strict short L.nvol_chacha_core_sse2 + 9728
+    jbe strict short L.nvol_chacha_core_sse2 + 8864
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 44]
     mov rcx, qword [rsp + 160]
@@ -55495,7 +55086,7 @@ L.nvol_chacha_core_sse2:
 ; .L117:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe strict short L.nvol_chacha_core_sse2 + 9778
+    jbe strict short L.nvol_chacha_core_sse2 + 8914
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 45]
     mov rcx, qword [rsp + 160]
@@ -55507,7 +55098,7 @@ L.nvol_chacha_core_sse2:
 ; .L119:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe strict short L.nvol_chacha_core_sse2 + 9828
+    jbe strict short L.nvol_chacha_core_sse2 + 8964
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 46]
     mov rcx, qword [rsp + 160]
@@ -55519,7 +55110,7 @@ L.nvol_chacha_core_sse2:
 ; .L121:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe strict short L.nvol_chacha_core_sse2 + 9878
+    jbe strict short L.nvol_chacha_core_sse2 + 9014
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 47]
     mov rcx, qword [rsp + 160]
@@ -55531,7 +55122,7 @@ L.nvol_chacha_core_sse2:
 ; .L123:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe strict short L.nvol_chacha_core_sse2 + 9919
+    jbe strict short L.nvol_chacha_core_sse2 + 9055
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 48]
     mov rcx, r15
@@ -55542,7 +55133,7 @@ L.nvol_chacha_core_sse2:
 ; .L125:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe strict short L.nvol_chacha_core_sse2 + 9964
+    jbe strict short L.nvol_chacha_core_sse2 + 9100
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 49]
     mov rcx, r15
@@ -55554,7 +55145,7 @@ L.nvol_chacha_core_sse2:
 ; .L127:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe strict short L.nvol_chacha_core_sse2 + 10009
+    jbe strict short L.nvol_chacha_core_sse2 + 9145
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 50]
     mov rcx, r15
@@ -55566,7 +55157,7 @@ L.nvol_chacha_core_sse2:
 ; .L129:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe strict short L.nvol_chacha_core_sse2 + 10052
+    jbe strict short L.nvol_chacha_core_sse2 + 9188
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 51]
     shr r15, 24
@@ -55577,7 +55168,7 @@ L.nvol_chacha_core_sse2:
 ; .L131:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe strict short L.nvol_chacha_core_sse2 + 10093
+    jbe strict short L.nvol_chacha_core_sse2 + 9229
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 52]
     mov rcx, r14
@@ -55588,7 +55179,7 @@ L.nvol_chacha_core_sse2:
 ; .L133:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe strict short L.nvol_chacha_core_sse2 + 10138
+    jbe strict short L.nvol_chacha_core_sse2 + 9274
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 53]
     mov rcx, r14
@@ -55600,7 +55191,7 @@ L.nvol_chacha_core_sse2:
 ; .L135:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe strict short L.nvol_chacha_core_sse2 + 10183
+    jbe strict short L.nvol_chacha_core_sse2 + 9319
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 54]
     mov rcx, r14
@@ -55612,7 +55203,7 @@ L.nvol_chacha_core_sse2:
 ; .L137:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe strict short L.nvol_chacha_core_sse2 + 10226
+    jbe strict short L.nvol_chacha_core_sse2 + 9362
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 55]
     shr r14, 24
@@ -55623,7 +55214,7 @@ L.nvol_chacha_core_sse2:
 ; .L139:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe strict short L.nvol_chacha_core_sse2 + 10272
+    jbe strict short L.nvol_chacha_core_sse2 + 9408
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 56]
     mov rcx, qword [rsp + 192]
@@ -55634,7 +55225,7 @@ L.nvol_chacha_core_sse2:
 ; .L141:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe strict short L.nvol_chacha_core_sse2 + 10322
+    jbe strict short L.nvol_chacha_core_sse2 + 9458
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 57]
     mov rcx, qword [rsp + 192]
@@ -55646,7 +55237,7 @@ L.nvol_chacha_core_sse2:
 ; .L143:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe strict short L.nvol_chacha_core_sse2 + 10372
+    jbe strict short L.nvol_chacha_core_sse2 + 9508
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 58]
     mov rcx, qword [rsp + 192]
@@ -55658,7 +55249,7 @@ L.nvol_chacha_core_sse2:
 ; .L145:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe strict short L.nvol_chacha_core_sse2 + 10422
+    jbe strict short L.nvol_chacha_core_sse2 + 9558
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 59]
     mov rcx, qword [rsp + 192]
@@ -55670,7 +55261,7 @@ L.nvol_chacha_core_sse2:
 ; .L147:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe strict short L.nvol_chacha_core_sse2 + 10468
+    jbe strict short L.nvol_chacha_core_sse2 + 9604
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 60]
     mov rcx, qword [rsp + 224]
@@ -55681,7 +55272,7 @@ L.nvol_chacha_core_sse2:
 ; .L149:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe strict short L.nvol_chacha_core_sse2 + 10518
+    jbe strict short L.nvol_chacha_core_sse2 + 9654
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 61]
     mov rcx, qword [rsp + 224]
@@ -55693,7 +55284,7 @@ L.nvol_chacha_core_sse2:
 ; .L151:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe strict short L.nvol_chacha_core_sse2 + 10568
+    jbe strict short L.nvol_chacha_core_sse2 + 9704
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 62]
     mov rcx, qword [rsp + 224]
@@ -55705,7 +55296,7 @@ L.nvol_chacha_core_sse2:
 ; .L153:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe strict short L.nvol_chacha_core_sse2 + 10618
+    jbe strict short L.nvol_chacha_core_sse2 + 9754
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 63]
     mov rcx, qword [rsp + 224]
@@ -55728,11 +55319,7 @@ L.nvol_chacha_core_sse2:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
-global nvol_chacha_core_ssse3:function hidden 10286
+global nvol_chacha_core_ssse3:function hidden 9406
 nvol_chacha_core_ssse3:
 L.nvol_chacha_core_ssse3:
     push rbx
@@ -56034,89 +55621,67 @@ L.nvol_chacha_core_ssse3:
     movdqu [rsp + 640], xmm15
     mov r11, [rsp + 160]
     movd xmm15, r11d
-    movdqu [rsp + 672], xmm15
-    movdqu xmm15, [rsp + 672]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 672], xmm15
     mov r11, [rsp + 192]
     movd xmm15, r11d
-    movdqu [rsp + 704], xmm15
-    movdqu xmm15, [rsp + 704]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 704], xmm15
     mov r11, [rsp + 224]
     movd xmm15, r11d
-    movdqu [rsp + 736], xmm15
-    movdqu xmm15, [rsp + 736]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 736], xmm15
     mov r11, [rsp + 256]
     movd xmm15, r11d
-    movdqu [rsp + 768], xmm15
-    movdqu xmm15, [rsp + 768]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 768], xmm15
     mov r11, [rsp + 288]
     movd xmm15, r11d
-    movdqu [rsp + 800], xmm15
-    movdqu xmm15, [rsp + 800]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 800], xmm15
     mov r11, [rsp + 320]
     movd xmm15, r11d
-    movdqu [rsp + 832], xmm15
-    movdqu xmm15, [rsp + 832]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 832], xmm15
     mov r11, [rsp + 352]
     movd xmm15, r11d
-    movdqu [rsp + 864], xmm15
-    movdqu xmm15, [rsp + 864]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 864], xmm15
     mov r11, [rsp + 384]
     movd xmm15, r11d
-    movdqu [rsp + 896], xmm15
-    movdqu xmm15, [rsp + 896]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 896], xmm15
     mov r11, [rsp + 480]
     movd xmm15, r11d
-    movdqu [rsp + 928], xmm15
-    movdqu xmm15, [rsp + 928]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 928], xmm15
     mov r11, [rsp + 512]
     movd xmm15, r11d
-    movdqu [rsp + 960], xmm15
-    movdqu xmm15, [rsp + 960]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 960], xmm15
     movdqa xmm15, [rel NVOL_K13]
     movdqu [rsp + 992], xmm15
     mov r11, [rsp + 64]
     cmp r11, 256
-    jb strict near L.nvol_chacha_core_ssse3 + 5116
+    jb strict near L.nvol_chacha_core_ssse3 + 4244
     mov esi, 4294967292
     mov r11, [rsp + 416]
     cmp r11d, esi
-    ja strict near L.nvol_chacha_core_ssse3 + 5116
+    ja strict near L.nvol_chacha_core_ssse3 + 4244
     mov rax, qword [rsp + 544]
     mov rcx, qword [rsp + 576]
-    db 0x66, 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 ; .L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
     pshufd xmm0, xmm0, 0
-    movdqu [rsp + 1024], xmm0
-    movdqu xmm15, [rsp + 1024]
+    movdqa xmm15, xmm0
     movdqu xmm14, [rsp + 992]
     paddd xmm15, xmm14
     movdqu [rsp + 1024], xmm15
     mov r11, [rsp + 448]
     movd xmm15, r11d
-    movdqu [rsp + 1056], xmm15
-    movdqu xmm15, [rsp + 1056]
     pshufd xmm15, xmm15, 0
     movdqu [rsp + 1056], xmm15
     movdqu xmm2, [rsp + 96]
@@ -56141,19 +55706,14 @@ L.nvol_chacha_core_ssse3:
     movdqu xmm12, [rsp + 960]
     xor esi, esi
     cmp esi, ecx
-    jae strict near L.nvol_chacha_core_ssse3 + 4052
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
+    jae strict near L.nvol_chacha_core_ssse3 + 3180
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
     pshufb xmm0, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm0
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm11, xmm6
     pslld xmm11, 12
@@ -56164,12 +55724,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
     pshufb xmm0, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm0
     movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -56181,11 +55737,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm1, xmm3
     pshufb xmm1, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm1
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -56196,12 +55748,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm3, xmm7
     pxor xmm1, xmm3
     pshufb xmm1, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm1
     movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -56213,11 +55761,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm13, xmm4
     pshufb xmm13, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm13
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -56228,12 +55772,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm4, xmm8
     pxor xmm13, xmm4
     pshufb xmm13, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm13
     movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -56245,11 +55785,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm12, xmm5
     pshufb xmm12, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm12
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -56260,12 +55796,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm5, xmm9
     pxor xmm12, xmm5
     pshufb xmm12, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm12
     movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -56277,11 +55809,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm12, xmm2
     pshufb xmm12, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm12
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 12
@@ -56292,12 +55820,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm2, xmm7
     pxor xmm12, xmm2
     pshufb xmm12, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1152]
-    movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     paddd xmm15, xmm12
     movdqu [rsp + 1152], xmm15
-    movdqu xmm15, [rsp + 1152]
     pxor xmm7, xmm15
     movdqa xmm10, xmm7
     pslld xmm10, 7
@@ -56309,11 +55833,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm0, xmm3
     pshufb xmm0, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm0
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 12
@@ -56324,12 +55844,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm3, xmm8
     pxor xmm0, xmm3
     pshufb xmm0, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1184]
-    movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     paddd xmm15, xmm0
     movdqu [rsp + 1184], xmm15
-    movdqu xmm15, [rsp + 1184]
     pxor xmm8, xmm15
     movdqa xmm10, xmm8
     pslld xmm10, 7
@@ -56341,11 +55857,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm1, xmm4
     pshufb xmm1, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm1
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 12
@@ -56356,12 +55868,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm4, xmm9
     pxor xmm1, xmm4
     pshufb xmm1, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1088]
-    movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     paddd xmm15, xmm1
     movdqu [rsp + 1088], xmm15
-    movdqu xmm15, [rsp + 1088]
     pxor xmm9, xmm15
     movdqa xmm10, xmm9
     pslld xmm10, 7
@@ -56373,11 +55881,7 @@ L.nvol_chacha_core_ssse3:
     pxor xmm13, xmm5
     pshufb xmm13, [rel NVOL_K14]
     movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm13
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 12
@@ -56388,12 +55892,8 @@ L.nvol_chacha_core_ssse3:
     paddd xmm5, xmm6
     pxor xmm13, xmm5
     pshufb xmm13, [rel NVOL_K15]
-    movdqu xmm15, [rsp + 1120]
-    movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     paddd xmm15, xmm13
     movdqu [rsp + 1120], xmm15
-    movdqu xmm15, [rsp + 1120]
     pxor xmm6, xmm15
     movdqa xmm10, xmm6
     pslld xmm10, 7
@@ -56403,7 +55903,7 @@ L.nvol_chacha_core_ssse3:
     por xmm6, xmm11
     add rsi, 2
     cmp esi, ecx
-    jb strict near L.nvol_chacha_core_ssse3 + 2272
+    jb strict near L.nvol_chacha_core_ssse3 + 2040
 ; .L15:
     movdqu xmm15, [rsp + 96]
     paddd xmm2, xmm15
@@ -56582,25 +56082,25 @@ L.nvol_chacha_core_ssse3:
     add r11d, 4
     mov [rsp + 416], r11
     cmp r11d, 4
-    jae strict short L.nvol_chacha_core_ssse3 + 5080
+    jae strict short L.nvol_chacha_core_ssse3 + 4208
     test eax, eax
-    je strict short L.nvol_chacha_core_ssse3 + 5080
+    je strict short L.nvol_chacha_core_ssse3 + 4208
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L16:
     mov r11, [rsp + 64]
     cmp r11, 256
-    jb strict short L.nvol_chacha_core_ssse3 + 5116
+    jb strict short L.nvol_chacha_core_ssse3 + 4244
     mov esi, 4294967292
     mov r11, [rsp + 416]
     cmp r11d, esi
-    jbe strict near L.nvol_chacha_core_ssse3 + 1952
+    jbe strict near L.nvol_chacha_core_ssse3 + 1760
 ; .L18:
 ; .L13:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict near L.nvol_chacha_core_ssse3 + 6472
+    jb strict near L.nvol_chacha_core_ssse3 + 5592
     db 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L19:
     mov esi, 1634760805
@@ -56626,8 +56126,7 @@ L.nvol_chacha_core_ssse3:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_ssse3 + 5799
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    jae strict near L.nvol_chacha_core_ssse3 + 4919
 ; .L21:
     add esi, r12d
     xor rcx, rsi
@@ -56774,7 +56273,7 @@ L.nvol_chacha_core_ssse3:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_ssse3 + 5312
+    jb strict near L.nvol_chacha_core_ssse3 + 4432
 ; .L22:
     add esi, 1634760805
     add r13d, 857760878
@@ -56909,21 +56408,21 @@ L.nvol_chacha_core_ssse3:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae strict short L.nvol_chacha_core_ssse3 + 6457
+    jae strict short L.nvol_chacha_core_ssse3 + 5577
     mov r11, [rsp + 544]
     test r11d, r11d
-    je strict short L.nvol_chacha_core_ssse3 + 6457
+    je strict short L.nvol_chacha_core_ssse3 + 5577
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L23:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae strict near L.nvol_chacha_core_ssse3 + 5136
+    jae strict near L.nvol_chacha_core_ssse3 + 4264
 ; .L20:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict near L.nvol_chacha_core_ssse3 + 10266
+    jbe strict near L.nvol_chacha_core_ssse3 + 9386
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -56947,7 +56446,7 @@ L.nvol_chacha_core_ssse3:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_ssse3 + 7169
+    jae strict near L.nvol_chacha_core_ssse3 + 6289
     db 0xf, 0x1f, 0x40, 0x0
 ; .L27:
     add eax, edi
@@ -57095,7 +56594,7 @@ L.nvol_chacha_core_ssse3:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_ssse3 + 6656
+    jb strict near L.nvol_chacha_core_ssse3 + 5776
 ; .L28:
     add eax, 1634760805
     add ecx, 857760878
@@ -57137,7 +56636,7 @@ L.nvol_chacha_core_ssse3:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict short L.nvol_chacha_core_ssse3 + 7428
+    jbe strict short L.nvol_chacha_core_ssse3 + 6548
     mov r11, [rsp + 32]
     movzx r12d, byte [r11]
     mov r13, rax
@@ -57148,7 +56647,7 @@ L.nvol_chacha_core_ssse3:
 ; .L29:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe strict short L.nvol_chacha_core_ssse3 + 7474
+    jbe strict short L.nvol_chacha_core_ssse3 + 6594
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 1]
     mov r13, rax
@@ -57160,7 +56659,7 @@ L.nvol_chacha_core_ssse3:
 ; .L31:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe strict short L.nvol_chacha_core_ssse3 + 7520
+    jbe strict short L.nvol_chacha_core_ssse3 + 6640
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 2]
     mov r13, rax
@@ -57172,7 +56671,7 @@ L.nvol_chacha_core_ssse3:
 ; .L33:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe strict short L.nvol_chacha_core_ssse3 + 7561
+    jbe strict short L.nvol_chacha_core_ssse3 + 6681
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 3]
     shr rax, 24
@@ -57183,7 +56682,7 @@ L.nvol_chacha_core_ssse3:
 ; .L35:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe strict short L.nvol_chacha_core_ssse3 + 7603
+    jbe strict short L.nvol_chacha_core_ssse3 + 6723
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 4]
     mov r12, rcx
@@ -57194,7 +56693,7 @@ L.nvol_chacha_core_ssse3:
 ; .L37:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe strict short L.nvol_chacha_core_ssse3 + 7649
+    jbe strict short L.nvol_chacha_core_ssse3 + 6769
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 5]
     mov r12, rcx
@@ -57206,7 +56705,7 @@ L.nvol_chacha_core_ssse3:
 ; .L39:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe strict short L.nvol_chacha_core_ssse3 + 7695
+    jbe strict short L.nvol_chacha_core_ssse3 + 6815
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 6]
     mov r12, rcx
@@ -57218,7 +56717,7 @@ L.nvol_chacha_core_ssse3:
 ; .L41:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe strict short L.nvol_chacha_core_ssse3 + 7737
+    jbe strict short L.nvol_chacha_core_ssse3 + 6857
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 7]
     shr rcx, 24
@@ -57229,7 +56728,7 @@ L.nvol_chacha_core_ssse3:
 ; .L43:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe strict short L.nvol_chacha_core_ssse3 + 7778
+    jbe strict short L.nvol_chacha_core_ssse3 + 6898
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 8]
     mov rcx, rdx
@@ -57240,7 +56739,7 @@ L.nvol_chacha_core_ssse3:
 ; .L45:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe strict short L.nvol_chacha_core_ssse3 + 7823
+    jbe strict short L.nvol_chacha_core_ssse3 + 6943
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 9]
     mov rcx, rdx
@@ -57252,7 +56751,7 @@ L.nvol_chacha_core_ssse3:
 ; .L47:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe strict short L.nvol_chacha_core_ssse3 + 7868
+    jbe strict short L.nvol_chacha_core_ssse3 + 6988
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 10]
     mov rcx, rdx
@@ -57264,7 +56763,7 @@ L.nvol_chacha_core_ssse3:
 ; .L49:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe strict short L.nvol_chacha_core_ssse3 + 7910
+    jbe strict short L.nvol_chacha_core_ssse3 + 7030
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 11]
     shr rdx, 24
@@ -57275,7 +56774,7 @@ L.nvol_chacha_core_ssse3:
 ; .L51:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe strict short L.nvol_chacha_core_ssse3 + 7951
+    jbe strict short L.nvol_chacha_core_ssse3 + 7071
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 12]
     mov rcx, rsi
@@ -57286,7 +56785,7 @@ L.nvol_chacha_core_ssse3:
 ; .L53:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe strict short L.nvol_chacha_core_ssse3 + 7996
+    jbe strict short L.nvol_chacha_core_ssse3 + 7116
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 13]
     mov rcx, rsi
@@ -57298,7 +56797,7 @@ L.nvol_chacha_core_ssse3:
 ; .L55:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe strict short L.nvol_chacha_core_ssse3 + 8041
+    jbe strict short L.nvol_chacha_core_ssse3 + 7161
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 14]
     mov rcx, rsi
@@ -57310,7 +56809,7 @@ L.nvol_chacha_core_ssse3:
 ; .L57:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe strict short L.nvol_chacha_core_ssse3 + 8083
+    jbe strict short L.nvol_chacha_core_ssse3 + 7203
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 15]
     shr rsi, 24
@@ -57321,7 +56820,7 @@ L.nvol_chacha_core_ssse3:
 ; .L59:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe strict short L.nvol_chacha_core_ssse3 + 8124
+    jbe strict short L.nvol_chacha_core_ssse3 + 7244
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 16]
     mov rcx, rdi
@@ -57332,7 +56831,7 @@ L.nvol_chacha_core_ssse3:
 ; .L61:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe strict short L.nvol_chacha_core_ssse3 + 8169
+    jbe strict short L.nvol_chacha_core_ssse3 + 7289
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 17]
     mov rcx, rdi
@@ -57344,7 +56843,7 @@ L.nvol_chacha_core_ssse3:
 ; .L63:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe strict short L.nvol_chacha_core_ssse3 + 8214
+    jbe strict short L.nvol_chacha_core_ssse3 + 7334
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 18]
     mov rcx, rdi
@@ -57356,7 +56855,7 @@ L.nvol_chacha_core_ssse3:
 ; .L65:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe strict short L.nvol_chacha_core_ssse3 + 8256
+    jbe strict short L.nvol_chacha_core_ssse3 + 7376
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 19]
     shr rdi, 24
@@ -57367,7 +56866,7 @@ L.nvol_chacha_core_ssse3:
 ; .L67:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe strict short L.nvol_chacha_core_ssse3 + 8297
+    jbe strict short L.nvol_chacha_core_ssse3 + 7417
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 20]
     mov rcx, r8
@@ -57378,7 +56877,7 @@ L.nvol_chacha_core_ssse3:
 ; .L69:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe strict short L.nvol_chacha_core_ssse3 + 8342
+    jbe strict short L.nvol_chacha_core_ssse3 + 7462
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 21]
     mov rcx, r8
@@ -57390,7 +56889,7 @@ L.nvol_chacha_core_ssse3:
 ; .L71:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe strict short L.nvol_chacha_core_ssse3 + 8387
+    jbe strict short L.nvol_chacha_core_ssse3 + 7507
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 22]
     mov rcx, r8
@@ -57402,7 +56901,7 @@ L.nvol_chacha_core_ssse3:
 ; .L73:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe strict short L.nvol_chacha_core_ssse3 + 8430
+    jbe strict short L.nvol_chacha_core_ssse3 + 7550
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 23]
     shr r8, 24
@@ -57413,7 +56912,7 @@ L.nvol_chacha_core_ssse3:
 ; .L75:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe strict short L.nvol_chacha_core_ssse3 + 8471
+    jbe strict short L.nvol_chacha_core_ssse3 + 7591
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 24]
     mov rcx, r9
@@ -57424,7 +56923,7 @@ L.nvol_chacha_core_ssse3:
 ; .L77:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe strict short L.nvol_chacha_core_ssse3 + 8516
+    jbe strict short L.nvol_chacha_core_ssse3 + 7636
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 25]
     mov rcx, r9
@@ -57436,7 +56935,7 @@ L.nvol_chacha_core_ssse3:
 ; .L79:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe strict short L.nvol_chacha_core_ssse3 + 8561
+    jbe strict short L.nvol_chacha_core_ssse3 + 7681
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 26]
     mov rcx, r9
@@ -57448,7 +56947,7 @@ L.nvol_chacha_core_ssse3:
 ; .L81:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe strict short L.nvol_chacha_core_ssse3 + 8604
+    jbe strict short L.nvol_chacha_core_ssse3 + 7724
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 27]
     shr r9, 24
@@ -57459,7 +56958,7 @@ L.nvol_chacha_core_ssse3:
 ; .L83:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe strict short L.nvol_chacha_core_ssse3 + 8645
+    jbe strict short L.nvol_chacha_core_ssse3 + 7765
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 28]
     mov rcx, rbx
@@ -57470,7 +56969,7 @@ L.nvol_chacha_core_ssse3:
 ; .L85:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe strict short L.nvol_chacha_core_ssse3 + 8690
+    jbe strict short L.nvol_chacha_core_ssse3 + 7810
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 29]
     mov rcx, rbx
@@ -57482,7 +56981,7 @@ L.nvol_chacha_core_ssse3:
 ; .L87:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe strict short L.nvol_chacha_core_ssse3 + 8735
+    jbe strict short L.nvol_chacha_core_ssse3 + 7855
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 30]
     mov rcx, rbx
@@ -57494,7 +56993,7 @@ L.nvol_chacha_core_ssse3:
 ; .L89:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe strict short L.nvol_chacha_core_ssse3 + 8777
+    jbe strict short L.nvol_chacha_core_ssse3 + 7897
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 31]
     shr rbx, 24
@@ -57505,7 +57004,7 @@ L.nvol_chacha_core_ssse3:
 ; .L91:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe strict short L.nvol_chacha_core_ssse3 + 8818
+    jbe strict short L.nvol_chacha_core_ssse3 + 7938
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 32]
     mov rcx, rbp
@@ -57516,7 +57015,7 @@ L.nvol_chacha_core_ssse3:
 ; .L93:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe strict short L.nvol_chacha_core_ssse3 + 8863
+    jbe strict short L.nvol_chacha_core_ssse3 + 7983
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 33]
     mov rcx, rbp
@@ -57528,7 +57027,7 @@ L.nvol_chacha_core_ssse3:
 ; .L95:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe strict short L.nvol_chacha_core_ssse3 + 8908
+    jbe strict short L.nvol_chacha_core_ssse3 + 8028
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 34]
     mov rcx, rbp
@@ -57540,7 +57039,7 @@ L.nvol_chacha_core_ssse3:
 ; .L97:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe strict short L.nvol_chacha_core_ssse3 + 8950
+    jbe strict short L.nvol_chacha_core_ssse3 + 8070
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 35]
     shr rbp, 24
@@ -57551,7 +57050,7 @@ L.nvol_chacha_core_ssse3:
 ; .L99:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe strict short L.nvol_chacha_core_ssse3 + 8993
+    jbe strict short L.nvol_chacha_core_ssse3 + 8113
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 36]
     mov rcx, qword [rsp + 96]
@@ -57562,7 +57061,7 @@ L.nvol_chacha_core_ssse3:
 ; .L101:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe strict short L.nvol_chacha_core_ssse3 + 9040
+    jbe strict short L.nvol_chacha_core_ssse3 + 8160
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 37]
     mov rcx, qword [rsp + 96]
@@ -57574,7 +57073,7 @@ L.nvol_chacha_core_ssse3:
 ; .L103:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe strict short L.nvol_chacha_core_ssse3 + 9087
+    jbe strict short L.nvol_chacha_core_ssse3 + 8207
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 38]
     mov rcx, qword [rsp + 96]
@@ -57586,7 +57085,7 @@ L.nvol_chacha_core_ssse3:
 ; .L105:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe strict short L.nvol_chacha_core_ssse3 + 9134
+    jbe strict short L.nvol_chacha_core_ssse3 + 8254
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 39]
     mov rcx, qword [rsp + 96]
@@ -57598,7 +57097,7 @@ L.nvol_chacha_core_ssse3:
 ; .L107:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe strict short L.nvol_chacha_core_ssse3 + 9180
+    jbe strict short L.nvol_chacha_core_ssse3 + 8300
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 40]
     mov rcx, qword [rsp + 128]
@@ -57609,7 +57108,7 @@ L.nvol_chacha_core_ssse3:
 ; .L109:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe strict short L.nvol_chacha_core_ssse3 + 9230
+    jbe strict short L.nvol_chacha_core_ssse3 + 8350
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 41]
     mov rcx, qword [rsp + 128]
@@ -57621,7 +57120,7 @@ L.nvol_chacha_core_ssse3:
 ; .L111:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe strict short L.nvol_chacha_core_ssse3 + 9280
+    jbe strict short L.nvol_chacha_core_ssse3 + 8400
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 42]
     mov rcx, qword [rsp + 128]
@@ -57633,7 +57132,7 @@ L.nvol_chacha_core_ssse3:
 ; .L113:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe strict short L.nvol_chacha_core_ssse3 + 9330
+    jbe strict short L.nvol_chacha_core_ssse3 + 8450
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 43]
     mov rcx, qword [rsp + 128]
@@ -57645,7 +57144,7 @@ L.nvol_chacha_core_ssse3:
 ; .L115:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe strict short L.nvol_chacha_core_ssse3 + 9376
+    jbe strict short L.nvol_chacha_core_ssse3 + 8496
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 44]
     mov rcx, qword [rsp + 160]
@@ -57656,7 +57155,7 @@ L.nvol_chacha_core_ssse3:
 ; .L117:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe strict short L.nvol_chacha_core_ssse3 + 9426
+    jbe strict short L.nvol_chacha_core_ssse3 + 8546
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 45]
     mov rcx, qword [rsp + 160]
@@ -57668,7 +57167,7 @@ L.nvol_chacha_core_ssse3:
 ; .L119:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe strict short L.nvol_chacha_core_ssse3 + 9476
+    jbe strict short L.nvol_chacha_core_ssse3 + 8596
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 46]
     mov rcx, qword [rsp + 160]
@@ -57680,7 +57179,7 @@ L.nvol_chacha_core_ssse3:
 ; .L121:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe strict short L.nvol_chacha_core_ssse3 + 9526
+    jbe strict short L.nvol_chacha_core_ssse3 + 8646
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 47]
     mov rcx, qword [rsp + 160]
@@ -57692,7 +57191,7 @@ L.nvol_chacha_core_ssse3:
 ; .L123:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe strict short L.nvol_chacha_core_ssse3 + 9567
+    jbe strict short L.nvol_chacha_core_ssse3 + 8687
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 48]
     mov rcx, r15
@@ -57703,7 +57202,7 @@ L.nvol_chacha_core_ssse3:
 ; .L125:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe strict short L.nvol_chacha_core_ssse3 + 9612
+    jbe strict short L.nvol_chacha_core_ssse3 + 8732
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 49]
     mov rcx, r15
@@ -57715,7 +57214,7 @@ L.nvol_chacha_core_ssse3:
 ; .L127:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe strict short L.nvol_chacha_core_ssse3 + 9657
+    jbe strict short L.nvol_chacha_core_ssse3 + 8777
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 50]
     mov rcx, r15
@@ -57727,7 +57226,7 @@ L.nvol_chacha_core_ssse3:
 ; .L129:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe strict short L.nvol_chacha_core_ssse3 + 9700
+    jbe strict short L.nvol_chacha_core_ssse3 + 8820
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 51]
     shr r15, 24
@@ -57738,7 +57237,7 @@ L.nvol_chacha_core_ssse3:
 ; .L131:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe strict short L.nvol_chacha_core_ssse3 + 9741
+    jbe strict short L.nvol_chacha_core_ssse3 + 8861
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 52]
     mov rcx, r14
@@ -57749,7 +57248,7 @@ L.nvol_chacha_core_ssse3:
 ; .L133:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe strict short L.nvol_chacha_core_ssse3 + 9786
+    jbe strict short L.nvol_chacha_core_ssse3 + 8906
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 53]
     mov rcx, r14
@@ -57761,7 +57260,7 @@ L.nvol_chacha_core_ssse3:
 ; .L135:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe strict short L.nvol_chacha_core_ssse3 + 9831
+    jbe strict short L.nvol_chacha_core_ssse3 + 8951
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 54]
     mov rcx, r14
@@ -57773,7 +57272,7 @@ L.nvol_chacha_core_ssse3:
 ; .L137:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe strict short L.nvol_chacha_core_ssse3 + 9874
+    jbe strict short L.nvol_chacha_core_ssse3 + 8994
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 55]
     shr r14, 24
@@ -57784,7 +57283,7 @@ L.nvol_chacha_core_ssse3:
 ; .L139:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe strict short L.nvol_chacha_core_ssse3 + 9920
+    jbe strict short L.nvol_chacha_core_ssse3 + 9040
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 56]
     mov rcx, qword [rsp + 192]
@@ -57795,7 +57294,7 @@ L.nvol_chacha_core_ssse3:
 ; .L141:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe strict short L.nvol_chacha_core_ssse3 + 9970
+    jbe strict short L.nvol_chacha_core_ssse3 + 9090
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 57]
     mov rcx, qword [rsp + 192]
@@ -57807,7 +57306,7 @@ L.nvol_chacha_core_ssse3:
 ; .L143:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe strict short L.nvol_chacha_core_ssse3 + 10020
+    jbe strict short L.nvol_chacha_core_ssse3 + 9140
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 58]
     mov rcx, qword [rsp + 192]
@@ -57819,7 +57318,7 @@ L.nvol_chacha_core_ssse3:
 ; .L145:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe strict short L.nvol_chacha_core_ssse3 + 10070
+    jbe strict short L.nvol_chacha_core_ssse3 + 9190
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 59]
     mov rcx, qword [rsp + 192]
@@ -57831,7 +57330,7 @@ L.nvol_chacha_core_ssse3:
 ; .L147:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe strict short L.nvol_chacha_core_ssse3 + 10116
+    jbe strict short L.nvol_chacha_core_ssse3 + 9236
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 60]
     mov rcx, qword [rsp + 224]
@@ -57842,7 +57341,7 @@ L.nvol_chacha_core_ssse3:
 ; .L149:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe strict short L.nvol_chacha_core_ssse3 + 10166
+    jbe strict short L.nvol_chacha_core_ssse3 + 9286
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 61]
     mov rcx, qword [rsp + 224]
@@ -57854,7 +57353,7 @@ L.nvol_chacha_core_ssse3:
 ; .L151:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe strict short L.nvol_chacha_core_ssse3 + 10216
+    jbe strict short L.nvol_chacha_core_ssse3 + 9336
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 62]
     mov rcx, qword [rsp + 224]
@@ -57866,7 +57365,7 @@ L.nvol_chacha_core_ssse3:
 ; .L153:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe strict short L.nvol_chacha_core_ssse3 + 10266
+    jbe strict short L.nvol_chacha_core_ssse3 + 9386
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 63]
     mov rcx, qword [rsp + 224]
@@ -57887,9 +57386,8 @@ L.nvol_chacha_core_ssse3:
     pop rbx
     ret
 
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_chacha_core_avx2:function hidden 9521
+    db 0x66, 0x90
+global nvol_chacha_core_avx2:function hidden 9025
 nvol_chacha_core_avx2:
 L.nvol_chacha_core_avx2:
     push rbx
@@ -58191,76 +57689,56 @@ L.nvol_chacha_core_avx2:
     vmovdqu [rsp + 640], ymm15
     mov r11, [rsp + 160]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 672], ymm15
-    vmovdqu ymm15, [rsp + 672]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 672], ymm15
     mov r11, [rsp + 192]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 704], ymm15
-    vmovdqu ymm15, [rsp + 704]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 704], ymm15
     mov r11, [rsp + 224]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 736], ymm15
-    vmovdqu ymm15, [rsp + 736]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 736], ymm15
     mov r11, [rsp + 256]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 768], ymm15
-    vmovdqu ymm15, [rsp + 768]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 768], ymm15
     mov r11, [rsp + 288]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 800], ymm15
-    vmovdqu ymm15, [rsp + 800]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 800], ymm15
     mov r11, [rsp + 320]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 832], ymm15
-    vmovdqu ymm15, [rsp + 832]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 832], ymm15
     mov r11, [rsp + 352]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 864], ymm15
-    vmovdqu ymm15, [rsp + 864]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 864], ymm15
     mov r11, [rsp + 384]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 896], ymm15
-    vmovdqu ymm15, [rsp + 896]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 896], ymm15
     mov r11, [rsp + 480]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 928], ymm15
-    vmovdqu ymm15, [rsp + 928]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 928], ymm15
     mov r11, [rsp + 512]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 960], ymm15
-    vmovdqu ymm15, [rsp + 960]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 960], ymm15
     vmovdqa ymm15, [rel NVOL_K20]
     vmovdqu [rsp + 992], ymm15
     mov r11, [rsp + 64]
     cmp r11, 512
-    jb strict near L.nvol_chacha_core_avx2 + 4346
+    jb strict near L.nvol_chacha_core_avx2 + 3858
     mov esi, 4294967288
     mov r11, [rsp + 416]
     cmp r11d, esi
-    ja strict near L.nvol_chacha_core_avx2 + 4346
+    ja strict near L.nvol_chacha_core_avx2 + 3858
     mov rax, qword [rsp + 544]
     mov rcx, qword [rsp + 576]
-    db 0xf, 0x1f, 0x40, 0x0
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L12:
     mov r11, [rsp + 416]
     vmovd xmm0, r11d
@@ -58270,8 +57748,6 @@ L.nvol_chacha_core_avx2:
     vmovdqu [rsp + 1024], ymm14
     mov r11, [rsp + 448]
     vmovd xmm15, r11d
-    vmovdqu [rsp + 1056], ymm15
-    vmovdqu ymm15, [rsp + 1056]
     vpbroadcastd ymm15, xmm15
     vmovdqu [rsp + 1056], ymm15
     vmovdqu ymm2, [rsp + 96]
@@ -58290,22 +57766,20 @@ L.nvol_chacha_core_avx2:
     vmovdqu [rsp + 1152], ymm15
     vmovdqu ymm15, [rsp + 896]
     vmovdqu [rsp + 1184], ymm15
-    vmovdqu ymm0, [rsp + 1024]
+    db 0xc5, 0x7d, 0x7f, 0xf0    ; vmovdqa ymm0, ymm14
     vmovdqu ymm1, [rsp + 1056]
     vmovdqu ymm10, [rsp + 928]
     vmovdqu ymm11, [rsp + 960]
     xor esi, esi
     cmp esi, ecx
-    jae strict near L.nvol_chacha_core_avx2 + 3316
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    jae strict near L.nvol_chacha_core_avx2 + 2828
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L14:
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
     vpshufb ymm0, ymm0, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1088]
     vpaddd ymm15, ymm15, ymm0
-    vmovdqu [rsp + 1088], ymm15
-    vmovdqu ymm15, [rsp + 1088]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 12
     vpsrld ymm13, ymm6, 20
@@ -58313,10 +57787,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
     vpshufb ymm0, ymm0, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1088]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu [rsp + 1088], ymm15
-    vmovdqu ymm15, [rsp + 1088]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 7
     vpsrld ymm13, ymm6, 25
@@ -58326,8 +57798,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm1, ymm1, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1120]
     vpaddd ymm15, ymm15, ymm1
-    vmovdqu [rsp + 1120], ymm15
-    vmovdqu ymm15, [rsp + 1120]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 12
     vpsrld ymm13, ymm7, 20
@@ -58335,10 +57805,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm3, ymm3, ymm7
     vpxor ymm1, ymm1, ymm3
     vpshufb ymm1, ymm1, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1120]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu [rsp + 1120], ymm15
-    vmovdqu ymm15, [rsp + 1120]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 7
     vpsrld ymm13, ymm7, 25
@@ -58348,8 +57816,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm10, ymm10, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1152]
     vpaddd ymm15, ymm15, ymm10
-    vmovdqu [rsp + 1152], ymm15
-    vmovdqu ymm15, [rsp + 1152]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 12
     vpsrld ymm13, ymm8, 20
@@ -58357,10 +57823,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm4, ymm4, ymm8
     vpxor ymm10, ymm10, ymm4
     vpshufb ymm10, ymm10, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1152]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu [rsp + 1152], ymm15
-    vmovdqu ymm15, [rsp + 1152]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 7
     vpsrld ymm13, ymm8, 25
@@ -58370,8 +57834,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm11, ymm11, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1184]
     vpaddd ymm15, ymm15, ymm11
-    vmovdqu [rsp + 1184], ymm15
-    vmovdqu ymm15, [rsp + 1184]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 12
     vpsrld ymm13, ymm9, 20
@@ -58379,10 +57841,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm5, ymm5, ymm9
     vpxor ymm11, ymm11, ymm5
     vpshufb ymm11, ymm11, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1184]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu [rsp + 1184], ymm15
-    vmovdqu ymm15, [rsp + 1184]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 7
     vpsrld ymm13, ymm9, 25
@@ -58392,8 +57852,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm11, ymm11, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1152]
     vpaddd ymm15, ymm15, ymm11
-    vmovdqu [rsp + 1152], ymm15
-    vmovdqu ymm15, [rsp + 1152]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 12
     vpsrld ymm13, ymm7, 20
@@ -58401,10 +57859,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm2, ymm2, ymm7
     vpxor ymm11, ymm11, ymm2
     vpshufb ymm11, ymm11, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1152]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu [rsp + 1152], ymm15
-    vmovdqu ymm15, [rsp + 1152]
     vpxor ymm7, ymm7, ymm15
     vpslld ymm12, ymm7, 7
     vpsrld ymm13, ymm7, 25
@@ -58414,8 +57870,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm0, ymm0, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1184]
     vpaddd ymm15, ymm15, ymm0
-    vmovdqu [rsp + 1184], ymm15
-    vmovdqu ymm15, [rsp + 1184]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 12
     vpsrld ymm13, ymm8, 20
@@ -58423,10 +57877,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm3, ymm3, ymm8
     vpxor ymm0, ymm0, ymm3
     vpshufb ymm0, ymm0, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1184]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu [rsp + 1184], ymm15
-    vmovdqu ymm15, [rsp + 1184]
     vpxor ymm8, ymm8, ymm15
     vpslld ymm12, ymm8, 7
     vpsrld ymm13, ymm8, 25
@@ -58436,8 +57888,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm1, ymm1, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1088]
     vpaddd ymm15, ymm15, ymm1
-    vmovdqu [rsp + 1088], ymm15
-    vmovdqu ymm15, [rsp + 1088]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 12
     vpsrld ymm13, ymm9, 20
@@ -58445,10 +57895,8 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm4, ymm4, ymm9
     vpxor ymm1, ymm1, ymm4
     vpshufb ymm1, ymm1, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1088]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu [rsp + 1088], ymm15
-    vmovdqu ymm15, [rsp + 1088]
     vpxor ymm9, ymm9, ymm15
     vpslld ymm12, ymm9, 7
     vpsrld ymm13, ymm9, 25
@@ -58458,8 +57906,6 @@ L.nvol_chacha_core_avx2:
     vpshufb ymm10, ymm10, [rel NVOL_K21]
     vmovdqu ymm15, [rsp + 1120]
     vpaddd ymm15, ymm15, ymm10
-    vmovdqu [rsp + 1120], ymm15
-    vmovdqu ymm15, [rsp + 1120]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 12
     vpsrld ymm13, ymm6, 20
@@ -58467,17 +57913,15 @@ L.nvol_chacha_core_avx2:
     vpaddd ymm5, ymm5, ymm6
     vpxor ymm10, ymm10, ymm5
     vpshufb ymm10, ymm10, [rel NVOL_K22]
-    vmovdqu ymm15, [rsp + 1120]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu [rsp + 1120], ymm15
-    vmovdqu ymm15, [rsp + 1120]
     vpxor ymm6, ymm6, ymm15
     vpslld ymm12, ymm6, 7
     vpsrld ymm13, ymm6, 25
     vpor ymm6, ymm12, ymm13
     add rsi, 2
     cmp esi, ecx
-    jb strict near L.nvol_chacha_core_avx2 + 2184
+    jb strict near L.nvol_chacha_core_avx2 + 1984
 ; .L15:
     vmovdqu ymm15, [rsp + 96]
     vpaddd ymm2, ymm2, ymm15
@@ -58640,25 +58084,25 @@ L.nvol_chacha_core_avx2:
     add r11d, 8
     mov [rsp + 416], r11
     cmp r11d, 8
-    jae strict short L.nvol_chacha_core_avx2 + 4310
+    jae strict short L.nvol_chacha_core_avx2 + 3822
     test eax, eax
-    je strict short L.nvol_chacha_core_avx2 + 4310
+    je strict short L.nvol_chacha_core_avx2 + 3822
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L16:
     mov r11, [rsp + 64]
     cmp r11, 512
-    jb strict short L.nvol_chacha_core_avx2 + 4346
+    jb strict short L.nvol_chacha_core_avx2 + 3858
     mov esi, 4294967288
     mov r11, [rsp + 416]
     cmp r11d, esi
-    jbe strict near L.nvol_chacha_core_avx2 + 1904
+    jbe strict near L.nvol_chacha_core_avx2 + 1728
 ; .L18:
 ; .L13:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict near L.nvol_chacha_core_avx2 + 5704
+    jb strict near L.nvol_chacha_core_avx2 + 5208
     db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
 ; .L19:
     mov esi, 1634760805
@@ -58684,8 +58128,7 @@ L.nvol_chacha_core_avx2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_avx2 + 5031
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    jae strict near L.nvol_chacha_core_avx2 + 4535
 ; .L21:
     add esi, r12d
     xor rcx, rsi
@@ -58832,7 +58275,7 @@ L.nvol_chacha_core_avx2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_avx2 + 4544
+    jb strict near L.nvol_chacha_core_avx2 + 4048
 ; .L22:
     add esi, 1634760805
     add r13d, 857760878
@@ -58967,21 +58410,21 @@ L.nvol_chacha_core_avx2:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae strict short L.nvol_chacha_core_avx2 + 5689
+    jae strict short L.nvol_chacha_core_avx2 + 5193
     mov r11, [rsp + 544]
     test r11d, r11d
-    je strict short L.nvol_chacha_core_avx2 + 5689
+    je strict short L.nvol_chacha_core_avx2 + 5193
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
 ; .L23:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae strict near L.nvol_chacha_core_avx2 + 4368
+    jae strict near L.nvol_chacha_core_avx2 + 3880
 ; .L20:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict near L.nvol_chacha_core_avx2 + 9498
+    jbe strict near L.nvol_chacha_core_avx2 + 9002
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -59005,7 +58448,7 @@ L.nvol_chacha_core_avx2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near L.nvol_chacha_core_avx2 + 6401
+    jae strict near L.nvol_chacha_core_avx2 + 5905
     db 0xf, 0x1f, 0x40, 0x0
 ; .L27:
     add eax, edi
@@ -59153,7 +58596,7 @@ L.nvol_chacha_core_avx2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near L.nvol_chacha_core_avx2 + 5888
+    jb strict near L.nvol_chacha_core_avx2 + 5392
 ; .L28:
     add eax, 1634760805
     add ecx, 857760878
@@ -59195,7 +58638,7 @@ L.nvol_chacha_core_avx2:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict short L.nvol_chacha_core_avx2 + 6660
+    jbe strict short L.nvol_chacha_core_avx2 + 6164
     mov r11, [rsp + 32]
     movzx r12d, byte [r11]
     mov r13, rax
@@ -59206,7 +58649,7 @@ L.nvol_chacha_core_avx2:
 ; .L29:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe strict short L.nvol_chacha_core_avx2 + 6706
+    jbe strict short L.nvol_chacha_core_avx2 + 6210
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 1]
     mov r13, rax
@@ -59218,7 +58661,7 @@ L.nvol_chacha_core_avx2:
 ; .L31:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe strict short L.nvol_chacha_core_avx2 + 6752
+    jbe strict short L.nvol_chacha_core_avx2 + 6256
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 2]
     mov r13, rax
@@ -59230,7 +58673,7 @@ L.nvol_chacha_core_avx2:
 ; .L33:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe strict short L.nvol_chacha_core_avx2 + 6793
+    jbe strict short L.nvol_chacha_core_avx2 + 6297
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 3]
     shr rax, 24
@@ -59241,7 +58684,7 @@ L.nvol_chacha_core_avx2:
 ; .L35:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe strict short L.nvol_chacha_core_avx2 + 6835
+    jbe strict short L.nvol_chacha_core_avx2 + 6339
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 4]
     mov r12, rcx
@@ -59252,7 +58695,7 @@ L.nvol_chacha_core_avx2:
 ; .L37:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe strict short L.nvol_chacha_core_avx2 + 6881
+    jbe strict short L.nvol_chacha_core_avx2 + 6385
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 5]
     mov r12, rcx
@@ -59264,7 +58707,7 @@ L.nvol_chacha_core_avx2:
 ; .L39:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe strict short L.nvol_chacha_core_avx2 + 6927
+    jbe strict short L.nvol_chacha_core_avx2 + 6431
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 6]
     mov r12, rcx
@@ -59276,7 +58719,7 @@ L.nvol_chacha_core_avx2:
 ; .L41:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe strict short L.nvol_chacha_core_avx2 + 6969
+    jbe strict short L.nvol_chacha_core_avx2 + 6473
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 7]
     shr rcx, 24
@@ -59287,7 +58730,7 @@ L.nvol_chacha_core_avx2:
 ; .L43:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe strict short L.nvol_chacha_core_avx2 + 7010
+    jbe strict short L.nvol_chacha_core_avx2 + 6514
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 8]
     mov rcx, rdx
@@ -59298,7 +58741,7 @@ L.nvol_chacha_core_avx2:
 ; .L45:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe strict short L.nvol_chacha_core_avx2 + 7055
+    jbe strict short L.nvol_chacha_core_avx2 + 6559
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 9]
     mov rcx, rdx
@@ -59310,7 +58753,7 @@ L.nvol_chacha_core_avx2:
 ; .L47:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe strict short L.nvol_chacha_core_avx2 + 7100
+    jbe strict short L.nvol_chacha_core_avx2 + 6604
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 10]
     mov rcx, rdx
@@ -59322,7 +58765,7 @@ L.nvol_chacha_core_avx2:
 ; .L49:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe strict short L.nvol_chacha_core_avx2 + 7142
+    jbe strict short L.nvol_chacha_core_avx2 + 6646
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 11]
     shr rdx, 24
@@ -59333,7 +58776,7 @@ L.nvol_chacha_core_avx2:
 ; .L51:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe strict short L.nvol_chacha_core_avx2 + 7183
+    jbe strict short L.nvol_chacha_core_avx2 + 6687
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 12]
     mov rcx, rsi
@@ -59344,7 +58787,7 @@ L.nvol_chacha_core_avx2:
 ; .L53:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe strict short L.nvol_chacha_core_avx2 + 7228
+    jbe strict short L.nvol_chacha_core_avx2 + 6732
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 13]
     mov rcx, rsi
@@ -59356,7 +58799,7 @@ L.nvol_chacha_core_avx2:
 ; .L55:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe strict short L.nvol_chacha_core_avx2 + 7273
+    jbe strict short L.nvol_chacha_core_avx2 + 6777
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 14]
     mov rcx, rsi
@@ -59368,7 +58811,7 @@ L.nvol_chacha_core_avx2:
 ; .L57:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe strict short L.nvol_chacha_core_avx2 + 7315
+    jbe strict short L.nvol_chacha_core_avx2 + 6819
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 15]
     shr rsi, 24
@@ -59379,7 +58822,7 @@ L.nvol_chacha_core_avx2:
 ; .L59:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe strict short L.nvol_chacha_core_avx2 + 7356
+    jbe strict short L.nvol_chacha_core_avx2 + 6860
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 16]
     mov rcx, rdi
@@ -59390,7 +58833,7 @@ L.nvol_chacha_core_avx2:
 ; .L61:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe strict short L.nvol_chacha_core_avx2 + 7401
+    jbe strict short L.nvol_chacha_core_avx2 + 6905
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 17]
     mov rcx, rdi
@@ -59402,7 +58845,7 @@ L.nvol_chacha_core_avx2:
 ; .L63:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe strict short L.nvol_chacha_core_avx2 + 7446
+    jbe strict short L.nvol_chacha_core_avx2 + 6950
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 18]
     mov rcx, rdi
@@ -59414,7 +58857,7 @@ L.nvol_chacha_core_avx2:
 ; .L65:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe strict short L.nvol_chacha_core_avx2 + 7488
+    jbe strict short L.nvol_chacha_core_avx2 + 6992
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 19]
     shr rdi, 24
@@ -59425,7 +58868,7 @@ L.nvol_chacha_core_avx2:
 ; .L67:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe strict short L.nvol_chacha_core_avx2 + 7529
+    jbe strict short L.nvol_chacha_core_avx2 + 7033
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 20]
     mov rcx, r8
@@ -59436,7 +58879,7 @@ L.nvol_chacha_core_avx2:
 ; .L69:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe strict short L.nvol_chacha_core_avx2 + 7574
+    jbe strict short L.nvol_chacha_core_avx2 + 7078
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 21]
     mov rcx, r8
@@ -59448,7 +58891,7 @@ L.nvol_chacha_core_avx2:
 ; .L71:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe strict short L.nvol_chacha_core_avx2 + 7619
+    jbe strict short L.nvol_chacha_core_avx2 + 7123
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 22]
     mov rcx, r8
@@ -59460,7 +58903,7 @@ L.nvol_chacha_core_avx2:
 ; .L73:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe strict short L.nvol_chacha_core_avx2 + 7662
+    jbe strict short L.nvol_chacha_core_avx2 + 7166
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 23]
     shr r8, 24
@@ -59471,7 +58914,7 @@ L.nvol_chacha_core_avx2:
 ; .L75:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe strict short L.nvol_chacha_core_avx2 + 7703
+    jbe strict short L.nvol_chacha_core_avx2 + 7207
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 24]
     mov rcx, r9
@@ -59482,7 +58925,7 @@ L.nvol_chacha_core_avx2:
 ; .L77:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe strict short L.nvol_chacha_core_avx2 + 7748
+    jbe strict short L.nvol_chacha_core_avx2 + 7252
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 25]
     mov rcx, r9
@@ -59494,7 +58937,7 @@ L.nvol_chacha_core_avx2:
 ; .L79:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe strict short L.nvol_chacha_core_avx2 + 7793
+    jbe strict short L.nvol_chacha_core_avx2 + 7297
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 26]
     mov rcx, r9
@@ -59506,7 +58949,7 @@ L.nvol_chacha_core_avx2:
 ; .L81:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe strict short L.nvol_chacha_core_avx2 + 7836
+    jbe strict short L.nvol_chacha_core_avx2 + 7340
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 27]
     shr r9, 24
@@ -59517,7 +58960,7 @@ L.nvol_chacha_core_avx2:
 ; .L83:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe strict short L.nvol_chacha_core_avx2 + 7877
+    jbe strict short L.nvol_chacha_core_avx2 + 7381
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 28]
     mov rcx, rbx
@@ -59528,7 +58971,7 @@ L.nvol_chacha_core_avx2:
 ; .L85:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe strict short L.nvol_chacha_core_avx2 + 7922
+    jbe strict short L.nvol_chacha_core_avx2 + 7426
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 29]
     mov rcx, rbx
@@ -59540,7 +58983,7 @@ L.nvol_chacha_core_avx2:
 ; .L87:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe strict short L.nvol_chacha_core_avx2 + 7967
+    jbe strict short L.nvol_chacha_core_avx2 + 7471
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 30]
     mov rcx, rbx
@@ -59552,7 +58995,7 @@ L.nvol_chacha_core_avx2:
 ; .L89:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe strict short L.nvol_chacha_core_avx2 + 8009
+    jbe strict short L.nvol_chacha_core_avx2 + 7513
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 31]
     shr rbx, 24
@@ -59563,7 +59006,7 @@ L.nvol_chacha_core_avx2:
 ; .L91:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe strict short L.nvol_chacha_core_avx2 + 8050
+    jbe strict short L.nvol_chacha_core_avx2 + 7554
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 32]
     mov rcx, rbp
@@ -59574,7 +59017,7 @@ L.nvol_chacha_core_avx2:
 ; .L93:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe strict short L.nvol_chacha_core_avx2 + 8095
+    jbe strict short L.nvol_chacha_core_avx2 + 7599
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 33]
     mov rcx, rbp
@@ -59586,7 +59029,7 @@ L.nvol_chacha_core_avx2:
 ; .L95:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe strict short L.nvol_chacha_core_avx2 + 8140
+    jbe strict short L.nvol_chacha_core_avx2 + 7644
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 34]
     mov rcx, rbp
@@ -59598,7 +59041,7 @@ L.nvol_chacha_core_avx2:
 ; .L97:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe strict short L.nvol_chacha_core_avx2 + 8182
+    jbe strict short L.nvol_chacha_core_avx2 + 7686
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 35]
     shr rbp, 24
@@ -59609,7 +59052,7 @@ L.nvol_chacha_core_avx2:
 ; .L99:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe strict short L.nvol_chacha_core_avx2 + 8225
+    jbe strict short L.nvol_chacha_core_avx2 + 7729
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 36]
     mov rcx, qword [rsp + 96]
@@ -59620,7 +59063,7 @@ L.nvol_chacha_core_avx2:
 ; .L101:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe strict short L.nvol_chacha_core_avx2 + 8272
+    jbe strict short L.nvol_chacha_core_avx2 + 7776
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 37]
     mov rcx, qword [rsp + 96]
@@ -59632,7 +59075,7 @@ L.nvol_chacha_core_avx2:
 ; .L103:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe strict short L.nvol_chacha_core_avx2 + 8319
+    jbe strict short L.nvol_chacha_core_avx2 + 7823
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 38]
     mov rcx, qword [rsp + 96]
@@ -59644,7 +59087,7 @@ L.nvol_chacha_core_avx2:
 ; .L105:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe strict short L.nvol_chacha_core_avx2 + 8366
+    jbe strict short L.nvol_chacha_core_avx2 + 7870
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 39]
     mov rcx, qword [rsp + 96]
@@ -59656,7 +59099,7 @@ L.nvol_chacha_core_avx2:
 ; .L107:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe strict short L.nvol_chacha_core_avx2 + 8412
+    jbe strict short L.nvol_chacha_core_avx2 + 7916
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 40]
     mov rcx, qword [rsp + 128]
@@ -59667,7 +59110,7 @@ L.nvol_chacha_core_avx2:
 ; .L109:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe strict short L.nvol_chacha_core_avx2 + 8462
+    jbe strict short L.nvol_chacha_core_avx2 + 7966
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 41]
     mov rcx, qword [rsp + 128]
@@ -59679,7 +59122,7 @@ L.nvol_chacha_core_avx2:
 ; .L111:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe strict short L.nvol_chacha_core_avx2 + 8512
+    jbe strict short L.nvol_chacha_core_avx2 + 8016
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 42]
     mov rcx, qword [rsp + 128]
@@ -59691,7 +59134,7 @@ L.nvol_chacha_core_avx2:
 ; .L113:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe strict short L.nvol_chacha_core_avx2 + 8562
+    jbe strict short L.nvol_chacha_core_avx2 + 8066
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 43]
     mov rcx, qword [rsp + 128]
@@ -59703,7 +59146,7 @@ L.nvol_chacha_core_avx2:
 ; .L115:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe strict short L.nvol_chacha_core_avx2 + 8608
+    jbe strict short L.nvol_chacha_core_avx2 + 8112
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 44]
     mov rcx, qword [rsp + 160]
@@ -59714,7 +59157,7 @@ L.nvol_chacha_core_avx2:
 ; .L117:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe strict short L.nvol_chacha_core_avx2 + 8658
+    jbe strict short L.nvol_chacha_core_avx2 + 8162
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 45]
     mov rcx, qword [rsp + 160]
@@ -59726,7 +59169,7 @@ L.nvol_chacha_core_avx2:
 ; .L119:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe strict short L.nvol_chacha_core_avx2 + 8708
+    jbe strict short L.nvol_chacha_core_avx2 + 8212
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 46]
     mov rcx, qword [rsp + 160]
@@ -59738,7 +59181,7 @@ L.nvol_chacha_core_avx2:
 ; .L121:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe strict short L.nvol_chacha_core_avx2 + 8758
+    jbe strict short L.nvol_chacha_core_avx2 + 8262
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 47]
     mov rcx, qword [rsp + 160]
@@ -59750,7 +59193,7 @@ L.nvol_chacha_core_avx2:
 ; .L123:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe strict short L.nvol_chacha_core_avx2 + 8799
+    jbe strict short L.nvol_chacha_core_avx2 + 8303
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 48]
     mov rcx, r15
@@ -59761,7 +59204,7 @@ L.nvol_chacha_core_avx2:
 ; .L125:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe strict short L.nvol_chacha_core_avx2 + 8844
+    jbe strict short L.nvol_chacha_core_avx2 + 8348
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 49]
     mov rcx, r15
@@ -59773,7 +59216,7 @@ L.nvol_chacha_core_avx2:
 ; .L127:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe strict short L.nvol_chacha_core_avx2 + 8889
+    jbe strict short L.nvol_chacha_core_avx2 + 8393
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 50]
     mov rcx, r15
@@ -59785,7 +59228,7 @@ L.nvol_chacha_core_avx2:
 ; .L129:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe strict short L.nvol_chacha_core_avx2 + 8932
+    jbe strict short L.nvol_chacha_core_avx2 + 8436
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 51]
     shr r15, 24
@@ -59796,7 +59239,7 @@ L.nvol_chacha_core_avx2:
 ; .L131:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe strict short L.nvol_chacha_core_avx2 + 8973
+    jbe strict short L.nvol_chacha_core_avx2 + 8477
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 52]
     mov rcx, r14
@@ -59807,7 +59250,7 @@ L.nvol_chacha_core_avx2:
 ; .L133:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe strict short L.nvol_chacha_core_avx2 + 9018
+    jbe strict short L.nvol_chacha_core_avx2 + 8522
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 53]
     mov rcx, r14
@@ -59819,7 +59262,7 @@ L.nvol_chacha_core_avx2:
 ; .L135:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe strict short L.nvol_chacha_core_avx2 + 9063
+    jbe strict short L.nvol_chacha_core_avx2 + 8567
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 54]
     mov rcx, r14
@@ -59831,7 +59274,7 @@ L.nvol_chacha_core_avx2:
 ; .L137:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe strict short L.nvol_chacha_core_avx2 + 9106
+    jbe strict short L.nvol_chacha_core_avx2 + 8610
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 55]
     shr r14, 24
@@ -59842,7 +59285,7 @@ L.nvol_chacha_core_avx2:
 ; .L139:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe strict short L.nvol_chacha_core_avx2 + 9152
+    jbe strict short L.nvol_chacha_core_avx2 + 8656
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 56]
     mov rcx, qword [rsp + 192]
@@ -59853,7 +59296,7 @@ L.nvol_chacha_core_avx2:
 ; .L141:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe strict short L.nvol_chacha_core_avx2 + 9202
+    jbe strict short L.nvol_chacha_core_avx2 + 8706
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 57]
     mov rcx, qword [rsp + 192]
@@ -59865,7 +59308,7 @@ L.nvol_chacha_core_avx2:
 ; .L143:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe strict short L.nvol_chacha_core_avx2 + 9252
+    jbe strict short L.nvol_chacha_core_avx2 + 8756
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 58]
     mov rcx, qword [rsp + 192]
@@ -59877,7 +59320,7 @@ L.nvol_chacha_core_avx2:
 ; .L145:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe strict short L.nvol_chacha_core_avx2 + 9302
+    jbe strict short L.nvol_chacha_core_avx2 + 8806
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 59]
     mov rcx, qword [rsp + 192]
@@ -59889,7 +59332,7 @@ L.nvol_chacha_core_avx2:
 ; .L147:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe strict short L.nvol_chacha_core_avx2 + 9348
+    jbe strict short L.nvol_chacha_core_avx2 + 8852
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 60]
     mov rcx, qword [rsp + 224]
@@ -59900,7 +59343,7 @@ L.nvol_chacha_core_avx2:
 ; .L149:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe strict short L.nvol_chacha_core_avx2 + 9398
+    jbe strict short L.nvol_chacha_core_avx2 + 8902
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 61]
     mov rcx, qword [rsp + 224]
@@ -59912,7 +59355,7 @@ L.nvol_chacha_core_avx2:
 ; .L151:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe strict short L.nvol_chacha_core_avx2 + 9448
+    jbe strict short L.nvol_chacha_core_avx2 + 8952
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 62]
     mov rcx, qword [rsp + 224]
@@ -59924,7 +59367,7 @@ L.nvol_chacha_core_avx2:
 ; .L153:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe strict short L.nvol_chacha_core_avx2 + 9498
+    jbe strict short L.nvol_chacha_core_avx2 + 9002
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 63]
     mov rcx, qword [rsp + 224]
@@ -59947,7 +59390,12 @@ L.nvol_chacha_core_avx2:
     ret
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 global nvol_chacha_core:function 6
 nvol_chacha_core:
 L.nvol_chacha_core:
@@ -61181,33 +60629,33 @@ nvol_cie:
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k1 - $
-    dd 359
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 68, 14, 112, 3, 44, 1, 10, 68, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0, 0
+    dd 335
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 68, 14, 112, 3, 20, 1, 10, 68, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k2 - $
-    dd 542
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 1, 3, 221, 1, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 486
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 1, 3, 165, 1, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k3 - $
-    dd 742
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 1, 3, 165, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 654
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 1, 3, 77, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k4 - $
-    dd 938
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 2, 3, 105, 3, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 810
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 2, 3, 233, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k5 - $
-    dd 1142
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 2, 3, 53, 4, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 966
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 2, 3, 133, 3, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_ssse3_k6 - $
-    dd 1330
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 3, 3, 241, 4, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 1122
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 3, 3, 33, 4, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_find_byteset_avx2 - $
@@ -61448,36 +60896,36 @@ nvol_cie:
     dd L.nvol_find_byteset_pair_visit_avx2 - $
     dd 705
     db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 2, 3, 125, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
-    dd 68
+    dd 64
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k1 - $
-    dd 328
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 68, 14, 112, 3, 10, 1, 10, 68, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0, 0
+    dd 304
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 68, 14, 112, 2, 242, 10, 68, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k2 - $
-    dd 479
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 1, 3, 155, 1, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 431
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 1, 3, 107, 1, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k3 - $
-    dd 631
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 1, 3, 51, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 551
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 1, 3, 227, 1, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k4 - $
-    dd 795
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 2, 3, 215, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 675
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 2, 3, 95, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k5 - $
-    dd 955
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 2, 3, 119, 3, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 795
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 240, 2, 3, 215, 2, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 68
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_avx2_k6 - $
-    dd 1107
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 3, 3, 15, 4, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 915
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 71, 14, 176, 3, 3, 79, 3, 10, 71, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_find_not_byteset_sse42 - $
@@ -61521,8 +60969,8 @@ nvol_cie:
     dd 76
     dd $ - nvol_cie
     dd L.nvol_find_byteset_pair_visit_entry_avx2 - $
-    dd 10083
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 3, 3, 154, 36, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
+    dd 8867
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 3, 3, 218, 31, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_copy_until_byteset_entry_avx2 - $
@@ -61606,18 +61054,18 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_chacha_core_sse2 - $
-    dd 10638
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 114, 41, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 9774
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 18, 38, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 72
     dd $ - nvol_cie
     dd L.nvol_chacha_core_ssse3 - $
-    dd 10286
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 18, 40, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 9406
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 162, 36, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 72
     dd $ - nvol_cie
     dd L.nvol_chacha_core_avx2 - $
-    dd 9521
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 21, 37, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 9025
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 128, 10, 3, 37, 35, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_chacha_core - $
@@ -61658,8 +61106,8 @@ nvol_cie:
     dd L.nvol_hchacha20 - $
     dd 909
     db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 4, 3, 113, 3, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
-    dd 24
+    dd 20
     dd $ - nvol_cie
     dd L.nvol_random_deterministic - $
     dd 71
-    db 0, 68, 14, 32, 2, 66, 14, 8, 0, 0, 0, 0
+    db 0, 68, 14, 32, 2, 66, 14, 8

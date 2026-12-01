@@ -490,12 +490,15 @@ def jump_cleanup(out: list) -> list:
     return res
 
 
-def reloads(code, LD: str, ST: str, STORES: set):
+def reloads(code, LD: str, ST: str, STORES: set, VLD: dict = None):
     """A 64-bit load of a spill slot whose value a register still holds (stored there earlier
     in the same block, the register not written since) reads the register instead (a `mov`), or
     goes; a store to a slot that the block stores again before reading it goes. LD and ST are
     the target's 64-bit slot load and store (`mov`, or A64's `ldr`/`str`), STORES every store
-    op that writes a slot.
+    op that writes a slot. VLD maps a vector slot load (x86's `vmovdqu`/`movdqu`, also its
+    store) to the register copy that replaces it (`vmovdqa`/`movdqa`): the same for vector
+    slots. What is known is kept per slot and register class (slots are shared between
+    values whose lives do not overlap), so a vector load never reads a general register.
 
     What a block knows carries into a label that only forward jumps (and the fallthrough)
     reach: there it is what all of them agree on. A label behind a backward jump, or named by
@@ -531,19 +534,25 @@ def reloads(code, LD: str, ST: str, STORES: set):
             held = {}
         if ins.op not in ("align", "coldbegin", "coldend", "rarebegin", "rareend"):
             reach = ins.op not in TERMINATORS
-        if ins.op == LD and len(ins.args) == 2 and isinstance(ins.args[0], Reg)                 and isinstance(ins.args[1], Mem) and ins.args[1].spill is not None                 and ins.args[0].w == 64 and ins.args[1].spill in held:
-            r = held[ins.args[1].spill]
+        vld = bool(VLD) and ins.op in VLD
+        if (ins.op == LD or vld) and len(ins.args) == 2 and isinstance(ins.args[0], Reg) \
+                and isinstance(ins.args[1], Mem) and ins.args[1].spill is not None \
+                and (vld or ins.args[0].w == 64) and (ins.args[1].spill, vld) in held:
+            r = held[(ins.args[1].spill, vld)]
             d = ins.args[0].r
             if d == r:
                 continue
-            ins = Ins("mov", [ins.args[0], Reg(r, 64)], [d], [r])
+            ins = Ins(VLD[ins.op] if vld else "mov", [ins.args[0], Reg(r, ins.args[0].w)], [d], [r])
         for r in list(ins.defs) + list(ins.clobbers):
             held = {k: v for k, v in held.items() if v != r}
-        if ins.op == ST and len(ins.args) == 2 and isinstance(ins.args[0], Mem)                 and ins.args[0].spill is not None:
+        vst = bool(VLD) and ins.op in VLD
+        if (ins.op == ST or vst) and len(ins.args) == 2 and isinstance(ins.args[0], Mem) \
+                and ins.args[0].spill is not None:
             k = ins.args[0].spill
-            held.pop(k, None)
-            if isinstance(ins.args[1], Reg) and ins.args[1].w == 64:
-                held[k] = ins.args[1].r
+            held.pop((k, False), None)
+            held.pop((k, True), None)
+            if isinstance(ins.args[1], Reg) and (vst or ins.args[1].w == 64):
+                held[(k, vst)] = ins.args[1].r
         out.append(ins)
     # a store to a slot that the same block stores again before reading it is dead
     res, dead = [], set()

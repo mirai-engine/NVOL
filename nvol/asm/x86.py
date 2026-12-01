@@ -1055,10 +1055,11 @@ def _rewrite(code, assign, spilled):
                 if r in ins.defs:
                     post.append(Ins(mop, [Mem(spill=slot[r], w=0), Reg(s, wv)], [], [s]))
         out += pre + [_subst(ins, local)] + post
-    return reloads(out, "mov", "mov", _SPILL_MOVES), len(set(slot.values()))
+    return reloads(out, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS), len(set(slot.values()))
 
 
 _SPILL_MOVES = {"mov", "movdqu", "vmovdqu"}
+_VEC_RELOADS = {"movdqu": "movdqa", "vmovdqu": "vmovdqa"}   # a vector slot reload -> its copy
 
 
 def _avx(code) -> bool:
@@ -1118,7 +1119,7 @@ def _peephole(code: list) -> list:
                 out[k] = Ins(op, [ins.args[0], Imm(v)], ins.defs, ins.uses, ins.clobbers)
     res = jump_cleanup(out)
     # (with the labels gone, more stores and reloads of a slot share a block)
-    return copy_back([ins for ins in reloads(res, "mov", "mov", _SPILL_MOVES) if not _identity(ins)])
+    return copy_back([ins for ins in reloads(res, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS) if not _identity(ins)])
 
 
 def _identity(ins: Ins) -> bool:

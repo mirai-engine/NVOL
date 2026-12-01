@@ -10,9 +10,9 @@ from nvol.kernels import build_modules
 
 # core -> the most stack loads and stores its rounds loop may take
 BOUND = {
-    "nvol_chacha_core_sse2": 80,
-    "nvol_chacha_core_ssse3": 80,
-    "nvol_chacha_core_avx2": 48,
+    "nvol_chacha_core_sse2": 16,
+    "nvol_chacha_core_ssse3": 16,
+    "nvol_chacha_core_avx2": 16,
 }
 
 

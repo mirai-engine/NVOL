@@ -19213,7 +19213,7 @@ nvol_teddy_slim_ssse3_4:
     movdqa NVOL_K1(%rip), %xmm8
     movdqa NVOL_K2(%rip), %xmm15
     movdqu %xmm15, 224(%rsp)
-    movdqu 224(%rsp), %xmm12
+    movdqa %xmm15, %xmm12
     movdqa %xmm12, %xmm10
     movdqa %xmm12, %xmm11
     lea 3(%r8), %r11
@@ -19225,7 +19225,7 @@ nvol_teddy_slim_ssse3_4:
     cmp %r10, %r11
     {disp32} ja .Lnvol_teddy_slim_ssse3_4.L3
     mov %r8, %r9
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_teddy_slim_ssse3_4.L2:
     mov 256(%rsp), %r11
     movdqu (%r11), %xmm13
@@ -19422,7 +19422,8 @@ nvol_teddy_slim_ssse3_4:
     movq %xmm0, %rcx
     test %rcx, %rcx
     {disp32} je .Lnvol_teddy_slim_ssse3_4.L81
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_teddy_slim_ssse3_4.L80:
     bsf %rcx, %r8
     mov %rcx, %r9
@@ -27265,7 +27266,7 @@ nvol_teddy_slim_avx2_4:
     vmovdqa NVOL_K3(%rip), %ymm8
     vmovdqa NVOL_K4(%rip), %ymm15
     vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm12
+    vmovdqa %ymm15, %ymm12
     vmovdqa %ymm12, %ymm10
     vmovdqa %ymm12, %ymm11
     lea 3(%r8), %r11
@@ -27277,7 +27278,6 @@ nvol_teddy_slim_avx2_4:
     cmp %r10, %r11
     {disp32} ja .Lnvol_teddy_slim_avx2_4.L3
     mov %r8, %r9
-    .byte 15, 31, 64, 0
 .Lnvol_teddy_slim_avx2_4.L2:
     mov 256(%rsp), %r11
     vmovdqu (%r11), %ymm13
@@ -27475,6 +27475,7 @@ nvol_teddy_slim_avx2_4:
     xor %edi, %edi
     cmp %rsi, %rdi
     {disp32} jae .Lnvol_teddy_slim_avx2_4.L129
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_slim_avx2_4.L128:
     mov %r8, %rbx
     shl $6, %rbx
@@ -28547,7 +28548,7 @@ nvol_teddy_fat_avx2_4:
     vmovdqa NVOL_K3(%rip), %ymm8
     vmovdqa NVOL_K4(%rip), %ymm15
     vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm12
+    vmovdqa %ymm15, %ymm12
     vmovdqa %ymm12, %ymm10
     vmovdqa %ymm12, %ymm11
     lea 3(%r8), %r11
@@ -28559,7 +28560,6 @@ nvol_teddy_fat_avx2_4:
     cmp %r10, %r11
     {disp32} ja .Lnvol_teddy_fat_avx2_4.L3
     mov %r8, %r9
-    .byte 15, 31, 64, 0
 .Lnvol_teddy_fat_avx2_4.L2:
     mov 256(%rsp), %r11
     vbroadcasti128 (%r11), %ymm13
@@ -28754,7 +28754,6 @@ nvol_teddy_fat_avx2_4:
     xor %edi, %edi
     cmp %rsi, %rdi
     {disp32} jae .Lnvol_teddy_fat_avx2_4.L129
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_teddy_fat_avx2_4.L128:
     mov %r8, %rbx
     shl $6, %rbx
@@ -29761,12 +29760,7 @@ nvol_teddy_fat_avx2_4:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_teddy_find_raw
 .def nvol_teddy_find_raw; .scl 2; .type 32; .endef
 nvol_teddy_find_raw:
@@ -36810,15 +36804,11 @@ nvol_find_byteset_pair_visit_ssse3_k6:
     movzbl 56(%rcx), %eax
     imul $16843009, %eax, %eax
     movd %eax, %xmm15
-    movdqu %xmm15, 32(%rsp)
-    movdqu 32(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     imul $16843009, %eax, %eax
     movd %eax, %xmm15
-    movdqu %xmm15, 64(%rsp)
-    movdqu 64(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 64(%rsp)
     movzbl 58(%rcx), %eax
@@ -36840,8 +36830,6 @@ nvol_find_byteset_pair_visit_ssse3_k6:
     movzbl 168(%rcx), %eax
     imul $16843009, %eax, %eax
     movd %eax, %xmm15
-    movdqu %xmm15, 96(%rsp)
-    movdqu 96(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 96(%rsp)
     movzbl 169(%rcx), %eax
@@ -36873,7 +36861,7 @@ nvol_find_byteset_pair_visit_ssse3_k6:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_ssse3_k6.L3
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 144
 .Lnvol_find_byteset_pair_visit_ssse3_k6.L2:
     movdqu (%r12,%rdi), %xmm0
     movdqa %xmm0, %xmm1
@@ -37026,8 +37014,6 @@ nvol_find_byteset_pair_visit_ssse3_k6:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_find_byteset_avx2
 .def nvol_find_byteset_avx2; .scl 2; .type 32; .endef
 nvol_find_byteset_avx2:
@@ -41581,14 +41567,10 @@ nvol_find_byteset_pair_visit_avx2_k1:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     mov %r8, %rbp
@@ -41600,7 +41582,8 @@ nvol_find_byteset_pair_visit_avx2_k1:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp8} ja .Lnvol_find_byteset_pair_visit_avx2_k1.L3
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_find_byteset_pair_visit_avx2_k1.L2:
     vmovdqu 32(%rsp), %ymm15
     vpcmpeqb (%r12,%rdi), %ymm15, %ymm0
@@ -41676,12 +41659,7 @@ nvol_find_byteset_pair_visit_avx2_k1:
     {disp32} jmp .Lnvol_find_byteset_pair_visit_avx2_k1.L4
 .seh_endproc
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 144
 .globl nvol_find_byteset_pair_visit_avx2_k2
 .def nvol_find_byteset_pair_visit_avx2_k2; .scl 2; .type 32; .endef
 nvol_find_byteset_pair_visit_avx2_k2:
@@ -41706,26 +41684,18 @@ nvol_find_byteset_pair_visit_avx2_k2:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 169(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     mov %r8, %rbp
@@ -41737,7 +41707,7 @@ nvol_find_byteset_pair_visit_avx2_k2:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp8} ja .Lnvol_find_byteset_pair_visit_avx2_k2.L3
-    .byte 102, 144
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_avx2_k2.L2:
     vmovdqu (%r12,%rdi), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -41829,7 +41799,12 @@ nvol_find_byteset_pair_visit_avx2_k2:
     {disp32} jmp .Lnvol_find_byteset_pair_visit_avx2_k2.L4
 .seh_endproc
 
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_find_byteset_pair_visit_avx2_k3
 .def nvol_find_byteset_pair_visit_avx2_k3; .scl 2; .type 32; .endef
 nvol_find_byteset_pair_visit_avx2_k3:
@@ -41854,38 +41829,26 @@ nvol_find_byteset_pair_visit_avx2_k3:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 169(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 170(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     mov %r8, %rbp
@@ -41897,7 +41860,7 @@ nvol_find_byteset_pair_visit_avx2_k3:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_avx2_k3.L3
-    .byte 15, 31, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_avx2_k3.L2:
     vmovdqu (%r12,%rdi), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -42004,7 +41967,9 @@ nvol_find_byteset_pair_visit_avx2_k3:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_find_byteset_pair_visit_avx2_k4
 .def nvol_find_byteset_pair_visit_avx2_k4; .scl 2; .type 32; .endef
 nvol_find_byteset_pair_visit_avx2_k4:
@@ -42029,50 +41994,34 @@ nvol_find_byteset_pair_visit_avx2_k4:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 169(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 170(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 171(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     mov %r8, %rbp
@@ -42084,7 +42033,7 @@ nvol_find_byteset_pair_visit_avx2_k4:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_avx2_k4.L3
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_avx2_k4.L2:
     vmovdqu (%r12,%rdi), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -42231,62 +42180,42 @@ nvol_find_byteset_pair_visit_avx2_k5:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 169(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 170(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 171(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 172(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 320(%rsp)
     mov %r8, %rbp
@@ -42298,7 +42227,7 @@ nvol_find_byteset_pair_visit_avx2_k5:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_avx2_k5.L3
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_avx2_k5.L2:
     vmovdqu (%r12,%rdi), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -42426,11 +42355,7 @@ nvol_find_byteset_pair_visit_avx2_k5:
     {disp32} jmp .Lnvol_find_byteset_pair_visit_avx2_k5.L4
 .seh_endproc
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_find_byteset_pair_visit_avx2_k6
 .def nvol_find_byteset_pair_visit_avx2_k6; .scl 2; .type 32; .endef
 nvol_find_byteset_pair_visit_avx2_k6:
@@ -42455,74 +42380,50 @@ nvol_find_byteset_pair_visit_avx2_k6:
     mov 232(%rcx), %rbx
     movzbl 56(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 61(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 168(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 169(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 170(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 171(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 320(%rsp)
     movzbl 172(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 352(%rsp)
-    vmovdqu 352(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 352(%rsp)
     movzbl 173(%rcx), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 384(%rsp)
-    vmovdqu 384(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 384(%rsp)
     mov %r8, %rbp
@@ -42534,7 +42435,7 @@ nvol_find_byteset_pair_visit_avx2_k6:
     mov %rdx, %r12
     cmp %rbp, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_avx2_k6.L3
-    .byte 102, 144
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_avx2_k6.L2:
     vmovdqu (%r12,%rdi), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -50919,14 +50820,10 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     mov %r8, %rsi
@@ -50938,6 +50835,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L22
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L21:
     vmovdqu 32(%rsp), %ymm15
     vpcmpeqb (%r12,%rbx), %xmm15, %xmm0
@@ -50993,26 +50891,18 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 128(%rsp)
     mov %r8, %rsi
@@ -51024,7 +50914,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L36
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L35:
     vmovdqu (%r12,%rbx), %xmm0
     vmovdqu 32(%rsp), %ymm15
@@ -51096,38 +50986,26 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 192(%rsp)
     mov %r8, %rsi
@@ -51139,7 +51017,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L50
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L49:
     vmovdqu (%r12,%rbx), %xmm0
     vmovdqu 32(%rsp), %ymm15
@@ -51223,50 +51101,34 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 256(%rsp)
     mov %r8, %rsi
@@ -51278,7 +51140,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L64
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L63:
     vmovdqu (%r12,%rbx), %xmm0
     vmovdqu 32(%rsp), %ymm15
@@ -51374,62 +51236,42 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 172(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 320(%rsp)
     mov %r8, %rsi
@@ -51441,7 +51283,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L78
-    .byte 15, 31, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L77:
     vmovdqu (%r12,%rbx), %xmm0
     vmovdqu 32(%rsp), %ymm15
@@ -51549,74 +51391,50 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 61(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 320(%rsp)
     movzbl 172(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 352(%rsp)
-    vmovdqu 352(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 352(%rsp)
     movzbl 173(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 384(%rsp)
-    vmovdqu 384(%rsp), %ymm15
     vpbroadcastb %xmm15, %xmm15
     vmovdqu %ymm15, 384(%rsp)
     mov %r8, %rsi
@@ -51628,7 +51446,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L92
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L91:
     vmovdqu (%r12,%rbx), %xmm0
     vmovdqu 32(%rsp), %ymm15
@@ -51879,14 +51697,10 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     mov %r8, %rsi
@@ -51954,26 +51768,18 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     mov %r8, %rsi
@@ -51985,7 +51791,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp8} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L132
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L131:
     vmovdqu (%r12,%rbx), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -52057,38 +51863,26 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     mov %r8, %rsi
@@ -52100,7 +51894,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L146
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L145:
     vmovdqu (%r12,%rbx), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -52184,50 +51978,34 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     mov %r8, %rsi
@@ -52239,7 +52017,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L160
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L159:
     vmovdqu (%r12,%rbx), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -52335,62 +52113,42 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 172(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 320(%rsp)
     mov %r8, %rsi
@@ -52402,7 +52160,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L174
-    .byte 15, 31, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L173:
     vmovdqu (%r12,%rbx), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -52510,74 +52268,50 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov 232(%rsi), %rbp
     movzbl 56(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 32(%rsp)
-    vmovdqu 32(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     movzbl 57(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 64(%rsp)
-    vmovdqu 64(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     movzbl 58(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 96(%rsp)
-    vmovdqu 96(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 96(%rsp)
     movzbl 59(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 128(%rsp)
-    vmovdqu 128(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 128(%rsp)
     movzbl 60(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 160(%rsp)
-    vmovdqu 160(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 160(%rsp)
     movzbl 61(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 192(%rsp)
-    vmovdqu 192(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 192(%rsp)
     movzbl 168(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 224(%rsp)
-    vmovdqu 224(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     movzbl 169(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 256(%rsp)
-    vmovdqu 256(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 256(%rsp)
     movzbl 170(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 288(%rsp)
-    vmovdqu 288(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 288(%rsp)
     movzbl 171(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 320(%rsp)
-    vmovdqu 320(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 320(%rsp)
     movzbl 172(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 352(%rsp)
-    vmovdqu 352(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 352(%rsp)
     movzbl 173(%rsi), %eax
     vmovd %eax, %xmm15
-    vmovdqu %ymm15, 384(%rsp)
-    vmovdqu 384(%rsp), %ymm15
     vpbroadcastb %xmm15, %ymm15
     vmovdqu %ymm15, 384(%rsp)
     mov %r8, %rsi
@@ -52589,6 +52323,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     mov %rdx, %r12
     cmp %rsi, %r12
     {disp32} ja .Lnvol_find_byteset_pair_visit_entry_avx2.L188
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_find_byteset_pair_visit_entry_avx2.L187:
     vmovdqu (%r12,%rbx), %ymm0
     vmovdqu 32(%rsp), %ymm15
@@ -53100,12 +52835,7 @@ nvol_find_byteset_pair_visit_entry_avx2:
     {disp32} jmp .Lnvol_find_byteset_pair_visit_entry_avx2.L201
 .seh_endproc
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .globl nvol_copy_until_byteset_entry_avx2
 .def nvol_copy_until_byteset_entry_avx2; .scl 2; .type 32; .endef
 nvol_copy_until_byteset_entry_avx2:
@@ -56252,62 +55982,42 @@ nvol_chacha_core_sse2:
     movdqu %xmm15, 640(%rsp)
     mov 160(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 672(%rsp)
-    movdqu 672(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 672(%rsp)
     mov 192(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 704(%rsp)
-    movdqu 704(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 704(%rsp)
     mov 224(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 736(%rsp)
-    movdqu 736(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 736(%rsp)
     mov 256(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 768(%rsp)
-    movdqu 768(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 768(%rsp)
     mov 288(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 800(%rsp)
-    movdqu 800(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 800(%rsp)
     mov 320(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 832(%rsp)
-    movdqu 832(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 832(%rsp)
     mov 352(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 864(%rsp)
-    movdqu 864(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 864(%rsp)
     mov 384(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 896(%rsp)
-    movdqu 896(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 896(%rsp)
     mov 480(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 928(%rsp)
-    movdqu 928(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 928(%rsp)
     mov 512(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 960(%rsp)
-    movdqu 960(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 960(%rsp)
     movdqa NVOL_K13(%rip), %xmm15
@@ -56326,15 +56036,12 @@ nvol_chacha_core_sse2:
     mov 416(%rsp), %r11
     movd %r11d, %xmm0
     pshufd $0, %xmm0, %xmm0
-    movdqu %xmm0, 1024(%rsp)
-    movdqu 1024(%rsp), %xmm15
+    movdqa %xmm0, %xmm15
     movdqu 992(%rsp), %xmm14
     paddd %xmm14, %xmm15
     movdqu %xmm15, 1024(%rsp)
     mov 448(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 1056(%rsp)
-    movdqu 1056(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 1056(%rsp)
     movdqu 96(%rsp), %xmm2
@@ -56360,7 +56067,7 @@ nvol_chacha_core_sse2:
     xor %edi, %edi
     cmp %ecx, %edi
     {disp32} jae .Lnvol_chacha_core_sse2.L15
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_chacha_core_sse2.L14:
     paddd %xmm6, %xmm2
     pxor %xmm2, %xmm0
@@ -56371,11 +56078,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm11, %xmm0
     por %xmm10, %xmm0
     movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm0, %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $12, %xmm10
@@ -56391,12 +56094,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm0
     por %xmm11, %xmm0
-    movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $7, %xmm10
@@ -56413,11 +56112,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm1
     por %xmm11, %xmm1
     movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm1, %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $12, %xmm10
@@ -56433,12 +56128,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm1
     por %xmm11, %xmm1
-    movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $7, %xmm10
@@ -56455,11 +56146,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm13
     por %xmm11, %xmm13
     movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm13, %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $12, %xmm10
@@ -56475,12 +56162,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm13
     por %xmm11, %xmm13
-    movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $7, %xmm10
@@ -56497,11 +56180,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm12
     por %xmm11, %xmm12
     movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm12, %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $12, %xmm10
@@ -56517,12 +56196,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm12
     por %xmm11, %xmm12
-    movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $7, %xmm10
@@ -56539,11 +56214,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm12
     por %xmm11, %xmm12
     movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm12, %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $12, %xmm10
@@ -56559,12 +56230,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm12
     por %xmm11, %xmm12
-    movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $7, %xmm10
@@ -56581,11 +56248,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm0
     por %xmm11, %xmm0
     movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm0, %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $12, %xmm10
@@ -56601,12 +56264,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm0
     por %xmm11, %xmm0
-    movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $7, %xmm10
@@ -56623,11 +56282,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm1
     por %xmm11, %xmm1
     movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm1, %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $12, %xmm10
@@ -56643,12 +56298,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm1
     por %xmm11, %xmm1
-    movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $7, %xmm10
@@ -56665,11 +56316,7 @@ nvol_chacha_core_sse2:
     movdqa %xmm10, %xmm13
     por %xmm11, %xmm13
     movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm13, %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $12, %xmm10
@@ -56685,12 +56332,8 @@ nvol_chacha_core_sse2:
     psrld $24, %xmm11
     movdqa %xmm10, %xmm13
     por %xmm11, %xmm13
-    movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $7, %xmm10
@@ -56924,6 +56567,7 @@ nvol_chacha_core_sse2:
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
     {disp32} jae .Lnvol_chacha_core_sse2.L22
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha_core_sse2.L21:
     add %r12d, %edi
     xor %rdi, %rdx
@@ -58197,11 +57841,7 @@ nvol_chacha_core_sse2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_chacha_core_ssse3
 .def nvol_chacha_core_ssse3; .scl 2; .type 32; .endef
 nvol_chacha_core_ssse3:
@@ -58539,62 +58179,42 @@ nvol_chacha_core_ssse3:
     movdqu %xmm15, 640(%rsp)
     mov 160(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 672(%rsp)
-    movdqu 672(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 672(%rsp)
     mov 192(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 704(%rsp)
-    movdqu 704(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 704(%rsp)
     mov 224(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 736(%rsp)
-    movdqu 736(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 736(%rsp)
     mov 256(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 768(%rsp)
-    movdqu 768(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 768(%rsp)
     mov 288(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 800(%rsp)
-    movdqu 800(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 800(%rsp)
     mov 320(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 832(%rsp)
-    movdqu 832(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 832(%rsp)
     mov 352(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 864(%rsp)
-    movdqu 864(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 864(%rsp)
     mov 384(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 896(%rsp)
-    movdqu 896(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 896(%rsp)
     mov 480(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 928(%rsp)
-    movdqu 928(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 928(%rsp)
     mov 512(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 960(%rsp)
-    movdqu 960(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 960(%rsp)
     movdqa NVOL_K13(%rip), %xmm15
@@ -58613,15 +58233,12 @@ nvol_chacha_core_ssse3:
     mov 416(%rsp), %r11
     movd %r11d, %xmm0
     pshufd $0, %xmm0, %xmm0
-    movdqu %xmm0, 1024(%rsp)
-    movdqu 1024(%rsp), %xmm15
+    movdqa %xmm0, %xmm15
     movdqu 992(%rsp), %xmm14
     paddd %xmm14, %xmm15
     movdqu %xmm15, 1024(%rsp)
     mov 448(%rsp), %r11
     movd %r11d, %xmm15
-    movdqu %xmm15, 1056(%rsp)
-    movdqu 1056(%rsp), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 1056(%rsp)
     movdqu 96(%rsp), %xmm2
@@ -58647,17 +58264,13 @@ nvol_chacha_core_ssse3:
     xor %edi, %edi
     cmp %ecx, %edi
     {disp32} jae .Lnvol_chacha_core_ssse3.L15
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_chacha_core_ssse3.L14:
     paddd %xmm6, %xmm2
     pxor %xmm2, %xmm0
     pshufb NVOL_K14(%rip), %xmm0
     movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm0, %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm11
     pslld $12, %xmm11
@@ -58668,12 +58281,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm6, %xmm2
     pxor %xmm2, %xmm0
     pshufb NVOL_K15(%rip), %xmm0
-    movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $7, %xmm10
@@ -58685,11 +58294,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm3, %xmm1
     pshufb NVOL_K14(%rip), %xmm1
     movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm1, %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $12, %xmm10
@@ -58700,12 +58305,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm7, %xmm3
     pxor %xmm3, %xmm1
     pshufb NVOL_K15(%rip), %xmm1
-    movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $7, %xmm10
@@ -58717,11 +58318,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm4, %xmm13
     pshufb NVOL_K14(%rip), %xmm13
     movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm13, %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $12, %xmm10
@@ -58732,12 +58329,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm8, %xmm4
     pxor %xmm4, %xmm13
     pshufb NVOL_K15(%rip), %xmm13
-    movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $7, %xmm10
@@ -58749,11 +58342,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm5, %xmm12
     pshufb NVOL_K14(%rip), %xmm12
     movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm12, %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $12, %xmm10
@@ -58764,12 +58353,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm9, %xmm5
     pxor %xmm5, %xmm12
     pshufb NVOL_K15(%rip), %xmm12
-    movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $7, %xmm10
@@ -58781,11 +58366,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm2, %xmm12
     pshufb NVOL_K14(%rip), %xmm12
     movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm12, %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $12, %xmm10
@@ -58796,12 +58377,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm7, %xmm2
     pxor %xmm2, %xmm12
     pshufb NVOL_K15(%rip), %xmm12
-    movdqu 1152(%rsp), %xmm15
-    movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1152(%rsp)
-    movdqu 1152(%rsp), %xmm15
     pxor %xmm15, %xmm7
     movdqa %xmm7, %xmm10
     pslld $7, %xmm10
@@ -58813,11 +58390,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm3, %xmm0
     pshufb NVOL_K14(%rip), %xmm0
     movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm0, %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $12, %xmm10
@@ -58828,12 +58401,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm8, %xmm3
     pxor %xmm3, %xmm0
     pshufb NVOL_K15(%rip), %xmm0
-    movdqu 1184(%rsp), %xmm15
-    movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1184(%rsp)
-    movdqu 1184(%rsp), %xmm15
     pxor %xmm15, %xmm8
     movdqa %xmm8, %xmm10
     pslld $7, %xmm10
@@ -58845,11 +58414,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm4, %xmm1
     pshufb NVOL_K14(%rip), %xmm1
     movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm1, %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $12, %xmm10
@@ -58860,12 +58425,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm9, %xmm4
     pxor %xmm4, %xmm1
     pshufb NVOL_K15(%rip), %xmm1
-    movdqu 1088(%rsp), %xmm15
-    movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1088(%rsp)
-    movdqu 1088(%rsp), %xmm15
     pxor %xmm15, %xmm9
     movdqa %xmm9, %xmm10
     pslld $7, %xmm10
@@ -58877,11 +58438,7 @@ nvol_chacha_core_ssse3:
     pxor %xmm5, %xmm13
     pshufb NVOL_K14(%rip), %xmm13
     movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm13, %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $12, %xmm10
@@ -58892,12 +58449,8 @@ nvol_chacha_core_ssse3:
     paddd %xmm6, %xmm5
     pxor %xmm5, %xmm13
     pshufb NVOL_K15(%rip), %xmm13
-    movdqu 1120(%rsp), %xmm15
-    movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1120(%rsp)
-    movdqu 1120(%rsp), %xmm15
     pxor %xmm15, %xmm6
     movdqa %xmm6, %xmm10
     pslld $7, %xmm10
@@ -59131,7 +58684,6 @@ nvol_chacha_core_ssse3:
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
     {disp32} jae .Lnvol_chacha_core_ssse3.L22
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha_core_ssse3.L21:
     add %r12d, %edi
     xor %rdi, %rdx
@@ -60405,7 +59957,12 @@ nvol_chacha_core_ssse3:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_chacha_core_avx2
 .def nvol_chacha_core_avx2; .scl 2; .type 32; .endef
 nvol_chacha_core_avx2:
@@ -60743,62 +60300,42 @@ nvol_chacha_core_avx2:
     vmovdqu %ymm15, 640(%rsp)
     mov 160(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 672(%rsp)
-    vmovdqu 672(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 672(%rsp)
     mov 192(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 704(%rsp)
-    vmovdqu 704(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 704(%rsp)
     mov 224(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 736(%rsp)
-    vmovdqu 736(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 736(%rsp)
     mov 256(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 768(%rsp)
-    vmovdqu 768(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 768(%rsp)
     mov 288(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 800(%rsp)
-    vmovdqu 800(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
     mov 320(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 832(%rsp)
-    vmovdqu 832(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
     mov 352(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 864(%rsp)
-    vmovdqu 864(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
     mov 384(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 896(%rsp)
-    vmovdqu 896(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
     mov 480(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 928(%rsp)
-    vmovdqu 928(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
     mov 512(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 960(%rsp)
-    vmovdqu 960(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
     vmovdqa NVOL_K20(%rip), %ymm15
@@ -60812,7 +60349,8 @@ nvol_chacha_core_avx2:
     {disp32} ja .Lnvol_chacha_core_avx2.L13
     mov 544(%rsp), %rax
     mov 576(%rsp), %rcx
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_chacha_core_avx2.L12:
     mov 416(%rsp), %r11
     vmovd %r11d, %xmm0
@@ -60822,8 +60360,6 @@ nvol_chacha_core_avx2:
     vmovdqu %ymm14, 1024(%rsp)
     mov 448(%rsp), %r11
     vmovd %r11d, %xmm15
-    vmovdqu %ymm15, 1056(%rsp)
-    vmovdqu 1056(%rsp), %ymm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 1056(%rsp)
     vmovdqu 96(%rsp), %ymm2
@@ -60842,22 +60378,20 @@ nvol_chacha_core_avx2:
     vmovdqu %ymm15, 1152(%rsp)
     vmovdqu 896(%rsp), %ymm15
     vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1024(%rsp), %ymm0
+    vmovdqa %ymm14, %ymm0
     vmovdqu 1056(%rsp), %ymm1
     vmovdqu 928(%rsp), %ymm10
     vmovdqu 960(%rsp), %ymm11
     xor %edi, %edi
     cmp %ecx, %edi
     {disp32} jae .Lnvol_chacha_core_avx2.L15
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_chacha_core_avx2.L14:
     vpaddd %ymm6, %ymm2, %ymm2
     vpxor %ymm2, %ymm0, %ymm0
     vpshufb NVOL_K21(%rip), %ymm0, %ymm0
     vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
-    vmovdqu %ymm15, 1088(%rsp)
-    vmovdqu 1088(%rsp), %ymm15
     vpxor %ymm15, %ymm6, %ymm6
     vpslld $12, %ymm6, %ymm12
     vpsrld $20, %ymm6, %ymm13
@@ -60865,10 +60399,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm6, %ymm2, %ymm2
     vpxor %ymm2, %ymm0, %ymm0
     vpshufb NVOL_K22(%rip), %ymm0, %ymm0
-    vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 1088(%rsp)
-    vmovdqu 1088(%rsp), %ymm15
     vpxor %ymm15, %ymm6, %ymm6
     vpslld $7, %ymm6, %ymm12
     vpsrld $25, %ymm6, %ymm13
@@ -60878,8 +60410,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm1, %ymm1
     vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
-    vmovdqu %ymm15, 1120(%rsp)
-    vmovdqu 1120(%rsp), %ymm15
     vpxor %ymm15, %ymm7, %ymm7
     vpslld $12, %ymm7, %ymm12
     vpsrld $20, %ymm7, %ymm13
@@ -60887,10 +60417,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm7, %ymm3, %ymm3
     vpxor %ymm3, %ymm1, %ymm1
     vpshufb NVOL_K22(%rip), %ymm1, %ymm1
-    vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 1120(%rsp)
-    vmovdqu 1120(%rsp), %ymm15
     vpxor %ymm15, %ymm7, %ymm7
     vpslld $7, %ymm7, %ymm12
     vpsrld $25, %ymm7, %ymm13
@@ -60900,8 +60428,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm10, %ymm10
     vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
-    vmovdqu %ymm15, 1152(%rsp)
-    vmovdqu 1152(%rsp), %ymm15
     vpxor %ymm15, %ymm8, %ymm8
     vpslld $12, %ymm8, %ymm12
     vpsrld $20, %ymm8, %ymm13
@@ -60909,10 +60435,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm8, %ymm4, %ymm4
     vpxor %ymm4, %ymm10, %ymm10
     vpshufb NVOL_K22(%rip), %ymm10, %ymm10
-    vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
     vmovdqu %ymm15, 1152(%rsp)
-    vmovdqu 1152(%rsp), %ymm15
     vpxor %ymm15, %ymm8, %ymm8
     vpslld $7, %ymm8, %ymm12
     vpsrld $25, %ymm8, %ymm13
@@ -60922,8 +60446,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm11, %ymm11
     vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
-    vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1184(%rsp), %ymm15
     vpxor %ymm15, %ymm9, %ymm9
     vpslld $12, %ymm9, %ymm12
     vpsrld $20, %ymm9, %ymm13
@@ -60931,10 +60453,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm9, %ymm5, %ymm5
     vpxor %ymm5, %ymm11, %ymm11
     vpshufb NVOL_K22(%rip), %ymm11, %ymm11
-    vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1184(%rsp), %ymm15
     vpxor %ymm15, %ymm9, %ymm9
     vpslld $7, %ymm9, %ymm12
     vpsrld $25, %ymm9, %ymm13
@@ -60944,8 +60464,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm11, %ymm11
     vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
-    vmovdqu %ymm15, 1152(%rsp)
-    vmovdqu 1152(%rsp), %ymm15
     vpxor %ymm15, %ymm7, %ymm7
     vpslld $12, %ymm7, %ymm12
     vpsrld $20, %ymm7, %ymm13
@@ -60953,10 +60471,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm7, %ymm2, %ymm2
     vpxor %ymm2, %ymm11, %ymm11
     vpshufb NVOL_K22(%rip), %ymm11, %ymm11
-    vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 1152(%rsp)
-    vmovdqu 1152(%rsp), %ymm15
     vpxor %ymm15, %ymm7, %ymm7
     vpslld $7, %ymm7, %ymm12
     vpsrld $25, %ymm7, %ymm13
@@ -60966,8 +60482,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm0, %ymm0
     vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
-    vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1184(%rsp), %ymm15
     vpxor %ymm15, %ymm8, %ymm8
     vpslld $12, %ymm8, %ymm12
     vpsrld $20, %ymm8, %ymm13
@@ -60975,10 +60489,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm8, %ymm3, %ymm3
     vpxor %ymm3, %ymm0, %ymm0
     vpshufb NVOL_K22(%rip), %ymm0, %ymm0
-    vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 1184(%rsp)
-    vmovdqu 1184(%rsp), %ymm15
     vpxor %ymm15, %ymm8, %ymm8
     vpslld $7, %ymm8, %ymm12
     vpsrld $25, %ymm8, %ymm13
@@ -60988,8 +60500,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm1, %ymm1
     vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
-    vmovdqu %ymm15, 1088(%rsp)
-    vmovdqu 1088(%rsp), %ymm15
     vpxor %ymm15, %ymm9, %ymm9
     vpslld $12, %ymm9, %ymm12
     vpsrld $20, %ymm9, %ymm13
@@ -60997,10 +60507,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm9, %ymm4, %ymm4
     vpxor %ymm4, %ymm1, %ymm1
     vpshufb NVOL_K22(%rip), %ymm1, %ymm1
-    vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 1088(%rsp)
-    vmovdqu 1088(%rsp), %ymm15
     vpxor %ymm15, %ymm9, %ymm9
     vpslld $7, %ymm9, %ymm12
     vpsrld $25, %ymm9, %ymm13
@@ -61010,8 +60518,6 @@ nvol_chacha_core_avx2:
     vpshufb NVOL_K21(%rip), %ymm10, %ymm10
     vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
-    vmovdqu %ymm15, 1120(%rsp)
-    vmovdqu 1120(%rsp), %ymm15
     vpxor %ymm15, %ymm6, %ymm6
     vpslld $12, %ymm6, %ymm12
     vpsrld $20, %ymm6, %ymm13
@@ -61019,10 +60525,8 @@ nvol_chacha_core_avx2:
     vpaddd %ymm6, %ymm5, %ymm5
     vpxor %ymm5, %ymm10, %ymm10
     vpshufb NVOL_K22(%rip), %ymm10, %ymm10
-    vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
     vmovdqu %ymm15, 1120(%rsp)
-    vmovdqu 1120(%rsp), %ymm15
     vpxor %ymm15, %ymm6, %ymm6
     vpslld $7, %ymm6, %ymm12
     vpsrld $25, %ymm6, %ymm13
@@ -61237,7 +60741,6 @@ nvol_chacha_core_avx2:
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
     {disp32} jae .Lnvol_chacha_core_avx2.L22
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha_core_avx2.L21:
     add %r12d, %edi
     xor %rdi, %rdx
@@ -62511,9 +62014,7 @@ nvol_chacha_core_avx2:
     ret
 .seh_endproc
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .globl nvol_chacha_core
 .def nvol_chacha_core; .scl 2; .type 32; .endef
 nvol_chacha_core:
