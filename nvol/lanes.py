@@ -233,11 +233,13 @@ def _x86(p, w, ssse3, wide):
         both(f"vshr32_{n}", f"{p}_srli_epi32({{0}}, {n})", f"{p}_srli_epi32::<{n}>({{0}})")
         if n % 8 == 0 and ssse3:
             t = f"{p}_shuffle_epi8({{0}}, {setr8(rotl32_bytes(n))})"
-            # by 16: an inline-asm pshufb in Rust and under Clang (nvol/backends/rust.py ROTL32_16
-            # and the C prelude say why)
-            if n == 16:
-                t = f"NVOL_ROTL32_16_{'AVX2' if wide else 'SSSE3'}({{0}})"
-            both(f"vrotl32_{n}", t, f"nvol_vrotl32_16_{'avx2' if wide else 'ssse3'}({{0}})" if n == 16 else t)
+            # by 16 and 8: an inline-asm pshufb in Rust and under Clang (nvol/backends/rust.py
+            # ROTL32 and the C prelude say why)
+            if n in (16, 8):
+                sfx = "AVX2" if wide else "SSSE3"
+                both(f"vrotl32_{n}", f"NVOL_ROTL32_{n}_{sfx}({{0}})", f"nvol_vrotl32_{n}_{sfx.lower()}({{0}})")
+            else:
+                both(f"vrotl32_{n}", t, t)
         elif n == 16:      # SSE2: pshuflw/pshufhw swap the u16 halves
             both("vrotl32_16", f"{p}_shufflehi_epi16({p}_shufflelo_epi16({{0}}, 0xB1), 0xB1)",
                  f"{p}_shufflehi_epi16::<0xB1>({p}_shufflelo_epi16::<0xB1>({{0}}))")

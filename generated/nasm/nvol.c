@@ -97,19 +97,28 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
 #endif
-/* vrotl32_16 on SSSE3 and AVX2 (nvol/lanes.py): without -march, Clang's generic x86-64 tuning
-   rewrites the pshufb of this mask into pshuflw + pshufhw, two uops on the one shuffle port
-   where ChaCha's rounds are bound (docs/PENDING.md C3). An asm pshufb with the mask in memory,
-   as the compiler's own pshufb takes it, stays one; GCC and MSVC keep the intrinsic's */
+/* vrotl32_16 and vrotl32_8 on SSSE3 and AVX2 (nvol/lanes.py), under Clang: an asm pshufb with
+   the mask in memory. Without -march, Clang's generic x86-64 tuning rewrites the pshufb of the
+   16 mask into pshuflw + pshufhw, two uops on the one shuffle port where ChaCha's rounds are
+   bound; and a mask in memory holds no register, which leaves the AVX2 rounds loop 4 spills
+   instead of 8 (docs/PENDING.md C3). GCC (whose spills this does not change) and MSVC keep the
+   intrinsic's */
 #if defined(__clang__)
 static const uint8_t nvol_rotl32_16_mask[32] __attribute__((aligned(32), unused)) = {2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13};
 #  define NVOL_ROTL32_16_AVX2(x) __extension__ ({ __m256i nvol_r_; \
        __asm__("vpshufb %1, %2, %0" : "=x"(nvol_r_) : "m"(*(const __m256i *)nvol_rotl32_16_mask), "x"(x)); nvol_r_; })
 #  define NVOL_ROTL32_16_SSSE3(x) __extension__ ({ __m128i nvol_r_ = (x); \
        __asm__("pshufb %1, %0" : "+x"(nvol_r_) : "m"(*(const __m128i *)nvol_rotl32_16_mask)); nvol_r_; })
+static const uint8_t nvol_rotl32_8_mask[32] __attribute__((aligned(32), unused)) = {3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14};
+#  define NVOL_ROTL32_8_AVX2(x) __extension__ ({ __m256i nvol_r_; \
+       __asm__("vpshufb %1, %2, %0" : "=x"(nvol_r_) : "m"(*(const __m256i *)nvol_rotl32_8_mask), "x"(x)); nvol_r_; })
+#  define NVOL_ROTL32_8_SSSE3(x) __extension__ ({ __m128i nvol_r_ = (x); \
+       __asm__("pshufb %1, %0" : "+x"(nvol_r_) : "m"(*(const __m128i *)nvol_rotl32_8_mask)); nvol_r_; })
 #else
 #  define NVOL_ROTL32_16_AVX2(x) _mm256_shuffle_epi8((x), _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13))
 #  define NVOL_ROTL32_16_SSSE3(x) _mm_shuffle_epi8((x), _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13))
+#  define NVOL_ROTL32_8_AVX2(x) _mm256_shuffle_epi8((x), _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14))
+#  define NVOL_ROTL32_8_SSSE3(x) _mm_shuffle_epi8((x), _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14))
 #endif
 static int nvol_cpu_ssse3_cache = -1;
 int nvol_cpu_ssse3(void);

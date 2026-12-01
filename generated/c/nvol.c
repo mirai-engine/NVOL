@@ -97,19 +97,28 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
 #endif
-/* vrotl32_16 on SSSE3 and AVX2 (nvol/lanes.py): without -march, Clang's generic x86-64 tuning
-   rewrites the pshufb of this mask into pshuflw + pshufhw, two uops on the one shuffle port
-   where ChaCha's rounds are bound (docs/PENDING.md C3). An asm pshufb with the mask in memory,
-   as the compiler's own pshufb takes it, stays one; GCC and MSVC keep the intrinsic's */
+/* vrotl32_16 and vrotl32_8 on SSSE3 and AVX2 (nvol/lanes.py), under Clang: an asm pshufb with
+   the mask in memory. Without -march, Clang's generic x86-64 tuning rewrites the pshufb of the
+   16 mask into pshuflw + pshufhw, two uops on the one shuffle port where ChaCha's rounds are
+   bound; and a mask in memory holds no register, which leaves the AVX2 rounds loop 4 spills
+   instead of 8 (docs/PENDING.md C3). GCC (whose spills this does not change) and MSVC keep the
+   intrinsic's */
 #if defined(__clang__)
 static const uint8_t nvol_rotl32_16_mask[32] __attribute__((aligned(32), unused)) = {2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13};
 #  define NVOL_ROTL32_16_AVX2(x) __extension__ ({ __m256i nvol_r_; \
        __asm__("vpshufb %1, %2, %0" : "=x"(nvol_r_) : "m"(*(const __m256i *)nvol_rotl32_16_mask), "x"(x)); nvol_r_; })
 #  define NVOL_ROTL32_16_SSSE3(x) __extension__ ({ __m128i nvol_r_ = (x); \
        __asm__("pshufb %1, %0" : "+x"(nvol_r_) : "m"(*(const __m128i *)nvol_rotl32_16_mask)); nvol_r_; })
+static const uint8_t nvol_rotl32_8_mask[32] __attribute__((aligned(32), unused)) = {3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14};
+#  define NVOL_ROTL32_8_AVX2(x) __extension__ ({ __m256i nvol_r_; \
+       __asm__("vpshufb %1, %2, %0" : "=x"(nvol_r_) : "m"(*(const __m256i *)nvol_rotl32_8_mask), "x"(x)); nvol_r_; })
+#  define NVOL_ROTL32_8_SSSE3(x) __extension__ ({ __m128i nvol_r_ = (x); \
+       __asm__("pshufb %1, %0" : "+x"(nvol_r_) : "m"(*(const __m128i *)nvol_rotl32_8_mask)); nvol_r_; })
 #else
 #  define NVOL_ROTL32_16_AVX2(x) _mm256_shuffle_epi8((x), _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13))
 #  define NVOL_ROTL32_16_SSSE3(x) _mm_shuffle_epi8((x), _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13))
+#  define NVOL_ROTL32_8_AVX2(x) _mm256_shuffle_epi8((x), _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14))
+#  define NVOL_ROTL32_8_SSSE3(x) _mm_shuffle_epi8((x), _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14))
 #endif
 static int nvol_cpu_ssse3_cache = -1;
 static inline int nvol_cpu_ssse3(void) {
@@ -9447,7 +9456,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x4 = _mm_or_si128(_mm_slli_epi32(x4, 12), _mm_srli_epi32(x4, 20));
             x0 = _mm_add_epi32(x0, x4);
             x12 = _mm_xor_si128(x12, x0);
-            x12 = _mm_shuffle_epi8(x12, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x12 = NVOL_ROTL32_8_SSSE3(x12);
             x8 = _mm_add_epi32(x8, x12);
             x4 = _mm_xor_si128(x4, x8);
             x4 = _mm_or_si128(_mm_slli_epi32(x4, 7), _mm_srli_epi32(x4, 25));
@@ -9459,7 +9468,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x5 = _mm_or_si128(_mm_slli_epi32(x5, 12), _mm_srli_epi32(x5, 20));
             x1 = _mm_add_epi32(x1, x5);
             x13 = _mm_xor_si128(x13, x1);
-            x13 = _mm_shuffle_epi8(x13, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x13 = NVOL_ROTL32_8_SSSE3(x13);
             x9 = _mm_add_epi32(x9, x13);
             x5 = _mm_xor_si128(x5, x9);
             x5 = _mm_or_si128(_mm_slli_epi32(x5, 7), _mm_srli_epi32(x5, 25));
@@ -9471,7 +9480,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x6 = _mm_or_si128(_mm_slli_epi32(x6, 12), _mm_srli_epi32(x6, 20));
             x2 = _mm_add_epi32(x2, x6);
             x14 = _mm_xor_si128(x14, x2);
-            x14 = _mm_shuffle_epi8(x14, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x14 = NVOL_ROTL32_8_SSSE3(x14);
             x10 = _mm_add_epi32(x10, x14);
             x6 = _mm_xor_si128(x6, x10);
             x6 = _mm_or_si128(_mm_slli_epi32(x6, 7), _mm_srli_epi32(x6, 25));
@@ -9483,7 +9492,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x7 = _mm_or_si128(_mm_slli_epi32(x7, 12), _mm_srli_epi32(x7, 20));
             x3 = _mm_add_epi32(x3, x7);
             x15 = _mm_xor_si128(x15, x3);
-            x15 = _mm_shuffle_epi8(x15, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x15 = NVOL_ROTL32_8_SSSE3(x15);
             x11 = _mm_add_epi32(x11, x15);
             x7 = _mm_xor_si128(x7, x11);
             x7 = _mm_or_si128(_mm_slli_epi32(x7, 7), _mm_srli_epi32(x7, 25));
@@ -9495,7 +9504,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x5 = _mm_or_si128(_mm_slli_epi32(x5, 12), _mm_srli_epi32(x5, 20));
             x0 = _mm_add_epi32(x0, x5);
             x15 = _mm_xor_si128(x15, x0);
-            x15 = _mm_shuffle_epi8(x15, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x15 = NVOL_ROTL32_8_SSSE3(x15);
             x10 = _mm_add_epi32(x10, x15);
             x5 = _mm_xor_si128(x5, x10);
             x5 = _mm_or_si128(_mm_slli_epi32(x5, 7), _mm_srli_epi32(x5, 25));
@@ -9507,7 +9516,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x6 = _mm_or_si128(_mm_slli_epi32(x6, 12), _mm_srli_epi32(x6, 20));
             x1 = _mm_add_epi32(x1, x6);
             x12 = _mm_xor_si128(x12, x1);
-            x12 = _mm_shuffle_epi8(x12, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x12 = NVOL_ROTL32_8_SSSE3(x12);
             x11 = _mm_add_epi32(x11, x12);
             x6 = _mm_xor_si128(x6, x11);
             x6 = _mm_or_si128(_mm_slli_epi32(x6, 7), _mm_srli_epi32(x6, 25));
@@ -9519,7 +9528,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x7 = _mm_or_si128(_mm_slli_epi32(x7, 12), _mm_srli_epi32(x7, 20));
             x2 = _mm_add_epi32(x2, x7);
             x13 = _mm_xor_si128(x13, x2);
-            x13 = _mm_shuffle_epi8(x13, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x13 = NVOL_ROTL32_8_SSSE3(x13);
             x8 = _mm_add_epi32(x8, x13);
             x7 = _mm_xor_si128(x7, x8);
             x7 = _mm_or_si128(_mm_slli_epi32(x7, 7), _mm_srli_epi32(x7, 25));
@@ -9531,7 +9540,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             x4 = _mm_or_si128(_mm_slli_epi32(x4, 12), _mm_srli_epi32(x4, 20));
             x3 = _mm_add_epi32(x3, x4);
             x14 = _mm_xor_si128(x14, x3);
-            x14 = _mm_shuffle_epi8(x14, _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x14 = NVOL_ROTL32_8_SSSE3(x14);
             x9 = _mm_add_epi32(x9, x14);
             x4 = _mm_xor_si128(x4, x9);
             x4 = _mm_or_si128(_mm_slli_epi32(x4, 7), _mm_srli_epi32(x4, 25));
@@ -9625,7 +9634,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             y2 = _mm_add_epi32(y2, y3);
             y1 = _mm_or_si128(_mm_slli_epi32(_mm_xor_si128(y1, y2), 12), _mm_srli_epi32(_mm_xor_si128(y1, y2), 20));
             y0 = _mm_add_epi32(y0, y1);
-            y3 = _mm_shuffle_epi8(_mm_xor_si128(y3, y0), _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            y3 = NVOL_ROTL32_8_SSSE3(_mm_xor_si128(y3, y0));
             y2 = _mm_add_epi32(y2, y3);
             y1 = _mm_or_si128(_mm_slli_epi32(_mm_xor_si128(y1, y2), 7), _mm_srli_epi32(_mm_xor_si128(y1, y2), 25));
             y1 = _mm_shuffle_epi32(y1, 0x39);
@@ -9636,7 +9645,7 @@ NVOL_TARGET_SSSE3 NVOL_NOINLINE static size_t nvol_chacha_core_ssse3(uint8_t *ou
             y2 = _mm_add_epi32(y2, y3);
             y1 = _mm_or_si128(_mm_slli_epi32(_mm_xor_si128(y1, y2), 12), _mm_srli_epi32(_mm_xor_si128(y1, y2), 20));
             y0 = _mm_add_epi32(y0, y1);
-            y3 = _mm_shuffle_epi8(_mm_xor_si128(y3, y0), _mm_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            y3 = NVOL_ROTL32_8_SSSE3(_mm_xor_si128(y3, y0));
             y2 = _mm_add_epi32(y2, y3);
             y1 = _mm_or_si128(_mm_slli_epi32(_mm_xor_si128(y1, y2), 7), _mm_srli_epi32(_mm_xor_si128(y1, y2), 25));
             y1 = _mm_shuffle_epi32(y1, 0x93);
@@ -10357,7 +10366,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x4 = _mm256_or_si256(_mm256_slli_epi32(x4, 12), _mm256_srli_epi32(x4, 20));
             x0 = _mm256_add_epi32(x0, x4);
             x12 = _mm256_xor_si256(x12, x0);
-            x12 = _mm256_shuffle_epi8(x12, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x12 = NVOL_ROTL32_8_AVX2(x12);
             x8 = _mm256_add_epi32(x8, x12);
             x4 = _mm256_xor_si256(x4, x8);
             x4 = _mm256_or_si256(_mm256_slli_epi32(x4, 7), _mm256_srli_epi32(x4, 25));
@@ -10369,7 +10378,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x5 = _mm256_or_si256(_mm256_slli_epi32(x5, 12), _mm256_srli_epi32(x5, 20));
             x1 = _mm256_add_epi32(x1, x5);
             x13 = _mm256_xor_si256(x13, x1);
-            x13 = _mm256_shuffle_epi8(x13, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x13 = NVOL_ROTL32_8_AVX2(x13);
             x9 = _mm256_add_epi32(x9, x13);
             x5 = _mm256_xor_si256(x5, x9);
             x5 = _mm256_or_si256(_mm256_slli_epi32(x5, 7), _mm256_srli_epi32(x5, 25));
@@ -10381,7 +10390,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x6 = _mm256_or_si256(_mm256_slli_epi32(x6, 12), _mm256_srli_epi32(x6, 20));
             x2 = _mm256_add_epi32(x2, x6);
             x14 = _mm256_xor_si256(x14, x2);
-            x14 = _mm256_shuffle_epi8(x14, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x14 = NVOL_ROTL32_8_AVX2(x14);
             x10 = _mm256_add_epi32(x10, x14);
             x6 = _mm256_xor_si256(x6, x10);
             x6 = _mm256_or_si256(_mm256_slli_epi32(x6, 7), _mm256_srli_epi32(x6, 25));
@@ -10393,7 +10402,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x7 = _mm256_or_si256(_mm256_slli_epi32(x7, 12), _mm256_srli_epi32(x7, 20));
             x3 = _mm256_add_epi32(x3, x7);
             x15 = _mm256_xor_si256(x15, x3);
-            x15 = _mm256_shuffle_epi8(x15, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x15 = NVOL_ROTL32_8_AVX2(x15);
             x11 = _mm256_add_epi32(x11, x15);
             x7 = _mm256_xor_si256(x7, x11);
             x7 = _mm256_or_si256(_mm256_slli_epi32(x7, 7), _mm256_srli_epi32(x7, 25));
@@ -10405,7 +10414,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x5 = _mm256_or_si256(_mm256_slli_epi32(x5, 12), _mm256_srli_epi32(x5, 20));
             x0 = _mm256_add_epi32(x0, x5);
             x15 = _mm256_xor_si256(x15, x0);
-            x15 = _mm256_shuffle_epi8(x15, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x15 = NVOL_ROTL32_8_AVX2(x15);
             x10 = _mm256_add_epi32(x10, x15);
             x5 = _mm256_xor_si256(x5, x10);
             x5 = _mm256_or_si256(_mm256_slli_epi32(x5, 7), _mm256_srli_epi32(x5, 25));
@@ -10417,7 +10426,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x6 = _mm256_or_si256(_mm256_slli_epi32(x6, 12), _mm256_srli_epi32(x6, 20));
             x1 = _mm256_add_epi32(x1, x6);
             x12 = _mm256_xor_si256(x12, x1);
-            x12 = _mm256_shuffle_epi8(x12, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x12 = NVOL_ROTL32_8_AVX2(x12);
             x11 = _mm256_add_epi32(x11, x12);
             x6 = _mm256_xor_si256(x6, x11);
             x6 = _mm256_or_si256(_mm256_slli_epi32(x6, 7), _mm256_srli_epi32(x6, 25));
@@ -10429,7 +10438,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x7 = _mm256_or_si256(_mm256_slli_epi32(x7, 12), _mm256_srli_epi32(x7, 20));
             x2 = _mm256_add_epi32(x2, x7);
             x13 = _mm256_xor_si256(x13, x2);
-            x13 = _mm256_shuffle_epi8(x13, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x13 = NVOL_ROTL32_8_AVX2(x13);
             x8 = _mm256_add_epi32(x8, x13);
             x7 = _mm256_xor_si256(x7, x8);
             x7 = _mm256_or_si256(_mm256_slli_epi32(x7, 7), _mm256_srli_epi32(x7, 25));
@@ -10441,7 +10450,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             x4 = _mm256_or_si256(_mm256_slli_epi32(x4, 12), _mm256_srli_epi32(x4, 20));
             x3 = _mm256_add_epi32(x3, x4);
             x14 = _mm256_xor_si256(x14, x3);
-            x14 = _mm256_shuffle_epi8(x14, _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            x14 = NVOL_ROTL32_8_AVX2(x14);
             x9 = _mm256_add_epi32(x9, x14);
             x4 = _mm256_xor_si256(x4, x9);
             x4 = _mm256_or_si256(_mm256_slli_epi32(x4, 7), _mm256_srli_epi32(x4, 25));
@@ -10536,7 +10545,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             y2 = _mm256_add_epi32(y2, y3);
             y1 = _mm256_or_si256(_mm256_slli_epi32(_mm256_xor_si256(y1, y2), 12), _mm256_srli_epi32(_mm256_xor_si256(y1, y2), 20));
             y0 = _mm256_add_epi32(y0, y1);
-            y3 = _mm256_shuffle_epi8(_mm256_xor_si256(y3, y0), _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            y3 = NVOL_ROTL32_8_AVX2(_mm256_xor_si256(y3, y0));
             y2 = _mm256_add_epi32(y2, y3);
             y1 = _mm256_or_si256(_mm256_slli_epi32(_mm256_xor_si256(y1, y2), 7), _mm256_srli_epi32(_mm256_xor_si256(y1, y2), 25));
             y1 = _mm256_shuffle_epi32(y1, 0x39);
@@ -10547,7 +10556,7 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha_core_avx2(uint8_t *out,
             y2 = _mm256_add_epi32(y2, y3);
             y1 = _mm256_or_si256(_mm256_slli_epi32(_mm256_xor_si256(y1, y2), 12), _mm256_srli_epi32(_mm256_xor_si256(y1, y2), 20));
             y0 = _mm256_add_epi32(y0, y1);
-            y3 = _mm256_shuffle_epi8(_mm256_xor_si256(y3, y0), _mm256_setr_epi8(3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14));
+            y3 = NVOL_ROTL32_8_AVX2(_mm256_xor_si256(y3, y0));
             y2 = _mm256_add_epi32(y2, y3);
             y1 = _mm256_or_si256(_mm256_slli_epi32(_mm256_xor_si256(y1, y2), 7), _mm256_srli_epi32(_mm256_xor_si256(y1, y2), 25));
             y1 = _mm256_shuffle_epi32(y1, 0x93);
