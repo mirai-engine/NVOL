@@ -1,8 +1,9 @@
 // Differential tests for the NVOL-generated Odin package against naive Odin
 // references (the same cases as the Rust harness). Run:
 //   odin run harness/odin/tests -collection:nvol=generated -o:speed
-// x86_64 runs everything three times (test hook): AVX2, the baseline SSE2/SSSE3 paths,
-// and SSE4.2 without AVX2 (which only the negated byte-set search uses).
+// x86_64 runs everything four times (test hook): AVX2, the baseline SSE2/SSSE3 paths,
+// SSE4.2 without AVX2 (which only the negated byte-set search uses), and SSE2 alone (ChaCha's
+// SSE2 core; the other families need SSSE3 there).
 package tests
 
 import "core:fmt"
@@ -284,18 +285,111 @@ byteset_tests :: proc() {
 	}
 }
 
+// ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
+rotl :: proc(x: u32, n: u32) -> u32 { return x << n | x >> (32 - n) }
+ref_rounds :: proc(s: [16]u32, rounds: int) -> (x: [16]u32) {
+	x = s
+	qr :: proc(x: ^[16]u32, a, b, c, d: int) {
+		x[a] += x[b]; x[d] = rotl(x[d] ~ x[a], 16)
+		x[c] += x[d]; x[b] = rotl(x[b] ~ x[c], 12)
+		x[a] += x[b]; x[d] = rotl(x[d] ~ x[a], 8)
+		x[c] += x[d]; x[b] = rotl(x[b] ~ x[c], 7)
+	}
+	for _ in 0..<rounds / 2 {
+		qr(&x, 0, 4, 8, 12); qr(&x, 1, 5, 9, 13); qr(&x, 2, 6, 10, 14); qr(&x, 3, 7, 11, 15)
+		qr(&x, 0, 5, 10, 15); qr(&x, 1, 6, 11, 12); qr(&x, 2, 7, 8, 13); qr(&x, 3, 4, 9, 14)
+	}
+	return
+}
+word :: proc(b: []u8, i: int) -> u32 { return u32(b[4*i]) | u32(b[4*i+1]) << 8 | u32(b[4*i+2]) << 16 | u32(b[4*i+3]) << 24 }
+SIGMA := [4]u32{0x61707865, 0x3320646E, 0x79622D32, 0x6B206574}
+// out = msg XOR the stream of key words k, words 12-15 (w12 the counter; carried into w13 if carry)
+ref_xor :: proc(out, msg: []u8, k: [8]u32, w12, w13, w14, w15: u32, carry: bool, rounds: int) {
+	c12, c13 := w12, w13
+	for at := 0; at < len(msg); at += 64 {
+		s: [16]u32
+		for i in 0..<4 { s[i] = SIGMA[i] }
+		for i in 0..<8 { s[4 + i] = k[i] }
+		s[12], s[13], s[14], s[15] = c12, c13, w14, w15
+		x := ref_rounds(s, rounds)
+		for j in 0..<min(64, len(msg) - at) {
+			out[at + j] = msg[at + j] ~ u8((x[j / 4] + s[j / 4]) >> (8 * u32(j % 4)))
+		}
+		c12 += 1
+		if c12 == 0 && carry { c13 += 1 }
+	}
+}
+ref_hchacha :: proc(k: [8]u32, n: []u8) -> (sub: [8]u32) {
+	s: [16]u32
+	for i in 0..<4 { s[i] = SIGMA[i]; s[12 + i] = word(n, i) }
+	for i in 0..<8 { s[4 + i] = k[i] }
+	x := ref_rounds(s, 20)
+	for i in 0..<4 { sub[i] = x[i]; sub[4 + i] = x[12 + i] }
+	return
+}
+
+chacha_tests :: proc() {
+	rng := Rng{0x2545F4914F6CDD1D}
+	key, nonce: [32]u8
+	msg, want, got: [2100]u8
+	keyw :: proc(key: []u8) -> (k: [8]u32) { for i in 0..<8 { k[i] = word(key, i) }; return }
+	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049}) {
+		for r in ([]int{8, 12, 20}) {
+			for &b in key { b = u8(next(&rng)) }
+			for &b in nonce { b = u8(next(&rng)) }
+			for i in 0..<n { msg[i] = u8(next(&rng)) }
+			k := keyw(key[:])
+			c32 := u32(next(&rng) % 1000)
+			c64 := u64(1) << 32 - u64(1 + next(&rng) % 9)     // crosses 2^32: the carry
+			ref_xor(want[:n], msg[:n], k, c32, word(nonce[:], 0), word(nonce[:], 1), word(nonce[:], 2), false, r)
+			nvol.nvol_chacha_ietf_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c32, u32(r))
+			check(string(got[:n]) == string(want[:n]), "chacha_ietf_xor", n, r)
+			ref_xor(want[:n], msg[:n], k, u32(c64), u32(c64 >> 32), word(nonce[:], 0), word(nonce[:], 1), true, r)
+			nvol.nvol_chacha_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64, u32(r))
+			check(string(got[:n]) == string(want[:n]), "chacha_xor", n, r)
+			if r != 20 { continue }
+			nvol.nvol_chacha20_ietf_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], 7)
+			ref_xor(want[:n], msg[:n], k, 7, word(nonce[:], 0), word(nonce[:], 1), word(nonce[:], 2), false, 20)
+			check(string(got[:n]) == string(want[:n]), "chacha20_ietf_xor", n)
+			sub := ref_hchacha(k, nonce[:16])
+			ref_xor(want[:n], msg[:n], sub, u32(c64), u32(c64 >> 32), word(nonce[:], 4), word(nonce[:], 5), true, 20)
+			nvol.nvol_xchacha20_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64)
+			check(string(got[:n]) == string(want[:n]), "xchacha20_xor", n)
+			hs: [32]u8
+			nvol.nvol_hchacha20(&hs[0], &key[0], &nonce[0])
+			for i in 0..<8 { check(word(hs[:], i) == sub[i], "hchacha20", i) }
+			zero: [2100]u8
+			drg := "LibsodiumDRG"
+			ref_xor(want[:n], zero[:n], k, 0, word(transmute([]u8)drg, 0), word(transmute([]u8)drg, 1), word(transmute([]u8)drg, 2), false, 20)
+			nvol.nvol_random_deterministic(&got[0], uint(n), &key[0])
+			check(string(got[:n]) == string(want[:n]), "random_deterministic", n)
+		}
+	}
+	// RFC 8439 A.1 #1: zero key and nonce, counter 0
+	zk, zn: [32]u8
+	z, ks: [64]u8
+	nvol.nvol_chacha20_ietf_xor(&ks[0], &z[0], 64, &zk[0], &zn[0], 0)
+	a11 := [8]u8{0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90}
+	check(string(ks[:8]) == string(a11[:]), "chacha20 RFC 8439 A.1 #1")
+}
+
 main :: proc() {
-	rounds := 3 when ODIN_ARCH == .amd64 else 1
-	HOOK := [3]int{1, 0, 2}                     // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2
-	NAME := [3]string{"avx2", "sse2/ssse3", "sse4.2"}
+	rounds := 4 when ODIN_ARCH == .amd64 else 1
+	HOOK := [4]int{1, 0, 2, 3}                  // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2, SSE2 alone
+	NAME := [4]string{"avx2", "sse2/ssse3", "sse4.2", "sse2"}
 	for r in 0..<rounds {
 		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) }
 		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
+		if r == 3 {                             // SSE2 alone: only ChaCha has a core for it (Teddy needs SSSE3)
+			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+			continue
+		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
 		iterators(); fmt.printfln("[%v] iterators ok=%v", path, failures == 0)
 		memmem_tests(); fmt.printfln("[%v] memmem ok=%v", path, failures == 0)
 		teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0)
 		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
+		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }

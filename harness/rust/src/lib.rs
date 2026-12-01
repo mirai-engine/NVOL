@@ -358,4 +358,91 @@ mod tests {
         }
         assert_eq!(checked, 3000);
     }
+
+    // ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
+    const SIGMA: [u32; 4] = [0x61707865, 0x3320646E, 0x79622D32, 0x6B206574];
+    fn word(b: &[u8], i: usize) -> u32 { u32::from_le_bytes(b[4 * i..4 * i + 4].try_into().unwrap()) }
+    fn ref_rounds(s: &[u32; 16], rounds: usize) -> [u32; 16] {
+        let mut x = *s;
+        let qr = |x: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize| {
+            x[a] = x[a].wrapping_add(x[b]); x[d] = (x[d] ^ x[a]).rotate_left(16);
+            x[c] = x[c].wrapping_add(x[d]); x[b] = (x[b] ^ x[c]).rotate_left(12);
+            x[a] = x[a].wrapping_add(x[b]); x[d] = (x[d] ^ x[a]).rotate_left(8);
+            x[c] = x[c].wrapping_add(x[d]); x[b] = (x[b] ^ x[c]).rotate_left(7);
+        };
+        for _ in 0..rounds / 2 {
+            qr(&mut x, 0, 4, 8, 12); qr(&mut x, 1, 5, 9, 13); qr(&mut x, 2, 6, 10, 14); qr(&mut x, 3, 7, 11, 15);
+            qr(&mut x, 0, 5, 10, 15); qr(&mut x, 1, 6, 11, 12); qr(&mut x, 2, 7, 8, 13); qr(&mut x, 3, 4, 9, 14);
+        }
+        x
+    }
+    /// msg XOR the stream of key words k and words 12-15 (w12 the counter, carried into w13 if `carry`)
+    fn ref_xor(msg: &[u8], k: &[u32; 8], w: [u32; 4], carry: bool, rounds: usize) -> Vec<u8> {
+        let (mut c12, mut c13) = (w[0], w[1]);
+        let mut out = vec![0u8; msg.len()];
+        for (blk, chunk) in msg.chunks(64).enumerate() {
+            let mut s = [0u32; 16];
+            s[..4].copy_from_slice(&SIGMA);
+            s[4..12].copy_from_slice(k);
+            s[12..].copy_from_slice(&[c12, c13, w[2], w[3]]);
+            let x = ref_rounds(&s, rounds);
+            for (j, &m) in chunk.iter().enumerate() {
+                out[64 * blk + j] = m ^ (x[j / 4].wrapping_add(s[j / 4]) >> (8 * (j % 4))) as u8;
+            }
+            c12 = c12.wrapping_add(1);
+            if c12 == 0 && carry { c13 = c13.wrapping_add(1); }
+        }
+        out
+    }
+    fn ref_hchacha(k: &[u32; 8], n: &[u8]) -> [u32; 8] {
+        let mut s = [0u32; 16];
+        s[..4].copy_from_slice(&SIGMA);
+        s[4..12].copy_from_slice(k);
+        for i in 0..4 { s[12 + i] = word(n, i); }
+        let x = ref_rounds(&s, 20);
+        [x[0], x[1], x[2], x[3], x[12], x[13], x[14], x[15]]
+    }
+
+    /// ChaCha20/12/8 in both layouts, XChaCha20, HChaCha20 and the deterministic stream against
+    /// the reference above (the CPU's own path: the Rust has no test hook), and RFC 8439 A.1 #1.
+    #[test]
+    fn chacha() {
+        let mut rng = Rng(0x2545F4914F6CDD1D);
+        for n in [0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049] {
+            for r in [8u32, 12, 20] {
+                let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+                let nonce: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+                let msg: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+                let k: [u32; 8] = core::array::from_fn(|i| word(&key, i));
+                let c32 = (rng.next() % 1000) as u32;
+                let c64 = (1u64 << 32) - 1 - rng.next() % 9;          // crosses 2^32: the carry
+                let mut got = vec![0u8; n + 1];
+                unsafe { raw::nvol_chacha_ietf_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c32, r) };
+                let w = [c32, word(&nonce, 0), word(&nonce, 1), word(&nonce, 2)];
+                assert_eq!(got[..n], ref_xor(&msg, &k, w, false, r as usize)[..], "chacha_ietf_xor n={n} r={r}");
+                unsafe { raw::nvol_chacha_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r) };
+                let w = [c64 as u32, (c64 >> 32) as u32, word(&nonce, 0), word(&nonce, 1)];
+                assert_eq!(got[..n], ref_xor(&msg, &k, w, true, r as usize)[..], "chacha_xor n={n} r={r}");
+                if r != 20 { continue; }
+                unsafe { raw::nvol_chacha20_ietf_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), 7) };
+                let w = [7, word(&nonce, 0), word(&nonce, 1), word(&nonce, 2)];
+                assert_eq!(got[..n], ref_xor(&msg, &k, w, false, 20)[..], "chacha20_ietf_xor n={n}");
+                let sub = ref_hchacha(&k, &nonce[..16]);
+                unsafe { raw::nvol_xchacha20_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64) };
+                let w = [c64 as u32, (c64 >> 32) as u32, word(&nonce, 4), word(&nonce, 5)];
+                assert_eq!(got[..n], ref_xor(&msg, &sub, w, true, 20)[..], "xchacha20_xor n={n}");
+                let mut hs = [0u8; 32];
+                unsafe { raw::nvol_hchacha20(hs.as_mut_ptr(), key.as_ptr(), nonce.as_ptr()) };
+                assert_eq!(core::array::from_fn::<u32, 8, _>(|i| word(&hs, i)), sub, "hchacha20");
+                let drg = b"LibsodiumDRG";
+                unsafe { raw::nvol_random_deterministic(got.as_mut_ptr(), n, key.as_ptr()) };
+                let w = [0, word(drg, 0), word(drg, 1), word(drg, 2)];
+                assert_eq!(got[..n], ref_xor(&vec![0u8; n], &k, w, false, 20)[..], "random_deterministic n={n}");
+            }
+        }
+        let (zk, zn, z) = ([0u8; 32], [0u8; 12], [0u8; 64]);
+        let mut ks = [0u8; 64];
+        unsafe { raw::nvol_chacha20_ietf_xor(ks.as_mut_ptr(), z.as_ptr(), 64, zk.as_ptr(), zn.as_ptr(), 0) };
+        assert_eq!(ks[..8], [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90], "RFC 8439 A.1 #1");
+    }
 }
