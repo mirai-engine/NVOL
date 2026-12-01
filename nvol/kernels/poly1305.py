@@ -139,16 +139,21 @@ def _to26(b, a, name):
             b.let(f"{name}2", (a1 >> 8) & M26), b.let(f"{name}3", t & M26), b.let(f"{name}4", t >> 26)]
 
 
-def _vmul(b, h, r, s, m26):
-    """h (five vectors of u64 lanes, limbs in the low u32) times r, partly carried: the
-    schoolbook product, 5 r_i standing in for the limbs past 2^130 (vmuludq: u32 x u32 -> u64)."""
+def _vmul(b, h, r, s):
+    """h (five vectors of u64 lanes, limbs in the low u32) times r, not carried: the schoolbook
+    product, 5 r_i standing in for the limbs past 2^130 (vmuludq: u32 x u32 -> u64)."""
     d = []
     for i in range(5):
         fac = [r[i - j] if j <= i else s[5 + i - j] for j in range(5)]
         acc = prim("vmuludq", h[0], fac[0])
         for j in range(1, 5):
             acc = prim("vadd64", acc, prim("vmuludq", h[j], fac[j]))
-        d.append(b.let(f"vd{i}", acc))
+        d.append(acc)
+    return d
+
+
+def _vcarry(b, d, m26):
+    """The products' sums carried to limbs under 2^26 (limb 1 a little over)."""
     out = [None] * 5
     c = b.let("vc", prim("vshr64_26", d[0]))
     out[0] = prim("vand", d[0], m26)
@@ -191,7 +196,13 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
         lane0 = b.let("lane0", prim("vconst32x8", Const(0xFFFFFFFF, U32), *[Const(0, U32)] * 7))
         hb = b.let("hb24", prim("vand", prim("vsplat32", hibit << 24), m26))
         h26 = _to26(b, h, "g")
-        H = [b.var(f"H{i}", prim("vand", sp(h26[i]), lane0)) for i in range(5)]
+        # D: the last step's products, not yet carried. The carry runs at the head of the next
+        # step, in the block of its multiplies: there LLVM sees each limb come out of an AND and
+        # keeps every vmuludq one pmuludq. Carried at the end of a step instead, the limbs
+        # reached the next one through the loop's phi, where its instruction selection cannot
+        # bound them (the IR had dropped the masks as redundant): 20 of the 25 products became
+        # full 64-bit multiplies (two pmuludq, two shifts, an add each).
+        D = [b.var(f"D{i}", prim("vand", sp(h26[i]), lane0)) for i in range(5)]
 
         def step(R, S):
             a = b.let("va", prim("load_u", p))
@@ -201,15 +212,17 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
             m = [prim("vand", t0, m26), prim("vand", prim("vshr64_26", t0), m26),
                  prim("vand", prim("vor", prim("vshr64_52", t0), prim("vshl64_12", t1)), m26),
                  prim("vand", prim("vshr64_14", t1), m26), prim("vor", prim("vshr64_40", t1), hb)]
+            H = _vcarry(b, D, m26)
             hm = [b.let(f"hm{i}", prim("vadd64", H[i], m[i])) for i in range(5)]
-            for i, v in enumerate(_vmul(b, hm, R, S, m26)):
-                b.set(H[i], v)
+            for i, v in enumerate(_vmul(b, hm, R, S)):
+                b.set(D[i], v)
             b.set(p, p + 64)
             b.set(left, left - 64)
 
         with b.while_(left >= 128):
             step(R4, S4)
         step(Rm, Sm)
+        H = [b.let(f"H{i}", v) for i, v in enumerate(_vcarry(b, D, m26))]
         # the lanes' sum, carried in radix 2^26, back in radix 2^44
         lv = [b.var(f"L{i}", prim("lane64_0", H[i]).wadd(prim("lane64_1", H[i]))
                     .wadd(prim("lane64_2", H[i])).wadd(prim("lane64_3", H[i]))) for i in range(5)]
