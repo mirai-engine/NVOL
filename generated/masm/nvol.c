@@ -5023,7 +5023,7 @@ NVOL_NOINLINE static size_t nvol_chacha_core_neon(uint8_t *out, const uint8_t *m
     const uint8x16_t q0 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1634760805u, 857760878u, 2036477234u, 1797285236u})));
     const uint8x16_t q1 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k0))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k1)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k2))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k3))))))));
     const uint8x16_t q2 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k4))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k5)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k6))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k7))))))));
-    while ((left >= ((size_t)64u)) && (c12 <= 4294967295u)) {
+    while (left >= ((size_t)64u)) {
         const uint8x16_t q3 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(c12))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(c13)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(n14))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(n15))))))));
         uint8x16_t y0 = q0;
         uint8x16_t y1 = q1;

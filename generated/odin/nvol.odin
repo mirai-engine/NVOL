@@ -8774,7 +8774,7 @@ when ODIN_ARCH == .amd64 {
 		q0: V16 = transmute(V16)U32x4{u32(1634760805), u32(857760878), u32(2036477234), u32(1797285236)}
 		q1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k0), transmute(U32x4)transmute(V16)U32x4(k1), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k2), transmute(U32x4)transmute(V16)U32x4(k3), 0, 4, 1, 5), 0, 2)
 		q2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k4), transmute(U32x4)transmute(V16)U32x4(k5), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k6), transmute(U32x4)transmute(V16)U32x4(k7), 0, 4, 1, 5), 0, 2)
-		for ((left >= uint(64)) && (c12 <= u32(4294967295))) {
+		for (left >= uint(64)) {
 			q3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(c12), transmute(U32x4)transmute(V16)U32x4(c13), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(n14), transmute(U32x4)transmute(V16)U32x4(n15), 0, 4, 1, 5), 0, 2)
 			y0: V16 = q0
 			y1: V16 = q1
@@ -9685,7 +9685,7 @@ when ODIN_ARCH == .amd64 {
 		q0: V16 = transmute(V16)U32x4{u32(1634760805), u32(857760878), u32(2036477234), u32(1797285236)}
 		q1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k0), transmute(U32x4)transmute(V16)U32x4(k1), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k2), transmute(U32x4)transmute(V16)U32x4(k3), 0, 4, 1, 5), 0, 2)
 		q2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k4), transmute(U32x4)transmute(V16)U32x4(k5), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k6), transmute(U32x4)transmute(V16)U32x4(k7), 0, 4, 1, 5), 0, 2)
-		for ((left >= uint(64)) && (c12 <= u32(4294967295))) {
+		for (left >= uint(64)) {
 			q3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(c12), transmute(U32x4)transmute(V16)U32x4(c13), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(n14), transmute(U32x4)transmute(V16)U32x4(n15), 0, 4, 1, 5), 0, 2)
 			y0: V16 = q0
 			y1: V16 = q1
@@ -16232,7 +16232,7 @@ when ODIN_ARCH == .amd64 {
 		q0: V16 = transmute(V16)U32x4{u32(1634760805), u32(857760878), u32(2036477234), u32(1797285236)}
 		q1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k0), transmute(U32x4)transmute(V16)U32x4(k1), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k2), transmute(U32x4)transmute(V16)U32x4(k3), 0, 4, 1, 5), 0, 2)
 		q2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k4), transmute(U32x4)transmute(V16)U32x4(k5), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(k6), transmute(U32x4)transmute(V16)U32x4(k7), 0, 4, 1, 5), 0, 2)
-		for ((left >= uint(64)) && (c12 <= u32(4294967295))) {
+		for (left >= uint(64)) {
 			q3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(c12), transmute(U32x4)transmute(V16)U32x4(c13), 0, 4, 1, 5), transmute(U64x2)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)transmute(V16)U32x4(n14), transmute(U32x4)transmute(V16)U32x4(n15), 0, 4, 1, 5), 0, 2)
 			y0: V16 = q0
 			y1: V16 = q1

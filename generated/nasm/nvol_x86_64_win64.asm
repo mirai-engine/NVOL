@@ -55004,15 +55004,11 @@ nvol_chacha_core_sse2:
     mov r11, [rsp + 64]
     cmp r11, 64
     jb strict near .L20
-    mov edi, 4294967295
-    mov r11, [rsp + 416]
-    cmp r11d, edi
-    ja strict near .L20
     mov rax, qword [rsp + 480]
     mov rcx, qword [rsp + 512]
     mov rdx, qword [rsp + 544]
     mov r8, qword [rsp + 576]
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
 .L19:
     mov r11, [rsp + 416]
     movd xmm3, r11d
@@ -55148,18 +55144,13 @@ nvol_chacha_core_sse2:
 .L23:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict short .L25
-    mov edi, 4294967295
-    mov r11, [rsp + 416]
-    cmp r11d, edi
-    jbe strict near .L19
-.L25:
+    jae strict near .L19
 .L20:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict near .L27
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-.L26:
+    jb strict near .L26
+    db 0xf, 0x1f, 0x0
+.L25:
     mov edi, 1634760805
     mov r13d, 857760878
     mov r14d, 2036477234
@@ -55183,9 +55174,9 @@ nvol_chacha_core_sse2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near .L29
+    jae strict near .L28
     db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-.L28:
+.L27:
     add edi, r12d
     xor rdx, rdi
     mov edx, edx
@@ -55331,8 +55322,8 @@ nvol_chacha_core_sse2:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near .L28
-.L29:
+    jb strict near .L27
+.L28:
     add edi, 1634760805
     add r13d, 857760878
     add r14d, 2036477234
@@ -55466,21 +55457,21 @@ nvol_chacha_core_sse2:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae strict short .L30
+    jae strict short .L29
     mov r11, [rsp + 544]
     test r11d, r11d
-    je strict short .L30
+    je strict short .L29
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
-.L30:
+.L29:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae strict near .L26
-.L27:
+    jae strict near .L25
+.L26:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict near .L32
+    jbe strict near .L31
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -55504,9 +55495,9 @@ nvol_chacha_core_sse2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near .L35
+    jae strict near .L34
     db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
-.L34:
+.L33:
     add eax, r9d
     xor r15, rax
     mov r15d, r15d
@@ -55652,8 +55643,8 @@ nvol_chacha_core_sse2:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near .L34
-.L35:
+    jb strict near .L33
+.L34:
     add eax, 1634760805
     add ecx, 857760878
     add edx, 2036477234
@@ -55694,7 +55685,7 @@ nvol_chacha_core_sse2:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict short .L36
+    jbe strict short .L35
     mov r11, [rsp + 32]
     movzx r12d, byte [r11]
     mov r13, rax
@@ -55702,10 +55693,10 @@ nvol_chacha_core_sse2:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11], r12b
-.L36:
+.L35:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe strict short .L38
+    jbe strict short .L37
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 1]
     mov r13, rax
@@ -55714,10 +55705,10 @@ nvol_chacha_core_sse2:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11 + 1], r12b
-.L38:
+.L37:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe strict short .L40
+    jbe strict short .L39
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 2]
     mov r13, rax
@@ -55726,10 +55717,10 @@ nvol_chacha_core_sse2:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11 + 2], r12b
-.L40:
+.L39:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe strict short .L42
+    jbe strict short .L41
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 3]
     shr rax, 24
@@ -55737,10 +55728,10 @@ nvol_chacha_core_sse2:
     xor r12, rax
     mov r11, [rsp]
     mov byte [r11 + 3], r12b
-.L42:
+.L41:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe strict short .L44
+    jbe strict short .L43
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 4]
     mov r12, rcx
@@ -55748,10 +55739,10 @@ nvol_chacha_core_sse2:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 4], al
-.L44:
+.L43:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe strict short .L46
+    jbe strict short .L45
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 5]
     mov r12, rcx
@@ -55760,10 +55751,10 @@ nvol_chacha_core_sse2:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 5], al
-.L46:
+.L45:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe strict short .L48
+    jbe strict short .L47
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 6]
     mov r12, rcx
@@ -55772,10 +55763,10 @@ nvol_chacha_core_sse2:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 6], al
-.L48:
+.L47:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe strict short .L50
+    jbe strict short .L49
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 7]
     shr rcx, 24
@@ -55783,10 +55774,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 7], al
-.L50:
+.L49:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe strict short .L52
+    jbe strict short .L51
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 8]
     mov rcx, rdx
@@ -55794,10 +55785,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 8], al
-.L52:
+.L51:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe strict short .L54
+    jbe strict short .L53
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 9]
     mov rcx, rdx
@@ -55806,10 +55797,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 9], al
-.L54:
+.L53:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe strict short .L56
+    jbe strict short .L55
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 10]
     mov rcx, rdx
@@ -55818,10 +55809,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 10], al
-.L56:
+.L55:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe strict short .L58
+    jbe strict short .L57
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 11]
     shr rdx, 24
@@ -55829,10 +55820,10 @@ nvol_chacha_core_sse2:
     xor rax, rdx
     mov r11, [rsp]
     mov byte [r11 + 11], al
-.L58:
+.L57:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe strict short .L60
+    jbe strict short .L59
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 12]
     mov rcx, r8
@@ -55840,10 +55831,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 12], al
-.L60:
+.L59:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe strict short .L62
+    jbe strict short .L61
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 13]
     mov rcx, r8
@@ -55852,10 +55843,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 13], al
-.L62:
+.L61:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe strict short .L64
+    jbe strict short .L63
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 14]
     mov rcx, r8
@@ -55864,10 +55855,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 14], al
-.L64:
+.L63:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe strict short .L66
+    jbe strict short .L65
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 15]
     shr r8, 24
@@ -55875,10 +55866,10 @@ nvol_chacha_core_sse2:
     xor rax, r8
     mov r11, [rsp]
     mov byte [r11 + 15], al
-.L66:
+.L65:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe strict short .L68
+    jbe strict short .L67
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 16]
     mov rcx, r9
@@ -55886,10 +55877,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 16], al
-.L68:
+.L67:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe strict short .L70
+    jbe strict short .L69
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 17]
     mov rcx, r9
@@ -55898,10 +55889,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 17], al
-.L70:
+.L69:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe strict short .L72
+    jbe strict short .L71
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 18]
     mov rcx, r9
@@ -55910,10 +55901,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 18], al
-.L72:
+.L71:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe strict short .L74
+    jbe strict short .L73
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 19]
     shr r9, 24
@@ -55921,10 +55912,10 @@ nvol_chacha_core_sse2:
     xor rax, r9
     mov r11, [rsp]
     mov byte [r11 + 19], al
-.L74:
+.L73:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe strict short .L76
+    jbe strict short .L75
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 20]
     mov rcx, rsi
@@ -55932,10 +55923,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 20], al
-.L76:
+.L75:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe strict short .L78
+    jbe strict short .L77
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 21]
     mov rcx, rsi
@@ -55944,10 +55935,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 21], al
-.L78:
+.L77:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe strict short .L80
+    jbe strict short .L79
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 22]
     mov rcx, rsi
@@ -55956,10 +55947,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 22], al
-.L80:
+.L79:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe strict short .L82
+    jbe strict short .L81
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 23]
     shr rsi, 24
@@ -55967,10 +55958,10 @@ nvol_chacha_core_sse2:
     xor rax, rsi
     mov r11, [rsp]
     mov byte [r11 + 23], al
-.L82:
+.L81:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe strict short .L84
+    jbe strict short .L83
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 24]
     mov rcx, rdi
@@ -55978,10 +55969,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 24], al
-.L84:
+.L83:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe strict short .L86
+    jbe strict short .L85
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 25]
     mov rcx, rdi
@@ -55990,10 +55981,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 25], al
-.L86:
+.L85:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe strict short .L88
+    jbe strict short .L87
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 26]
     mov rcx, rdi
@@ -56002,10 +55993,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 26], al
-.L88:
+.L87:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe strict short .L90
+    jbe strict short .L89
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 27]
     shr rdi, 24
@@ -56013,10 +56004,10 @@ nvol_chacha_core_sse2:
     xor rax, rdi
     mov r11, [rsp]
     mov byte [r11 + 27], al
-.L90:
+.L89:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe strict short .L92
+    jbe strict short .L91
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 28]
     mov rcx, rbx
@@ -56024,10 +56015,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 28], al
-.L92:
+.L91:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe strict short .L94
+    jbe strict short .L93
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 29]
     mov rcx, rbx
@@ -56036,10 +56027,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 29], al
-.L94:
+.L93:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe strict short .L96
+    jbe strict short .L95
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 30]
     mov rcx, rbx
@@ -56048,10 +56039,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 30], al
-.L96:
+.L95:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe strict short .L98
+    jbe strict short .L97
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 31]
     shr rbx, 24
@@ -56059,10 +56050,10 @@ nvol_chacha_core_sse2:
     xor rax, rbx
     mov r11, [rsp]
     mov byte [r11 + 31], al
-.L98:
+.L97:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe strict short .L100
+    jbe strict short .L99
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 32]
     mov rcx, rbp
@@ -56070,10 +56061,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 32], al
-.L100:
+.L99:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe strict short .L102
+    jbe strict short .L101
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 33]
     mov rcx, rbp
@@ -56082,10 +56073,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 33], al
-.L102:
+.L101:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe strict short .L104
+    jbe strict short .L103
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 34]
     mov rcx, rbp
@@ -56094,10 +56085,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 34], al
-.L104:
+.L103:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe strict short .L106
+    jbe strict short .L105
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 35]
     shr rbp, 24
@@ -56105,10 +56096,10 @@ nvol_chacha_core_sse2:
     xor rax, rbp
     mov r11, [rsp]
     mov byte [r11 + 35], al
-.L106:
+.L105:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe strict short .L108
+    jbe strict short .L107
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 36]
     mov rcx, qword [rsp + 96]
@@ -56116,10 +56107,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 36], al
-.L108:
+.L107:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe strict short .L110
+    jbe strict short .L109
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 37]
     mov rcx, qword [rsp + 96]
@@ -56128,10 +56119,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 37], al
-.L110:
+.L109:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe strict short .L112
+    jbe strict short .L111
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 38]
     mov rcx, qword [rsp + 96]
@@ -56140,10 +56131,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 38], al
-.L112:
+.L111:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe strict short .L114
+    jbe strict short .L113
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 39]
     mov rcx, qword [rsp + 96]
@@ -56152,10 +56143,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 39], al
-.L114:
+.L113:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe strict short .L116
+    jbe strict short .L115
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 40]
     mov rcx, qword [rsp + 128]
@@ -56163,10 +56154,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 40], al
-.L116:
+.L115:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe strict short .L118
+    jbe strict short .L117
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 41]
     mov rcx, qword [rsp + 128]
@@ -56175,10 +56166,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 41], al
-.L118:
+.L117:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe strict short .L120
+    jbe strict short .L119
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 42]
     mov rcx, qword [rsp + 128]
@@ -56187,10 +56178,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 42], al
-.L120:
+.L119:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe strict short .L122
+    jbe strict short .L121
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 43]
     mov rcx, qword [rsp + 128]
@@ -56199,10 +56190,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 43], al
-.L122:
+.L121:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe strict short .L124
+    jbe strict short .L123
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 44]
     mov rcx, qword [rsp + 160]
@@ -56210,10 +56201,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 44], al
-.L124:
+.L123:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe strict short .L126
+    jbe strict short .L125
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 45]
     mov rcx, qword [rsp + 160]
@@ -56222,10 +56213,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 45], al
-.L126:
+.L125:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe strict short .L128
+    jbe strict short .L127
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 46]
     mov rcx, qword [rsp + 160]
@@ -56234,10 +56225,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 46], al
-.L128:
+.L127:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe strict short .L130
+    jbe strict short .L129
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 47]
     mov rcx, qword [rsp + 160]
@@ -56246,10 +56237,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 47], al
-.L130:
+.L129:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe strict short .L132
+    jbe strict short .L131
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 48]
     mov rcx, r15
@@ -56257,10 +56248,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 48], al
-.L132:
+.L131:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe strict short .L134
+    jbe strict short .L133
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 49]
     mov rcx, r15
@@ -56269,10 +56260,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 49], al
-.L134:
+.L133:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe strict short .L136
+    jbe strict short .L135
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 50]
     mov rcx, r15
@@ -56281,10 +56272,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 50], al
-.L136:
+.L135:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe strict short .L138
+    jbe strict short .L137
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 51]
     shr r15, 24
@@ -56292,10 +56283,10 @@ nvol_chacha_core_sse2:
     xor rax, r15
     mov r11, [rsp]
     mov byte [r11 + 51], al
-.L138:
+.L137:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe strict short .L140
+    jbe strict short .L139
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 52]
     mov rcx, r14
@@ -56303,10 +56294,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 52], al
-.L140:
+.L139:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe strict short .L142
+    jbe strict short .L141
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 53]
     mov rcx, r14
@@ -56315,10 +56306,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 53], al
-.L142:
+.L141:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe strict short .L144
+    jbe strict short .L143
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 54]
     mov rcx, r14
@@ -56327,10 +56318,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 54], al
-.L144:
+.L143:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe strict short .L146
+    jbe strict short .L145
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 55]
     shr r14, 24
@@ -56338,10 +56329,10 @@ nvol_chacha_core_sse2:
     xor rax, r14
     mov r11, [rsp]
     mov byte [r11 + 55], al
-.L146:
+.L145:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe strict short .L148
+    jbe strict short .L147
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 56]
     mov rcx, qword [rsp + 192]
@@ -56349,10 +56340,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 56], al
-.L148:
+.L147:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe strict short .L150
+    jbe strict short .L149
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 57]
     mov rcx, qword [rsp + 192]
@@ -56361,10 +56352,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 57], al
-.L150:
+.L149:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe strict short .L152
+    jbe strict short .L151
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 58]
     mov rcx, qword [rsp + 192]
@@ -56373,10 +56364,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 58], al
-.L152:
+.L151:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe strict short .L154
+    jbe strict short .L153
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 59]
     mov rcx, qword [rsp + 192]
@@ -56385,10 +56376,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 59], al
-.L154:
+.L153:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe strict short .L156
+    jbe strict short .L155
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 60]
     mov rcx, qword [rsp + 224]
@@ -56396,10 +56387,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 60], al
-.L156:
+.L155:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe strict short .L158
+    jbe strict short .L157
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 61]
     mov rcx, qword [rsp + 224]
@@ -56408,10 +56399,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 61], al
-.L158:
+.L157:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe strict short .L160
+    jbe strict short .L159
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 62]
     mov rcx, qword [rsp + 224]
@@ -56420,10 +56411,10 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 62], al
-.L160:
+.L159:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe strict short .L162
+    jbe strict short .L161
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 63]
     mov rcx, qword [rsp + 224]
@@ -56432,8 +56423,8 @@ nvol_chacha_core_sse2:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 63], al
-.L162:
-.L32:
+.L161:
+.L31:
     xor eax, eax
     movdqu xmm6, [rsp + 1216]
     movdqu xmm7, [rsp + 1232]
@@ -56462,8 +56453,7 @@ nvol_chacha_core_sse2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
 global nvol_chacha_core_ssse3
 nvol_chacha_core_ssse3:
     push rbx
@@ -57288,15 +57278,11 @@ nvol_chacha_core_ssse3:
     mov r11, [rsp + 64]
     cmp r11, 64
     jb strict near .L20
-    mov edi, 4294967295
-    mov r11, [rsp + 416]
-    cmp r11d, edi
-    ja strict near .L20
     mov rax, qword [rsp + 480]
     mov rcx, qword [rsp + 512]
     mov rdx, qword [rsp + 544]
     mov r8, qword [rsp + 576]
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
 .L19:
     mov r11, [rsp + 416]
     movd xmm3, r11d
@@ -57416,18 +57402,13 @@ nvol_chacha_core_ssse3:
 .L23:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict short .L25
-    mov edi, 4294967295
-    mov r11, [rsp + 416]
-    cmp r11d, edi
-    jbe strict near .L19
-.L25:
+    jae strict near .L19
 .L20:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jb strict near .L27
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-.L26:
+    jb strict near .L26
+    db 0xf, 0x1f, 0x0
+.L25:
     mov edi, 1634760805
     mov r13d, 857760878
     mov r14d, 2036477234
@@ -57451,9 +57432,9 @@ nvol_chacha_core_ssse3:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near .L29
+    jae strict near .L28
     db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-.L28:
+.L27:
     add edi, r12d
     xor rdx, rdi
     mov edx, edx
@@ -57599,8 +57580,8 @@ nvol_chacha_core_ssse3:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near .L28
-.L29:
+    jb strict near .L27
+.L28:
     add edi, 1634760805
     add r13d, 857760878
     add r14d, 2036477234
@@ -57734,21 +57715,21 @@ nvol_chacha_core_ssse3:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae strict short .L30
+    jae strict short .L29
     mov r11, [rsp + 544]
     test r11d, r11d
-    je strict short .L30
+    je strict short .L29
     mov r11, qword [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
-.L30:
+.L29:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae strict near .L26
-.L27:
+    jae strict near .L25
+.L26:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict near .L32
+    jbe strict near .L31
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -57772,9 +57753,9 @@ nvol_chacha_core_ssse3:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae strict near .L35
+    jae strict near .L34
     db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
-.L34:
+.L33:
     add eax, r9d
     xor r15, rax
     mov r15d, r15d
@@ -57920,8 +57901,8 @@ nvol_chacha_core_ssse3:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb strict near .L34
-.L35:
+    jb strict near .L33
+.L34:
     add eax, 1634760805
     add ecx, 857760878
     add edx, 2036477234
@@ -57962,7 +57943,7 @@ nvol_chacha_core_ssse3:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe strict short .L36
+    jbe strict short .L35
     mov r11, [rsp + 32]
     movzx r12d, byte [r11]
     mov r13, rax
@@ -57970,10 +57951,10 @@ nvol_chacha_core_ssse3:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11], r12b
-.L36:
+.L35:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe strict short .L38
+    jbe strict short .L37
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 1]
     mov r13, rax
@@ -57982,10 +57963,10 @@ nvol_chacha_core_ssse3:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11 + 1], r12b
-.L38:
+.L37:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe strict short .L40
+    jbe strict short .L39
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 2]
     mov r13, rax
@@ -57994,10 +57975,10 @@ nvol_chacha_core_ssse3:
     xor r12, r13
     mov r11, [rsp]
     mov byte [r11 + 2], r12b
-.L40:
+.L39:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe strict short .L42
+    jbe strict short .L41
     mov r11, [rsp + 32]
     movzx r12d, byte [r11 + 3]
     shr rax, 24
@@ -58005,10 +57986,10 @@ nvol_chacha_core_ssse3:
     xor r12, rax
     mov r11, [rsp]
     mov byte [r11 + 3], r12b
-.L42:
+.L41:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe strict short .L44
+    jbe strict short .L43
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 4]
     mov r12, rcx
@@ -58016,10 +57997,10 @@ nvol_chacha_core_ssse3:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 4], al
-.L44:
+.L43:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe strict short .L46
+    jbe strict short .L45
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 5]
     mov r12, rcx
@@ -58028,10 +58009,10 @@ nvol_chacha_core_ssse3:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 5], al
-.L46:
+.L45:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe strict short .L48
+    jbe strict short .L47
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 6]
     mov r12, rcx
@@ -58040,10 +58021,10 @@ nvol_chacha_core_ssse3:
     xor rax, r12
     mov r11, [rsp]
     mov byte [r11 + 6], al
-.L48:
+.L47:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe strict short .L50
+    jbe strict short .L49
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 7]
     shr rcx, 24
@@ -58051,10 +58032,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 7], al
-.L50:
+.L49:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe strict short .L52
+    jbe strict short .L51
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 8]
     mov rcx, rdx
@@ -58062,10 +58043,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 8], al
-.L52:
+.L51:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe strict short .L54
+    jbe strict short .L53
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 9]
     mov rcx, rdx
@@ -58074,10 +58055,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 9], al
-.L54:
+.L53:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe strict short .L56
+    jbe strict short .L55
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 10]
     mov rcx, rdx
@@ -58086,10 +58067,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 10], al
-.L56:
+.L55:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe strict short .L58
+    jbe strict short .L57
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 11]
     shr rdx, 24
@@ -58097,10 +58078,10 @@ nvol_chacha_core_ssse3:
     xor rax, rdx
     mov r11, [rsp]
     mov byte [r11 + 11], al
-.L58:
+.L57:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe strict short .L60
+    jbe strict short .L59
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 12]
     mov rcx, r8
@@ -58108,10 +58089,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 12], al
-.L60:
+.L59:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe strict short .L62
+    jbe strict short .L61
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 13]
     mov rcx, r8
@@ -58120,10 +58101,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 13], al
-.L62:
+.L61:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe strict short .L64
+    jbe strict short .L63
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 14]
     mov rcx, r8
@@ -58132,10 +58113,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 14], al
-.L64:
+.L63:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe strict short .L66
+    jbe strict short .L65
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 15]
     shr r8, 24
@@ -58143,10 +58124,10 @@ nvol_chacha_core_ssse3:
     xor rax, r8
     mov r11, [rsp]
     mov byte [r11 + 15], al
-.L66:
+.L65:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe strict short .L68
+    jbe strict short .L67
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 16]
     mov rcx, r9
@@ -58154,10 +58135,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 16], al
-.L68:
+.L67:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe strict short .L70
+    jbe strict short .L69
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 17]
     mov rcx, r9
@@ -58166,10 +58147,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 17], al
-.L70:
+.L69:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe strict short .L72
+    jbe strict short .L71
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 18]
     mov rcx, r9
@@ -58178,10 +58159,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 18], al
-.L72:
+.L71:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe strict short .L74
+    jbe strict short .L73
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 19]
     shr r9, 24
@@ -58189,10 +58170,10 @@ nvol_chacha_core_ssse3:
     xor rax, r9
     mov r11, [rsp]
     mov byte [r11 + 19], al
-.L74:
+.L73:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe strict short .L76
+    jbe strict short .L75
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 20]
     mov rcx, rsi
@@ -58200,10 +58181,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 20], al
-.L76:
+.L75:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe strict short .L78
+    jbe strict short .L77
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 21]
     mov rcx, rsi
@@ -58212,10 +58193,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 21], al
-.L78:
+.L77:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe strict short .L80
+    jbe strict short .L79
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 22]
     mov rcx, rsi
@@ -58224,10 +58205,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 22], al
-.L80:
+.L79:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe strict short .L82
+    jbe strict short .L81
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 23]
     shr rsi, 24
@@ -58235,10 +58216,10 @@ nvol_chacha_core_ssse3:
     xor rax, rsi
     mov r11, [rsp]
     mov byte [r11 + 23], al
-.L82:
+.L81:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe strict short .L84
+    jbe strict short .L83
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 24]
     mov rcx, rdi
@@ -58246,10 +58227,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 24], al
-.L84:
+.L83:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe strict short .L86
+    jbe strict short .L85
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 25]
     mov rcx, rdi
@@ -58258,10 +58239,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 25], al
-.L86:
+.L85:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe strict short .L88
+    jbe strict short .L87
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 26]
     mov rcx, rdi
@@ -58270,10 +58251,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 26], al
-.L88:
+.L87:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe strict short .L90
+    jbe strict short .L89
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 27]
     shr rdi, 24
@@ -58281,10 +58262,10 @@ nvol_chacha_core_ssse3:
     xor rax, rdi
     mov r11, [rsp]
     mov byte [r11 + 27], al
-.L90:
+.L89:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe strict short .L92
+    jbe strict short .L91
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 28]
     mov rcx, rbx
@@ -58292,10 +58273,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 28], al
-.L92:
+.L91:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe strict short .L94
+    jbe strict short .L93
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 29]
     mov rcx, rbx
@@ -58304,10 +58285,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 29], al
-.L94:
+.L93:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe strict short .L96
+    jbe strict short .L95
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 30]
     mov rcx, rbx
@@ -58316,10 +58297,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 30], al
-.L96:
+.L95:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe strict short .L98
+    jbe strict short .L97
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 31]
     shr rbx, 24
@@ -58327,10 +58308,10 @@ nvol_chacha_core_ssse3:
     xor rax, rbx
     mov r11, [rsp]
     mov byte [r11 + 31], al
-.L98:
+.L97:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe strict short .L100
+    jbe strict short .L99
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 32]
     mov rcx, rbp
@@ -58338,10 +58319,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 32], al
-.L100:
+.L99:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe strict short .L102
+    jbe strict short .L101
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 33]
     mov rcx, rbp
@@ -58350,10 +58331,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 33], al
-.L102:
+.L101:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe strict short .L104
+    jbe strict short .L103
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 34]
     mov rcx, rbp
@@ -58362,10 +58343,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 34], al
-.L104:
+.L103:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe strict short .L106
+    jbe strict short .L105
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 35]
     shr rbp, 24
@@ -58373,10 +58354,10 @@ nvol_chacha_core_ssse3:
     xor rax, rbp
     mov r11, [rsp]
     mov byte [r11 + 35], al
-.L106:
+.L105:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe strict short .L108
+    jbe strict short .L107
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 36]
     mov rcx, qword [rsp + 96]
@@ -58384,10 +58365,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 36], al
-.L108:
+.L107:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe strict short .L110
+    jbe strict short .L109
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 37]
     mov rcx, qword [rsp + 96]
@@ -58396,10 +58377,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 37], al
-.L110:
+.L109:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe strict short .L112
+    jbe strict short .L111
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 38]
     mov rcx, qword [rsp + 96]
@@ -58408,10 +58389,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 38], al
-.L112:
+.L111:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe strict short .L114
+    jbe strict short .L113
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 39]
     mov rcx, qword [rsp + 96]
@@ -58420,10 +58401,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 39], al
-.L114:
+.L113:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe strict short .L116
+    jbe strict short .L115
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 40]
     mov rcx, qword [rsp + 128]
@@ -58431,10 +58412,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 40], al
-.L116:
+.L115:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe strict short .L118
+    jbe strict short .L117
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 41]
     mov rcx, qword [rsp + 128]
@@ -58443,10 +58424,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 41], al
-.L118:
+.L117:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe strict short .L120
+    jbe strict short .L119
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 42]
     mov rcx, qword [rsp + 128]
@@ -58455,10 +58436,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 42], al
-.L120:
+.L119:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe strict short .L122
+    jbe strict short .L121
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 43]
     mov rcx, qword [rsp + 128]
@@ -58467,10 +58448,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 43], al
-.L122:
+.L121:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe strict short .L124
+    jbe strict short .L123
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 44]
     mov rcx, qword [rsp + 160]
@@ -58478,10 +58459,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 44], al
-.L124:
+.L123:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe strict short .L126
+    jbe strict short .L125
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 45]
     mov rcx, qword [rsp + 160]
@@ -58490,10 +58471,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 45], al
-.L126:
+.L125:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe strict short .L128
+    jbe strict short .L127
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 46]
     mov rcx, qword [rsp + 160]
@@ -58502,10 +58483,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 46], al
-.L128:
+.L127:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe strict short .L130
+    jbe strict short .L129
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 47]
     mov rcx, qword [rsp + 160]
@@ -58514,10 +58495,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 47], al
-.L130:
+.L129:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe strict short .L132
+    jbe strict short .L131
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 48]
     mov rcx, r15
@@ -58525,10 +58506,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 48], al
-.L132:
+.L131:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe strict short .L134
+    jbe strict short .L133
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 49]
     mov rcx, r15
@@ -58537,10 +58518,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 49], al
-.L134:
+.L133:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe strict short .L136
+    jbe strict short .L135
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 50]
     mov rcx, r15
@@ -58549,10 +58530,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 50], al
-.L136:
+.L135:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe strict short .L138
+    jbe strict short .L137
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 51]
     shr r15, 24
@@ -58560,10 +58541,10 @@ nvol_chacha_core_ssse3:
     xor rax, r15
     mov r11, [rsp]
     mov byte [r11 + 51], al
-.L138:
+.L137:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe strict short .L140
+    jbe strict short .L139
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 52]
     mov rcx, r14
@@ -58571,10 +58552,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 52], al
-.L140:
+.L139:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe strict short .L142
+    jbe strict short .L141
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 53]
     mov rcx, r14
@@ -58583,10 +58564,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 53], al
-.L142:
+.L141:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe strict short .L144
+    jbe strict short .L143
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 54]
     mov rcx, r14
@@ -58595,10 +58576,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 54], al
-.L144:
+.L143:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe strict short .L146
+    jbe strict short .L145
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 55]
     shr r14, 24
@@ -58606,10 +58587,10 @@ nvol_chacha_core_ssse3:
     xor rax, r14
     mov r11, [rsp]
     mov byte [r11 + 55], al
-.L146:
+.L145:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe strict short .L148
+    jbe strict short .L147
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 56]
     mov rcx, qword [rsp + 192]
@@ -58617,10 +58598,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 56], al
-.L148:
+.L147:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe strict short .L150
+    jbe strict short .L149
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 57]
     mov rcx, qword [rsp + 192]
@@ -58629,10 +58610,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 57], al
-.L150:
+.L149:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe strict short .L152
+    jbe strict short .L151
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 58]
     mov rcx, qword [rsp + 192]
@@ -58641,10 +58622,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 58], al
-.L152:
+.L151:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe strict short .L154
+    jbe strict short .L153
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 59]
     mov rcx, qword [rsp + 192]
@@ -58653,10 +58634,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 59], al
-.L154:
+.L153:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe strict short .L156
+    jbe strict short .L155
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 60]
     mov rcx, qword [rsp + 224]
@@ -58664,10 +58645,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 60], al
-.L156:
+.L155:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe strict short .L158
+    jbe strict short .L157
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 61]
     mov rcx, qword [rsp + 224]
@@ -58676,10 +58657,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 61], al
-.L158:
+.L157:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe strict short .L160
+    jbe strict short .L159
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 62]
     mov rcx, qword [rsp + 224]
@@ -58688,10 +58669,10 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 62], al
-.L160:
+.L159:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe strict short .L162
+    jbe strict short .L161
     mov r11, [rsp + 32]
     movzx eax, byte [r11 + 63]
     mov rcx, qword [rsp + 224]
@@ -58700,8 +58681,8 @@ nvol_chacha_core_ssse3:
     xor rax, rcx
     mov r11, [rsp]
     mov byte [r11 + 63], al
-.L162:
-.L32:
+.L161:
+.L31:
     xor eax, eax
     movdqu xmm6, [rsp + 1216]
     movdqu xmm7, [rsp + 1232]
@@ -58728,9 +58709,7 @@ nvol_chacha_core_ssse3:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0x90
+    db 0xf, 0x1f, 0x40, 0x0
 global nvol_chacha_core_avx2
 nvol_chacha_core_avx2:
     push rbx

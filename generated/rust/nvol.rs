@@ -9398,7 +9398,7 @@ pub mod raw {
             let q0: __m128i = _mm_setr_epi32(1634760805u32 as i32, 857760878u32 as i32, 2036477234u32 as i32, 1797285236u32 as i32);
             let q1: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((k0) as i32), _mm_set1_epi32((k1) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((k2) as i32), _mm_set1_epi32((k3) as i32)));
             let q2: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((k4) as i32), _mm_set1_epi32((k5) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((k6) as i32), _mm_set1_epi32((k7) as i32)));
-            while ((left >= 64usize) && (c12 <= 4294967295u32)) {
+            while (left >= 64usize) {
                 let q3: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((c12) as i32), _mm_set1_epi32((c13) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((n14) as i32), _mm_set1_epi32((n15) as i32)));
                 let mut y0: __m128i = q0;
                 let mut y1: __m128i = q1;
@@ -10312,7 +10312,7 @@ pub mod raw {
             let q0: __m128i = _mm_setr_epi32(1634760805u32 as i32, 857760878u32 as i32, 2036477234u32 as i32, 1797285236u32 as i32);
             let q1: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((k0) as i32), _mm_set1_epi32((k1) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((k2) as i32), _mm_set1_epi32((k3) as i32)));
             let q2: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((k4) as i32), _mm_set1_epi32((k5) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((k6) as i32), _mm_set1_epi32((k7) as i32)));
-            while ((left >= 64usize) && (c12 <= 4294967295u32)) {
+            while (left >= 64usize) {
                 let q3: __m128i = _mm_unpacklo_epi64(_mm_unpacklo_epi32(_mm_set1_epi32((c12) as i32), _mm_set1_epi32((c13) as i32)), _mm_unpacklo_epi32(_mm_set1_epi32((n14) as i32), _mm_set1_epi32((n15) as i32)));
                 let mut y0: __m128i = q0;
                 let mut y1: __m128i = q1;
@@ -17182,7 +17182,7 @@ pub mod raw {
             let q0: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1634760805u32, 857760878u32, 2036477234u32, 1797285236u32].as_ptr()));
             let q1: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k0))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k1)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k2))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k3))))))));
             let q2: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k4))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k5)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k6))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(k7))))))));
-            while ((left >= 64usize) && (c12 <= 4294967295u32)) {
+            while (left >= 64usize) {
                 let q3: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(c12))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(c13)))))), vreinterpretq_u64_u8(vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(n14))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(n15))))))));
                 let mut y0: uint8x16_t = q0;
                 let mut y1: uint8x16_t = q1;

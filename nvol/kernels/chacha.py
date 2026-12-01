@@ -156,8 +156,8 @@ def _row_loop(b, o, p, left, k, c12, c13, n14, n15, carry, rounds, B):
     q1 = b.let("q1", row(k[0:4]))
     q2 = b.let("q2", row(k[4:8]))
     inc = b.let("qinc", prim("vconst32x8", *[Const(int(i == 4), U32) for i in range(8)])) if two else None
-    lim = Const(0xFFFFFFFF - (1 if two else 0), U32)
-    with b.while_(land(left >= 64, c12 <= lim)):
+    # one block per row on 128-bit ISAs: _next_counter carries any wrap, so no guard there
+    with b.while_(land(left >= 64, c12 <= Const(0xFFFFFFFE, U32)) if two else left >= 64):
         q3 = row([c12, c13, n14, n15])
         q3 = b.let("q3", prim("vadd32", q3, inc) if two else q3)
         start = [q0, q1, q2, q3]
