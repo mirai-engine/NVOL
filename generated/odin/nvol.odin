@@ -3,7 +3,6 @@
 package nvol
 
 import "base:intrinsics"
-import "core:sys/info"
 
 V16   :: #simd[16]u8
 V32   :: #simd[32]u8
@@ -38,18 +37,41 @@ when ODIN_ARCH == .amd64 {
 	}
 
 	@(private) nvol_test_avx2_override := -1
+	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
+	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
+	// the package is a library called from another language (it read no AVX2 there)
+	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ
+	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
+		v := nvol_cpu_bits
+		if v >= 0 { return v }
+		_, _, c1, _ := intrinsics.x86_cpuid(1, 0)
+		v = 0
+		if c1 & (1 << 9) != 0 { v |= 1 }
+		if c1 & (1 << 20) != 0 { v |= 2 }
+		if c1 & (1 << 1) != 0 { v |= 8 }
+		if c1 & (1 << 27) != 0 && c1 & (1 << 28) != 0 {           // OSXSAVE, AVX
+			xcr0, _ := intrinsics.x86_xgetbv(0)
+			_, b7, _, _ := intrinsics.x86_cpuid(7, 0)
+			if xcr0 & 6 == 6 && b7 & (1 << 5) != 0 { v |= 4 }     // XMM|YMM state, AVX2
+		}
+		nvol_cpu_bits = v
+		return v
+	}
 	@(private) nvol_cpu_avx2 :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
-		return .avx2 in info.cpu_features()
+		return nvol_cpu_detect() & 4 != 0
 	}
 	@(private) nvol_cpu_avx2_pclmul :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
-		f := info.cpu_features()
-		return .avx2 in f && .pclmulqdq in f
+		return nvol_cpu_detect() & 12 == 12
 	}
 	@(private) nvol_cpu_sse42 :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override >= 1 }
-		return .sse42 in info.cpu_features()
+		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 || nvol_test_avx2_override == 2 }
+		return nvol_cpu_detect() & 2 != 0
+	}
+	@(private) nvol_cpu_ssse3 :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		return nvol_cpu_detect() & 1 != 0
 	}
 
 	@(private) nvol_bcast128 :: #force_inline proc "contextless" (x: V16) -> V32 {
@@ -2605,7 +2627,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		m: uint = min(minlen, uint(4))
 		avx2: bool = nvol_cpu_avx2()
-		ssse3: bool = (avx2 || (.ssse3 in info.cpu_features()))
+		ssse3: bool = (avx2 || nvol_cpu_ssse3())
 		if (ssse3 == false) {
 			return
 		}
@@ -10959,7 +10981,7 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_chacha_core_ptr: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint = nvol_chacha_core_resolve
 	@(private) nvol_chacha_core_resolve :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint {
 		f: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint = nvol_chacha_core_sse2
-		if (.ssse3 in info.cpu_features()) { f = nvol_chacha_core_ssse3 }
+		if nvol_cpu_ssse3() { f = nvol_chacha_core_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_chacha_core_avx2 }
 		nvol_chacha_core_ptr = f
 		return f(out, msg, len_, key, nonce, counter, mode)
