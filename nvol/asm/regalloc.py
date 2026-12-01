@@ -298,6 +298,10 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
             if isinstance(r, VReg):
                 weight[r] = weight.get(r, 0.0) + freq[i]
     segs = _segments(code, ranges, live_in, live_out)
+    span = {v: sum(y - x + 1 for x, y in s) for v, s in segs.items()}
+
+    def density(v):
+        return weight.get(v, 0.0) / max(span.get(v, 1), 1)
 
     def fixed_fits(p, v):
         """No fixed range of p where v is live."""
@@ -337,10 +341,10 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
         best = None
         for p in regs:
             ws = clash(p, v)
-            cost = sum(weight.get(w, 0.0) for w in ws)
+            cost = sum(density(w) for w in ws)
             if best is None or cost < best[0]:
                 best = (cost, p, ws)
-        if best is not None and best[0] < weight.get(v, 0.0):
+        if best is not None and best[0] < density(v):
             cost, p, ws = best
             for w in ws:
                 del assign[w]
