@@ -423,6 +423,22 @@ def odin_lowerings(n, arm):
     return out
 
 
+def odin_rot_pshufb(n):
+    """vrotl32_16 and vrotl32_8 in Odin on SSSE3 and AVX2: a pshufb whose mask is a volatile load
+    of a global. LLVM's lowering of the shift/or rotation is a pshufb too, but with the constant
+    in sight it rewrites ChaCha's rot8(rot16(d0) ^ a) as shuf24(d0) ^ shuf8(a), two shuffles for
+    one on port 5, where the rounds are bound (28 vpshufb in the AVX2 loop for 16; ~10% at 1 MiB).
+    The volatile load folds into the pshufb as its memory operand, as the C and Rust asm's does."""
+    f = "nvol_pshufb256" if n == 32 else "nvol_pshufb128"
+    return {f"vrotl32_{r}": f"{f}({{0}}, intrinsics.volatile_load(&nvol_rotl32_{r}_mask{n}))" for r in (16, 8)}
+
+
+def odin_rot_masks():
+    """The globals odin_rot_pshufb loads (x86 only)."""
+    return [f"@(private) nvol_rotl32_{r}_mask{n} := V{n}{{{_seq(rotl32_bytes(r) * (n // 16))}}}"
+            for r in (16, 8) for n in (16, 32)]
+
+
 def _odin_perm(i):
     """vperm2i128 in Odin: a shuffle of (a, b) per half, a zeroed half by an AND with zero."""
     idx = []

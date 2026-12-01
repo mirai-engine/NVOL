@@ -125,7 +125,11 @@ X86_16.update(_lanes.odin_lowerings(16, False))
 X86_16_SSE42.update(_lanes.odin_lowerings(16, False))
 X86_32.update(_lanes.odin_lowerings(32, False))
 NEON_16.update(_lanes.odin_lowerings(16, True))
-LOWER = {"sse2": X86_16, "ssse3": X86_16, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
+# rotations by 16 and 8 as a pshufb of a volatile-loaded mask (nvol/lanes.py odin_rot_pshufb);
+# not on SSE2, which has no pshufb
+X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16)}
+X86_32.update(_lanes.odin_rot_pshufb(32))
+LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
 SCALAR = {
     "first_offset": "uint(intrinsics.count_trailing_zeros({0}))",
     "last_offset": "uint(31 - intrinsics.count_leading_zeros({0}))",
@@ -210,6 +214,9 @@ FOREIGN = {
 	}
 """,
 }
+FOREIGN["x86_64"] = FOREIGN["x86_64"].replace(
+    "\t@(private) nvol_test_avx2_override := -1\n",
+    "".join(f"\t{d}\n" for d in _lanes.odin_rot_masks()) + "\t@(private) nvol_test_avx2_override := -1\n")
 TYPES = """V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
