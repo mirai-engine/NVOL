@@ -854,7 +854,11 @@ mostly new primitives, in the current style (each primitive names its lane width
   ChaCha8 and ChaCha12 (the rounds a parameter of the same kernels), the deterministic stream;
   scalar, SSSE3 4 blocks, AVX2 8 blocks, NEON; then Odin's simd128 and simd256 against NVOL and
   RFC 8439 under `-debug`, `-o:none` and `-o:speed` (#7780 is already reported upstream).
-  **Correct and audited 2026-11-30, speed open** (on `feat/chacha20`, from `feat/ir-lanes32`):
+  **Done 2026-12-01** (correct and audited 2026-11-30; on `feat/chacha20`, from
+  `feat/ir-lanes32`, merged to main): Clang, C++ (clang++) and Odin at the bar at every size;
+  Rust at it to 1 KiB and 1-3% under at 16 KiB-1 MiB (its loop is Clang's, 134 instructions,
+  4 stack operations: run-to-run spread); GCC, MSVC and the asm under it by their measured
+  causes below (C3x).
   - c147718: the family in every language and NVOL's assembly (SSE2, SSSE3 and NEON 4 blocks,
     AVX2 8), constant time in the three layers, tested against the oracle on every backend and
     forced path; spill slots now shared in the register allocator.
@@ -881,13 +885,38 @@ mostly new primitives, in the current style (each primitive names its lane width
     nasm 344/2496/2626/2638, gas 332/2495/2632/2718.
     Windows (`bench-win.sh`, CPU 15-24% busy): masm 326/2470/2616/2534, c-msvc
     375/2225/2556/2563.
-  Left for the bar: 64 B in every language (a one-block SIMD path for short messages: libsodium
-  runs 64 B through its SSSE3 code; the asm's scalar tail also spills); 16 KiB under ipsec-mb's
-  2872 (one run: repeat the references); Rust and Odin 5-10% under the C at 16 KiB. Then C3
-  closes.
+  - b5908ca, a one-block row loop between the vector step and the scalar tail (64 B through the
+    SIMD path, as libsodium's). fd00b2f, 1dee814, 1dd59dd: rotations by 16 and 8 as an asm
+    (v)pshufb with the mask in memory in Rust and under Clang (LLVM's generic tuning made the
+    16 a pshuflw + pshufhw pair on port 5; a mask in memory holds no register: AVX2 rounds loop
+    160 -> 134 instructions, 4 stack operations). f770676, Odin: both rotations as a pshufb of
+    a volatile-loaded mask (LLVM rewrote rot8(rot16(d) ^ a) into two shuffles: 28 vpshufb for
+    16). 945d794: no counter guard on the 128-bit row loop.
+  - Measured 2026-12-01 after them (WSL, best of 3, machine idle), ChaCha20 MB/s, 64 B / 1 KiB /
+    16 KiB / 1 MiB: bar libsodium 506 at 64 B, ipsec-mb 2407/2855/2880 above;
+    odin 523/2589/2870/2881, c-clang 519/2654/2869/2893, cpp-clang++ 518/2671/2844/2868,
+    rust 520/2628/2792/2793 (2832/2838 in an earlier run), c-gcc 518/2518/2616/2707,
+    nasm 489/2446/2719/2719, gas 473/2435/2698/2719. Windows (`bench-win.sh`, CPU 48% busy:
+    noisy) masm 434/2272/2546/2487, nasm 437/2310/2581/2570, c-gcc 460/2288/2498/2497,
+    c-msvc 466/2199/2407/2380.
+  Left under the bar, with their causes (accepted for C3; C3x below):
+  - GCC 3-8% at 16 KiB-1 MiB: its own spills in the AVX2 rounds loop (24 stack operations).
+    The asm-pshufb masks that fixed Clang leave it unchanged (23, same speed); MSVC (no x64
+    inline asm) likewise under.
+  - NVOL's asm ~5% at 16 KiB-1 MiB and 5-7% at 64 B: see C3x.
   Found on the way: the Odin harness fails teddy and other families at `-o:none` (also at the
   parent commit, so not ChaCha's; ChaCha passes at every level and hook): to look at with
   P-384's Odin audit.
+- **C3x. The asm allocator's spill choice** (found in C3, 2026-12-01; recorded, not started).
+  The allocator reserves one vector scratch register here (`_need`), so 15 are free, but it
+  spills the four c-row vectors of ChaCha's AVX2 rounds loop and loads and stores each in every
+  quarter round: 16 stack operations per double round where Clang, with the same pressure
+  (16 state vectors + two rotate temporaries), spills one value (4). HChaCha20's scalar rounds
+  spill three state words the same way (12 operations per double round, each a load after a
+  store on the dependency chain): XChaCha20 at 64 B is 222 MB/s in the asm against 270 in the
+  C. Both are spill choice (which value, and splitting its range across the loop), in
+  `nvol/asm/regalloc.py`, which every asm kernel shares: to do with `tests/test_spills.py`
+  bounds tightened and the parity of every family rechecked.
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
   AVX2 (4 and 8 blocks), NEON; against libsodium's.
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
