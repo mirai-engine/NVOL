@@ -864,11 +864,30 @@ mostly new primitives, in the current style (each primitive names its lane width
   - c756574, the Odin audit (`docs/AUDIT_ODIN_CHACHA20.md`): Simd256 crashes on dev-2026-10 at
     `-debug` and `-o:none`, as #7780 says; on dev-2026-11 (`9a69916`) all three implementations
     agree with NVOL at every level, so the maintainer's `.Simd128` workaround can go.
-  Left for the bar: NVOL's assembly at half speed (the vector cores spill the 16 state vectors
-  and their temporaries: keep the state in registers, reuse the rotation temporaries, as
-  libsodium's dolbeau code does with one spill); the C at 64 B (a one-block SIMD path for short
-  messages: libsodium runs 64 B through its SSSE3 code) and from 16 KiB (repeated runs first:
-  the 1 MiB row is one run). Then C3 closes.
+  - bd11053, c09082c, c6910f4, every language: the Odin package asks cpuid/xgetbv itself (linked
+    into C, Odin's startup never filled `core:sys/info` and every dispatcher took SSE2); ChaCha
+    tested in the Odin (four hooks), Rust and C++ harnesses; `bench-langs.sh` (WSL: C gcc/clang,
+    C++ g++/clang++, Rust, Odin, NASM, GNU as) and `bench-win.sh` (MASM, NASM, GNU as, gcc,
+    MSVC).
+  - 9cdf34b, 5e0219c, the asm's half speed was the allocator: spill by density (weight over
+    live length) and drop vector slot reloads a register still holds. Rounds loops 100-296 ->
+    16 stack operations (`tests/test_spills.py` bounds them); the asm went from ~1400 to ~2600
+    MB/s at 16 KiB.
+  - Measured 2026-12-01 (WSL, `REPEAT=3`, best of 3, machine mostly idle; the references one
+    run each), ChaCha20 MB/s, 64 B / 1 KiB / 16 KiB / 1 MiB:
+    libsodium 508/2384/2580/2532, ipsec-mb 434/2402/2872/2763;
+    c-gcc 433/2595/2764/2763, c-clang 428/2525/2806/2811, cpp-g++ 442/2575/2763/2683,
+    cpp-clang++ 421/2579/2721/2777, rust 430/2424/2577/2529, odin 437/2308/2547/2651,
+    nasm 344/2496/2626/2638, gas 332/2495/2632/2718.
+    Windows (`bench-win.sh`, CPU 15-24% busy): masm 326/2470/2616/2534, c-msvc
+    375/2225/2556/2563.
+  Left for the bar: 64 B in every language (a one-block SIMD path for short messages: libsodium
+  runs 64 B through its SSSE3 code; the asm's scalar tail also spills); 16 KiB under ipsec-mb's
+  2872 (one run: repeat the references); Rust and Odin 5-10% under the C at 16 KiB. Then C3
+  closes.
+  Found on the way: the Odin harness fails teddy and other families at `-o:none` (also at the
+  parent commit, so not ChaCha's; ChaCha passes at every level and hook): to look at with
+  P-384's Odin audit.
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
   AVX2 (4 and 8 blocks), NEON; against libsodium's.
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
