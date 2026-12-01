@@ -6358,9 +6358,9 @@ NVOL_NOINLINE static size_t nvol_chacha20_poly1305_ietf_encrypt_scalar(uint8_t *
     const uint64_t r2 = ((ot1 >> UINT64_C(24)) & UINT64_C(68719475727));
     const uint64_t ot2 = (z4 | (z5 << UINT64_C(32)));
     const uint64_t ot3 = (z6 | (z7 << UINT64_C(32)));
+    const size_t res = nvol_chacha_core(c, m, mlen, key, nonce, UINT64_C(1), 276u);
     const uint64_t s1 = ((uint64_t)(r1 * UINT64_C(20)));
     const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
-    const size_t res = nvol_chacha_core(c, m, mlen, key, nonce, UINT64_C(1), 276u);
     uint64_t h0 = UINT64_C(0);
     uint64_t h1 = UINT64_C(0);
     uint64_t h2 = UINT64_C(0);
@@ -8038,9 +8038,9 @@ NVOL_NOINLINE static size_t nvol_xchacha20_poly1305_ietf_encrypt_scalar(uint8_t 
     const uint64_t r2 = ((ot1 >> UINT64_C(24)) & UINT64_C(68719475727));
     const uint64_t ot2 = (z4 | (z5 << UINT64_C(32)));
     const uint64_t ot3 = (z6 | (z7 << UINT64_C(32)));
+    const size_t res = nvol_chacha_core(c, m, mlen, key, nonce, UINT64_C(1), 1044u);
     const uint64_t s1 = ((uint64_t)(r11 * UINT64_C(20)));
     const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
-    const size_t res = nvol_chacha_core(c, m, mlen, key, nonce, UINT64_C(1), 1044u);
     uint64_t h01 = UINT64_C(0);
     uint64_t h16 = UINT64_C(0);
     uint64_t h21 = UINT64_C(0);

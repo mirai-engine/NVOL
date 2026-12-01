@@ -19,6 +19,8 @@ nvol_xchacha20_xor from counter 1 for the X form), and skip the masking pass.
 
 The one-time Poly1305 key is block 0 of the key stream, computed in registers (no buffer): the
 ChaCha20 rounds of nvol/kernels/chacha.py on the key, counter 0 and the nonce, words 0-7. The
+AVX2 cores run blocks 0 and 1 together in one 256-bit row state (ipsec-mb's way for short
+messages) and XOR block 1 with the first 64 bytes themselves; the scalar cores run block 0 alone. The
 cipher calls nvol_chacha_core (the CPU's ChaCha core); the MAC runs Poly1305's AVX2 steps
 (nvol/kernels/poly1305.py) over the ciphertext where the CPU has AVX2, its scalar blocks
 elsewhere. XChaCha20-Poly1305's key is HChaCha20(key, nonce[0..16)) and its nonce 4 zero bytes
@@ -49,6 +51,43 @@ def _otk(b, key, nonce, x):
     z = [b.let(f"z{i}", w[i].wadd(init[i]).cast(U64)) for i in range(8)]
     r = pp.clamp(b, b.let("ot0", z[0] | (z[1] << 32)), b.let("ot1", z[2] | (z[3] << 32)))
     return r, b.let("ot2", z[4] | (z[5] << 32)), b.let("ot3", z[6] | (z[7] << 32))
+
+
+def _otk_rows(b, key, nonce, x):
+    """The one-time key and block 1's key stream together: blocks 0 and 1 in the two 128-bit
+    lanes of one 256-bit row state (chacha.row_block, ipsec-mb's way): what the scalar block of
+    _otk costs, block 1 comes with. Returns r, s0, s1 and block 1 as two 32-byte vectors."""
+    k = [b.let(f"k{i}", prim("load32u", key + 4 * i if i else key)) for i in range(8)]
+    if x:
+        k = cc._hchacha(b, k, [cc._load32(b, nonce, i, f"hn{i}") for i in range(4)])
+        n = [Const(0, U32), cc._load32(b, nonce, 4, "n1"), cc._load32(b, nonce, 5, "n2")]
+    else:
+        n = [cc._load32(b, nonce, i, f"n{i}") for i in range(3)]
+    inc = prim("vconst32x8", *[Const(int(i == 4), U32) for i in range(8)])   # word 12 + 1, high lane
+    start = [b.let("q0", prim("vconst32x4", *[Const(w, U32) for w in cc.SIGMA])),
+             b.let("q1", cc.row(k[0:4])), b.let("q2", cc.row(k[4:8])),
+             b.let("q3", prim("vadd32", cc.row([Const(0, U32)] + n), inc))]
+    z = cc.row_block(b, start, Const(20, U32))
+    r = pp.clamp(b, b.let("ot0", prim("lane64_0", z[0])), b.let("ot1", prim("lane64_1", z[0])))
+    ks = [b.let("ks0", prim("vperm128_31", z[0], z[1])), b.let("ks1", prim("vperm128_31", z[2], z[3]))]
+    return r, b.let("ot2", prim("lane64_0", z[1])), b.let("ot3", prim("lane64_1", z[1])), ks
+
+
+def _cipher_rest(b, out, msg, n, key, nonce, x, ks):
+    """out = msg XOR the key stream from block 1: block 1 from ks, then the core from block 2,
+    when that takes a block off the core's tail (n mod 512 >= 64: the AVX2 core runs 512-byte
+    steps, then one or two blocks at a time); else the core from block 1 (taking 64 bytes off a
+    whole 512-byte step would leave 448 for the slower tail: ChaCha20-Poly1305 at 1 KiB fell
+    from 1373 to 1130 MB/s). The core's result (0) is returned."""
+    res = b.var("res", Const(0, USIZE))
+    with b.if_((n & 511) >= 64):
+        b.store_vec(out, prim("vxor", prim("load_u", msg), ks[0]))
+        b.store_vec(out + 32, prim("vxor", prim("load_u", msg + 32), ks[1]))
+        mode = Const(20 | (cc.XCHACHA if x else cc.IETF), U32)
+        b.set(res, Call(cc.CORE, [out + 64, msg + 64, n - 64, key, nonce, Const(2, U64), mode], USIZE))
+    with b.else_():
+        b.set(res, _cipher(b, out, msg, n, key, nonce, x))
+    return res
 
 
 def _partial(b, p, n):
@@ -114,11 +153,15 @@ def core(kind, x, isa=None) -> Function:
     ps = _params(b, kind)
     if kind == ENC:
         c, tag, m, mlen, ad, adlen, nonce, key = ps
-        r, sk0, sk1 = _otk(b, key, nonce, x)
-        s = pp._s(b, r)
         # (the core returns 0; its result is the function's, which keeps the call: the IR
         # takes every expression as pure and drops a let nobody reads)
-        res = b.let("res", _cipher(b, c, m, mlen, key, nonce, x))
+        if isa:
+            r, sk0, sk1, ks = _otk_rows(b, key, nonce, x)
+            res = _cipher_rest(b, c, m, mlen, key, nonce, x, ks)
+        else:
+            r, sk0, sk1 = _otk(b, key, nonce, x)
+            res = b.let("res", _cipher(b, c, m, mlen, key, nonce, x))
+        s = pp._s(b, r)
         o0, o1 = _mac(b, r, s, sk0, sk1, ad, adlen, c, mlen, isa)
         b.store64(tag, o0)
         b.store64(tag + 8, o1)
@@ -128,7 +171,11 @@ def core(kind, x, isa=None) -> Function:
         tag, c, clen, ad, adlen, nonce, key = ps
     else:
         m, c, clen, tag, ad, adlen, nonce, key = ps
-    r, sk0, sk1 = _otk(b, key, nonce, x)
+    ks = None
+    if isa and kind == DEC:
+        r, sk0, sk1, ks = _otk_rows(b, key, nonce, x)
+    else:
+        r, sk0, sk1 = _otk(b, key, nonce, x)
     s = pp._s(b, r)
     o0, o1 = _mac(b, r, s, sk0, sk1, ad, adlen, c, clen, isa)
     d = b.let("d", (o0 ^ prim("load64", tag)) | (o1 ^ prim("load64", tag + 8)))
@@ -136,7 +183,10 @@ def core(kind, x, isa=None) -> Function:
     if kind == VER:
         b.ret(ok.cast(U32))
         return b.build()
-    res = b.let("res", _cipher(b, m, c, clen, key, nonce, x))      # 0 (see encrypt)
+    if ks:
+        res = _cipher_rest(b, m, c, clen, key, nonce, x, ks)       # 0 (see encrypt)
+    else:
+        res = b.let("res", _cipher(b, m, c, clen, key, nonce, x))
     # all ones when the tag matched, through barrier64: knowing it is 0 or all ones, LLVM
     # (clang, rustc, Odin) unswitched the masking loop below into a branch on the check
     keep = b.let("keep", prim("barrier64", Const(0, U64).wsub(ok)))
