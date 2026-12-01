@@ -91,13 +91,14 @@ static void s_xchacha20(void) { crypto_stream_xchacha20_xor(dst, src, len, nonce
 
 // ---- NVOL (bench-nvol.sh: -DNVOL_LIB="nvol-c" with the generated C, or "nvol-asm" with NVOL's
 // assembly and its C glue; bench-langs.sh: -DNVOL_PROTOS with every language's ChaCha20 and
-// XChaCha20 exported as C symbols)
+// XChaCha20, and Poly1305, exported as C symbols)
 #ifdef NVOL_LIB
 #ifdef NVOL_PROTOS
 size_t nvol_chacha20_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key,
                               const uint8_t *nonce, uint32_t counter);
 size_t nvol_xchacha20_xor(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key,
                           const uint8_t *nonce, uint64_t counter);
+size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key);
 #else
 #include "nvol.h"
 static void n_chacha12(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0, 12); }
@@ -105,6 +106,7 @@ static void n_chacha8(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0,
 #endif
 static void n_chacha20(void) { nvol_chacha20_ietf_xor(dst, src, len, key, nonce, 0); }
 static void n_xchacha20(void) { nvol_xchacha20_xor(dst, src, len, key, nonce, 0); }
+static void n_poly1305(void) { nvol_poly1305(tag, src, len, key); }
 #endif
 
 int main(int argc, char **argv) {
@@ -145,6 +147,9 @@ int main(int argc, char **argv) {
 #endif
         ROW("poly1305", "libsodium", s_poly1305);
         ROW("poly1305", "ipsec-mb", i_poly1305);
+#ifdef NVOL_LIB
+        ROW("poly1305", NVOL_LIB, n_poly1305);
+#endif
         ROW("chacha20-poly1305", "libsodium", s_chachapoly);
         ROW("chacha20-poly1305", "ipsec-mb", i_chachapoly);
         ROW("xchacha20-poly1305", "libsodium", s_xchachapoly);
