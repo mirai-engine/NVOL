@@ -140,6 +140,65 @@ def _scalar_loop(b, o, p, left, k, c12, c13, n14, n15, carry, rounds):
                     b.store8(o + at if at else o, (p + at if at else p).load8() ^ ks)
 
 
+def _row_loop(b, o, p, left, k, c12, c13, n14, n15, carry, rounds, B):
+    """Whole blocks with the state's four rows in four vectors (a block's row in each 128-bit
+    lane: one block on 128-bit ISAs, two on AVX2), the diagonal round by turning rows 1-3
+    (pshufd), as libsodium's SSSE3 code does for its last blocks: what a vector core runs below
+    its B-block step instead of the scalar loop. Not across a 2^32 wrap of word 12 on AVX2 (the
+    high lane's block would need the carry): the scalar loop takes those."""
+    two = B == 8
+
+    def row(ws):
+        s = [prim("vsplat32", w) for w in ws]
+        return prim("unpacklo64", prim("unpacklo32", s[0], s[1]), prim("unpacklo32", s[2], s[3]))
+
+    q0 = b.let("q0", prim("vconst32x4", *[Const(s, U32) for s in SIGMA]))
+    q1 = b.let("q1", row(k[0:4]))
+    q2 = b.let("q2", row(k[4:8]))
+    inc = b.let("qinc", prim("vconst32x8", *[Const(int(i == 4), U32) for i in range(8)])) if two else None
+    lim = Const(0xFFFFFFFF - (1 if two else 0), U32)
+    with b.while_(land(left >= 64, c12 <= lim)):
+        q3 = row([c12, c13, n14, n15])
+        q3 = b.let("q3", prim("vadd32", q3, inc) if two else q3)
+        start = [q0, q1, q2, q3]
+        a, bb, c, d = (b.var(f"y{i}", v) for i, v in enumerate(start))
+        r = b.var("rr", Const(0, U32))
+        with b.while_(r < rounds):
+            for turn in (("39", "4e", "93"), ("93", "4e", "39")):
+                for n1, n2 in ((16, 12), (8, 7)):
+                    b.set(a, prim("vadd32", a, bb))
+                    b.set(d, prim(f"vrotl32_{n1}", prim("vxor", d, a)))
+                    b.set(c, prim("vadd32", c, d))
+                    b.set(bb, prim(f"vrotl32_{n2}", prim("vxor", bb, c)))
+                # to the diagonals, then back
+                b.set(bb, prim(f"vshuf32_{turn[0]}", bb))
+                b.set(c, prim(f"vshuf32_{turn[1]}", c))
+                b.set(d, prim(f"vshuf32_{turn[2]}", d))
+            b.set(r, r + 2)
+        z = [b.let(f"w{i}", prim("vadd32", x, s)) for i, (x, s) in enumerate(zip((a, bb, c, d), start))]
+
+        def put(at, v):
+            b.store_vec(o + at if at else o, prim("vxor", prim("load_u", p + at if at else p), v))
+
+        if two:                     # the low lanes are block 0, the high lanes block 1
+            put(0, prim("vperm128_20", z[0], z[1]))
+            put(32, prim("vperm128_20", z[2], z[3]))
+            with b.if_(left >= 128):
+                put(64, prim("vperm128_31", z[0], z[1]))
+                put(96, prim("vperm128_31", z[2], z[3]))
+                b.set(o, o + 64)
+                b.set(p, p + 64)
+                b.set(left, left - 64)
+                _next_counter(b, c12, c13, carry, 1)
+        else:
+            for i in range(4):
+                put(16 * i, z[i])
+        b.set(o, o + 64)
+        b.set(p, p + 64)
+        b.set(left, left - 64)
+        _next_counter(b, c12, c13, carry, 1)
+
+
 def _params(b):
     return (b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE), b.param("key", PTR),
             b.param("nonce", PTR), b.param("counter", U64), b.param("mode", U32))
@@ -206,6 +265,7 @@ def core_vector(isa: ISA) -> Function:
         b.set(p, p + step)
         b.set(left, left - step)
         _next_counter(b, c12, c13, carry, B)
+    _row_loop(b, o, p, left, k, c12, c13, n14, n15, carry, rounds, B)
     _scalar_loop(b, o, p, left, k, c12, c13, n14, n15, carry, rounds)
     b.ret(Const(0, USIZE))
     return b.build()

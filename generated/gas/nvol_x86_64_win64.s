@@ -45,31 +45,40 @@ NVOL_K13:
     .byte 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0
 .p2align 5
 NVOL_K14:
-    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+    .byte 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107
 .p2align 5
 NVOL_K15:
-    .byte 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 .p2align 5
 NVOL_K16:
-    .byte 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
+    .byte 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
 .p2align 5
 NVOL_K17:
-    .byte 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
+    .byte 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
 .p2align 5
 NVOL_K18:
-    .byte 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
+    .byte 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
 .p2align 5
 NVOL_K19:
-    .byte 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
+    .byte 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
 .p2align 5
 NVOL_K20:
-    .byte 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0
+    .byte 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
 .p2align 5
 NVOL_K21:
-    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+    .byte 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0
 .p2align 5
 NVOL_K22:
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+.p2align 5
+NVOL_K23:
     .byte 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+.p2align 5
+NVOL_K24:
+    .byte 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107, 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107
+.p2align 5
+NVOL_K25:
+    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 .p2align 6
 nvol_tbl_rank:
     .byte 55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43
@@ -55784,8 +55793,8 @@ nvol_chacha_core_sse2:
     mov 160(%rsp), %rbx
     mov 192(%rsp), %rbp
     mov 224(%rsp), %r12
-    mov 256(%rsp), %rdx
-    mov 288(%rsp), %r9
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %rdx
     mov 320(%rsp), %rax
     mov 352(%rsp), %rcx
     mov 384(%rsp), %r8
@@ -55804,8 +55813,8 @@ nvol_chacha_core_sse2:
     xor %r11, %rsi
     mov %esi, %esi
     rol $16, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $12, %ebx
     add %ebx, %r11d
@@ -55813,8 +55822,8 @@ nvol_chacha_core_sse2:
     xor %r11, %rsi
     mov %esi, %esi
     rol $8, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $7, %ebx
     add %ebp, %r15d
@@ -55852,23 +55861,23 @@ nvol_chacha_core_sse2:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 704(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %r14
     mov %r14d, %r14d
     rol $16, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 704(%rsp)
     xor %r11, %r14
     mov %r14d, %r14d
     rol $8, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 640(%rsp), %r11
     add %ebp, %r11d
     xor %r11, %r14
@@ -55904,23 +55913,23 @@ nvol_chacha_core_sse2:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 672(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %rdi
     mov %edi, %edi
     rol $16, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 672(%rsp)
     xor %r11, %rdi
     mov %edi, %edi
     rol $8, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 704(%rsp), %r11
     add %ebx, %r11d
     xor %r11, %r13
@@ -56031,7 +56040,6 @@ nvol_chacha_core_sse2:
     {disp32} ja .Lnvol_chacha_core_sse2.L13
     mov 544(%rsp), %rax
     mov 576(%rsp), %rcx
-    .byte 15, 31, 64, 0
 .Lnvol_chacha_core_sse2.L12:
     mov 416(%rsp), %r11
     movd %r11d, %xmm0
@@ -56538,11 +56546,196 @@ nvol_chacha_core_sse2:
     {disp32} jbe .Lnvol_chacha_core_sse2.L12
 .Lnvol_chacha_core_sse2.L18:
 .Lnvol_chacha_core_sse2.L13:
+    movdqa NVOL_K14(%rip), %xmm0
+    mov 160(%rsp), %r11
+    movd %r11d, %xmm1
+    pshufd $0, %xmm1, %xmm1
+    mov 192(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    punpckldq %xmm2, %xmm1
+    mov 224(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    mov 256(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    punpckldq %xmm3, %xmm2
+    punpcklqdq %xmm2, %xmm1
+    mov 288(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    mov 320(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    punpckldq %xmm3, %xmm2
+    mov 352(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    mov 384(%rsp), %r11
+    movd %r11d, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    punpckldq %xmm4, %xmm3
+    punpcklqdq %xmm3, %xmm2
     mov 64(%rsp), %r11
     cmp $64, %r11
     {disp32} jb .Lnvol_chacha_core_sse2.L20
-    .byte 15, 31, 68, 0, 0
+    mov $4294967295, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} ja .Lnvol_chacha_core_sse2.L20
+    mov 480(%rsp), %rax
+    mov 512(%rsp), %rcx
+    mov 544(%rsp), %rdx
+    mov 576(%rsp), %r8
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_chacha_core_sse2.L19:
+    mov 416(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    mov 448(%rsp), %r11
+    movd %r11d, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    punpckldq %xmm4, %xmm3
+    movd %eax, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    movd %ecx, %xmm5
+    pshufd $0, %xmm5, %xmm5
+    punpckldq %xmm5, %xmm4
+    punpcklqdq %xmm4, %xmm3
+    movdqa %xmm0, %xmm4
+    movdqa %xmm1, %xmm5
+    movdqa %xmm2, %xmm6
+    movdqa %xmm3, %xmm7
+    xor %edi, %edi
+    cmp %r8d, %edi
+    {disp32} jae .Lnvol_chacha_core_sse2.L22
+    .byte 15, 31, 0
+.Lnvol_chacha_core_sse2.L21:
+    paddd %xmm5, %xmm4
+    movdqa %xmm7, %xmm8
+    pxor %xmm4, %xmm8
+    movdqa %xmm8, %xmm7
+    pslld $16, %xmm7
+    psrld $16, %xmm8
+    por %xmm8, %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $12, %xmm5
+    psrld $20, %xmm8
+    por %xmm8, %xmm5
+    paddd %xmm5, %xmm4
+    movdqa %xmm7, %xmm8
+    pxor %xmm4, %xmm8
+    movdqa %xmm8, %xmm7
+    pslld $8, %xmm7
+    psrld $24, %xmm8
+    por %xmm8, %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $7, %xmm5
+    psrld $25, %xmm8
+    por %xmm8, %xmm5
+    pshufd $57, %xmm5, %xmm5
+    pshufd $78, %xmm6, %xmm6
+    pshufd $147, %xmm7, %xmm7
+    paddd %xmm5, %xmm4
+    movdqa %xmm7, %xmm8
+    pxor %xmm4, %xmm8
+    movdqa %xmm8, %xmm7
+    pslld $16, %xmm7
+    psrld $16, %xmm8
+    por %xmm8, %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $12, %xmm5
+    psrld $20, %xmm8
+    por %xmm8, %xmm5
+    paddd %xmm5, %xmm4
+    movdqa %xmm7, %xmm8
+    pxor %xmm4, %xmm8
+    movdqa %xmm8, %xmm7
+    pslld $8, %xmm7
+    psrld $24, %xmm8
+    por %xmm8, %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $7, %xmm5
+    psrld $25, %xmm8
+    por %xmm8, %xmm5
+    pshufd $147, %xmm5, %xmm5
+    pshufd $78, %xmm6, %xmm6
+    pshufd $57, %xmm7, %xmm7
+    add $2, %rdi
+    cmp %r8d, %edi
+    {disp32} jb .Lnvol_chacha_core_sse2.L21
+.Lnvol_chacha_core_sse2.L22:
+    paddd %xmm0, %xmm4
+    paddd %xmm1, %xmm5
+    paddd %xmm2, %xmm6
+    paddd %xmm3, %xmm7
+    mov 32(%rsp), %r11
+    movdqu (%r11), %xmm3
+    pxor %xmm4, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, (%r11)
+    mov 32(%rsp), %r11
+    movdqu 16(%r11), %xmm3
+    pxor %xmm5, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 16(%r11)
+    mov 32(%rsp), %r11
+    movdqu 32(%r11), %xmm3
+    pxor %xmm6, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 32(%r11)
+    mov 32(%rsp), %r11
+    movdqu 48(%r11), %xmm3
+    pxor %xmm7, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 48(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_sse2.L23
+    test %edx, %edx
+    {disp8} je .Lnvol_chacha_core_sse2.L23
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_sse2.L23:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp8} jb .Lnvol_chacha_core_sse2.L25
+    mov $4294967295, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} jbe .Lnvol_chacha_core_sse2.L19
+.Lnvol_chacha_core_sse2.L25:
+.Lnvol_chacha_core_sse2.L20:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_sse2.L27
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_chacha_core_sse2.L26:
     mov $1634760805, %edi
     mov $857760878, %r13d
     mov $2036477234, %r14d
@@ -56560,15 +56753,15 @@ nvol_chacha_core_sse2:
     mov %r11, 608(%rsp)
     mov 416(%rsp), %rdx
     mov 448(%rsp), %rcx
-    mov 480(%rsp), %r9
-    mov 512(%rsp), %r8
+    mov 480(%rsp), %r8
+    mov 512(%rsp), %r9
     xor %r11d, %r11d
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_sse2.L22
+    {disp32} jae .Lnvol_chacha_core_sse2.L29
     .byte 15, 31, 132, 0, 0, 0, 0, 0
-.Lnvol_chacha_core_sse2.L21:
+.Lnvol_chacha_core_sse2.L28:
     add %r12d, %edi
     xor %rdi, %rdx
     mov %edx, %edx
@@ -56604,55 +56797,55 @@ nvol_chacha_core_sse2:
     mov %ebp, %ebp
     rol $7, %ebp
     add %ebx, %r14d
-    xor %r14, %r9
-    mov %r9d, %r9d
-    rol $16, %r9d
+    xor %r14, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
     mov 128(%rsp), %r11
-    add %r9d, %r11d
+    add %r8d, %r11d
     xor %r11, %rbx
     mov %ebx, %ebx
     rol $12, %ebx
     add %ebx, %r14d
-    xor %r14, %r9
-    mov %r9d, %r9d
-    rol $8, %r9d
-    add %r9d, %r11d
+    xor %r14, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r11d
     mov %r11, 128(%rsp)
     xor %r11, %rbx
     mov %ebx, %ebx
     rol $7, %ebx
     add %esi, %r15d
-    xor %r15, %r8
-    mov %r8d, %r8d
-    rol $16, %r8d
+    xor %r15, %r9
+    mov %r9d, %r9d
+    rol $16, %r9d
     mov 608(%rsp), %r11
-    add %r8d, %r11d
+    add %r9d, %r11d
     xor %r11, %rsi
     mov %esi, %esi
     rol $12, %esi
     add %esi, %r15d
-    xor %r15, %r8
-    mov %r8d, %r8d
-    rol $8, %r8d
-    add %r8d, %r11d
+    xor %r15, %r9
+    mov %r9d, %r9d
+    rol $8, %r9d
+    add %r9d, %r11d
     mov %r11, 608(%rsp)
     xor %r11, %rsi
     mov %esi, %esi
     rol $7, %esi
     add %ebp, %edi
-    xor %rdi, %r8
-    mov %r8d, %r8d
-    rol $16, %r8d
+    xor %rdi, %r9
+    mov %r9d, %r9d
+    rol $16, %r9d
     mov 128(%rsp), %r11
-    add %r8d, %r11d
+    add %r9d, %r11d
     xor %r11, %rbp
     mov %ebp, %ebp
     rol $12, %ebp
     add %ebp, %edi
-    xor %rdi, %r8
-    mov %r8d, %r8d
-    rol $8, %r8d
-    add %r8d, %r11d
+    xor %rdi, %r9
+    mov %r9d, %r9d
+    rol $8, %r9d
+    add %r9d, %r11d
     mov %r11, 128(%rsp)
     xor %r11, %rbp
     mov %ebp, %ebp
@@ -56692,19 +56885,19 @@ nvol_chacha_core_sse2:
     mov %esi, %esi
     rol $7, %esi
     add %r12d, %r15d
-    xor %r15, %r9
-    mov %r9d, %r9d
-    rol $16, %r9d
+    xor %r15, %r8
+    mov %r8d, %r8d
+    rol $16, %r8d
     mov 96(%rsp), %r11
-    add %r9d, %r11d
+    add %r8d, %r11d
     xor %r11, %r12
     mov %r12d, %r12d
     rol $12, %r12d
     add %r12d, %r15d
-    xor %r15, %r9
-    mov %r9d, %r9d
-    rol $8, %r9d
-    add %r9d, %r11d
+    xor %r15, %r8
+    mov %r8d, %r8d
+    rol $8, %r8d
+    add %r8d, %r11d
     mov %r11, 96(%rsp)
     xor %r11, %r12
     mov %r12d, %r12d
@@ -56714,8 +56907,8 @@ nvol_chacha_core_sse2:
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_sse2.L21
-.Lnvol_chacha_core_sse2.L22:
+    {disp32} jb .Lnvol_chacha_core_sse2.L28
+.Lnvol_chacha_core_sse2.L29:
     add $1634760805, %edi
     add $857760878, %r13d
     add $2036477234, %r14d
@@ -56747,56 +56940,56 @@ nvol_chacha_core_sse2:
     mov 448(%rsp), %r11
     add %r11d, %ecx
     mov 480(%rsp), %r11
-    add %r11d, %r9d
-    mov %r8, %r11
+    add %r11d, %r8d
+    mov %r9, %r11
     mov 512(%rsp), %r10
     add %r10d, %r11d
     mov %r11, 640(%rsp)
     mov 32(%rsp), %r11
-    mov (%r11), %r8d
-    xor %rdi, %r8
+    mov (%r11), %r9d
+    xor %rdi, %r9
     mov (%rsp), %r11
-    mov %r8d, (%r11)
+    mov %r9d, (%r11)
     mov 32(%rsp), %r11
-    mov 4(%r11), %r8d
-    xor %r13, %r8
+    mov 4(%r11), %r9d
+    xor %r13, %r9
     mov (%rsp), %r11
-    mov %r8d, 4(%r11)
+    mov %r9d, 4(%r11)
     mov 32(%rsp), %r11
-    mov 8(%r11), %r8d
-    xor %r14, %r8
+    mov 8(%r11), %r9d
+    xor %r14, %r9
     mov (%rsp), %r11
-    mov %r8d, 8(%r11)
+    mov %r9d, 8(%r11)
     mov 32(%rsp), %r11
-    mov 12(%r11), %r8d
-    xor %r15, %r8
+    mov 12(%r11), %r9d
+    xor %r15, %r9
     mov (%rsp), %r11
-    mov %r8d, 12(%r11)
+    mov %r9d, 12(%r11)
     mov 32(%rsp), %r11
-    mov 16(%r11), %r8d
-    xor %r12, %r8
+    mov 16(%r11), %r9d
+    xor %r12, %r9
     mov (%rsp), %r11
-    mov %r8d, 16(%r11)
+    mov %r9d, 16(%r11)
     mov 32(%rsp), %r11
-    mov 20(%r11), %r8d
-    xor %rbp, %r8
+    mov 20(%r11), %r9d
+    xor %rbp, %r9
     mov (%rsp), %r11
-    mov %r8d, 20(%r11)
+    mov %r9d, 20(%r11)
     mov 32(%rsp), %r11
-    mov 24(%r11), %r8d
-    xor %rbx, %r8
+    mov 24(%r11), %r9d
+    xor %rbx, %r9
     mov (%rsp), %r11
-    mov %r8d, 24(%r11)
+    mov %r9d, 24(%r11)
     mov 32(%rsp), %r11
-    mov 28(%r11), %r8d
-    xor %rsi, %r8
+    mov 28(%r11), %r9d
+    xor %rsi, %r9
     mov (%rsp), %r11
-    mov %r8d, 28(%r11)
+    mov %r9d, 28(%r11)
     mov 32(%rsp), %r11
-    mov 32(%r11), %r8d
-    xor %rax, %r8
+    mov 32(%r11), %r9d
+    xor %rax, %r9
     mov (%rsp), %r11
-    mov %r8d, 32(%r11)
+    mov %r9d, 32(%r11)
     mov 32(%rsp), %r11
     mov 36(%r11), %eax
     mov 96(%rsp), %r11
@@ -56827,7 +57020,7 @@ nvol_chacha_core_sse2:
     mov %eax, 52(%r11)
     mov 32(%rsp), %r11
     mov 56(%r11), %eax
-    xor %r9, %rax
+    xor %r8, %rax
     mov (%rsp), %r11
     mov %eax, 56(%r11)
     mov 32(%rsp), %r11
@@ -56849,21 +57042,21 @@ nvol_chacha_core_sse2:
     add $1, %r11d
     mov %r11, 416(%rsp)
     cmp $1, %r11d
-    {disp8} jae .Lnvol_chacha_core_sse2.L23
+    {disp8} jae .Lnvol_chacha_core_sse2.L30
     mov 544(%rsp), %r11
     test %r11d, %r11d
-    {disp8} je .Lnvol_chacha_core_sse2.L23
+    {disp8} je .Lnvol_chacha_core_sse2.L30
     mov 448(%rsp), %r11
     add $1, %r11d
     mov %r11, 448(%rsp)
-.Lnvol_chacha_core_sse2.L23:
+.Lnvol_chacha_core_sse2.L30:
     mov 64(%rsp), %r11
     cmp $64, %r11
-    {disp32} jae .Lnvol_chacha_core_sse2.L19
-.Lnvol_chacha_core_sse2.L20:
+    {disp32} jae .Lnvol_chacha_core_sse2.L26
+.Lnvol_chacha_core_sse2.L27:
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp32} jbe .Lnvol_chacha_core_sse2.L25
+    {disp32} jbe .Lnvol_chacha_core_sse2.L32
     mov $1634760805, %eax
     mov $857760878, %ecx
     mov $2036477234, %edx
@@ -56887,9 +57080,9 @@ nvol_chacha_core_sse2:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_sse2.L28
+    {disp32} jae .Lnvol_chacha_core_sse2.L35
     .byte 15, 31, 128, 0, 0, 0, 0
-.Lnvol_chacha_core_sse2.L27:
+.Lnvol_chacha_core_sse2.L34:
     add %r9d, %eax
     xor %rax, %r15
     mov %r15d, %r15d
@@ -57035,8 +57228,8 @@ nvol_chacha_core_sse2:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_sse2.L27
-.Lnvol_chacha_core_sse2.L28:
+    {disp32} jb .Lnvol_chacha_core_sse2.L34
+.Lnvol_chacha_core_sse2.L35:
     add $1634760805, %eax
     add $857760878, %ecx
     add $2036477234, %edx
@@ -57077,7 +57270,7 @@ nvol_chacha_core_sse2:
     mov %r11, 224(%rsp)
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L29
+    {disp8} jbe .Lnvol_chacha_core_sse2.L36
     mov 32(%rsp), %r11
     movzbl (%r11), %r12d
     mov %rax, %r13
@@ -57085,10 +57278,10 @@ nvol_chacha_core_sse2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, (%r11)
-.Lnvol_chacha_core_sse2.L29:
+.Lnvol_chacha_core_sse2.L36:
     mov 64(%rsp), %r11
     cmp $1, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L31
+    {disp8} jbe .Lnvol_chacha_core_sse2.L38
     mov 32(%rsp), %r11
     movzbl 1(%r11), %r12d
     mov %rax, %r13
@@ -57097,10 +57290,10 @@ nvol_chacha_core_sse2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 1(%r11)
-.Lnvol_chacha_core_sse2.L31:
+.Lnvol_chacha_core_sse2.L38:
     mov 64(%rsp), %r11
     cmp $2, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L33
+    {disp8} jbe .Lnvol_chacha_core_sse2.L40
     mov 32(%rsp), %r11
     movzbl 2(%r11), %r12d
     mov %rax, %r13
@@ -57109,10 +57302,10 @@ nvol_chacha_core_sse2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 2(%r11)
-.Lnvol_chacha_core_sse2.L33:
+.Lnvol_chacha_core_sse2.L40:
     mov 64(%rsp), %r11
     cmp $3, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L35
+    {disp8} jbe .Lnvol_chacha_core_sse2.L42
     mov 32(%rsp), %r11
     movzbl 3(%r11), %r12d
     shr $24, %rax
@@ -57120,10 +57313,10 @@ nvol_chacha_core_sse2:
     xor %rax, %r12
     mov (%rsp), %r11
     mov %r12b, 3(%r11)
-.Lnvol_chacha_core_sse2.L35:
+.Lnvol_chacha_core_sse2.L42:
     mov 64(%rsp), %r11
     cmp $4, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L37
+    {disp8} jbe .Lnvol_chacha_core_sse2.L44
     mov 32(%rsp), %r11
     movzbl 4(%r11), %eax
     mov %rcx, %r12
@@ -57131,10 +57324,10 @@ nvol_chacha_core_sse2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 4(%r11)
-.Lnvol_chacha_core_sse2.L37:
+.Lnvol_chacha_core_sse2.L44:
     mov 64(%rsp), %r11
     cmp $5, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L39
+    {disp8} jbe .Lnvol_chacha_core_sse2.L46
     mov 32(%rsp), %r11
     movzbl 5(%r11), %eax
     mov %rcx, %r12
@@ -57143,10 +57336,10 @@ nvol_chacha_core_sse2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 5(%r11)
-.Lnvol_chacha_core_sse2.L39:
+.Lnvol_chacha_core_sse2.L46:
     mov 64(%rsp), %r11
     cmp $6, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L41
+    {disp8} jbe .Lnvol_chacha_core_sse2.L48
     mov 32(%rsp), %r11
     movzbl 6(%r11), %eax
     mov %rcx, %r12
@@ -57155,10 +57348,10 @@ nvol_chacha_core_sse2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 6(%r11)
-.Lnvol_chacha_core_sse2.L41:
+.Lnvol_chacha_core_sse2.L48:
     mov 64(%rsp), %r11
     cmp $7, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L43
+    {disp8} jbe .Lnvol_chacha_core_sse2.L50
     mov 32(%rsp), %r11
     movzbl 7(%r11), %eax
     shr $24, %rcx
@@ -57166,10 +57359,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 7(%r11)
-.Lnvol_chacha_core_sse2.L43:
+.Lnvol_chacha_core_sse2.L50:
     mov 64(%rsp), %r11
     cmp $8, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L45
+    {disp8} jbe .Lnvol_chacha_core_sse2.L52
     mov 32(%rsp), %r11
     movzbl 8(%r11), %eax
     mov %rdx, %rcx
@@ -57177,10 +57370,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 8(%r11)
-.Lnvol_chacha_core_sse2.L45:
+.Lnvol_chacha_core_sse2.L52:
     mov 64(%rsp), %r11
     cmp $9, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L47
+    {disp8} jbe .Lnvol_chacha_core_sse2.L54
     mov 32(%rsp), %r11
     movzbl 9(%r11), %eax
     mov %rdx, %rcx
@@ -57189,10 +57382,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 9(%r11)
-.Lnvol_chacha_core_sse2.L47:
+.Lnvol_chacha_core_sse2.L54:
     mov 64(%rsp), %r11
     cmp $10, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L49
+    {disp8} jbe .Lnvol_chacha_core_sse2.L56
     mov 32(%rsp), %r11
     movzbl 10(%r11), %eax
     mov %rdx, %rcx
@@ -57201,10 +57394,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 10(%r11)
-.Lnvol_chacha_core_sse2.L49:
+.Lnvol_chacha_core_sse2.L56:
     mov 64(%rsp), %r11
     cmp $11, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L51
+    {disp8} jbe .Lnvol_chacha_core_sse2.L58
     mov 32(%rsp), %r11
     movzbl 11(%r11), %eax
     shr $24, %rdx
@@ -57212,10 +57405,10 @@ nvol_chacha_core_sse2:
     xor %rdx, %rax
     mov (%rsp), %r11
     mov %al, 11(%r11)
-.Lnvol_chacha_core_sse2.L51:
+.Lnvol_chacha_core_sse2.L58:
     mov 64(%rsp), %r11
     cmp $12, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L53
+    {disp8} jbe .Lnvol_chacha_core_sse2.L60
     mov 32(%rsp), %r11
     movzbl 12(%r11), %eax
     mov %r8, %rcx
@@ -57223,10 +57416,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 12(%r11)
-.Lnvol_chacha_core_sse2.L53:
+.Lnvol_chacha_core_sse2.L60:
     mov 64(%rsp), %r11
     cmp $13, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L55
+    {disp8} jbe .Lnvol_chacha_core_sse2.L62
     mov 32(%rsp), %r11
     movzbl 13(%r11), %eax
     mov %r8, %rcx
@@ -57235,10 +57428,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 13(%r11)
-.Lnvol_chacha_core_sse2.L55:
+.Lnvol_chacha_core_sse2.L62:
     mov 64(%rsp), %r11
     cmp $14, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L57
+    {disp8} jbe .Lnvol_chacha_core_sse2.L64
     mov 32(%rsp), %r11
     movzbl 14(%r11), %eax
     mov %r8, %rcx
@@ -57247,10 +57440,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 14(%r11)
-.Lnvol_chacha_core_sse2.L57:
+.Lnvol_chacha_core_sse2.L64:
     mov 64(%rsp), %r11
     cmp $15, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L59
+    {disp8} jbe .Lnvol_chacha_core_sse2.L66
     mov 32(%rsp), %r11
     movzbl 15(%r11), %eax
     shr $24, %r8
@@ -57258,10 +57451,10 @@ nvol_chacha_core_sse2:
     xor %r8, %rax
     mov (%rsp), %r11
     mov %al, 15(%r11)
-.Lnvol_chacha_core_sse2.L59:
+.Lnvol_chacha_core_sse2.L66:
     mov 64(%rsp), %r11
     cmp $16, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L61
+    {disp8} jbe .Lnvol_chacha_core_sse2.L68
     mov 32(%rsp), %r11
     movzbl 16(%r11), %eax
     mov %r9, %rcx
@@ -57269,10 +57462,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 16(%r11)
-.Lnvol_chacha_core_sse2.L61:
+.Lnvol_chacha_core_sse2.L68:
     mov 64(%rsp), %r11
     cmp $17, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L63
+    {disp8} jbe .Lnvol_chacha_core_sse2.L70
     mov 32(%rsp), %r11
     movzbl 17(%r11), %eax
     mov %r9, %rcx
@@ -57281,10 +57474,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 17(%r11)
-.Lnvol_chacha_core_sse2.L63:
+.Lnvol_chacha_core_sse2.L70:
     mov 64(%rsp), %r11
     cmp $18, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L65
+    {disp8} jbe .Lnvol_chacha_core_sse2.L72
     mov 32(%rsp), %r11
     movzbl 18(%r11), %eax
     mov %r9, %rcx
@@ -57293,10 +57486,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 18(%r11)
-.Lnvol_chacha_core_sse2.L65:
+.Lnvol_chacha_core_sse2.L72:
     mov 64(%rsp), %r11
     cmp $19, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L67
+    {disp8} jbe .Lnvol_chacha_core_sse2.L74
     mov 32(%rsp), %r11
     movzbl 19(%r11), %eax
     shr $24, %r9
@@ -57304,10 +57497,10 @@ nvol_chacha_core_sse2:
     xor %r9, %rax
     mov (%rsp), %r11
     mov %al, 19(%r11)
-.Lnvol_chacha_core_sse2.L67:
+.Lnvol_chacha_core_sse2.L74:
     mov 64(%rsp), %r11
     cmp $20, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L69
+    {disp8} jbe .Lnvol_chacha_core_sse2.L76
     mov 32(%rsp), %r11
     movzbl 20(%r11), %eax
     mov %rsi, %rcx
@@ -57315,10 +57508,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 20(%r11)
-.Lnvol_chacha_core_sse2.L69:
+.Lnvol_chacha_core_sse2.L76:
     mov 64(%rsp), %r11
     cmp $21, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L71
+    {disp8} jbe .Lnvol_chacha_core_sse2.L78
     mov 32(%rsp), %r11
     movzbl 21(%r11), %eax
     mov %rsi, %rcx
@@ -57327,10 +57520,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 21(%r11)
-.Lnvol_chacha_core_sse2.L71:
+.Lnvol_chacha_core_sse2.L78:
     mov 64(%rsp), %r11
     cmp $22, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L73
+    {disp8} jbe .Lnvol_chacha_core_sse2.L80
     mov 32(%rsp), %r11
     movzbl 22(%r11), %eax
     mov %rsi, %rcx
@@ -57339,10 +57532,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 22(%r11)
-.Lnvol_chacha_core_sse2.L73:
+.Lnvol_chacha_core_sse2.L80:
     mov 64(%rsp), %r11
     cmp $23, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L75
+    {disp8} jbe .Lnvol_chacha_core_sse2.L82
     mov 32(%rsp), %r11
     movzbl 23(%r11), %eax
     shr $24, %rsi
@@ -57350,10 +57543,10 @@ nvol_chacha_core_sse2:
     xor %rsi, %rax
     mov (%rsp), %r11
     mov %al, 23(%r11)
-.Lnvol_chacha_core_sse2.L75:
+.Lnvol_chacha_core_sse2.L82:
     mov 64(%rsp), %r11
     cmp $24, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L77
+    {disp8} jbe .Lnvol_chacha_core_sse2.L84
     mov 32(%rsp), %r11
     movzbl 24(%r11), %eax
     mov %rdi, %rcx
@@ -57361,10 +57554,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 24(%r11)
-.Lnvol_chacha_core_sse2.L77:
+.Lnvol_chacha_core_sse2.L84:
     mov 64(%rsp), %r11
     cmp $25, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L79
+    {disp8} jbe .Lnvol_chacha_core_sse2.L86
     mov 32(%rsp), %r11
     movzbl 25(%r11), %eax
     mov %rdi, %rcx
@@ -57373,10 +57566,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 25(%r11)
-.Lnvol_chacha_core_sse2.L79:
+.Lnvol_chacha_core_sse2.L86:
     mov 64(%rsp), %r11
     cmp $26, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L81
+    {disp8} jbe .Lnvol_chacha_core_sse2.L88
     mov 32(%rsp), %r11
     movzbl 26(%r11), %eax
     mov %rdi, %rcx
@@ -57385,10 +57578,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 26(%r11)
-.Lnvol_chacha_core_sse2.L81:
+.Lnvol_chacha_core_sse2.L88:
     mov 64(%rsp), %r11
     cmp $27, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L83
+    {disp8} jbe .Lnvol_chacha_core_sse2.L90
     mov 32(%rsp), %r11
     movzbl 27(%r11), %eax
     shr $24, %rdi
@@ -57396,10 +57589,10 @@ nvol_chacha_core_sse2:
     xor %rdi, %rax
     mov (%rsp), %r11
     mov %al, 27(%r11)
-.Lnvol_chacha_core_sse2.L83:
+.Lnvol_chacha_core_sse2.L90:
     mov 64(%rsp), %r11
     cmp $28, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L85
+    {disp8} jbe .Lnvol_chacha_core_sse2.L92
     mov 32(%rsp), %r11
     movzbl 28(%r11), %eax
     mov %rbx, %rcx
@@ -57407,10 +57600,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 28(%r11)
-.Lnvol_chacha_core_sse2.L85:
+.Lnvol_chacha_core_sse2.L92:
     mov 64(%rsp), %r11
     cmp $29, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L87
+    {disp8} jbe .Lnvol_chacha_core_sse2.L94
     mov 32(%rsp), %r11
     movzbl 29(%r11), %eax
     mov %rbx, %rcx
@@ -57419,10 +57612,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 29(%r11)
-.Lnvol_chacha_core_sse2.L87:
+.Lnvol_chacha_core_sse2.L94:
     mov 64(%rsp), %r11
     cmp $30, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L89
+    {disp8} jbe .Lnvol_chacha_core_sse2.L96
     mov 32(%rsp), %r11
     movzbl 30(%r11), %eax
     mov %rbx, %rcx
@@ -57431,10 +57624,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 30(%r11)
-.Lnvol_chacha_core_sse2.L89:
+.Lnvol_chacha_core_sse2.L96:
     mov 64(%rsp), %r11
     cmp $31, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L91
+    {disp8} jbe .Lnvol_chacha_core_sse2.L98
     mov 32(%rsp), %r11
     movzbl 31(%r11), %eax
     shr $24, %rbx
@@ -57442,10 +57635,10 @@ nvol_chacha_core_sse2:
     xor %rbx, %rax
     mov (%rsp), %r11
     mov %al, 31(%r11)
-.Lnvol_chacha_core_sse2.L91:
+.Lnvol_chacha_core_sse2.L98:
     mov 64(%rsp), %r11
     cmp $32, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L93
+    {disp8} jbe .Lnvol_chacha_core_sse2.L100
     mov 32(%rsp), %r11
     movzbl 32(%r11), %eax
     mov %rbp, %rcx
@@ -57453,10 +57646,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 32(%r11)
-.Lnvol_chacha_core_sse2.L93:
+.Lnvol_chacha_core_sse2.L100:
     mov 64(%rsp), %r11
     cmp $33, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L95
+    {disp8} jbe .Lnvol_chacha_core_sse2.L102
     mov 32(%rsp), %r11
     movzbl 33(%r11), %eax
     mov %rbp, %rcx
@@ -57465,10 +57658,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 33(%r11)
-.Lnvol_chacha_core_sse2.L95:
+.Lnvol_chacha_core_sse2.L102:
     mov 64(%rsp), %r11
     cmp $34, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L97
+    {disp8} jbe .Lnvol_chacha_core_sse2.L104
     mov 32(%rsp), %r11
     movzbl 34(%r11), %eax
     mov %rbp, %rcx
@@ -57477,10 +57670,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 34(%r11)
-.Lnvol_chacha_core_sse2.L97:
+.Lnvol_chacha_core_sse2.L104:
     mov 64(%rsp), %r11
     cmp $35, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L99
+    {disp8} jbe .Lnvol_chacha_core_sse2.L106
     mov 32(%rsp), %r11
     movzbl 35(%r11), %eax
     shr $24, %rbp
@@ -57488,10 +57681,10 @@ nvol_chacha_core_sse2:
     xor %rbp, %rax
     mov (%rsp), %r11
     mov %al, 35(%r11)
-.Lnvol_chacha_core_sse2.L99:
+.Lnvol_chacha_core_sse2.L106:
     mov 64(%rsp), %r11
     cmp $36, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L101
+    {disp8} jbe .Lnvol_chacha_core_sse2.L108
     mov 32(%rsp), %r11
     movzbl 36(%r11), %eax
     mov 96(%rsp), %rcx
@@ -57499,10 +57692,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 36(%r11)
-.Lnvol_chacha_core_sse2.L101:
+.Lnvol_chacha_core_sse2.L108:
     mov 64(%rsp), %r11
     cmp $37, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L103
+    {disp8} jbe .Lnvol_chacha_core_sse2.L110
     mov 32(%rsp), %r11
     movzbl 37(%r11), %eax
     mov 96(%rsp), %rcx
@@ -57511,10 +57704,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 37(%r11)
-.Lnvol_chacha_core_sse2.L103:
+.Lnvol_chacha_core_sse2.L110:
     mov 64(%rsp), %r11
     cmp $38, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L105
+    {disp8} jbe .Lnvol_chacha_core_sse2.L112
     mov 32(%rsp), %r11
     movzbl 38(%r11), %eax
     mov 96(%rsp), %rcx
@@ -57523,10 +57716,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 38(%r11)
-.Lnvol_chacha_core_sse2.L105:
+.Lnvol_chacha_core_sse2.L112:
     mov 64(%rsp), %r11
     cmp $39, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L107
+    {disp8} jbe .Lnvol_chacha_core_sse2.L114
     mov 32(%rsp), %r11
     movzbl 39(%r11), %eax
     mov 96(%rsp), %rcx
@@ -57535,10 +57728,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 39(%r11)
-.Lnvol_chacha_core_sse2.L107:
+.Lnvol_chacha_core_sse2.L114:
     mov 64(%rsp), %r11
     cmp $40, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L109
+    {disp8} jbe .Lnvol_chacha_core_sse2.L116
     mov 32(%rsp), %r11
     movzbl 40(%r11), %eax
     mov 128(%rsp), %rcx
@@ -57546,10 +57739,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 40(%r11)
-.Lnvol_chacha_core_sse2.L109:
+.Lnvol_chacha_core_sse2.L116:
     mov 64(%rsp), %r11
     cmp $41, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L111
+    {disp8} jbe .Lnvol_chacha_core_sse2.L118
     mov 32(%rsp), %r11
     movzbl 41(%r11), %eax
     mov 128(%rsp), %rcx
@@ -57558,10 +57751,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 41(%r11)
-.Lnvol_chacha_core_sse2.L111:
+.Lnvol_chacha_core_sse2.L118:
     mov 64(%rsp), %r11
     cmp $42, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L113
+    {disp8} jbe .Lnvol_chacha_core_sse2.L120
     mov 32(%rsp), %r11
     movzbl 42(%r11), %eax
     mov 128(%rsp), %rcx
@@ -57570,10 +57763,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 42(%r11)
-.Lnvol_chacha_core_sse2.L113:
+.Lnvol_chacha_core_sse2.L120:
     mov 64(%rsp), %r11
     cmp $43, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L115
+    {disp8} jbe .Lnvol_chacha_core_sse2.L122
     mov 32(%rsp), %r11
     movzbl 43(%r11), %eax
     mov 128(%rsp), %rcx
@@ -57582,10 +57775,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 43(%r11)
-.Lnvol_chacha_core_sse2.L115:
+.Lnvol_chacha_core_sse2.L122:
     mov 64(%rsp), %r11
     cmp $44, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L117
+    {disp8} jbe .Lnvol_chacha_core_sse2.L124
     mov 32(%rsp), %r11
     movzbl 44(%r11), %eax
     mov 160(%rsp), %rcx
@@ -57593,10 +57786,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 44(%r11)
-.Lnvol_chacha_core_sse2.L117:
+.Lnvol_chacha_core_sse2.L124:
     mov 64(%rsp), %r11
     cmp $45, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L119
+    {disp8} jbe .Lnvol_chacha_core_sse2.L126
     mov 32(%rsp), %r11
     movzbl 45(%r11), %eax
     mov 160(%rsp), %rcx
@@ -57605,10 +57798,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 45(%r11)
-.Lnvol_chacha_core_sse2.L119:
+.Lnvol_chacha_core_sse2.L126:
     mov 64(%rsp), %r11
     cmp $46, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L121
+    {disp8} jbe .Lnvol_chacha_core_sse2.L128
     mov 32(%rsp), %r11
     movzbl 46(%r11), %eax
     mov 160(%rsp), %rcx
@@ -57617,10 +57810,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 46(%r11)
-.Lnvol_chacha_core_sse2.L121:
+.Lnvol_chacha_core_sse2.L128:
     mov 64(%rsp), %r11
     cmp $47, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L123
+    {disp8} jbe .Lnvol_chacha_core_sse2.L130
     mov 32(%rsp), %r11
     movzbl 47(%r11), %eax
     mov 160(%rsp), %rcx
@@ -57629,10 +57822,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 47(%r11)
-.Lnvol_chacha_core_sse2.L123:
+.Lnvol_chacha_core_sse2.L130:
     mov 64(%rsp), %r11
     cmp $48, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L125
+    {disp8} jbe .Lnvol_chacha_core_sse2.L132
     mov 32(%rsp), %r11
     movzbl 48(%r11), %eax
     mov %r15, %rcx
@@ -57640,10 +57833,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 48(%r11)
-.Lnvol_chacha_core_sse2.L125:
+.Lnvol_chacha_core_sse2.L132:
     mov 64(%rsp), %r11
     cmp $49, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L127
+    {disp8} jbe .Lnvol_chacha_core_sse2.L134
     mov 32(%rsp), %r11
     movzbl 49(%r11), %eax
     mov %r15, %rcx
@@ -57652,10 +57845,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 49(%r11)
-.Lnvol_chacha_core_sse2.L127:
+.Lnvol_chacha_core_sse2.L134:
     mov 64(%rsp), %r11
     cmp $50, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L129
+    {disp8} jbe .Lnvol_chacha_core_sse2.L136
     mov 32(%rsp), %r11
     movzbl 50(%r11), %eax
     mov %r15, %rcx
@@ -57664,10 +57857,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 50(%r11)
-.Lnvol_chacha_core_sse2.L129:
+.Lnvol_chacha_core_sse2.L136:
     mov 64(%rsp), %r11
     cmp $51, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L131
+    {disp8} jbe .Lnvol_chacha_core_sse2.L138
     mov 32(%rsp), %r11
     movzbl 51(%r11), %eax
     shr $24, %r15
@@ -57675,10 +57868,10 @@ nvol_chacha_core_sse2:
     xor %r15, %rax
     mov (%rsp), %r11
     mov %al, 51(%r11)
-.Lnvol_chacha_core_sse2.L131:
+.Lnvol_chacha_core_sse2.L138:
     mov 64(%rsp), %r11
     cmp $52, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L133
+    {disp8} jbe .Lnvol_chacha_core_sse2.L140
     mov 32(%rsp), %r11
     movzbl 52(%r11), %eax
     mov %r14, %rcx
@@ -57686,10 +57879,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 52(%r11)
-.Lnvol_chacha_core_sse2.L133:
+.Lnvol_chacha_core_sse2.L140:
     mov 64(%rsp), %r11
     cmp $53, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L135
+    {disp8} jbe .Lnvol_chacha_core_sse2.L142
     mov 32(%rsp), %r11
     movzbl 53(%r11), %eax
     mov %r14, %rcx
@@ -57698,10 +57891,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 53(%r11)
-.Lnvol_chacha_core_sse2.L135:
+.Lnvol_chacha_core_sse2.L142:
     mov 64(%rsp), %r11
     cmp $54, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L137
+    {disp8} jbe .Lnvol_chacha_core_sse2.L144
     mov 32(%rsp), %r11
     movzbl 54(%r11), %eax
     mov %r14, %rcx
@@ -57710,10 +57903,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 54(%r11)
-.Lnvol_chacha_core_sse2.L137:
+.Lnvol_chacha_core_sse2.L144:
     mov 64(%rsp), %r11
     cmp $55, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L139
+    {disp8} jbe .Lnvol_chacha_core_sse2.L146
     mov 32(%rsp), %r11
     movzbl 55(%r11), %eax
     shr $24, %r14
@@ -57721,10 +57914,10 @@ nvol_chacha_core_sse2:
     xor %r14, %rax
     mov (%rsp), %r11
     mov %al, 55(%r11)
-.Lnvol_chacha_core_sse2.L139:
+.Lnvol_chacha_core_sse2.L146:
     mov 64(%rsp), %r11
     cmp $56, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L141
+    {disp8} jbe .Lnvol_chacha_core_sse2.L148
     mov 32(%rsp), %r11
     movzbl 56(%r11), %eax
     mov 192(%rsp), %rcx
@@ -57732,10 +57925,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 56(%r11)
-.Lnvol_chacha_core_sse2.L141:
+.Lnvol_chacha_core_sse2.L148:
     mov 64(%rsp), %r11
     cmp $57, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L143
+    {disp8} jbe .Lnvol_chacha_core_sse2.L150
     mov 32(%rsp), %r11
     movzbl 57(%r11), %eax
     mov 192(%rsp), %rcx
@@ -57744,10 +57937,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 57(%r11)
-.Lnvol_chacha_core_sse2.L143:
+.Lnvol_chacha_core_sse2.L150:
     mov 64(%rsp), %r11
     cmp $58, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L145
+    {disp8} jbe .Lnvol_chacha_core_sse2.L152
     mov 32(%rsp), %r11
     movzbl 58(%r11), %eax
     mov 192(%rsp), %rcx
@@ -57756,10 +57949,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 58(%r11)
-.Lnvol_chacha_core_sse2.L145:
+.Lnvol_chacha_core_sse2.L152:
     mov 64(%rsp), %r11
     cmp $59, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L147
+    {disp8} jbe .Lnvol_chacha_core_sse2.L154
     mov 32(%rsp), %r11
     movzbl 59(%r11), %eax
     mov 192(%rsp), %rcx
@@ -57768,10 +57961,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 59(%r11)
-.Lnvol_chacha_core_sse2.L147:
+.Lnvol_chacha_core_sse2.L154:
     mov 64(%rsp), %r11
     cmp $60, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L149
+    {disp8} jbe .Lnvol_chacha_core_sse2.L156
     mov 32(%rsp), %r11
     movzbl 60(%r11), %eax
     mov 224(%rsp), %rcx
@@ -57779,10 +57972,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 60(%r11)
-.Lnvol_chacha_core_sse2.L149:
+.Lnvol_chacha_core_sse2.L156:
     mov 64(%rsp), %r11
     cmp $61, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L151
+    {disp8} jbe .Lnvol_chacha_core_sse2.L158
     mov 32(%rsp), %r11
     movzbl 61(%r11), %eax
     mov 224(%rsp), %rcx
@@ -57791,10 +57984,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 61(%r11)
-.Lnvol_chacha_core_sse2.L151:
+.Lnvol_chacha_core_sse2.L158:
     mov 64(%rsp), %r11
     cmp $62, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L153
+    {disp8} jbe .Lnvol_chacha_core_sse2.L160
     mov 32(%rsp), %r11
     movzbl 62(%r11), %eax
     mov 224(%rsp), %rcx
@@ -57803,10 +57996,10 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 62(%r11)
-.Lnvol_chacha_core_sse2.L153:
+.Lnvol_chacha_core_sse2.L160:
     mov 64(%rsp), %r11
     cmp $63, %r11
-    {disp8} jbe .Lnvol_chacha_core_sse2.L155
+    {disp8} jbe .Lnvol_chacha_core_sse2.L162
     mov 32(%rsp), %r11
     movzbl 63(%r11), %eax
     mov 224(%rsp), %rcx
@@ -57815,8 +58008,8 @@ nvol_chacha_core_sse2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 63(%r11)
-.Lnvol_chacha_core_sse2.L155:
-.Lnvol_chacha_core_sse2.L25:
+.Lnvol_chacha_core_sse2.L162:
+.Lnvol_chacha_core_sse2.L32:
     xor %eax, %eax
     movdqu 1216(%rsp), %xmm6
     movdqu 1232(%rsp), %xmm7
@@ -57841,7 +58034,12 @@ nvol_chacha_core_sse2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_chacha_core_ssse3
 .def nvol_chacha_core_ssse3; .scl 2; .type 32; .endef
 nvol_chacha_core_ssse3:
@@ -57981,8 +58179,8 @@ nvol_chacha_core_ssse3:
     mov 160(%rsp), %rbx
     mov 192(%rsp), %rbp
     mov 224(%rsp), %r12
-    mov 256(%rsp), %rdx
-    mov 288(%rsp), %r9
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %rdx
     mov 320(%rsp), %rax
     mov 352(%rsp), %rcx
     mov 384(%rsp), %r8
@@ -58001,8 +58199,8 @@ nvol_chacha_core_ssse3:
     xor %r11, %rsi
     mov %esi, %esi
     rol $16, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $12, %ebx
     add %ebx, %r11d
@@ -58010,8 +58208,8 @@ nvol_chacha_core_ssse3:
     xor %r11, %rsi
     mov %esi, %esi
     rol $8, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $7, %ebx
     add %ebp, %r15d
@@ -58049,23 +58247,23 @@ nvol_chacha_core_ssse3:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 704(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %r14
     mov %r14d, %r14d
     rol $16, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 704(%rsp)
     xor %r11, %r14
     mov %r14d, %r14d
     rol $8, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 640(%rsp), %r11
     add %ebp, %r11d
     xor %r11, %r14
@@ -58101,23 +58299,23 @@ nvol_chacha_core_ssse3:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 672(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %rdi
     mov %edi, %edi
     rol $16, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 672(%rsp)
     xor %r11, %rdi
     mov %edi, %edi
     rol $8, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 704(%rsp), %r11
     add %ebx, %r11d
     xor %r11, %r13
@@ -58228,7 +58426,6 @@ nvol_chacha_core_ssse3:
     {disp32} ja .Lnvol_chacha_core_ssse3.L13
     mov 544(%rsp), %rax
     mov 576(%rsp), %rcx
-    .byte 15, 31, 64, 0
 .Lnvol_chacha_core_ssse3.L12:
     mov 416(%rsp), %r11
     movd %r11d, %xmm0
@@ -58268,7 +58465,7 @@ nvol_chacha_core_ssse3:
 .Lnvol_chacha_core_ssse3.L14:
     paddd %xmm6, %xmm2
     pxor %xmm2, %xmm0
-    pshufb NVOL_K14(%rip), %xmm0
+    pshufb NVOL_K15(%rip), %xmm0
     movdqu 1088(%rsp), %xmm15
     paddd %xmm0, %xmm15
     pxor %xmm15, %xmm6
@@ -58280,7 +58477,7 @@ nvol_chacha_core_ssse3:
     por %xmm10, %xmm6
     paddd %xmm6, %xmm2
     pxor %xmm2, %xmm0
-    pshufb NVOL_K15(%rip), %xmm0
+    pshufb NVOL_K16(%rip), %xmm0
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1088(%rsp)
     pxor %xmm15, %xmm6
@@ -58292,7 +58489,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm6
     paddd %xmm7, %xmm3
     pxor %xmm3, %xmm1
-    pshufb NVOL_K14(%rip), %xmm1
+    pshufb NVOL_K15(%rip), %xmm1
     movdqu 1120(%rsp), %xmm15
     paddd %xmm1, %xmm15
     pxor %xmm15, %xmm7
@@ -58304,7 +58501,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm7
     paddd %xmm7, %xmm3
     pxor %xmm3, %xmm1
-    pshufb NVOL_K15(%rip), %xmm1
+    pshufb NVOL_K16(%rip), %xmm1
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1120(%rsp)
     pxor %xmm15, %xmm7
@@ -58316,7 +58513,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm7
     paddd %xmm8, %xmm4
     pxor %xmm4, %xmm13
-    pshufb NVOL_K14(%rip), %xmm13
+    pshufb NVOL_K15(%rip), %xmm13
     movdqu 1152(%rsp), %xmm15
     paddd %xmm13, %xmm15
     pxor %xmm15, %xmm8
@@ -58328,7 +58525,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm8
     paddd %xmm8, %xmm4
     pxor %xmm4, %xmm13
-    pshufb NVOL_K15(%rip), %xmm13
+    pshufb NVOL_K16(%rip), %xmm13
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1152(%rsp)
     pxor %xmm15, %xmm8
@@ -58340,7 +58537,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm8
     paddd %xmm9, %xmm5
     pxor %xmm5, %xmm12
-    pshufb NVOL_K14(%rip), %xmm12
+    pshufb NVOL_K15(%rip), %xmm12
     movdqu 1184(%rsp), %xmm15
     paddd %xmm12, %xmm15
     pxor %xmm15, %xmm9
@@ -58352,7 +58549,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm9
     paddd %xmm9, %xmm5
     pxor %xmm5, %xmm12
-    pshufb NVOL_K15(%rip), %xmm12
+    pshufb NVOL_K16(%rip), %xmm12
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1184(%rsp)
     pxor %xmm15, %xmm9
@@ -58364,7 +58561,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm9
     paddd %xmm7, %xmm2
     pxor %xmm2, %xmm12
-    pshufb NVOL_K14(%rip), %xmm12
+    pshufb NVOL_K15(%rip), %xmm12
     movdqu 1152(%rsp), %xmm15
     paddd %xmm12, %xmm15
     pxor %xmm15, %xmm7
@@ -58376,7 +58573,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm7
     paddd %xmm7, %xmm2
     pxor %xmm2, %xmm12
-    pshufb NVOL_K15(%rip), %xmm12
+    pshufb NVOL_K16(%rip), %xmm12
     paddd %xmm12, %xmm15
     movdqu %xmm15, 1152(%rsp)
     pxor %xmm15, %xmm7
@@ -58388,7 +58585,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm7
     paddd %xmm8, %xmm3
     pxor %xmm3, %xmm0
-    pshufb NVOL_K14(%rip), %xmm0
+    pshufb NVOL_K15(%rip), %xmm0
     movdqu 1184(%rsp), %xmm15
     paddd %xmm0, %xmm15
     pxor %xmm15, %xmm8
@@ -58400,7 +58597,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm8
     paddd %xmm8, %xmm3
     pxor %xmm3, %xmm0
-    pshufb NVOL_K15(%rip), %xmm0
+    pshufb NVOL_K16(%rip), %xmm0
     paddd %xmm0, %xmm15
     movdqu %xmm15, 1184(%rsp)
     pxor %xmm15, %xmm8
@@ -58412,7 +58609,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm8
     paddd %xmm9, %xmm4
     pxor %xmm4, %xmm1
-    pshufb NVOL_K14(%rip), %xmm1
+    pshufb NVOL_K15(%rip), %xmm1
     movdqu 1088(%rsp), %xmm15
     paddd %xmm1, %xmm15
     pxor %xmm15, %xmm9
@@ -58424,7 +58621,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm9
     paddd %xmm9, %xmm4
     pxor %xmm4, %xmm1
-    pshufb NVOL_K15(%rip), %xmm1
+    pshufb NVOL_K16(%rip), %xmm1
     paddd %xmm1, %xmm15
     movdqu %xmm15, 1088(%rsp)
     pxor %xmm15, %xmm9
@@ -58436,7 +58633,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm9
     paddd %xmm6, %xmm5
     pxor %xmm5, %xmm13
-    pshufb NVOL_K14(%rip), %xmm13
+    pshufb NVOL_K15(%rip), %xmm13
     movdqu 1120(%rsp), %xmm15
     paddd %xmm13, %xmm15
     pxor %xmm15, %xmm6
@@ -58448,7 +58645,7 @@ nvol_chacha_core_ssse3:
     por %xmm11, %xmm6
     paddd %xmm6, %xmm5
     pxor %xmm5, %xmm13
-    pshufb NVOL_K15(%rip), %xmm13
+    pshufb NVOL_K16(%rip), %xmm13
     paddd %xmm13, %xmm15
     movdqu %xmm15, 1120(%rsp)
     pxor %xmm15, %xmm6
@@ -58655,11 +58852,180 @@ nvol_chacha_core_ssse3:
     {disp32} jbe .Lnvol_chacha_core_ssse3.L12
 .Lnvol_chacha_core_ssse3.L18:
 .Lnvol_chacha_core_ssse3.L13:
+    movdqa NVOL_K14(%rip), %xmm0
+    mov 160(%rsp), %r11
+    movd %r11d, %xmm1
+    pshufd $0, %xmm1, %xmm1
+    mov 192(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    punpckldq %xmm2, %xmm1
+    mov 224(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    mov 256(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    punpckldq %xmm3, %xmm2
+    punpcklqdq %xmm2, %xmm1
+    mov 288(%rsp), %r11
+    movd %r11d, %xmm2
+    pshufd $0, %xmm2, %xmm2
+    mov 320(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    punpckldq %xmm3, %xmm2
+    mov 352(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    mov 384(%rsp), %r11
+    movd %r11d, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    punpckldq %xmm4, %xmm3
+    punpcklqdq %xmm3, %xmm2
     mov 64(%rsp), %r11
     cmp $64, %r11
     {disp32} jb .Lnvol_chacha_core_ssse3.L20
-    .byte 15, 31, 68, 0, 0
+    mov $4294967295, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} ja .Lnvol_chacha_core_ssse3.L20
+    mov 480(%rsp), %rax
+    mov 512(%rsp), %rcx
+    mov 544(%rsp), %rdx
+    mov 576(%rsp), %r8
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_chacha_core_ssse3.L19:
+    mov 416(%rsp), %r11
+    movd %r11d, %xmm3
+    pshufd $0, %xmm3, %xmm3
+    mov 448(%rsp), %r11
+    movd %r11d, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    punpckldq %xmm4, %xmm3
+    movd %eax, %xmm4
+    pshufd $0, %xmm4, %xmm4
+    movd %ecx, %xmm5
+    pshufd $0, %xmm5, %xmm5
+    punpckldq %xmm5, %xmm4
+    punpcklqdq %xmm4, %xmm3
+    movdqa %xmm0, %xmm4
+    movdqa %xmm1, %xmm5
+    movdqa %xmm2, %xmm6
+    movdqa %xmm3, %xmm7
+    xor %edi, %edi
+    cmp %r8d, %edi
+    {disp32} jae .Lnvol_chacha_core_ssse3.L22
+    .byte 15, 31, 0
+.Lnvol_chacha_core_ssse3.L21:
+    paddd %xmm5, %xmm4
+    pxor %xmm4, %xmm7
+    pshufb NVOL_K15(%rip), %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $12, %xmm5
+    psrld $20, %xmm8
+    por %xmm8, %xmm5
+    paddd %xmm5, %xmm4
+    pxor %xmm4, %xmm7
+    pshufb NVOL_K16(%rip), %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $7, %xmm5
+    psrld $25, %xmm8
+    por %xmm8, %xmm5
+    pshufd $57, %xmm5, %xmm5
+    pshufd $78, %xmm6, %xmm6
+    pshufd $147, %xmm7, %xmm7
+    paddd %xmm5, %xmm4
+    pxor %xmm4, %xmm7
+    pshufb NVOL_K15(%rip), %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $12, %xmm5
+    psrld $20, %xmm8
+    por %xmm8, %xmm5
+    paddd %xmm5, %xmm4
+    pxor %xmm4, %xmm7
+    pshufb NVOL_K16(%rip), %xmm7
+    paddd %xmm7, %xmm6
+    movdqa %xmm5, %xmm8
+    pxor %xmm6, %xmm8
+    movdqa %xmm8, %xmm5
+    pslld $7, %xmm5
+    psrld $25, %xmm8
+    por %xmm8, %xmm5
+    pshufd $147, %xmm5, %xmm5
+    pshufd $78, %xmm6, %xmm6
+    pshufd $57, %xmm7, %xmm7
+    add $2, %rdi
+    cmp %r8d, %edi
+    {disp32} jb .Lnvol_chacha_core_ssse3.L21
+.Lnvol_chacha_core_ssse3.L22:
+    paddd %xmm0, %xmm4
+    paddd %xmm1, %xmm5
+    paddd %xmm2, %xmm6
+    paddd %xmm3, %xmm7
+    mov 32(%rsp), %r11
+    movdqu (%r11), %xmm3
+    pxor %xmm4, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, (%r11)
+    mov 32(%rsp), %r11
+    movdqu 16(%r11), %xmm3
+    pxor %xmm5, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 16(%r11)
+    mov 32(%rsp), %r11
+    movdqu 32(%r11), %xmm3
+    pxor %xmm6, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 32(%r11)
+    mov 32(%rsp), %r11
+    movdqu 48(%r11), %xmm3
+    pxor %xmm7, %xmm3
+    mov (%rsp), %r11
+    movdqu %xmm3, 48(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_ssse3.L23
+    test %edx, %edx
+    {disp8} je .Lnvol_chacha_core_ssse3.L23
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_ssse3.L23:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp8} jb .Lnvol_chacha_core_ssse3.L25
+    mov $4294967295, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} jbe .Lnvol_chacha_core_ssse3.L19
+.Lnvol_chacha_core_ssse3.L25:
+.Lnvol_chacha_core_ssse3.L20:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_ssse3.L27
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_chacha_core_ssse3.L26:
     mov $1634760805, %edi
     mov $857760878, %r13d
     mov $2036477234, %r14d
@@ -58683,8 +59049,9 @@ nvol_chacha_core_ssse3:
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_ssse3.L22
-.Lnvol_chacha_core_ssse3.L21:
+    {disp32} jae .Lnvol_chacha_core_ssse3.L29
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_chacha_core_ssse3.L28:
     add %r12d, %edi
     xor %rdi, %rdx
     mov %edx, %edx
@@ -58830,8 +59197,8 @@ nvol_chacha_core_ssse3:
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_ssse3.L21
-.Lnvol_chacha_core_ssse3.L22:
+    {disp32} jb .Lnvol_chacha_core_ssse3.L28
+.Lnvol_chacha_core_ssse3.L29:
     add $1634760805, %edi
     add $857760878, %r13d
     add $2036477234, %r14d
@@ -58965,21 +59332,21 @@ nvol_chacha_core_ssse3:
     add $1, %r11d
     mov %r11, 416(%rsp)
     cmp $1, %r11d
-    {disp8} jae .Lnvol_chacha_core_ssse3.L23
+    {disp8} jae .Lnvol_chacha_core_ssse3.L30
     mov 544(%rsp), %r11
     test %r11d, %r11d
-    {disp8} je .Lnvol_chacha_core_ssse3.L23
+    {disp8} je .Lnvol_chacha_core_ssse3.L30
     mov 448(%rsp), %r11
     add $1, %r11d
     mov %r11, 448(%rsp)
-.Lnvol_chacha_core_ssse3.L23:
+.Lnvol_chacha_core_ssse3.L30:
     mov 64(%rsp), %r11
     cmp $64, %r11
-    {disp32} jae .Lnvol_chacha_core_ssse3.L19
-.Lnvol_chacha_core_ssse3.L20:
+    {disp32} jae .Lnvol_chacha_core_ssse3.L26
+.Lnvol_chacha_core_ssse3.L27:
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp32} jbe .Lnvol_chacha_core_ssse3.L25
+    {disp32} jbe .Lnvol_chacha_core_ssse3.L32
     mov $1634760805, %eax
     mov $857760878, %ecx
     mov $2036477234, %edx
@@ -59003,9 +59370,9 @@ nvol_chacha_core_ssse3:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_ssse3.L28
+    {disp32} jae .Lnvol_chacha_core_ssse3.L35
     .byte 15, 31, 128, 0, 0, 0, 0
-.Lnvol_chacha_core_ssse3.L27:
+.Lnvol_chacha_core_ssse3.L34:
     add %r9d, %eax
     xor %rax, %r15
     mov %r15d, %r15d
@@ -59151,8 +59518,8 @@ nvol_chacha_core_ssse3:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_ssse3.L27
-.Lnvol_chacha_core_ssse3.L28:
+    {disp32} jb .Lnvol_chacha_core_ssse3.L34
+.Lnvol_chacha_core_ssse3.L35:
     add $1634760805, %eax
     add $857760878, %ecx
     add $2036477234, %edx
@@ -59193,7 +59560,7 @@ nvol_chacha_core_ssse3:
     mov %r11, 224(%rsp)
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L29
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L36
     mov 32(%rsp), %r11
     movzbl (%r11), %r12d
     mov %rax, %r13
@@ -59201,10 +59568,10 @@ nvol_chacha_core_ssse3:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, (%r11)
-.Lnvol_chacha_core_ssse3.L29:
+.Lnvol_chacha_core_ssse3.L36:
     mov 64(%rsp), %r11
     cmp $1, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L31
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L38
     mov 32(%rsp), %r11
     movzbl 1(%r11), %r12d
     mov %rax, %r13
@@ -59213,10 +59580,10 @@ nvol_chacha_core_ssse3:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 1(%r11)
-.Lnvol_chacha_core_ssse3.L31:
+.Lnvol_chacha_core_ssse3.L38:
     mov 64(%rsp), %r11
     cmp $2, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L33
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L40
     mov 32(%rsp), %r11
     movzbl 2(%r11), %r12d
     mov %rax, %r13
@@ -59225,10 +59592,10 @@ nvol_chacha_core_ssse3:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 2(%r11)
-.Lnvol_chacha_core_ssse3.L33:
+.Lnvol_chacha_core_ssse3.L40:
     mov 64(%rsp), %r11
     cmp $3, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L35
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L42
     mov 32(%rsp), %r11
     movzbl 3(%r11), %r12d
     shr $24, %rax
@@ -59236,10 +59603,10 @@ nvol_chacha_core_ssse3:
     xor %rax, %r12
     mov (%rsp), %r11
     mov %r12b, 3(%r11)
-.Lnvol_chacha_core_ssse3.L35:
+.Lnvol_chacha_core_ssse3.L42:
     mov 64(%rsp), %r11
     cmp $4, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L37
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L44
     mov 32(%rsp), %r11
     movzbl 4(%r11), %eax
     mov %rcx, %r12
@@ -59247,10 +59614,10 @@ nvol_chacha_core_ssse3:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 4(%r11)
-.Lnvol_chacha_core_ssse3.L37:
+.Lnvol_chacha_core_ssse3.L44:
     mov 64(%rsp), %r11
     cmp $5, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L39
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L46
     mov 32(%rsp), %r11
     movzbl 5(%r11), %eax
     mov %rcx, %r12
@@ -59259,10 +59626,10 @@ nvol_chacha_core_ssse3:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 5(%r11)
-.Lnvol_chacha_core_ssse3.L39:
+.Lnvol_chacha_core_ssse3.L46:
     mov 64(%rsp), %r11
     cmp $6, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L41
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L48
     mov 32(%rsp), %r11
     movzbl 6(%r11), %eax
     mov %rcx, %r12
@@ -59271,10 +59638,10 @@ nvol_chacha_core_ssse3:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 6(%r11)
-.Lnvol_chacha_core_ssse3.L41:
+.Lnvol_chacha_core_ssse3.L48:
     mov 64(%rsp), %r11
     cmp $7, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L43
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L50
     mov 32(%rsp), %r11
     movzbl 7(%r11), %eax
     shr $24, %rcx
@@ -59282,10 +59649,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 7(%r11)
-.Lnvol_chacha_core_ssse3.L43:
+.Lnvol_chacha_core_ssse3.L50:
     mov 64(%rsp), %r11
     cmp $8, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L45
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L52
     mov 32(%rsp), %r11
     movzbl 8(%r11), %eax
     mov %rdx, %rcx
@@ -59293,10 +59660,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 8(%r11)
-.Lnvol_chacha_core_ssse3.L45:
+.Lnvol_chacha_core_ssse3.L52:
     mov 64(%rsp), %r11
     cmp $9, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L47
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L54
     mov 32(%rsp), %r11
     movzbl 9(%r11), %eax
     mov %rdx, %rcx
@@ -59305,10 +59672,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 9(%r11)
-.Lnvol_chacha_core_ssse3.L47:
+.Lnvol_chacha_core_ssse3.L54:
     mov 64(%rsp), %r11
     cmp $10, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L49
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L56
     mov 32(%rsp), %r11
     movzbl 10(%r11), %eax
     mov %rdx, %rcx
@@ -59317,10 +59684,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 10(%r11)
-.Lnvol_chacha_core_ssse3.L49:
+.Lnvol_chacha_core_ssse3.L56:
     mov 64(%rsp), %r11
     cmp $11, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L51
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L58
     mov 32(%rsp), %r11
     movzbl 11(%r11), %eax
     shr $24, %rdx
@@ -59328,10 +59695,10 @@ nvol_chacha_core_ssse3:
     xor %rdx, %rax
     mov (%rsp), %r11
     mov %al, 11(%r11)
-.Lnvol_chacha_core_ssse3.L51:
+.Lnvol_chacha_core_ssse3.L58:
     mov 64(%rsp), %r11
     cmp $12, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L53
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L60
     mov 32(%rsp), %r11
     movzbl 12(%r11), %eax
     mov %r8, %rcx
@@ -59339,10 +59706,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 12(%r11)
-.Lnvol_chacha_core_ssse3.L53:
+.Lnvol_chacha_core_ssse3.L60:
     mov 64(%rsp), %r11
     cmp $13, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L55
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L62
     mov 32(%rsp), %r11
     movzbl 13(%r11), %eax
     mov %r8, %rcx
@@ -59351,10 +59718,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 13(%r11)
-.Lnvol_chacha_core_ssse3.L55:
+.Lnvol_chacha_core_ssse3.L62:
     mov 64(%rsp), %r11
     cmp $14, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L57
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L64
     mov 32(%rsp), %r11
     movzbl 14(%r11), %eax
     mov %r8, %rcx
@@ -59363,10 +59730,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 14(%r11)
-.Lnvol_chacha_core_ssse3.L57:
+.Lnvol_chacha_core_ssse3.L64:
     mov 64(%rsp), %r11
     cmp $15, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L59
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L66
     mov 32(%rsp), %r11
     movzbl 15(%r11), %eax
     shr $24, %r8
@@ -59374,10 +59741,10 @@ nvol_chacha_core_ssse3:
     xor %r8, %rax
     mov (%rsp), %r11
     mov %al, 15(%r11)
-.Lnvol_chacha_core_ssse3.L59:
+.Lnvol_chacha_core_ssse3.L66:
     mov 64(%rsp), %r11
     cmp $16, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L61
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L68
     mov 32(%rsp), %r11
     movzbl 16(%r11), %eax
     mov %r9, %rcx
@@ -59385,10 +59752,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 16(%r11)
-.Lnvol_chacha_core_ssse3.L61:
+.Lnvol_chacha_core_ssse3.L68:
     mov 64(%rsp), %r11
     cmp $17, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L63
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L70
     mov 32(%rsp), %r11
     movzbl 17(%r11), %eax
     mov %r9, %rcx
@@ -59397,10 +59764,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 17(%r11)
-.Lnvol_chacha_core_ssse3.L63:
+.Lnvol_chacha_core_ssse3.L70:
     mov 64(%rsp), %r11
     cmp $18, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L65
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L72
     mov 32(%rsp), %r11
     movzbl 18(%r11), %eax
     mov %r9, %rcx
@@ -59409,10 +59776,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 18(%r11)
-.Lnvol_chacha_core_ssse3.L65:
+.Lnvol_chacha_core_ssse3.L72:
     mov 64(%rsp), %r11
     cmp $19, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L67
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L74
     mov 32(%rsp), %r11
     movzbl 19(%r11), %eax
     shr $24, %r9
@@ -59420,10 +59787,10 @@ nvol_chacha_core_ssse3:
     xor %r9, %rax
     mov (%rsp), %r11
     mov %al, 19(%r11)
-.Lnvol_chacha_core_ssse3.L67:
+.Lnvol_chacha_core_ssse3.L74:
     mov 64(%rsp), %r11
     cmp $20, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L69
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L76
     mov 32(%rsp), %r11
     movzbl 20(%r11), %eax
     mov %rsi, %rcx
@@ -59431,10 +59798,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 20(%r11)
-.Lnvol_chacha_core_ssse3.L69:
+.Lnvol_chacha_core_ssse3.L76:
     mov 64(%rsp), %r11
     cmp $21, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L71
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L78
     mov 32(%rsp), %r11
     movzbl 21(%r11), %eax
     mov %rsi, %rcx
@@ -59443,10 +59810,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 21(%r11)
-.Lnvol_chacha_core_ssse3.L71:
+.Lnvol_chacha_core_ssse3.L78:
     mov 64(%rsp), %r11
     cmp $22, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L73
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L80
     mov 32(%rsp), %r11
     movzbl 22(%r11), %eax
     mov %rsi, %rcx
@@ -59455,10 +59822,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 22(%r11)
-.Lnvol_chacha_core_ssse3.L73:
+.Lnvol_chacha_core_ssse3.L80:
     mov 64(%rsp), %r11
     cmp $23, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L75
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L82
     mov 32(%rsp), %r11
     movzbl 23(%r11), %eax
     shr $24, %rsi
@@ -59466,10 +59833,10 @@ nvol_chacha_core_ssse3:
     xor %rsi, %rax
     mov (%rsp), %r11
     mov %al, 23(%r11)
-.Lnvol_chacha_core_ssse3.L75:
+.Lnvol_chacha_core_ssse3.L82:
     mov 64(%rsp), %r11
     cmp $24, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L77
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L84
     mov 32(%rsp), %r11
     movzbl 24(%r11), %eax
     mov %rdi, %rcx
@@ -59477,10 +59844,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 24(%r11)
-.Lnvol_chacha_core_ssse3.L77:
+.Lnvol_chacha_core_ssse3.L84:
     mov 64(%rsp), %r11
     cmp $25, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L79
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L86
     mov 32(%rsp), %r11
     movzbl 25(%r11), %eax
     mov %rdi, %rcx
@@ -59489,10 +59856,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 25(%r11)
-.Lnvol_chacha_core_ssse3.L79:
+.Lnvol_chacha_core_ssse3.L86:
     mov 64(%rsp), %r11
     cmp $26, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L81
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L88
     mov 32(%rsp), %r11
     movzbl 26(%r11), %eax
     mov %rdi, %rcx
@@ -59501,10 +59868,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 26(%r11)
-.Lnvol_chacha_core_ssse3.L81:
+.Lnvol_chacha_core_ssse3.L88:
     mov 64(%rsp), %r11
     cmp $27, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L83
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L90
     mov 32(%rsp), %r11
     movzbl 27(%r11), %eax
     shr $24, %rdi
@@ -59512,10 +59879,10 @@ nvol_chacha_core_ssse3:
     xor %rdi, %rax
     mov (%rsp), %r11
     mov %al, 27(%r11)
-.Lnvol_chacha_core_ssse3.L83:
+.Lnvol_chacha_core_ssse3.L90:
     mov 64(%rsp), %r11
     cmp $28, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L85
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L92
     mov 32(%rsp), %r11
     movzbl 28(%r11), %eax
     mov %rbx, %rcx
@@ -59523,10 +59890,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 28(%r11)
-.Lnvol_chacha_core_ssse3.L85:
+.Lnvol_chacha_core_ssse3.L92:
     mov 64(%rsp), %r11
     cmp $29, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L87
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L94
     mov 32(%rsp), %r11
     movzbl 29(%r11), %eax
     mov %rbx, %rcx
@@ -59535,10 +59902,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 29(%r11)
-.Lnvol_chacha_core_ssse3.L87:
+.Lnvol_chacha_core_ssse3.L94:
     mov 64(%rsp), %r11
     cmp $30, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L89
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L96
     mov 32(%rsp), %r11
     movzbl 30(%r11), %eax
     mov %rbx, %rcx
@@ -59547,10 +59914,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 30(%r11)
-.Lnvol_chacha_core_ssse3.L89:
+.Lnvol_chacha_core_ssse3.L96:
     mov 64(%rsp), %r11
     cmp $31, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L91
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L98
     mov 32(%rsp), %r11
     movzbl 31(%r11), %eax
     shr $24, %rbx
@@ -59558,10 +59925,10 @@ nvol_chacha_core_ssse3:
     xor %rbx, %rax
     mov (%rsp), %r11
     mov %al, 31(%r11)
-.Lnvol_chacha_core_ssse3.L91:
+.Lnvol_chacha_core_ssse3.L98:
     mov 64(%rsp), %r11
     cmp $32, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L93
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L100
     mov 32(%rsp), %r11
     movzbl 32(%r11), %eax
     mov %rbp, %rcx
@@ -59569,10 +59936,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 32(%r11)
-.Lnvol_chacha_core_ssse3.L93:
+.Lnvol_chacha_core_ssse3.L100:
     mov 64(%rsp), %r11
     cmp $33, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L95
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L102
     mov 32(%rsp), %r11
     movzbl 33(%r11), %eax
     mov %rbp, %rcx
@@ -59581,10 +59948,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 33(%r11)
-.Lnvol_chacha_core_ssse3.L95:
+.Lnvol_chacha_core_ssse3.L102:
     mov 64(%rsp), %r11
     cmp $34, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L97
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L104
     mov 32(%rsp), %r11
     movzbl 34(%r11), %eax
     mov %rbp, %rcx
@@ -59593,10 +59960,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 34(%r11)
-.Lnvol_chacha_core_ssse3.L97:
+.Lnvol_chacha_core_ssse3.L104:
     mov 64(%rsp), %r11
     cmp $35, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L99
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L106
     mov 32(%rsp), %r11
     movzbl 35(%r11), %eax
     shr $24, %rbp
@@ -59604,10 +59971,10 @@ nvol_chacha_core_ssse3:
     xor %rbp, %rax
     mov (%rsp), %r11
     mov %al, 35(%r11)
-.Lnvol_chacha_core_ssse3.L99:
+.Lnvol_chacha_core_ssse3.L106:
     mov 64(%rsp), %r11
     cmp $36, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L101
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L108
     mov 32(%rsp), %r11
     movzbl 36(%r11), %eax
     mov 96(%rsp), %rcx
@@ -59615,10 +59982,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 36(%r11)
-.Lnvol_chacha_core_ssse3.L101:
+.Lnvol_chacha_core_ssse3.L108:
     mov 64(%rsp), %r11
     cmp $37, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L103
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L110
     mov 32(%rsp), %r11
     movzbl 37(%r11), %eax
     mov 96(%rsp), %rcx
@@ -59627,10 +59994,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 37(%r11)
-.Lnvol_chacha_core_ssse3.L103:
+.Lnvol_chacha_core_ssse3.L110:
     mov 64(%rsp), %r11
     cmp $38, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L105
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L112
     mov 32(%rsp), %r11
     movzbl 38(%r11), %eax
     mov 96(%rsp), %rcx
@@ -59639,10 +60006,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 38(%r11)
-.Lnvol_chacha_core_ssse3.L105:
+.Lnvol_chacha_core_ssse3.L112:
     mov 64(%rsp), %r11
     cmp $39, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L107
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L114
     mov 32(%rsp), %r11
     movzbl 39(%r11), %eax
     mov 96(%rsp), %rcx
@@ -59651,10 +60018,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 39(%r11)
-.Lnvol_chacha_core_ssse3.L107:
+.Lnvol_chacha_core_ssse3.L114:
     mov 64(%rsp), %r11
     cmp $40, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L109
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L116
     mov 32(%rsp), %r11
     movzbl 40(%r11), %eax
     mov 128(%rsp), %rcx
@@ -59662,10 +60029,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 40(%r11)
-.Lnvol_chacha_core_ssse3.L109:
+.Lnvol_chacha_core_ssse3.L116:
     mov 64(%rsp), %r11
     cmp $41, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L111
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L118
     mov 32(%rsp), %r11
     movzbl 41(%r11), %eax
     mov 128(%rsp), %rcx
@@ -59674,10 +60041,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 41(%r11)
-.Lnvol_chacha_core_ssse3.L111:
+.Lnvol_chacha_core_ssse3.L118:
     mov 64(%rsp), %r11
     cmp $42, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L113
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L120
     mov 32(%rsp), %r11
     movzbl 42(%r11), %eax
     mov 128(%rsp), %rcx
@@ -59686,10 +60053,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 42(%r11)
-.Lnvol_chacha_core_ssse3.L113:
+.Lnvol_chacha_core_ssse3.L120:
     mov 64(%rsp), %r11
     cmp $43, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L115
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L122
     mov 32(%rsp), %r11
     movzbl 43(%r11), %eax
     mov 128(%rsp), %rcx
@@ -59698,10 +60065,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 43(%r11)
-.Lnvol_chacha_core_ssse3.L115:
+.Lnvol_chacha_core_ssse3.L122:
     mov 64(%rsp), %r11
     cmp $44, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L117
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L124
     mov 32(%rsp), %r11
     movzbl 44(%r11), %eax
     mov 160(%rsp), %rcx
@@ -59709,10 +60076,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 44(%r11)
-.Lnvol_chacha_core_ssse3.L117:
+.Lnvol_chacha_core_ssse3.L124:
     mov 64(%rsp), %r11
     cmp $45, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L119
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L126
     mov 32(%rsp), %r11
     movzbl 45(%r11), %eax
     mov 160(%rsp), %rcx
@@ -59721,10 +60088,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 45(%r11)
-.Lnvol_chacha_core_ssse3.L119:
+.Lnvol_chacha_core_ssse3.L126:
     mov 64(%rsp), %r11
     cmp $46, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L121
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L128
     mov 32(%rsp), %r11
     movzbl 46(%r11), %eax
     mov 160(%rsp), %rcx
@@ -59733,10 +60100,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 46(%r11)
-.Lnvol_chacha_core_ssse3.L121:
+.Lnvol_chacha_core_ssse3.L128:
     mov 64(%rsp), %r11
     cmp $47, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L123
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L130
     mov 32(%rsp), %r11
     movzbl 47(%r11), %eax
     mov 160(%rsp), %rcx
@@ -59745,10 +60112,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 47(%r11)
-.Lnvol_chacha_core_ssse3.L123:
+.Lnvol_chacha_core_ssse3.L130:
     mov 64(%rsp), %r11
     cmp $48, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L125
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L132
     mov 32(%rsp), %r11
     movzbl 48(%r11), %eax
     mov %r15, %rcx
@@ -59756,10 +60123,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 48(%r11)
-.Lnvol_chacha_core_ssse3.L125:
+.Lnvol_chacha_core_ssse3.L132:
     mov 64(%rsp), %r11
     cmp $49, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L127
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L134
     mov 32(%rsp), %r11
     movzbl 49(%r11), %eax
     mov %r15, %rcx
@@ -59768,10 +60135,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 49(%r11)
-.Lnvol_chacha_core_ssse3.L127:
+.Lnvol_chacha_core_ssse3.L134:
     mov 64(%rsp), %r11
     cmp $50, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L129
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L136
     mov 32(%rsp), %r11
     movzbl 50(%r11), %eax
     mov %r15, %rcx
@@ -59780,10 +60147,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 50(%r11)
-.Lnvol_chacha_core_ssse3.L129:
+.Lnvol_chacha_core_ssse3.L136:
     mov 64(%rsp), %r11
     cmp $51, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L131
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L138
     mov 32(%rsp), %r11
     movzbl 51(%r11), %eax
     shr $24, %r15
@@ -59791,10 +60158,10 @@ nvol_chacha_core_ssse3:
     xor %r15, %rax
     mov (%rsp), %r11
     mov %al, 51(%r11)
-.Lnvol_chacha_core_ssse3.L131:
+.Lnvol_chacha_core_ssse3.L138:
     mov 64(%rsp), %r11
     cmp $52, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L133
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L140
     mov 32(%rsp), %r11
     movzbl 52(%r11), %eax
     mov %r14, %rcx
@@ -59802,10 +60169,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 52(%r11)
-.Lnvol_chacha_core_ssse3.L133:
+.Lnvol_chacha_core_ssse3.L140:
     mov 64(%rsp), %r11
     cmp $53, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L135
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L142
     mov 32(%rsp), %r11
     movzbl 53(%r11), %eax
     mov %r14, %rcx
@@ -59814,10 +60181,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 53(%r11)
-.Lnvol_chacha_core_ssse3.L135:
+.Lnvol_chacha_core_ssse3.L142:
     mov 64(%rsp), %r11
     cmp $54, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L137
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L144
     mov 32(%rsp), %r11
     movzbl 54(%r11), %eax
     mov %r14, %rcx
@@ -59826,10 +60193,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 54(%r11)
-.Lnvol_chacha_core_ssse3.L137:
+.Lnvol_chacha_core_ssse3.L144:
     mov 64(%rsp), %r11
     cmp $55, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L139
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L146
     mov 32(%rsp), %r11
     movzbl 55(%r11), %eax
     shr $24, %r14
@@ -59837,10 +60204,10 @@ nvol_chacha_core_ssse3:
     xor %r14, %rax
     mov (%rsp), %r11
     mov %al, 55(%r11)
-.Lnvol_chacha_core_ssse3.L139:
+.Lnvol_chacha_core_ssse3.L146:
     mov 64(%rsp), %r11
     cmp $56, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L141
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L148
     mov 32(%rsp), %r11
     movzbl 56(%r11), %eax
     mov 192(%rsp), %rcx
@@ -59848,10 +60215,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 56(%r11)
-.Lnvol_chacha_core_ssse3.L141:
+.Lnvol_chacha_core_ssse3.L148:
     mov 64(%rsp), %r11
     cmp $57, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L143
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L150
     mov 32(%rsp), %r11
     movzbl 57(%r11), %eax
     mov 192(%rsp), %rcx
@@ -59860,10 +60227,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 57(%r11)
-.Lnvol_chacha_core_ssse3.L143:
+.Lnvol_chacha_core_ssse3.L150:
     mov 64(%rsp), %r11
     cmp $58, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L145
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L152
     mov 32(%rsp), %r11
     movzbl 58(%r11), %eax
     mov 192(%rsp), %rcx
@@ -59872,10 +60239,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 58(%r11)
-.Lnvol_chacha_core_ssse3.L145:
+.Lnvol_chacha_core_ssse3.L152:
     mov 64(%rsp), %r11
     cmp $59, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L147
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L154
     mov 32(%rsp), %r11
     movzbl 59(%r11), %eax
     mov 192(%rsp), %rcx
@@ -59884,10 +60251,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 59(%r11)
-.Lnvol_chacha_core_ssse3.L147:
+.Lnvol_chacha_core_ssse3.L154:
     mov 64(%rsp), %r11
     cmp $60, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L149
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L156
     mov 32(%rsp), %r11
     movzbl 60(%r11), %eax
     mov 224(%rsp), %rcx
@@ -59895,10 +60262,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 60(%r11)
-.Lnvol_chacha_core_ssse3.L149:
+.Lnvol_chacha_core_ssse3.L156:
     mov 64(%rsp), %r11
     cmp $61, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L151
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L158
     mov 32(%rsp), %r11
     movzbl 61(%r11), %eax
     mov 224(%rsp), %rcx
@@ -59907,10 +60274,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 61(%r11)
-.Lnvol_chacha_core_ssse3.L151:
+.Lnvol_chacha_core_ssse3.L158:
     mov 64(%rsp), %r11
     cmp $62, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L153
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L160
     mov 32(%rsp), %r11
     movzbl 62(%r11), %eax
     mov 224(%rsp), %rcx
@@ -59919,10 +60286,10 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 62(%r11)
-.Lnvol_chacha_core_ssse3.L153:
+.Lnvol_chacha_core_ssse3.L160:
     mov 64(%rsp), %r11
     cmp $63, %r11
-    {disp8} jbe .Lnvol_chacha_core_ssse3.L155
+    {disp8} jbe .Lnvol_chacha_core_ssse3.L162
     mov 32(%rsp), %r11
     movzbl 63(%r11), %eax
     mov 224(%rsp), %rcx
@@ -59931,8 +60298,8 @@ nvol_chacha_core_ssse3:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 63(%r11)
-.Lnvol_chacha_core_ssse3.L155:
-.Lnvol_chacha_core_ssse3.L25:
+.Lnvol_chacha_core_ssse3.L162:
+.Lnvol_chacha_core_ssse3.L32:
     xor %eax, %eax
     movdqu 1216(%rsp), %xmm6
     movdqu 1232(%rsp), %xmm7
@@ -59961,8 +60328,7 @@ nvol_chacha_core_ssse3:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_chacha_core_avx2
 .def nvol_chacha_core_avx2; .scl 2; .type 32; .endef
 nvol_chacha_core_avx2:
@@ -60102,8 +60468,8 @@ nvol_chacha_core_avx2:
     mov 160(%rsp), %rbx
     mov 192(%rsp), %rbp
     mov 224(%rsp), %r12
-    mov 256(%rsp), %rdx
-    mov 288(%rsp), %r9
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %rdx
     mov 320(%rsp), %rax
     mov 352(%rsp), %rcx
     mov 384(%rsp), %r8
@@ -60122,8 +60488,8 @@ nvol_chacha_core_avx2:
     xor %r11, %rsi
     mov %esi, %esi
     rol $16, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $12, %ebx
     add %ebx, %r11d
@@ -60131,8 +60497,8 @@ nvol_chacha_core_avx2:
     xor %r11, %rsi
     mov %esi, %esi
     rol $8, %esi
-    add %esi, %r9d
-    xor %r9, %rbx
+    add %esi, %edx
+    xor %rdx, %rbx
     mov %ebx, %ebx
     rol $7, %ebx
     add %ebp, %r15d
@@ -60170,23 +60536,23 @@ nvol_chacha_core_avx2:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 704(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %r14
     mov %r14d, %r14d
     rol $16, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 704(%rsp)
     xor %r11, %r14
     mov %r14d, %r14d
     rol $8, %r14d
     add %r14d, %r8d
-    xor %r8, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    xor %r8, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 640(%rsp), %r11
     add %ebp, %r11d
     xor %r11, %r14
@@ -60222,23 +60588,23 @@ nvol_chacha_core_avx2:
     mov %r12d, %r12d
     rol $7, %r12d
     mov 672(%rsp), %r11
-    add %edx, %r11d
+    add %r9d, %r11d
     xor %r11, %rdi
     mov %edi, %edi
     rol $16, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $12, %edx
-    add %edx, %r11d
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $12, %r9d
+    add %r9d, %r11d
     mov %r11, 672(%rsp)
     xor %r11, %rdi
     mov %edi, %edi
     rol $8, %edi
-    add %edi, %r9d
-    xor %r9, %rdx
-    mov %edx, %edx
-    rol $7, %edx
+    add %edi, %edx
+    xor %rdx, %r9
+    mov %r9d, %r9d
+    rol $7, %r9d
     mov 704(%rsp), %r11
     add %ebx, %r11d
     xor %r11, %r13
@@ -60290,13 +60656,13 @@ nvol_chacha_core_avx2:
     mov %r11, 32(%rsp)
     mov 64(%rsp), %r11
     mov %r11, 64(%rsp)
-    vmovdqa NVOL_K16(%rip), %ymm15
-    vmovdqu %ymm15, 96(%rsp)
     vmovdqa NVOL_K17(%rip), %ymm15
-    vmovdqu %ymm15, 128(%rsp)
+    vmovdqu %ymm15, 96(%rsp)
     vmovdqa NVOL_K18(%rip), %ymm15
-    vmovdqu %ymm15, 608(%rsp)
+    vmovdqu %ymm15, 128(%rsp)
     vmovdqa NVOL_K19(%rip), %ymm15
+    vmovdqu %ymm15, 608(%rsp)
+    vmovdqa NVOL_K20(%rip), %ymm15
     vmovdqu %ymm15, 640(%rsp)
     mov 160(%rsp), %r11
     vmovd %r11d, %xmm15
@@ -60338,7 +60704,7 @@ nvol_chacha_core_avx2:
     vmovd %r11d, %xmm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vmovdqa NVOL_K20(%rip), %ymm15
+    vmovdqa NVOL_K21(%rip), %ymm15
     vmovdqu %ymm15, 992(%rsp)
     mov 64(%rsp), %r11
     cmp $512, %r11
@@ -60349,8 +60715,7 @@ nvol_chacha_core_avx2:
     {disp32} ja .Lnvol_chacha_core_avx2.L13
     mov 544(%rsp), %rax
     mov 576(%rsp), %rcx
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_chacha_core_avx2.L12:
     mov 416(%rsp), %r11
     vmovd %r11d, %xmm0
@@ -60389,7 +60754,7 @@ nvol_chacha_core_avx2:
 .Lnvol_chacha_core_avx2.L14:
     vpaddd %ymm6, %ymm2, %ymm2
     vpxor %ymm2, %ymm0, %ymm0
-    vpshufb NVOL_K21(%rip), %ymm0, %ymm0
+    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
     vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vpxor %ymm15, %ymm6, %ymm6
@@ -60398,7 +60763,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm6
     vpaddd %ymm6, %ymm2, %ymm2
     vpxor %ymm2, %ymm0, %ymm0
-    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
+    vpshufb NVOL_K23(%rip), %ymm0, %ymm0
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 1088(%rsp)
     vpxor %ymm15, %ymm6, %ymm6
@@ -60407,7 +60772,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm6
     vpaddd %ymm7, %ymm3, %ymm3
     vpxor %ymm3, %ymm1, %ymm1
-    vpshufb NVOL_K21(%rip), %ymm1, %ymm1
+    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
     vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vpxor %ymm15, %ymm7, %ymm7
@@ -60416,7 +60781,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm7
     vpaddd %ymm7, %ymm3, %ymm3
     vpxor %ymm3, %ymm1, %ymm1
-    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
+    vpshufb NVOL_K23(%rip), %ymm1, %ymm1
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 1120(%rsp)
     vpxor %ymm15, %ymm7, %ymm7
@@ -60425,7 +60790,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm7
     vpaddd %ymm8, %ymm4, %ymm4
     vpxor %ymm4, %ymm10, %ymm10
-    vpshufb NVOL_K21(%rip), %ymm10, %ymm10
+    vpshufb NVOL_K22(%rip), %ymm10, %ymm10
     vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
     vpxor %ymm15, %ymm8, %ymm8
@@ -60434,7 +60799,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm8
     vpaddd %ymm8, %ymm4, %ymm4
     vpxor %ymm4, %ymm10, %ymm10
-    vpshufb NVOL_K22(%rip), %ymm10, %ymm10
+    vpshufb NVOL_K23(%rip), %ymm10, %ymm10
     vpaddd %ymm10, %ymm15, %ymm15
     vmovdqu %ymm15, 1152(%rsp)
     vpxor %ymm15, %ymm8, %ymm8
@@ -60443,7 +60808,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm8
     vpaddd %ymm9, %ymm5, %ymm5
     vpxor %ymm5, %ymm11, %ymm11
-    vpshufb NVOL_K21(%rip), %ymm11, %ymm11
+    vpshufb NVOL_K22(%rip), %ymm11, %ymm11
     vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
     vpxor %ymm15, %ymm9, %ymm9
@@ -60452,7 +60817,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm9
     vpaddd %ymm9, %ymm5, %ymm5
     vpxor %ymm5, %ymm11, %ymm11
-    vpshufb NVOL_K22(%rip), %ymm11, %ymm11
+    vpshufb NVOL_K23(%rip), %ymm11, %ymm11
     vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 1184(%rsp)
     vpxor %ymm15, %ymm9, %ymm9
@@ -60461,7 +60826,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm9
     vpaddd %ymm7, %ymm2, %ymm2
     vpxor %ymm2, %ymm11, %ymm11
-    vpshufb NVOL_K21(%rip), %ymm11, %ymm11
+    vpshufb NVOL_K22(%rip), %ymm11, %ymm11
     vmovdqu 1152(%rsp), %ymm15
     vpaddd %ymm11, %ymm15, %ymm15
     vpxor %ymm15, %ymm7, %ymm7
@@ -60470,7 +60835,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm7
     vpaddd %ymm7, %ymm2, %ymm2
     vpxor %ymm2, %ymm11, %ymm11
-    vpshufb NVOL_K22(%rip), %ymm11, %ymm11
+    vpshufb NVOL_K23(%rip), %ymm11, %ymm11
     vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 1152(%rsp)
     vpxor %ymm15, %ymm7, %ymm7
@@ -60479,7 +60844,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm7
     vpaddd %ymm8, %ymm3, %ymm3
     vpxor %ymm3, %ymm0, %ymm0
-    vpshufb NVOL_K21(%rip), %ymm0, %ymm0
+    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
     vmovdqu 1184(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vpxor %ymm15, %ymm8, %ymm8
@@ -60488,7 +60853,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm8
     vpaddd %ymm8, %ymm3, %ymm3
     vpxor %ymm3, %ymm0, %ymm0
-    vpshufb NVOL_K22(%rip), %ymm0, %ymm0
+    vpshufb NVOL_K23(%rip), %ymm0, %ymm0
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 1184(%rsp)
     vpxor %ymm15, %ymm8, %ymm8
@@ -60497,7 +60862,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm8
     vpaddd %ymm9, %ymm4, %ymm4
     vpxor %ymm4, %ymm1, %ymm1
-    vpshufb NVOL_K21(%rip), %ymm1, %ymm1
+    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
     vmovdqu 1088(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vpxor %ymm15, %ymm9, %ymm9
@@ -60506,7 +60871,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm9
     vpaddd %ymm9, %ymm4, %ymm4
     vpxor %ymm4, %ymm1, %ymm1
-    vpshufb NVOL_K22(%rip), %ymm1, %ymm1
+    vpshufb NVOL_K23(%rip), %ymm1, %ymm1
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 1088(%rsp)
     vpxor %ymm15, %ymm9, %ymm9
@@ -60515,7 +60880,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm9
     vpaddd %ymm6, %ymm5, %ymm5
     vpxor %ymm5, %ymm10, %ymm10
-    vpshufb NVOL_K21(%rip), %ymm10, %ymm10
+    vpshufb NVOL_K22(%rip), %ymm10, %ymm10
     vmovdqu 1120(%rsp), %ymm15
     vpaddd %ymm10, %ymm15, %ymm15
     vpxor %ymm15, %ymm6, %ymm6
@@ -60524,7 +60889,7 @@ nvol_chacha_core_avx2:
     vpor %ymm13, %ymm12, %ymm6
     vpaddd %ymm6, %ymm5, %ymm5
     vpxor %ymm5, %ymm10, %ymm10
-    vpshufb NVOL_K22(%rip), %ymm10, %ymm10
+    vpshufb NVOL_K23(%rip), %ymm10, %ymm10
     vpaddd %ymm10, %ymm15, %ymm15
     vmovdqu %ymm15, 1120(%rsp)
     vpxor %ymm15, %ymm6, %ymm6
@@ -60712,11 +61077,198 @@ nvol_chacha_core_avx2:
     {disp32} jbe .Lnvol_chacha_core_avx2.L12
 .Lnvol_chacha_core_avx2.L18:
 .Lnvol_chacha_core_avx2.L13:
+    vmovdqa NVOL_K24(%rip), %ymm0
+    mov 160(%rsp), %r11
+    vmovd %r11d, %xmm1
+    vpbroadcastd %xmm1, %ymm1
+    mov 192(%rsp), %r11
+    vmovd %r11d, %xmm2
+    vpbroadcastd %xmm2, %ymm2
+    vpunpckldq %ymm2, %ymm1, %ymm1
+    mov 224(%rsp), %r11
+    vmovd %r11d, %xmm2
+    vpbroadcastd %xmm2, %ymm2
+    mov 256(%rsp), %r11
+    vmovd %r11d, %xmm3
+    vpbroadcastd %xmm3, %ymm3
+    vpunpckldq %ymm3, %ymm2, %ymm2
+    vpunpcklqdq %ymm2, %ymm1, %ymm1
+    mov 288(%rsp), %r11
+    vmovd %r11d, %xmm2
+    vpbroadcastd %xmm2, %ymm2
+    mov 320(%rsp), %r11
+    vmovd %r11d, %xmm3
+    vpbroadcastd %xmm3, %ymm3
+    vpunpckldq %ymm3, %ymm2, %ymm2
+    mov 352(%rsp), %r11
+    vmovd %r11d, %xmm3
+    vpbroadcastd %xmm3, %ymm3
+    mov 384(%rsp), %r11
+    vmovd %r11d, %xmm4
+    vpbroadcastd %xmm4, %ymm4
+    vpunpckldq %ymm4, %ymm3, %ymm3
+    vpunpcklqdq %ymm3, %ymm2, %ymm2
+    vmovdqa NVOL_K25(%rip), %ymm3
     mov 64(%rsp), %r11
     cmp $64, %r11
     {disp32} jb .Lnvol_chacha_core_avx2.L20
-    .byte 15, 31, 128, 0, 0, 0, 0
+    mov $4294967294, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} ja .Lnvol_chacha_core_avx2.L20
+    mov 480(%rsp), %rax
+    mov 512(%rsp), %rcx
+    mov 544(%rsp), %rdx
+    mov 576(%rsp), %r8
+    .byte 144
 .Lnvol_chacha_core_avx2.L19:
+    mov 416(%rsp), %r11
+    vmovd %r11d, %xmm4
+    vpbroadcastd %xmm4, %ymm4
+    mov 448(%rsp), %r11
+    vmovd %r11d, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpunpckldq %ymm5, %ymm4, %ymm4
+    vmovd %eax, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vmovd %ecx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpunpckldq %ymm6, %ymm5, %ymm5
+    vpunpcklqdq %ymm5, %ymm4, %ymm4
+    vpaddd %ymm3, %ymm4, %ymm4
+    vmovdqa %ymm0, %ymm5
+    vmovdqa %ymm1, %ymm6
+    vmovdqa %ymm2, %ymm7
+    vmovdqa %ymm4, %ymm8
+    xor %edi, %edi
+    cmp %r8d, %edi
+    {disp32} jae .Lnvol_chacha_core_avx2.L22
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_chacha_core_avx2.L21:
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm8, %ymm9
+    vpshufb NVOL_K22(%rip), %ymm9, %ymm8
+    vpaddd %ymm8, %ymm7, %ymm7
+    vpxor %ymm7, %ymm6, %ymm9
+    vpslld $12, %ymm9, %ymm10
+    vpsrld $20, %ymm9, %ymm9
+    vpor %ymm9, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm8, %ymm9
+    vpshufb NVOL_K23(%rip), %ymm9, %ymm8
+    vpaddd %ymm8, %ymm7, %ymm7
+    vpxor %ymm7, %ymm6, %ymm9
+    vpslld $7, %ymm9, %ymm10
+    vpsrld $25, %ymm9, %ymm9
+    vpor %ymm9, %ymm10, %ymm6
+    vpshufd $57, %ymm6, %ymm6
+    vpshufd $78, %ymm7, %ymm7
+    vpshufd $147, %ymm8, %ymm8
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm8, %ymm9
+    vpshufb NVOL_K22(%rip), %ymm9, %ymm8
+    vpaddd %ymm8, %ymm7, %ymm7
+    vpxor %ymm7, %ymm6, %ymm9
+    vpslld $12, %ymm9, %ymm10
+    vpsrld $20, %ymm9, %ymm9
+    vpor %ymm9, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm5
+    vpxor %ymm5, %ymm8, %ymm9
+    vpshufb NVOL_K23(%rip), %ymm9, %ymm8
+    vpaddd %ymm8, %ymm7, %ymm7
+    vpxor %ymm7, %ymm6, %ymm9
+    vpslld $7, %ymm9, %ymm10
+    vpsrld $25, %ymm9, %ymm9
+    vpor %ymm9, %ymm10, %ymm6
+    vpshufd $147, %ymm6, %ymm6
+    vpshufd $78, %ymm7, %ymm7
+    vpshufd $57, %ymm8, %ymm8
+    add $2, %rdi
+    cmp %r8d, %edi
+    {disp32} jb .Lnvol_chacha_core_avx2.L21
+.Lnvol_chacha_core_avx2.L22:
+    vpaddd %ymm0, %ymm5, %ymm5
+    vpaddd %ymm1, %ymm6, %ymm6
+    vpaddd %ymm2, %ymm7, %ymm7
+    vpaddd %ymm4, %ymm8, %ymm4
+    vperm2i128 $32, %ymm6, %ymm5, %ymm8
+    mov 32(%rsp), %r11
+    vpxor (%r11), %ymm8, %ymm8
+    mov (%rsp), %r11
+    vmovdqu %ymm8, (%r11)
+    vperm2i128 $32, %ymm4, %ymm7, %ymm8
+    mov 32(%rsp), %r11
+    vpxor 32(%r11), %ymm8, %ymm8
+    mov (%rsp), %r11
+    vmovdqu %ymm8, 32(%r11)
+    mov 64(%rsp), %r11
+    cmp $128, %r11
+    {disp32} jb .Lnvol_chacha_core_avx2.L23
+    vperm2i128 $49, %ymm6, %ymm5, %ymm5
+    mov 32(%rsp), %r11
+    vpxor 64(%r11), %ymm5, %ymm5
+    mov (%rsp), %r11
+    vmovdqu %ymm5, 64(%r11)
+    vperm2i128 $49, %ymm4, %ymm7, %ymm4
+    mov 32(%rsp), %r11
+    vpxor 96(%r11), %ymm4, %ymm4
+    mov (%rsp), %r11
+    vmovdqu %ymm4, 96(%r11)
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_avx2.L25
+    test %edx, %edx
+    {disp8} je .Lnvol_chacha_core_avx2.L25
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_avx2.L25:
+.Lnvol_chacha_core_avx2.L23:
+    mov (%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, (%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    mov 416(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 416(%rsp)
+    cmp $1, %r11d
+    {disp8} jae .Lnvol_chacha_core_avx2.L27
+    test %edx, %edx
+    {disp8} je .Lnvol_chacha_core_avx2.L27
+    mov 448(%rsp), %r11
+    add $1, %r11d
+    mov %r11, 448(%rsp)
+.Lnvol_chacha_core_avx2.L27:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp8} jb .Lnvol_chacha_core_avx2.L29
+    mov $4294967294, %edi
+    mov 416(%rsp), %r11
+    cmp %edi, %r11d
+    {disp32} jbe .Lnvol_chacha_core_avx2.L19
+.Lnvol_chacha_core_avx2.L29:
+.Lnvol_chacha_core_avx2.L20:
+    mov 64(%rsp), %r11
+    cmp $64, %r11
+    {disp32} jb .Lnvol_chacha_core_avx2.L31
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_chacha_core_avx2.L30:
     mov $1634760805, %edi
     mov $857760878, %r13d
     mov $2036477234, %r14d
@@ -60740,8 +61292,8 @@ nvol_chacha_core_avx2:
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_avx2.L22
-.Lnvol_chacha_core_avx2.L21:
+    {disp32} jae .Lnvol_chacha_core_avx2.L33
+.Lnvol_chacha_core_avx2.L32:
     add %r12d, %edi
     xor %rdi, %rdx
     mov %edx, %edx
@@ -60887,8 +61439,8 @@ nvol_chacha_core_avx2:
     mov %r11, 640(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_avx2.L21
-.Lnvol_chacha_core_avx2.L22:
+    {disp32} jb .Lnvol_chacha_core_avx2.L32
+.Lnvol_chacha_core_avx2.L33:
     add $1634760805, %edi
     add $857760878, %r13d
     add $2036477234, %r14d
@@ -61022,21 +61574,21 @@ nvol_chacha_core_avx2:
     add $1, %r11d
     mov %r11, 416(%rsp)
     cmp $1, %r11d
-    {disp8} jae .Lnvol_chacha_core_avx2.L23
+    {disp8} jae .Lnvol_chacha_core_avx2.L34
     mov 544(%rsp), %r11
     test %r11d, %r11d
-    {disp8} je .Lnvol_chacha_core_avx2.L23
+    {disp8} je .Lnvol_chacha_core_avx2.L34
     mov 448(%rsp), %r11
     add $1, %r11d
     mov %r11, 448(%rsp)
-.Lnvol_chacha_core_avx2.L23:
+.Lnvol_chacha_core_avx2.L34:
     mov 64(%rsp), %r11
     cmp $64, %r11
-    {disp32} jae .Lnvol_chacha_core_avx2.L19
-.Lnvol_chacha_core_avx2.L20:
+    {disp32} jae .Lnvol_chacha_core_avx2.L30
+.Lnvol_chacha_core_avx2.L31:
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp32} jbe .Lnvol_chacha_core_avx2.L25
+    {disp32} jbe .Lnvol_chacha_core_avx2.L36
     mov $1634760805, %eax
     mov $857760878, %ecx
     mov $2036477234, %edx
@@ -61060,9 +61612,9 @@ nvol_chacha_core_avx2:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jae .Lnvol_chacha_core_avx2.L28
+    {disp32} jae .Lnvol_chacha_core_avx2.L39
     .byte 15, 31, 128, 0, 0, 0, 0
-.Lnvol_chacha_core_avx2.L27:
+.Lnvol_chacha_core_avx2.L38:
     add %r9d, %eax
     xor %rax, %r15
     mov %r15d, %r15d
@@ -61208,8 +61760,8 @@ nvol_chacha_core_avx2:
     mov %r11, 608(%rsp)
     mov 576(%rsp), %r10
     cmp %r10d, %r11d
-    {disp32} jb .Lnvol_chacha_core_avx2.L27
-.Lnvol_chacha_core_avx2.L28:
+    {disp32} jb .Lnvol_chacha_core_avx2.L38
+.Lnvol_chacha_core_avx2.L39:
     add $1634760805, %eax
     add $857760878, %ecx
     add $2036477234, %edx
@@ -61250,7 +61802,7 @@ nvol_chacha_core_avx2:
     mov %r11, 224(%rsp)
     mov 64(%rsp), %r11
     cmp $0, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L29
+    {disp8} jbe .Lnvol_chacha_core_avx2.L40
     mov 32(%rsp), %r11
     movzbl (%r11), %r12d
     mov %rax, %r13
@@ -61258,10 +61810,10 @@ nvol_chacha_core_avx2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, (%r11)
-.Lnvol_chacha_core_avx2.L29:
+.Lnvol_chacha_core_avx2.L40:
     mov 64(%rsp), %r11
     cmp $1, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L31
+    {disp8} jbe .Lnvol_chacha_core_avx2.L42
     mov 32(%rsp), %r11
     movzbl 1(%r11), %r12d
     mov %rax, %r13
@@ -61270,10 +61822,10 @@ nvol_chacha_core_avx2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 1(%r11)
-.Lnvol_chacha_core_avx2.L31:
+.Lnvol_chacha_core_avx2.L42:
     mov 64(%rsp), %r11
     cmp $2, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L33
+    {disp8} jbe .Lnvol_chacha_core_avx2.L44
     mov 32(%rsp), %r11
     movzbl 2(%r11), %r12d
     mov %rax, %r13
@@ -61282,10 +61834,10 @@ nvol_chacha_core_avx2:
     xor %r13, %r12
     mov (%rsp), %r11
     mov %r12b, 2(%r11)
-.Lnvol_chacha_core_avx2.L33:
+.Lnvol_chacha_core_avx2.L44:
     mov 64(%rsp), %r11
     cmp $3, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L35
+    {disp8} jbe .Lnvol_chacha_core_avx2.L46
     mov 32(%rsp), %r11
     movzbl 3(%r11), %r12d
     shr $24, %rax
@@ -61293,10 +61845,10 @@ nvol_chacha_core_avx2:
     xor %rax, %r12
     mov (%rsp), %r11
     mov %r12b, 3(%r11)
-.Lnvol_chacha_core_avx2.L35:
+.Lnvol_chacha_core_avx2.L46:
     mov 64(%rsp), %r11
     cmp $4, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L37
+    {disp8} jbe .Lnvol_chacha_core_avx2.L48
     mov 32(%rsp), %r11
     movzbl 4(%r11), %eax
     mov %rcx, %r12
@@ -61304,10 +61856,10 @@ nvol_chacha_core_avx2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 4(%r11)
-.Lnvol_chacha_core_avx2.L37:
+.Lnvol_chacha_core_avx2.L48:
     mov 64(%rsp), %r11
     cmp $5, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L39
+    {disp8} jbe .Lnvol_chacha_core_avx2.L50
     mov 32(%rsp), %r11
     movzbl 5(%r11), %eax
     mov %rcx, %r12
@@ -61316,10 +61868,10 @@ nvol_chacha_core_avx2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 5(%r11)
-.Lnvol_chacha_core_avx2.L39:
+.Lnvol_chacha_core_avx2.L50:
     mov 64(%rsp), %r11
     cmp $6, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L41
+    {disp8} jbe .Lnvol_chacha_core_avx2.L52
     mov 32(%rsp), %r11
     movzbl 6(%r11), %eax
     mov %rcx, %r12
@@ -61328,10 +61880,10 @@ nvol_chacha_core_avx2:
     xor %r12, %rax
     mov (%rsp), %r11
     mov %al, 6(%r11)
-.Lnvol_chacha_core_avx2.L41:
+.Lnvol_chacha_core_avx2.L52:
     mov 64(%rsp), %r11
     cmp $7, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L43
+    {disp8} jbe .Lnvol_chacha_core_avx2.L54
     mov 32(%rsp), %r11
     movzbl 7(%r11), %eax
     shr $24, %rcx
@@ -61339,10 +61891,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 7(%r11)
-.Lnvol_chacha_core_avx2.L43:
+.Lnvol_chacha_core_avx2.L54:
     mov 64(%rsp), %r11
     cmp $8, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L45
+    {disp8} jbe .Lnvol_chacha_core_avx2.L56
     mov 32(%rsp), %r11
     movzbl 8(%r11), %eax
     mov %rdx, %rcx
@@ -61350,10 +61902,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 8(%r11)
-.Lnvol_chacha_core_avx2.L45:
+.Lnvol_chacha_core_avx2.L56:
     mov 64(%rsp), %r11
     cmp $9, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L47
+    {disp8} jbe .Lnvol_chacha_core_avx2.L58
     mov 32(%rsp), %r11
     movzbl 9(%r11), %eax
     mov %rdx, %rcx
@@ -61362,10 +61914,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 9(%r11)
-.Lnvol_chacha_core_avx2.L47:
+.Lnvol_chacha_core_avx2.L58:
     mov 64(%rsp), %r11
     cmp $10, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L49
+    {disp8} jbe .Lnvol_chacha_core_avx2.L60
     mov 32(%rsp), %r11
     movzbl 10(%r11), %eax
     mov %rdx, %rcx
@@ -61374,10 +61926,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 10(%r11)
-.Lnvol_chacha_core_avx2.L49:
+.Lnvol_chacha_core_avx2.L60:
     mov 64(%rsp), %r11
     cmp $11, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L51
+    {disp8} jbe .Lnvol_chacha_core_avx2.L62
     mov 32(%rsp), %r11
     movzbl 11(%r11), %eax
     shr $24, %rdx
@@ -61385,10 +61937,10 @@ nvol_chacha_core_avx2:
     xor %rdx, %rax
     mov (%rsp), %r11
     mov %al, 11(%r11)
-.Lnvol_chacha_core_avx2.L51:
+.Lnvol_chacha_core_avx2.L62:
     mov 64(%rsp), %r11
     cmp $12, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L53
+    {disp8} jbe .Lnvol_chacha_core_avx2.L64
     mov 32(%rsp), %r11
     movzbl 12(%r11), %eax
     mov %r8, %rcx
@@ -61396,10 +61948,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 12(%r11)
-.Lnvol_chacha_core_avx2.L53:
+.Lnvol_chacha_core_avx2.L64:
     mov 64(%rsp), %r11
     cmp $13, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L55
+    {disp8} jbe .Lnvol_chacha_core_avx2.L66
     mov 32(%rsp), %r11
     movzbl 13(%r11), %eax
     mov %r8, %rcx
@@ -61408,10 +61960,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 13(%r11)
-.Lnvol_chacha_core_avx2.L55:
+.Lnvol_chacha_core_avx2.L66:
     mov 64(%rsp), %r11
     cmp $14, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L57
+    {disp8} jbe .Lnvol_chacha_core_avx2.L68
     mov 32(%rsp), %r11
     movzbl 14(%r11), %eax
     mov %r8, %rcx
@@ -61420,10 +61972,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 14(%r11)
-.Lnvol_chacha_core_avx2.L57:
+.Lnvol_chacha_core_avx2.L68:
     mov 64(%rsp), %r11
     cmp $15, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L59
+    {disp8} jbe .Lnvol_chacha_core_avx2.L70
     mov 32(%rsp), %r11
     movzbl 15(%r11), %eax
     shr $24, %r8
@@ -61431,10 +61983,10 @@ nvol_chacha_core_avx2:
     xor %r8, %rax
     mov (%rsp), %r11
     mov %al, 15(%r11)
-.Lnvol_chacha_core_avx2.L59:
+.Lnvol_chacha_core_avx2.L70:
     mov 64(%rsp), %r11
     cmp $16, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L61
+    {disp8} jbe .Lnvol_chacha_core_avx2.L72
     mov 32(%rsp), %r11
     movzbl 16(%r11), %eax
     mov %r9, %rcx
@@ -61442,10 +61994,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 16(%r11)
-.Lnvol_chacha_core_avx2.L61:
+.Lnvol_chacha_core_avx2.L72:
     mov 64(%rsp), %r11
     cmp $17, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L63
+    {disp8} jbe .Lnvol_chacha_core_avx2.L74
     mov 32(%rsp), %r11
     movzbl 17(%r11), %eax
     mov %r9, %rcx
@@ -61454,10 +62006,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 17(%r11)
-.Lnvol_chacha_core_avx2.L63:
+.Lnvol_chacha_core_avx2.L74:
     mov 64(%rsp), %r11
     cmp $18, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L65
+    {disp8} jbe .Lnvol_chacha_core_avx2.L76
     mov 32(%rsp), %r11
     movzbl 18(%r11), %eax
     mov %r9, %rcx
@@ -61466,10 +62018,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 18(%r11)
-.Lnvol_chacha_core_avx2.L65:
+.Lnvol_chacha_core_avx2.L76:
     mov 64(%rsp), %r11
     cmp $19, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L67
+    {disp8} jbe .Lnvol_chacha_core_avx2.L78
     mov 32(%rsp), %r11
     movzbl 19(%r11), %eax
     shr $24, %r9
@@ -61477,10 +62029,10 @@ nvol_chacha_core_avx2:
     xor %r9, %rax
     mov (%rsp), %r11
     mov %al, 19(%r11)
-.Lnvol_chacha_core_avx2.L67:
+.Lnvol_chacha_core_avx2.L78:
     mov 64(%rsp), %r11
     cmp $20, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L69
+    {disp8} jbe .Lnvol_chacha_core_avx2.L80
     mov 32(%rsp), %r11
     movzbl 20(%r11), %eax
     mov %rsi, %rcx
@@ -61488,10 +62040,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 20(%r11)
-.Lnvol_chacha_core_avx2.L69:
+.Lnvol_chacha_core_avx2.L80:
     mov 64(%rsp), %r11
     cmp $21, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L71
+    {disp8} jbe .Lnvol_chacha_core_avx2.L82
     mov 32(%rsp), %r11
     movzbl 21(%r11), %eax
     mov %rsi, %rcx
@@ -61500,10 +62052,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 21(%r11)
-.Lnvol_chacha_core_avx2.L71:
+.Lnvol_chacha_core_avx2.L82:
     mov 64(%rsp), %r11
     cmp $22, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L73
+    {disp8} jbe .Lnvol_chacha_core_avx2.L84
     mov 32(%rsp), %r11
     movzbl 22(%r11), %eax
     mov %rsi, %rcx
@@ -61512,10 +62064,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 22(%r11)
-.Lnvol_chacha_core_avx2.L73:
+.Lnvol_chacha_core_avx2.L84:
     mov 64(%rsp), %r11
     cmp $23, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L75
+    {disp8} jbe .Lnvol_chacha_core_avx2.L86
     mov 32(%rsp), %r11
     movzbl 23(%r11), %eax
     shr $24, %rsi
@@ -61523,10 +62075,10 @@ nvol_chacha_core_avx2:
     xor %rsi, %rax
     mov (%rsp), %r11
     mov %al, 23(%r11)
-.Lnvol_chacha_core_avx2.L75:
+.Lnvol_chacha_core_avx2.L86:
     mov 64(%rsp), %r11
     cmp $24, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L77
+    {disp8} jbe .Lnvol_chacha_core_avx2.L88
     mov 32(%rsp), %r11
     movzbl 24(%r11), %eax
     mov %rdi, %rcx
@@ -61534,10 +62086,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 24(%r11)
-.Lnvol_chacha_core_avx2.L77:
+.Lnvol_chacha_core_avx2.L88:
     mov 64(%rsp), %r11
     cmp $25, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L79
+    {disp8} jbe .Lnvol_chacha_core_avx2.L90
     mov 32(%rsp), %r11
     movzbl 25(%r11), %eax
     mov %rdi, %rcx
@@ -61546,10 +62098,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 25(%r11)
-.Lnvol_chacha_core_avx2.L79:
+.Lnvol_chacha_core_avx2.L90:
     mov 64(%rsp), %r11
     cmp $26, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L81
+    {disp8} jbe .Lnvol_chacha_core_avx2.L92
     mov 32(%rsp), %r11
     movzbl 26(%r11), %eax
     mov %rdi, %rcx
@@ -61558,10 +62110,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 26(%r11)
-.Lnvol_chacha_core_avx2.L81:
+.Lnvol_chacha_core_avx2.L92:
     mov 64(%rsp), %r11
     cmp $27, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L83
+    {disp8} jbe .Lnvol_chacha_core_avx2.L94
     mov 32(%rsp), %r11
     movzbl 27(%r11), %eax
     shr $24, %rdi
@@ -61569,10 +62121,10 @@ nvol_chacha_core_avx2:
     xor %rdi, %rax
     mov (%rsp), %r11
     mov %al, 27(%r11)
-.Lnvol_chacha_core_avx2.L83:
+.Lnvol_chacha_core_avx2.L94:
     mov 64(%rsp), %r11
     cmp $28, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L85
+    {disp8} jbe .Lnvol_chacha_core_avx2.L96
     mov 32(%rsp), %r11
     movzbl 28(%r11), %eax
     mov %rbx, %rcx
@@ -61580,10 +62132,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 28(%r11)
-.Lnvol_chacha_core_avx2.L85:
+.Lnvol_chacha_core_avx2.L96:
     mov 64(%rsp), %r11
     cmp $29, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L87
+    {disp8} jbe .Lnvol_chacha_core_avx2.L98
     mov 32(%rsp), %r11
     movzbl 29(%r11), %eax
     mov %rbx, %rcx
@@ -61592,10 +62144,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 29(%r11)
-.Lnvol_chacha_core_avx2.L87:
+.Lnvol_chacha_core_avx2.L98:
     mov 64(%rsp), %r11
     cmp $30, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L89
+    {disp8} jbe .Lnvol_chacha_core_avx2.L100
     mov 32(%rsp), %r11
     movzbl 30(%r11), %eax
     mov %rbx, %rcx
@@ -61604,10 +62156,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 30(%r11)
-.Lnvol_chacha_core_avx2.L89:
+.Lnvol_chacha_core_avx2.L100:
     mov 64(%rsp), %r11
     cmp $31, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L91
+    {disp8} jbe .Lnvol_chacha_core_avx2.L102
     mov 32(%rsp), %r11
     movzbl 31(%r11), %eax
     shr $24, %rbx
@@ -61615,10 +62167,10 @@ nvol_chacha_core_avx2:
     xor %rbx, %rax
     mov (%rsp), %r11
     mov %al, 31(%r11)
-.Lnvol_chacha_core_avx2.L91:
+.Lnvol_chacha_core_avx2.L102:
     mov 64(%rsp), %r11
     cmp $32, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L93
+    {disp8} jbe .Lnvol_chacha_core_avx2.L104
     mov 32(%rsp), %r11
     movzbl 32(%r11), %eax
     mov %rbp, %rcx
@@ -61626,10 +62178,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 32(%r11)
-.Lnvol_chacha_core_avx2.L93:
+.Lnvol_chacha_core_avx2.L104:
     mov 64(%rsp), %r11
     cmp $33, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L95
+    {disp8} jbe .Lnvol_chacha_core_avx2.L106
     mov 32(%rsp), %r11
     movzbl 33(%r11), %eax
     mov %rbp, %rcx
@@ -61638,10 +62190,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 33(%r11)
-.Lnvol_chacha_core_avx2.L95:
+.Lnvol_chacha_core_avx2.L106:
     mov 64(%rsp), %r11
     cmp $34, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L97
+    {disp8} jbe .Lnvol_chacha_core_avx2.L108
     mov 32(%rsp), %r11
     movzbl 34(%r11), %eax
     mov %rbp, %rcx
@@ -61650,10 +62202,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 34(%r11)
-.Lnvol_chacha_core_avx2.L97:
+.Lnvol_chacha_core_avx2.L108:
     mov 64(%rsp), %r11
     cmp $35, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L99
+    {disp8} jbe .Lnvol_chacha_core_avx2.L110
     mov 32(%rsp), %r11
     movzbl 35(%r11), %eax
     shr $24, %rbp
@@ -61661,10 +62213,10 @@ nvol_chacha_core_avx2:
     xor %rbp, %rax
     mov (%rsp), %r11
     mov %al, 35(%r11)
-.Lnvol_chacha_core_avx2.L99:
+.Lnvol_chacha_core_avx2.L110:
     mov 64(%rsp), %r11
     cmp $36, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L101
+    {disp8} jbe .Lnvol_chacha_core_avx2.L112
     mov 32(%rsp), %r11
     movzbl 36(%r11), %eax
     mov 96(%rsp), %rcx
@@ -61672,10 +62224,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 36(%r11)
-.Lnvol_chacha_core_avx2.L101:
+.Lnvol_chacha_core_avx2.L112:
     mov 64(%rsp), %r11
     cmp $37, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L103
+    {disp8} jbe .Lnvol_chacha_core_avx2.L114
     mov 32(%rsp), %r11
     movzbl 37(%r11), %eax
     mov 96(%rsp), %rcx
@@ -61684,10 +62236,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 37(%r11)
-.Lnvol_chacha_core_avx2.L103:
+.Lnvol_chacha_core_avx2.L114:
     mov 64(%rsp), %r11
     cmp $38, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L105
+    {disp8} jbe .Lnvol_chacha_core_avx2.L116
     mov 32(%rsp), %r11
     movzbl 38(%r11), %eax
     mov 96(%rsp), %rcx
@@ -61696,10 +62248,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 38(%r11)
-.Lnvol_chacha_core_avx2.L105:
+.Lnvol_chacha_core_avx2.L116:
     mov 64(%rsp), %r11
     cmp $39, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L107
+    {disp8} jbe .Lnvol_chacha_core_avx2.L118
     mov 32(%rsp), %r11
     movzbl 39(%r11), %eax
     mov 96(%rsp), %rcx
@@ -61708,10 +62260,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 39(%r11)
-.Lnvol_chacha_core_avx2.L107:
+.Lnvol_chacha_core_avx2.L118:
     mov 64(%rsp), %r11
     cmp $40, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L109
+    {disp8} jbe .Lnvol_chacha_core_avx2.L120
     mov 32(%rsp), %r11
     movzbl 40(%r11), %eax
     mov 128(%rsp), %rcx
@@ -61719,10 +62271,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 40(%r11)
-.Lnvol_chacha_core_avx2.L109:
+.Lnvol_chacha_core_avx2.L120:
     mov 64(%rsp), %r11
     cmp $41, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L111
+    {disp8} jbe .Lnvol_chacha_core_avx2.L122
     mov 32(%rsp), %r11
     movzbl 41(%r11), %eax
     mov 128(%rsp), %rcx
@@ -61731,10 +62283,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 41(%r11)
-.Lnvol_chacha_core_avx2.L111:
+.Lnvol_chacha_core_avx2.L122:
     mov 64(%rsp), %r11
     cmp $42, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L113
+    {disp8} jbe .Lnvol_chacha_core_avx2.L124
     mov 32(%rsp), %r11
     movzbl 42(%r11), %eax
     mov 128(%rsp), %rcx
@@ -61743,10 +62295,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 42(%r11)
-.Lnvol_chacha_core_avx2.L113:
+.Lnvol_chacha_core_avx2.L124:
     mov 64(%rsp), %r11
     cmp $43, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L115
+    {disp8} jbe .Lnvol_chacha_core_avx2.L126
     mov 32(%rsp), %r11
     movzbl 43(%r11), %eax
     mov 128(%rsp), %rcx
@@ -61755,10 +62307,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 43(%r11)
-.Lnvol_chacha_core_avx2.L115:
+.Lnvol_chacha_core_avx2.L126:
     mov 64(%rsp), %r11
     cmp $44, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L117
+    {disp8} jbe .Lnvol_chacha_core_avx2.L128
     mov 32(%rsp), %r11
     movzbl 44(%r11), %eax
     mov 160(%rsp), %rcx
@@ -61766,10 +62318,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 44(%r11)
-.Lnvol_chacha_core_avx2.L117:
+.Lnvol_chacha_core_avx2.L128:
     mov 64(%rsp), %r11
     cmp $45, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L119
+    {disp8} jbe .Lnvol_chacha_core_avx2.L130
     mov 32(%rsp), %r11
     movzbl 45(%r11), %eax
     mov 160(%rsp), %rcx
@@ -61778,10 +62330,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 45(%r11)
-.Lnvol_chacha_core_avx2.L119:
+.Lnvol_chacha_core_avx2.L130:
     mov 64(%rsp), %r11
     cmp $46, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L121
+    {disp8} jbe .Lnvol_chacha_core_avx2.L132
     mov 32(%rsp), %r11
     movzbl 46(%r11), %eax
     mov 160(%rsp), %rcx
@@ -61790,10 +62342,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 46(%r11)
-.Lnvol_chacha_core_avx2.L121:
+.Lnvol_chacha_core_avx2.L132:
     mov 64(%rsp), %r11
     cmp $47, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L123
+    {disp8} jbe .Lnvol_chacha_core_avx2.L134
     mov 32(%rsp), %r11
     movzbl 47(%r11), %eax
     mov 160(%rsp), %rcx
@@ -61802,10 +62354,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 47(%r11)
-.Lnvol_chacha_core_avx2.L123:
+.Lnvol_chacha_core_avx2.L134:
     mov 64(%rsp), %r11
     cmp $48, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L125
+    {disp8} jbe .Lnvol_chacha_core_avx2.L136
     mov 32(%rsp), %r11
     movzbl 48(%r11), %eax
     mov %r15, %rcx
@@ -61813,10 +62365,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 48(%r11)
-.Lnvol_chacha_core_avx2.L125:
+.Lnvol_chacha_core_avx2.L136:
     mov 64(%rsp), %r11
     cmp $49, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L127
+    {disp8} jbe .Lnvol_chacha_core_avx2.L138
     mov 32(%rsp), %r11
     movzbl 49(%r11), %eax
     mov %r15, %rcx
@@ -61825,10 +62377,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 49(%r11)
-.Lnvol_chacha_core_avx2.L127:
+.Lnvol_chacha_core_avx2.L138:
     mov 64(%rsp), %r11
     cmp $50, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L129
+    {disp8} jbe .Lnvol_chacha_core_avx2.L140
     mov 32(%rsp), %r11
     movzbl 50(%r11), %eax
     mov %r15, %rcx
@@ -61837,10 +62389,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 50(%r11)
-.Lnvol_chacha_core_avx2.L129:
+.Lnvol_chacha_core_avx2.L140:
     mov 64(%rsp), %r11
     cmp $51, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L131
+    {disp8} jbe .Lnvol_chacha_core_avx2.L142
     mov 32(%rsp), %r11
     movzbl 51(%r11), %eax
     shr $24, %r15
@@ -61848,10 +62400,10 @@ nvol_chacha_core_avx2:
     xor %r15, %rax
     mov (%rsp), %r11
     mov %al, 51(%r11)
-.Lnvol_chacha_core_avx2.L131:
+.Lnvol_chacha_core_avx2.L142:
     mov 64(%rsp), %r11
     cmp $52, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L133
+    {disp8} jbe .Lnvol_chacha_core_avx2.L144
     mov 32(%rsp), %r11
     movzbl 52(%r11), %eax
     mov %r14, %rcx
@@ -61859,10 +62411,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 52(%r11)
-.Lnvol_chacha_core_avx2.L133:
+.Lnvol_chacha_core_avx2.L144:
     mov 64(%rsp), %r11
     cmp $53, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L135
+    {disp8} jbe .Lnvol_chacha_core_avx2.L146
     mov 32(%rsp), %r11
     movzbl 53(%r11), %eax
     mov %r14, %rcx
@@ -61871,10 +62423,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 53(%r11)
-.Lnvol_chacha_core_avx2.L135:
+.Lnvol_chacha_core_avx2.L146:
     mov 64(%rsp), %r11
     cmp $54, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L137
+    {disp8} jbe .Lnvol_chacha_core_avx2.L148
     mov 32(%rsp), %r11
     movzbl 54(%r11), %eax
     mov %r14, %rcx
@@ -61883,10 +62435,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 54(%r11)
-.Lnvol_chacha_core_avx2.L137:
+.Lnvol_chacha_core_avx2.L148:
     mov 64(%rsp), %r11
     cmp $55, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L139
+    {disp8} jbe .Lnvol_chacha_core_avx2.L150
     mov 32(%rsp), %r11
     movzbl 55(%r11), %eax
     shr $24, %r14
@@ -61894,10 +62446,10 @@ nvol_chacha_core_avx2:
     xor %r14, %rax
     mov (%rsp), %r11
     mov %al, 55(%r11)
-.Lnvol_chacha_core_avx2.L139:
+.Lnvol_chacha_core_avx2.L150:
     mov 64(%rsp), %r11
     cmp $56, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L141
+    {disp8} jbe .Lnvol_chacha_core_avx2.L152
     mov 32(%rsp), %r11
     movzbl 56(%r11), %eax
     mov 192(%rsp), %rcx
@@ -61905,10 +62457,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 56(%r11)
-.Lnvol_chacha_core_avx2.L141:
+.Lnvol_chacha_core_avx2.L152:
     mov 64(%rsp), %r11
     cmp $57, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L143
+    {disp8} jbe .Lnvol_chacha_core_avx2.L154
     mov 32(%rsp), %r11
     movzbl 57(%r11), %eax
     mov 192(%rsp), %rcx
@@ -61917,10 +62469,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 57(%r11)
-.Lnvol_chacha_core_avx2.L143:
+.Lnvol_chacha_core_avx2.L154:
     mov 64(%rsp), %r11
     cmp $58, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L145
+    {disp8} jbe .Lnvol_chacha_core_avx2.L156
     mov 32(%rsp), %r11
     movzbl 58(%r11), %eax
     mov 192(%rsp), %rcx
@@ -61929,10 +62481,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 58(%r11)
-.Lnvol_chacha_core_avx2.L145:
+.Lnvol_chacha_core_avx2.L156:
     mov 64(%rsp), %r11
     cmp $59, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L147
+    {disp8} jbe .Lnvol_chacha_core_avx2.L158
     mov 32(%rsp), %r11
     movzbl 59(%r11), %eax
     mov 192(%rsp), %rcx
@@ -61941,10 +62493,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 59(%r11)
-.Lnvol_chacha_core_avx2.L147:
+.Lnvol_chacha_core_avx2.L158:
     mov 64(%rsp), %r11
     cmp $60, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L149
+    {disp8} jbe .Lnvol_chacha_core_avx2.L160
     mov 32(%rsp), %r11
     movzbl 60(%r11), %eax
     mov 224(%rsp), %rcx
@@ -61952,10 +62504,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 60(%r11)
-.Lnvol_chacha_core_avx2.L149:
+.Lnvol_chacha_core_avx2.L160:
     mov 64(%rsp), %r11
     cmp $61, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L151
+    {disp8} jbe .Lnvol_chacha_core_avx2.L162
     mov 32(%rsp), %r11
     movzbl 61(%r11), %eax
     mov 224(%rsp), %rcx
@@ -61964,10 +62516,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 61(%r11)
-.Lnvol_chacha_core_avx2.L151:
+.Lnvol_chacha_core_avx2.L162:
     mov 64(%rsp), %r11
     cmp $62, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L153
+    {disp8} jbe .Lnvol_chacha_core_avx2.L164
     mov 32(%rsp), %r11
     movzbl 62(%r11), %eax
     mov 224(%rsp), %rcx
@@ -61976,10 +62528,10 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 62(%r11)
-.Lnvol_chacha_core_avx2.L153:
+.Lnvol_chacha_core_avx2.L164:
     mov 64(%rsp), %r11
     cmp $63, %r11
-    {disp8} jbe .Lnvol_chacha_core_avx2.L155
+    {disp8} jbe .Lnvol_chacha_core_avx2.L166
     mov 32(%rsp), %r11
     movzbl 63(%r11), %eax
     mov 224(%rsp), %rcx
@@ -61988,8 +62540,8 @@ nvol_chacha_core_avx2:
     xor %rcx, %rax
     mov (%rsp), %r11
     mov %al, 63(%r11)
-.Lnvol_chacha_core_avx2.L155:
-.Lnvol_chacha_core_avx2.L25:
+.Lnvol_chacha_core_avx2.L166:
+.Lnvol_chacha_core_avx2.L36:
     xor %eax, %eax
     vzeroupper
     vmovdqu 1216(%rsp), %xmm6
@@ -62014,7 +62566,10 @@ nvol_chacha_core_avx2:
     ret
 .seh_endproc
 
-    .byte 15, 31, 64, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_chacha_core
 .def nvol_chacha_core; .scl 2; .type 32; .endef
 nvol_chacha_core:

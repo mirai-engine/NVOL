@@ -96,30 +96,38 @@ NVOL_K12 DB 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 3
 ALIGN 32
 NVOL_K13 DB 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0
 ALIGN 32
-NVOL_K14 DB 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+NVOL_K14 DB 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107
 ALIGN 32
-NVOL_K15 DB 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+NVOL_K15 DB 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 ALIGN 32
-NVOL_K16 DB 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
+NVOL_K16 DB 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+ALIGN 32
+NVOL_K17 DB 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
     DB 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97, 101, 120, 112, 97
 ALIGN 32
-NVOL_K17 DB 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
+NVOL_K18 DB 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
     DB 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51, 110, 100, 32, 51
 ALIGN 32
-NVOL_K18 DB 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
+NVOL_K19 DB 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
     DB 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121, 50, 45, 98, 121
 ALIGN 32
-NVOL_K19 DB 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
+NVOL_K20 DB 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
     DB 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107, 116, 101, 32, 107
 ALIGN 32
-NVOL_K20 DB 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0
+NVOL_K21 DB 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0
     DB 4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0
 ALIGN 32
-NVOL_K21 DB 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+NVOL_K22 DB 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
     DB 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 ALIGN 32
-NVOL_K22 DB 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+NVOL_K23 DB 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
     DB 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14
+ALIGN 32
+NVOL_K24 DB 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107
+    DB 101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107
+ALIGN 32
+NVOL_K25 DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    DB 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 ALIGN 64
 nvol_tbl_rank DB 55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43
     DB 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 56, 32, 31, 30, 29, 28
@@ -55192,8 +55200,8 @@ L_L6:
     mov rbx, qword ptr [rsp + 160]
     mov rbp, qword ptr [rsp + 192]
     mov r12, qword ptr [rsp + 224]
-    mov rdx, qword ptr [rsp + 256]
-    mov r9, qword ptr [rsp + 288]
+    mov r9, qword ptr [rsp + 256]
+    mov rdx, qword ptr [rsp + 288]
     mov rax, qword ptr [rsp + 320]
     mov rcx, qword ptr [rsp + 352]
     mov r8, qword ptr [rsp + 384]
@@ -55212,8 +55220,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 16
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 12
     add r11d, ebx
@@ -55221,8 +55229,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 8
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 7
     add r15d, ebp
@@ -55260,23 +55268,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 704]
-    add r11d, edx
+    add r11d, r9d
     xor r14, r11
     mov r14d, r14d
     rol r14d, 16
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 704], r11
     xor r14, r11
     mov r14d, r14d
     rol r14d, 8
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 7
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 640]
     add r11d, ebp
     xor r14, r11
@@ -55312,23 +55320,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 672]
-    add r11d, edx
+    add r11d, r9d
     xor rdi, r11
     mov edi, edi
     rol edi, 16
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 672], r11
     xor rdi, r11
     mov edi, edi
     rol edi, 8
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 7
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 704]
     add r11d, ebx
     xor r13, r11
@@ -55439,7 +55447,6 @@ L_L8:
     ja NEAR PTR L_L13
     mov rax, qword ptr [rsp + 544]
     mov rcx, qword ptr [rsp + 576]
-    DB 15, 31, 64, 0
 L_L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
@@ -55946,11 +55953,196 @@ L_L16:
     jbe NEAR PTR L_L12
 L_L18:
 L_L13:
+    movdqa xmm0, xmmword ptr [NVOL_K14]
+    mov r11, [rsp + 160]
+    movd xmm1, r11d
+    pshufd xmm1, xmm1, 0
+    mov r11, [rsp + 192]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    punpckldq xmm1, xmm2
+    mov r11, [rsp + 224]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    mov r11, [rsp + 256]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    punpckldq xmm2, xmm3
+    punpcklqdq xmm1, xmm2
+    mov r11, [rsp + 288]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    mov r11, [rsp + 320]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    punpckldq xmm2, xmm3
+    mov r11, [rsp + 352]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    mov r11, [rsp + 384]
+    movd xmm4, r11d
+    pshufd xmm4, xmm4, 0
+    punpckldq xmm3, xmm4
+    punpcklqdq xmm2, xmm3
     mov r11, [rsp + 64]
     cmp r11, 64
     jb NEAR PTR L_L20
-    DB 15, 31, 68, 0, 0
+    mov edi, 4294967295
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    ja NEAR PTR L_L20
+    mov rax, qword ptr [rsp + 480]
+    mov rcx, qword ptr [rsp + 512]
+    mov rdx, qword ptr [rsp + 544]
+    mov r8, qword ptr [rsp + 576]
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L19:
+    mov r11, [rsp + 416]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    mov r11, [rsp + 448]
+    movd xmm4, r11d
+    pshufd xmm4, xmm4, 0
+    punpckldq xmm3, xmm4
+    movd xmm4, eax
+    pshufd xmm4, xmm4, 0
+    movd xmm5, ecx
+    pshufd xmm5, xmm5, 0
+    punpckldq xmm4, xmm5
+    punpcklqdq xmm3, xmm4
+    movdqa xmm4, xmm0
+    movdqa xmm5, xmm1
+    movdqa xmm6, xmm2
+    movdqa xmm7, xmm3
+    xor edi, edi
+    cmp edi, r8d
+    jae NEAR PTR L_L22
+    DB 15, 31, 0
+L_L21:
+    paddd xmm4, xmm5
+    movdqa xmm8, xmm7
+    pxor xmm8, xmm4
+    movdqa xmm7, xmm8
+    pslld xmm7, 16
+    psrld xmm8, 16
+    por xmm7, xmm8
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 12
+    psrld xmm8, 20
+    por xmm5, xmm8
+    paddd xmm4, xmm5
+    movdqa xmm8, xmm7
+    pxor xmm8, xmm4
+    movdqa xmm7, xmm8
+    pslld xmm7, 8
+    psrld xmm8, 24
+    por xmm7, xmm8
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 7
+    psrld xmm8, 25
+    por xmm5, xmm8
+    pshufd xmm5, xmm5, 57
+    pshufd xmm6, xmm6, 78
+    pshufd xmm7, xmm7, 147
+    paddd xmm4, xmm5
+    movdqa xmm8, xmm7
+    pxor xmm8, xmm4
+    movdqa xmm7, xmm8
+    pslld xmm7, 16
+    psrld xmm8, 16
+    por xmm7, xmm8
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 12
+    psrld xmm8, 20
+    por xmm5, xmm8
+    paddd xmm4, xmm5
+    movdqa xmm8, xmm7
+    pxor xmm8, xmm4
+    movdqa xmm7, xmm8
+    pslld xmm7, 8
+    psrld xmm8, 24
+    por xmm7, xmm8
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 7
+    psrld xmm8, 25
+    por xmm5, xmm8
+    pshufd xmm5, xmm5, 147
+    pshufd xmm6, xmm6, 78
+    pshufd xmm7, xmm7, 57
+    add rdi, 2
+    cmp edi, r8d
+    jb NEAR PTR L_L21
+L_L22:
+    paddd xmm4, xmm0
+    paddd xmm5, xmm1
+    paddd xmm6, xmm2
+    paddd xmm7, xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11]
+    pxor xmm3, xmm4
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 16]
+    pxor xmm3, xmm5
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 16], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 32]
+    pxor xmm3, xmm6
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 32], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 48]
+    pxor xmm3, xmm7
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 48], xmm3
+    mov r11, [rsp]
+    lea r11, [r11 + 64]
+    mov [rsp], r11
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 64]
+    lea r11, [r11 - 64]
+    mov [rsp + 64], r11
+    mov r11, qword ptr [rsp + 416]
+    add r11d, 1
+    mov [rsp + 416], r11
+    cmp r11d, 1
+    jae SHORT L_L23
+    test edx, edx
+    je SHORT L_L23
+    mov r11, qword ptr [rsp + 448]
+    add r11d, 1
+    mov [rsp + 448], r11
+L_L23:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb SHORT L_L25
+    mov edi, 4294967295
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    jbe NEAR PTR L_L19
+L_L25:
+L_L20:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb NEAR PTR L_L27
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L26:
     mov edi, 1634760805
     mov r13d, 857760878
     mov r14d, 2036477234
@@ -55968,15 +56160,15 @@ L_L19:
     mov qword ptr [rsp + 608], r11
     mov rdx, qword ptr [rsp + 416]
     mov rcx, qword ptr [rsp + 448]
-    mov r9, qword ptr [rsp + 480]
-    mov r8, qword ptr [rsp + 512]
+    mov r8, qword ptr [rsp + 480]
+    mov r9, qword ptr [rsp + 512]
     xor r11d, r11d
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L22
+    jae NEAR PTR L_L29
     DB 15, 31, 132, 0, 0, 0, 0, 0
-L_L21:
+L_L28:
     add edi, r12d
     xor rdx, rdi
     mov edx, edx
@@ -56012,55 +56204,55 @@ L_L21:
     mov ebp, ebp
     rol ebp, 7
     add r14d, ebx
-    xor r9, r14
-    mov r9d, r9d
-    rol r9d, 16
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 16
     mov r11, qword ptr [rsp + 128]
-    add r11d, r9d
+    add r11d, r8d
     xor rbx, r11
     mov ebx, ebx
     rol ebx, 12
     add r14d, ebx
-    xor r9, r14
-    mov r9d, r9d
-    rol r9d, 8
-    add r11d, r9d
+    xor r8, r14
+    mov r8d, r8d
+    rol r8d, 8
+    add r11d, r8d
     mov [rsp + 128], r11
     xor rbx, r11
     mov ebx, ebx
     rol ebx, 7
     add r15d, esi
-    xor r8, r15
-    mov r8d, r8d
-    rol r8d, 16
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 16
     mov r11, qword ptr [rsp + 608]
-    add r11d, r8d
+    add r11d, r9d
     xor rsi, r11
     mov esi, esi
     rol esi, 12
     add r15d, esi
-    xor r8, r15
-    mov r8d, r8d
-    rol r8d, 8
-    add r11d, r8d
+    xor r9, r15
+    mov r9d, r9d
+    rol r9d, 8
+    add r11d, r9d
     mov [rsp + 608], r11
     xor rsi, r11
     mov esi, esi
     rol esi, 7
     add edi, ebp
-    xor r8, rdi
-    mov r8d, r8d
-    rol r8d, 16
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 16
     mov r11, qword ptr [rsp + 128]
-    add r11d, r8d
+    add r11d, r9d
     xor rbp, r11
     mov ebp, ebp
     rol ebp, 12
     add edi, ebp
-    xor r8, rdi
-    mov r8d, r8d
-    rol r8d, 8
-    add r11d, r8d
+    xor r9, rdi
+    mov r9d, r9d
+    rol r9d, 8
+    add r11d, r9d
     mov [rsp + 128], r11
     xor rbp, r11
     mov ebp, ebp
@@ -56100,19 +56292,19 @@ L_L21:
     mov esi, esi
     rol esi, 7
     add r15d, r12d
-    xor r9, r15
-    mov r9d, r9d
-    rol r9d, 16
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 16
     mov r11, qword ptr [rsp + 96]
-    add r11d, r9d
+    add r11d, r8d
     xor r12, r11
     mov r12d, r12d
     rol r12d, 12
     add r15d, r12d
-    xor r9, r15
-    mov r9d, r9d
-    rol r9d, 8
-    add r11d, r9d
+    xor r8, r15
+    mov r8d, r8d
+    rol r8d, 8
+    add r11d, r8d
     mov [rsp + 96], r11
     xor r12, r11
     mov r12d, r12d
@@ -56122,8 +56314,8 @@ L_L21:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L21
-L_L22:
+    jb NEAR PTR L_L28
+L_L29:
     add edi, 1634760805
     add r13d, 857760878
     add r14d, 2036477234
@@ -56155,56 +56347,56 @@ L_L22:
     mov r11, [rsp + 448]
     add ecx, r11d
     mov r11, [rsp + 480]
-    add r9d, r11d
-    mov r11, r8
+    add r8d, r11d
+    mov r11, r9
     mov r10, [rsp + 512]
     add r11d, r10d
     mov [rsp + 640], r11
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11]
-    xor r8, rdi
+    mov r9d, dword ptr [r11]
+    xor r9, rdi
     mov r11, [rsp]
-    mov dword ptr [r11], r8d
+    mov dword ptr [r11], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 4]
-    xor r8, r13
+    mov r9d, dword ptr [r11 + 4]
+    xor r9, r13
     mov r11, [rsp]
-    mov dword ptr [r11 + 4], r8d
+    mov dword ptr [r11 + 4], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 8]
-    xor r8, r14
+    mov r9d, dword ptr [r11 + 8]
+    xor r9, r14
     mov r11, [rsp]
-    mov dword ptr [r11 + 8], r8d
+    mov dword ptr [r11 + 8], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 12]
-    xor r8, r15
+    mov r9d, dword ptr [r11 + 12]
+    xor r9, r15
     mov r11, [rsp]
-    mov dword ptr [r11 + 12], r8d
+    mov dword ptr [r11 + 12], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 16]
-    xor r8, r12
+    mov r9d, dword ptr [r11 + 16]
+    xor r9, r12
     mov r11, [rsp]
-    mov dword ptr [r11 + 16], r8d
+    mov dword ptr [r11 + 16], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 20]
-    xor r8, rbp
+    mov r9d, dword ptr [r11 + 20]
+    xor r9, rbp
     mov r11, [rsp]
-    mov dword ptr [r11 + 20], r8d
+    mov dword ptr [r11 + 20], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 24]
-    xor r8, rbx
+    mov r9d, dword ptr [r11 + 24]
+    xor r9, rbx
     mov r11, [rsp]
-    mov dword ptr [r11 + 24], r8d
+    mov dword ptr [r11 + 24], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 28]
-    xor r8, rsi
+    mov r9d, dword ptr [r11 + 28]
+    xor r9, rsi
     mov r11, [rsp]
-    mov dword ptr [r11 + 28], r8d
+    mov dword ptr [r11 + 28], r9d
     mov r11, [rsp + 32]
-    mov r8d, dword ptr [r11 + 32]
-    xor r8, rax
+    mov r9d, dword ptr [r11 + 32]
+    xor r9, rax
     mov r11, [rsp]
-    mov dword ptr [r11 + 32], r8d
+    mov dword ptr [r11 + 32], r9d
     mov r11, [rsp + 32]
     mov eax, dword ptr [r11 + 36]
     mov r11, [rsp + 96]
@@ -56235,7 +56427,7 @@ L_L22:
     mov dword ptr [r11 + 52], eax
     mov r11, [rsp + 32]
     mov eax, dword ptr [r11 + 56]
-    xor rax, r9
+    xor rax, r8
     mov r11, [rsp]
     mov dword ptr [r11 + 56], eax
     mov r11, [rsp + 32]
@@ -56257,21 +56449,21 @@ L_L22:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae SHORT L_L23
+    jae SHORT L_L30
     mov r11, [rsp + 544]
     test r11d, r11d
-    je SHORT L_L23
+    je SHORT L_L30
     mov r11, qword ptr [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
-L_L23:
+L_L30:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae NEAR PTR L_L19
-L_L20:
+    jae NEAR PTR L_L26
+L_L27:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe NEAR PTR L_L25
+    jbe NEAR PTR L_L32
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -56295,9 +56487,9 @@ L_L20:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L28
+    jae NEAR PTR L_L35
     DB 15, 31, 128, 0, 0, 0, 0
-L_L27:
+L_L34:
     add eax, r9d
     xor r15, rax
     mov r15d, r15d
@@ -56443,8 +56635,8 @@ L_L27:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L27
-L_L28:
+    jb NEAR PTR L_L34
+L_L35:
     add eax, 1634760805
     add ecx, 857760878
     add edx, 2036477234
@@ -56485,7 +56677,7 @@ L_L28:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe SHORT L_L29
+    jbe SHORT L_L36
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11]
     mov r13, rax
@@ -56493,10 +56685,10 @@ L_L28:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11], r12b
-L_L29:
+L_L36:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe SHORT L_L31
+    jbe SHORT L_L38
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 1]
     mov r13, rax
@@ -56505,10 +56697,10 @@ L_L29:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 1], r12b
-L_L31:
+L_L38:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe SHORT L_L33
+    jbe SHORT L_L40
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 2]
     mov r13, rax
@@ -56517,10 +56709,10 @@ L_L31:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 2], r12b
-L_L33:
+L_L40:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe SHORT L_L35
+    jbe SHORT L_L42
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 3]
     shr rax, 24
@@ -56528,10 +56720,10 @@ L_L33:
     xor r12, rax
     mov r11, [rsp]
     mov byte ptr [r11 + 3], r12b
-L_L35:
+L_L42:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe SHORT L_L37
+    jbe SHORT L_L44
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 4]
     mov r12, rcx
@@ -56539,10 +56731,10 @@ L_L35:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 4], al
-L_L37:
+L_L44:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe SHORT L_L39
+    jbe SHORT L_L46
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 5]
     mov r12, rcx
@@ -56551,10 +56743,10 @@ L_L37:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 5], al
-L_L39:
+L_L46:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe SHORT L_L41
+    jbe SHORT L_L48
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 6]
     mov r12, rcx
@@ -56563,10 +56755,10 @@ L_L39:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 6], al
-L_L41:
+L_L48:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe SHORT L_L43
+    jbe SHORT L_L50
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 7]
     shr rcx, 24
@@ -56574,10 +56766,10 @@ L_L41:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 7], al
-L_L43:
+L_L50:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe SHORT L_L45
+    jbe SHORT L_L52
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 8]
     mov rcx, rdx
@@ -56585,10 +56777,10 @@ L_L43:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 8], al
-L_L45:
+L_L52:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe SHORT L_L47
+    jbe SHORT L_L54
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 9]
     mov rcx, rdx
@@ -56597,10 +56789,10 @@ L_L45:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 9], al
-L_L47:
+L_L54:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe SHORT L_L49
+    jbe SHORT L_L56
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 10]
     mov rcx, rdx
@@ -56609,10 +56801,10 @@ L_L47:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 10], al
-L_L49:
+L_L56:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe SHORT L_L51
+    jbe SHORT L_L58
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 11]
     shr rdx, 24
@@ -56620,10 +56812,10 @@ L_L49:
     xor rax, rdx
     mov r11, [rsp]
     mov byte ptr [r11 + 11], al
-L_L51:
+L_L58:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe SHORT L_L53
+    jbe SHORT L_L60
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 12]
     mov rcx, r8
@@ -56631,10 +56823,10 @@ L_L51:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 12], al
-L_L53:
+L_L60:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe SHORT L_L55
+    jbe SHORT L_L62
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 13]
     mov rcx, r8
@@ -56643,10 +56835,10 @@ L_L53:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 13], al
-L_L55:
+L_L62:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe SHORT L_L57
+    jbe SHORT L_L64
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 14]
     mov rcx, r8
@@ -56655,10 +56847,10 @@ L_L55:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 14], al
-L_L57:
+L_L64:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe SHORT L_L59
+    jbe SHORT L_L66
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 15]
     shr r8, 24
@@ -56666,10 +56858,10 @@ L_L57:
     xor rax, r8
     mov r11, [rsp]
     mov byte ptr [r11 + 15], al
-L_L59:
+L_L66:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe SHORT L_L61
+    jbe SHORT L_L68
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 16]
     mov rcx, r9
@@ -56677,10 +56869,10 @@ L_L59:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 16], al
-L_L61:
+L_L68:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe SHORT L_L63
+    jbe SHORT L_L70
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 17]
     mov rcx, r9
@@ -56689,10 +56881,10 @@ L_L61:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 17], al
-L_L63:
+L_L70:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe SHORT L_L65
+    jbe SHORT L_L72
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 18]
     mov rcx, r9
@@ -56701,10 +56893,10 @@ L_L63:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 18], al
-L_L65:
+L_L72:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe SHORT L_L67
+    jbe SHORT L_L74
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 19]
     shr r9, 24
@@ -56712,10 +56904,10 @@ L_L65:
     xor rax, r9
     mov r11, [rsp]
     mov byte ptr [r11 + 19], al
-L_L67:
+L_L74:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe SHORT L_L69
+    jbe SHORT L_L76
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 20]
     mov rcx, rsi
@@ -56723,10 +56915,10 @@ L_L67:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 20], al
-L_L69:
+L_L76:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe SHORT L_L71
+    jbe SHORT L_L78
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 21]
     mov rcx, rsi
@@ -56735,10 +56927,10 @@ L_L69:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 21], al
-L_L71:
+L_L78:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe SHORT L_L73
+    jbe SHORT L_L80
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 22]
     mov rcx, rsi
@@ -56747,10 +56939,10 @@ L_L71:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 22], al
-L_L73:
+L_L80:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe SHORT L_L75
+    jbe SHORT L_L82
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 23]
     shr rsi, 24
@@ -56758,10 +56950,10 @@ L_L73:
     xor rax, rsi
     mov r11, [rsp]
     mov byte ptr [r11 + 23], al
-L_L75:
+L_L82:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe SHORT L_L77
+    jbe SHORT L_L84
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 24]
     mov rcx, rdi
@@ -56769,10 +56961,10 @@ L_L75:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 24], al
-L_L77:
+L_L84:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe SHORT L_L79
+    jbe SHORT L_L86
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 25]
     mov rcx, rdi
@@ -56781,10 +56973,10 @@ L_L77:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 25], al
-L_L79:
+L_L86:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe SHORT L_L81
+    jbe SHORT L_L88
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 26]
     mov rcx, rdi
@@ -56793,10 +56985,10 @@ L_L79:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 26], al
-L_L81:
+L_L88:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe SHORT L_L83
+    jbe SHORT L_L90
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 27]
     shr rdi, 24
@@ -56804,10 +56996,10 @@ L_L81:
     xor rax, rdi
     mov r11, [rsp]
     mov byte ptr [r11 + 27], al
-L_L83:
+L_L90:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe SHORT L_L85
+    jbe SHORT L_L92
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 28]
     mov rcx, rbx
@@ -56815,10 +57007,10 @@ L_L83:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 28], al
-L_L85:
+L_L92:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe SHORT L_L87
+    jbe SHORT L_L94
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 29]
     mov rcx, rbx
@@ -56827,10 +57019,10 @@ L_L85:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 29], al
-L_L87:
+L_L94:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe SHORT L_L89
+    jbe SHORT L_L96
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 30]
     mov rcx, rbx
@@ -56839,10 +57031,10 @@ L_L87:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 30], al
-L_L89:
+L_L96:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe SHORT L_L91
+    jbe SHORT L_L98
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 31]
     shr rbx, 24
@@ -56850,10 +57042,10 @@ L_L89:
     xor rax, rbx
     mov r11, [rsp]
     mov byte ptr [r11 + 31], al
-L_L91:
+L_L98:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe SHORT L_L93
+    jbe SHORT L_L100
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 32]
     mov rcx, rbp
@@ -56861,10 +57053,10 @@ L_L91:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 32], al
-L_L93:
+L_L100:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe SHORT L_L95
+    jbe SHORT L_L102
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 33]
     mov rcx, rbp
@@ -56873,10 +57065,10 @@ L_L93:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 33], al
-L_L95:
+L_L102:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe SHORT L_L97
+    jbe SHORT L_L104
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 34]
     mov rcx, rbp
@@ -56885,10 +57077,10 @@ L_L95:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 34], al
-L_L97:
+L_L104:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe SHORT L_L99
+    jbe SHORT L_L106
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 35]
     shr rbp, 24
@@ -56896,10 +57088,10 @@ L_L97:
     xor rax, rbp
     mov r11, [rsp]
     mov byte ptr [r11 + 35], al
-L_L99:
+L_L106:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe SHORT L_L101
+    jbe SHORT L_L108
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 36]
     mov rcx, qword ptr [rsp + 96]
@@ -56907,10 +57099,10 @@ L_L99:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 36], al
-L_L101:
+L_L108:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe SHORT L_L103
+    jbe SHORT L_L110
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 37]
     mov rcx, qword ptr [rsp + 96]
@@ -56919,10 +57111,10 @@ L_L101:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 37], al
-L_L103:
+L_L110:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe SHORT L_L105
+    jbe SHORT L_L112
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 38]
     mov rcx, qword ptr [rsp + 96]
@@ -56931,10 +57123,10 @@ L_L103:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 38], al
-L_L105:
+L_L112:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe SHORT L_L107
+    jbe SHORT L_L114
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 39]
     mov rcx, qword ptr [rsp + 96]
@@ -56943,10 +57135,10 @@ L_L105:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 39], al
-L_L107:
+L_L114:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe SHORT L_L109
+    jbe SHORT L_L116
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 40]
     mov rcx, qword ptr [rsp + 128]
@@ -56954,10 +57146,10 @@ L_L107:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 40], al
-L_L109:
+L_L116:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe SHORT L_L111
+    jbe SHORT L_L118
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 41]
     mov rcx, qword ptr [rsp + 128]
@@ -56966,10 +57158,10 @@ L_L109:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 41], al
-L_L111:
+L_L118:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe SHORT L_L113
+    jbe SHORT L_L120
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 42]
     mov rcx, qword ptr [rsp + 128]
@@ -56978,10 +57170,10 @@ L_L111:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 42], al
-L_L113:
+L_L120:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe SHORT L_L115
+    jbe SHORT L_L122
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 43]
     mov rcx, qword ptr [rsp + 128]
@@ -56990,10 +57182,10 @@ L_L113:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 43], al
-L_L115:
+L_L122:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe SHORT L_L117
+    jbe SHORT L_L124
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 44]
     mov rcx, qword ptr [rsp + 160]
@@ -57001,10 +57193,10 @@ L_L115:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 44], al
-L_L117:
+L_L124:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe SHORT L_L119
+    jbe SHORT L_L126
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 45]
     mov rcx, qword ptr [rsp + 160]
@@ -57013,10 +57205,10 @@ L_L117:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 45], al
-L_L119:
+L_L126:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe SHORT L_L121
+    jbe SHORT L_L128
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 46]
     mov rcx, qword ptr [rsp + 160]
@@ -57025,10 +57217,10 @@ L_L119:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 46], al
-L_L121:
+L_L128:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe SHORT L_L123
+    jbe SHORT L_L130
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 47]
     mov rcx, qword ptr [rsp + 160]
@@ -57037,10 +57229,10 @@ L_L121:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 47], al
-L_L123:
+L_L130:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe SHORT L_L125
+    jbe SHORT L_L132
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 48]
     mov rcx, r15
@@ -57048,10 +57240,10 @@ L_L123:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 48], al
-L_L125:
+L_L132:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe SHORT L_L127
+    jbe SHORT L_L134
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 49]
     mov rcx, r15
@@ -57060,10 +57252,10 @@ L_L125:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 49], al
-L_L127:
+L_L134:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe SHORT L_L129
+    jbe SHORT L_L136
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 50]
     mov rcx, r15
@@ -57072,10 +57264,10 @@ L_L127:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 50], al
-L_L129:
+L_L136:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe SHORT L_L131
+    jbe SHORT L_L138
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 51]
     shr r15, 24
@@ -57083,10 +57275,10 @@ L_L129:
     xor rax, r15
     mov r11, [rsp]
     mov byte ptr [r11 + 51], al
-L_L131:
+L_L138:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe SHORT L_L133
+    jbe SHORT L_L140
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 52]
     mov rcx, r14
@@ -57094,10 +57286,10 @@ L_L131:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 52], al
-L_L133:
+L_L140:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe SHORT L_L135
+    jbe SHORT L_L142
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 53]
     mov rcx, r14
@@ -57106,10 +57298,10 @@ L_L133:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 53], al
-L_L135:
+L_L142:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe SHORT L_L137
+    jbe SHORT L_L144
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 54]
     mov rcx, r14
@@ -57118,10 +57310,10 @@ L_L135:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 54], al
-L_L137:
+L_L144:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe SHORT L_L139
+    jbe SHORT L_L146
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 55]
     shr r14, 24
@@ -57129,10 +57321,10 @@ L_L137:
     xor rax, r14
     mov r11, [rsp]
     mov byte ptr [r11 + 55], al
-L_L139:
+L_L146:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe SHORT L_L141
+    jbe SHORT L_L148
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 56]
     mov rcx, qword ptr [rsp + 192]
@@ -57140,10 +57332,10 @@ L_L139:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 56], al
-L_L141:
+L_L148:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe SHORT L_L143
+    jbe SHORT L_L150
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 57]
     mov rcx, qword ptr [rsp + 192]
@@ -57152,10 +57344,10 @@ L_L141:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 57], al
-L_L143:
+L_L150:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe SHORT L_L145
+    jbe SHORT L_L152
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 58]
     mov rcx, qword ptr [rsp + 192]
@@ -57164,10 +57356,10 @@ L_L143:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 58], al
-L_L145:
+L_L152:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe SHORT L_L147
+    jbe SHORT L_L154
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 59]
     mov rcx, qword ptr [rsp + 192]
@@ -57176,10 +57368,10 @@ L_L145:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 59], al
-L_L147:
+L_L154:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe SHORT L_L149
+    jbe SHORT L_L156
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 60]
     mov rcx, qword ptr [rsp + 224]
@@ -57187,10 +57379,10 @@ L_L147:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 60], al
-L_L149:
+L_L156:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe SHORT L_L151
+    jbe SHORT L_L158
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 61]
     mov rcx, qword ptr [rsp + 224]
@@ -57199,10 +57391,10 @@ L_L149:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 61], al
-L_L151:
+L_L158:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe SHORT L_L153
+    jbe SHORT L_L160
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 62]
     mov rcx, qword ptr [rsp + 224]
@@ -57211,10 +57403,10 @@ L_L151:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 62], al
-L_L153:
+L_L160:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe SHORT L_L155
+    jbe SHORT L_L162
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 63]
     mov rcx, qword ptr [rsp + 224]
@@ -57223,8 +57415,8 @@ L_L153:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 63], al
-L_L155:
-L_L25:
+L_L162:
+L_L32:
     xor eax, eax
     movdqu xmm6, xmmword ptr [rsp + 1216]
     movdqu xmm7, xmmword ptr [rsp + 1232]
@@ -57249,7 +57441,12 @@ L_L25:
 nvol_chacha_core_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_chacha_core_ssse3 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -57386,8 +57583,8 @@ L_L6:
     mov rbx, qword ptr [rsp + 160]
     mov rbp, qword ptr [rsp + 192]
     mov r12, qword ptr [rsp + 224]
-    mov rdx, qword ptr [rsp + 256]
-    mov r9, qword ptr [rsp + 288]
+    mov r9, qword ptr [rsp + 256]
+    mov rdx, qword ptr [rsp + 288]
     mov rax, qword ptr [rsp + 320]
     mov rcx, qword ptr [rsp + 352]
     mov r8, qword ptr [rsp + 384]
@@ -57406,8 +57603,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 16
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 12
     add r11d, ebx
@@ -57415,8 +57612,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 8
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 7
     add r15d, ebp
@@ -57454,23 +57651,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 704]
-    add r11d, edx
+    add r11d, r9d
     xor r14, r11
     mov r14d, r14d
     rol r14d, 16
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 704], r11
     xor r14, r11
     mov r14d, r14d
     rol r14d, 8
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 7
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 640]
     add r11d, ebp
     xor r14, r11
@@ -57506,23 +57703,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 672]
-    add r11d, edx
+    add r11d, r9d
     xor rdi, r11
     mov edi, edi
     rol edi, 16
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 672], r11
     xor rdi, r11
     mov edi, edi
     rol edi, 8
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 7
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 704]
     add r11d, ebx
     xor r13, r11
@@ -57633,7 +57830,6 @@ L_L8:
     ja NEAR PTR L_L13
     mov rax, qword ptr [rsp + 544]
     mov rcx, qword ptr [rsp + 576]
-    DB 15, 31, 64, 0
 L_L12:
     mov r11, [rsp + 416]
     movd xmm0, r11d
@@ -57673,7 +57869,7 @@ L_L12:
 L_L14:
     paddd xmm2, xmm6
     pxor xmm0, xmm2
-    pshufb xmm0, xmmword ptr [NVOL_K14]
+    pshufb xmm0, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm0
     pxor xmm6, xmm15
@@ -57685,7 +57881,7 @@ L_L14:
     por xmm6, xmm10
     paddd xmm2, xmm6
     pxor xmm0, xmm2
-    pshufb xmm0, xmmword ptr [NVOL_K15]
+    pshufb xmm0, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1088], xmm15
     pxor xmm6, xmm15
@@ -57697,7 +57893,7 @@ L_L14:
     por xmm6, xmm11
     paddd xmm3, xmm7
     pxor xmm1, xmm3
-    pshufb xmm1, xmmword ptr [NVOL_K14]
+    pshufb xmm1, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm1
     pxor xmm7, xmm15
@@ -57709,7 +57905,7 @@ L_L14:
     por xmm7, xmm11
     paddd xmm3, xmm7
     pxor xmm1, xmm3
-    pshufb xmm1, xmmword ptr [NVOL_K15]
+    pshufb xmm1, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1120], xmm15
     pxor xmm7, xmm15
@@ -57721,7 +57917,7 @@ L_L14:
     por xmm7, xmm11
     paddd xmm4, xmm8
     pxor xmm13, xmm4
-    pshufb xmm13, xmmword ptr [NVOL_K14]
+    pshufb xmm13, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm13
     pxor xmm8, xmm15
@@ -57733,7 +57929,7 @@ L_L14:
     por xmm8, xmm11
     paddd xmm4, xmm8
     pxor xmm13, xmm4
-    pshufb xmm13, xmmword ptr [NVOL_K15]
+    pshufb xmm13, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1152], xmm15
     pxor xmm8, xmm15
@@ -57745,7 +57941,7 @@ L_L14:
     por xmm8, xmm11
     paddd xmm5, xmm9
     pxor xmm12, xmm5
-    pshufb xmm12, xmmword ptr [NVOL_K14]
+    pshufb xmm12, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm12
     pxor xmm9, xmm15
@@ -57757,7 +57953,7 @@ L_L14:
     por xmm9, xmm11
     paddd xmm5, xmm9
     pxor xmm12, xmm5
-    pshufb xmm12, xmmword ptr [NVOL_K15]
+    pshufb xmm12, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1184], xmm15
     pxor xmm9, xmm15
@@ -57769,7 +57965,7 @@ L_L14:
     por xmm9, xmm11
     paddd xmm2, xmm7
     pxor xmm12, xmm2
-    pshufb xmm12, xmmword ptr [NVOL_K14]
+    pshufb xmm12, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1152]
     paddd xmm15, xmm12
     pxor xmm7, xmm15
@@ -57781,7 +57977,7 @@ L_L14:
     por xmm7, xmm11
     paddd xmm2, xmm7
     pxor xmm12, xmm2
-    pshufb xmm12, xmmword ptr [NVOL_K15]
+    pshufb xmm12, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm12
     movdqu xmmword ptr [rsp + 1152], xmm15
     pxor xmm7, xmm15
@@ -57793,7 +57989,7 @@ L_L14:
     por xmm7, xmm11
     paddd xmm3, xmm8
     pxor xmm0, xmm3
-    pshufb xmm0, xmmword ptr [NVOL_K14]
+    pshufb xmm0, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1184]
     paddd xmm15, xmm0
     pxor xmm8, xmm15
@@ -57805,7 +58001,7 @@ L_L14:
     por xmm8, xmm11
     paddd xmm3, xmm8
     pxor xmm0, xmm3
-    pshufb xmm0, xmmword ptr [NVOL_K15]
+    pshufb xmm0, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm0
     movdqu xmmword ptr [rsp + 1184], xmm15
     pxor xmm8, xmm15
@@ -57817,7 +58013,7 @@ L_L14:
     por xmm8, xmm11
     paddd xmm4, xmm9
     pxor xmm1, xmm4
-    pshufb xmm1, xmmword ptr [NVOL_K14]
+    pshufb xmm1, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1088]
     paddd xmm15, xmm1
     pxor xmm9, xmm15
@@ -57829,7 +58025,7 @@ L_L14:
     por xmm9, xmm11
     paddd xmm4, xmm9
     pxor xmm1, xmm4
-    pshufb xmm1, xmmword ptr [NVOL_K15]
+    pshufb xmm1, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm1
     movdqu xmmword ptr [rsp + 1088], xmm15
     pxor xmm9, xmm15
@@ -57841,7 +58037,7 @@ L_L14:
     por xmm9, xmm11
     paddd xmm5, xmm6
     pxor xmm13, xmm5
-    pshufb xmm13, xmmword ptr [NVOL_K14]
+    pshufb xmm13, xmmword ptr [NVOL_K15]
     movdqu xmm15, xmmword ptr [rsp + 1120]
     paddd xmm15, xmm13
     pxor xmm6, xmm15
@@ -57853,7 +58049,7 @@ L_L14:
     por xmm6, xmm11
     paddd xmm5, xmm6
     pxor xmm13, xmm5
-    pshufb xmm13, xmmword ptr [NVOL_K15]
+    pshufb xmm13, xmmword ptr [NVOL_K16]
     paddd xmm15, xmm13
     movdqu xmmword ptr [rsp + 1120], xmm15
     pxor xmm6, xmm15
@@ -58060,11 +58256,180 @@ L_L16:
     jbe NEAR PTR L_L12
 L_L18:
 L_L13:
+    movdqa xmm0, xmmword ptr [NVOL_K14]
+    mov r11, [rsp + 160]
+    movd xmm1, r11d
+    pshufd xmm1, xmm1, 0
+    mov r11, [rsp + 192]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    punpckldq xmm1, xmm2
+    mov r11, [rsp + 224]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    mov r11, [rsp + 256]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    punpckldq xmm2, xmm3
+    punpcklqdq xmm1, xmm2
+    mov r11, [rsp + 288]
+    movd xmm2, r11d
+    pshufd xmm2, xmm2, 0
+    mov r11, [rsp + 320]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    punpckldq xmm2, xmm3
+    mov r11, [rsp + 352]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    mov r11, [rsp + 384]
+    movd xmm4, r11d
+    pshufd xmm4, xmm4, 0
+    punpckldq xmm3, xmm4
+    punpcklqdq xmm2, xmm3
     mov r11, [rsp + 64]
     cmp r11, 64
     jb NEAR PTR L_L20
-    DB 15, 31, 68, 0, 0
+    mov edi, 4294967295
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    ja NEAR PTR L_L20
+    mov rax, qword ptr [rsp + 480]
+    mov rcx, qword ptr [rsp + 512]
+    mov rdx, qword ptr [rsp + 544]
+    mov r8, qword ptr [rsp + 576]
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L19:
+    mov r11, [rsp + 416]
+    movd xmm3, r11d
+    pshufd xmm3, xmm3, 0
+    mov r11, [rsp + 448]
+    movd xmm4, r11d
+    pshufd xmm4, xmm4, 0
+    punpckldq xmm3, xmm4
+    movd xmm4, eax
+    pshufd xmm4, xmm4, 0
+    movd xmm5, ecx
+    pshufd xmm5, xmm5, 0
+    punpckldq xmm4, xmm5
+    punpcklqdq xmm3, xmm4
+    movdqa xmm4, xmm0
+    movdqa xmm5, xmm1
+    movdqa xmm6, xmm2
+    movdqa xmm7, xmm3
+    xor edi, edi
+    cmp edi, r8d
+    jae NEAR PTR L_L22
+    DB 15, 31, 0
+L_L21:
+    paddd xmm4, xmm5
+    pxor xmm7, xmm4
+    pshufb xmm7, xmmword ptr [NVOL_K15]
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 12
+    psrld xmm8, 20
+    por xmm5, xmm8
+    paddd xmm4, xmm5
+    pxor xmm7, xmm4
+    pshufb xmm7, xmmword ptr [NVOL_K16]
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 7
+    psrld xmm8, 25
+    por xmm5, xmm8
+    pshufd xmm5, xmm5, 57
+    pshufd xmm6, xmm6, 78
+    pshufd xmm7, xmm7, 147
+    paddd xmm4, xmm5
+    pxor xmm7, xmm4
+    pshufb xmm7, xmmword ptr [NVOL_K15]
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 12
+    psrld xmm8, 20
+    por xmm5, xmm8
+    paddd xmm4, xmm5
+    pxor xmm7, xmm4
+    pshufb xmm7, xmmword ptr [NVOL_K16]
+    paddd xmm6, xmm7
+    movdqa xmm8, xmm5
+    pxor xmm8, xmm6
+    movdqa xmm5, xmm8
+    pslld xmm5, 7
+    psrld xmm8, 25
+    por xmm5, xmm8
+    pshufd xmm5, xmm5, 147
+    pshufd xmm6, xmm6, 78
+    pshufd xmm7, xmm7, 57
+    add rdi, 2
+    cmp edi, r8d
+    jb NEAR PTR L_L21
+L_L22:
+    paddd xmm4, xmm0
+    paddd xmm5, xmm1
+    paddd xmm6, xmm2
+    paddd xmm7, xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11]
+    pxor xmm3, xmm4
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 16]
+    pxor xmm3, xmm5
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 16], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 32]
+    pxor xmm3, xmm6
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 32], xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + 48]
+    pxor xmm3, xmm7
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + 48], xmm3
+    mov r11, [rsp]
+    lea r11, [r11 + 64]
+    mov [rsp], r11
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 64]
+    lea r11, [r11 - 64]
+    mov [rsp + 64], r11
+    mov r11, qword ptr [rsp + 416]
+    add r11d, 1
+    mov [rsp + 416], r11
+    cmp r11d, 1
+    jae SHORT L_L23
+    test edx, edx
+    je SHORT L_L23
+    mov r11, qword ptr [rsp + 448]
+    add r11d, 1
+    mov [rsp + 448], r11
+L_L23:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb SHORT L_L25
+    mov edi, 4294967295
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    jbe NEAR PTR L_L19
+L_L25:
+L_L20:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb NEAR PTR L_L27
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+L_L26:
     mov edi, 1634760805
     mov r13d, 857760878
     mov r14d, 2036477234
@@ -58088,8 +58453,9 @@ L_L19:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L22
-L_L21:
+    jae NEAR PTR L_L29
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L28:
     add edi, r12d
     xor rdx, rdi
     mov edx, edx
@@ -58235,8 +58601,8 @@ L_L21:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L21
-L_L22:
+    jb NEAR PTR L_L28
+L_L29:
     add edi, 1634760805
     add r13d, 857760878
     add r14d, 2036477234
@@ -58370,21 +58736,21 @@ L_L22:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae SHORT L_L23
+    jae SHORT L_L30
     mov r11, [rsp + 544]
     test r11d, r11d
-    je SHORT L_L23
+    je SHORT L_L30
     mov r11, qword ptr [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
-L_L23:
+L_L30:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae NEAR PTR L_L19
-L_L20:
+    jae NEAR PTR L_L26
+L_L27:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe NEAR PTR L_L25
+    jbe NEAR PTR L_L32
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -58408,9 +58774,9 @@ L_L20:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L28
+    jae NEAR PTR L_L35
     DB 15, 31, 128, 0, 0, 0, 0
-L_L27:
+L_L34:
     add eax, r9d
     xor r15, rax
     mov r15d, r15d
@@ -58556,8 +58922,8 @@ L_L27:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L27
-L_L28:
+    jb NEAR PTR L_L34
+L_L35:
     add eax, 1634760805
     add ecx, 857760878
     add edx, 2036477234
@@ -58598,7 +58964,7 @@ L_L28:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe SHORT L_L29
+    jbe SHORT L_L36
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11]
     mov r13, rax
@@ -58606,10 +58972,10 @@ L_L28:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11], r12b
-L_L29:
+L_L36:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe SHORT L_L31
+    jbe SHORT L_L38
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 1]
     mov r13, rax
@@ -58618,10 +58984,10 @@ L_L29:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 1], r12b
-L_L31:
+L_L38:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe SHORT L_L33
+    jbe SHORT L_L40
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 2]
     mov r13, rax
@@ -58630,10 +58996,10 @@ L_L31:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 2], r12b
-L_L33:
+L_L40:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe SHORT L_L35
+    jbe SHORT L_L42
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 3]
     shr rax, 24
@@ -58641,10 +59007,10 @@ L_L33:
     xor r12, rax
     mov r11, [rsp]
     mov byte ptr [r11 + 3], r12b
-L_L35:
+L_L42:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe SHORT L_L37
+    jbe SHORT L_L44
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 4]
     mov r12, rcx
@@ -58652,10 +59018,10 @@ L_L35:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 4], al
-L_L37:
+L_L44:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe SHORT L_L39
+    jbe SHORT L_L46
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 5]
     mov r12, rcx
@@ -58664,10 +59030,10 @@ L_L37:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 5], al
-L_L39:
+L_L46:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe SHORT L_L41
+    jbe SHORT L_L48
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 6]
     mov r12, rcx
@@ -58676,10 +59042,10 @@ L_L39:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 6], al
-L_L41:
+L_L48:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe SHORT L_L43
+    jbe SHORT L_L50
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 7]
     shr rcx, 24
@@ -58687,10 +59053,10 @@ L_L41:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 7], al
-L_L43:
+L_L50:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe SHORT L_L45
+    jbe SHORT L_L52
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 8]
     mov rcx, rdx
@@ -58698,10 +59064,10 @@ L_L43:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 8], al
-L_L45:
+L_L52:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe SHORT L_L47
+    jbe SHORT L_L54
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 9]
     mov rcx, rdx
@@ -58710,10 +59076,10 @@ L_L45:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 9], al
-L_L47:
+L_L54:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe SHORT L_L49
+    jbe SHORT L_L56
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 10]
     mov rcx, rdx
@@ -58722,10 +59088,10 @@ L_L47:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 10], al
-L_L49:
+L_L56:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe SHORT L_L51
+    jbe SHORT L_L58
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 11]
     shr rdx, 24
@@ -58733,10 +59099,10 @@ L_L49:
     xor rax, rdx
     mov r11, [rsp]
     mov byte ptr [r11 + 11], al
-L_L51:
+L_L58:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe SHORT L_L53
+    jbe SHORT L_L60
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 12]
     mov rcx, r8
@@ -58744,10 +59110,10 @@ L_L51:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 12], al
-L_L53:
+L_L60:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe SHORT L_L55
+    jbe SHORT L_L62
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 13]
     mov rcx, r8
@@ -58756,10 +59122,10 @@ L_L53:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 13], al
-L_L55:
+L_L62:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe SHORT L_L57
+    jbe SHORT L_L64
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 14]
     mov rcx, r8
@@ -58768,10 +59134,10 @@ L_L55:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 14], al
-L_L57:
+L_L64:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe SHORT L_L59
+    jbe SHORT L_L66
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 15]
     shr r8, 24
@@ -58779,10 +59145,10 @@ L_L57:
     xor rax, r8
     mov r11, [rsp]
     mov byte ptr [r11 + 15], al
-L_L59:
+L_L66:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe SHORT L_L61
+    jbe SHORT L_L68
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 16]
     mov rcx, r9
@@ -58790,10 +59156,10 @@ L_L59:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 16], al
-L_L61:
+L_L68:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe SHORT L_L63
+    jbe SHORT L_L70
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 17]
     mov rcx, r9
@@ -58802,10 +59168,10 @@ L_L61:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 17], al
-L_L63:
+L_L70:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe SHORT L_L65
+    jbe SHORT L_L72
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 18]
     mov rcx, r9
@@ -58814,10 +59180,10 @@ L_L63:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 18], al
-L_L65:
+L_L72:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe SHORT L_L67
+    jbe SHORT L_L74
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 19]
     shr r9, 24
@@ -58825,10 +59191,10 @@ L_L65:
     xor rax, r9
     mov r11, [rsp]
     mov byte ptr [r11 + 19], al
-L_L67:
+L_L74:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe SHORT L_L69
+    jbe SHORT L_L76
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 20]
     mov rcx, rsi
@@ -58836,10 +59202,10 @@ L_L67:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 20], al
-L_L69:
+L_L76:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe SHORT L_L71
+    jbe SHORT L_L78
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 21]
     mov rcx, rsi
@@ -58848,10 +59214,10 @@ L_L69:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 21], al
-L_L71:
+L_L78:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe SHORT L_L73
+    jbe SHORT L_L80
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 22]
     mov rcx, rsi
@@ -58860,10 +59226,10 @@ L_L71:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 22], al
-L_L73:
+L_L80:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe SHORT L_L75
+    jbe SHORT L_L82
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 23]
     shr rsi, 24
@@ -58871,10 +59237,10 @@ L_L73:
     xor rax, rsi
     mov r11, [rsp]
     mov byte ptr [r11 + 23], al
-L_L75:
+L_L82:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe SHORT L_L77
+    jbe SHORT L_L84
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 24]
     mov rcx, rdi
@@ -58882,10 +59248,10 @@ L_L75:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 24], al
-L_L77:
+L_L84:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe SHORT L_L79
+    jbe SHORT L_L86
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 25]
     mov rcx, rdi
@@ -58894,10 +59260,10 @@ L_L77:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 25], al
-L_L79:
+L_L86:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe SHORT L_L81
+    jbe SHORT L_L88
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 26]
     mov rcx, rdi
@@ -58906,10 +59272,10 @@ L_L79:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 26], al
-L_L81:
+L_L88:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe SHORT L_L83
+    jbe SHORT L_L90
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 27]
     shr rdi, 24
@@ -58917,10 +59283,10 @@ L_L81:
     xor rax, rdi
     mov r11, [rsp]
     mov byte ptr [r11 + 27], al
-L_L83:
+L_L90:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe SHORT L_L85
+    jbe SHORT L_L92
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 28]
     mov rcx, rbx
@@ -58928,10 +59294,10 @@ L_L83:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 28], al
-L_L85:
+L_L92:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe SHORT L_L87
+    jbe SHORT L_L94
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 29]
     mov rcx, rbx
@@ -58940,10 +59306,10 @@ L_L85:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 29], al
-L_L87:
+L_L94:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe SHORT L_L89
+    jbe SHORT L_L96
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 30]
     mov rcx, rbx
@@ -58952,10 +59318,10 @@ L_L87:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 30], al
-L_L89:
+L_L96:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe SHORT L_L91
+    jbe SHORT L_L98
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 31]
     shr rbx, 24
@@ -58963,10 +59329,10 @@ L_L89:
     xor rax, rbx
     mov r11, [rsp]
     mov byte ptr [r11 + 31], al
-L_L91:
+L_L98:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe SHORT L_L93
+    jbe SHORT L_L100
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 32]
     mov rcx, rbp
@@ -58974,10 +59340,10 @@ L_L91:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 32], al
-L_L93:
+L_L100:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe SHORT L_L95
+    jbe SHORT L_L102
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 33]
     mov rcx, rbp
@@ -58986,10 +59352,10 @@ L_L93:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 33], al
-L_L95:
+L_L102:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe SHORT L_L97
+    jbe SHORT L_L104
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 34]
     mov rcx, rbp
@@ -58998,10 +59364,10 @@ L_L95:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 34], al
-L_L97:
+L_L104:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe SHORT L_L99
+    jbe SHORT L_L106
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 35]
     shr rbp, 24
@@ -59009,10 +59375,10 @@ L_L97:
     xor rax, rbp
     mov r11, [rsp]
     mov byte ptr [r11 + 35], al
-L_L99:
+L_L106:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe SHORT L_L101
+    jbe SHORT L_L108
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 36]
     mov rcx, qword ptr [rsp + 96]
@@ -59020,10 +59386,10 @@ L_L99:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 36], al
-L_L101:
+L_L108:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe SHORT L_L103
+    jbe SHORT L_L110
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 37]
     mov rcx, qword ptr [rsp + 96]
@@ -59032,10 +59398,10 @@ L_L101:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 37], al
-L_L103:
+L_L110:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe SHORT L_L105
+    jbe SHORT L_L112
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 38]
     mov rcx, qword ptr [rsp + 96]
@@ -59044,10 +59410,10 @@ L_L103:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 38], al
-L_L105:
+L_L112:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe SHORT L_L107
+    jbe SHORT L_L114
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 39]
     mov rcx, qword ptr [rsp + 96]
@@ -59056,10 +59422,10 @@ L_L105:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 39], al
-L_L107:
+L_L114:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe SHORT L_L109
+    jbe SHORT L_L116
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 40]
     mov rcx, qword ptr [rsp + 128]
@@ -59067,10 +59433,10 @@ L_L107:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 40], al
-L_L109:
+L_L116:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe SHORT L_L111
+    jbe SHORT L_L118
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 41]
     mov rcx, qword ptr [rsp + 128]
@@ -59079,10 +59445,10 @@ L_L109:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 41], al
-L_L111:
+L_L118:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe SHORT L_L113
+    jbe SHORT L_L120
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 42]
     mov rcx, qword ptr [rsp + 128]
@@ -59091,10 +59457,10 @@ L_L111:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 42], al
-L_L113:
+L_L120:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe SHORT L_L115
+    jbe SHORT L_L122
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 43]
     mov rcx, qword ptr [rsp + 128]
@@ -59103,10 +59469,10 @@ L_L113:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 43], al
-L_L115:
+L_L122:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe SHORT L_L117
+    jbe SHORT L_L124
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 44]
     mov rcx, qword ptr [rsp + 160]
@@ -59114,10 +59480,10 @@ L_L115:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 44], al
-L_L117:
+L_L124:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe SHORT L_L119
+    jbe SHORT L_L126
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 45]
     mov rcx, qword ptr [rsp + 160]
@@ -59126,10 +59492,10 @@ L_L117:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 45], al
-L_L119:
+L_L126:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe SHORT L_L121
+    jbe SHORT L_L128
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 46]
     mov rcx, qword ptr [rsp + 160]
@@ -59138,10 +59504,10 @@ L_L119:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 46], al
-L_L121:
+L_L128:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe SHORT L_L123
+    jbe SHORT L_L130
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 47]
     mov rcx, qword ptr [rsp + 160]
@@ -59150,10 +59516,10 @@ L_L121:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 47], al
-L_L123:
+L_L130:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe SHORT L_L125
+    jbe SHORT L_L132
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 48]
     mov rcx, r15
@@ -59161,10 +59527,10 @@ L_L123:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 48], al
-L_L125:
+L_L132:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe SHORT L_L127
+    jbe SHORT L_L134
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 49]
     mov rcx, r15
@@ -59173,10 +59539,10 @@ L_L125:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 49], al
-L_L127:
+L_L134:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe SHORT L_L129
+    jbe SHORT L_L136
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 50]
     mov rcx, r15
@@ -59185,10 +59551,10 @@ L_L127:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 50], al
-L_L129:
+L_L136:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe SHORT L_L131
+    jbe SHORT L_L138
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 51]
     shr r15, 24
@@ -59196,10 +59562,10 @@ L_L129:
     xor rax, r15
     mov r11, [rsp]
     mov byte ptr [r11 + 51], al
-L_L131:
+L_L138:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe SHORT L_L133
+    jbe SHORT L_L140
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 52]
     mov rcx, r14
@@ -59207,10 +59573,10 @@ L_L131:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 52], al
-L_L133:
+L_L140:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe SHORT L_L135
+    jbe SHORT L_L142
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 53]
     mov rcx, r14
@@ -59219,10 +59585,10 @@ L_L133:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 53], al
-L_L135:
+L_L142:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe SHORT L_L137
+    jbe SHORT L_L144
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 54]
     mov rcx, r14
@@ -59231,10 +59597,10 @@ L_L135:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 54], al
-L_L137:
+L_L144:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe SHORT L_L139
+    jbe SHORT L_L146
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 55]
     shr r14, 24
@@ -59242,10 +59608,10 @@ L_L137:
     xor rax, r14
     mov r11, [rsp]
     mov byte ptr [r11 + 55], al
-L_L139:
+L_L146:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe SHORT L_L141
+    jbe SHORT L_L148
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 56]
     mov rcx, qword ptr [rsp + 192]
@@ -59253,10 +59619,10 @@ L_L139:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 56], al
-L_L141:
+L_L148:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe SHORT L_L143
+    jbe SHORT L_L150
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 57]
     mov rcx, qword ptr [rsp + 192]
@@ -59265,10 +59631,10 @@ L_L141:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 57], al
-L_L143:
+L_L150:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe SHORT L_L145
+    jbe SHORT L_L152
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 58]
     mov rcx, qword ptr [rsp + 192]
@@ -59277,10 +59643,10 @@ L_L143:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 58], al
-L_L145:
+L_L152:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe SHORT L_L147
+    jbe SHORT L_L154
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 59]
     mov rcx, qword ptr [rsp + 192]
@@ -59289,10 +59655,10 @@ L_L145:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 59], al
-L_L147:
+L_L154:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe SHORT L_L149
+    jbe SHORT L_L156
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 60]
     mov rcx, qword ptr [rsp + 224]
@@ -59300,10 +59666,10 @@ L_L147:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 60], al
-L_L149:
+L_L156:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe SHORT L_L151
+    jbe SHORT L_L158
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 61]
     mov rcx, qword ptr [rsp + 224]
@@ -59312,10 +59678,10 @@ L_L149:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 61], al
-L_L151:
+L_L158:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe SHORT L_L153
+    jbe SHORT L_L160
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 62]
     mov rcx, qword ptr [rsp + 224]
@@ -59324,10 +59690,10 @@ L_L151:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 62], al
-L_L153:
+L_L160:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe SHORT L_L155
+    jbe SHORT L_L162
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 63]
     mov rcx, qword ptr [rsp + 224]
@@ -59336,8 +59702,8 @@ L_L153:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 63], al
-L_L155:
-L_L25:
+L_L162:
+L_L32:
     xor eax, eax
     movdqu xmm6, xmmword ptr [rsp + 1216]
     movdqu xmm7, xmmword ptr [rsp + 1232]
@@ -59366,8 +59732,7 @@ nvol_chacha_core_ssse3 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
 nvol_chacha_core_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -59504,8 +59869,8 @@ L_L6:
     mov rbx, qword ptr [rsp + 160]
     mov rbp, qword ptr [rsp + 192]
     mov r12, qword ptr [rsp + 224]
-    mov rdx, qword ptr [rsp + 256]
-    mov r9, qword ptr [rsp + 288]
+    mov r9, qword ptr [rsp + 256]
+    mov rdx, qword ptr [rsp + 288]
     mov rax, qword ptr [rsp + 320]
     mov rcx, qword ptr [rsp + 352]
     mov r8, qword ptr [rsp + 384]
@@ -59524,8 +59889,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 16
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 12
     add r11d, ebx
@@ -59533,8 +59898,8 @@ L_L10:
     xor rsi, r11
     mov esi, esi
     rol esi, 8
-    add r9d, esi
-    xor rbx, r9
+    add edx, esi
+    xor rbx, rdx
     mov ebx, ebx
     rol ebx, 7
     add r15d, ebp
@@ -59572,23 +59937,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 704]
-    add r11d, edx
+    add r11d, r9d
     xor r14, r11
     mov r14d, r14d
     rol r14d, 16
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 704], r11
     xor r14, r11
     mov r14d, r14d
     rol r14d, 8
     add r8d, r14d
-    xor rdx, r8
-    mov edx, edx
-    rol edx, 7
+    xor r9, r8
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 640]
     add r11d, ebp
     xor r14, r11
@@ -59624,23 +59989,23 @@ L_L10:
     mov r12d, r12d
     rol r12d, 7
     mov r11, qword ptr [rsp + 672]
-    add r11d, edx
+    add r11d, r9d
     xor rdi, r11
     mov edi, edi
     rol edi, 16
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 12
-    add r11d, edx
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 12
+    add r11d, r9d
     mov [rsp + 672], r11
     xor rdi, r11
     mov edi, edi
     rol edi, 8
-    add r9d, edi
-    xor rdx, r9
-    mov edx, edx
-    rol edx, 7
+    add edx, edi
+    xor r9, rdx
+    mov r9d, r9d
+    rol r9d, 7
     mov r11, qword ptr [rsp + 704]
     add r11d, ebx
     xor r13, r11
@@ -59692,13 +60057,13 @@ L_L8:
     mov qword ptr [rsp + 32], r11
     mov r11, qword ptr [rsp + 64]
     mov qword ptr [rsp + 64], r11
-    vmovdqa ymm15, ymmword ptr [NVOL_K16]
-    vmovdqu ymmword ptr [rsp + 96], ymm15
     vmovdqa ymm15, ymmword ptr [NVOL_K17]
-    vmovdqu ymmword ptr [rsp + 128], ymm15
+    vmovdqu ymmword ptr [rsp + 96], ymm15
     vmovdqa ymm15, ymmword ptr [NVOL_K18]
-    vmovdqu ymmword ptr [rsp + 608], ymm15
+    vmovdqu ymmword ptr [rsp + 128], ymm15
     vmovdqa ymm15, ymmword ptr [NVOL_K19]
+    vmovdqu ymmword ptr [rsp + 608], ymm15
+    vmovdqa ymm15, ymmword ptr [NVOL_K20]
     vmovdqu ymmword ptr [rsp + 640], ymm15
     mov r11, [rsp + 160]
     vmovd xmm15, r11d
@@ -59740,7 +60105,7 @@ L_L8:
     vmovd xmm15, r11d
     vpbroadcastd ymm15, xmm15
     vmovdqu ymmword ptr [rsp + 960], ymm15
-    vmovdqa ymm15, ymmword ptr [NVOL_K20]
+    vmovdqa ymm15, ymmword ptr [NVOL_K21]
     vmovdqu ymmword ptr [rsp + 992], ymm15
     mov r11, [rsp + 64]
     cmp r11, 512
@@ -59751,8 +60116,7 @@ L_L8:
     ja NEAR PTR L_L13
     mov rax, qword ptr [rsp + 544]
     mov rcx, qword ptr [rsp + 576]
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 144
+    DB 102, 15, 31, 68, 0, 0
 L_L12:
     mov r11, [rsp + 416]
     vmovd xmm0, r11d
@@ -59791,7 +60155,7 @@ L_L12:
 L_L14:
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
-    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K21]
+    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm0
     vpxor ymm6, ymm6, ymm15
@@ -59800,7 +60164,7 @@ L_L14:
     vpor ymm6, ymm12, ymm13
     vpaddd ymm2, ymm2, ymm6
     vpxor ymm0, ymm0, ymm2
-    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
+    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu ymmword ptr [rsp + 1088], ymm15
     vpxor ymm6, ymm6, ymm15
@@ -59809,7 +60173,7 @@ L_L14:
     vpor ymm6, ymm12, ymm13
     vpaddd ymm3, ymm3, ymm7
     vpxor ymm1, ymm1, ymm3
-    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K21]
+    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm1
     vpxor ymm7, ymm7, ymm15
@@ -59818,7 +60182,7 @@ L_L14:
     vpor ymm7, ymm12, ymm13
     vpaddd ymm3, ymm3, ymm7
     vpxor ymm1, ymm1, ymm3
-    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
+    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu ymmword ptr [rsp + 1120], ymm15
     vpxor ymm7, ymm7, ymm15
@@ -59827,7 +60191,7 @@ L_L14:
     vpor ymm7, ymm12, ymm13
     vpaddd ymm4, ymm4, ymm8
     vpxor ymm10, ymm10, ymm4
-    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K21]
+    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm10
     vpxor ymm8, ymm8, ymm15
@@ -59836,7 +60200,7 @@ L_L14:
     vpor ymm8, ymm12, ymm13
     vpaddd ymm4, ymm4, ymm8
     vpxor ymm10, ymm10, ymm4
-    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
+    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu ymmword ptr [rsp + 1152], ymm15
     vpxor ymm8, ymm8, ymm15
@@ -59845,7 +60209,7 @@ L_L14:
     vpor ymm8, ymm12, ymm13
     vpaddd ymm5, ymm5, ymm9
     vpxor ymm11, ymm11, ymm5
-    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K21]
+    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm11
     vpxor ymm9, ymm9, ymm15
@@ -59854,7 +60218,7 @@ L_L14:
     vpor ymm9, ymm12, ymm13
     vpaddd ymm5, ymm5, ymm9
     vpxor ymm11, ymm11, ymm5
-    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
+    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu ymmword ptr [rsp + 1184], ymm15
     vpxor ymm9, ymm9, ymm15
@@ -59863,7 +60227,7 @@ L_L14:
     vpor ymm9, ymm12, ymm13
     vpaddd ymm2, ymm2, ymm7
     vpxor ymm11, ymm11, ymm2
-    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K21]
+    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1152]
     vpaddd ymm15, ymm15, ymm11
     vpxor ymm7, ymm7, ymm15
@@ -59872,7 +60236,7 @@ L_L14:
     vpor ymm7, ymm12, ymm13
     vpaddd ymm2, ymm2, ymm7
     vpxor ymm11, ymm11, ymm2
-    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K22]
+    vpshufb ymm11, ymm11, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm11
     vmovdqu ymmword ptr [rsp + 1152], ymm15
     vpxor ymm7, ymm7, ymm15
@@ -59881,7 +60245,7 @@ L_L14:
     vpor ymm7, ymm12, ymm13
     vpaddd ymm3, ymm3, ymm8
     vpxor ymm0, ymm0, ymm3
-    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K21]
+    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1184]
     vpaddd ymm15, ymm15, ymm0
     vpxor ymm8, ymm8, ymm15
@@ -59890,7 +60254,7 @@ L_L14:
     vpor ymm8, ymm12, ymm13
     vpaddd ymm3, ymm3, ymm8
     vpxor ymm0, ymm0, ymm3
-    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K22]
+    vpshufb ymm0, ymm0, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm0
     vmovdqu ymmword ptr [rsp + 1184], ymm15
     vpxor ymm8, ymm8, ymm15
@@ -59899,7 +60263,7 @@ L_L14:
     vpor ymm8, ymm12, ymm13
     vpaddd ymm4, ymm4, ymm9
     vpxor ymm1, ymm1, ymm4
-    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K21]
+    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1088]
     vpaddd ymm15, ymm15, ymm1
     vpxor ymm9, ymm9, ymm15
@@ -59908,7 +60272,7 @@ L_L14:
     vpor ymm9, ymm12, ymm13
     vpaddd ymm4, ymm4, ymm9
     vpxor ymm1, ymm1, ymm4
-    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K22]
+    vpshufb ymm1, ymm1, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm1
     vmovdqu ymmword ptr [rsp + 1088], ymm15
     vpxor ymm9, ymm9, ymm15
@@ -59917,7 +60281,7 @@ L_L14:
     vpor ymm9, ymm12, ymm13
     vpaddd ymm5, ymm5, ymm6
     vpxor ymm10, ymm10, ymm5
-    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K21]
+    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
     vmovdqu ymm15, ymmword ptr [rsp + 1120]
     vpaddd ymm15, ymm15, ymm10
     vpxor ymm6, ymm6, ymm15
@@ -59926,7 +60290,7 @@ L_L14:
     vpor ymm6, ymm12, ymm13
     vpaddd ymm5, ymm5, ymm6
     vpxor ymm10, ymm10, ymm5
-    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K22]
+    vpshufb ymm10, ymm10, ymmword ptr [NVOL_K23]
     vpaddd ymm15, ymm15, ymm10
     vmovdqu ymmword ptr [rsp + 1120], ymm15
     vpxor ymm6, ymm6, ymm15
@@ -60114,11 +60478,198 @@ L_L16:
     jbe NEAR PTR L_L12
 L_L18:
 L_L13:
+    vmovdqa ymm0, ymmword ptr [NVOL_K24]
+    mov r11, [rsp + 160]
+    vmovd xmm1, r11d
+    vpbroadcastd ymm1, xmm1
+    mov r11, [rsp + 192]
+    vmovd xmm2, r11d
+    vpbroadcastd ymm2, xmm2
+    vpunpckldq ymm1, ymm1, ymm2
+    mov r11, [rsp + 224]
+    vmovd xmm2, r11d
+    vpbroadcastd ymm2, xmm2
+    mov r11, [rsp + 256]
+    vmovd xmm3, r11d
+    vpbroadcastd ymm3, xmm3
+    vpunpckldq ymm2, ymm2, ymm3
+    vpunpcklqdq ymm1, ymm1, ymm2
+    mov r11, [rsp + 288]
+    vmovd xmm2, r11d
+    vpbroadcastd ymm2, xmm2
+    mov r11, [rsp + 320]
+    vmovd xmm3, r11d
+    vpbroadcastd ymm3, xmm3
+    vpunpckldq ymm2, ymm2, ymm3
+    mov r11, [rsp + 352]
+    vmovd xmm3, r11d
+    vpbroadcastd ymm3, xmm3
+    mov r11, [rsp + 384]
+    vmovd xmm4, r11d
+    vpbroadcastd ymm4, xmm4
+    vpunpckldq ymm3, ymm3, ymm4
+    vpunpcklqdq ymm2, ymm2, ymm3
+    vmovdqa ymm3, ymmword ptr [NVOL_K25]
     mov r11, [rsp + 64]
     cmp r11, 64
     jb NEAR PTR L_L20
-    DB 15, 31, 128, 0, 0, 0, 0
+    mov edi, 4294967294
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    ja NEAR PTR L_L20
+    mov rax, qword ptr [rsp + 480]
+    mov rcx, qword ptr [rsp + 512]
+    mov rdx, qword ptr [rsp + 544]
+    mov r8, qword ptr [rsp + 576]
+    DB 144
 L_L19:
+    mov r11, [rsp + 416]
+    vmovd xmm4, r11d
+    vpbroadcastd ymm4, xmm4
+    mov r11, [rsp + 448]
+    vmovd xmm5, r11d
+    vpbroadcastd ymm5, xmm5
+    vpunpckldq ymm4, ymm4, ymm5
+    vmovd xmm5, eax
+    vpbroadcastd ymm5, xmm5
+    vmovd xmm6, ecx
+    vpbroadcastd ymm6, xmm6
+    vpunpckldq ymm5, ymm5, ymm6
+    vpunpcklqdq ymm4, ymm4, ymm5
+    vpaddd ymm4, ymm4, ymm3
+    vmovdqa ymm5, ymm0
+    vmovdqa ymm6, ymm1
+    vmovdqa ymm7, ymm2
+    vmovdqa ymm8, ymm4
+    xor edi, edi
+    cmp edi, r8d
+    jae NEAR PTR L_L22
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L21:
+    vpaddd ymm5, ymm5, ymm6
+    vpxor ymm9, ymm8, ymm5
+    vpshufb ymm8, ymm9, ymmword ptr [NVOL_K22]
+    vpaddd ymm7, ymm7, ymm8
+    vpxor ymm9, ymm6, ymm7
+    vpslld ymm10, ymm9, 12
+    vpsrld ymm9, ymm9, 20
+    vpor ymm6, ymm10, ymm9
+    vpaddd ymm5, ymm5, ymm6
+    vpxor ymm9, ymm8, ymm5
+    vpshufb ymm8, ymm9, ymmword ptr [NVOL_K23]
+    vpaddd ymm7, ymm7, ymm8
+    vpxor ymm9, ymm6, ymm7
+    vpslld ymm10, ymm9, 7
+    vpsrld ymm9, ymm9, 25
+    vpor ymm6, ymm10, ymm9
+    vpshufd ymm6, ymm6, 57
+    vpshufd ymm7, ymm7, 78
+    vpshufd ymm8, ymm8, 147
+    vpaddd ymm5, ymm5, ymm6
+    vpxor ymm9, ymm8, ymm5
+    vpshufb ymm8, ymm9, ymmword ptr [NVOL_K22]
+    vpaddd ymm7, ymm7, ymm8
+    vpxor ymm9, ymm6, ymm7
+    vpslld ymm10, ymm9, 12
+    vpsrld ymm9, ymm9, 20
+    vpor ymm6, ymm10, ymm9
+    vpaddd ymm5, ymm5, ymm6
+    vpxor ymm9, ymm8, ymm5
+    vpshufb ymm8, ymm9, ymmword ptr [NVOL_K23]
+    vpaddd ymm7, ymm7, ymm8
+    vpxor ymm9, ymm6, ymm7
+    vpslld ymm10, ymm9, 7
+    vpsrld ymm9, ymm9, 25
+    vpor ymm6, ymm10, ymm9
+    vpshufd ymm6, ymm6, 147
+    vpshufd ymm7, ymm7, 78
+    vpshufd ymm8, ymm8, 57
+    add rdi, 2
+    cmp edi, r8d
+    jb NEAR PTR L_L21
+L_L22:
+    vpaddd ymm5, ymm5, ymm0
+    vpaddd ymm6, ymm6, ymm1
+    vpaddd ymm7, ymm7, ymm2
+    vpaddd ymm4, ymm8, ymm4
+    vperm2i128 ymm8, ymm5, ymm6, 32
+    mov r11, [rsp + 32]
+    vpxor ymm8, ymm8, ymmword ptr [r11]
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11], ymm8
+    vperm2i128 ymm8, ymm7, ymm4, 32
+    mov r11, [rsp + 32]
+    vpxor ymm8, ymm8, ymmword ptr [r11 + 32]
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11 + 32], ymm8
+    mov r11, [rsp + 64]
+    cmp r11, 128
+    jb NEAR PTR L_L23
+    vperm2i128 ymm5, ymm5, ymm6, 49
+    mov r11, [rsp + 32]
+    vpxor ymm5, ymm5, ymmword ptr [r11 + 64]
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11 + 64], ymm5
+    vperm2i128 ymm4, ymm7, ymm4, 49
+    mov r11, [rsp + 32]
+    vpxor ymm4, ymm4, ymmword ptr [r11 + 96]
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11 + 96], ymm4
+    mov r11, [rsp]
+    lea r11, [r11 + 64]
+    mov [rsp], r11
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 64]
+    lea r11, [r11 - 64]
+    mov [rsp + 64], r11
+    mov r11, qword ptr [rsp + 416]
+    add r11d, 1
+    mov [rsp + 416], r11
+    cmp r11d, 1
+    jae SHORT L_L25
+    test edx, edx
+    je SHORT L_L25
+    mov r11, qword ptr [rsp + 448]
+    add r11d, 1
+    mov [rsp + 448], r11
+L_L25:
+L_L23:
+    mov r11, [rsp]
+    lea r11, [r11 + 64]
+    mov [rsp], r11
+    mov r11, [rsp + 32]
+    lea r11, [r11 + 64]
+    mov [rsp + 32], r11
+    mov r11, [rsp + 64]
+    lea r11, [r11 - 64]
+    mov [rsp + 64], r11
+    mov r11, qword ptr [rsp + 416]
+    add r11d, 1
+    mov [rsp + 416], r11
+    cmp r11d, 1
+    jae SHORT L_L27
+    test edx, edx
+    je SHORT L_L27
+    mov r11, qword ptr [rsp + 448]
+    add r11d, 1
+    mov [rsp + 448], r11
+L_L27:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb SHORT L_L29
+    mov edi, 4294967294
+    mov r11, [rsp + 416]
+    cmp r11d, edi
+    jbe NEAR PTR L_L19
+L_L29:
+L_L20:
+    mov r11, [rsp + 64]
+    cmp r11, 64
+    jb NEAR PTR L_L31
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L30:
     mov edi, 1634760805
     mov r13d, 857760878
     mov r14d, 2036477234
@@ -60142,8 +60693,8 @@ L_L19:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L22
-L_L21:
+    jae NEAR PTR L_L33
+L_L32:
     add edi, r12d
     xor rdx, rdi
     mov edx, edx
@@ -60289,8 +60840,8 @@ L_L21:
     mov [rsp + 640], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L21
-L_L22:
+    jb NEAR PTR L_L32
+L_L33:
     add edi, 1634760805
     add r13d, 857760878
     add r14d, 2036477234
@@ -60424,21 +60975,21 @@ L_L22:
     add r11d, 1
     mov [rsp + 416], r11
     cmp r11d, 1
-    jae SHORT L_L23
+    jae SHORT L_L34
     mov r11, [rsp + 544]
     test r11d, r11d
-    je SHORT L_L23
+    je SHORT L_L34
     mov r11, qword ptr [rsp + 448]
     add r11d, 1
     mov [rsp + 448], r11
-L_L23:
+L_L34:
     mov r11, [rsp + 64]
     cmp r11, 64
-    jae NEAR PTR L_L19
-L_L20:
+    jae NEAR PTR L_L30
+L_L31:
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe NEAR PTR L_L25
+    jbe NEAR PTR L_L36
     mov eax, 1634760805
     mov ecx, 857760878
     mov edx, 2036477234
@@ -60462,9 +61013,9 @@ L_L20:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jae NEAR PTR L_L28
+    jae NEAR PTR L_L39
     DB 15, 31, 128, 0, 0, 0, 0
-L_L27:
+L_L38:
     add eax, r9d
     xor r15, rax
     mov r15d, r15d
@@ -60610,8 +61161,8 @@ L_L27:
     mov [rsp + 608], r11
     mov r10, [rsp + 576]
     cmp r11d, r10d
-    jb NEAR PTR L_L27
-L_L28:
+    jb NEAR PTR L_L38
+L_L39:
     add eax, 1634760805
     add ecx, 857760878
     add edx, 2036477234
@@ -60652,7 +61203,7 @@ L_L28:
     mov [rsp + 224], r11
     mov r11, [rsp + 64]
     cmp r11, 0
-    jbe SHORT L_L29
+    jbe SHORT L_L40
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11]
     mov r13, rax
@@ -60660,10 +61211,10 @@ L_L28:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11], r12b
-L_L29:
+L_L40:
     mov r11, [rsp + 64]
     cmp r11, 1
-    jbe SHORT L_L31
+    jbe SHORT L_L42
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 1]
     mov r13, rax
@@ -60672,10 +61223,10 @@ L_L29:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 1], r12b
-L_L31:
+L_L42:
     mov r11, [rsp + 64]
     cmp r11, 2
-    jbe SHORT L_L33
+    jbe SHORT L_L44
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 2]
     mov r13, rax
@@ -60684,10 +61235,10 @@ L_L31:
     xor r12, r13
     mov r11, [rsp]
     mov byte ptr [r11 + 2], r12b
-L_L33:
+L_L44:
     mov r11, [rsp + 64]
     cmp r11, 3
-    jbe SHORT L_L35
+    jbe SHORT L_L46
     mov r11, [rsp + 32]
     movzx r12d, byte ptr [r11 + 3]
     shr rax, 24
@@ -60695,10 +61246,10 @@ L_L33:
     xor r12, rax
     mov r11, [rsp]
     mov byte ptr [r11 + 3], r12b
-L_L35:
+L_L46:
     mov r11, [rsp + 64]
     cmp r11, 4
-    jbe SHORT L_L37
+    jbe SHORT L_L48
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 4]
     mov r12, rcx
@@ -60706,10 +61257,10 @@ L_L35:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 4], al
-L_L37:
+L_L48:
     mov r11, [rsp + 64]
     cmp r11, 5
-    jbe SHORT L_L39
+    jbe SHORT L_L50
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 5]
     mov r12, rcx
@@ -60718,10 +61269,10 @@ L_L37:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 5], al
-L_L39:
+L_L50:
     mov r11, [rsp + 64]
     cmp r11, 6
-    jbe SHORT L_L41
+    jbe SHORT L_L52
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 6]
     mov r12, rcx
@@ -60730,10 +61281,10 @@ L_L39:
     xor rax, r12
     mov r11, [rsp]
     mov byte ptr [r11 + 6], al
-L_L41:
+L_L52:
     mov r11, [rsp + 64]
     cmp r11, 7
-    jbe SHORT L_L43
+    jbe SHORT L_L54
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 7]
     shr rcx, 24
@@ -60741,10 +61292,10 @@ L_L41:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 7], al
-L_L43:
+L_L54:
     mov r11, [rsp + 64]
     cmp r11, 8
-    jbe SHORT L_L45
+    jbe SHORT L_L56
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 8]
     mov rcx, rdx
@@ -60752,10 +61303,10 @@ L_L43:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 8], al
-L_L45:
+L_L56:
     mov r11, [rsp + 64]
     cmp r11, 9
-    jbe SHORT L_L47
+    jbe SHORT L_L58
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 9]
     mov rcx, rdx
@@ -60764,10 +61315,10 @@ L_L45:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 9], al
-L_L47:
+L_L58:
     mov r11, [rsp + 64]
     cmp r11, 10
-    jbe SHORT L_L49
+    jbe SHORT L_L60
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 10]
     mov rcx, rdx
@@ -60776,10 +61327,10 @@ L_L47:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 10], al
-L_L49:
+L_L60:
     mov r11, [rsp + 64]
     cmp r11, 11
-    jbe SHORT L_L51
+    jbe SHORT L_L62
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 11]
     shr rdx, 24
@@ -60787,10 +61338,10 @@ L_L49:
     xor rax, rdx
     mov r11, [rsp]
     mov byte ptr [r11 + 11], al
-L_L51:
+L_L62:
     mov r11, [rsp + 64]
     cmp r11, 12
-    jbe SHORT L_L53
+    jbe SHORT L_L64
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 12]
     mov rcx, r8
@@ -60798,10 +61349,10 @@ L_L51:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 12], al
-L_L53:
+L_L64:
     mov r11, [rsp + 64]
     cmp r11, 13
-    jbe SHORT L_L55
+    jbe SHORT L_L66
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 13]
     mov rcx, r8
@@ -60810,10 +61361,10 @@ L_L53:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 13], al
-L_L55:
+L_L66:
     mov r11, [rsp + 64]
     cmp r11, 14
-    jbe SHORT L_L57
+    jbe SHORT L_L68
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 14]
     mov rcx, r8
@@ -60822,10 +61373,10 @@ L_L55:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 14], al
-L_L57:
+L_L68:
     mov r11, [rsp + 64]
     cmp r11, 15
-    jbe SHORT L_L59
+    jbe SHORT L_L70
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 15]
     shr r8, 24
@@ -60833,10 +61384,10 @@ L_L57:
     xor rax, r8
     mov r11, [rsp]
     mov byte ptr [r11 + 15], al
-L_L59:
+L_L70:
     mov r11, [rsp + 64]
     cmp r11, 16
-    jbe SHORT L_L61
+    jbe SHORT L_L72
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 16]
     mov rcx, r9
@@ -60844,10 +61395,10 @@ L_L59:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 16], al
-L_L61:
+L_L72:
     mov r11, [rsp + 64]
     cmp r11, 17
-    jbe SHORT L_L63
+    jbe SHORT L_L74
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 17]
     mov rcx, r9
@@ -60856,10 +61407,10 @@ L_L61:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 17], al
-L_L63:
+L_L74:
     mov r11, [rsp + 64]
     cmp r11, 18
-    jbe SHORT L_L65
+    jbe SHORT L_L76
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 18]
     mov rcx, r9
@@ -60868,10 +61419,10 @@ L_L63:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 18], al
-L_L65:
+L_L76:
     mov r11, [rsp + 64]
     cmp r11, 19
-    jbe SHORT L_L67
+    jbe SHORT L_L78
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 19]
     shr r9, 24
@@ -60879,10 +61430,10 @@ L_L65:
     xor rax, r9
     mov r11, [rsp]
     mov byte ptr [r11 + 19], al
-L_L67:
+L_L78:
     mov r11, [rsp + 64]
     cmp r11, 20
-    jbe SHORT L_L69
+    jbe SHORT L_L80
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 20]
     mov rcx, rsi
@@ -60890,10 +61441,10 @@ L_L67:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 20], al
-L_L69:
+L_L80:
     mov r11, [rsp + 64]
     cmp r11, 21
-    jbe SHORT L_L71
+    jbe SHORT L_L82
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 21]
     mov rcx, rsi
@@ -60902,10 +61453,10 @@ L_L69:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 21], al
-L_L71:
+L_L82:
     mov r11, [rsp + 64]
     cmp r11, 22
-    jbe SHORT L_L73
+    jbe SHORT L_L84
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 22]
     mov rcx, rsi
@@ -60914,10 +61465,10 @@ L_L71:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 22], al
-L_L73:
+L_L84:
     mov r11, [rsp + 64]
     cmp r11, 23
-    jbe SHORT L_L75
+    jbe SHORT L_L86
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 23]
     shr rsi, 24
@@ -60925,10 +61476,10 @@ L_L73:
     xor rax, rsi
     mov r11, [rsp]
     mov byte ptr [r11 + 23], al
-L_L75:
+L_L86:
     mov r11, [rsp + 64]
     cmp r11, 24
-    jbe SHORT L_L77
+    jbe SHORT L_L88
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 24]
     mov rcx, rdi
@@ -60936,10 +61487,10 @@ L_L75:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 24], al
-L_L77:
+L_L88:
     mov r11, [rsp + 64]
     cmp r11, 25
-    jbe SHORT L_L79
+    jbe SHORT L_L90
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 25]
     mov rcx, rdi
@@ -60948,10 +61499,10 @@ L_L77:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 25], al
-L_L79:
+L_L90:
     mov r11, [rsp + 64]
     cmp r11, 26
-    jbe SHORT L_L81
+    jbe SHORT L_L92
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 26]
     mov rcx, rdi
@@ -60960,10 +61511,10 @@ L_L79:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 26], al
-L_L81:
+L_L92:
     mov r11, [rsp + 64]
     cmp r11, 27
-    jbe SHORT L_L83
+    jbe SHORT L_L94
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 27]
     shr rdi, 24
@@ -60971,10 +61522,10 @@ L_L81:
     xor rax, rdi
     mov r11, [rsp]
     mov byte ptr [r11 + 27], al
-L_L83:
+L_L94:
     mov r11, [rsp + 64]
     cmp r11, 28
-    jbe SHORT L_L85
+    jbe SHORT L_L96
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 28]
     mov rcx, rbx
@@ -60982,10 +61533,10 @@ L_L83:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 28], al
-L_L85:
+L_L96:
     mov r11, [rsp + 64]
     cmp r11, 29
-    jbe SHORT L_L87
+    jbe SHORT L_L98
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 29]
     mov rcx, rbx
@@ -60994,10 +61545,10 @@ L_L85:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 29], al
-L_L87:
+L_L98:
     mov r11, [rsp + 64]
     cmp r11, 30
-    jbe SHORT L_L89
+    jbe SHORT L_L100
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 30]
     mov rcx, rbx
@@ -61006,10 +61557,10 @@ L_L87:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 30], al
-L_L89:
+L_L100:
     mov r11, [rsp + 64]
     cmp r11, 31
-    jbe SHORT L_L91
+    jbe SHORT L_L102
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 31]
     shr rbx, 24
@@ -61017,10 +61568,10 @@ L_L89:
     xor rax, rbx
     mov r11, [rsp]
     mov byte ptr [r11 + 31], al
-L_L91:
+L_L102:
     mov r11, [rsp + 64]
     cmp r11, 32
-    jbe SHORT L_L93
+    jbe SHORT L_L104
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 32]
     mov rcx, rbp
@@ -61028,10 +61579,10 @@ L_L91:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 32], al
-L_L93:
+L_L104:
     mov r11, [rsp + 64]
     cmp r11, 33
-    jbe SHORT L_L95
+    jbe SHORT L_L106
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 33]
     mov rcx, rbp
@@ -61040,10 +61591,10 @@ L_L93:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 33], al
-L_L95:
+L_L106:
     mov r11, [rsp + 64]
     cmp r11, 34
-    jbe SHORT L_L97
+    jbe SHORT L_L108
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 34]
     mov rcx, rbp
@@ -61052,10 +61603,10 @@ L_L95:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 34], al
-L_L97:
+L_L108:
     mov r11, [rsp + 64]
     cmp r11, 35
-    jbe SHORT L_L99
+    jbe SHORT L_L110
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 35]
     shr rbp, 24
@@ -61063,10 +61614,10 @@ L_L97:
     xor rax, rbp
     mov r11, [rsp]
     mov byte ptr [r11 + 35], al
-L_L99:
+L_L110:
     mov r11, [rsp + 64]
     cmp r11, 36
-    jbe SHORT L_L101
+    jbe SHORT L_L112
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 36]
     mov rcx, qword ptr [rsp + 96]
@@ -61074,10 +61625,10 @@ L_L99:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 36], al
-L_L101:
+L_L112:
     mov r11, [rsp + 64]
     cmp r11, 37
-    jbe SHORT L_L103
+    jbe SHORT L_L114
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 37]
     mov rcx, qword ptr [rsp + 96]
@@ -61086,10 +61637,10 @@ L_L101:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 37], al
-L_L103:
+L_L114:
     mov r11, [rsp + 64]
     cmp r11, 38
-    jbe SHORT L_L105
+    jbe SHORT L_L116
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 38]
     mov rcx, qword ptr [rsp + 96]
@@ -61098,10 +61649,10 @@ L_L103:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 38], al
-L_L105:
+L_L116:
     mov r11, [rsp + 64]
     cmp r11, 39
-    jbe SHORT L_L107
+    jbe SHORT L_L118
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 39]
     mov rcx, qword ptr [rsp + 96]
@@ -61110,10 +61661,10 @@ L_L105:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 39], al
-L_L107:
+L_L118:
     mov r11, [rsp + 64]
     cmp r11, 40
-    jbe SHORT L_L109
+    jbe SHORT L_L120
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 40]
     mov rcx, qword ptr [rsp + 128]
@@ -61121,10 +61672,10 @@ L_L107:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 40], al
-L_L109:
+L_L120:
     mov r11, [rsp + 64]
     cmp r11, 41
-    jbe SHORT L_L111
+    jbe SHORT L_L122
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 41]
     mov rcx, qword ptr [rsp + 128]
@@ -61133,10 +61684,10 @@ L_L109:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 41], al
-L_L111:
+L_L122:
     mov r11, [rsp + 64]
     cmp r11, 42
-    jbe SHORT L_L113
+    jbe SHORT L_L124
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 42]
     mov rcx, qword ptr [rsp + 128]
@@ -61145,10 +61696,10 @@ L_L111:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 42], al
-L_L113:
+L_L124:
     mov r11, [rsp + 64]
     cmp r11, 43
-    jbe SHORT L_L115
+    jbe SHORT L_L126
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 43]
     mov rcx, qword ptr [rsp + 128]
@@ -61157,10 +61708,10 @@ L_L113:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 43], al
-L_L115:
+L_L126:
     mov r11, [rsp + 64]
     cmp r11, 44
-    jbe SHORT L_L117
+    jbe SHORT L_L128
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 44]
     mov rcx, qword ptr [rsp + 160]
@@ -61168,10 +61719,10 @@ L_L115:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 44], al
-L_L117:
+L_L128:
     mov r11, [rsp + 64]
     cmp r11, 45
-    jbe SHORT L_L119
+    jbe SHORT L_L130
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 45]
     mov rcx, qword ptr [rsp + 160]
@@ -61180,10 +61731,10 @@ L_L117:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 45], al
-L_L119:
+L_L130:
     mov r11, [rsp + 64]
     cmp r11, 46
-    jbe SHORT L_L121
+    jbe SHORT L_L132
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 46]
     mov rcx, qword ptr [rsp + 160]
@@ -61192,10 +61743,10 @@ L_L119:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 46], al
-L_L121:
+L_L132:
     mov r11, [rsp + 64]
     cmp r11, 47
-    jbe SHORT L_L123
+    jbe SHORT L_L134
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 47]
     mov rcx, qword ptr [rsp + 160]
@@ -61204,10 +61755,10 @@ L_L121:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 47], al
-L_L123:
+L_L134:
     mov r11, [rsp + 64]
     cmp r11, 48
-    jbe SHORT L_L125
+    jbe SHORT L_L136
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 48]
     mov rcx, r15
@@ -61215,10 +61766,10 @@ L_L123:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 48], al
-L_L125:
+L_L136:
     mov r11, [rsp + 64]
     cmp r11, 49
-    jbe SHORT L_L127
+    jbe SHORT L_L138
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 49]
     mov rcx, r15
@@ -61227,10 +61778,10 @@ L_L125:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 49], al
-L_L127:
+L_L138:
     mov r11, [rsp + 64]
     cmp r11, 50
-    jbe SHORT L_L129
+    jbe SHORT L_L140
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 50]
     mov rcx, r15
@@ -61239,10 +61790,10 @@ L_L127:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 50], al
-L_L129:
+L_L140:
     mov r11, [rsp + 64]
     cmp r11, 51
-    jbe SHORT L_L131
+    jbe SHORT L_L142
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 51]
     shr r15, 24
@@ -61250,10 +61801,10 @@ L_L129:
     xor rax, r15
     mov r11, [rsp]
     mov byte ptr [r11 + 51], al
-L_L131:
+L_L142:
     mov r11, [rsp + 64]
     cmp r11, 52
-    jbe SHORT L_L133
+    jbe SHORT L_L144
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 52]
     mov rcx, r14
@@ -61261,10 +61812,10 @@ L_L131:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 52], al
-L_L133:
+L_L144:
     mov r11, [rsp + 64]
     cmp r11, 53
-    jbe SHORT L_L135
+    jbe SHORT L_L146
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 53]
     mov rcx, r14
@@ -61273,10 +61824,10 @@ L_L133:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 53], al
-L_L135:
+L_L146:
     mov r11, [rsp + 64]
     cmp r11, 54
-    jbe SHORT L_L137
+    jbe SHORT L_L148
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 54]
     mov rcx, r14
@@ -61285,10 +61836,10 @@ L_L135:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 54], al
-L_L137:
+L_L148:
     mov r11, [rsp + 64]
     cmp r11, 55
-    jbe SHORT L_L139
+    jbe SHORT L_L150
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 55]
     shr r14, 24
@@ -61296,10 +61847,10 @@ L_L137:
     xor rax, r14
     mov r11, [rsp]
     mov byte ptr [r11 + 55], al
-L_L139:
+L_L150:
     mov r11, [rsp + 64]
     cmp r11, 56
-    jbe SHORT L_L141
+    jbe SHORT L_L152
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 56]
     mov rcx, qword ptr [rsp + 192]
@@ -61307,10 +61858,10 @@ L_L139:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 56], al
-L_L141:
+L_L152:
     mov r11, [rsp + 64]
     cmp r11, 57
-    jbe SHORT L_L143
+    jbe SHORT L_L154
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 57]
     mov rcx, qword ptr [rsp + 192]
@@ -61319,10 +61870,10 @@ L_L141:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 57], al
-L_L143:
+L_L154:
     mov r11, [rsp + 64]
     cmp r11, 58
-    jbe SHORT L_L145
+    jbe SHORT L_L156
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 58]
     mov rcx, qword ptr [rsp + 192]
@@ -61331,10 +61882,10 @@ L_L143:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 58], al
-L_L145:
+L_L156:
     mov r11, [rsp + 64]
     cmp r11, 59
-    jbe SHORT L_L147
+    jbe SHORT L_L158
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 59]
     mov rcx, qword ptr [rsp + 192]
@@ -61343,10 +61894,10 @@ L_L145:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 59], al
-L_L147:
+L_L158:
     mov r11, [rsp + 64]
     cmp r11, 60
-    jbe SHORT L_L149
+    jbe SHORT L_L160
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 60]
     mov rcx, qword ptr [rsp + 224]
@@ -61354,10 +61905,10 @@ L_L147:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 60], al
-L_L149:
+L_L160:
     mov r11, [rsp + 64]
     cmp r11, 61
-    jbe SHORT L_L151
+    jbe SHORT L_L162
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 61]
     mov rcx, qword ptr [rsp + 224]
@@ -61366,10 +61917,10 @@ L_L149:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 61], al
-L_L151:
+L_L162:
     mov r11, [rsp + 64]
     cmp r11, 62
-    jbe SHORT L_L153
+    jbe SHORT L_L164
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 62]
     mov rcx, qword ptr [rsp + 224]
@@ -61378,10 +61929,10 @@ L_L151:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 62], al
-L_L153:
+L_L164:
     mov r11, [rsp + 64]
     cmp r11, 63
-    jbe SHORT L_L155
+    jbe SHORT L_L166
     mov r11, [rsp + 32]
     movzx eax, byte ptr [r11 + 63]
     mov rcx, qword ptr [rsp + 224]
@@ -61390,8 +61941,8 @@ L_L153:
     xor rax, rcx
     mov r11, [rsp]
     mov byte ptr [r11 + 63], al
-L_L155:
-L_L25:
+L_L166:
+L_L36:
     xor eax, eax
     vzeroupper
     vmovdqu xmm6, xmmword ptr [rsp + 1216]
@@ -61416,7 +61967,10 @@ L_L25:
     ret
 nvol_chacha_core_avx2 ENDP
 
-    DB 15, 31, 64, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_chacha_core PROC PUBLIC
     jmp qword ptr [nvol_chacha_core_ptr]
 nvol_chacha_core ENDP

@@ -22,15 +22,21 @@ def mod():
 
 
 def rounds_loop(code):
-    """The shortest loop (a backward jump to a label) that does vector adds: the rounds."""
+    """Of the innermost loops (a backward jump to a label, with no other inside), the one with
+    the most vector adds: the B-block step's rounds (the one-block loop below it has a quarter
+    of them)."""
     at = {ins.args[0].name: i for i, ins in enumerate(code) if ins.op == "label"}
-    best = None
-    for i, ins in enumerate(code):
-        if ins.op.startswith("j") and ins.args and getattr(ins.args[0], "name", None) in at \
-                and at[ins.args[0].name] < i:
-            body = code[at[ins.args[0].name]:i + 1]
-            if any(x.op in ("paddd", "vpaddd") for x in body) and (best is None or len(body) < len(best)):
-                best = body
+    loops = [(at[ins.args[0].name], i) for i, ins in enumerate(code)
+             if ins.op.startswith("j") and ins.args and getattr(ins.args[0], "name", None) in at
+             and at[ins.args[0].name] < i]
+    best, adds = None, 0
+    for s, e in loops:
+        if any(s <= s2 and e2 <= e and (s2, e2) != (s, e) for s2, e2 in loops):
+            continue
+        body = code[s:e + 1]
+        n = sum(x.op in ("paddd", "vpaddd") for x in body)
+        if n > adds:
+            best, adds = body, n
     return best
 
 
