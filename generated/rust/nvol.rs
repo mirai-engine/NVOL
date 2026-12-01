@@ -30,6 +30,25 @@ pub mod raw {
 
     pub(crate) static NVOL_TBL_RANK: [u8; 256] = [55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 56, 32, 31, 30, 29, 28, 255, 148, 164, 149, 136, 160, 155, 173, 221, 222, 134, 122, 232, 202, 215, 224, 208, 220, 204, 187, 183, 179, 177, 168, 178, 200, 226, 195, 154, 184, 174, 126, 120, 191, 157, 194, 170, 189, 162, 161, 150, 193, 142, 137, 171, 176, 185, 167, 186, 112, 175, 192, 188, 156, 140, 143, 123, 133, 128, 147, 138, 146, 114, 223, 151, 249, 216, 238, 236, 253, 227, 218, 230, 247, 135, 180, 241, 233, 246, 244, 231, 139, 245, 243, 251, 235, 201, 196, 240, 214, 152, 182, 205, 181, 127, 27, 212, 211, 210, 213, 228, 197, 169, 159, 131, 172, 105, 80, 98, 96, 97, 81, 207, 145, 116, 115, 144, 130, 153, 121, 107, 132, 109, 110, 124, 111, 82, 108, 118, 141, 113, 129, 119, 125, 165, 117, 92, 106, 83, 72, 99, 93, 65, 79, 166, 237, 163, 199, 190, 225, 209, 203, 198, 217, 219, 206, 234, 248, 158, 239, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255];
 
+    #[repr(C, align(32))]
+    pub(crate) struct NvolMask32(pub [u8; 32]);
+    pub(crate) static NVOL_ROTL32_16: NvolMask32 = NvolMask32([2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13]);
+    #[inline]
+    #[target_feature(enable = "ssse3")]
+    pub(crate) unsafe fn nvol_vrotl32_16_ssse3(mut x: __m128i) -> __m128i {
+        core::arch::asm!("pshufb {x}, xmmword ptr [rip + {m}]", x = inout(xmm_reg) x, m = sym NVOL_ROTL32_16,
+                         options(pure, readonly, nostack, preserves_flags));
+        x
+    }
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    pub(crate) unsafe fn nvol_vrotl32_16_avx2(x: __m256i) -> __m256i {
+        let r: __m256i;
+        core::arch::asm!("vpshufb {r}, {x}, ymmword ptr [rip + {m}]", r = lateout(ymm_reg) r, x = in(ymm_reg) x,
+                         m = sym NVOL_ROTL32_16, options(pure, readonly, nostack, preserves_flags));
+        r
+    }
+
     /// word-at-a-time (SWAR) search; the dispatch's path under 16 bytes
     #[inline(always)]
     pub(crate) unsafe fn nvol_memchr_scalar(n1: u8, start: *const u8, end: *const u8) -> *const u8 {
@@ -10122,7 +10141,7 @@ pub mod raw {
                 while (r1 < rounds) {
                     x0 = _mm_add_epi32(x0, x4);
                     x12 = _mm_xor_si128(x12, x0);
-                    x12 = _mm_shuffle_epi8(x12, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x12 = nvol_vrotl32_16_ssse3(x12);
                     x8 = _mm_add_epi32(x8, x12);
                     x4 = _mm_xor_si128(x4, x8);
                     x4 = _mm_or_si128(_mm_slli_epi32::<12>(x4), _mm_srli_epi32::<20>(x4));
@@ -10134,7 +10153,7 @@ pub mod raw {
                     x4 = _mm_or_si128(_mm_slli_epi32::<7>(x4), _mm_srli_epi32::<25>(x4));
                     x1 = _mm_add_epi32(x1, x5);
                     x13 = _mm_xor_si128(x13, x1);
-                    x13 = _mm_shuffle_epi8(x13, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x13 = nvol_vrotl32_16_ssse3(x13);
                     x9 = _mm_add_epi32(x9, x13);
                     x5 = _mm_xor_si128(x5, x9);
                     x5 = _mm_or_si128(_mm_slli_epi32::<12>(x5), _mm_srli_epi32::<20>(x5));
@@ -10146,7 +10165,7 @@ pub mod raw {
                     x5 = _mm_or_si128(_mm_slli_epi32::<7>(x5), _mm_srli_epi32::<25>(x5));
                     x2 = _mm_add_epi32(x2, x6);
                     x14 = _mm_xor_si128(x14, x2);
-                    x14 = _mm_shuffle_epi8(x14, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x14 = nvol_vrotl32_16_ssse3(x14);
                     x10 = _mm_add_epi32(x10, x14);
                     x6 = _mm_xor_si128(x6, x10);
                     x6 = _mm_or_si128(_mm_slli_epi32::<12>(x6), _mm_srli_epi32::<20>(x6));
@@ -10158,7 +10177,7 @@ pub mod raw {
                     x6 = _mm_or_si128(_mm_slli_epi32::<7>(x6), _mm_srli_epi32::<25>(x6));
                     x3 = _mm_add_epi32(x3, x7);
                     x15 = _mm_xor_si128(x15, x3);
-                    x15 = _mm_shuffle_epi8(x15, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x15 = nvol_vrotl32_16_ssse3(x15);
                     x11 = _mm_add_epi32(x11, x15);
                     x7 = _mm_xor_si128(x7, x11);
                     x7 = _mm_or_si128(_mm_slli_epi32::<12>(x7), _mm_srli_epi32::<20>(x7));
@@ -10170,7 +10189,7 @@ pub mod raw {
                     x7 = _mm_or_si128(_mm_slli_epi32::<7>(x7), _mm_srli_epi32::<25>(x7));
                     x0 = _mm_add_epi32(x0, x5);
                     x15 = _mm_xor_si128(x15, x0);
-                    x15 = _mm_shuffle_epi8(x15, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x15 = nvol_vrotl32_16_ssse3(x15);
                     x10 = _mm_add_epi32(x10, x15);
                     x5 = _mm_xor_si128(x5, x10);
                     x5 = _mm_or_si128(_mm_slli_epi32::<12>(x5), _mm_srli_epi32::<20>(x5));
@@ -10182,7 +10201,7 @@ pub mod raw {
                     x5 = _mm_or_si128(_mm_slli_epi32::<7>(x5), _mm_srli_epi32::<25>(x5));
                     x1 = _mm_add_epi32(x1, x6);
                     x12 = _mm_xor_si128(x12, x1);
-                    x12 = _mm_shuffle_epi8(x12, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x12 = nvol_vrotl32_16_ssse3(x12);
                     x11 = _mm_add_epi32(x11, x12);
                     x6 = _mm_xor_si128(x6, x11);
                     x6 = _mm_or_si128(_mm_slli_epi32::<12>(x6), _mm_srli_epi32::<20>(x6));
@@ -10194,7 +10213,7 @@ pub mod raw {
                     x6 = _mm_or_si128(_mm_slli_epi32::<7>(x6), _mm_srli_epi32::<25>(x6));
                     x2 = _mm_add_epi32(x2, x7);
                     x13 = _mm_xor_si128(x13, x2);
-                    x13 = _mm_shuffle_epi8(x13, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x13 = nvol_vrotl32_16_ssse3(x13);
                     x8 = _mm_add_epi32(x8, x13);
                     x7 = _mm_xor_si128(x7, x8);
                     x7 = _mm_or_si128(_mm_slli_epi32::<12>(x7), _mm_srli_epi32::<20>(x7));
@@ -10206,7 +10225,7 @@ pub mod raw {
                     x7 = _mm_or_si128(_mm_slli_epi32::<7>(x7), _mm_srli_epi32::<25>(x7));
                     x3 = _mm_add_epi32(x3, x4);
                     x14 = _mm_xor_si128(x14, x3);
-                    x14 = _mm_shuffle_epi8(x14, _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x14 = nvol_vrotl32_16_ssse3(x14);
                     x9 = _mm_add_epi32(x9, x14);
                     x4 = _mm_xor_si128(x4, x9);
                     x4 = _mm_or_si128(_mm_slli_epi32::<12>(x4), _mm_srli_epi32::<20>(x4));
@@ -10302,7 +10321,7 @@ pub mod raw {
                 let mut rr: u32 = 0u32;
                 while (rr < rounds) {
                     y0 = _mm_add_epi32(y0, y1);
-                    y3 = _mm_shuffle_epi8(_mm_xor_si128(y3, y0), _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    y3 = nvol_vrotl32_16_ssse3(_mm_xor_si128(y3, y0));
                     y2 = _mm_add_epi32(y2, y3);
                     y1 = _mm_or_si128(_mm_slli_epi32::<12>(_mm_xor_si128(y1, y2)), _mm_srli_epi32::<20>(_mm_xor_si128(y1, y2)));
                     y0 = _mm_add_epi32(y0, y1);
@@ -10313,7 +10332,7 @@ pub mod raw {
                     y2 = _mm_shuffle_epi32::<0x4e>(y2);
                     y3 = _mm_shuffle_epi32::<0x93>(y3);
                     y0 = _mm_add_epi32(y0, y1);
-                    y3 = _mm_shuffle_epi8(_mm_xor_si128(y3, y0), _mm_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    y3 = nvol_vrotl32_16_ssse3(_mm_xor_si128(y3, y0));
                     y2 = _mm_add_epi32(y2, y3);
                     y1 = _mm_or_si128(_mm_slli_epi32::<12>(_mm_xor_si128(y1, y2)), _mm_srli_epi32::<20>(_mm_xor_si128(y1, y2)));
                     y0 = _mm_add_epi32(y0, y1);
@@ -11036,7 +11055,7 @@ pub mod raw {
                 while (r1 < rounds) {
                     x0 = _mm256_add_epi32(x0, x4);
                     x12 = _mm256_xor_si256(x12, x0);
-                    x12 = _mm256_shuffle_epi8(x12, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x12 = nvol_vrotl32_16_avx2(x12);
                     x8 = _mm256_add_epi32(x8, x12);
                     x4 = _mm256_xor_si256(x4, x8);
                     x4 = _mm256_or_si256(_mm256_slli_epi32::<12>(x4), _mm256_srli_epi32::<20>(x4));
@@ -11048,7 +11067,7 @@ pub mod raw {
                     x4 = _mm256_or_si256(_mm256_slli_epi32::<7>(x4), _mm256_srli_epi32::<25>(x4));
                     x1 = _mm256_add_epi32(x1, x5);
                     x13 = _mm256_xor_si256(x13, x1);
-                    x13 = _mm256_shuffle_epi8(x13, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x13 = nvol_vrotl32_16_avx2(x13);
                     x9 = _mm256_add_epi32(x9, x13);
                     x5 = _mm256_xor_si256(x5, x9);
                     x5 = _mm256_or_si256(_mm256_slli_epi32::<12>(x5), _mm256_srli_epi32::<20>(x5));
@@ -11060,7 +11079,7 @@ pub mod raw {
                     x5 = _mm256_or_si256(_mm256_slli_epi32::<7>(x5), _mm256_srli_epi32::<25>(x5));
                     x2 = _mm256_add_epi32(x2, x6);
                     x14 = _mm256_xor_si256(x14, x2);
-                    x14 = _mm256_shuffle_epi8(x14, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x14 = nvol_vrotl32_16_avx2(x14);
                     x10 = _mm256_add_epi32(x10, x14);
                     x6 = _mm256_xor_si256(x6, x10);
                     x6 = _mm256_or_si256(_mm256_slli_epi32::<12>(x6), _mm256_srli_epi32::<20>(x6));
@@ -11072,7 +11091,7 @@ pub mod raw {
                     x6 = _mm256_or_si256(_mm256_slli_epi32::<7>(x6), _mm256_srli_epi32::<25>(x6));
                     x3 = _mm256_add_epi32(x3, x7);
                     x15 = _mm256_xor_si256(x15, x3);
-                    x15 = _mm256_shuffle_epi8(x15, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x15 = nvol_vrotl32_16_avx2(x15);
                     x11 = _mm256_add_epi32(x11, x15);
                     x7 = _mm256_xor_si256(x7, x11);
                     x7 = _mm256_or_si256(_mm256_slli_epi32::<12>(x7), _mm256_srli_epi32::<20>(x7));
@@ -11084,7 +11103,7 @@ pub mod raw {
                     x7 = _mm256_or_si256(_mm256_slli_epi32::<7>(x7), _mm256_srli_epi32::<25>(x7));
                     x0 = _mm256_add_epi32(x0, x5);
                     x15 = _mm256_xor_si256(x15, x0);
-                    x15 = _mm256_shuffle_epi8(x15, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x15 = nvol_vrotl32_16_avx2(x15);
                     x10 = _mm256_add_epi32(x10, x15);
                     x5 = _mm256_xor_si256(x5, x10);
                     x5 = _mm256_or_si256(_mm256_slli_epi32::<12>(x5), _mm256_srli_epi32::<20>(x5));
@@ -11096,7 +11115,7 @@ pub mod raw {
                     x5 = _mm256_or_si256(_mm256_slli_epi32::<7>(x5), _mm256_srli_epi32::<25>(x5));
                     x1 = _mm256_add_epi32(x1, x6);
                     x12 = _mm256_xor_si256(x12, x1);
-                    x12 = _mm256_shuffle_epi8(x12, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x12 = nvol_vrotl32_16_avx2(x12);
                     x11 = _mm256_add_epi32(x11, x12);
                     x6 = _mm256_xor_si256(x6, x11);
                     x6 = _mm256_or_si256(_mm256_slli_epi32::<12>(x6), _mm256_srli_epi32::<20>(x6));
@@ -11108,7 +11127,7 @@ pub mod raw {
                     x6 = _mm256_or_si256(_mm256_slli_epi32::<7>(x6), _mm256_srli_epi32::<25>(x6));
                     x2 = _mm256_add_epi32(x2, x7);
                     x13 = _mm256_xor_si256(x13, x2);
-                    x13 = _mm256_shuffle_epi8(x13, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x13 = nvol_vrotl32_16_avx2(x13);
                     x8 = _mm256_add_epi32(x8, x13);
                     x7 = _mm256_xor_si256(x7, x8);
                     x7 = _mm256_or_si256(_mm256_slli_epi32::<12>(x7), _mm256_srli_epi32::<20>(x7));
@@ -11120,7 +11139,7 @@ pub mod raw {
                     x7 = _mm256_or_si256(_mm256_slli_epi32::<7>(x7), _mm256_srli_epi32::<25>(x7));
                     x3 = _mm256_add_epi32(x3, x4);
                     x14 = _mm256_xor_si256(x14, x3);
-                    x14 = _mm256_shuffle_epi8(x14, _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    x14 = nvol_vrotl32_16_avx2(x14);
                     x9 = _mm256_add_epi32(x9, x14);
                     x4 = _mm256_xor_si256(x4, x9);
                     x4 = _mm256_or_si256(_mm256_slli_epi32::<12>(x4), _mm256_srli_epi32::<20>(x4));
@@ -11217,7 +11236,7 @@ pub mod raw {
                 let mut rr: u32 = 0u32;
                 while (rr < rounds) {
                     y0 = _mm256_add_epi32(y0, y1);
-                    y3 = _mm256_shuffle_epi8(_mm256_xor_si256(y3, y0), _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    y3 = nvol_vrotl32_16_avx2(_mm256_xor_si256(y3, y0));
                     y2 = _mm256_add_epi32(y2, y3);
                     y1 = _mm256_or_si256(_mm256_slli_epi32::<12>(_mm256_xor_si256(y1, y2)), _mm256_srli_epi32::<20>(_mm256_xor_si256(y1, y2)));
                     y0 = _mm256_add_epi32(y0, y1);
@@ -11228,7 +11247,7 @@ pub mod raw {
                     y2 = _mm256_shuffle_epi32::<0x4e>(y2);
                     y3 = _mm256_shuffle_epi32::<0x93>(y3);
                     y0 = _mm256_add_epi32(y0, y1);
-                    y3 = _mm256_shuffle_epi8(_mm256_xor_si256(y3, y0), _mm256_setr_epi8(2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13));
+                    y3 = nvol_vrotl32_16_avx2(_mm256_xor_si256(y3, y0));
                     y2 = _mm256_add_epi32(y2, y3);
                     y1 = _mm256_or_si256(_mm256_slli_epi32::<12>(_mm256_xor_si256(y1, y2)), _mm256_srli_epi32::<20>(_mm256_xor_si256(y1, y2)));
                     y0 = _mm256_add_epi32(y0, y1);

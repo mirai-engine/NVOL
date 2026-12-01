@@ -423,6 +423,21 @@ mod tests {
                 unsafe { raw::nvol_chacha_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r) };
                 let w = [c64 as u32, (c64 >> 32) as u32, word(&nonce, 0), word(&nonce, 1)];
                 assert_eq!(got[..n], ref_xor(&msg, &k, w, true, r as usize)[..], "chacha_xor n={n} r={r}");
+                // every x86 core the CPU runs, not only the one the dispatch picks
+                #[cfg(target_arch = "x86_64")]
+                {
+                    type Core = unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, u64, u32) -> usize;
+                    let cores: [(&str, Core, bool); 3] = [
+                        ("sse2", raw::nvol_chacha_core_sse2, true),
+                        ("ssse3", raw::nvol_chacha_core_ssse3, std::is_x86_feature_detected!("ssse3")),
+                        ("avx2", raw::nvol_chacha_core_avx2, std::is_x86_feature_detected!("avx2"))];
+                    for (name, core, ok) in cores {
+                        if !ok { continue; }
+                        unsafe { core(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r | 0x200) };
+                        let w = [c64 as u32, (c64 >> 32) as u32, word(&nonce, 0), word(&nonce, 1)];
+                        assert_eq!(got[..n], ref_xor(&msg, &k, w, true, r as usize)[..], "core_{name} n={n} r={r}");
+                    }
+                }
                 if r != 20 { continue; }
                 unsafe { raw::nvol_chacha20_ietf_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), 7) };
                 let w = [7, word(&nonce, 0), word(&nonce, 1), word(&nonce, 2)];
