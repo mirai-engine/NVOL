@@ -2,7 +2,8 @@
 MASM and GNU as, the `native` fixture) on every forced path, against the oracle
 (nvol/oracle_crypto.py poly1305), RFC 8439's vectors (2.5.2 and appendix A.3, with its carry
 and reduction edge cases) and edge values of the key and the message (all ones: the largest r,
-s and h; h landing in [p, 2^130) before the final reduction).
+s and h; h landing in [p, 2^130) before the final reduction). The lengths cross the AVX2 path's
+threshold (256 bytes), its 64-byte steps and the scalar blocks after them.
 
 The one-shot form and the incremental one (init, blocks, finish) run the same cases; the
 incremental one also with the message split at every 16-byte boundary."""
@@ -23,8 +24,9 @@ SZ = ctypes.c_size_t
 U32 = ctypes.c_uint32
 PATHS = paths({"sse2": 3, "ssse3": 0, "avx2": 1})
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crypto")
-LENS = [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 512, 513,
-        1023, 1024, 1025, 4103]
+LENS = [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 192, 255, 256, 257, 271, 319,
+        320, 321, 336, 383, 384, 400, 447, 448, 449, 511, 512, 513, 1023, 1024, 1025, 2047, 2064,
+        4103]
 x = bytes.fromhex
 
 
@@ -38,7 +40,7 @@ def _cases(seed):
     rng = random.Random(seed)
     out = [(rng.randbytes(32), rng.randbytes(n)) for n in LENS]
     ones = b"\xff" * 32
-    out += [(ones, b"\xff" * n) for n in (16, 17, 64, 1024)]
+    out += [(ones, b"\xff" * n) for n in (16, 17, 64, 256, 257, 320, 1024, 4096 + 15)]
     out += [(ones, bytes(n)) for n in (0, 16, 48)]
     out += [(bytes(16) + ones[:16], b"\xff" * 33), (b"\x01" + bytes(31), b"\xff" * 16)]
     return out

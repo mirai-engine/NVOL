@@ -65,12 +65,18 @@ class _Wide:
 def _block(b, r, s, h, t0, t1, hibit):
     """h = (h + block) * r mod 2^130 - 5, partly reduced: the block's 128 bits t1:t0 plus
     hibit << 128."""
-    r0, r1, r2 = r
-    s1, s2 = s
     h0, h1, h2 = h
     b.set(h0, h0.wadd(t0 & M44))
     b.set(h1, h1.wadd(((t0 >> 44) | (t1 << 20)) & M44))
     b.set(h2, h2.wadd(((t1 >> 24) & M42) | (hibit << 40)))
+    _mul(b, r, s, h)
+
+
+def _mul(b, r, s, h):
+    """h = h * r mod 2^130 - 5, partly reduced (limbs under 2^44, 2^44 + a little, 2^42)."""
+    r0, r1, r2 = r
+    s1, s2 = s
+    h0, h1, h2 = h
     d0 = _Wide(b, "d0", h0, r0)
     d0.add_mul(h1, s2)
     d0.add_mul(h2, s1)
@@ -109,16 +115,117 @@ def _s(b, r):
     return [b.let("s1", r[1].wmul(20)), b.let("s2", r[2].wmul(20))]
 
 
-def _absorb(b, r, s, h, msg, length, hibit):
-    """Every whole 16-byte block of msg[0..length)."""
-    p, left = b.var("p", msg), b.var("left", length)
+def _absorb(b, r, s, h, p, left, hibit):
+    """Every whole 16-byte block left at p (variables: they move past the blocks)."""
     with b.while_(left >= 16):
         t0 = b.let("t0", prim("load64", p))
         t1 = b.let("t1", prim("load64", p + 8))
         _block(b, r, s, h, t0, t1, hibit)
         b.set(p, p + 16)
         b.set(left, left - 16)
-    return p, left
+
+
+# ---- AVX2: four blocks a step, one accumulator per u64 lane, in radix 2^26 ----
+M26 = (1 << 26) - 1
+VEC_MIN = 256           # below this many bytes the scalar loop runs (the powers of r cost ~4 blocks)
+
+
+def _to26(b, a, name):
+    """A partly reduced radix-2^44 value (three limbs) as five radix-2^26 limbs (a1 may pass
+    2^44 a little: its excess carries through the add into the top limb)."""
+    a0, a1, a2 = a
+    t = b.let(f"{name}t", (a1 >> 34).wadd(a2 << 10))
+    return [b.let(f"{name}0", a0 & M26), b.let(f"{name}1", ((a0 >> 26) | (a1 << 18)) & M26),
+            b.let(f"{name}2", (a1 >> 8) & M26), b.let(f"{name}3", t & M26), b.let(f"{name}4", t >> 26)]
+
+
+def _vmul(b, h, r, s, m26):
+    """h (five vectors of u64 lanes, limbs in the low u32) times r, partly carried: the
+    schoolbook product, 5 r_i standing in for the limbs past 2^130 (vmuludq: u32 x u32 -> u64)."""
+    d = []
+    for i in range(5):
+        fac = [r[i - j] if j <= i else s[5 + i - j] for j in range(5)]
+        acc = prim("vmuludq", h[0], fac[0])
+        for j in range(1, 5):
+            acc = prim("vadd64", acc, prim("vmuludq", h[j], fac[j]))
+        d.append(b.let(f"vd{i}", acc))
+    out = [None] * 5
+    c = b.let("vc", prim("vshr64_26", d[0]))
+    out[0] = prim("vand", d[0], m26)
+    for i in range(1, 5):
+        t = b.let("vt", prim("vadd64", d[i], c))
+        c = b.let("vc", prim("vshr64_26", t))
+        out[i] = prim("vand", t, m26)
+    t0 = b.let("vt", prim("vadd64", out[0], prim("vadd64", c, prim("vshl64_2", c))))     # + 5c
+    c = b.let("vc", prim("vshr64_26", t0))
+    out[0] = prim("vand", t0, m26)
+    out[1] = prim("vadd64", out[1], c)
+    return out
+
+
+def _absorb_avx2(b, r, s, h, p, left, hibit):
+    """While at least VEC_MIN bytes are left, whole 64-byte steps: lane j of step i takes block
+    4i + j; every step but the last multiplies by r^4, the last lane j by r^(4 - j) (the u64
+    lanes hold blocks 0, 2, 1, 3 of a step: two 32-byte loads unpacked by 64 bits). The lanes'
+    sum is then h; p and left move past the steps."""
+    with b.if_(left >= VEC_MIN):
+        pw = {1: list(r)}
+        for k in (2, 3, 4):
+            v = [b.var(f"pw{k}{i}", x) for i, x in enumerate(pw[k - 1])]
+            _mul(b, r, s, v)
+            pw[k] = v
+        l26 = {k: _to26(b, pw[k], f"q{k}") for k in (1, 2, 3, 4)}
+
+        def sp(x):
+            return prim("vsplat32", x.cast(U32))
+
+        def five(v):
+            return prim("vadd64", v, prim("vshl64_2", v))
+
+        R4 = [b.let(f"R4{i}", sp(l26[4][i])) for i in range(5)]
+        Rm = [b.let(f"Rm{i}", prim("vperm128_20", prim("unpacklo64", sp(l26[4][i]), sp(l26[2][i])),
+                                   prim("unpacklo64", sp(l26[3][i]), sp(l26[1][i])))) for i in range(5)]
+        S4 = [None] + [b.let(f"S4{i}", five(R4[i])) for i in range(1, 5)]
+        Sm = [None] + [b.let(f"Sm{i}", five(Rm[i])) for i in range(1, 5)]
+        m26 = b.let("m26", prim("vconst32x8", *([Const(M26, U32), Const(0, U32)] * 4)))
+        lane0 = b.let("lane0", prim("vconst32x8", Const(0xFFFFFFFF, U32), *[Const(0, U32)] * 7))
+        hb = b.let("hb24", prim("vand", prim("vsplat32", hibit << 24), m26))
+        h26 = _to26(b, h, "g")
+        H = [b.var(f"H{i}", prim("vand", sp(h26[i]), lane0)) for i in range(5)]
+
+        def step(R, S):
+            a = b.let("va", prim("load_u", p))
+            c = b.let("vb", prim("load_u", p + 32))
+            t0 = b.let("vt0", prim("unpacklo64", a, c))
+            t1 = b.let("vt1", prim("unpackhi64", a, c))
+            m = [prim("vand", t0, m26), prim("vand", prim("vshr64_26", t0), m26),
+                 prim("vand", prim("vor", prim("vshr64_52", t0), prim("vshl64_12", t1)), m26),
+                 prim("vand", prim("vshr64_14", t1), m26), prim("vor", prim("vshr64_40", t1), hb)]
+            hm = [b.let(f"hm{i}", prim("vadd64", H[i], m[i])) for i in range(5)]
+            for i, v in enumerate(_vmul(b, hm, R, S, m26)):
+                b.set(H[i], v)
+            b.set(p, p + 64)
+            b.set(left, left - 64)
+
+        with b.while_(left >= 128):
+            step(R4, S4)
+        step(Rm, Sm)
+        # the lanes' sum, carried in radix 2^26, back in radix 2^44
+        lv = [b.var(f"L{i}", prim("lane64_0", H[i]).wadd(prim("lane64_1", H[i]))
+                    .wadd(prim("lane64_2", H[i])).wadd(prim("lane64_3", H[i]))) for i in range(5)]
+        c = b.var("lc", lv[0] >> 26)
+        b.set(lv[0], lv[0] & M26)
+        for i in range(1, 5):
+            b.set(lv[i], lv[i].wadd(c))
+            b.set(c, lv[i] >> 26)
+            b.set(lv[i], lv[i] & M26)
+        b.set(lv[0], lv[0].wadd(c.wmul(5)))
+        b.set(c, lv[0] >> 26)
+        b.set(lv[0], lv[0] & M26)
+        b.set(lv[1], lv[1].wadd(c))
+        b.set(h[0], (lv[0] | (lv[1] << 26)) & M44)
+        b.set(h[1], ((lv[1] >> 18) | (lv[2] << 8) | (lv[3] << 34)) & M44)
+        b.set(h[2], (lv[3] >> 10) | (lv[4] << 16))
 
 
 def _last(b, r, s, h, msg, length):
@@ -198,16 +305,65 @@ def init() -> Function:
     return b.build()
 
 
-def blocks() -> Function:
-    b = Builder("nvol_poly1305_blocks", VOID, public=True, ct=True, secret=("st", "msg"),
-                doc="the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a "
-                    "multiple of 16), 2^128 added to each when hibit is 1")
-    st, msg = b.param("st", MPTR), b.param("msg", PTR)
-    length, hibit = b.param("len", USIZE), b.param("hibit", U32)
+BLOCKS, ONESHOT = "nvol_poly1305_blocks_core", "nvol_poly1305_core"
+
+
+def _blocks_params(b):
+    return b.param("st", MPTR), b.param("msg", PTR), b.param("len", USIZE), b.param("hibit", U32)
+
+
+def _oneshot_params(b):
+    return b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE), b.param("key", PTR)
+
+
+def blocks_core(isa=None) -> Function:
+    b = Builder(f"{BLOCKS}_{isa or 'scalar'}", USIZE, isa=isa, ct=True, secret=("st", "msg"),
+                noinline=True, doc="Poly1305 blocks" + (f", four at a time ({isa})" if isa else ""))
+    st, msg, length, hibit = _blocks_params(b)
     r, s, h = _load_state(b, st)
-    _absorb(b, r, s, h, msg, length, b.let("hb", hibit.cast(U64)))
+    p, left = b.var("p", msg), b.var("left", length)
+    if isa:
+        _absorb_avx2(b, r, s, h, p, left, hibit)
+    _absorb(b, r, s, h, p, left, b.let("hb", hibit.cast(U64)))
     _store_h(b, st, h)
-    b.ret()
+    b.ret(Const(0, USIZE))
+    return b.build()
+
+
+def oneshot_core(isa=None) -> Function:
+    b = Builder(f"{ONESHOT}_{isa or 'scalar'}", USIZE, isa=isa, ct=True, secret=("msg", "key"),
+                noinline=True, doc="Poly1305 one-shot" + (f", four blocks at a time ({isa})" if isa else ""))
+    out, msg, length, key = _oneshot_params(b)
+    r = _key_r(b, key)
+    s = _s(b, r)
+    h = [b.var(f"h{i}", Const(0, U64)) for i in range(3)]
+    p, left = b.var("p", msg), b.var("left", length)
+    if isa:
+        _absorb_avx2(b, r, s, h, p, left, Const(1, U32))
+    _absorb(b, r, s, h, p, left, Const(1, U64))
+    _last(b, r, s, h, p, left)
+    _tag(b, h, b.let("sk0", prim("load64", key + 16)), b.let("sk1", prim("load64", key + 24)), out)
+    b.ret(Const(0, USIZE))
+    return b.build()
+
+
+def _dispatch(name, params, arch, secret) -> Function:
+    """name: the AVX2 core on a CPU that has it, else the scalar one (aarch64: scalar)."""
+    b = Builder(name, USIZE, ct=True, secret=secret, doc=f"{name} of this CPU")
+    ps = list(params(b))
+    if arch != "x86_64":
+        b.ret(Call(f"{name}_scalar", ps, USIZE))
+        return b.build()
+    f = b.build()
+    f.ifunc = [(prim("cpu_avx2"), f"{name}_avx2"), (None, f"{name}_scalar")]
+    return f
+
+
+def blocks() -> Function:
+    b = Builder("nvol_poly1305_blocks", USIZE, public=True, ct=True, secret=("st", "msg"),
+                doc="the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a "
+                    "multiple of 16), 2^128 added to each when hibit is 1. Returns 0.")
+    b.ret(Call(BLOCKS, list(_blocks_params(b)), USIZE))
     return b.build()
 
 
@@ -228,17 +384,15 @@ def one_shot() -> Function:
     b = Builder("nvol_poly1305", USIZE, public=True, ct=True, secret=("msg", "key"),
                 doc="out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's "
                     "crypto_onetimeauth_poly1305. Returns 0.")
-    out, msg = b.param("out", MPTR), b.param("msg", PTR)
-    length, key = b.param("len", USIZE), b.param("key", PTR)
-    r = _key_r(b, key)
-    s = _s(b, r)
-    h = [b.var(f"h{i}", Const(0, U64)) for i in range(3)]
-    p, left = _absorb(b, r, s, h, msg, length, Const(1, U64))
-    _last(b, r, s, h, p, left)
-    _tag(b, h, b.let("sk0", prim("load64", key + 16)), b.let("sk1", prim("load64", key + 24)), out)
-    b.ret(Const(0, USIZE))
+    b.ret(Call(ONESHOT, list(_oneshot_params(b)), USIZE))
     return b.build()
 
 
 def build(isas: list, mod: Module) -> None:
-    mod.functions += [init(), blocks(), finish(), one_shot()]
+    arch = getattr(mod, "arch", "x86_64")
+    vec = ("avx2",) if arch == "x86_64" else ()
+    for core in (blocks_core, oneshot_core):
+        mod.functions += [core()] + [core(i) for i in vec]
+    mod.functions += [_dispatch(BLOCKS, _blocks_params, arch, ("st", "msg")),
+                      _dispatch(ONESHOT, _oneshot_params, arch, ("msg", "key")),
+                      init(), blocks(), finish(), one_shot()]

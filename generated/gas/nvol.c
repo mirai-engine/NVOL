@@ -205,6 +205,12 @@ const uint8_t * nvol_find_byteset_pair_mask_raw_resolve(const uint8_t *st, const
 typedef size_t (*nvol_chacha_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
 extern nvol_chacha_core_fn_t nvol_chacha_core_ptr;
 size_t nvol_chacha_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
+typedef size_t (*nvol_poly1305_blocks_core_fn_t)(uint8_t *st, const uint8_t *msg, size_t len_, uint32_t hibit);
+extern nvol_poly1305_blocks_core_fn_t nvol_poly1305_blocks_core_ptr;
+size_t nvol_poly1305_blocks_core_resolve(uint8_t *st, const uint8_t *msg, size_t len_, uint32_t hibit);
+typedef size_t (*nvol_poly1305_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
+extern nvol_poly1305_core_fn_t nvol_poly1305_core_ptr;
+size_t nvol_poly1305_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
@@ -230,6 +236,8 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_find_byteset_pair_raw_ptr = nvol_find_byteset_pair_raw_resolve;
     nvol_find_byteset_pair_mask_raw_ptr = nvol_find_byteset_pair_mask_raw_resolve;
     nvol_chacha_core_ptr = nvol_chacha_core_resolve;
+    nvol_poly1305_blocks_core_ptr = nvol_poly1305_blocks_core_resolve;
+    nvol_poly1305_core_ptr = nvol_poly1305_core_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)

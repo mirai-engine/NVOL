@@ -437,8 +437,8 @@ poly1305_tests :: proc() {
 			whole := n - n % 16
 			cut := (whole / 32) * 16
 			nvol.nvol_poly1305_init(&st[0], &key[0])
-			nvol.nvol_poly1305_blocks(&st[0], &msg[0], uint(cut), 1)
-			nvol.nvol_poly1305_blocks(&st[0], &msg[cut], uint(whole - cut), 1)
+			_ = nvol.nvol_poly1305_blocks(&st[0], &msg[0], uint(cut), 1)
+			_ = nvol.nvol_poly1305_blocks(&st[0], &msg[cut], uint(whole - cut), 1)
 			nvol.nvol_poly1305_finish(&tag[0], &st[0], &msg[whole], uint(n % 16))
 			check(tag == want, "poly1305 incremental", n, edge)
 		}

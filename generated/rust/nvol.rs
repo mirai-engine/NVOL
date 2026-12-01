@@ -12001,30 +12001,9 @@ pub mod raw {
         }
     }
 
-    /// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_init(st: *mut u8, key: *const u8) -> () {
-        unsafe {
-            let k0: u64 = (key as *const u64).read_unaligned();
-            let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
-            let r0: u64 = (k0 & 17575274610687u64);
-            let r1: u64 = (((k0 >> 44u64) | (k1 << 20u64)) & 17592181915647u64);
-            let r2: u64 = ((k1 >> 24u64) & 68719475727u64);
-            (st as *mut u64).write_unaligned(r0);
-            (st.add(8usize) as *mut u64).write_unaligned(r1);
-            (st.add(16usize) as *mut u64).write_unaligned(r2);
-            (st.add(24usize).add(0usize) as *mut u64).write_unaligned(0u64);
-            (st.add(24usize).add(8usize) as *mut u64).write_unaligned(0u64);
-            (st.add(24usize).add(16usize) as *mut u64).write_unaligned(0u64);
-            (st.add(48usize) as *mut u64).write_unaligned((key.add(16usize) as *const u64).read_unaligned());
-            (st.add(56usize) as *mut u64).write_unaligned((key.add(24usize) as *const u64).read_unaligned());
-            return;
-        }
-    }
-
-    /// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_blocks(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> () {
+    /// Poly1305 blocks
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_blocks_core_scalar(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
         unsafe {
             let r0: u64 = (st as *const u64).read_unaligned();
             let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
@@ -12034,9 +12013,9 @@ pub mod raw {
             let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
             let s1: u64 = r1.wrapping_mul(20u64);
             let s2: u64 = r2.wrapping_mul(20u64);
-            let hb: u64 = (hibit as u64);
             let mut p: *const u8 = msg;
             let mut left: usize = len_;
+            let hb: u64 = (hibit as u64);
             while (left >= 16usize) {
                 let t0: u64 = (p as *const u64).read_unaligned();
                 let t1: u64 = (p.add(8usize) as *const u64).read_unaligned();
@@ -12101,13 +12080,14 @@ pub mod raw {
             (st.add(24usize).add(0usize) as *mut u64).write_unaligned(h0);
             (st.add(24usize).add(8usize) as *mut u64).write_unaligned(h1);
             (st.add(24usize).add(16usize) as *mut u64).write_unaligned(h2);
-            return;
+            return 0usize;
         }
     }
 
-    /// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_finish(out: *mut u8, st: *mut u8, msg: *const u8, len_: usize) -> () {
+    /// Poly1305 blocks, four at a time (avx2)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_blocks_core_avx2(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
         unsafe {
             let r0: u64 = (st as *const u64).read_unaligned();
             let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
@@ -12117,123 +12097,395 @@ pub mod raw {
             let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
             let s1: u64 = r1.wrapping_mul(20u64);
             let s2: u64 = r2.wrapping_mul(20u64);
-            if (len_ > 0usize) {
-                let mut t0: u64 = 0u64;
-                let mut t1: u64 = 0u64;
-                let mut i: usize = 0usize;
-                while (i < len_) {
-                    let by: u64 = ((*msg.add(i)) as u64);
-                    if (i < 8usize) {
-                        t0 = (t0 | (by << ((i as u64) << 3u64)));
-                    } else {
-                        t1 = (t1 | (by << (((i as u64) - 8u64) << 3u64)));
-                    }
-                    i = (i + 1usize);
-                }
-                if (len_ < 8usize) {
-                    t0 = (t0 | (1u64 << ((len_ as u64) << 3u64)));
-                } else {
-                    t1 = (t1 | (1u64 << (((len_ as u64) - 8u64) << 3u64)));
-                }
-                h0 = h0.wrapping_add((t0 & 17592186044415u64));
-                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
-                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (0u64 << 40u64)));
-                let mut d0l: u64 = h0.wrapping_mul(r0);
-                let mut d0h: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
-                let pl: u64 = h1.wrapping_mul(s2);
-                let ph: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+            let mut p: *const u8 = msg;
+            let mut left: usize = len_;
+            if (left >= 256usize) {
+                let mut pw20: u64 = r0;
+                let mut pw21: u64 = r1;
+                let mut pw22: u64 = r2;
+                let mut d0l: u64 = pw20.wrapping_mul(r0);
+                let mut d0h: u64 = (((pw20 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl: u64 = pw21.wrapping_mul(s2);
+                let ph: u64 = (((pw21 as u128) * (s2 as u128)) >> 64) as u64;
                 let sl: u64 = d0l.wrapping_add(pl);
                 d0h = d0h.wrapping_add(ph).wrapping_add((((d0l & pl) | ((d0l | pl) & (sl ^ 18446744073709551615u64))) >> 63u64));
                 d0l = sl;
-                let pl1: u64 = h2.wrapping_mul(s1);
-                let ph1: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let pl1: u64 = pw22.wrapping_mul(s1);
+                let ph1: u64 = (((pw22 as u128) * (s1 as u128)) >> 64) as u64;
                 let sl1: u64 = d0l.wrapping_add(pl1);
                 d0h = d0h.wrapping_add(ph1).wrapping_add((((d0l & pl1) | ((d0l | pl1) & (sl1 ^ 18446744073709551615u64))) >> 63u64));
                 d0l = sl1;
-                let mut d1l: u64 = h0.wrapping_mul(r1);
-                let mut d1h: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
-                let pl2: u64 = h1.wrapping_mul(r0);
-                let ph2: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let mut d1l: u64 = pw20.wrapping_mul(r1);
+                let mut d1h: u64 = (((pw20 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl2: u64 = pw21.wrapping_mul(r0);
+                let ph2: u64 = (((pw21 as u128) * (r0 as u128)) >> 64) as u64;
                 let sl2: u64 = d1l.wrapping_add(pl2);
                 d1h = d1h.wrapping_add(ph2).wrapping_add((((d1l & pl2) | ((d1l | pl2) & (sl2 ^ 18446744073709551615u64))) >> 63u64));
                 d1l = sl2;
-                let pl3: u64 = h2.wrapping_mul(s2);
-                let ph3: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let pl3: u64 = pw22.wrapping_mul(s2);
+                let ph3: u64 = (((pw22 as u128) * (s2 as u128)) >> 64) as u64;
                 let sl3: u64 = d1l.wrapping_add(pl3);
                 d1h = d1h.wrapping_add(ph3).wrapping_add((((d1l & pl3) | ((d1l | pl3) & (sl3 ^ 18446744073709551615u64))) >> 63u64));
                 d1l = sl3;
-                let mut d2l: u64 = h0.wrapping_mul(r2);
-                let mut d2h: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
-                let pl4: u64 = h1.wrapping_mul(r1);
-                let ph4: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let mut d2l: u64 = pw20.wrapping_mul(r2);
+                let mut d2h: u64 = (((pw20 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl4: u64 = pw21.wrapping_mul(r1);
+                let ph4: u64 = (((pw21 as u128) * (r1 as u128)) >> 64) as u64;
                 let sl4: u64 = d2l.wrapping_add(pl4);
                 d2h = d2h.wrapping_add(ph4).wrapping_add((((d2l & pl4) | ((d2l | pl4) & (sl4 ^ 18446744073709551615u64))) >> 63u64));
                 d2l = sl4;
-                let pl5: u64 = h2.wrapping_mul(r0);
-                let ph5: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl5: u64 = pw22.wrapping_mul(r0);
+                let ph5: u64 = (((pw22 as u128) * (r0 as u128)) >> 64) as u64;
                 let sl5: u64 = d2l.wrapping_add(pl5);
                 d2h = d2h.wrapping_add(ph5).wrapping_add((((d2l & pl5) | ((d2l | pl5) & (sl5 ^ 18446744073709551615u64))) >> 63u64));
                 d2l = sl5;
                 let mut c: u64 = ((d0l >> 44u64) | (d0h << 20u64));
-                h0 = (d0l & 17592186044415u64);
+                pw20 = (d0l & 17592186044415u64);
                 let sl6: u64 = d1l.wrapping_add(c);
                 d1h = d1h.wrapping_add((((d1l & c) | ((d1l | c) & (sl6 ^ 18446744073709551615u64))) >> 63u64));
                 d1l = sl6;
                 c = ((d1l >> 44u64) | (d1h << 20u64));
-                h1 = (d1l & 17592186044415u64);
+                pw21 = (d1l & 17592186044415u64);
                 let sl7: u64 = d2l.wrapping_add(c);
                 d2h = d2h.wrapping_add((((d2l & c) | ((d2l | c) & (sl7 ^ 18446744073709551615u64))) >> 63u64));
                 d2l = sl7;
                 c = ((d2l >> 42u64) | (d2h << 22u64));
-                h2 = (d2l & 4398046511103u64);
-                h0 = h0.wrapping_add(c.wrapping_mul(5u64));
-                c = (h0 >> 44u64);
-                h0 = (h0 & 17592186044415u64);
-                h1 = h1.wrapping_add(c);
+                pw22 = (d2l & 4398046511103u64);
+                pw20 = pw20.wrapping_add(c.wrapping_mul(5u64));
+                c = (pw20 >> 44u64);
+                pw20 = (pw20 & 17592186044415u64);
+                pw21 = pw21.wrapping_add(c);
+                let mut pw30: u64 = pw20;
+                let mut pw31: u64 = pw21;
+                let mut pw32: u64 = pw22;
+                let mut d0l1: u64 = pw30.wrapping_mul(r0);
+                let mut d0h1: u64 = (((pw30 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl6: u64 = pw31.wrapping_mul(s2);
+                let ph6: u64 = (((pw31 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl8: u64 = d0l1.wrapping_add(pl6);
+                d0h1 = d0h1.wrapping_add(ph6).wrapping_add((((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ 18446744073709551615u64))) >> 63u64));
+                d0l1 = sl8;
+                let pl7: u64 = pw32.wrapping_mul(s1);
+                let ph7: u64 = (((pw32 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl9: u64 = d0l1.wrapping_add(pl7);
+                d0h1 = d0h1.wrapping_add(ph7).wrapping_add((((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ 18446744073709551615u64))) >> 63u64));
+                d0l1 = sl9;
+                let mut d1l1: u64 = pw30.wrapping_mul(r1);
+                let mut d1h1: u64 = (((pw30 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl8: u64 = pw31.wrapping_mul(r0);
+                let ph8: u64 = (((pw31 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl10: u64 = d1l1.wrapping_add(pl8);
+                d1h1 = d1h1.wrapping_add(ph8).wrapping_add((((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl10;
+                let pl9: u64 = pw32.wrapping_mul(s2);
+                let ph9: u64 = (((pw32 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl11: u64 = d1l1.wrapping_add(pl9);
+                d1h1 = d1h1.wrapping_add(ph9).wrapping_add((((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl11;
+                let mut d2l1: u64 = pw30.wrapping_mul(r2);
+                let mut d2h1: u64 = (((pw30 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl10: u64 = pw31.wrapping_mul(r1);
+                let ph10: u64 = (((pw31 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl12: u64 = d2l1.wrapping_add(pl10);
+                d2h1 = d2h1.wrapping_add(ph10).wrapping_add((((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl12;
+                let pl11: u64 = pw32.wrapping_mul(r0);
+                let ph11: u64 = (((pw32 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl13: u64 = d2l1.wrapping_add(pl11);
+                d2h1 = d2h1.wrapping_add(ph11).wrapping_add((((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl13;
+                let mut c1: u64 = ((d0l1 >> 44u64) | (d0h1 << 20u64));
+                pw30 = (d0l1 & 17592186044415u64);
+                let sl14: u64 = d1l1.wrapping_add(c1);
+                d1h1 = d1h1.wrapping_add((((d1l1 & c1) | ((d1l1 | c1) & (sl14 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl14;
+                c1 = ((d1l1 >> 44u64) | (d1h1 << 20u64));
+                pw31 = (d1l1 & 17592186044415u64);
+                let sl15: u64 = d2l1.wrapping_add(c1);
+                d2h1 = d2h1.wrapping_add((((d2l1 & c1) | ((d2l1 | c1) & (sl15 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl15;
+                c1 = ((d2l1 >> 42u64) | (d2h1 << 22u64));
+                pw32 = (d2l1 & 4398046511103u64);
+                pw30 = pw30.wrapping_add(c1.wrapping_mul(5u64));
+                c1 = (pw30 >> 44u64);
+                pw30 = (pw30 & 17592186044415u64);
+                pw31 = pw31.wrapping_add(c1);
+                let mut pw40: u64 = pw30;
+                let mut pw41: u64 = pw31;
+                let mut pw42: u64 = pw32;
+                let mut d0l2: u64 = pw40.wrapping_mul(r0);
+                let mut d0h2: u64 = (((pw40 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl12: u64 = pw41.wrapping_mul(s2);
+                let ph12: u64 = (((pw41 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl16: u64 = d0l2.wrapping_add(pl12);
+                d0h2 = d0h2.wrapping_add(ph12).wrapping_add((((d0l2 & pl12) | ((d0l2 | pl12) & (sl16 ^ 18446744073709551615u64))) >> 63u64));
+                d0l2 = sl16;
+                let pl13: u64 = pw42.wrapping_mul(s1);
+                let ph13: u64 = (((pw42 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl17: u64 = d0l2.wrapping_add(pl13);
+                d0h2 = d0h2.wrapping_add(ph13).wrapping_add((((d0l2 & pl13) | ((d0l2 | pl13) & (sl17 ^ 18446744073709551615u64))) >> 63u64));
+                d0l2 = sl17;
+                let mut d1l2: u64 = pw40.wrapping_mul(r1);
+                let mut d1h2: u64 = (((pw40 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl14: u64 = pw41.wrapping_mul(r0);
+                let ph14: u64 = (((pw41 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl18: u64 = d1l2.wrapping_add(pl14);
+                d1h2 = d1h2.wrapping_add(ph14).wrapping_add((((d1l2 & pl14) | ((d1l2 | pl14) & (sl18 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl18;
+                let pl15: u64 = pw42.wrapping_mul(s2);
+                let ph15: u64 = (((pw42 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl19: u64 = d1l2.wrapping_add(pl15);
+                d1h2 = d1h2.wrapping_add(ph15).wrapping_add((((d1l2 & pl15) | ((d1l2 | pl15) & (sl19 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl19;
+                let mut d2l2: u64 = pw40.wrapping_mul(r2);
+                let mut d2h2: u64 = (((pw40 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl16: u64 = pw41.wrapping_mul(r1);
+                let ph16: u64 = (((pw41 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl20: u64 = d2l2.wrapping_add(pl16);
+                d2h2 = d2h2.wrapping_add(ph16).wrapping_add((((d2l2 & pl16) | ((d2l2 | pl16) & (sl20 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl20;
+                let pl17: u64 = pw42.wrapping_mul(r0);
+                let ph17: u64 = (((pw42 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl21: u64 = d2l2.wrapping_add(pl17);
+                d2h2 = d2h2.wrapping_add(ph17).wrapping_add((((d2l2 & pl17) | ((d2l2 | pl17) & (sl21 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl21;
+                let mut c2: u64 = ((d0l2 >> 44u64) | (d0h2 << 20u64));
+                pw40 = (d0l2 & 17592186044415u64);
+                let sl22: u64 = d1l2.wrapping_add(c2);
+                d1h2 = d1h2.wrapping_add((((d1l2 & c2) | ((d1l2 | c2) & (sl22 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl22;
+                c2 = ((d1l2 >> 44u64) | (d1h2 << 20u64));
+                pw41 = (d1l2 & 17592186044415u64);
+                let sl23: u64 = d2l2.wrapping_add(c2);
+                d2h2 = d2h2.wrapping_add((((d2l2 & c2) | ((d2l2 | c2) & (sl23 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl23;
+                c2 = ((d2l2 >> 42u64) | (d2h2 << 22u64));
+                pw42 = (d2l2 & 4398046511103u64);
+                pw40 = pw40.wrapping_add(c2.wrapping_mul(5u64));
+                c2 = (pw40 >> 44u64);
+                pw40 = (pw40 & 17592186044415u64);
+                pw41 = pw41.wrapping_add(c2);
+                let q1t: u64 = (r1 >> 34u64).wrapping_add((r2 << 10u64));
+                let q10: u64 = (r0 & 67108863u64);
+                let q11: u64 = (((r0 >> 26u64) | (r1 << 18u64)) & 67108863u64);
+                let q12: u64 = ((r1 >> 8u64) & 67108863u64);
+                let q13: u64 = (q1t & 67108863u64);
+                let q14: u64 = (q1t >> 26u64);
+                let q2t: u64 = (pw21 >> 34u64).wrapping_add((pw22 << 10u64));
+                let q20: u64 = (pw20 & 67108863u64);
+                let q21: u64 = (((pw20 >> 26u64) | (pw21 << 18u64)) & 67108863u64);
+                let q22: u64 = ((pw21 >> 8u64) & 67108863u64);
+                let q23: u64 = (q2t & 67108863u64);
+                let q24: u64 = (q2t >> 26u64);
+                let q3t: u64 = (pw31 >> 34u64).wrapping_add((pw32 << 10u64));
+                let q30: u64 = (pw30 & 67108863u64);
+                let q31: u64 = (((pw30 >> 26u64) | (pw31 << 18u64)) & 67108863u64);
+                let q32: u64 = ((pw31 >> 8u64) & 67108863u64);
+                let q33: u64 = (q3t & 67108863u64);
+                let q34: u64 = (q3t >> 26u64);
+                let q4t: u64 = (pw41 >> 34u64).wrapping_add((pw42 << 10u64));
+                let q40: u64 = (pw40 & 67108863u64);
+                let q41: u64 = (((pw40 >> 26u64) | (pw41 << 18u64)) & 67108863u64);
+                let q42: u64 = ((pw41 >> 8u64) & 67108863u64);
+                let q43: u64 = (q4t & 67108863u64);
+                let q44: u64 = (q4t >> 26u64);
+                let R40: __m256i = _mm256_set1_epi32(((q40 as u32)) as i32);
+                let R41: __m256i = _mm256_set1_epi32(((q41 as u32)) as i32);
+                let R42: __m256i = _mm256_set1_epi32(((q42 as u32)) as i32);
+                let R43: __m256i = _mm256_set1_epi32(((q43 as u32)) as i32);
+                let R44: __m256i = _mm256_set1_epi32(((q44 as u32)) as i32);
+                let Rm0: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q40 as u32)) as i32), _mm256_set1_epi32(((q20 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q30 as u32)) as i32), _mm256_set1_epi32(((q10 as u32)) as i32)));
+                let Rm1: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q41 as u32)) as i32), _mm256_set1_epi32(((q21 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q31 as u32)) as i32), _mm256_set1_epi32(((q11 as u32)) as i32)));
+                let Rm2: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q42 as u32)) as i32), _mm256_set1_epi32(((q22 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q32 as u32)) as i32), _mm256_set1_epi32(((q12 as u32)) as i32)));
+                let Rm3: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q43 as u32)) as i32), _mm256_set1_epi32(((q23 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q33 as u32)) as i32), _mm256_set1_epi32(((q13 as u32)) as i32)));
+                let Rm4: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q44 as u32)) as i32), _mm256_set1_epi32(((q24 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q34 as u32)) as i32), _mm256_set1_epi32(((q14 as u32)) as i32)));
+                let S41: __m256i = _mm256_add_epi64(R41, _mm256_slli_epi64::<2>(R41));
+                let S42: __m256i = _mm256_add_epi64(R42, _mm256_slli_epi64::<2>(R42));
+                let S43: __m256i = _mm256_add_epi64(R43, _mm256_slli_epi64::<2>(R43));
+                let S44: __m256i = _mm256_add_epi64(R44, _mm256_slli_epi64::<2>(R44));
+                let Sm1: __m256i = _mm256_add_epi64(Rm1, _mm256_slli_epi64::<2>(Rm1));
+                let Sm2: __m256i = _mm256_add_epi64(Rm2, _mm256_slli_epi64::<2>(Rm2));
+                let Sm3: __m256i = _mm256_add_epi64(Rm3, _mm256_slli_epi64::<2>(Rm3));
+                let Sm4: __m256i = _mm256_add_epi64(Rm4, _mm256_slli_epi64::<2>(Rm4));
+                let m26: __m256i = _mm256_setr_epi32(67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32);
+                let lane0: __m256i = _mm256_setr_epi32(4294967295u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32);
+                let hb24: __m256i = _mm256_and_si256(_mm256_set1_epi32(((hibit << 24u32)) as i32), m26);
+                let gt: u64 = (h1 >> 34u64).wrapping_add((h2 << 10u64));
+                let g0: u64 = (h0 & 67108863u64);
+                let g1: u64 = (((h0 >> 26u64) | (h1 << 18u64)) & 67108863u64);
+                let g2: u64 = ((h1 >> 8u64) & 67108863u64);
+                let g3: u64 = (gt & 67108863u64);
+                let g4: u64 = (gt >> 26u64);
+                let mut H0: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g0 as u32)) as i32), lane0);
+                let mut H1: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g1 as u32)) as i32), lane0);
+                let mut H2: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g2 as u32)) as i32), lane0);
+                let mut H3: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g3 as u32)) as i32), lane0);
+                let mut H4: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g4 as u32)) as i32), lane0);
+                while (left >= 128usize) {
+                    let va: __m256i = _mm256_loadu_si256(p as *const __m256i);
+                    let vb: __m256i = _mm256_loadu_si256(p.add(32usize) as *const __m256i);
+                    let vt0: __m256i = _mm256_unpacklo_epi64(va, vb);
+                    let vt1: __m256i = _mm256_unpackhi_epi64(va, vb);
+                    let hm0: __m256i = _mm256_add_epi64(H0, _mm256_and_si256(vt0, m26));
+                    let hm1: __m256i = _mm256_add_epi64(H1, _mm256_and_si256(_mm256_srli_epi64::<26>(vt0), m26));
+                    let hm2: __m256i = _mm256_add_epi64(H2, _mm256_and_si256(_mm256_or_si256(_mm256_srli_epi64::<52>(vt0), _mm256_slli_epi64::<12>(vt1)), m26));
+                    let hm3: __m256i = _mm256_add_epi64(H3, _mm256_and_si256(_mm256_srli_epi64::<14>(vt1), m26));
+                    let hm4: __m256i = _mm256_add_epi64(H4, _mm256_or_si256(_mm256_srli_epi64::<40>(vt1), hb24));
+                    let vd0: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R40), _mm256_mul_epu32(hm1, S44)), _mm256_mul_epu32(hm2, S43)), _mm256_mul_epu32(hm3, S42)), _mm256_mul_epu32(hm4, S41));
+                    let vd1: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R41), _mm256_mul_epu32(hm1, R40)), _mm256_mul_epu32(hm2, S44)), _mm256_mul_epu32(hm3, S43)), _mm256_mul_epu32(hm4, S42));
+                    let vd2: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R42), _mm256_mul_epu32(hm1, R41)), _mm256_mul_epu32(hm2, R40)), _mm256_mul_epu32(hm3, S44)), _mm256_mul_epu32(hm4, S43));
+                    let vd3: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R43), _mm256_mul_epu32(hm1, R42)), _mm256_mul_epu32(hm2, R41)), _mm256_mul_epu32(hm3, R40)), _mm256_mul_epu32(hm4, S44));
+                    let vd4: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R44), _mm256_mul_epu32(hm1, R43)), _mm256_mul_epu32(hm2, R42)), _mm256_mul_epu32(hm3, R41)), _mm256_mul_epu32(hm4, R40));
+                    let vc: __m256i = _mm256_srli_epi64::<26>(vd0);
+                    let vt: __m256i = _mm256_add_epi64(vd1, vc);
+                    let vc1: __m256i = _mm256_srli_epi64::<26>(vt);
+                    let vt2: __m256i = _mm256_add_epi64(vd2, vc1);
+                    let vc2: __m256i = _mm256_srli_epi64::<26>(vt2);
+                    let vt3: __m256i = _mm256_add_epi64(vd3, vc2);
+                    let vc3: __m256i = _mm256_srli_epi64::<26>(vt3);
+                    let vt4: __m256i = _mm256_add_epi64(vd4, vc3);
+                    let vc4: __m256i = _mm256_srli_epi64::<26>(vt4);
+                    let vt5: __m256i = _mm256_add_epi64(_mm256_and_si256(vd0, m26), _mm256_add_epi64(vc4, _mm256_slli_epi64::<2>(vc4)));
+                    let vc5: __m256i = _mm256_srli_epi64::<26>(vt5);
+                    H0 = _mm256_and_si256(vt5, m26);
+                    H1 = _mm256_add_epi64(_mm256_and_si256(vt, m26), vc5);
+                    H2 = _mm256_and_si256(vt2, m26);
+                    H3 = _mm256_and_si256(vt3, m26);
+                    H4 = _mm256_and_si256(vt4, m26);
+                    p = p.add(64usize);
+                    left = (left - 64usize);
+                }
+                let va1: __m256i = _mm256_loadu_si256(p as *const __m256i);
+                let vb1: __m256i = _mm256_loadu_si256(p.add(32usize) as *const __m256i);
+                let vt01: __m256i = _mm256_unpacklo_epi64(va1, vb1);
+                let vt11: __m256i = _mm256_unpackhi_epi64(va1, vb1);
+                let hm01: __m256i = _mm256_add_epi64(H0, _mm256_and_si256(vt01, m26));
+                let hm11: __m256i = _mm256_add_epi64(H1, _mm256_and_si256(_mm256_srli_epi64::<26>(vt01), m26));
+                let hm21: __m256i = _mm256_add_epi64(H2, _mm256_and_si256(_mm256_or_si256(_mm256_srli_epi64::<52>(vt01), _mm256_slli_epi64::<12>(vt11)), m26));
+                let hm31: __m256i = _mm256_add_epi64(H3, _mm256_and_si256(_mm256_srli_epi64::<14>(vt11), m26));
+                let hm41: __m256i = _mm256_add_epi64(H4, _mm256_or_si256(_mm256_srli_epi64::<40>(vt11), hb24));
+                let vd01: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm0), _mm256_mul_epu32(hm11, Sm4)), _mm256_mul_epu32(hm21, Sm3)), _mm256_mul_epu32(hm31, Sm2)), _mm256_mul_epu32(hm41, Sm1));
+                let vd11: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm1), _mm256_mul_epu32(hm11, Rm0)), _mm256_mul_epu32(hm21, Sm4)), _mm256_mul_epu32(hm31, Sm3)), _mm256_mul_epu32(hm41, Sm2));
+                let vd21: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm2), _mm256_mul_epu32(hm11, Rm1)), _mm256_mul_epu32(hm21, Rm0)), _mm256_mul_epu32(hm31, Sm4)), _mm256_mul_epu32(hm41, Sm3));
+                let vd31: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm3), _mm256_mul_epu32(hm11, Rm2)), _mm256_mul_epu32(hm21, Rm1)), _mm256_mul_epu32(hm31, Rm0)), _mm256_mul_epu32(hm41, Sm4));
+                let vd41: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm4), _mm256_mul_epu32(hm11, Rm3)), _mm256_mul_epu32(hm21, Rm2)), _mm256_mul_epu32(hm31, Rm1)), _mm256_mul_epu32(hm41, Rm0));
+                let vc6: __m256i = _mm256_srli_epi64::<26>(vd01);
+                let vt6: __m256i = _mm256_add_epi64(vd11, vc6);
+                let vc7: __m256i = _mm256_srli_epi64::<26>(vt6);
+                let vt7: __m256i = _mm256_add_epi64(vd21, vc7);
+                let vc8: __m256i = _mm256_srli_epi64::<26>(vt7);
+                let vt8: __m256i = _mm256_add_epi64(vd31, vc8);
+                let vc9: __m256i = _mm256_srli_epi64::<26>(vt8);
+                let vt9: __m256i = _mm256_add_epi64(vd41, vc9);
+                let vc10: __m256i = _mm256_srli_epi64::<26>(vt9);
+                let vt10: __m256i = _mm256_add_epi64(_mm256_and_si256(vd01, m26), _mm256_add_epi64(vc10, _mm256_slli_epi64::<2>(vc10)));
+                let vc11: __m256i = _mm256_srli_epi64::<26>(vt10);
+                H0 = _mm256_and_si256(vt10, m26);
+                H1 = _mm256_add_epi64(_mm256_and_si256(vt6, m26), vc11);
+                H2 = _mm256_and_si256(vt7, m26);
+                H3 = _mm256_and_si256(vt8, m26);
+                H4 = _mm256_and_si256(vt9, m26);
+                p = p.add(64usize);
+                left = (left - 64usize);
+                let mut L0: u64 = (_mm256_extract_epi64::<0>(H0) as u64).wrapping_add((_mm256_extract_epi64::<1>(H0) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H0) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H0) as u64));
+                let mut L1: u64 = (_mm256_extract_epi64::<0>(H1) as u64).wrapping_add((_mm256_extract_epi64::<1>(H1) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H1) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H1) as u64));
+                let mut L2: u64 = (_mm256_extract_epi64::<0>(H2) as u64).wrapping_add((_mm256_extract_epi64::<1>(H2) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H2) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H2) as u64));
+                let mut L3: u64 = (_mm256_extract_epi64::<0>(H3) as u64).wrapping_add((_mm256_extract_epi64::<1>(H3) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H3) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H3) as u64));
+                let mut L4: u64 = (_mm256_extract_epi64::<0>(H4) as u64).wrapping_add((_mm256_extract_epi64::<1>(H4) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H4) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H4) as u64));
+                let mut lc: u64 = (L0 >> 26u64);
+                L0 = (L0 & 67108863u64);
+                L1 = L1.wrapping_add(lc);
+                lc = (L1 >> 26u64);
+                L1 = (L1 & 67108863u64);
+                L2 = L2.wrapping_add(lc);
+                lc = (L2 >> 26u64);
+                L2 = (L2 & 67108863u64);
+                L3 = L3.wrapping_add(lc);
+                lc = (L3 >> 26u64);
+                L3 = (L3 & 67108863u64);
+                L4 = L4.wrapping_add(lc);
+                lc = (L4 >> 26u64);
+                L4 = (L4 & 67108863u64);
+                L0 = L0.wrapping_add(lc.wrapping_mul(5u64));
+                lc = (L0 >> 26u64);
+                L0 = (L0 & 67108863u64);
+                L1 = L1.wrapping_add(lc);
+                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
+                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
+                h2 = ((L3 >> 10u64) | (L4 << 16u64));
             }
-            let sk0: u64 = (st.add(48usize) as *const u64).read_unaligned();
-            let sk1: u64 = (st.add(56usize) as *const u64).read_unaligned();
-            let mut c1: u64 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            c1 = (h2 >> 42u64);
-            h2 = (h2 & 4398046511103u64);
-            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
-            c1 = (h0 >> 44u64);
-            h0 = (h0 & 17592186044415u64);
-            h1 = h1.wrapping_add(c1);
-            c1 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            c1 = (h2 >> 42u64);
-            h2 = (h2 & 4398046511103u64);
-            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
-            c1 = (h0 >> 44u64);
-            h0 = (h0 & 17592186044415u64);
-            h1 = h1.wrapping_add(c1);
-            c1 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            let g0: u64 = h0.wrapping_add(5u64);
-            let g1: u64 = h1.wrapping_add((g0 >> 44u64));
-            let g2: u64 = h2.wrapping_add((g1 >> 44u64)).wrapping_sub(4398046511104u64);
-            let keep: u64 = (g2 >> 63u64).wrapping_sub(1u64);
-            let drop: u64 = (keep ^ 18446744073709551615u64);
-            h0 = ((h0 & drop) | ((g0 & 17592186044415u64) & keep));
-            h1 = ((h1 & drop) | ((g1 & 17592186044415u64) & keep));
-            h2 = ((h2 & drop) | (g2 & keep));
-            let w0: u64 = (h0 | (h1 << 44u64));
-            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w0.wrapping_add(sk0);
-            (out as *mut u64).write_unaligned(o0);
-            (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
-            return;
+            let hb: u64 = (hibit as u64);
+            while (left >= 16usize) {
+                let t0: u64 = (p as *const u64).read_unaligned();
+                let t1: u64 = (p.add(8usize) as *const u64).read_unaligned();
+                h0 = h0.wrapping_add((t0 & 17592186044415u64));
+                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
+                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (hb << 40u64)));
+                let mut d0l3: u64 = h0.wrapping_mul(r0);
+                let mut d0h3: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl18: u64 = h1.wrapping_mul(s2);
+                let ph18: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl24: u64 = d0l3.wrapping_add(pl18);
+                d0h3 = d0h3.wrapping_add(ph18).wrapping_add((((d0l3 & pl18) | ((d0l3 | pl18) & (sl24 ^ 18446744073709551615u64))) >> 63u64));
+                d0l3 = sl24;
+                let pl19: u64 = h2.wrapping_mul(s1);
+                let ph19: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl25: u64 = d0l3.wrapping_add(pl19);
+                d0h3 = d0h3.wrapping_add(ph19).wrapping_add((((d0l3 & pl19) | ((d0l3 | pl19) & (sl25 ^ 18446744073709551615u64))) >> 63u64));
+                d0l3 = sl25;
+                let mut d1l3: u64 = h0.wrapping_mul(r1);
+                let mut d1h3: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl20: u64 = h1.wrapping_mul(r0);
+                let ph20: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl26: u64 = d1l3.wrapping_add(pl20);
+                d1h3 = d1h3.wrapping_add(ph20).wrapping_add((((d1l3 & pl20) | ((d1l3 | pl20) & (sl26 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl26;
+                let pl21: u64 = h2.wrapping_mul(s2);
+                let ph21: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl27: u64 = d1l3.wrapping_add(pl21);
+                d1h3 = d1h3.wrapping_add(ph21).wrapping_add((((d1l3 & pl21) | ((d1l3 | pl21) & (sl27 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl27;
+                let mut d2l3: u64 = h0.wrapping_mul(r2);
+                let mut d2h3: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl22: u64 = h1.wrapping_mul(r1);
+                let ph22: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl28: u64 = d2l3.wrapping_add(pl22);
+                d2h3 = d2h3.wrapping_add(ph22).wrapping_add((((d2l3 & pl22) | ((d2l3 | pl22) & (sl28 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl28;
+                let pl23: u64 = h2.wrapping_mul(r0);
+                let ph23: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl29: u64 = d2l3.wrapping_add(pl23);
+                d2h3 = d2h3.wrapping_add(ph23).wrapping_add((((d2l3 & pl23) | ((d2l3 | pl23) & (sl29 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl29;
+                let mut c3: u64 = ((d0l3 >> 44u64) | (d0h3 << 20u64));
+                h0 = (d0l3 & 17592186044415u64);
+                let sl30: u64 = d1l3.wrapping_add(c3);
+                d1h3 = d1h3.wrapping_add((((d1l3 & c3) | ((d1l3 | c3) & (sl30 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl30;
+                c3 = ((d1l3 >> 44u64) | (d1h3 << 20u64));
+                h1 = (d1l3 & 17592186044415u64);
+                let sl31: u64 = d2l3.wrapping_add(c3);
+                d2h3 = d2h3.wrapping_add((((d2l3 & c3) | ((d2l3 | c3) & (sl31 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl31;
+                c3 = ((d2l3 >> 42u64) | (d2h3 << 22u64));
+                h2 = (d2l3 & 4398046511103u64);
+                h0 = h0.wrapping_add(c3.wrapping_mul(5u64));
+                c3 = (h0 >> 44u64);
+                h0 = (h0 & 17592186044415u64);
+                h1 = h1.wrapping_add(c3);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            (st.add(24usize).add(0usize) as *mut u64).write_unaligned(h0);
+            (st.add(24usize).add(8usize) as *mut u64).write_unaligned(h1);
+            (st.add(24usize).add(16usize) as *mut u64).write_unaligned(h2);
+            return 0usize;
         }
     }
 
-    /// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+    /// Poly1305 one-shot
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_core_scalar(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
         unsafe {
             let k0: u64 = (key as *const u64).read_unaligned();
             let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
@@ -12419,6 +12671,708 @@ pub mod raw {
             (out as *mut u64).write_unaligned(o0);
             (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
             return 0usize;
+        }
+    }
+
+    /// Poly1305 one-shot, four blocks at a time (avx2)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_core_avx2(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+        unsafe {
+            let k0: u64 = (key as *const u64).read_unaligned();
+            let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
+            let r0: u64 = (k0 & 17575274610687u64);
+            let r1: u64 = (((k0 >> 44u64) | (k1 << 20u64)) & 17592181915647u64);
+            let r2: u64 = ((k1 >> 24u64) & 68719475727u64);
+            let s1: u64 = r1.wrapping_mul(20u64);
+            let s2: u64 = r2.wrapping_mul(20u64);
+            let mut h0: u64 = 0u64;
+            let mut h1: u64 = 0u64;
+            let mut h2: u64 = 0u64;
+            let mut p: *const u8 = msg;
+            let mut left: usize = len_;
+            if (left >= 256usize) {
+                let mut pw20: u64 = r0;
+                let mut pw21: u64 = r1;
+                let mut pw22: u64 = r2;
+                let mut d0l: u64 = pw20.wrapping_mul(r0);
+                let mut d0h: u64 = (((pw20 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl: u64 = pw21.wrapping_mul(s2);
+                let ph: u64 = (((pw21 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl: u64 = d0l.wrapping_add(pl);
+                d0h = d0h.wrapping_add(ph).wrapping_add((((d0l & pl) | ((d0l | pl) & (sl ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl;
+                let pl1: u64 = pw22.wrapping_mul(s1);
+                let ph1: u64 = (((pw22 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl1: u64 = d0l.wrapping_add(pl1);
+                d0h = d0h.wrapping_add(ph1).wrapping_add((((d0l & pl1) | ((d0l | pl1) & (sl1 ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl1;
+                let mut d1l: u64 = pw20.wrapping_mul(r1);
+                let mut d1h: u64 = (((pw20 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl2: u64 = pw21.wrapping_mul(r0);
+                let ph2: u64 = (((pw21 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl2: u64 = d1l.wrapping_add(pl2);
+                d1h = d1h.wrapping_add(ph2).wrapping_add((((d1l & pl2) | ((d1l | pl2) & (sl2 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl2;
+                let pl3: u64 = pw22.wrapping_mul(s2);
+                let ph3: u64 = (((pw22 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl3: u64 = d1l.wrapping_add(pl3);
+                d1h = d1h.wrapping_add(ph3).wrapping_add((((d1l & pl3) | ((d1l | pl3) & (sl3 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl3;
+                let mut d2l: u64 = pw20.wrapping_mul(r2);
+                let mut d2h: u64 = (((pw20 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl4: u64 = pw21.wrapping_mul(r1);
+                let ph4: u64 = (((pw21 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl4: u64 = d2l.wrapping_add(pl4);
+                d2h = d2h.wrapping_add(ph4).wrapping_add((((d2l & pl4) | ((d2l | pl4) & (sl4 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl4;
+                let pl5: u64 = pw22.wrapping_mul(r0);
+                let ph5: u64 = (((pw22 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl5: u64 = d2l.wrapping_add(pl5);
+                d2h = d2h.wrapping_add(ph5).wrapping_add((((d2l & pl5) | ((d2l | pl5) & (sl5 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl5;
+                let mut c: u64 = ((d0l >> 44u64) | (d0h << 20u64));
+                pw20 = (d0l & 17592186044415u64);
+                let sl6: u64 = d1l.wrapping_add(c);
+                d1h = d1h.wrapping_add((((d1l & c) | ((d1l | c) & (sl6 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl6;
+                c = ((d1l >> 44u64) | (d1h << 20u64));
+                pw21 = (d1l & 17592186044415u64);
+                let sl7: u64 = d2l.wrapping_add(c);
+                d2h = d2h.wrapping_add((((d2l & c) | ((d2l | c) & (sl7 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl7;
+                c = ((d2l >> 42u64) | (d2h << 22u64));
+                pw22 = (d2l & 4398046511103u64);
+                pw20 = pw20.wrapping_add(c.wrapping_mul(5u64));
+                c = (pw20 >> 44u64);
+                pw20 = (pw20 & 17592186044415u64);
+                pw21 = pw21.wrapping_add(c);
+                let mut pw30: u64 = pw20;
+                let mut pw31: u64 = pw21;
+                let mut pw32: u64 = pw22;
+                let mut d0l1: u64 = pw30.wrapping_mul(r0);
+                let mut d0h1: u64 = (((pw30 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl6: u64 = pw31.wrapping_mul(s2);
+                let ph6: u64 = (((pw31 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl8: u64 = d0l1.wrapping_add(pl6);
+                d0h1 = d0h1.wrapping_add(ph6).wrapping_add((((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ 18446744073709551615u64))) >> 63u64));
+                d0l1 = sl8;
+                let pl7: u64 = pw32.wrapping_mul(s1);
+                let ph7: u64 = (((pw32 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl9: u64 = d0l1.wrapping_add(pl7);
+                d0h1 = d0h1.wrapping_add(ph7).wrapping_add((((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ 18446744073709551615u64))) >> 63u64));
+                d0l1 = sl9;
+                let mut d1l1: u64 = pw30.wrapping_mul(r1);
+                let mut d1h1: u64 = (((pw30 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl8: u64 = pw31.wrapping_mul(r0);
+                let ph8: u64 = (((pw31 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl10: u64 = d1l1.wrapping_add(pl8);
+                d1h1 = d1h1.wrapping_add(ph8).wrapping_add((((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl10;
+                let pl9: u64 = pw32.wrapping_mul(s2);
+                let ph9: u64 = (((pw32 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl11: u64 = d1l1.wrapping_add(pl9);
+                d1h1 = d1h1.wrapping_add(ph9).wrapping_add((((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl11;
+                let mut d2l1: u64 = pw30.wrapping_mul(r2);
+                let mut d2h1: u64 = (((pw30 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl10: u64 = pw31.wrapping_mul(r1);
+                let ph10: u64 = (((pw31 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl12: u64 = d2l1.wrapping_add(pl10);
+                d2h1 = d2h1.wrapping_add(ph10).wrapping_add((((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl12;
+                let pl11: u64 = pw32.wrapping_mul(r0);
+                let ph11: u64 = (((pw32 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl13: u64 = d2l1.wrapping_add(pl11);
+                d2h1 = d2h1.wrapping_add(ph11).wrapping_add((((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl13;
+                let mut c1: u64 = ((d0l1 >> 44u64) | (d0h1 << 20u64));
+                pw30 = (d0l1 & 17592186044415u64);
+                let sl14: u64 = d1l1.wrapping_add(c1);
+                d1h1 = d1h1.wrapping_add((((d1l1 & c1) | ((d1l1 | c1) & (sl14 ^ 18446744073709551615u64))) >> 63u64));
+                d1l1 = sl14;
+                c1 = ((d1l1 >> 44u64) | (d1h1 << 20u64));
+                pw31 = (d1l1 & 17592186044415u64);
+                let sl15: u64 = d2l1.wrapping_add(c1);
+                d2h1 = d2h1.wrapping_add((((d2l1 & c1) | ((d2l1 | c1) & (sl15 ^ 18446744073709551615u64))) >> 63u64));
+                d2l1 = sl15;
+                c1 = ((d2l1 >> 42u64) | (d2h1 << 22u64));
+                pw32 = (d2l1 & 4398046511103u64);
+                pw30 = pw30.wrapping_add(c1.wrapping_mul(5u64));
+                c1 = (pw30 >> 44u64);
+                pw30 = (pw30 & 17592186044415u64);
+                pw31 = pw31.wrapping_add(c1);
+                let mut pw40: u64 = pw30;
+                let mut pw41: u64 = pw31;
+                let mut pw42: u64 = pw32;
+                let mut d0l2: u64 = pw40.wrapping_mul(r0);
+                let mut d0h2: u64 = (((pw40 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl12: u64 = pw41.wrapping_mul(s2);
+                let ph12: u64 = (((pw41 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl16: u64 = d0l2.wrapping_add(pl12);
+                d0h2 = d0h2.wrapping_add(ph12).wrapping_add((((d0l2 & pl12) | ((d0l2 | pl12) & (sl16 ^ 18446744073709551615u64))) >> 63u64));
+                d0l2 = sl16;
+                let pl13: u64 = pw42.wrapping_mul(s1);
+                let ph13: u64 = (((pw42 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl17: u64 = d0l2.wrapping_add(pl13);
+                d0h2 = d0h2.wrapping_add(ph13).wrapping_add((((d0l2 & pl13) | ((d0l2 | pl13) & (sl17 ^ 18446744073709551615u64))) >> 63u64));
+                d0l2 = sl17;
+                let mut d1l2: u64 = pw40.wrapping_mul(r1);
+                let mut d1h2: u64 = (((pw40 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl14: u64 = pw41.wrapping_mul(r0);
+                let ph14: u64 = (((pw41 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl18: u64 = d1l2.wrapping_add(pl14);
+                d1h2 = d1h2.wrapping_add(ph14).wrapping_add((((d1l2 & pl14) | ((d1l2 | pl14) & (sl18 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl18;
+                let pl15: u64 = pw42.wrapping_mul(s2);
+                let ph15: u64 = (((pw42 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl19: u64 = d1l2.wrapping_add(pl15);
+                d1h2 = d1h2.wrapping_add(ph15).wrapping_add((((d1l2 & pl15) | ((d1l2 | pl15) & (sl19 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl19;
+                let mut d2l2: u64 = pw40.wrapping_mul(r2);
+                let mut d2h2: u64 = (((pw40 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl16: u64 = pw41.wrapping_mul(r1);
+                let ph16: u64 = (((pw41 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl20: u64 = d2l2.wrapping_add(pl16);
+                d2h2 = d2h2.wrapping_add(ph16).wrapping_add((((d2l2 & pl16) | ((d2l2 | pl16) & (sl20 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl20;
+                let pl17: u64 = pw42.wrapping_mul(r0);
+                let ph17: u64 = (((pw42 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl21: u64 = d2l2.wrapping_add(pl17);
+                d2h2 = d2h2.wrapping_add(ph17).wrapping_add((((d2l2 & pl17) | ((d2l2 | pl17) & (sl21 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl21;
+                let mut c2: u64 = ((d0l2 >> 44u64) | (d0h2 << 20u64));
+                pw40 = (d0l2 & 17592186044415u64);
+                let sl22: u64 = d1l2.wrapping_add(c2);
+                d1h2 = d1h2.wrapping_add((((d1l2 & c2) | ((d1l2 | c2) & (sl22 ^ 18446744073709551615u64))) >> 63u64));
+                d1l2 = sl22;
+                c2 = ((d1l2 >> 44u64) | (d1h2 << 20u64));
+                pw41 = (d1l2 & 17592186044415u64);
+                let sl23: u64 = d2l2.wrapping_add(c2);
+                d2h2 = d2h2.wrapping_add((((d2l2 & c2) | ((d2l2 | c2) & (sl23 ^ 18446744073709551615u64))) >> 63u64));
+                d2l2 = sl23;
+                c2 = ((d2l2 >> 42u64) | (d2h2 << 22u64));
+                pw42 = (d2l2 & 4398046511103u64);
+                pw40 = pw40.wrapping_add(c2.wrapping_mul(5u64));
+                c2 = (pw40 >> 44u64);
+                pw40 = (pw40 & 17592186044415u64);
+                pw41 = pw41.wrapping_add(c2);
+                let q1t: u64 = (r1 >> 34u64).wrapping_add((r2 << 10u64));
+                let q10: u64 = (r0 & 67108863u64);
+                let q11: u64 = (((r0 >> 26u64) | (r1 << 18u64)) & 67108863u64);
+                let q12: u64 = ((r1 >> 8u64) & 67108863u64);
+                let q13: u64 = (q1t & 67108863u64);
+                let q14: u64 = (q1t >> 26u64);
+                let q2t: u64 = (pw21 >> 34u64).wrapping_add((pw22 << 10u64));
+                let q20: u64 = (pw20 & 67108863u64);
+                let q21: u64 = (((pw20 >> 26u64) | (pw21 << 18u64)) & 67108863u64);
+                let q22: u64 = ((pw21 >> 8u64) & 67108863u64);
+                let q23: u64 = (q2t & 67108863u64);
+                let q24: u64 = (q2t >> 26u64);
+                let q3t: u64 = (pw31 >> 34u64).wrapping_add((pw32 << 10u64));
+                let q30: u64 = (pw30 & 67108863u64);
+                let q31: u64 = (((pw30 >> 26u64) | (pw31 << 18u64)) & 67108863u64);
+                let q32: u64 = ((pw31 >> 8u64) & 67108863u64);
+                let q33: u64 = (q3t & 67108863u64);
+                let q34: u64 = (q3t >> 26u64);
+                let q4t: u64 = (pw41 >> 34u64).wrapping_add((pw42 << 10u64));
+                let q40: u64 = (pw40 & 67108863u64);
+                let q41: u64 = (((pw40 >> 26u64) | (pw41 << 18u64)) & 67108863u64);
+                let q42: u64 = ((pw41 >> 8u64) & 67108863u64);
+                let q43: u64 = (q4t & 67108863u64);
+                let q44: u64 = (q4t >> 26u64);
+                let R40: __m256i = _mm256_set1_epi32(((q40 as u32)) as i32);
+                let R41: __m256i = _mm256_set1_epi32(((q41 as u32)) as i32);
+                let R42: __m256i = _mm256_set1_epi32(((q42 as u32)) as i32);
+                let R43: __m256i = _mm256_set1_epi32(((q43 as u32)) as i32);
+                let R44: __m256i = _mm256_set1_epi32(((q44 as u32)) as i32);
+                let Rm0: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q40 as u32)) as i32), _mm256_set1_epi32(((q20 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q30 as u32)) as i32), _mm256_set1_epi32(((q10 as u32)) as i32)));
+                let Rm1: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q41 as u32)) as i32), _mm256_set1_epi32(((q21 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q31 as u32)) as i32), _mm256_set1_epi32(((q11 as u32)) as i32)));
+                let Rm2: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q42 as u32)) as i32), _mm256_set1_epi32(((q22 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q32 as u32)) as i32), _mm256_set1_epi32(((q12 as u32)) as i32)));
+                let Rm3: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q43 as u32)) as i32), _mm256_set1_epi32(((q23 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q33 as u32)) as i32), _mm256_set1_epi32(((q13 as u32)) as i32)));
+                let Rm4: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_unpacklo_epi64(_mm256_set1_epi32(((q44 as u32)) as i32), _mm256_set1_epi32(((q24 as u32)) as i32)), _mm256_unpacklo_epi64(_mm256_set1_epi32(((q34 as u32)) as i32), _mm256_set1_epi32(((q14 as u32)) as i32)));
+                let S41: __m256i = _mm256_add_epi64(R41, _mm256_slli_epi64::<2>(R41));
+                let S42: __m256i = _mm256_add_epi64(R42, _mm256_slli_epi64::<2>(R42));
+                let S43: __m256i = _mm256_add_epi64(R43, _mm256_slli_epi64::<2>(R43));
+                let S44: __m256i = _mm256_add_epi64(R44, _mm256_slli_epi64::<2>(R44));
+                let Sm1: __m256i = _mm256_add_epi64(Rm1, _mm256_slli_epi64::<2>(Rm1));
+                let Sm2: __m256i = _mm256_add_epi64(Rm2, _mm256_slli_epi64::<2>(Rm2));
+                let Sm3: __m256i = _mm256_add_epi64(Rm3, _mm256_slli_epi64::<2>(Rm3));
+                let Sm4: __m256i = _mm256_add_epi64(Rm4, _mm256_slli_epi64::<2>(Rm4));
+                let m26: __m256i = _mm256_setr_epi32(67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32, 67108863u32 as i32, 0u32 as i32);
+                let lane0: __m256i = _mm256_setr_epi32(4294967295u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32, 0u32 as i32);
+                let hb24: __m256i = _mm256_and_si256(_mm256_set1_epi32(((1u32 << 24u32)) as i32), m26);
+                let gt: u64 = (h1 >> 34u64).wrapping_add((h2 << 10u64));
+                let g0: u64 = (h0 & 67108863u64);
+                let g1: u64 = (((h0 >> 26u64) | (h1 << 18u64)) & 67108863u64);
+                let g2: u64 = ((h1 >> 8u64) & 67108863u64);
+                let g3: u64 = (gt & 67108863u64);
+                let g4: u64 = (gt >> 26u64);
+                let mut H0: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g0 as u32)) as i32), lane0);
+                let mut H1: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g1 as u32)) as i32), lane0);
+                let mut H2: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g2 as u32)) as i32), lane0);
+                let mut H3: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g3 as u32)) as i32), lane0);
+                let mut H4: __m256i = _mm256_and_si256(_mm256_set1_epi32(((g4 as u32)) as i32), lane0);
+                while (left >= 128usize) {
+                    let va: __m256i = _mm256_loadu_si256(p as *const __m256i);
+                    let vb: __m256i = _mm256_loadu_si256(p.add(32usize) as *const __m256i);
+                    let vt0: __m256i = _mm256_unpacklo_epi64(va, vb);
+                    let vt1: __m256i = _mm256_unpackhi_epi64(va, vb);
+                    let hm0: __m256i = _mm256_add_epi64(H0, _mm256_and_si256(vt0, m26));
+                    let hm1: __m256i = _mm256_add_epi64(H1, _mm256_and_si256(_mm256_srli_epi64::<26>(vt0), m26));
+                    let hm2: __m256i = _mm256_add_epi64(H2, _mm256_and_si256(_mm256_or_si256(_mm256_srli_epi64::<52>(vt0), _mm256_slli_epi64::<12>(vt1)), m26));
+                    let hm3: __m256i = _mm256_add_epi64(H3, _mm256_and_si256(_mm256_srli_epi64::<14>(vt1), m26));
+                    let hm4: __m256i = _mm256_add_epi64(H4, _mm256_or_si256(_mm256_srli_epi64::<40>(vt1), hb24));
+                    let vd0: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R40), _mm256_mul_epu32(hm1, S44)), _mm256_mul_epu32(hm2, S43)), _mm256_mul_epu32(hm3, S42)), _mm256_mul_epu32(hm4, S41));
+                    let vd1: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R41), _mm256_mul_epu32(hm1, R40)), _mm256_mul_epu32(hm2, S44)), _mm256_mul_epu32(hm3, S43)), _mm256_mul_epu32(hm4, S42));
+                    let vd2: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R42), _mm256_mul_epu32(hm1, R41)), _mm256_mul_epu32(hm2, R40)), _mm256_mul_epu32(hm3, S44)), _mm256_mul_epu32(hm4, S43));
+                    let vd3: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R43), _mm256_mul_epu32(hm1, R42)), _mm256_mul_epu32(hm2, R41)), _mm256_mul_epu32(hm3, R40)), _mm256_mul_epu32(hm4, S44));
+                    let vd4: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm0, R44), _mm256_mul_epu32(hm1, R43)), _mm256_mul_epu32(hm2, R42)), _mm256_mul_epu32(hm3, R41)), _mm256_mul_epu32(hm4, R40));
+                    let vc: __m256i = _mm256_srli_epi64::<26>(vd0);
+                    let vt: __m256i = _mm256_add_epi64(vd1, vc);
+                    let vc1: __m256i = _mm256_srli_epi64::<26>(vt);
+                    let vt2: __m256i = _mm256_add_epi64(vd2, vc1);
+                    let vc2: __m256i = _mm256_srli_epi64::<26>(vt2);
+                    let vt3: __m256i = _mm256_add_epi64(vd3, vc2);
+                    let vc3: __m256i = _mm256_srli_epi64::<26>(vt3);
+                    let vt4: __m256i = _mm256_add_epi64(vd4, vc3);
+                    let vc4: __m256i = _mm256_srli_epi64::<26>(vt4);
+                    let vt5: __m256i = _mm256_add_epi64(_mm256_and_si256(vd0, m26), _mm256_add_epi64(vc4, _mm256_slli_epi64::<2>(vc4)));
+                    let vc5: __m256i = _mm256_srli_epi64::<26>(vt5);
+                    H0 = _mm256_and_si256(vt5, m26);
+                    H1 = _mm256_add_epi64(_mm256_and_si256(vt, m26), vc5);
+                    H2 = _mm256_and_si256(vt2, m26);
+                    H3 = _mm256_and_si256(vt3, m26);
+                    H4 = _mm256_and_si256(vt4, m26);
+                    p = p.add(64usize);
+                    left = (left - 64usize);
+                }
+                let va1: __m256i = _mm256_loadu_si256(p as *const __m256i);
+                let vb1: __m256i = _mm256_loadu_si256(p.add(32usize) as *const __m256i);
+                let vt01: __m256i = _mm256_unpacklo_epi64(va1, vb1);
+                let vt11: __m256i = _mm256_unpackhi_epi64(va1, vb1);
+                let hm01: __m256i = _mm256_add_epi64(H0, _mm256_and_si256(vt01, m26));
+                let hm11: __m256i = _mm256_add_epi64(H1, _mm256_and_si256(_mm256_srli_epi64::<26>(vt01), m26));
+                let hm21: __m256i = _mm256_add_epi64(H2, _mm256_and_si256(_mm256_or_si256(_mm256_srli_epi64::<52>(vt01), _mm256_slli_epi64::<12>(vt11)), m26));
+                let hm31: __m256i = _mm256_add_epi64(H3, _mm256_and_si256(_mm256_srli_epi64::<14>(vt11), m26));
+                let hm41: __m256i = _mm256_add_epi64(H4, _mm256_or_si256(_mm256_srli_epi64::<40>(vt11), hb24));
+                let vd01: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm0), _mm256_mul_epu32(hm11, Sm4)), _mm256_mul_epu32(hm21, Sm3)), _mm256_mul_epu32(hm31, Sm2)), _mm256_mul_epu32(hm41, Sm1));
+                let vd11: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm1), _mm256_mul_epu32(hm11, Rm0)), _mm256_mul_epu32(hm21, Sm4)), _mm256_mul_epu32(hm31, Sm3)), _mm256_mul_epu32(hm41, Sm2));
+                let vd21: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm2), _mm256_mul_epu32(hm11, Rm1)), _mm256_mul_epu32(hm21, Rm0)), _mm256_mul_epu32(hm31, Sm4)), _mm256_mul_epu32(hm41, Sm3));
+                let vd31: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm3), _mm256_mul_epu32(hm11, Rm2)), _mm256_mul_epu32(hm21, Rm1)), _mm256_mul_epu32(hm31, Rm0)), _mm256_mul_epu32(hm41, Sm4));
+                let vd41: __m256i = _mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_add_epi64(_mm256_mul_epu32(hm01, Rm4), _mm256_mul_epu32(hm11, Rm3)), _mm256_mul_epu32(hm21, Rm2)), _mm256_mul_epu32(hm31, Rm1)), _mm256_mul_epu32(hm41, Rm0));
+                let vc6: __m256i = _mm256_srli_epi64::<26>(vd01);
+                let vt6: __m256i = _mm256_add_epi64(vd11, vc6);
+                let vc7: __m256i = _mm256_srli_epi64::<26>(vt6);
+                let vt7: __m256i = _mm256_add_epi64(vd21, vc7);
+                let vc8: __m256i = _mm256_srli_epi64::<26>(vt7);
+                let vt8: __m256i = _mm256_add_epi64(vd31, vc8);
+                let vc9: __m256i = _mm256_srli_epi64::<26>(vt8);
+                let vt9: __m256i = _mm256_add_epi64(vd41, vc9);
+                let vc10: __m256i = _mm256_srli_epi64::<26>(vt9);
+                let vt10: __m256i = _mm256_add_epi64(_mm256_and_si256(vd01, m26), _mm256_add_epi64(vc10, _mm256_slli_epi64::<2>(vc10)));
+                let vc11: __m256i = _mm256_srli_epi64::<26>(vt10);
+                H0 = _mm256_and_si256(vt10, m26);
+                H1 = _mm256_add_epi64(_mm256_and_si256(vt6, m26), vc11);
+                H2 = _mm256_and_si256(vt7, m26);
+                H3 = _mm256_and_si256(vt8, m26);
+                H4 = _mm256_and_si256(vt9, m26);
+                p = p.add(64usize);
+                left = (left - 64usize);
+                let mut L0: u64 = (_mm256_extract_epi64::<0>(H0) as u64).wrapping_add((_mm256_extract_epi64::<1>(H0) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H0) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H0) as u64));
+                let mut L1: u64 = (_mm256_extract_epi64::<0>(H1) as u64).wrapping_add((_mm256_extract_epi64::<1>(H1) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H1) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H1) as u64));
+                let mut L2: u64 = (_mm256_extract_epi64::<0>(H2) as u64).wrapping_add((_mm256_extract_epi64::<1>(H2) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H2) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H2) as u64));
+                let mut L3: u64 = (_mm256_extract_epi64::<0>(H3) as u64).wrapping_add((_mm256_extract_epi64::<1>(H3) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H3) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H3) as u64));
+                let mut L4: u64 = (_mm256_extract_epi64::<0>(H4) as u64).wrapping_add((_mm256_extract_epi64::<1>(H4) as u64)).wrapping_add((_mm256_extract_epi64::<2>(H4) as u64)).wrapping_add((_mm256_extract_epi64::<3>(H4) as u64));
+                let mut lc: u64 = (L0 >> 26u64);
+                L0 = (L0 & 67108863u64);
+                L1 = L1.wrapping_add(lc);
+                lc = (L1 >> 26u64);
+                L1 = (L1 & 67108863u64);
+                L2 = L2.wrapping_add(lc);
+                lc = (L2 >> 26u64);
+                L2 = (L2 & 67108863u64);
+                L3 = L3.wrapping_add(lc);
+                lc = (L3 >> 26u64);
+                L3 = (L3 & 67108863u64);
+                L4 = L4.wrapping_add(lc);
+                lc = (L4 >> 26u64);
+                L4 = (L4 & 67108863u64);
+                L0 = L0.wrapping_add(lc.wrapping_mul(5u64));
+                lc = (L0 >> 26u64);
+                L0 = (L0 & 67108863u64);
+                L1 = L1.wrapping_add(lc);
+                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
+                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
+                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+            }
+            while (left >= 16usize) {
+                let t0: u64 = (p as *const u64).read_unaligned();
+                let t1: u64 = (p.add(8usize) as *const u64).read_unaligned();
+                h0 = h0.wrapping_add((t0 & 17592186044415u64));
+                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
+                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (1u64 << 40u64)));
+                let mut d0l3: u64 = h0.wrapping_mul(r0);
+                let mut d0h3: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl18: u64 = h1.wrapping_mul(s2);
+                let ph18: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl24: u64 = d0l3.wrapping_add(pl18);
+                d0h3 = d0h3.wrapping_add(ph18).wrapping_add((((d0l3 & pl18) | ((d0l3 | pl18) & (sl24 ^ 18446744073709551615u64))) >> 63u64));
+                d0l3 = sl24;
+                let pl19: u64 = h2.wrapping_mul(s1);
+                let ph19: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl25: u64 = d0l3.wrapping_add(pl19);
+                d0h3 = d0h3.wrapping_add(ph19).wrapping_add((((d0l3 & pl19) | ((d0l3 | pl19) & (sl25 ^ 18446744073709551615u64))) >> 63u64));
+                d0l3 = sl25;
+                let mut d1l3: u64 = h0.wrapping_mul(r1);
+                let mut d1h3: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl20: u64 = h1.wrapping_mul(r0);
+                let ph20: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl26: u64 = d1l3.wrapping_add(pl20);
+                d1h3 = d1h3.wrapping_add(ph20).wrapping_add((((d1l3 & pl20) | ((d1l3 | pl20) & (sl26 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl26;
+                let pl21: u64 = h2.wrapping_mul(s2);
+                let ph21: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl27: u64 = d1l3.wrapping_add(pl21);
+                d1h3 = d1h3.wrapping_add(ph21).wrapping_add((((d1l3 & pl21) | ((d1l3 | pl21) & (sl27 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl27;
+                let mut d2l3: u64 = h0.wrapping_mul(r2);
+                let mut d2h3: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl22: u64 = h1.wrapping_mul(r1);
+                let ph22: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl28: u64 = d2l3.wrapping_add(pl22);
+                d2h3 = d2h3.wrapping_add(ph22).wrapping_add((((d2l3 & pl22) | ((d2l3 | pl22) & (sl28 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl28;
+                let pl23: u64 = h2.wrapping_mul(r0);
+                let ph23: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl29: u64 = d2l3.wrapping_add(pl23);
+                d2h3 = d2h3.wrapping_add(ph23).wrapping_add((((d2l3 & pl23) | ((d2l3 | pl23) & (sl29 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl29;
+                let mut c3: u64 = ((d0l3 >> 44u64) | (d0h3 << 20u64));
+                h0 = (d0l3 & 17592186044415u64);
+                let sl30: u64 = d1l3.wrapping_add(c3);
+                d1h3 = d1h3.wrapping_add((((d1l3 & c3) | ((d1l3 | c3) & (sl30 ^ 18446744073709551615u64))) >> 63u64));
+                d1l3 = sl30;
+                c3 = ((d1l3 >> 44u64) | (d1h3 << 20u64));
+                h1 = (d1l3 & 17592186044415u64);
+                let sl31: u64 = d2l3.wrapping_add(c3);
+                d2h3 = d2h3.wrapping_add((((d2l3 & c3) | ((d2l3 | c3) & (sl31 ^ 18446744073709551615u64))) >> 63u64));
+                d2l3 = sl31;
+                c3 = ((d2l3 >> 42u64) | (d2h3 << 22u64));
+                h2 = (d2l3 & 4398046511103u64);
+                h0 = h0.wrapping_add(c3.wrapping_mul(5u64));
+                c3 = (h0 >> 44u64);
+                h0 = (h0 & 17592186044415u64);
+                h1 = h1.wrapping_add(c3);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            if (left > 0usize) {
+                let mut t01: u64 = 0u64;
+                let mut t11: u64 = 0u64;
+                let mut i: usize = 0usize;
+                while (i < left) {
+                    let by: u64 = ((*p.add(i)) as u64);
+                    if (i < 8usize) {
+                        t01 = (t01 | (by << ((i as u64) << 3u64)));
+                    } else {
+                        t11 = (t11 | (by << (((i as u64) - 8u64) << 3u64)));
+                    }
+                    i = (i + 1usize);
+                }
+                if (left < 8usize) {
+                    t01 = (t01 | (1u64 << ((left as u64) << 3u64)));
+                } else {
+                    t11 = (t11 | (1u64 << (((left as u64) - 8u64) << 3u64)));
+                }
+                h0 = h0.wrapping_add((t01 & 17592186044415u64));
+                h1 = h1.wrapping_add((((t01 >> 44u64) | (t11 << 20u64)) & 17592186044415u64));
+                h2 = h2.wrapping_add((((t11 >> 24u64) & 4398046511103u64) | (0u64 << 40u64)));
+                let mut d0l4: u64 = h0.wrapping_mul(r0);
+                let mut d0h4: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl24: u64 = h1.wrapping_mul(s2);
+                let ph24: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl32: u64 = d0l4.wrapping_add(pl24);
+                d0h4 = d0h4.wrapping_add(ph24).wrapping_add((((d0l4 & pl24) | ((d0l4 | pl24) & (sl32 ^ 18446744073709551615u64))) >> 63u64));
+                d0l4 = sl32;
+                let pl25: u64 = h2.wrapping_mul(s1);
+                let ph25: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl33: u64 = d0l4.wrapping_add(pl25);
+                d0h4 = d0h4.wrapping_add(ph25).wrapping_add((((d0l4 & pl25) | ((d0l4 | pl25) & (sl33 ^ 18446744073709551615u64))) >> 63u64));
+                d0l4 = sl33;
+                let mut d1l4: u64 = h0.wrapping_mul(r1);
+                let mut d1h4: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl26: u64 = h1.wrapping_mul(r0);
+                let ph26: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl34: u64 = d1l4.wrapping_add(pl26);
+                d1h4 = d1h4.wrapping_add(ph26).wrapping_add((((d1l4 & pl26) | ((d1l4 | pl26) & (sl34 ^ 18446744073709551615u64))) >> 63u64));
+                d1l4 = sl34;
+                let pl27: u64 = h2.wrapping_mul(s2);
+                let ph27: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl35: u64 = d1l4.wrapping_add(pl27);
+                d1h4 = d1h4.wrapping_add(ph27).wrapping_add((((d1l4 & pl27) | ((d1l4 | pl27) & (sl35 ^ 18446744073709551615u64))) >> 63u64));
+                d1l4 = sl35;
+                let mut d2l4: u64 = h0.wrapping_mul(r2);
+                let mut d2h4: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl28: u64 = h1.wrapping_mul(r1);
+                let ph28: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl36: u64 = d2l4.wrapping_add(pl28);
+                d2h4 = d2h4.wrapping_add(ph28).wrapping_add((((d2l4 & pl28) | ((d2l4 | pl28) & (sl36 ^ 18446744073709551615u64))) >> 63u64));
+                d2l4 = sl36;
+                let pl29: u64 = h2.wrapping_mul(r0);
+                let ph29: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl37: u64 = d2l4.wrapping_add(pl29);
+                d2h4 = d2h4.wrapping_add(ph29).wrapping_add((((d2l4 & pl29) | ((d2l4 | pl29) & (sl37 ^ 18446744073709551615u64))) >> 63u64));
+                d2l4 = sl37;
+                let mut c4: u64 = ((d0l4 >> 44u64) | (d0h4 << 20u64));
+                h0 = (d0l4 & 17592186044415u64);
+                let sl38: u64 = d1l4.wrapping_add(c4);
+                d1h4 = d1h4.wrapping_add((((d1l4 & c4) | ((d1l4 | c4) & (sl38 ^ 18446744073709551615u64))) >> 63u64));
+                d1l4 = sl38;
+                c4 = ((d1l4 >> 44u64) | (d1h4 << 20u64));
+                h1 = (d1l4 & 17592186044415u64);
+                let sl39: u64 = d2l4.wrapping_add(c4);
+                d2h4 = d2h4.wrapping_add((((d2l4 & c4) | ((d2l4 | c4) & (sl39 ^ 18446744073709551615u64))) >> 63u64));
+                d2l4 = sl39;
+                c4 = ((d2l4 >> 42u64) | (d2h4 << 22u64));
+                h2 = (d2l4 & 4398046511103u64);
+                h0 = h0.wrapping_add(c4.wrapping_mul(5u64));
+                c4 = (h0 >> 44u64);
+                h0 = (h0 & 17592186044415u64);
+                h1 = h1.wrapping_add(c4);
+            }
+            let sk0: u64 = (key.add(16usize) as *const u64).read_unaligned();
+            let sk1: u64 = (key.add(24usize) as *const u64).read_unaligned();
+            let mut c5: u64 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c5);
+            c5 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c5.wrapping_mul(5u64));
+            c5 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c5);
+            c5 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c5);
+            c5 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c5.wrapping_mul(5u64));
+            c5 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c5);
+            c5 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c5);
+            let g01: u64 = h0.wrapping_add(5u64);
+            let g11: u64 = h1.wrapping_add((g01 >> 44u64));
+            let g21: u64 = h2.wrapping_add((g11 >> 44u64)).wrapping_sub(4398046511104u64);
+            let keep: u64 = (g21 >> 63u64).wrapping_sub(1u64);
+            let drop: u64 = (keep ^ 18446744073709551615u64);
+            h0 = ((h0 & drop) | ((g01 & 17592186044415u64) & keep));
+            h1 = ((h1 & drop) | ((g11 & 17592186044415u64) & keep));
+            h2 = ((h2 & drop) | (g21 & keep));
+            let w0: u64 = (h0 | (h1 << 44u64));
+            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w0.wrapping_add(sk0);
+            (out as *mut u64).write_unaligned(o0);
+            (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
+            return 0usize;
+        }
+    }
+
+    /// nvol_poly1305_blocks_core of this CPU
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_blocks_core(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, usize, u32) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
+            let mut f: F = nvol_poly1305_blocks_core_scalar;
+            if std::is_x86_feature_detected!("avx2") { f = nvol_poly1305_blocks_core_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(st, msg, len_, hibit) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(st, msg, len_, hibit) }
+    }
+
+    /// nvol_poly1305_core of this CPU
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_core(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, usize, *const u8) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+            let mut f: F = nvol_poly1305_core_scalar;
+            if std::is_x86_feature_detected!("avx2") { f = nvol_poly1305_core_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, msg, len_, key) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, msg, len_, key) }
+    }
+
+    /// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_init(st: *mut u8, key: *const u8) -> () {
+        unsafe {
+            let k0: u64 = (key as *const u64).read_unaligned();
+            let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
+            let r0: u64 = (k0 & 17575274610687u64);
+            let r1: u64 = (((k0 >> 44u64) | (k1 << 20u64)) & 17592181915647u64);
+            let r2: u64 = ((k1 >> 24u64) & 68719475727u64);
+            (st as *mut u64).write_unaligned(r0);
+            (st.add(8usize) as *mut u64).write_unaligned(r1);
+            (st.add(16usize) as *mut u64).write_unaligned(r2);
+            (st.add(24usize).add(0usize) as *mut u64).write_unaligned(0u64);
+            (st.add(24usize).add(8usize) as *mut u64).write_unaligned(0u64);
+            (st.add(24usize).add(16usize) as *mut u64).write_unaligned(0u64);
+            (st.add(48usize) as *mut u64).write_unaligned((key.add(16usize) as *const u64).read_unaligned());
+            (st.add(56usize) as *mut u64).write_unaligned((key.add(24usize) as *const u64).read_unaligned());
+            return;
+        }
+    }
+
+    /// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_blocks(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
+        unsafe {
+            return nvol_poly1305_blocks_core(st, msg, len_, hibit);
+        }
+    }
+
+    /// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_finish(out: *mut u8, st: *mut u8, msg: *const u8, len_: usize) -> () {
+        unsafe {
+            let r0: u64 = (st as *const u64).read_unaligned();
+            let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
+            let r2: u64 = (st.add(16usize) as *const u64).read_unaligned();
+            let mut h0: u64 = (st.add(24usize).add(0usize) as *const u64).read_unaligned();
+            let mut h1: u64 = (st.add(24usize).add(8usize) as *const u64).read_unaligned();
+            let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
+            let s1: u64 = r1.wrapping_mul(20u64);
+            let s2: u64 = r2.wrapping_mul(20u64);
+            if (len_ > 0usize) {
+                let mut t0: u64 = 0u64;
+                let mut t1: u64 = 0u64;
+                let mut i: usize = 0usize;
+                while (i < len_) {
+                    let by: u64 = ((*msg.add(i)) as u64);
+                    if (i < 8usize) {
+                        t0 = (t0 | (by << ((i as u64) << 3u64)));
+                    } else {
+                        t1 = (t1 | (by << (((i as u64) - 8u64) << 3u64)));
+                    }
+                    i = (i + 1usize);
+                }
+                if (len_ < 8usize) {
+                    t0 = (t0 | (1u64 << ((len_ as u64) << 3u64)));
+                } else {
+                    t1 = (t1 | (1u64 << (((len_ as u64) - 8u64) << 3u64)));
+                }
+                h0 = h0.wrapping_add((t0 & 17592186044415u64));
+                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
+                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (0u64 << 40u64)));
+                let mut d0l: u64 = h0.wrapping_mul(r0);
+                let mut d0h: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl: u64 = h1.wrapping_mul(s2);
+                let ph: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl: u64 = d0l.wrapping_add(pl);
+                d0h = d0h.wrapping_add(ph).wrapping_add((((d0l & pl) | ((d0l | pl) & (sl ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl;
+                let pl1: u64 = h2.wrapping_mul(s1);
+                let ph1: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl1: u64 = d0l.wrapping_add(pl1);
+                d0h = d0h.wrapping_add(ph1).wrapping_add((((d0l & pl1) | ((d0l | pl1) & (sl1 ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl1;
+                let mut d1l: u64 = h0.wrapping_mul(r1);
+                let mut d1h: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl2: u64 = h1.wrapping_mul(r0);
+                let ph2: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl2: u64 = d1l.wrapping_add(pl2);
+                d1h = d1h.wrapping_add(ph2).wrapping_add((((d1l & pl2) | ((d1l | pl2) & (sl2 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl2;
+                let pl3: u64 = h2.wrapping_mul(s2);
+                let ph3: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl3: u64 = d1l.wrapping_add(pl3);
+                d1h = d1h.wrapping_add(ph3).wrapping_add((((d1l & pl3) | ((d1l | pl3) & (sl3 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl3;
+                let mut d2l: u64 = h0.wrapping_mul(r2);
+                let mut d2h: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl4: u64 = h1.wrapping_mul(r1);
+                let ph4: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl4: u64 = d2l.wrapping_add(pl4);
+                d2h = d2h.wrapping_add(ph4).wrapping_add((((d2l & pl4) | ((d2l | pl4) & (sl4 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl4;
+                let pl5: u64 = h2.wrapping_mul(r0);
+                let ph5: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl5: u64 = d2l.wrapping_add(pl5);
+                d2h = d2h.wrapping_add(ph5).wrapping_add((((d2l & pl5) | ((d2l | pl5) & (sl5 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl5;
+                let mut c: u64 = ((d0l >> 44u64) | (d0h << 20u64));
+                h0 = (d0l & 17592186044415u64);
+                let sl6: u64 = d1l.wrapping_add(c);
+                d1h = d1h.wrapping_add((((d1l & c) | ((d1l | c) & (sl6 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl6;
+                c = ((d1l >> 44u64) | (d1h << 20u64));
+                h1 = (d1l & 17592186044415u64);
+                let sl7: u64 = d2l.wrapping_add(c);
+                d2h = d2h.wrapping_add((((d2l & c) | ((d2l | c) & (sl7 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl7;
+                c = ((d2l >> 42u64) | (d2h << 22u64));
+                h2 = (d2l & 4398046511103u64);
+                h0 = h0.wrapping_add(c.wrapping_mul(5u64));
+                c = (h0 >> 44u64);
+                h0 = (h0 & 17592186044415u64);
+                h1 = h1.wrapping_add(c);
+            }
+            let sk0: u64 = (st.add(48usize) as *const u64).read_unaligned();
+            let sk1: u64 = (st.add(56usize) as *const u64).read_unaligned();
+            let mut c1: u64 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            c1 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
+            c1 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c1);
+            c1 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            c1 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
+            c1 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c1);
+            c1 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            let g0: u64 = h0.wrapping_add(5u64);
+            let g1: u64 = h1.wrapping_add((g0 >> 44u64));
+            let g2: u64 = h2.wrapping_add((g1 >> 44u64)).wrapping_sub(4398046511104u64);
+            let keep: u64 = (g2 >> 63u64).wrapping_sub(1u64);
+            let drop: u64 = (keep ^ 18446744073709551615u64);
+            h0 = ((h0 & drop) | ((g0 & 17592186044415u64) & keep));
+            h1 = ((h1 & drop) | ((g1 & 17592186044415u64) & keep));
+            h2 = ((h2 & drop) | (g2 & keep));
+            let w0: u64 = (h0 | (h1 << 44u64));
+            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w0.wrapping_add(sk0);
+            (out as *mut u64).write_unaligned(o0);
+            (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
+            return;
+        }
+    }
+
+    /// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+        unsafe {
+            return nvol_poly1305_core(out, msg, len_, key);
         }
     }
 
@@ -18359,30 +19313,9 @@ pub mod raw {
         }
     }
 
-    /// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_init(st: *mut u8, key: *const u8) -> () {
-        unsafe {
-            let k0: u64 = (key as *const u64).read_unaligned();
-            let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
-            let r0: u64 = (k0 & 17575274610687u64);
-            let r1: u64 = (((k0 >> 44u64) | (k1 << 20u64)) & 17592181915647u64);
-            let r2: u64 = ((k1 >> 24u64) & 68719475727u64);
-            (st as *mut u64).write_unaligned(r0);
-            (st.add(8usize) as *mut u64).write_unaligned(r1);
-            (st.add(16usize) as *mut u64).write_unaligned(r2);
-            (st.add(24usize).add(0usize) as *mut u64).write_unaligned(0u64);
-            (st.add(24usize).add(8usize) as *mut u64).write_unaligned(0u64);
-            (st.add(24usize).add(16usize) as *mut u64).write_unaligned(0u64);
-            (st.add(48usize) as *mut u64).write_unaligned((key.add(16usize) as *const u64).read_unaligned());
-            (st.add(56usize) as *mut u64).write_unaligned((key.add(24usize) as *const u64).read_unaligned());
-            return;
-        }
-    }
-
-    /// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_blocks(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> () {
+    /// Poly1305 blocks
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_blocks_core_scalar(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
         unsafe {
             let r0: u64 = (st as *const u64).read_unaligned();
             let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
@@ -18392,9 +19325,9 @@ pub mod raw {
             let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
             let s1: u64 = r1.wrapping_mul(20u64);
             let s2: u64 = r2.wrapping_mul(20u64);
-            let hb: u64 = (hibit as u64);
             let mut p: *const u8 = msg;
             let mut left: usize = len_;
+            let hb: u64 = (hibit as u64);
             while (left >= 16usize) {
                 let t0: u64 = (p as *const u64).read_unaligned();
                 let t1: u64 = (p.add(8usize) as *const u64).read_unaligned();
@@ -18459,139 +19392,13 @@ pub mod raw {
             (st.add(24usize).add(0usize) as *mut u64).write_unaligned(h0);
             (st.add(24usize).add(8usize) as *mut u64).write_unaligned(h1);
             (st.add(24usize).add(16usize) as *mut u64).write_unaligned(h2);
-            return;
+            return 0usize;
         }
     }
 
-    /// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305_finish(out: *mut u8, st: *mut u8, msg: *const u8, len_: usize) -> () {
-        unsafe {
-            let r0: u64 = (st as *const u64).read_unaligned();
-            let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
-            let r2: u64 = (st.add(16usize) as *const u64).read_unaligned();
-            let mut h0: u64 = (st.add(24usize).add(0usize) as *const u64).read_unaligned();
-            let mut h1: u64 = (st.add(24usize).add(8usize) as *const u64).read_unaligned();
-            let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
-            let s1: u64 = r1.wrapping_mul(20u64);
-            let s2: u64 = r2.wrapping_mul(20u64);
-            if (len_ > 0usize) {
-                let mut t0: u64 = 0u64;
-                let mut t1: u64 = 0u64;
-                let mut i: usize = 0usize;
-                while (i < len_) {
-                    let by: u64 = ((*msg.add(i)) as u64);
-                    if (i < 8usize) {
-                        t0 = (t0 | (by << ((i as u64) << 3u64)));
-                    } else {
-                        t1 = (t1 | (by << (((i as u64) - 8u64) << 3u64)));
-                    }
-                    i = (i + 1usize);
-                }
-                if (len_ < 8usize) {
-                    t0 = (t0 | (1u64 << ((len_ as u64) << 3u64)));
-                } else {
-                    t1 = (t1 | (1u64 << (((len_ as u64) - 8u64) << 3u64)));
-                }
-                h0 = h0.wrapping_add((t0 & 17592186044415u64));
-                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
-                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (0u64 << 40u64)));
-                let mut d0l: u64 = h0.wrapping_mul(r0);
-                let mut d0h: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
-                let pl: u64 = h1.wrapping_mul(s2);
-                let ph: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
-                let sl: u64 = d0l.wrapping_add(pl);
-                d0h = d0h.wrapping_add(ph).wrapping_add((((d0l & pl) | ((d0l | pl) & (sl ^ 18446744073709551615u64))) >> 63u64));
-                d0l = sl;
-                let pl1: u64 = h2.wrapping_mul(s1);
-                let ph1: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
-                let sl1: u64 = d0l.wrapping_add(pl1);
-                d0h = d0h.wrapping_add(ph1).wrapping_add((((d0l & pl1) | ((d0l | pl1) & (sl1 ^ 18446744073709551615u64))) >> 63u64));
-                d0l = sl1;
-                let mut d1l: u64 = h0.wrapping_mul(r1);
-                let mut d1h: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
-                let pl2: u64 = h1.wrapping_mul(r0);
-                let ph2: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
-                let sl2: u64 = d1l.wrapping_add(pl2);
-                d1h = d1h.wrapping_add(ph2).wrapping_add((((d1l & pl2) | ((d1l | pl2) & (sl2 ^ 18446744073709551615u64))) >> 63u64));
-                d1l = sl2;
-                let pl3: u64 = h2.wrapping_mul(s2);
-                let ph3: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
-                let sl3: u64 = d1l.wrapping_add(pl3);
-                d1h = d1h.wrapping_add(ph3).wrapping_add((((d1l & pl3) | ((d1l | pl3) & (sl3 ^ 18446744073709551615u64))) >> 63u64));
-                d1l = sl3;
-                let mut d2l: u64 = h0.wrapping_mul(r2);
-                let mut d2h: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
-                let pl4: u64 = h1.wrapping_mul(r1);
-                let ph4: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
-                let sl4: u64 = d2l.wrapping_add(pl4);
-                d2h = d2h.wrapping_add(ph4).wrapping_add((((d2l & pl4) | ((d2l | pl4) & (sl4 ^ 18446744073709551615u64))) >> 63u64));
-                d2l = sl4;
-                let pl5: u64 = h2.wrapping_mul(r0);
-                let ph5: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
-                let sl5: u64 = d2l.wrapping_add(pl5);
-                d2h = d2h.wrapping_add(ph5).wrapping_add((((d2l & pl5) | ((d2l | pl5) & (sl5 ^ 18446744073709551615u64))) >> 63u64));
-                d2l = sl5;
-                let mut c: u64 = ((d0l >> 44u64) | (d0h << 20u64));
-                h0 = (d0l & 17592186044415u64);
-                let sl6: u64 = d1l.wrapping_add(c);
-                d1h = d1h.wrapping_add((((d1l & c) | ((d1l | c) & (sl6 ^ 18446744073709551615u64))) >> 63u64));
-                d1l = sl6;
-                c = ((d1l >> 44u64) | (d1h << 20u64));
-                h1 = (d1l & 17592186044415u64);
-                let sl7: u64 = d2l.wrapping_add(c);
-                d2h = d2h.wrapping_add((((d2l & c) | ((d2l | c) & (sl7 ^ 18446744073709551615u64))) >> 63u64));
-                d2l = sl7;
-                c = ((d2l >> 42u64) | (d2h << 22u64));
-                h2 = (d2l & 4398046511103u64);
-                h0 = h0.wrapping_add(c.wrapping_mul(5u64));
-                c = (h0 >> 44u64);
-                h0 = (h0 & 17592186044415u64);
-                h1 = h1.wrapping_add(c);
-            }
-            let sk0: u64 = (st.add(48usize) as *const u64).read_unaligned();
-            let sk1: u64 = (st.add(56usize) as *const u64).read_unaligned();
-            let mut c1: u64 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            c1 = (h2 >> 42u64);
-            h2 = (h2 & 4398046511103u64);
-            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
-            c1 = (h0 >> 44u64);
-            h0 = (h0 & 17592186044415u64);
-            h1 = h1.wrapping_add(c1);
-            c1 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            c1 = (h2 >> 42u64);
-            h2 = (h2 & 4398046511103u64);
-            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
-            c1 = (h0 >> 44u64);
-            h0 = (h0 & 17592186044415u64);
-            h1 = h1.wrapping_add(c1);
-            c1 = (h1 >> 44u64);
-            h1 = (h1 & 17592186044415u64);
-            h2 = h2.wrapping_add(c1);
-            let g0: u64 = h0.wrapping_add(5u64);
-            let g1: u64 = h1.wrapping_add((g0 >> 44u64));
-            let g2: u64 = h2.wrapping_add((g1 >> 44u64)).wrapping_sub(4398046511104u64);
-            let keep: u64 = (g2 >> 63u64).wrapping_sub(1u64);
-            let drop: u64 = (keep ^ 18446744073709551615u64);
-            h0 = ((h0 & drop) | ((g0 & 17592186044415u64) & keep));
-            h1 = ((h1 & drop) | ((g1 & 17592186044415u64) & keep));
-            h2 = ((h2 & drop) | (g2 & keep));
-            let w0: u64 = (h0 | (h1 << 44u64));
-            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w0.wrapping_add(sk0);
-            (out as *mut u64).write_unaligned(o0);
-            (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
-            return;
-        }
-    }
-
-    /// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
-    #[inline(always)]
-    pub unsafe fn nvol_poly1305(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+    /// Poly1305 one-shot
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_poly1305_core_scalar(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
         unsafe {
             let k0: u64 = (key as *const u64).read_unaligned();
             let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
@@ -18777,6 +19584,185 @@ pub mod raw {
             (out as *mut u64).write_unaligned(o0);
             (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
             return 0usize;
+        }
+    }
+
+    /// nvol_poly1305_blocks_core of this CPU
+    #[inline(always)]
+    pub(crate) unsafe fn nvol_poly1305_blocks_core(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
+        unsafe {
+            return nvol_poly1305_blocks_core_scalar(st, msg, len_, hibit);
+        }
+    }
+
+    /// nvol_poly1305_core of this CPU
+    #[inline(always)]
+    pub(crate) unsafe fn nvol_poly1305_core(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+        unsafe {
+            return nvol_poly1305_core_scalar(out, msg, len_, key);
+        }
+    }
+
+    /// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_init(st: *mut u8, key: *const u8) -> () {
+        unsafe {
+            let k0: u64 = (key as *const u64).read_unaligned();
+            let k1: u64 = (key.add(8usize) as *const u64).read_unaligned();
+            let r0: u64 = (k0 & 17575274610687u64);
+            let r1: u64 = (((k0 >> 44u64) | (k1 << 20u64)) & 17592181915647u64);
+            let r2: u64 = ((k1 >> 24u64) & 68719475727u64);
+            (st as *mut u64).write_unaligned(r0);
+            (st.add(8usize) as *mut u64).write_unaligned(r1);
+            (st.add(16usize) as *mut u64).write_unaligned(r2);
+            (st.add(24usize).add(0usize) as *mut u64).write_unaligned(0u64);
+            (st.add(24usize).add(8usize) as *mut u64).write_unaligned(0u64);
+            (st.add(24usize).add(16usize) as *mut u64).write_unaligned(0u64);
+            (st.add(48usize) as *mut u64).write_unaligned((key.add(16usize) as *const u64).read_unaligned());
+            (st.add(56usize) as *mut u64).write_unaligned((key.add(24usize) as *const u64).read_unaligned());
+            return;
+        }
+    }
+
+    /// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_blocks(st: *mut u8, msg: *const u8, len_: usize, hibit: u32) -> usize {
+        unsafe {
+            return nvol_poly1305_blocks_core(st, msg, len_, hibit);
+        }
+    }
+
+    /// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305_finish(out: *mut u8, st: *mut u8, msg: *const u8, len_: usize) -> () {
+        unsafe {
+            let r0: u64 = (st as *const u64).read_unaligned();
+            let r1: u64 = (st.add(8usize) as *const u64).read_unaligned();
+            let r2: u64 = (st.add(16usize) as *const u64).read_unaligned();
+            let mut h0: u64 = (st.add(24usize).add(0usize) as *const u64).read_unaligned();
+            let mut h1: u64 = (st.add(24usize).add(8usize) as *const u64).read_unaligned();
+            let mut h2: u64 = (st.add(24usize).add(16usize) as *const u64).read_unaligned();
+            let s1: u64 = r1.wrapping_mul(20u64);
+            let s2: u64 = r2.wrapping_mul(20u64);
+            if (len_ > 0usize) {
+                let mut t0: u64 = 0u64;
+                let mut t1: u64 = 0u64;
+                let mut i: usize = 0usize;
+                while (i < len_) {
+                    let by: u64 = ((*msg.add(i)) as u64);
+                    if (i < 8usize) {
+                        t0 = (t0 | (by << ((i as u64) << 3u64)));
+                    } else {
+                        t1 = (t1 | (by << (((i as u64) - 8u64) << 3u64)));
+                    }
+                    i = (i + 1usize);
+                }
+                if (len_ < 8usize) {
+                    t0 = (t0 | (1u64 << ((len_ as u64) << 3u64)));
+                } else {
+                    t1 = (t1 | (1u64 << (((len_ as u64) - 8u64) << 3u64)));
+                }
+                h0 = h0.wrapping_add((t0 & 17592186044415u64));
+                h1 = h1.wrapping_add((((t0 >> 44u64) | (t1 << 20u64)) & 17592186044415u64));
+                h2 = h2.wrapping_add((((t1 >> 24u64) & 4398046511103u64) | (0u64 << 40u64)));
+                let mut d0l: u64 = h0.wrapping_mul(r0);
+                let mut d0h: u64 = (((h0 as u128) * (r0 as u128)) >> 64) as u64;
+                let pl: u64 = h1.wrapping_mul(s2);
+                let ph: u64 = (((h1 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl: u64 = d0l.wrapping_add(pl);
+                d0h = d0h.wrapping_add(ph).wrapping_add((((d0l & pl) | ((d0l | pl) & (sl ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl;
+                let pl1: u64 = h2.wrapping_mul(s1);
+                let ph1: u64 = (((h2 as u128) * (s1 as u128)) >> 64) as u64;
+                let sl1: u64 = d0l.wrapping_add(pl1);
+                d0h = d0h.wrapping_add(ph1).wrapping_add((((d0l & pl1) | ((d0l | pl1) & (sl1 ^ 18446744073709551615u64))) >> 63u64));
+                d0l = sl1;
+                let mut d1l: u64 = h0.wrapping_mul(r1);
+                let mut d1h: u64 = (((h0 as u128) * (r1 as u128)) >> 64) as u64;
+                let pl2: u64 = h1.wrapping_mul(r0);
+                let ph2: u64 = (((h1 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl2: u64 = d1l.wrapping_add(pl2);
+                d1h = d1h.wrapping_add(ph2).wrapping_add((((d1l & pl2) | ((d1l | pl2) & (sl2 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl2;
+                let pl3: u64 = h2.wrapping_mul(s2);
+                let ph3: u64 = (((h2 as u128) * (s2 as u128)) >> 64) as u64;
+                let sl3: u64 = d1l.wrapping_add(pl3);
+                d1h = d1h.wrapping_add(ph3).wrapping_add((((d1l & pl3) | ((d1l | pl3) & (sl3 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl3;
+                let mut d2l: u64 = h0.wrapping_mul(r2);
+                let mut d2h: u64 = (((h0 as u128) * (r2 as u128)) >> 64) as u64;
+                let pl4: u64 = h1.wrapping_mul(r1);
+                let ph4: u64 = (((h1 as u128) * (r1 as u128)) >> 64) as u64;
+                let sl4: u64 = d2l.wrapping_add(pl4);
+                d2h = d2h.wrapping_add(ph4).wrapping_add((((d2l & pl4) | ((d2l | pl4) & (sl4 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl4;
+                let pl5: u64 = h2.wrapping_mul(r0);
+                let ph5: u64 = (((h2 as u128) * (r0 as u128)) >> 64) as u64;
+                let sl5: u64 = d2l.wrapping_add(pl5);
+                d2h = d2h.wrapping_add(ph5).wrapping_add((((d2l & pl5) | ((d2l | pl5) & (sl5 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl5;
+                let mut c: u64 = ((d0l >> 44u64) | (d0h << 20u64));
+                h0 = (d0l & 17592186044415u64);
+                let sl6: u64 = d1l.wrapping_add(c);
+                d1h = d1h.wrapping_add((((d1l & c) | ((d1l | c) & (sl6 ^ 18446744073709551615u64))) >> 63u64));
+                d1l = sl6;
+                c = ((d1l >> 44u64) | (d1h << 20u64));
+                h1 = (d1l & 17592186044415u64);
+                let sl7: u64 = d2l.wrapping_add(c);
+                d2h = d2h.wrapping_add((((d2l & c) | ((d2l | c) & (sl7 ^ 18446744073709551615u64))) >> 63u64));
+                d2l = sl7;
+                c = ((d2l >> 42u64) | (d2h << 22u64));
+                h2 = (d2l & 4398046511103u64);
+                h0 = h0.wrapping_add(c.wrapping_mul(5u64));
+                c = (h0 >> 44u64);
+                h0 = (h0 & 17592186044415u64);
+                h1 = h1.wrapping_add(c);
+            }
+            let sk0: u64 = (st.add(48usize) as *const u64).read_unaligned();
+            let sk1: u64 = (st.add(56usize) as *const u64).read_unaligned();
+            let mut c1: u64 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            c1 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
+            c1 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c1);
+            c1 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            c1 = (h2 >> 42u64);
+            h2 = (h2 & 4398046511103u64);
+            h0 = h0.wrapping_add(c1.wrapping_mul(5u64));
+            c1 = (h0 >> 44u64);
+            h0 = (h0 & 17592186044415u64);
+            h1 = h1.wrapping_add(c1);
+            c1 = (h1 >> 44u64);
+            h1 = (h1 & 17592186044415u64);
+            h2 = h2.wrapping_add(c1);
+            let g0: u64 = h0.wrapping_add(5u64);
+            let g1: u64 = h1.wrapping_add((g0 >> 44u64));
+            let g2: u64 = h2.wrapping_add((g1 >> 44u64)).wrapping_sub(4398046511104u64);
+            let keep: u64 = (g2 >> 63u64).wrapping_sub(1u64);
+            let drop: u64 = (keep ^ 18446744073709551615u64);
+            h0 = ((h0 & drop) | ((g0 & 17592186044415u64) & keep));
+            h1 = ((h1 & drop) | ((g1 & 17592186044415u64) & keep));
+            h2 = ((h2 & drop) | (g2 & keep));
+            let w0: u64 = (h0 | (h1 << 44u64));
+            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w0.wrapping_add(sk0);
+            (out as *mut u64).write_unaligned(o0);
+            (out.add(8usize) as *mut u64).write_unaligned(w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64)));
+            return;
+        }
+    }
+
+    /// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_poly1305(out: *mut u8, msg: *const u8, len_: usize, key: *const u8) -> usize {
+        unsafe {
+            return nvol_poly1305_core(out, msg, len_, key);
         }
     }
 
