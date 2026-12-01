@@ -373,6 +373,78 @@ chacha_tests :: proc() {
 	check(string(ks[:8]) == string(a11[:]), "chacha20 RFC 8439 A.1 #1")
 }
 
+// ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
+ref_poly1305 :: proc(key, msg: []u8) -> (tag: [16]u8) {
+	M :: u64(0x3ffffff)
+	w :: proc(b: []u8, at: int) -> u64 { return u64(b[at]) | u64(b[at+1]) << 8 | u64(b[at+2]) << 16 | u64(b[at+3]) << 24 }
+	r := [5]u64{w(key, 0) & M, (w(key, 3) >> 2) & 0x3ffff03, (w(key, 6) >> 4) & 0x3ffc0ff,
+	            (w(key, 9) >> 6) & 0x3f03fff, (w(key, 12) >> 8) & 0x00fffff}
+	s: [5]u64
+	for i in 0..<5 { s[i] = r[i] * 5 }
+	h: [5]u64
+	for at := 0; at < len(msg); at += 16 {
+		b: [17]u8
+		n := min(16, len(msg) - at)
+		copy(b[:n], msg[at:at + n])
+		b[n] = 1
+		h[0] += w(b[:], 0) & M
+		h[1] += (w(b[:], 3) >> 2) & M
+		h[2] += (w(b[:], 6) >> 4) & M
+		h[3] += (w(b[:], 9) >> 6) & M
+		h[4] += (w(b[:], 12) >> 8) | u64(b[16]) << 24
+		d := [5]u64{h[0]*r[0] + h[1]*s[4] + h[2]*s[3] + h[3]*s[2] + h[4]*s[1],
+		            h[0]*r[1] + h[1]*r[0] + h[2]*s[4] + h[3]*s[3] + h[4]*s[2],
+		            h[0]*r[2] + h[1]*r[1] + h[2]*r[0] + h[3]*s[4] + h[4]*s[3],
+		            h[0]*r[3] + h[1]*r[2] + h[2]*r[1] + h[3]*r[0] + h[4]*s[4],
+		            h[0]*r[4] + h[1]*r[3] + h[2]*r[2] + h[3]*r[1] + h[4]*r[0]}
+		c := u64(0)
+		for i in 0..<5 { t := d[i] + c; h[i] = t & M; c = t >> 26 }
+		h[0] += c * 5
+		h[1] += h[0] >> 26
+		h[0] &= M
+	}
+	c := u64(0)
+	for _ in 0..<2 {
+		for i in 0..<5 { h[i] += c; c = h[i] >> 26; h[i] &= M }
+		h[0] += c * 5
+		c = 0
+	}
+	g: [5]u64
+	c = 5
+	for i in 0..<5 { g[i] = h[i] + c; c = g[i] >> 26; g[i] &= M }
+	if c != 0 { h = g }
+	v := u128(h[0]) | u128(h[1]) << 26 | u128(h[2]) << 52 | u128(h[3]) << 78 | u128(h[4]) << 104
+	sk: u128
+	for i in 0..<16 { sk |= u128(key[16 + i]) << (8 * u128(i)) }
+	v += sk
+	for i in 0..<16 { tag[i] = u8(v >> (8 * u128(i))) }
+	return
+}
+
+poly1305_tests :: proc() {
+	rng := Rng{0x9E3779B97F4A7C15}
+	key: [32]u8
+	msg: [1100]u8
+	for n in ([]int{0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255, 256, 257, 1023, 1031}) {
+		for edge in ([]bool{false, true}) {
+			for &b in key { b = edge ? 0xff : u8(next(&rng)) }
+			for i in 0..<n { msg[i] = edge ? 0xff : u8(next(&rng)) }
+			want := ref_poly1305(key[:], msg[:n])
+			tag: [16]u8
+			nvol.nvol_poly1305(&tag[0], &msg[0], uint(n), &key[0])
+			check(tag == want, "poly1305", n, edge)
+			st: [64]u8
+			whole := n - n % 16
+			cut := (whole / 32) * 16
+			nvol.nvol_poly1305_init(&st[0], &key[0])
+			nvol.nvol_poly1305_blocks(&st[0], &msg[0], uint(cut), 1)
+			nvol.nvol_poly1305_blocks(&st[0], &msg[cut], uint(whole - cut), 1)
+			nvol.nvol_poly1305_finish(&tag[0], &st[0], &msg[whole], uint(n % 16))
+			check(tag == want, "poly1305 incremental", n, edge)
+		}
+	}
+}
+
 main :: proc() {
 	rounds := 4 when ODIN_ARCH == .amd64 else 1
 	HOOK := [4]int{1, 0, 2, 3}                  // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2, SSE2 alone
@@ -382,6 +454,7 @@ main :: proc() {
 		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
 		if r == 3 {                             // SSE2 alone: only ChaCha has a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			continue
 		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
@@ -390,6 +463,7 @@ main :: proc() {
 		teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0)
 		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
 		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }

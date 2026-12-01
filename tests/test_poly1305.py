@@ -1,0 +1,151 @@
+"""Poly1305 (nvol/kernels/poly1305.py): the interpreter, and every native backend (the C, NASM,
+MASM and GNU as, the `native` fixture) on every forced path, against the oracle
+(nvol/oracle_crypto.py poly1305), RFC 8439's vectors (2.5.2 and appendix A.3, with its carry
+and reduction edge cases) and edge values of the key and the message (all ones: the largest r,
+s and h; h landing in [p, 2^130) before the final reduction).
+
+The one-shot form and the incremental one (init, blocks, finish) run the same cases; the
+incremental one also with the message split at every 16-byte boundary."""
+import ctypes
+import json
+import os
+import random
+
+import pytest
+
+from conftest import paths
+from nvol import oracle_crypto as oc
+from nvol.interp import Interpreter, Memory
+from nvol.kernels import build_modules
+
+P = ctypes.c_void_p
+SZ = ctypes.c_size_t
+U32 = ctypes.c_uint32
+PATHS = paths({"sse2": 3, "ssse3": 0, "avx2": 1})
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crypto")
+LENS = [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 512, 513,
+        1023, 1024, 1025, 4103]
+x = bytes.fromhex
+
+
+def _rfc():
+    with open(os.path.join(DATA, "rfc8439.json"), encoding="utf-8") as f:
+        return json.load(f)["poly1305"]
+
+
+def _cases(seed):
+    """(key, msg): random ones at every length, then the edge values."""
+    rng = random.Random(seed)
+    out = [(rng.randbytes(32), rng.randbytes(n)) for n in LENS]
+    ones = b"\xff" * 32
+    out += [(ones, b"\xff" * n) for n in (16, 17, 64, 1024)]
+    out += [(ones, bytes(n)) for n in (0, 16, 48)]
+    out += [(bytes(16) + ones[:16], b"\xff" * 33), (b"\x01" + bytes(31), b"\xff" * 16)]
+    return out
+
+
+# ---- the interpreter ----
+
+@pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
+def test_interpreter(arch):
+    mod = build_modules(["poly1305"])[arch]
+    for k, m in _cases(1)[::3]:
+        n = len(m)
+        mem = Memory(m + bytes(16), 0x10000)
+        mem.add(k, 0x20000)
+        mem.add(bytes(16), 0x30000)
+        mem.add(bytes(64), 0x40000)
+        it = Interpreter(mod, mem, {})
+        assert it.call("nvol_poly1305", [0x30000, 0x10000, n, 0x20000]) == 0
+        assert mem.region(0x30000)[:16] == oc.poly1305(k, m), (arch, n)
+        it.call("nvol_poly1305_init", [0x40000, 0x20000])
+        whole = n - n % 16
+        it.call("nvol_poly1305_blocks", [0x40000, 0x10000, whole, 1])
+        it.call("nvol_poly1305_finish", [0x30000, 0x40000, 0x10000 + whole, n % 16])
+        assert mem.region(0x30000)[:16] == oc.poly1305(k, m), (arch, n, "incremental")
+
+
+# ---- native ----
+
+@pytest.fixture(params=list(PATHS))
+def lib(native, request):
+    L = native._lib
+    L.nvol_poly1305.argtypes = [P, P, SZ, P]
+    L.nvol_poly1305.restype = SZ
+    L.nvol_poly1305_init.argtypes = [P, P]
+    L.nvol_poly1305_init.restype = None
+    L.nvol_poly1305_blocks.argtypes = [P, P, SZ, U32]
+    L.nvol_poly1305_blocks.restype = None
+    L.nvol_poly1305_finish.argtypes = [P, P, P, SZ]
+    L.nvol_poly1305_finish.restype = None
+    L.nvol_test_set_avx2(PATHS[request.param])
+    yield L
+    L.nvol_test_set_avx2(-1)
+
+
+GUARD = bytes([0xEE]) * 16
+
+
+def _tag(L, k, m, at=0):
+    """nvol_poly1305 of m placed `at` bytes into its buffer; the 16 bytes after the tag stay."""
+    src = ctypes.create_string_buffer(len(m) + at + 1)
+    ctypes.memmove(ctypes.addressof(src) + at, m, len(m))
+    out = ctypes.create_string_buffer(bytes(16) + GUARD, 32)
+    assert L.nvol_poly1305(out, ctypes.addressof(src) + at, len(m), k) == 0
+    assert out.raw[16:] == GUARD
+    return out.raw[:16]
+
+
+def _incremental(L, k, m, cuts):
+    """init, blocks over m in pieces ending at `cuts` (multiples of 16), finish."""
+    st = ctypes.create_string_buffer(64)
+    src = ctypes.create_string_buffer(m, len(m) + 1)
+    L.nvol_poly1305_init(st, k)
+    whole = len(m) - len(m) % 16
+    at = 0
+    for c in [c for c in cuts if c < whole] + [whole]:
+        L.nvol_poly1305_blocks(st, ctypes.addressof(src) + at, c - at, 1)
+        at = c
+    out = ctypes.create_string_buffer(16)
+    L.nvol_poly1305_finish(out, st, ctypes.addressof(src) + whole, len(m) % 16)
+    return out.raw
+
+
+def test_against_oracle(lib):
+    for k, m in _cases(3):
+        assert _tag(lib, k, m) == oc.poly1305(k, m), (k.hex(), len(m))
+
+
+def test_unaligned(lib):
+    rng = random.Random(4)
+    for n in (17, 255, 1031):
+        k, m = rng.randbytes(32), rng.randbytes(n)
+        for at in (1, 3, 7):
+            assert _tag(lib, k, m, at) == oc.poly1305(k, m), (n, at)
+
+
+def test_incremental(lib):
+    for k, m in _cases(5):
+        want = oc.poly1305(k, m)
+        assert _incremental(lib, k, m, []) == want, len(m)
+        assert _incremental(lib, k, m, list(range(16, len(m), 16))) == want, (len(m), "every block")
+        assert _incremental(lib, k, m, list(range(48, len(m), 80))) == want, (len(m), "uneven")
+
+
+def test_hibit_zero(lib):
+    """blocks with hibit 0 takes each block without the 2^128 bit (a pre-padded last block)."""
+    rng = random.Random(6)
+    for _ in range(8):
+        k, t = rng.randbytes(32), rng.randbytes(15)
+        st = ctypes.create_string_buffer(64)
+        lib.nvol_poly1305_init(st, k)
+        padded = t + b"\x01"
+        lib.nvol_poly1305_blocks(st, padded, 16, 0)
+        out = ctypes.create_string_buffer(16)
+        lib.nvol_poly1305_finish(out, st, None, 0)
+        assert out.raw == oc.poly1305(k, t)
+
+
+def test_vectors(lib):
+    for v in _rfc():
+        assert _tag(lib, x(v["key"]), x(v["msg"])) == x(v["tag"]), v["source"]

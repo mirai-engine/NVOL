@@ -5747,6 +5747,415 @@ NVOL_API size_t nvol_random_deterministic(uint8_t *out, size_t len_, const uint8
     return nvol_chacha_core(out, out, len_, seed, out, UINT64_C(0), 2068u);
 }
 
+/* st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0) */
+NVOL_API void nvol_poly1305_init(uint8_t *st, const uint8_t *key) {
+    const uint64_t k0 = nvol_load64(key);
+    const uint64_t k1 = nvol_load64((key + ((size_t)8u)));
+    const uint64_t r0 = (k0 & UINT64_C(17575274610687));
+    const uint64_t r1 = (((k0 >> UINT64_C(44)) | (k1 << UINT64_C(20))) & UINT64_C(17592181915647));
+    const uint64_t r2 = ((k1 >> UINT64_C(24)) & UINT64_C(68719475727));
+    nvol_store64(st, r0);
+    nvol_store64((st + ((size_t)8u)), r1);
+    nvol_store64((st + ((size_t)16u)), r2);
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)0u)), UINT64_C(0));
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)8u)), UINT64_C(0));
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)16u)), UINT64_C(0));
+    nvol_store64((st + ((size_t)48u)), nvol_load64((key + ((size_t)16u))));
+    nvol_store64((st + ((size_t)56u)), nvol_load64((key + ((size_t)24u))));
+    return;
+}
+
+/* the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1 */
+NVOL_API void nvol_poly1305_blocks(uint8_t *st, const uint8_t *msg, size_t len_, uint32_t hibit) {
+    const uint64_t r0 = nvol_load64(st);
+    const uint64_t r1 = nvol_load64((st + ((size_t)8u)));
+    const uint64_t r2 = nvol_load64((st + ((size_t)16u)));
+    uint64_t h0 = nvol_load64(((st + ((size_t)24u)) + ((size_t)0u)));
+    uint64_t h1 = nvol_load64(((st + ((size_t)24u)) + ((size_t)8u)));
+    uint64_t h2 = nvol_load64(((st + ((size_t)24u)) + ((size_t)16u)));
+    const uint64_t s1 = ((uint64_t)(r1 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    const uint64_t hb = ((uint64_t)(hibit));
+    const uint8_t *p = msg;
+    size_t left = len_;
+    while (left >= ((size_t)16u)) {
+        const uint64_t t0 = nvol_load64(p);
+        const uint64_t t1 = nvol_load64((p + ((size_t)8u)));
+        h0 = ((uint64_t)(h0 + (t0 & UINT64_C(17592186044415))));
+        h1 = ((uint64_t)(h1 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h2 = ((uint64_t)(h2 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (hb << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h0 * r0));
+        uint64_t d0h = nvol_mulhi64(h0, r0);
+        const uint64_t pl = ((uint64_t)(h1 * s2));
+        const uint64_t ph = nvol_mulhi64(h1, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h2 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h2, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h0 * r1));
+        uint64_t d1h = nvol_mulhi64(h0, r1);
+        const uint64_t pl2 = ((uint64_t)(h1 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h1, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h2 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h2, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h0 * r2));
+        uint64_t d2h = nvol_mulhi64(h0, r2);
+        const uint64_t pl4 = ((uint64_t)(h1 * r1));
+        const uint64_t ph4 = nvol_mulhi64(h1, r1);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h2 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h2, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h0 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c));
+        d1h = ((uint64_t)(d1h + (((d1l & c) | ((d1l | c) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h1 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c));
+        d2h = ((uint64_t)(d2h + (((d2l & c) | ((d2l | c) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h2 = (d2l & UINT64_C(4398046511103));
+        h0 = ((uint64_t)(h0 + ((uint64_t)(c * UINT64_C(5)))));
+        c = (h0 >> UINT64_C(44));
+        h0 = (h0 & UINT64_C(17592186044415));
+        h1 = ((uint64_t)(h1 + c));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)0u)), h0);
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)8u)), h1);
+    nvol_store64(((st + ((size_t)24u)) + ((size_t)16u)), h2);
+    return;
+}
+
+/* out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0) */
+NVOL_API void nvol_poly1305_finish(uint8_t *out, uint8_t *st, const uint8_t *msg, size_t len_) {
+    const uint64_t r0 = nvol_load64(st);
+    const uint64_t r1 = nvol_load64((st + ((size_t)8u)));
+    const uint64_t r2 = nvol_load64((st + ((size_t)16u)));
+    uint64_t h0 = nvol_load64(((st + ((size_t)24u)) + ((size_t)0u)));
+    uint64_t h1 = nvol_load64(((st + ((size_t)24u)) + ((size_t)8u)));
+    uint64_t h2 = nvol_load64(((st + ((size_t)24u)) + ((size_t)16u)));
+    const uint64_t s1 = ((uint64_t)(r1 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    if (len_ > ((size_t)0u)) {
+        uint64_t t0 = UINT64_C(0);
+        uint64_t t1 = UINT64_C(0);
+        size_t i = ((size_t)0u);
+        while (i < len_) {
+            const uint64_t by = ((uint64_t)((*((msg + i)))));
+            if (i < ((size_t)8u)) {
+                t0 = (t0 | (by << (((uint64_t)(i)) << UINT64_C(3))));
+            } else {
+                t1 = (t1 | (by << ((((uint64_t)(i)) - UINT64_C(8)) << UINT64_C(3))));
+            }
+            i = (i + ((size_t)1u));
+        }
+        if (len_ < ((size_t)8u)) {
+            t0 = (t0 | (UINT64_C(1) << (((uint64_t)(len_)) << UINT64_C(3))));
+        } else {
+            t1 = (t1 | (UINT64_C(1) << ((((uint64_t)(len_)) - UINT64_C(8)) << UINT64_C(3))));
+        }
+        h0 = ((uint64_t)(h0 + (t0 & UINT64_C(17592186044415))));
+        h1 = ((uint64_t)(h1 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h2 = ((uint64_t)(h2 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(0) << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h0 * r0));
+        uint64_t d0h = nvol_mulhi64(h0, r0);
+        const uint64_t pl = ((uint64_t)(h1 * s2));
+        const uint64_t ph = nvol_mulhi64(h1, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h2 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h2, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h0 * r1));
+        uint64_t d1h = nvol_mulhi64(h0, r1);
+        const uint64_t pl2 = ((uint64_t)(h1 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h1, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h2 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h2, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h0 * r2));
+        uint64_t d2h = nvol_mulhi64(h0, r2);
+        const uint64_t pl4 = ((uint64_t)(h1 * r1));
+        const uint64_t ph4 = nvol_mulhi64(h1, r1);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h2 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h2, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h0 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c));
+        d1h = ((uint64_t)(d1h + (((d1l & c) | ((d1l | c) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h1 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c));
+        d2h = ((uint64_t)(d2h + (((d2l & c) | ((d2l | c) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h2 = (d2l & UINT64_C(4398046511103));
+        h0 = ((uint64_t)(h0 + ((uint64_t)(c * UINT64_C(5)))));
+        c = (h0 >> UINT64_C(44));
+        h0 = (h0 & UINT64_C(17592186044415));
+        h1 = ((uint64_t)(h1 + c));
+    }
+    const uint64_t sk0 = nvol_load64((st + ((size_t)48u)));
+    const uint64_t sk1 = nvol_load64((st + ((size_t)56u)));
+    uint64_t c1 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c1));
+    c1 = (h2 >> UINT64_C(42));
+    h2 = (h2 & UINT64_C(4398046511103));
+    h0 = ((uint64_t)(h0 + ((uint64_t)(c1 * UINT64_C(5)))));
+    c1 = (h0 >> UINT64_C(44));
+    h0 = (h0 & UINT64_C(17592186044415));
+    h1 = ((uint64_t)(h1 + c1));
+    c1 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c1));
+    c1 = (h2 >> UINT64_C(42));
+    h2 = (h2 & UINT64_C(4398046511103));
+    h0 = ((uint64_t)(h0 + ((uint64_t)(c1 * UINT64_C(5)))));
+    c1 = (h0 >> UINT64_C(44));
+    h0 = (h0 & UINT64_C(17592186044415));
+    h1 = ((uint64_t)(h1 + c1));
+    c1 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c1));
+    const uint64_t g0 = ((uint64_t)(h0 + UINT64_C(5)));
+    const uint64_t g1 = ((uint64_t)(h1 + (g0 >> UINT64_C(44))));
+    const uint64_t g2 = ((uint64_t)(((uint64_t)(h2 + (g1 >> UINT64_C(44)))) - UINT64_C(4398046511104)));
+    const uint64_t keep = ((uint64_t)((g2 >> UINT64_C(63)) - UINT64_C(1)));
+    const uint64_t drop = (keep ^ UINT64_C(18446744073709551615));
+    h0 = ((h0 & drop) | ((g0 & UINT64_C(17592186044415)) & keep));
+    h1 = ((h1 & drop) | ((g1 & UINT64_C(17592186044415)) & keep));
+    h2 = ((h2 & drop) | (g2 & keep));
+    const uint64_t w0 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w1 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w0 + sk0));
+    nvol_store64(out, o0);
+    nvol_store64((out + ((size_t)8u)), ((uint64_t)(((uint64_t)(w1 + sk1)) + (((w0 & sk0) | ((w0 | sk0) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63)))));
+    return;
+}
+
+/* out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0. */
+NVOL_API size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key) {
+    const uint64_t k0 = nvol_load64(key);
+    const uint64_t k1 = nvol_load64((key + ((size_t)8u)));
+    const uint64_t r0 = (k0 & UINT64_C(17575274610687));
+    const uint64_t r1 = (((k0 >> UINT64_C(44)) | (k1 << UINT64_C(20))) & UINT64_C(17592181915647));
+    const uint64_t r2 = ((k1 >> UINT64_C(24)) & UINT64_C(68719475727));
+    const uint64_t s1 = ((uint64_t)(r1 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    uint64_t h0 = UINT64_C(0);
+    uint64_t h1 = UINT64_C(0);
+    uint64_t h2 = UINT64_C(0);
+    const uint8_t *p = msg;
+    size_t left = len_;
+    while (left >= ((size_t)16u)) {
+        const uint64_t t0 = nvol_load64(p);
+        const uint64_t t1 = nvol_load64((p + ((size_t)8u)));
+        h0 = ((uint64_t)(h0 + (t0 & UINT64_C(17592186044415))));
+        h1 = ((uint64_t)(h1 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h2 = ((uint64_t)(h2 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(1) << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h0 * r0));
+        uint64_t d0h = nvol_mulhi64(h0, r0);
+        const uint64_t pl = ((uint64_t)(h1 * s2));
+        const uint64_t ph = nvol_mulhi64(h1, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h2 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h2, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h0 * r1));
+        uint64_t d1h = nvol_mulhi64(h0, r1);
+        const uint64_t pl2 = ((uint64_t)(h1 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h1, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h2 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h2, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h0 * r2));
+        uint64_t d2h = nvol_mulhi64(h0, r2);
+        const uint64_t pl4 = ((uint64_t)(h1 * r1));
+        const uint64_t ph4 = nvol_mulhi64(h1, r1);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h2 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h2, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h0 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c));
+        d1h = ((uint64_t)(d1h + (((d1l & c) | ((d1l | c) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h1 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c));
+        d2h = ((uint64_t)(d2h + (((d2l & c) | ((d2l | c) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h2 = (d2l & UINT64_C(4398046511103));
+        h0 = ((uint64_t)(h0 + ((uint64_t)(c * UINT64_C(5)))));
+        c = (h0 >> UINT64_C(44));
+        h0 = (h0 & UINT64_C(17592186044415));
+        h1 = ((uint64_t)(h1 + c));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)0u)) {
+        uint64_t t01 = UINT64_C(0);
+        uint64_t t11 = UINT64_C(0);
+        size_t i = ((size_t)0u);
+        while (i < left) {
+            const uint64_t by = ((uint64_t)((*((p + i)))));
+            if (i < ((size_t)8u)) {
+                t01 = (t01 | (by << (((uint64_t)(i)) << UINT64_C(3))));
+            } else {
+                t11 = (t11 | (by << ((((uint64_t)(i)) - UINT64_C(8)) << UINT64_C(3))));
+            }
+            i = (i + ((size_t)1u));
+        }
+        if (left < ((size_t)8u)) {
+            t01 = (t01 | (UINT64_C(1) << (((uint64_t)(left)) << UINT64_C(3))));
+        } else {
+            t11 = (t11 | (UINT64_C(1) << ((((uint64_t)(left)) - UINT64_C(8)) << UINT64_C(3))));
+        }
+        h0 = ((uint64_t)(h0 + (t01 & UINT64_C(17592186044415))));
+        h1 = ((uint64_t)(h1 + (((t01 >> UINT64_C(44)) | (t11 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h2 = ((uint64_t)(h2 + (((t11 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(0) << UINT64_C(40)))));
+        uint64_t d0l1 = ((uint64_t)(h0 * r0));
+        uint64_t d0h1 = nvol_mulhi64(h0, r0);
+        const uint64_t pl6 = ((uint64_t)(h1 * s2));
+        const uint64_t ph6 = nvol_mulhi64(h1, s2);
+        const uint64_t sl8 = ((uint64_t)(d0l1 + pl6));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph6)) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl8;
+        const uint64_t pl7 = ((uint64_t)(h2 * s1));
+        const uint64_t ph7 = nvol_mulhi64(h2, s1);
+        const uint64_t sl9 = ((uint64_t)(d0l1 + pl7));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph7)) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl9;
+        uint64_t d1l1 = ((uint64_t)(h0 * r1));
+        uint64_t d1h1 = nvol_mulhi64(h0, r1);
+        const uint64_t pl8 = ((uint64_t)(h1 * r0));
+        const uint64_t ph8 = nvol_mulhi64(h1, r0);
+        const uint64_t sl10 = ((uint64_t)(d1l1 + pl8));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph8)) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl10;
+        const uint64_t pl9 = ((uint64_t)(h2 * s2));
+        const uint64_t ph9 = nvol_mulhi64(h2, s2);
+        const uint64_t sl11 = ((uint64_t)(d1l1 + pl9));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph9)) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl11;
+        uint64_t d2l1 = ((uint64_t)(h0 * r2));
+        uint64_t d2h1 = nvol_mulhi64(h0, r2);
+        const uint64_t pl10 = ((uint64_t)(h1 * r1));
+        const uint64_t ph10 = nvol_mulhi64(h1, r1);
+        const uint64_t sl12 = ((uint64_t)(d2l1 + pl10));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph10)) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl12;
+        const uint64_t pl11 = ((uint64_t)(h2 * r0));
+        const uint64_t ph11 = nvol_mulhi64(h2, r0);
+        const uint64_t sl13 = ((uint64_t)(d2l1 + pl11));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph11)) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl13;
+        uint64_t c1 = ((d0l1 >> UINT64_C(44)) | (d0h1 << UINT64_C(20)));
+        h0 = (d0l1 & UINT64_C(17592186044415));
+        const uint64_t sl14 = ((uint64_t)(d1l1 + c1));
+        d1h1 = ((uint64_t)(d1h1 + (((d1l1 & c1) | ((d1l1 | c1) & (sl14 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl14;
+        c1 = ((d1l1 >> UINT64_C(44)) | (d1h1 << UINT64_C(20)));
+        h1 = (d1l1 & UINT64_C(17592186044415));
+        const uint64_t sl15 = ((uint64_t)(d2l1 + c1));
+        d2h1 = ((uint64_t)(d2h1 + (((d2l1 & c1) | ((d2l1 | c1) & (sl15 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl15;
+        c1 = ((d2l1 >> UINT64_C(42)) | (d2h1 << UINT64_C(22)));
+        h2 = (d2l1 & UINT64_C(4398046511103));
+        h0 = ((uint64_t)(h0 + ((uint64_t)(c1 * UINT64_C(5)))));
+        c1 = (h0 >> UINT64_C(44));
+        h0 = (h0 & UINT64_C(17592186044415));
+        h1 = ((uint64_t)(h1 + c1));
+    }
+    const uint64_t sk0 = nvol_load64((key + ((size_t)16u)));
+    const uint64_t sk1 = nvol_load64((key + ((size_t)24u)));
+    uint64_t c2 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c2));
+    c2 = (h2 >> UINT64_C(42));
+    h2 = (h2 & UINT64_C(4398046511103));
+    h0 = ((uint64_t)(h0 + ((uint64_t)(c2 * UINT64_C(5)))));
+    c2 = (h0 >> UINT64_C(44));
+    h0 = (h0 & UINT64_C(17592186044415));
+    h1 = ((uint64_t)(h1 + c2));
+    c2 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c2));
+    c2 = (h2 >> UINT64_C(42));
+    h2 = (h2 & UINT64_C(4398046511103));
+    h0 = ((uint64_t)(h0 + ((uint64_t)(c2 * UINT64_C(5)))));
+    c2 = (h0 >> UINT64_C(44));
+    h0 = (h0 & UINT64_C(17592186044415));
+    h1 = ((uint64_t)(h1 + c2));
+    c2 = (h1 >> UINT64_C(44));
+    h1 = (h1 & UINT64_C(17592186044415));
+    h2 = ((uint64_t)(h2 + c2));
+    const uint64_t g0 = ((uint64_t)(h0 + UINT64_C(5)));
+    const uint64_t g1 = ((uint64_t)(h1 + (g0 >> UINT64_C(44))));
+    const uint64_t g2 = ((uint64_t)(((uint64_t)(h2 + (g1 >> UINT64_C(44)))) - UINT64_C(4398046511104)));
+    const uint64_t keep = ((uint64_t)((g2 >> UINT64_C(63)) - UINT64_C(1)));
+    const uint64_t drop = (keep ^ UINT64_C(18446744073709551615));
+    h0 = ((h0 & drop) | ((g0 & UINT64_C(17592186044415)) & keep));
+    h1 = ((h1 & drop) | ((g1 & UINT64_C(17592186044415)) & keep));
+    h2 = ((h2 & drop) | (g2 & keep));
+    const uint64_t w0 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w1 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w0 + sk0));
+    nvol_store64(out, o0);
+    nvol_store64((out + ((size_t)8u)), ((uint64_t)(((uint64_t)(w1 + sk1)) + (((w0 & sk0) | ((w0 | sk0) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63)))));
+    return ((size_t)0u);
+}
+
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {

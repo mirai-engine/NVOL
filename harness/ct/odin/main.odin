@@ -107,6 +107,29 @@ main :: proc() {
 	nvol_ct_public(&c0[0], 64)
 	a11 := [8]u8{0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90}
 	if string(c0[:8]) != string(a11[:]) { failures += 1; fmt.eprintln("FAIL chacha20 RFC 8439 A.1 #1") }
+	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
+	// secret)
+	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {
+		for i in 0 ..< 32 { key[i] = rnd() }
+		for i in 0 ..< n { m[i] = rnd() }
+		N := uint(n)
+		whole := n - n % 16
+		cut := whole / 32 * 16
+		t1, t2: [16]u8
+		st: [64]u8
+		nvol_ct_secret(&key[0], 32)
+		nvol_ct_secret(&m[0], N)
+		nvol.nvol_poly1305(&t1[0], &m[0], N, &key[0])
+		nvol.nvol_poly1305_init(&st[0], &key[0])
+		nvol.nvol_poly1305_blocks(&st[0], &m[0], uint(cut), 1)
+		nvol.nvol_poly1305_blocks(&st[0], &m[cut], uint(whole - cut), 1)
+		nvol.nvol_poly1305_finish(&t2[0], &st[0], &m[whole], uint(n % 16))
+		nvol_ct_public(&t1[0], 16)
+		nvol_ct_public(&t2[0], 16)
+		nvol_ct_public(&key[0], 32)
+		nvol_ct_public(&m[0], N)
+		if t1 != t2 { failures += 1; fmt.eprintln("FAIL poly1305 n=", n, ": one-shot and incremental differ") }
+	}
 	if failures != 0 { os.exit(1) }
 	fmt.println("ct functions under valgrind: ok")
 }

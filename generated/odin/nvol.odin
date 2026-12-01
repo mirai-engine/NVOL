@@ -11331,6 +11331,415 @@ when ODIN_ARCH == .amd64 {
 		return nvol_chacha_core(out, out, len_, seed, out, u64(0), u32(2068))
 	}
 
+	// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
+	nvol_poly1305_init :: proc "contextless" (st: [^]u8, key: [^]u8) #no_bounds_check {
+		k0: u64 = intrinsics.unaligned_load((^u64)(key))
+		k1: u64 = intrinsics.unaligned_load((^u64)(key[uint(8):]))
+		r0: u64 = (k0 & u64(17575274610687))
+		r1: u64 = (((k0 >> u64(44)) | (k1 << u64(20))) & u64(17592181915647))
+		r2: u64 = ((k1 >> u64(24)) & u64(68719475727))
+		intrinsics.unaligned_store((^u64)(st), r0)
+		intrinsics.unaligned_store((^u64)(st[uint(8):]), r1)
+		intrinsics.unaligned_store((^u64)(st[uint(16):]), r2)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(0):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(8):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(16):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(48):]), intrinsics.unaligned_load((^u64)(key[uint(16):])))
+		intrinsics.unaligned_store((^u64)(st[uint(56):]), intrinsics.unaligned_load((^u64)(key[uint(24):])))
+		return
+	}
+
+	// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1
+	nvol_poly1305_blocks :: proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) #no_bounds_check {
+		r0: u64 = intrinsics.unaligned_load((^u64)(st))
+		r1: u64 = intrinsics.unaligned_load((^u64)(st[uint(8):]))
+		r2: u64 = intrinsics.unaligned_load((^u64)(st[uint(16):]))
+		h0: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(0):]))
+		h1: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(8):]))
+		h2: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(16):]))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		hb: u64 = u64(hibit)
+		p: [^]u8 = msg
+		left: uint = len_
+		for (left >= uint(16)) {
+			t0: u64 = intrinsics.unaligned_load((^u64)(p))
+			t1: u64 = intrinsics.unaligned_load((^u64)(p[uint(8):]))
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (hb << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(0):]), h0)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(8):]), h1)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(16):]), h2)
+		return
+	}
+
+	// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
+	nvol_poly1305_finish :: proc "contextless" (out: [^]u8, st: [^]u8, msg: [^]u8, len_: uint) #no_bounds_check {
+		r0: u64 = intrinsics.unaligned_load((^u64)(st))
+		r1: u64 = intrinsics.unaligned_load((^u64)(st[uint(8):]))
+		r2: u64 = intrinsics.unaligned_load((^u64)(st[uint(16):]))
+		h0: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(0):]))
+		h1: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(8):]))
+		h2: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(16):]))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		if (len_ > uint(0)) {
+			t0: u64 = u64(0)
+			t1: u64 = u64(0)
+			i: uint = uint(0)
+			for (i < len_) {
+				by: u64 = u64(msg[i:][0])
+				if (i < uint(8)) {
+					t0 = (t0 | (by << (u64(i) << u64(3))))
+				} else {
+					t1 = (t1 | (by << ((u64(i) - u64(8)) << u64(3))))
+				}
+				i = (i + uint(1))
+			}
+			if (len_ < uint(8)) {
+				t0 = (t0 | (u64(1) << (u64(len_) << u64(3))))
+			} else {
+				t1 = (t1 | (u64(1) << ((u64(len_) - u64(8)) << u64(3))))
+			}
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (u64(0) << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+		}
+		sk0: u64 = intrinsics.unaligned_load((^u64)(st[uint(48):]))
+		sk1: u64 = intrinsics.unaligned_load((^u64)(st[uint(56):]))
+		c1: u64 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		c1 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c1 * u64(5)))
+		c1 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c1)
+		c1 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		c1 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c1 * u64(5)))
+		c1 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c1)
+		c1 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		g0: u64 = (h0 + u64(5))
+		g1: u64 = (h1 + (g0 >> u64(44)))
+		g2: u64 = ((h2 + (g1 >> u64(44))) - u64(4398046511104))
+		keep: u64 = ((g2 >> u64(63)) - u64(1))
+		drop: u64 = (keep ~ u64(18446744073709551615))
+		h0 = ((h0 & drop) | ((g0 & u64(17592186044415)) & keep))
+		h1 = ((h1 & drop) | ((g1 & u64(17592186044415)) & keep))
+		h2 = ((h2 & drop) | (g2 & keep))
+		w0: u64 = (h0 | (h1 << u64(44)))
+		w1: u64 = ((h1 >> u64(20)) | (h2 << u64(24)))
+		o0: u64 = (w0 + sk0)
+		intrinsics.unaligned_store((^u64)(out), o0)
+		intrinsics.unaligned_store((^u64)(out[uint(8):]), ((w1 + sk1) + (((w0 & sk0) | ((w0 | sk0) & (o0 ~ u64(18446744073709551615)))) >> u64(63))))
+		return
+	}
+
+	// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
+	nvol_poly1305 :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint #no_bounds_check {
+		k0: u64 = intrinsics.unaligned_load((^u64)(key))
+		k1: u64 = intrinsics.unaligned_load((^u64)(key[uint(8):]))
+		r0: u64 = (k0 & u64(17575274610687))
+		r1: u64 = (((k0 >> u64(44)) | (k1 << u64(20))) & u64(17592181915647))
+		r2: u64 = ((k1 >> u64(24)) & u64(68719475727))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		h0: u64 = u64(0)
+		h1: u64 = u64(0)
+		h2: u64 = u64(0)
+		p: [^]u8 = msg
+		left: uint = len_
+		for (left >= uint(16)) {
+			t0: u64 = intrinsics.unaligned_load((^u64)(p))
+			t1: u64 = intrinsics.unaligned_load((^u64)(p[uint(8):]))
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (u64(1) << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		if (left > uint(0)) {
+			t01: u64 = u64(0)
+			t11: u64 = u64(0)
+			i: uint = uint(0)
+			for (i < left) {
+				by: u64 = u64(p[i:][0])
+				if (i < uint(8)) {
+					t01 = (t01 | (by << (u64(i) << u64(3))))
+				} else {
+					t11 = (t11 | (by << ((u64(i) - u64(8)) << u64(3))))
+				}
+				i = (i + uint(1))
+			}
+			if (left < uint(8)) {
+				t01 = (t01 | (u64(1) << (u64(left) << u64(3))))
+			} else {
+				t11 = (t11 | (u64(1) << ((u64(left) - u64(8)) << u64(3))))
+			}
+			h0 = (h0 + (t01 & u64(17592186044415)))
+			h1 = (h1 + (((t01 >> u64(44)) | (t11 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t11 >> u64(24)) & u64(4398046511103)) | (u64(0) << u64(40))))
+			d0l1: u64 = (h0 * r0)
+			d0h1: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl6: u64 = (h1 * s2)
+			ph6: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl8: u64 = (d0l1 + pl6)
+			d0h1 = ((d0h1 + ph6) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l1 = sl8
+			pl7: u64 = (h2 * s1)
+			ph7: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl9: u64 = (d0l1 + pl7)
+			d0h1 = ((d0h1 + ph7) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l1 = sl9
+			d1l1: u64 = (h0 * r1)
+			d1h1: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl8: u64 = (h1 * r0)
+			ph8: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl10: u64 = (d1l1 + pl8)
+			d1h1 = ((d1h1 + ph8) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl10
+			pl9: u64 = (h2 * s2)
+			ph9: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl11: u64 = (d1l1 + pl9)
+			d1h1 = ((d1h1 + ph9) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl11
+			d2l1: u64 = (h0 * r2)
+			d2h1: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl10: u64 = (h1 * r1)
+			ph10: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl12: u64 = (d2l1 + pl10)
+			d2h1 = ((d2h1 + ph10) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl12
+			pl11: u64 = (h2 * r0)
+			ph11: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl13: u64 = (d2l1 + pl11)
+			d2h1 = ((d2h1 + ph11) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl13
+			c1: u64 = ((d0l1 >> u64(44)) | (d0h1 << u64(20)))
+			h0 = (d0l1 & u64(17592186044415))
+			sl14: u64 = (d1l1 + c1)
+			d1h1 = (d1h1 + (((d1l1 & c1) | ((d1l1 | c1) & (sl14 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl14
+			c1 = ((d1l1 >> u64(44)) | (d1h1 << u64(20)))
+			h1 = (d1l1 & u64(17592186044415))
+			sl15: u64 = (d2l1 + c1)
+			d2h1 = (d2h1 + (((d2l1 & c1) | ((d2l1 | c1) & (sl15 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl15
+			c1 = ((d2l1 >> u64(42)) | (d2h1 << u64(22)))
+			h2 = (d2l1 & u64(4398046511103))
+			h0 = (h0 + (c1 * u64(5)))
+			c1 = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c1)
+		}
+		sk0: u64 = intrinsics.unaligned_load((^u64)(key[uint(16):]))
+		sk1: u64 = intrinsics.unaligned_load((^u64)(key[uint(24):]))
+		c2: u64 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		c2 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c2 * u64(5)))
+		c2 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c2)
+		c2 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		c2 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c2 * u64(5)))
+		c2 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c2)
+		c2 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		g0: u64 = (h0 + u64(5))
+		g1: u64 = (h1 + (g0 >> u64(44)))
+		g2: u64 = ((h2 + (g1 >> u64(44))) - u64(4398046511104))
+		keep: u64 = ((g2 >> u64(63)) - u64(1))
+		drop: u64 = (keep ~ u64(18446744073709551615))
+		h0 = ((h0 & drop) | ((g0 & u64(17592186044415)) & keep))
+		h1 = ((h1 & drop) | ((g1 & u64(17592186044415)) & keep))
+		h2 = ((h2 & drop) | (g2 & keep))
+		w0: u64 = (h0 | (h1 << u64(44)))
+		w1: u64 = ((h1 >> u64(20)) | (h2 << u64(24)))
+		o0: u64 = (w0 + sk0)
+		intrinsics.unaligned_store((^u64)(out), o0)
+		intrinsics.unaligned_store((^u64)(out[uint(8):]), ((w1 + sk1) + (((w0 & sk0) | ((w0 | sk0) & (o0 ~ u64(18446744073709551615)))) >> u64(63))))
+		return uint(0)
+	}
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -16950,6 +17359,415 @@ when ODIN_ARCH == .amd64 {
 			i = (i + uint(1))
 		}
 		return nvol_chacha_core(out, out, len_, seed, out, u64(0), u32(2068))
+	}
+
+	// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
+	nvol_poly1305_init :: proc "contextless" (st: [^]u8, key: [^]u8) #no_bounds_check {
+		k0: u64 = intrinsics.unaligned_load((^u64)(key))
+		k1: u64 = intrinsics.unaligned_load((^u64)(key[uint(8):]))
+		r0: u64 = (k0 & u64(17575274610687))
+		r1: u64 = (((k0 >> u64(44)) | (k1 << u64(20))) & u64(17592181915647))
+		r2: u64 = ((k1 >> u64(24)) & u64(68719475727))
+		intrinsics.unaligned_store((^u64)(st), r0)
+		intrinsics.unaligned_store((^u64)(st[uint(8):]), r1)
+		intrinsics.unaligned_store((^u64)(st[uint(16):]), r2)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(0):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(8):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(16):]), u64(0))
+		intrinsics.unaligned_store((^u64)(st[uint(48):]), intrinsics.unaligned_load((^u64)(key[uint(16):])))
+		intrinsics.unaligned_store((^u64)(st[uint(56):]), intrinsics.unaligned_load((^u64)(key[uint(24):])))
+		return
+	}
+
+	// the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1
+	nvol_poly1305_blocks :: proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) #no_bounds_check {
+		r0: u64 = intrinsics.unaligned_load((^u64)(st))
+		r1: u64 = intrinsics.unaligned_load((^u64)(st[uint(8):]))
+		r2: u64 = intrinsics.unaligned_load((^u64)(st[uint(16):]))
+		h0: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(0):]))
+		h1: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(8):]))
+		h2: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(16):]))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		hb: u64 = u64(hibit)
+		p: [^]u8 = msg
+		left: uint = len_
+		for (left >= uint(16)) {
+			t0: u64 = intrinsics.unaligned_load((^u64)(p))
+			t1: u64 = intrinsics.unaligned_load((^u64)(p[uint(8):]))
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (hb << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(0):]), h0)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(8):]), h1)
+		intrinsics.unaligned_store((^u64)(st[uint(24):][uint(16):]), h2)
+		return
+	}
+
+	// out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0)
+	nvol_poly1305_finish :: proc "contextless" (out: [^]u8, st: [^]u8, msg: [^]u8, len_: uint) #no_bounds_check {
+		r0: u64 = intrinsics.unaligned_load((^u64)(st))
+		r1: u64 = intrinsics.unaligned_load((^u64)(st[uint(8):]))
+		r2: u64 = intrinsics.unaligned_load((^u64)(st[uint(16):]))
+		h0: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(0):]))
+		h1: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(8):]))
+		h2: u64 = intrinsics.unaligned_load((^u64)(st[uint(24):][uint(16):]))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		if (len_ > uint(0)) {
+			t0: u64 = u64(0)
+			t1: u64 = u64(0)
+			i: uint = uint(0)
+			for (i < len_) {
+				by: u64 = u64(msg[i:][0])
+				if (i < uint(8)) {
+					t0 = (t0 | (by << (u64(i) << u64(3))))
+				} else {
+					t1 = (t1 | (by << ((u64(i) - u64(8)) << u64(3))))
+				}
+				i = (i + uint(1))
+			}
+			if (len_ < uint(8)) {
+				t0 = (t0 | (u64(1) << (u64(len_) << u64(3))))
+			} else {
+				t1 = (t1 | (u64(1) << ((u64(len_) - u64(8)) << u64(3))))
+			}
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (u64(0) << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+		}
+		sk0: u64 = intrinsics.unaligned_load((^u64)(st[uint(48):]))
+		sk1: u64 = intrinsics.unaligned_load((^u64)(st[uint(56):]))
+		c1: u64 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		c1 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c1 * u64(5)))
+		c1 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c1)
+		c1 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		c1 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c1 * u64(5)))
+		c1 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c1)
+		c1 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c1)
+		g0: u64 = (h0 + u64(5))
+		g1: u64 = (h1 + (g0 >> u64(44)))
+		g2: u64 = ((h2 + (g1 >> u64(44))) - u64(4398046511104))
+		keep: u64 = ((g2 >> u64(63)) - u64(1))
+		drop: u64 = (keep ~ u64(18446744073709551615))
+		h0 = ((h0 & drop) | ((g0 & u64(17592186044415)) & keep))
+		h1 = ((h1 & drop) | ((g1 & u64(17592186044415)) & keep))
+		h2 = ((h2 & drop) | (g2 & keep))
+		w0: u64 = (h0 | (h1 << u64(44)))
+		w1: u64 = ((h1 >> u64(20)) | (h2 << u64(24)))
+		o0: u64 = (w0 + sk0)
+		intrinsics.unaligned_store((^u64)(out), o0)
+		intrinsics.unaligned_store((^u64)(out[uint(8):]), ((w1 + sk1) + (((w0 & sk0) | ((w0 | sk0) & (o0 ~ u64(18446744073709551615)))) >> u64(63))))
+		return
+	}
+
+	// out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0.
+	nvol_poly1305 :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint #no_bounds_check {
+		k0: u64 = intrinsics.unaligned_load((^u64)(key))
+		k1: u64 = intrinsics.unaligned_load((^u64)(key[uint(8):]))
+		r0: u64 = (k0 & u64(17575274610687))
+		r1: u64 = (((k0 >> u64(44)) | (k1 << u64(20))) & u64(17592181915647))
+		r2: u64 = ((k1 >> u64(24)) & u64(68719475727))
+		s1: u64 = (r1 * u64(20))
+		s2: u64 = (r2 * u64(20))
+		h0: u64 = u64(0)
+		h1: u64 = u64(0)
+		h2: u64 = u64(0)
+		p: [^]u8 = msg
+		left: uint = len_
+		for (left >= uint(16)) {
+			t0: u64 = intrinsics.unaligned_load((^u64)(p))
+			t1: u64 = intrinsics.unaligned_load((^u64)(p[uint(8):]))
+			h0 = (h0 + (t0 & u64(17592186044415)))
+			h1 = (h1 + (((t0 >> u64(44)) | (t1 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t1 >> u64(24)) & u64(4398046511103)) | (u64(1) << u64(40))))
+			d0l: u64 = (h0 * r0)
+			d0h: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl: u64 = (h1 * s2)
+			ph: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl: u64 = (d0l + pl)
+			d0h = ((d0h + ph) + (((d0l & pl) | ((d0l | pl) & (sl ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl
+			pl1: u64 = (h2 * s1)
+			ph1: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl1: u64 = (d0l + pl1)
+			d0h = ((d0h + ph1) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l = sl1
+			d1l: u64 = (h0 * r1)
+			d1h: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl2: u64 = (h1 * r0)
+			ph2: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl2: u64 = (d1l + pl2)
+			d1h = ((d1h + ph2) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl2
+			pl3: u64 = (h2 * s2)
+			ph3: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl3: u64 = (d1l + pl3)
+			d1h = ((d1h + ph3) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl3
+			d2l: u64 = (h0 * r2)
+			d2h: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl4: u64 = (h1 * r1)
+			ph4: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl4: u64 = (d2l + pl4)
+			d2h = ((d2h + ph4) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl4
+			pl5: u64 = (h2 * r0)
+			ph5: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl5: u64 = (d2l + pl5)
+			d2h = ((d2h + ph5) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl5
+			c: u64 = ((d0l >> u64(44)) | (d0h << u64(20)))
+			h0 = (d0l & u64(17592186044415))
+			sl6: u64 = (d1l + c)
+			d1h = (d1h + (((d1l & c) | ((d1l | c) & (sl6 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l = sl6
+			c = ((d1l >> u64(44)) | (d1h << u64(20)))
+			h1 = (d1l & u64(17592186044415))
+			sl7: u64 = (d2l + c)
+			d2h = (d2h + (((d2l & c) | ((d2l | c) & (sl7 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l = sl7
+			c = ((d2l >> u64(42)) | (d2h << u64(22)))
+			h2 = (d2l & u64(4398046511103))
+			h0 = (h0 + (c * u64(5)))
+			c = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c)
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		if (left > uint(0)) {
+			t01: u64 = u64(0)
+			t11: u64 = u64(0)
+			i: uint = uint(0)
+			for (i < left) {
+				by: u64 = u64(p[i:][0])
+				if (i < uint(8)) {
+					t01 = (t01 | (by << (u64(i) << u64(3))))
+				} else {
+					t11 = (t11 | (by << ((u64(i) - u64(8)) << u64(3))))
+				}
+				i = (i + uint(1))
+			}
+			if (left < uint(8)) {
+				t01 = (t01 | (u64(1) << (u64(left) << u64(3))))
+			} else {
+				t11 = (t11 | (u64(1) << ((u64(left) - u64(8)) << u64(3))))
+			}
+			h0 = (h0 + (t01 & u64(17592186044415)))
+			h1 = (h1 + (((t01 >> u64(44)) | (t11 << u64(20))) & u64(17592186044415)))
+			h2 = (h2 + (((t11 >> u64(24)) & u64(4398046511103)) | (u64(0) << u64(40))))
+			d0l1: u64 = (h0 * r0)
+			d0h1: u64 = u64((u128(h0) * u128(r0)) >> 64)
+			pl6: u64 = (h1 * s2)
+			ph6: u64 = u64((u128(h1) * u128(s2)) >> 64)
+			sl8: u64 = (d0l1 + pl6)
+			d0h1 = ((d0h1 + ph6) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l1 = sl8
+			pl7: u64 = (h2 * s1)
+			ph7: u64 = u64((u128(h2) * u128(s1)) >> 64)
+			sl9: u64 = (d0l1 + pl7)
+			d0h1 = ((d0h1 + ph7) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ~ u64(18446744073709551615)))) >> u64(63)))
+			d0l1 = sl9
+			d1l1: u64 = (h0 * r1)
+			d1h1: u64 = u64((u128(h0) * u128(r1)) >> 64)
+			pl8: u64 = (h1 * r0)
+			ph8: u64 = u64((u128(h1) * u128(r0)) >> 64)
+			sl10: u64 = (d1l1 + pl8)
+			d1h1 = ((d1h1 + ph8) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl10
+			pl9: u64 = (h2 * s2)
+			ph9: u64 = u64((u128(h2) * u128(s2)) >> 64)
+			sl11: u64 = (d1l1 + pl9)
+			d1h1 = ((d1h1 + ph9) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl11
+			d2l1: u64 = (h0 * r2)
+			d2h1: u64 = u64((u128(h0) * u128(r2)) >> 64)
+			pl10: u64 = (h1 * r1)
+			ph10: u64 = u64((u128(h1) * u128(r1)) >> 64)
+			sl12: u64 = (d2l1 + pl10)
+			d2h1 = ((d2h1 + ph10) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl12
+			pl11: u64 = (h2 * r0)
+			ph11: u64 = u64((u128(h2) * u128(r0)) >> 64)
+			sl13: u64 = (d2l1 + pl11)
+			d2h1 = ((d2h1 + ph11) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl13
+			c1: u64 = ((d0l1 >> u64(44)) | (d0h1 << u64(20)))
+			h0 = (d0l1 & u64(17592186044415))
+			sl14: u64 = (d1l1 + c1)
+			d1h1 = (d1h1 + (((d1l1 & c1) | ((d1l1 | c1) & (sl14 ~ u64(18446744073709551615)))) >> u64(63)))
+			d1l1 = sl14
+			c1 = ((d1l1 >> u64(44)) | (d1h1 << u64(20)))
+			h1 = (d1l1 & u64(17592186044415))
+			sl15: u64 = (d2l1 + c1)
+			d2h1 = (d2h1 + (((d2l1 & c1) | ((d2l1 | c1) & (sl15 ~ u64(18446744073709551615)))) >> u64(63)))
+			d2l1 = sl15
+			c1 = ((d2l1 >> u64(42)) | (d2h1 << u64(22)))
+			h2 = (d2l1 & u64(4398046511103))
+			h0 = (h0 + (c1 * u64(5)))
+			c1 = (h0 >> u64(44))
+			h0 = (h0 & u64(17592186044415))
+			h1 = (h1 + c1)
+		}
+		sk0: u64 = intrinsics.unaligned_load((^u64)(key[uint(16):]))
+		sk1: u64 = intrinsics.unaligned_load((^u64)(key[uint(24):]))
+		c2: u64 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		c2 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c2 * u64(5)))
+		c2 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c2)
+		c2 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		c2 = (h2 >> u64(42))
+		h2 = (h2 & u64(4398046511103))
+		h0 = (h0 + (c2 * u64(5)))
+		c2 = (h0 >> u64(44))
+		h0 = (h0 & u64(17592186044415))
+		h1 = (h1 + c2)
+		c2 = (h1 >> u64(44))
+		h1 = (h1 & u64(17592186044415))
+		h2 = (h2 + c2)
+		g0: u64 = (h0 + u64(5))
+		g1: u64 = (h1 + (g0 >> u64(44)))
+		g2: u64 = ((h2 + (g1 >> u64(44))) - u64(4398046511104))
+		keep: u64 = ((g2 >> u64(63)) - u64(1))
+		drop: u64 = (keep ~ u64(18446744073709551615))
+		h0 = ((h0 & drop) | ((g0 & u64(17592186044415)) & keep))
+		h1 = ((h1 & drop) | ((g1 & u64(17592186044415)) & keep))
+		h2 = ((h2 & drop) | (g2 & keep))
+		w0: u64 = (h0 | (h1 << u64(44)))
+		w1: u64 = ((h1 >> u64(20)) | (h2 << u64(24)))
+		o0: u64 = (w0 + sk0)
+		intrinsics.unaligned_store((^u64)(out), o0)
+		intrinsics.unaligned_store((^u64)(out[uint(8):]), ((w1 + sk1) + (((w0 & sk0) | ((w0 | sk0) & (o0 ~ u64(18446744073709551615)))) >> u64(63))))
+		return uint(0)
 	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)

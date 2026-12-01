@@ -100,6 +100,14 @@ NVOL_API size_t nvol_xchacha20_xor(uint8_t *out, const uint8_t *msg, size_t len_
 NVOL_API void nvol_hchacha20(uint8_t *out, const uint8_t *key, const uint8_t *in16);
 /* out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0. */
 NVOL_API size_t nvol_random_deterministic(uint8_t *out, size_t len_, const uint8_t *seed);
+/* st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0) */
+NVOL_API void nvol_poly1305_init(uint8_t *st, const uint8_t *key);
+/* the Poly1305 state st after the whole 16-byte blocks of msg[0..len) (len a multiple of 16), 2^128 added to each when hibit is 1 */
+NVOL_API void nvol_poly1305_blocks(uint8_t *st, const uint8_t *msg, size_t len_, uint32_t hibit);
+/* out[0..16) = the Poly1305 tag of the state st after msg[0..len) (len < 16: a last block padded with 1 then zeros; none when len is 0) */
+NVOL_API void nvol_poly1305_finish(uint8_t *out, uint8_t *st, const uint8_t *msg, size_t len_);
+/* out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0. */
+NVOL_API size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

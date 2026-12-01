@@ -460,4 +460,98 @@ mod tests {
         unsafe { raw::nvol_chacha20_ietf_xor(ks.as_mut_ptr(), z.as_ptr(), 64, zk.as_ptr(), zn.as_ptr(), 0) };
         assert_eq!(ks[..8], [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90], "RFC 8439 A.1 #1");
     }
+
+    // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic) ----
+    fn ref_poly1305(key: &[u8], msg: &[u8]) -> [u8; 16] {
+        let m26 = 0x3ff_ffffu32;
+        let r = [word(key, 0) & m26, (u32::from_le_bytes(key[3..7].try_into().unwrap()) >> 2) & 0x3ffff03,
+                 (u32::from_le_bytes(key[6..10].try_into().unwrap()) >> 4) & 0x3ffc0ff,
+                 (u32::from_le_bytes(key[9..13].try_into().unwrap()) >> 6) & 0x3f03fff,
+                 (u32::from_le_bytes(key[12..16].try_into().unwrap()) >> 8) & 0x00fffff];
+        let s: [u64; 5] = core::array::from_fn(|i| r[i] as u64 * 5);
+        let r: [u64; 5] = core::array::from_fn(|i| r[i] as u64);
+        let mut h = [0u64; 5];
+        for chunk in msg.chunks(16) {
+            let mut b = [0u8; 17];
+            b[..chunk.len()].copy_from_slice(chunk);
+            b[chunk.len()] = 1;
+            let at = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as u64;
+            h[0] += at(0) & m26 as u64;
+            h[1] += (at(3) >> 2) & m26 as u64;
+            h[2] += (at(6) >> 4) & m26 as u64;
+            h[3] += (at(9) >> 6) & m26 as u64;
+            h[4] += (at(12) >> 8) | ((b[16] as u64) << 24);
+            let d = [h[0] * r[0] + h[1] * s[4] + h[2] * s[3] + h[3] * s[2] + h[4] * s[1],
+                     h[0] * r[1] + h[1] * r[0] + h[2] * s[4] + h[3] * s[3] + h[4] * s[2],
+                     h[0] * r[2] + h[1] * r[1] + h[2] * r[0] + h[3] * s[4] + h[4] * s[3],
+                     h[0] * r[3] + h[1] * r[2] + h[2] * r[1] + h[3] * r[0] + h[4] * s[4],
+                     h[0] * r[4] + h[1] * r[3] + h[2] * r[2] + h[3] * r[1] + h[4] * r[0]];
+            let mut c = 0u64;
+            for i in 0..5 {
+                let t = d[i] + c;
+                h[i] = t & m26 as u64;
+                c = t >> 26;
+            }
+            h[0] += c * 5;
+            h[1] += h[0] >> 26;
+            h[0] &= m26 as u64;
+        }
+        let mut c = 0u64;
+        for _ in 0..2 {
+            for i in 0..5 {
+                h[i] += c;
+                c = h[i] >> 26;
+                h[i] &= m26 as u64;
+            }
+            h[0] += c * 5;
+            c = 0;
+        }
+        // h mod p: h + 5 - 2^130 when that is not negative
+        let mut g = [0u64; 5];
+        let mut c = 5u64;
+        for i in 0..5 {
+            g[i] = h[i] + c;
+            c = g[i] >> 26;
+            g[i] &= m26 as u64;
+        }
+        if c != 0 { h = g; }
+        let lo = (h[0] as u128) | (h[1] as u128) << 26 | (h[2] as u128) << 52 | (h[3] as u128) << 78 | (h[4] as u128) << 104;
+        let sk = u128::from_le_bytes(key[16..32].try_into().unwrap());
+        lo.wrapping_add(sk).to_le_bytes()
+    }
+
+    /// nvol_poly1305 and the incremental form (init, blocks in uneven pieces, finish) against the
+    /// reference, with random and all-ones keys and messages, and RFC 8439 2.5.2.
+    #[test]
+    fn poly1305() {
+        let mut rng = Rng(0x9E3779B97F4A7C15);
+        for n in [0usize, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255, 256, 257, 1023, 1031] {
+            for edge in [false, true] {
+                let key: Vec<u8> = (0..32).map(|_| if edge { 0xff } else { rng.next() as u8 }).collect();
+                let msg: Vec<u8> = (0..n).map(|_| if edge { 0xff } else { rng.next() as u8 }).collect();
+                let want = ref_poly1305(&key, &msg);
+                let mut tag = [0u8; 16];
+                unsafe { raw::nvol_poly1305(tag.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr()) };
+                assert_eq!(tag, want, "poly1305 n={n} edge={edge}");
+                let mut st = [0u8; 64];
+                let whole = n - n % 16;
+                let cut = (whole / 32) * 16;            // two pieces, the first a multiple of 16
+                unsafe {
+                    raw::nvol_poly1305_init(st.as_mut_ptr(), key.as_ptr());
+                    raw::nvol_poly1305_blocks(st.as_mut_ptr(), msg.as_ptr(), cut, 1);
+                    raw::nvol_poly1305_blocks(st.as_mut_ptr(), msg.as_ptr().add(cut), whole - cut, 1);
+                    raw::nvol_poly1305_finish(tag.as_mut_ptr(), st.as_mut_ptr(), msg.as_ptr().add(whole), n % 16);
+                }
+                assert_eq!(tag, want, "poly1305 incremental n={n} edge={edge}");
+            }
+        }
+        let key: Vec<u8> = (0..32).map(|i| [0x85, 0xd6, 0xbe, 0x78, 0x57, 0x55, 0x6d, 0x33, 0x7f, 0x44, 0x52, 0xfe,
+            0x42, 0xd5, 0x06, 0xa8, 0x01, 0x03, 0x80, 0x8a, 0xfb, 0x0d, 0xb2, 0xfd, 0x4a, 0xbf, 0xf6, 0xaf, 0x41,
+            0x49, 0xf5, 0x1b][i]).collect();
+        let msg = b"Cryptographic Forum Research Group";
+        let mut tag = [0u8; 16];
+        unsafe { raw::nvol_poly1305(tag.as_mut_ptr(), msg.as_ptr(), msg.len(), key.as_ptr()) };
+        assert_eq!(tag, [0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9],
+                   "RFC 8439 2.5.2");
+    }
 }

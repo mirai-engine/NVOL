@@ -109,6 +109,28 @@ fn main() {
         nvol_ct_public(c.as_ptr(), 64);
     }
     if c[..8] != [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90] { failures += 1; eprintln!("FAIL chacha20 RFC 8439 A.1 #1"); }
+    // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
+    // secret)
+    for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {
+        let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+        let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+        let (whole, mut t1, mut t2, mut st) = (n - n % 16, [0u8; 16], [0u8; 16], [0u8; 64]);
+        let cut = whole / 32 * 16;
+        unsafe {
+            nvol_ct_secret(key.as_ptr(), 32);
+            nvol_ct_secret(m.as_ptr(), n);
+            nvol_poly1305(t1.as_mut_ptr(), m.as_ptr(), n, key.as_ptr());
+            nvol_poly1305_init(st.as_mut_ptr(), key.as_ptr());
+            nvol_poly1305_blocks(st.as_mut_ptr(), m.as_ptr(), cut, 1);
+            nvol_poly1305_blocks(st.as_mut_ptr(), m.as_ptr().add(cut), whole - cut, 1);
+            nvol_poly1305_finish(t2.as_mut_ptr(), st.as_mut_ptr(), m.as_ptr().add(whole), n % 16);
+            nvol_ct_public(t1.as_ptr(), 16);
+            nvol_ct_public(t2.as_ptr(), 16);
+            nvol_ct_public(key.as_ptr(), 32);
+            nvol_ct_public(m.as_ptr(), n);
+        }
+        if t1 != t2 { failures += 1; eprintln!("FAIL poly1305 n={n}: one-shot and incremental differ"); }
+    }
     if failures != 0 { std::process::exit(1); }
     println!("ct functions under valgrind: ok");
 }

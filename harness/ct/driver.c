@@ -92,6 +92,45 @@ static void chacha_cases(void) {
     CHECK(!memcmp(c, a11, 8), "chacha20 RFC 8439 A.1 #1");
 }
 
+/* Poly1305 (nvol/kernels/poly1305.py): the key and the message secret (the state too, derived
+ * from them). The one-shot tag equals the incremental one (blocks in two pieces), and RFC 8439
+ * 2.5.2's vector holds. */
+static void poly1305_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 33, 64, 255, 1031};
+    static uint8_t key[32], m[1100], t1[16], t2[16], st[64];
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li], whole = n - n % 16, cut = whole / 32 * 16;
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        nvol_poly1305(t1, m, n, key);
+        nvol_poly1305_init(st, key);
+        nvol_poly1305_blocks(st, m, cut, 1);
+        nvol_poly1305_blocks(st, m + cut, whole - cut, 1);
+        nvol_poly1305_finish(t2, st, m + whole, n % 16);
+        nvol_ct_public(t1, 16);
+        nvol_ct_public(t2, 16);
+        CHECK(!memcmp(t1, t2, 16), "poly1305 n=%zu: one-shot and incremental differ", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+    }
+    static const uint8_t k252[32] = {0x85, 0xd6, 0xbe, 0x78, 0x57, 0x55, 0x6d, 0x33, 0x7f, 0x44, 0x52, 0xfe,
+        0x42, 0xd5, 0x06, 0xa8, 0x01, 0x03, 0x80, 0x8a, 0xfb, 0x0d, 0xb2, 0xfd, 0x4a, 0xbf, 0xf6, 0xaf,
+        0x41, 0x49, 0xf5, 0x1b};
+    static const uint8_t tag252[16] = {0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf,
+        0x0c, 0x01, 0x27, 0xa9};
+    memcpy(key, k252, 32);
+    memcpy(m, "Cryptographic Forum Research Group", 34);
+    nvol_ct_secret(key, 32);
+    nvol_ct_secret(m, 34);
+    nvol_poly1305(t1, m, 34, key);
+    nvol_ct_public(t1, 16);
+    CHECK(!memcmp(t1, tag252, 16), "poly1305 RFC 8439 2.5.2");
+    nvol_ct_public(key, 32);
+    nvol_ct_public(m, 34);
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -100,10 +139,12 @@ int main(void) {
     for (int pi = 0; pi < 3; pi++) {
         nvol_test_set_avx2(paths[pi]);
         chacha_cases();
+        poly1305_cases();
     }
     nvol_test_set_avx2(-1);
 #else
     chacha_cases();
+    poly1305_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

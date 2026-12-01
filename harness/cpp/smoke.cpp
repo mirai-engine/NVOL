@@ -62,8 +62,74 @@ static void chacha() {
     for (int i = 0; i < 8; i++) assert(ks[i] == a11[i]);
 }
 
+// Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
+static void ref_poly1305(std::uint8_t tag[16], const std::uint8_t *key, const std::uint8_t *m, std::size_t n) {
+    const std::uint64_t M = 0x3ffffff;
+    auto w = [](const std::uint8_t *b) { return std::uint64_t(word(b)); };
+    std::uint64_t r[5] = {w(key) & M, (w(key + 3) >> 2) & 0x3ffff03, (w(key + 6) >> 4) & 0x3ffc0ff,
+                          (w(key + 9) >> 6) & 0x3f03fff, (w(key + 12) >> 8) & 0x00fffff};
+    std::uint64_t s[5], h[5] = {};
+    for (int i = 0; i < 5; i++) s[i] = r[i] * 5;
+    for (std::size_t at = 0; at < n; at += 16) {
+        std::uint8_t b[17] = {};
+        std::size_t k = n - at < 16 ? n - at : 16;
+        for (std::size_t i = 0; i < k; i++) b[i] = m[at + i];
+        b[k] = 1;
+        h[0] += w(b) & M; h[1] += (w(b + 3) >> 2) & M; h[2] += (w(b + 6) >> 4) & M;
+        h[3] += (w(b + 9) >> 6) & M; h[4] += (w(b + 12) >> 8) | std::uint64_t(b[16]) << 24;
+        std::uint64_t d[5] = {h[0]*r[0] + h[1]*s[4] + h[2]*s[3] + h[3]*s[2] + h[4]*s[1],
+                              h[0]*r[1] + h[1]*r[0] + h[2]*s[4] + h[3]*s[3] + h[4]*s[2],
+                              h[0]*r[2] + h[1]*r[1] + h[2]*r[0] + h[3]*s[4] + h[4]*s[3],
+                              h[0]*r[3] + h[1]*r[2] + h[2]*r[1] + h[3]*r[0] + h[4]*s[4],
+                              h[0]*r[4] + h[1]*r[3] + h[2]*r[2] + h[3]*r[1] + h[4]*r[0]};
+        std::uint64_t c = 0;
+        for (int i = 0; i < 5; i++) { std::uint64_t t = d[i] + c; h[i] = t & M; c = t >> 26; }
+        h[0] += c * 5; h[1] += h[0] >> 26; h[0] &= M;
+    }
+    std::uint64_t c = 0;
+    for (int p = 0; p < 2; p++) {
+        for (int i = 0; i < 5; i++) { h[i] += c; c = h[i] >> 26; h[i] &= M; }
+        h[0] += c * 5; c = 0;
+    }
+    std::uint64_t g[5];
+    c = 5;
+    for (int i = 0; i < 5; i++) { g[i] = h[i] + c; c = g[i] >> 26; g[i] &= M; }
+    if (c) for (int i = 0; i < 5; i++) h[i] = g[i];
+    std::uint64_t lo = h[0] | h[1] << 26 | h[2] << 52, hi = h[2] >> 12 | h[3] << 14 | h[4] << 40;
+    std::uint64_t s0 = 0, s1 = 0;
+    for (int i = 0; i < 8; i++) { s0 |= std::uint64_t(key[16 + i]) << 8 * i; s1 |= std::uint64_t(key[24 + i]) << 8 * i; }
+    std::uint64_t o0 = lo + s0, o1 = hi + s1 + (o0 < lo);
+    for (int i = 0; i < 8; i++) { tag[i] = std::uint8_t(o0 >> 8 * i); tag[8 + i] = std::uint8_t(o1 >> 8 * i); }
+}
+
+// nvol_poly1305 and the incremental form against the reference: random and all-ones keys and
+// messages
+static void poly1305() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x9E3779B97F4A7C15u;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255, 256, 257, 1023, 1031}) {
+        for (bool edge : {false, true}) {
+            std::uint8_t key[32], want[16], tag[16], st[64];
+            std::vector<std::uint8_t> m(n + 1);
+            for (auto &b : key) b = edge ? 0xff : rnd();
+            for (std::size_t i = 0; i < n; i++) m[i] = edge ? 0xff : rnd();
+            ref_poly1305(want, key, m.data(), n);
+            nvol_poly1305(tag, m.data(), n, key);
+            for (int i = 0; i < 16; i++) assert(tag[i] == want[i]);
+            std::size_t whole = n - n % 16, cut = whole / 32 * 16;
+            nvol_poly1305_init(st, key);
+            nvol_poly1305_blocks(st, m.data(), cut, 1);
+            nvol_poly1305_blocks(st, m.data() + cut, whole - cut, 1);
+            nvol_poly1305_finish(tag, st, m.data() + whole, n % 16);
+            for (int i = 0; i < 16; i++) assert(tag[i] == want[i]);
+        }
+    }
+}
+
 int main() {
     chacha();
+    poly1305();
     std::string s(10000, 'a'); s[7777] = 'z'; s[9000] = '\n';
     std::span<const std::uint8_t> h(reinterpret_cast<const std::uint8_t*>(s.data()), s.size());
     assert(nvol::memchr('z', h) == 7777u);
