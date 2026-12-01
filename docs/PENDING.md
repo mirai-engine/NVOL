@@ -921,6 +921,36 @@ mostly new primitives, in the current style (each primitive names its lane width
   AVX2 (4 and 8 blocks), NEON; against libsodium's.
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
   4-way, NEON; the RFC 8439 AEAD, XChaCha20-Poly1305 and XSalsa20-Poly1305 (`secretbox`).
+  **Done 2026-12-01** for Poly1305 and the two ChaCha AEADs (each branch merged to main when its
+  verify passed); NEON Poly1305 and `secretbox` move to C4b.
+  - 8173b31, Poly1305 scalar in radix 2^44 (donna-64's: `wmul`/`mulhi64`, no two-result
+    primitive needed, so `adc64` stays out), one-shot and incremental API (`init`, `blocks`,
+    `finish`; a 64-byte state); RFC 8439 2.5.2 and A.3, all-ones limbs, lengths around 256.
+  - a616299, 1511a74, AVX2 4-way radix 2^26 from 256 bytes (r^1..r^4 from the scalar multiply,
+    lanes holding blocks 0, 2, 1, 3). The carry runs at the head of each step: at its end, LLVM
+    dropped the vmuludq masks across the loop phi and its selection, seeing one block, expanded
+    every product to 64-bit multiplies.
+  - a2ac572, `nvol_{x,}chacha20_poly1305_ietf_{encrypt,decrypt,verify}`: decrypt checks the tag
+    first, then decrypts and masks the output with `barrier64(0 - ok)`, so a failed tag leaves
+    zeros (clang, Rust and Odin had unswitched the masking loop on that 0/all-ones value: a
+    secret branch valgrind found; `barrier64` is an identity the compilers cannot see through).
+    Wycheproof's 96- and 192-bit nonce groups, RFC 8439 and the xchacha draft vectors; every
+    harness and the three constant-time layers.
+  - 72ce8d6, the AVX2 cores run ChaCha blocks 0 and 1 in one 256-bit row step (the one-time key
+    and the first 64 bytes, ipsec-mb's way), only when `(n & 511) >= 64` (else 1 KiB fell from
+    1373 to 1130 MB/s).
+  - Measured 2026-12-01 (WSL, best of 3), MB/s at 64 B / 1 KiB / 16 KiB / 1 MiB:
+    Poly1305: every language 1.5-2x the best reference from 1 KiB (odin 4158/6576/6618 against
+    ~2648/3151/3311); 64 B is the scalar path, ~750 against ipsec-mb's 858.
+    ChaCha20-Poly1305: odin 322/1415/1926/1984, c-clang 318/1412/1936/1981, nasm
+    264/1252/1762/1819 against ipsec-mb 238/1239/1459/1479 and libsodium 176/1065/1410/1464.
+    XChaCha20-Poly1305: odin 151/1064/1856/1946, nasm 116/906 against libsodium
+    139/980/1414/1421.
+  Left under the bar: Poly1305 alone at 64 B (the radix-2^44 scalar block; radix 2^64 as
+  ipsec-mb's is the candidate), and the asm for XChaCha20-Poly1305 at 64 B and 1 KiB and GNU as
+  at 1 KiB for ChaCha20-Poly1305 (1235 against 1239): HChaCha20's spills, C3x.
+- **C4b. NEON Poly1305 and `secretbox`:** Poly1305 radix 2^26 2-way on NEON (as libsodium's has
+  none, against OpenSSL's); XSalsa20-Poly1305 after C3b.
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
   libsodium's; a bitsliced fallback is a later item.
