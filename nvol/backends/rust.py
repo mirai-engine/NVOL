@@ -225,6 +225,8 @@ class RustPrinter(Printer):
                 self.out += ROTL32_MASK.splitlines()
                 for n in (16, 8):
                     self.out += (ROTL32 % {"n": n, "bytes": ", ".join(map(str, rotl32_bytes(n) * 2))}).splitlines()
+                from ..ints16 import RUST_SSE2
+                self.out += RUST_SSE2.strip(chr(10)).splitlines()
                 self.out.append("")
             self.depth = 1
             for f in self.mod.functions:

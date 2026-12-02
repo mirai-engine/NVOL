@@ -280,5 +280,7 @@ _DEFS += [
 _DEFS += __import__("nvol.lanes", fromlist=["prim_defs"]).prim_defs(PrimDef)
 # f32 lanes: add, subtract, multiply, one IEEE rounding each (nvol/floats.py)
 _DEFS += __import__("nvol.floats", fromlist=["prim_defs"]).prim_defs(PrimDef)
+# i16 lanes: saturating sums, the Q15 product, pmaddwd (nvol/ints16.py)
+_DEFS += __import__("nvol.ints16", fromlist=["prim_defs"]).prim_defs(PrimDef)
 
 PRIMS = {p.name: p for p in _DEFS}

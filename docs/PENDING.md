@@ -971,6 +971,22 @@ Odin harnesses, differential tests against the three references built in WSL, th
 constant-time checks with a seeded secret branch as their red check, and counters in WSL (best
 of 15) against the best reference.
 
+### Phase O. Oceanography (mirai's water, 2026-12-02)
+
+mirai's water asked for its transforms in SIMD with **the same bits on every path** (rollback
+compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evidence:
+[2026-12-02-oceanography](benchmarks/2026-12-02-oceanography-i5-7400-windows.md).
+
+| # | Item | State |
+|---|---|---|
+| O1 | f32 lanes of VEC: `vaddf32`, `vsubf32`, `vmulf32`, one rounding each, no fusing (`nvol/floats.py`); no F32 scalar type (a constant comes in as its u32 bits) | done |
+| O2 | `nvol_fft_complex_batch`: many complex f32 FFTs at once, one lane each, mirai's `fft_complex` bit for bit (`kernels/fft.py`, `oracle_fft.py`) | done |
+| O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
+| O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
+| O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open |
+| O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
+| O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
+
 ### Phase 7. What the external reference does and NVOL does not
 
 Since item 10 each new kernel also ships in asm, and a new primitive needs its asm lowering

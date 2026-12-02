@@ -12,6 +12,7 @@ from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, P
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
 from .. import floats as _floats
+from .. import ints16 as _ints16
 from .. import lanes as _lanes
 
 # element-wise vector operations: one instruction each (legacy name; VEX adds "v")
@@ -20,6 +21,7 @@ VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxo
         "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
         "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq"}
 VBIN.update(_floats.X86_VBIN)
+VBIN.update(_ints16.X86_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
@@ -671,6 +673,8 @@ class X86Lower(Lower):
             return self.lane64(p, 0, w=128)
         if n in _lanes.VEC_FAMILIES or _lanes.VEC_IMM.fullmatch(n):
             return self.lanes(e)
+        if n in ("vmulhrs16", "vsplat16") or n.startswith("vsra16_"):
+            return self.ints16(e)
         if n == "skip_set16":
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             self.emit(self._v("pcmpistri"), [Reg(a, 128), Reg(b, 128), Imm(0x10)],
@@ -734,6 +738,37 @@ class X86Lower(Lower):
                 return self.vop("por", self.vop("paddq", a, a), self.vop("psrlq", a, imm=63))
             return self.vop("por", self.vop("psrlq", a, imm=k), self.vop("psllq", a, imm=64 - k))
         raise Unsupported(f"{self.f.name}: primitive {n}")
+
+    def ints16(self, e: ir.Prim) -> VReg:
+        """The i16 lanes (nvol/ints16.py) that are not one plain instruction: the Q15 product
+        (pmulhrsw, or on SSE2 pmulhw/pmullw: 2*hi + (((lo >> 14) + 1) >> 1)), the arithmetic
+        shifts and the splat."""
+        n, V = e.name, self.isa.bytes
+        if n == "vsplat16":
+            x = e.args[0]
+            if isinstance(x, ir.Const):
+                return self.vconst((_const_value(x) & 0xFFFF).to_bytes(2, "little") * (V // 2))
+            r = self.gen(x)
+            d = self.new("v")
+            if self.vex:
+                self.emit("vmovd", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+                self.emit("vpbroadcastw", [Reg(d, self.vw), Reg(d, 128)], defs=[d], uses=[d])
+            else:
+                self.emit("movd", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+                self.emit("pshuflw", [Reg(d, 128), Reg(d, 128), Imm(0)], defs=[d], uses=[d])
+                return self.pshufd(d, 0)
+            return d
+        a = self.gen(e.args[0])
+        if n.startswith("vsra16_"):
+            return self.vop("psraw", a, imm=int(n.rsplit("_", 1)[1]))
+        b = self.gen(e.args[1])
+        if self.isa.name != "sse2":
+            return self.vop("pmulhrsw", a, b)
+        hi = self.vop("pmulhw", a, b)
+        lo = self.vop("pmullw", a, b)
+        q = self.vop("psrlw", self.vop("paddw", self.vop("psrlw", lo, imm=14),
+                                       self.vconst((1).to_bytes(2, "little") * (V // 2))), imm=1)
+        return self.vop("paddw", self.vop("paddw", hi, hi), q)
 
     def pshufd(self, a: VReg, imm: int) -> VReg:
         """pshufd/vpshufd d, a, imm: three operands in both encodings."""

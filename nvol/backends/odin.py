@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from .. import ir
 from .. import floats as _floats
+from .. import ints16 as _ints16
 from .. import lanes as _lanes
 from ..kernels.memmem import STATE_WORDS
 from ..kernels.teddy import STATE_BYTES as TEDDY_STATE_BYTES
@@ -131,7 +132,10 @@ NEON_16.update(_lanes.odin_lowerings(16, True))
 # f32 lanes (nvol/floats.py)
 for _t, _n in ((X86_16, 16), (X86_16_SSE42, 16), (X86_32, 32), (NEON_16, 16)):
     _t.update(_floats.odin_lowerings(_n))
-X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16)}
+# i16 lanes (nvol/ints16.py): SSE2 emulates pmulhrsw, the others have it
+for _t, _n, _i in ((X86_16, 16, "sse2"), (X86_16_SSE42, 16, "sse42"), (X86_32, 32, "avx2"), (NEON_16, 16, "neon")):
+    _t.update(_ints16.odin_lowerings(_n, _i))
+X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16), **_ints16.odin_lowerings(16, "ssse3")}
 X86_32.update(_lanes.odin_rot_pshufb(32))
 LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
 SCALAR = {
@@ -167,8 +171,7 @@ FOREIGN = {
 		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
-	}
-	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
 	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
@@ -225,7 +228,7 @@ FOREIGN = {
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
-	}
+""" + _ints16.ODIN_FOREIGN_A64 + """	}
 	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
 		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
@@ -246,7 +249,7 @@ U32x4 :: #simd[4]u32
 U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
-""" + _floats.ODIN_TYPES + """
+""" + _floats.ODIN_TYPES + _ints16.ODIN_TYPES + """
 // visitor kernels (_visit): visit(ctx, chunk, mask) for every chunk with candidates; true stops
 Visitor :: struct {
 	visit: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool,
@@ -416,7 +419,10 @@ class OdinPrinter(Printer):
         self.line(f"return f({args})")
         self.depth -= 1
         self.line("}")
-        self.line(f"{f.name} :: #force_inline {self.sig(f)} {{ return {f.name}_ptr({args}) }}")
+        # noinline: a plain proc, so that a caller's inlining never reaches the private pointer
+        # (mirai's declaration stage keeps #force_inline bodies but not the private globals they read)
+        inline = "" if f.noinline else "#force_inline "
+        self.line(f"{f.name} :: {inline}{self.sig(f)} {{ return {f.name}_ptr({args}) }}")
         self.line()
         self.ifunc_names.append(f.name)
 

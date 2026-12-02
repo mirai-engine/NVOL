@@ -46,7 +46,11 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd",
             # f32 lanes (nvol/floats.py): no flags. Not constant-time in general (a subnormal
             # operand may take a microcode assist); no secret-dependent kernel uses them
-            "addps", "subps", "mulps", "vaddps", "vsubps", "vmulps"}
+            "addps", "subps", "mulps", "vaddps", "vsubps", "vmulps",
+            # i16 lanes (nvol/ints16.py)
+            "paddsw", "psubsw", "pmaddwd", "punpcklwd", "punpckhwd", "pmulhrsw", "pmulhw", "pmullw",
+            "paddw", "psraw", "pshuflw", "vpaddsw", "vpsubsw", "vpmaddwd", "vpunpcklwd",
+            "vpunpckhwd", "vpmulhrsw", "vpsraw", "vpbroadcastw"}
 X86_SETCC = {"sete", "setne"}
 X86_CMOV = {"cmova", "cmovb", "cmovne"}
 X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vmovdqu", "vmovq",
@@ -64,7 +68,10 @@ A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx",
             "vushr4s", "vshl2d", "vushr2d", "vsri4s", "vsri2d", "vrev32h", "vrev64s", "vxtn",
             "vumull", "dup4s", "vinsd1", "veor",
             # f32 lanes (nvol/floats.py)
-            "vfadd4s", "vfsub4s", "vfmul4s"}
+            "vfadd4s", "vfsub4s", "vfmul4s",
+            # i16 lanes (nvol/ints16.py)
+            "vsqadd8h", "vsqsub8h", "vsqrdmulh8h", "vzip1h", "vzip2h", "vsshr8h", "vsmull4s",
+            "vsmull2_4s", "vaddp4s", "dup8h"}
 A64_SETCC = {"cset"}
 A64_CMOV = {"csel", "csinv"}
 A64_STORES = {"str", "strb", "stp"}

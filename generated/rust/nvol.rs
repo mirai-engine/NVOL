@@ -64,6 +64,14 @@ pub mod raw {
                          m = sym NVOL_ROTL32_8, options(pure, readonly, nostack, preserves_flags));
         r
     }
+    // pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap
+    #[inline(always)]
+    pub(crate) unsafe fn nvol_mulhrs_sse2(a: __m128i, b: __m128i) -> __m128i {
+        let hi = _mm_mulhi_epi16(a, b);
+        let lo = _mm_mullo_epi16(a, b);
+        let q = _mm_srli_epi16::<1>(_mm_add_epi16(_mm_srli_epi16::<14>(lo), _mm_set1_epi16(1)));
+        _mm_add_epi16(_mm_add_epi16(hi, hi), q)
+    }
 
     /// word-at-a-time (SWAR) search; the dispatch's path under 16 bytes
     #[inline(always)]
@@ -22033,6 +22041,974 @@ pub mod raw {
         }
     }
 
+    /// nvol_fft_complex_batch: the sse2 lanes (4 transforms per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_sse2(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 3usize);
+            let half: usize = (count << 2usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: __m128i = _mm_loadu_si128(pi.add(o) as *const __m128i);
+                        let y: __m128i = _mm_loadu_si128(pj.add(o) as *const __m128i);
+                        _mm_storeu_si128(pi.add(o) as *mut __m128i, y);
+                        _mm_storeu_si128(pj.add(o) as *mut __m128i, x);
+                        o = (o + 16usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let neg: __m128i = _mm_set1_epi32(((inverse << 31u32)) as i32);
+            let pos: __m128i = _mm_set1_epi32((((inverse << 31u32) ^ 2147483648u32)) as i32);
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 2usize);
+                let mut ts2: usize = (m << 1usize);
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: __m128i = _mm_set1_epi32(((twiddle.add(t1) as *const u32).read_unaligned()) as i32);
+                        let w1i: __m128i = _mm_xor_si128(_mm_set1_epi32(((twiddle.add(t1).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let w2r: __m128i = _mm_set1_epi32(((twiddle.add(t2) as *const u32).read_unaligned()) as i32);
+                        let w2i: __m128i = _mm_xor_si128(_mm_set1_epi32(((twiddle.add(t2).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: __m128i = _mm_loadu_si128(q0 as *const __m128i);
+                            let a0i: __m128i = _mm_loadu_si128(q0.add(half) as *const __m128i);
+                            let a1r: __m128i = _mm_loadu_si128(q1 as *const __m128i);
+                            let a1i: __m128i = _mm_loadu_si128(q1.add(half) as *const __m128i);
+                            let a2r: __m128i = _mm_loadu_si128(q2 as *const __m128i);
+                            let a2i: __m128i = _mm_loadu_si128(q2.add(half) as *const __m128i);
+                            let a3r: __m128i = _mm_loadu_si128(q3 as *const __m128i);
+                            let a3i: __m128i = _mm_loadu_si128(q3.add(half) as *const __m128i);
+                            let t1r: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a1r), _mm_castsi128_ps(w1r)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a1i), _mm_castsi128_ps(w1i))))));
+                            let t1i: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a1r), _mm_castsi128_ps(w1i)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a1i), _mm_castsi128_ps(w1r))))));
+                            let t3r: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a3r), _mm_castsi128_ps(w1r)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a3i), _mm_castsi128_ps(w1i))))));
+                            let t3i: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a3r), _mm_castsi128_ps(w1i)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(a3i), _mm_castsi128_ps(w1r))))));
+                            let b0r: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(a0r), _mm_castsi128_ps(t1r)));
+                            let b0i: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(a0i), _mm_castsi128_ps(t1i)));
+                            let b1r: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(a0r), _mm_castsi128_ps(t1r)));
+                            let b1i: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(a0i), _mm_castsi128_ps(t1i)));
+                            let b2r: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(a2r), _mm_castsi128_ps(t3r)));
+                            let b2i: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(a2i), _mm_castsi128_ps(t3i)));
+                            let b3r: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(a2r), _mm_castsi128_ps(t3r)));
+                            let b3i: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(a2i), _mm_castsi128_ps(t3i)));
+                            let ur: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b2r), _mm_castsi128_ps(w2r)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b2i), _mm_castsi128_ps(w2i))))));
+                            let ui: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b2r), _mm_castsi128_ps(w2i)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b2i), _mm_castsi128_ps(w2r))))));
+                            let xr: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b3r), _mm_castsi128_ps(w2r)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b3i), _mm_castsi128_ps(w2i))))));
+                            let xi: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b3r), _mm_castsi128_ps(w2i)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(b3i), _mm_castsi128_ps(w2r))))));
+                            let vr: __m128i = _mm_xor_si128(xi, neg);
+                            let vi: __m128i = _mm_xor_si128(xr, pos);
+                            _mm_storeu_si128(q0 as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(b0r), _mm_castsi128_ps(ur))));
+                            _mm_storeu_si128(q0.add(half) as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(b0i), _mm_castsi128_ps(ui))));
+                            _mm_storeu_si128(q2 as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(b0r), _mm_castsi128_ps(ur))));
+                            _mm_storeu_si128(q2.add(half) as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(b0i), _mm_castsi128_ps(ui))));
+                            _mm_storeu_si128(q1 as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(b1r), _mm_castsi128_ps(vr))));
+                            _mm_storeu_si128(q1.add(half) as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(b1i), _mm_castsi128_ps(vi))));
+                            _mm_storeu_si128(q3 as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(b1r), _mm_castsi128_ps(vr))));
+                            _mm_storeu_si128(q3.add(half) as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(b1i), _mm_castsi128_ps(vi))));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: __m128i = _mm_set1_epi32(((twiddle.add(t) as *const u32).read_unaligned()) as i32);
+                        let wi: __m128i = _mm_xor_si128(_mm_set1_epi32(((twiddle.add(t).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: __m128i = _mm_loadu_si128(qb as *const __m128i);
+                            let bi: __m128i = _mm_loadu_si128(qb.add(half) as *const __m128i);
+                            let tr: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(br), _mm_castsi128_ps(wr)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(bi), _mm_castsi128_ps(wi))))));
+                            let ti: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(br), _mm_castsi128_ps(wi)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(bi), _mm_castsi128_ps(wr))))));
+                            let ar: __m128i = _mm_loadu_si128(qa as *const __m128i);
+                            let ai: __m128i = _mm_loadu_si128(qa.add(half) as *const __m128i);
+                            _mm_storeu_si128(qa as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(tr))));
+                            _mm_storeu_si128(qa.add(half) as *mut __m128i, _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ai), _mm_castsi128_ps(ti))));
+                            _mm_storeu_si128(qb as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(tr))));
+                            _mm_storeu_si128(qb.add(half) as *mut __m128i, _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ai), _mm_castsi128_ps(ti))));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_fft_complex_batch: the avx2 lanes (8 transforms per pass)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_avx2(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 3usize);
+            let half: usize = (count << 2usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: __m256i = _mm256_loadu_si256(pi.add(o) as *const __m256i);
+                        let y: __m256i = _mm256_loadu_si256(pj.add(o) as *const __m256i);
+                        _mm256_storeu_si256(pi.add(o) as *mut __m256i, y);
+                        _mm256_storeu_si256(pj.add(o) as *mut __m256i, x);
+                        o = (o + 32usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let neg: __m256i = _mm256_set1_epi32(((inverse << 31u32)) as i32);
+            let pos: __m256i = _mm256_set1_epi32((((inverse << 31u32) ^ 2147483648u32)) as i32);
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 2usize);
+                let mut ts2: usize = (m << 1usize);
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: __m256i = _mm256_set1_epi32(((twiddle.add(t1) as *const u32).read_unaligned()) as i32);
+                        let w1i: __m256i = _mm256_xor_si256(_mm256_set1_epi32(((twiddle.add(t1).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let w2r: __m256i = _mm256_set1_epi32(((twiddle.add(t2) as *const u32).read_unaligned()) as i32);
+                        let w2i: __m256i = _mm256_xor_si256(_mm256_set1_epi32(((twiddle.add(t2).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: __m256i = _mm256_loadu_si256(q0 as *const __m256i);
+                            let a0i: __m256i = _mm256_loadu_si256(q0.add(half) as *const __m256i);
+                            let a1r: __m256i = _mm256_loadu_si256(q1 as *const __m256i);
+                            let a1i: __m256i = _mm256_loadu_si256(q1.add(half) as *const __m256i);
+                            let a2r: __m256i = _mm256_loadu_si256(q2 as *const __m256i);
+                            let a2i: __m256i = _mm256_loadu_si256(q2.add(half) as *const __m256i);
+                            let a3r: __m256i = _mm256_loadu_si256(q3 as *const __m256i);
+                            let a3i: __m256i = _mm256_loadu_si256(q3.add(half) as *const __m256i);
+                            let t1r: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a1r), _mm256_castsi256_ps(w1r)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a1i), _mm256_castsi256_ps(w1i))))));
+                            let t1i: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a1r), _mm256_castsi256_ps(w1i)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a1i), _mm256_castsi256_ps(w1r))))));
+                            let t3r: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a3r), _mm256_castsi256_ps(w1r)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a3i), _mm256_castsi256_ps(w1i))))));
+                            let t3i: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a3r), _mm256_castsi256_ps(w1i)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(a3i), _mm256_castsi256_ps(w1r))))));
+                            let b0r: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(a0r), _mm256_castsi256_ps(t1r)));
+                            let b0i: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(a0i), _mm256_castsi256_ps(t1i)));
+                            let b1r: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(a0r), _mm256_castsi256_ps(t1r)));
+                            let b1i: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(a0i), _mm256_castsi256_ps(t1i)));
+                            let b2r: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(a2r), _mm256_castsi256_ps(t3r)));
+                            let b2i: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(a2i), _mm256_castsi256_ps(t3i)));
+                            let b3r: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(a2r), _mm256_castsi256_ps(t3r)));
+                            let b3i: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(a2i), _mm256_castsi256_ps(t3i)));
+                            let ur: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b2r), _mm256_castsi256_ps(w2r)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b2i), _mm256_castsi256_ps(w2i))))));
+                            let ui: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b2r), _mm256_castsi256_ps(w2i)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b2i), _mm256_castsi256_ps(w2r))))));
+                            let xr: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b3r), _mm256_castsi256_ps(w2r)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b3i), _mm256_castsi256_ps(w2i))))));
+                            let xi: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b3r), _mm256_castsi256_ps(w2i)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(b3i), _mm256_castsi256_ps(w2r))))));
+                            let vr: __m256i = _mm256_xor_si256(xi, neg);
+                            let vi: __m256i = _mm256_xor_si256(xr, pos);
+                            _mm256_storeu_si256(q0 as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(b0r), _mm256_castsi256_ps(ur))));
+                            _mm256_storeu_si256(q0.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(b0i), _mm256_castsi256_ps(ui))));
+                            _mm256_storeu_si256(q2 as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(b0r), _mm256_castsi256_ps(ur))));
+                            _mm256_storeu_si256(q2.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(b0i), _mm256_castsi256_ps(ui))));
+                            _mm256_storeu_si256(q1 as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(b1r), _mm256_castsi256_ps(vr))));
+                            _mm256_storeu_si256(q1.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(b1i), _mm256_castsi256_ps(vi))));
+                            _mm256_storeu_si256(q3 as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(b1r), _mm256_castsi256_ps(vr))));
+                            _mm256_storeu_si256(q3.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(b1i), _mm256_castsi256_ps(vi))));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: __m256i = _mm256_set1_epi32(((twiddle.add(t) as *const u32).read_unaligned()) as i32);
+                        let wi: __m256i = _mm256_xor_si256(_mm256_set1_epi32(((twiddle.add(t).add(4usize) as *const u32).read_unaligned()) as i32), neg);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: __m256i = _mm256_loadu_si256(qb as *const __m256i);
+                            let bi: __m256i = _mm256_loadu_si256(qb.add(half) as *const __m256i);
+                            let tr: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(br), _mm256_castsi256_ps(wr)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(bi), _mm256_castsi256_ps(wi))))));
+                            let ti: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(br), _mm256_castsi256_ps(wi)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(bi), _mm256_castsi256_ps(wr))))));
+                            let ar: __m256i = _mm256_loadu_si256(qa as *const __m256i);
+                            let ai: __m256i = _mm256_loadu_si256(qa.add(half) as *const __m256i);
+                            _mm256_storeu_si256(qa as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(tr))));
+                            _mm256_storeu_si256(qa.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ai), _mm256_castsi256_ps(ti))));
+                            _mm256_storeu_si256(qb as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(tr))));
+                            _mm256_storeu_si256(qb.add(half) as *mut __m256i, _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ai), _mm256_castsi256_ps(ti))));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_fft_complex_batch(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, usize, usize, *const u8, *const u8, u32) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+            let mut f: F = nvol_fft_complex_batch_sse2;
+            if std::is_x86_feature_detected!("avx2") { f = nvol_fft_complex_batch_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(data, m, count, reverse, twiddle, inverse) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(data, m, count, reverse, twiddle, inverse) }
+    }
+
+    /// nvol_conv13_f32: the sse2 lanes (4 outputs per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_f32_sse2(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 2usize);
+            let width: usize = (w << 2usize);
+            let zero: __m128i = _mm_set1_epi32((0u32) as i32);
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut acc: __m128i = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(4usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(4usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(8usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(8usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(12usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(12usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(16usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(16usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(20usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(20usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(24usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(24usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(28usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(28usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(32usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(32usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(36usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(36usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(40usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(40usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(44usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(44usize) as *const __m128i)))))));
+                        acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32(((q.add(48usize) as *const u32).read_unaligned()) as i32)), _mm_castsi128_ps(_mm_loadu_si128(p.add(48usize) as *const __m128i)))))));
+                        s = (s + pitch);
+                        t = (t + 52usize);
+                        dy = (dy + 1usize);
+                    }
+                    _mm_storeu_si128(out.add((orow + x)) as *mut __m128i, acc);
+                    x = (x + 16usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + width);
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_conv13_f32: the avx2 lanes (8 outputs per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_f32_avx2(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 2usize);
+            let width: usize = (w << 2usize);
+            let zero: __m256i = _mm256_set1_epi32((0u32) as i32);
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut acc: __m256i = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(4usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(4usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(8usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(8usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(12usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(12usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(16usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(16usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(20usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(20usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(24usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(24usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(28usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(28usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(32usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(32usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(36usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(36usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(40usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(40usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(44usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(44usize) as *const __m256i)))))));
+                        acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_set1_epi32(((q.add(48usize) as *const u32).read_unaligned()) as i32)), _mm256_castsi256_ps(_mm256_loadu_si256(p.add(48usize) as *const __m256i)))))));
+                        s = (s + pitch);
+                        t = (t + 52usize);
+                        dy = (dy + 1usize);
+                    }
+                    _mm256_storeu_si256(out.add((orow + x)) as *mut __m256i, acc);
+                    x = (x + 32usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + width);
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_conv13_f32(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+            let mut f: F = nvol_conv13_f32_sse2;
+            if std::is_x86_feature_detected!("avx2") { f = nvol_conv13_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, src, taps, w, h) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, src, taps, w, h) }
+    }
+
+    /// nvol_fft_complex_batch_q15: the sse2 lanes (8 transforms per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_q15_sse2(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 2usize);
+            let half: usize = (count << 1usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: __m128i = _mm_loadu_si128(pi.add(o) as *const __m128i);
+                        let y: __m128i = _mm_loadu_si128(pj.add(o) as *const __m128i);
+                        _mm_storeu_si128(pi.add(o) as *mut __m128i, y);
+                        _mm_storeu_si128(pj.add(o) as *mut __m128i, x);
+                        o = (o + 16usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let flip: u32 = inverse.wrapping_mul(65535u32);
+            let s_neg: __m128i = _mm_set1_epi16((flip) as i16);
+            let s_pos: __m128i = _mm_set1_epi16(((flip ^ 65535u32)) as i16);
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 1usize);
+                let mut ts2: usize = m;
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: __m128i = _mm_set1_epi16((((twiddle.add(t1) as *const u16).read_unaligned() as u32)) as i16);
+                        let w1i: __m128i = _mm_set1_epi16((((((twiddle.add(t1).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let w2r: __m128i = _mm_set1_epi16((((twiddle.add(t2) as *const u16).read_unaligned() as u32)) as i16);
+                        let w2i: __m128i = _mm_set1_epi16((((((twiddle.add(t2).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q0 as *const __m128i));
+                            let a0i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q0.add(half) as *const __m128i));
+                            let a1r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q1 as *const __m128i));
+                            let a1i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q1.add(half) as *const __m128i));
+                            let a2r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q2 as *const __m128i));
+                            let a2i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q2.add(half) as *const __m128i));
+                            let a3r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q3 as *const __m128i));
+                            let a3i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q3.add(half) as *const __m128i));
+                            let t1r: __m128i = _mm_subs_epi16(nvol_mulhrs_sse2(a1r, w1r), nvol_mulhrs_sse2(a1i, w1i));
+                            let t1i: __m128i = _mm_adds_epi16(nvol_mulhrs_sse2(a1r, w1i), nvol_mulhrs_sse2(a1i, w1r));
+                            let t3r: __m128i = _mm_subs_epi16(nvol_mulhrs_sse2(a3r, w1r), nvol_mulhrs_sse2(a3i, w1i));
+                            let t3i: __m128i = _mm_adds_epi16(nvol_mulhrs_sse2(a3r, w1i), nvol_mulhrs_sse2(a3i, w1r));
+                            let b0r: __m128i = _mm_adds_epi16(a0r, t1r);
+                            let b0i: __m128i = _mm_adds_epi16(a0i, t1i);
+                            let b1r: __m128i = _mm_subs_epi16(a0r, t1r);
+                            let b1i: __m128i = _mm_subs_epi16(a0i, t1i);
+                            let b2r: __m128i = _mm_adds_epi16(a2r, t3r);
+                            let b2i: __m128i = _mm_adds_epi16(a2i, t3i);
+                            let b3r: __m128i = _mm_subs_epi16(a2r, t3r);
+                            let b3i: __m128i = _mm_subs_epi16(a2i, t3i);
+                            let ur: __m128i = _mm_subs_epi16(nvol_mulhrs_sse2(b2r, w2r), nvol_mulhrs_sse2(b2i, w2i));
+                            let ui: __m128i = _mm_adds_epi16(nvol_mulhrs_sse2(b2r, w2i), nvol_mulhrs_sse2(b2i, w2r));
+                            let xr: __m128i = _mm_subs_epi16(nvol_mulhrs_sse2(b3r, w2r), nvol_mulhrs_sse2(b3i, w2i));
+                            let xi: __m128i = _mm_adds_epi16(nvol_mulhrs_sse2(b3r, w2i), nvol_mulhrs_sse2(b3i, w2r));
+                            let vr: __m128i = _mm_subs_epi16(_mm_xor_si128(xi, s_neg), s_neg);
+                            let vi: __m128i = _mm_subs_epi16(_mm_xor_si128(xr, s_pos), s_pos);
+                            _mm_storeu_si128(q0 as *mut __m128i, _mm_adds_epi16(b0r, ur));
+                            _mm_storeu_si128(q0.add(half) as *mut __m128i, _mm_adds_epi16(b0i, ui));
+                            _mm_storeu_si128(q2 as *mut __m128i, _mm_subs_epi16(b0r, ur));
+                            _mm_storeu_si128(q2.add(half) as *mut __m128i, _mm_subs_epi16(b0i, ui));
+                            _mm_storeu_si128(q1 as *mut __m128i, _mm_adds_epi16(b1r, vr));
+                            _mm_storeu_si128(q1.add(half) as *mut __m128i, _mm_adds_epi16(b1i, vi));
+                            _mm_storeu_si128(q3 as *mut __m128i, _mm_subs_epi16(b1r, vr));
+                            _mm_storeu_si128(q3.add(half) as *mut __m128i, _mm_subs_epi16(b1i, vi));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: __m128i = _mm_set1_epi16((((twiddle.add(t) as *const u16).read_unaligned() as u32)) as i16);
+                        let wi: __m128i = _mm_set1_epi16((((((twiddle.add(t).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qb as *const __m128i));
+                            let bi: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qb.add(half) as *const __m128i));
+                            let tr: __m128i = _mm_subs_epi16(nvol_mulhrs_sse2(br, wr), nvol_mulhrs_sse2(bi, wi));
+                            let ti: __m128i = _mm_adds_epi16(nvol_mulhrs_sse2(br, wi), nvol_mulhrs_sse2(bi, wr));
+                            let ar: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qa as *const __m128i));
+                            let ai: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qa.add(half) as *const __m128i));
+                            _mm_storeu_si128(qa as *mut __m128i, _mm_adds_epi16(ar, tr));
+                            _mm_storeu_si128(qa.add(half) as *mut __m128i, _mm_adds_epi16(ai, ti));
+                            _mm_storeu_si128(qb as *mut __m128i, _mm_subs_epi16(ar, tr));
+                            _mm_storeu_si128(qb.add(half) as *mut __m128i, _mm_subs_epi16(ai, ti));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_fft_complex_batch_q15: the ssse3 lanes (8 transforms per pass)
+    #[target_feature(enable = "ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_q15_ssse3(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 2usize);
+            let half: usize = (count << 1usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: __m128i = _mm_loadu_si128(pi.add(o) as *const __m128i);
+                        let y: __m128i = _mm_loadu_si128(pj.add(o) as *const __m128i);
+                        _mm_storeu_si128(pi.add(o) as *mut __m128i, y);
+                        _mm_storeu_si128(pj.add(o) as *mut __m128i, x);
+                        o = (o + 16usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let flip: u32 = inverse.wrapping_mul(65535u32);
+            let s_neg: __m128i = _mm_set1_epi16((flip) as i16);
+            let s_pos: __m128i = _mm_set1_epi16(((flip ^ 65535u32)) as i16);
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 1usize);
+                let mut ts2: usize = m;
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: __m128i = _mm_set1_epi16((((twiddle.add(t1) as *const u16).read_unaligned() as u32)) as i16);
+                        let w1i: __m128i = _mm_set1_epi16((((((twiddle.add(t1).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let w2r: __m128i = _mm_set1_epi16((((twiddle.add(t2) as *const u16).read_unaligned() as u32)) as i16);
+                        let w2i: __m128i = _mm_set1_epi16((((((twiddle.add(t2).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q0 as *const __m128i));
+                            let a0i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q0.add(half) as *const __m128i));
+                            let a1r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q1 as *const __m128i));
+                            let a1i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q1.add(half) as *const __m128i));
+                            let a2r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q2 as *const __m128i));
+                            let a2i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q2.add(half) as *const __m128i));
+                            let a3r: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q3 as *const __m128i));
+                            let a3i: __m128i = _mm_srai_epi16::<2>(_mm_loadu_si128(q3.add(half) as *const __m128i));
+                            let t1r: __m128i = _mm_subs_epi16(_mm_mulhrs_epi16(a1r, w1r), _mm_mulhrs_epi16(a1i, w1i));
+                            let t1i: __m128i = _mm_adds_epi16(_mm_mulhrs_epi16(a1r, w1i), _mm_mulhrs_epi16(a1i, w1r));
+                            let t3r: __m128i = _mm_subs_epi16(_mm_mulhrs_epi16(a3r, w1r), _mm_mulhrs_epi16(a3i, w1i));
+                            let t3i: __m128i = _mm_adds_epi16(_mm_mulhrs_epi16(a3r, w1i), _mm_mulhrs_epi16(a3i, w1r));
+                            let b0r: __m128i = _mm_adds_epi16(a0r, t1r);
+                            let b0i: __m128i = _mm_adds_epi16(a0i, t1i);
+                            let b1r: __m128i = _mm_subs_epi16(a0r, t1r);
+                            let b1i: __m128i = _mm_subs_epi16(a0i, t1i);
+                            let b2r: __m128i = _mm_adds_epi16(a2r, t3r);
+                            let b2i: __m128i = _mm_adds_epi16(a2i, t3i);
+                            let b3r: __m128i = _mm_subs_epi16(a2r, t3r);
+                            let b3i: __m128i = _mm_subs_epi16(a2i, t3i);
+                            let ur: __m128i = _mm_subs_epi16(_mm_mulhrs_epi16(b2r, w2r), _mm_mulhrs_epi16(b2i, w2i));
+                            let ui: __m128i = _mm_adds_epi16(_mm_mulhrs_epi16(b2r, w2i), _mm_mulhrs_epi16(b2i, w2r));
+                            let xr: __m128i = _mm_subs_epi16(_mm_mulhrs_epi16(b3r, w2r), _mm_mulhrs_epi16(b3i, w2i));
+                            let xi: __m128i = _mm_adds_epi16(_mm_mulhrs_epi16(b3r, w2i), _mm_mulhrs_epi16(b3i, w2r));
+                            let vr: __m128i = _mm_subs_epi16(_mm_xor_si128(xi, s_neg), s_neg);
+                            let vi: __m128i = _mm_subs_epi16(_mm_xor_si128(xr, s_pos), s_pos);
+                            _mm_storeu_si128(q0 as *mut __m128i, _mm_adds_epi16(b0r, ur));
+                            _mm_storeu_si128(q0.add(half) as *mut __m128i, _mm_adds_epi16(b0i, ui));
+                            _mm_storeu_si128(q2 as *mut __m128i, _mm_subs_epi16(b0r, ur));
+                            _mm_storeu_si128(q2.add(half) as *mut __m128i, _mm_subs_epi16(b0i, ui));
+                            _mm_storeu_si128(q1 as *mut __m128i, _mm_adds_epi16(b1r, vr));
+                            _mm_storeu_si128(q1.add(half) as *mut __m128i, _mm_adds_epi16(b1i, vi));
+                            _mm_storeu_si128(q3 as *mut __m128i, _mm_subs_epi16(b1r, vr));
+                            _mm_storeu_si128(q3.add(half) as *mut __m128i, _mm_subs_epi16(b1i, vi));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: __m128i = _mm_set1_epi16((((twiddle.add(t) as *const u16).read_unaligned() as u32)) as i16);
+                        let wi: __m128i = _mm_set1_epi16((((((twiddle.add(t).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qb as *const __m128i));
+                            let bi: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qb.add(half) as *const __m128i));
+                            let tr: __m128i = _mm_subs_epi16(_mm_mulhrs_epi16(br, wr), _mm_mulhrs_epi16(bi, wi));
+                            let ti: __m128i = _mm_adds_epi16(_mm_mulhrs_epi16(br, wi), _mm_mulhrs_epi16(bi, wr));
+                            let ar: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qa as *const __m128i));
+                            let ai: __m128i = _mm_srai_epi16::<1>(_mm_loadu_si128(qa.add(half) as *const __m128i));
+                            _mm_storeu_si128(qa as *mut __m128i, _mm_adds_epi16(ar, tr));
+                            _mm_storeu_si128(qa.add(half) as *mut __m128i, _mm_adds_epi16(ai, ti));
+                            _mm_storeu_si128(qb as *mut __m128i, _mm_subs_epi16(ar, tr));
+                            _mm_storeu_si128(qb.add(half) as *mut __m128i, _mm_subs_epi16(ai, ti));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_fft_complex_batch_q15: the avx2 lanes (16 transforms per pass)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_q15_avx2(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 2usize);
+            let half: usize = (count << 1usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: __m256i = _mm256_loadu_si256(pi.add(o) as *const __m256i);
+                        let y: __m256i = _mm256_loadu_si256(pj.add(o) as *const __m256i);
+                        _mm256_storeu_si256(pi.add(o) as *mut __m256i, y);
+                        _mm256_storeu_si256(pj.add(o) as *mut __m256i, x);
+                        o = (o + 32usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let flip: u32 = inverse.wrapping_mul(65535u32);
+            let s_neg: __m256i = _mm256_set1_epi16((flip) as i16);
+            let s_pos: __m256i = _mm256_set1_epi16(((flip ^ 65535u32)) as i16);
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 1usize);
+                let mut ts2: usize = m;
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: __m256i = _mm256_set1_epi16((((twiddle.add(t1) as *const u16).read_unaligned() as u32)) as i16);
+                        let w1i: __m256i = _mm256_set1_epi16((((((twiddle.add(t1).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let w2r: __m256i = _mm256_set1_epi16((((twiddle.add(t2) as *const u16).read_unaligned() as u32)) as i16);
+                        let w2i: __m256i = _mm256_set1_epi16((((((twiddle.add(t2).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q0 as *const __m256i));
+                            let a0i: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q0.add(half) as *const __m256i));
+                            let a1r: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q1 as *const __m256i));
+                            let a1i: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q1.add(half) as *const __m256i));
+                            let a2r: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q2 as *const __m256i));
+                            let a2i: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q2.add(half) as *const __m256i));
+                            let a3r: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q3 as *const __m256i));
+                            let a3i: __m256i = _mm256_srai_epi16::<2>(_mm256_loadu_si256(q3.add(half) as *const __m256i));
+                            let t1r: __m256i = _mm256_subs_epi16(_mm256_mulhrs_epi16(a1r, w1r), _mm256_mulhrs_epi16(a1i, w1i));
+                            let t1i: __m256i = _mm256_adds_epi16(_mm256_mulhrs_epi16(a1r, w1i), _mm256_mulhrs_epi16(a1i, w1r));
+                            let t3r: __m256i = _mm256_subs_epi16(_mm256_mulhrs_epi16(a3r, w1r), _mm256_mulhrs_epi16(a3i, w1i));
+                            let t3i: __m256i = _mm256_adds_epi16(_mm256_mulhrs_epi16(a3r, w1i), _mm256_mulhrs_epi16(a3i, w1r));
+                            let b0r: __m256i = _mm256_adds_epi16(a0r, t1r);
+                            let b0i: __m256i = _mm256_adds_epi16(a0i, t1i);
+                            let b1r: __m256i = _mm256_subs_epi16(a0r, t1r);
+                            let b1i: __m256i = _mm256_subs_epi16(a0i, t1i);
+                            let b2r: __m256i = _mm256_adds_epi16(a2r, t3r);
+                            let b2i: __m256i = _mm256_adds_epi16(a2i, t3i);
+                            let b3r: __m256i = _mm256_subs_epi16(a2r, t3r);
+                            let b3i: __m256i = _mm256_subs_epi16(a2i, t3i);
+                            let ur: __m256i = _mm256_subs_epi16(_mm256_mulhrs_epi16(b2r, w2r), _mm256_mulhrs_epi16(b2i, w2i));
+                            let ui: __m256i = _mm256_adds_epi16(_mm256_mulhrs_epi16(b2r, w2i), _mm256_mulhrs_epi16(b2i, w2r));
+                            let xr: __m256i = _mm256_subs_epi16(_mm256_mulhrs_epi16(b3r, w2r), _mm256_mulhrs_epi16(b3i, w2i));
+                            let xi: __m256i = _mm256_adds_epi16(_mm256_mulhrs_epi16(b3r, w2i), _mm256_mulhrs_epi16(b3i, w2r));
+                            let vr: __m256i = _mm256_subs_epi16(_mm256_xor_si256(xi, s_neg), s_neg);
+                            let vi: __m256i = _mm256_subs_epi16(_mm256_xor_si256(xr, s_pos), s_pos);
+                            _mm256_storeu_si256(q0 as *mut __m256i, _mm256_adds_epi16(b0r, ur));
+                            _mm256_storeu_si256(q0.add(half) as *mut __m256i, _mm256_adds_epi16(b0i, ui));
+                            _mm256_storeu_si256(q2 as *mut __m256i, _mm256_subs_epi16(b0r, ur));
+                            _mm256_storeu_si256(q2.add(half) as *mut __m256i, _mm256_subs_epi16(b0i, ui));
+                            _mm256_storeu_si256(q1 as *mut __m256i, _mm256_adds_epi16(b1r, vr));
+                            _mm256_storeu_si256(q1.add(half) as *mut __m256i, _mm256_adds_epi16(b1i, vi));
+                            _mm256_storeu_si256(q3 as *mut __m256i, _mm256_subs_epi16(b1r, vr));
+                            _mm256_storeu_si256(q3.add(half) as *mut __m256i, _mm256_subs_epi16(b1i, vi));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: __m256i = _mm256_set1_epi16((((twiddle.add(t) as *const u16).read_unaligned() as u32)) as i16);
+                        let wi: __m256i = _mm256_set1_epi16((((((twiddle.add(t).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as i16);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: __m256i = _mm256_srai_epi16::<1>(_mm256_loadu_si256(qb as *const __m256i));
+                            let bi: __m256i = _mm256_srai_epi16::<1>(_mm256_loadu_si256(qb.add(half) as *const __m256i));
+                            let tr: __m256i = _mm256_subs_epi16(_mm256_mulhrs_epi16(br, wr), _mm256_mulhrs_epi16(bi, wi));
+                            let ti: __m256i = _mm256_adds_epi16(_mm256_mulhrs_epi16(br, wi), _mm256_mulhrs_epi16(bi, wr));
+                            let ar: __m256i = _mm256_srai_epi16::<1>(_mm256_loadu_si256(qa as *const __m256i));
+                            let ai: __m256i = _mm256_srai_epi16::<1>(_mm256_loadu_si256(qa.add(half) as *const __m256i));
+                            _mm256_storeu_si256(qa as *mut __m256i, _mm256_adds_epi16(ar, tr));
+                            _mm256_storeu_si256(qa.add(half) as *mut __m256i, _mm256_adds_epi16(ai, ti));
+                            _mm256_storeu_si256(qb as *mut __m256i, _mm256_subs_epi16(ar, tr));
+                            _mm256_storeu_si256(qb.add(half) as *mut __m256i, _mm256_subs_epi16(ai, ti));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// count complex Q15 (i16) transforms of size m at once, in place, planar batch layout (per element: count real parts, then count imaginary parts), scaled by 1/m; the same bits on every ISA. count a multiple of 16; reverse m u32; twiddle m/2 complex i16 in [-32767, 32767]; inverse 0 forward or 1 inverse. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_fft_complex_batch_q15(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, usize, usize, *const u8, *const u8, u32) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+            let mut f: F = nvol_fft_complex_batch_q15_sse2;
+            if std::is_x86_feature_detected!("ssse3") { f = nvol_fft_complex_batch_q15_ssse3; }
+            if std::is_x86_feature_detected!("avx2") { f = nvol_fft_complex_batch_q15_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(data, m, count, reverse, twiddle, inverse) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(data, m, count, reverse, twiddle, inverse) }
+    }
+
+    /// nvol_conv13_q15: the sse2 lanes (8 outputs per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_q15_sse2(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 1usize);
+            let width: usize = (w << 1usize);
+            let zero: __m128i = _mm_set1_epi32((0u32) as i32);
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut lo: __m128i = zero;
+                    let mut hi: __m128i = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        let c0: __m128i = _mm_loadu_si128(p.add(0usize).add(2usize) as *const __m128i);
+                        let av0: __m128i = _mm_loadu_si128(p as *const __m128i);
+                        let tv0: __m128i = _mm_set1_epi32(((q as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av0, c0), tv0));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av0, c0), tv0));
+                        let c1: __m128i = _mm_loadu_si128(p.add(4usize).add(2usize) as *const __m128i);
+                        let av1: __m128i = _mm_loadu_si128(p.add(4usize) as *const __m128i);
+                        let tv1: __m128i = _mm_set1_epi32(((q.add(4usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av1, c1), tv1));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av1, c1), tv1));
+                        let c2: __m128i = _mm_loadu_si128(p.add(8usize).add(2usize) as *const __m128i);
+                        let av2: __m128i = _mm_loadu_si128(p.add(8usize) as *const __m128i);
+                        let tv2: __m128i = _mm_set1_epi32(((q.add(8usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av2, c2), tv2));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av2, c2), tv2));
+                        let c3: __m128i = _mm_loadu_si128(p.add(12usize).add(2usize) as *const __m128i);
+                        let av3: __m128i = _mm_loadu_si128(p.add(12usize) as *const __m128i);
+                        let tv3: __m128i = _mm_set1_epi32(((q.add(12usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av3, c3), tv3));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av3, c3), tv3));
+                        let c4: __m128i = _mm_loadu_si128(p.add(16usize).add(2usize) as *const __m128i);
+                        let av4: __m128i = _mm_loadu_si128(p.add(16usize) as *const __m128i);
+                        let tv4: __m128i = _mm_set1_epi32(((q.add(16usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av4, c4), tv4));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av4, c4), tv4));
+                        let c5: __m128i = _mm_loadu_si128(p.add(20usize).add(2usize) as *const __m128i);
+                        let av5: __m128i = _mm_loadu_si128(p.add(20usize) as *const __m128i);
+                        let tv5: __m128i = _mm_set1_epi32(((q.add(20usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av5, c5), tv5));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av5, c5), tv5));
+                        let av6: __m128i = _mm_loadu_si128(p.add(24usize) as *const __m128i);
+                        let tv6: __m128i = _mm_set1_epi32((((q.add(24usize) as *const u16).read_unaligned() as u32)) as i32);
+                        lo = _mm_add_epi32(lo, _mm_madd_epi16(_mm_unpacklo_epi16(av6, zero), tv6));
+                        hi = _mm_add_epi32(hi, _mm_madd_epi16(_mm_unpackhi_epi16(av6, zero), tv6));
+                        s = (s + pitch);
+                        t = (t + 26usize);
+                        dy = (dy + 1usize);
+                    }
+                    let o: *mut u8 = out.add((orow + (x << 1usize)));
+                    _mm_storeu_si128(o as *mut __m128i, lo);
+                    _mm_storeu_si128(o.add(16usize) as *mut __m128i, hi);
+                    x = (x + 16usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + (w << 2usize));
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_conv13_q15: the avx2 lanes (16 outputs per pass)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_q15_avx2(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 1usize);
+            let width: usize = (w << 1usize);
+            let zero: __m256i = _mm256_set1_epi32((0u32) as i32);
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut lo: __m256i = zero;
+                    let mut hi: __m256i = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        let c0: __m256i = _mm256_loadu_si256(p.add(0usize).add(2usize) as *const __m256i);
+                        let av0: __m256i = _mm256_loadu_si256(p as *const __m256i);
+                        let tv0: __m256i = _mm256_set1_epi32(((q as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av0, c0), tv0));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av0, c0), tv0));
+                        let c1: __m256i = _mm256_loadu_si256(p.add(4usize).add(2usize) as *const __m256i);
+                        let av1: __m256i = _mm256_loadu_si256(p.add(4usize) as *const __m256i);
+                        let tv1: __m256i = _mm256_set1_epi32(((q.add(4usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av1, c1), tv1));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av1, c1), tv1));
+                        let c2: __m256i = _mm256_loadu_si256(p.add(8usize).add(2usize) as *const __m256i);
+                        let av2: __m256i = _mm256_loadu_si256(p.add(8usize) as *const __m256i);
+                        let tv2: __m256i = _mm256_set1_epi32(((q.add(8usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av2, c2), tv2));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av2, c2), tv2));
+                        let c3: __m256i = _mm256_loadu_si256(p.add(12usize).add(2usize) as *const __m256i);
+                        let av3: __m256i = _mm256_loadu_si256(p.add(12usize) as *const __m256i);
+                        let tv3: __m256i = _mm256_set1_epi32(((q.add(12usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av3, c3), tv3));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av3, c3), tv3));
+                        let c4: __m256i = _mm256_loadu_si256(p.add(16usize).add(2usize) as *const __m256i);
+                        let av4: __m256i = _mm256_loadu_si256(p.add(16usize) as *const __m256i);
+                        let tv4: __m256i = _mm256_set1_epi32(((q.add(16usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av4, c4), tv4));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av4, c4), tv4));
+                        let c5: __m256i = _mm256_loadu_si256(p.add(20usize).add(2usize) as *const __m256i);
+                        let av5: __m256i = _mm256_loadu_si256(p.add(20usize) as *const __m256i);
+                        let tv5: __m256i = _mm256_set1_epi32(((q.add(20usize) as *const u32).read_unaligned()) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av5, c5), tv5));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av5, c5), tv5));
+                        let av6: __m256i = _mm256_loadu_si256(p.add(24usize) as *const __m256i);
+                        let tv6: __m256i = _mm256_set1_epi32((((q.add(24usize) as *const u16).read_unaligned() as u32)) as i32);
+                        lo = _mm256_add_epi32(lo, _mm256_madd_epi16(_mm256_unpacklo_epi16(av6, zero), tv6));
+                        hi = _mm256_add_epi32(hi, _mm256_madd_epi16(_mm256_unpackhi_epi16(av6, zero), tv6));
+                        s = (s + pitch);
+                        t = (t + 26usize);
+                        dy = (dy + 1usize);
+                    }
+                    let o: *mut u8 = out.add((orow + (x << 1usize)));
+                    _mm256_storeu_si256(o as *mut __m256i, _mm256_permute2x128_si256::<0x20>(lo, hi));
+                    _mm256_storeu_si256(o.add(32usize) as *mut __m256i, _mm256_permute2x128_si256::<0x31>(lo, hi));
+                    x = (x + 32usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + (w << 2usize));
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_conv13_q15(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        unsafe fn resolve(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+            let mut f: F = nvol_conv13_q15_sse2;
+            if std::is_x86_feature_detected!("avx2") { f = nvol_conv13_q15_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, src, taps, w, h) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, src, taps, w, h) }
+    }
+
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 12] = [
         nvol_teddy_slim_ssse3_1,
         nvol_teddy_slim_ssse3_2,
@@ -31955,6 +32931,421 @@ pub mod raw {
     pub unsafe fn nvol_xchacha20_poly1305_ietf_verify(tag: *const u8, c: *const u8, clen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
             return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
+        }
+    }
+
+    /// nvol_fft_complex_batch: the neon lanes (4 transforms per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_neon(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 3usize);
+            let half: usize = (count << 2usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: uint8x16_t = vld1q_u8(pi.add(o));
+                        let y: uint8x16_t = vld1q_u8(pj.add(o));
+                        vst1q_u8(pi.add(o), y);
+                        vst1q_u8(pj.add(o), x);
+                        o = (o + 16usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let neg: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((inverse << 31u32)));
+            let pos: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(((inverse << 31u32) ^ 2147483648u32)));
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 2usize);
+                let mut ts2: usize = (m << 1usize);
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t1) as *const u32).read_unaligned()));
+                        let w1i: uint8x16_t = veorq_u8(vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t1).add(4usize) as *const u32).read_unaligned())), neg);
+                        let w2r: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t2) as *const u32).read_unaligned()));
+                        let w2i: uint8x16_t = veorq_u8(vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t2).add(4usize) as *const u32).read_unaligned())), neg);
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: uint8x16_t = vld1q_u8(q0);
+                            let a0i: uint8x16_t = vld1q_u8(q0.add(half));
+                            let a1r: uint8x16_t = vld1q_u8(q1);
+                            let a1i: uint8x16_t = vld1q_u8(q1.add(half));
+                            let a2r: uint8x16_t = vld1q_u8(q2);
+                            let a2i: uint8x16_t = vld1q_u8(q2.add(half));
+                            let a3r: uint8x16_t = vld1q_u8(q3);
+                            let a3i: uint8x16_t = vld1q_u8(q3.add(half));
+                            let t1r: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a1r), vreinterpretq_f32_u8(w1r)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a1i), vreinterpretq_f32_u8(w1i))))));
+                            let t1i: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a1r), vreinterpretq_f32_u8(w1i)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a1i), vreinterpretq_f32_u8(w1r))))));
+                            let t3r: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a3r), vreinterpretq_f32_u8(w1r)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a3i), vreinterpretq_f32_u8(w1i))))));
+                            let t3i: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a3r), vreinterpretq_f32_u8(w1i)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(a3i), vreinterpretq_f32_u8(w1r))))));
+                            let b0r: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(a0r), vreinterpretq_f32_u8(t1r)));
+                            let b0i: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(a0i), vreinterpretq_f32_u8(t1i)));
+                            let b1r: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(a0r), vreinterpretq_f32_u8(t1r)));
+                            let b1i: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(a0i), vreinterpretq_f32_u8(t1i)));
+                            let b2r: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(a2r), vreinterpretq_f32_u8(t3r)));
+                            let b2i: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(a2i), vreinterpretq_f32_u8(t3i)));
+                            let b3r: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(a2r), vreinterpretq_f32_u8(t3r)));
+                            let b3i: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(a2i), vreinterpretq_f32_u8(t3i)));
+                            let ur: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b2r), vreinterpretq_f32_u8(w2r)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b2i), vreinterpretq_f32_u8(w2i))))));
+                            let ui: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b2r), vreinterpretq_f32_u8(w2i)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b2i), vreinterpretq_f32_u8(w2r))))));
+                            let xr: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b3r), vreinterpretq_f32_u8(w2r)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b3i), vreinterpretq_f32_u8(w2i))))));
+                            let xi: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b3r), vreinterpretq_f32_u8(w2i)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(b3i), vreinterpretq_f32_u8(w2r))))));
+                            let vr: uint8x16_t = veorq_u8(xi, neg);
+                            let vi: uint8x16_t = veorq_u8(xr, pos);
+                            vst1q_u8(q0, vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(b0r), vreinterpretq_f32_u8(ur))));
+                            vst1q_u8(q0.add(half), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(b0i), vreinterpretq_f32_u8(ui))));
+                            vst1q_u8(q2, vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(b0r), vreinterpretq_f32_u8(ur))));
+                            vst1q_u8(q2.add(half), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(b0i), vreinterpretq_f32_u8(ui))));
+                            vst1q_u8(q1, vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(b1r), vreinterpretq_f32_u8(vr))));
+                            vst1q_u8(q1.add(half), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(b1i), vreinterpretq_f32_u8(vi))));
+                            vst1q_u8(q3, vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(b1r), vreinterpretq_f32_u8(vr))));
+                            vst1q_u8(q3.add(half), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(b1i), vreinterpretq_f32_u8(vi))));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t) as *const u32).read_unaligned()));
+                        let wi: uint8x16_t = veorq_u8(vreinterpretq_u8_u32(vdupq_n_u32((twiddle.add(t).add(4usize) as *const u32).read_unaligned())), neg);
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: uint8x16_t = vld1q_u8(qb);
+                            let bi: uint8x16_t = vld1q_u8(qb.add(half));
+                            let tr: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(br), vreinterpretq_f32_u8(wr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(bi), vreinterpretq_f32_u8(wi))))));
+                            let ti: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(br), vreinterpretq_f32_u8(wi)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(bi), vreinterpretq_f32_u8(wr))))));
+                            let ar: uint8x16_t = vld1q_u8(qa);
+                            let ai: uint8x16_t = vld1q_u8(qa.add(half));
+                            vst1q_u8(qa, vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(tr))));
+                            vst1q_u8(qa.add(half), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(ti))));
+                            vst1q_u8(qb, vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(tr))));
+                            vst1q_u8(qb.add(half), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(ti))));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_fft_complex_batch(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            return nvol_fft_complex_batch_neon(data, m, count, reverse, twiddle, inverse);
+        }
+    }
+
+    /// nvol_conv13_f32: the neon lanes (4 outputs per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_f32_neon(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 2usize);
+            let width: usize = (w << 2usize);
+            let zero: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(0u32));
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut acc: uint8x16_t = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p)))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(4usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(4usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(8usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(8usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(12usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(12usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(16usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(16usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(20usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(20usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(24usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(24usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(28usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(28usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(32usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(32usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(36usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(36usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(40usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(40usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(44usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(44usize))))))));
+                        acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32((q.add(48usize) as *const u32).read_unaligned()))), vreinterpretq_f32_u8(vld1q_u8(p.add(48usize))))))));
+                        s = (s + pitch);
+                        t = (t + 52usize);
+                        dy = (dy + 1usize);
+                    }
+                    vst1q_u8(out.add((orow + x)), acc);
+                    x = (x + 16usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + width);
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_conv13_f32(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            return nvol_conv13_f32_neon(out, src, taps, w, h);
+        }
+    }
+
+    /// nvol_fft_complex_batch_q15: the neon lanes (8 transforms per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_fft_complex_batch_q15_neon(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            let row: usize = (count << 2usize);
+            let half: usize = (count << 1usize);
+            let total: usize = m.wrapping_mul(row);
+            let mut i: usize = 0usize;
+            while (i < m) {
+                let j: usize = ((reverse.add((i << 2usize)) as *const u32).read_unaligned() as usize);
+                if (j > i) {
+                    let pi: *mut u8 = data.add(i.wrapping_mul(row));
+                    let pj: *mut u8 = data.add(j.wrapping_mul(row));
+                    let mut o: usize = 0usize;
+                    while (o < row) {
+                        let x: uint8x16_t = vld1q_u8(pi.add(o));
+                        let y: uint8x16_t = vld1q_u8(pj.add(o));
+                        vst1q_u8(pi.add(o), y);
+                        vst1q_u8(pj.add(o), x);
+                        o = (o + 16usize);
+                    }
+                }
+                i = (i + 1usize);
+            }
+            let flip: u32 = inverse.wrapping_mul(65535u32);
+            let s_neg: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((flip) as u16));
+            let s_pos: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16(((flip ^ 65535u32)) as u16));
+            let mut c: usize = 0usize;
+            while (c < half) {
+                let p: *mut u8 = data.add(c);
+                let mut l: usize = 1usize;
+                let mut lb: usize = row;
+                let mut ts1: usize = (m << 1usize);
+                let mut ts2: usize = m;
+                while ((l << 2usize) <= m) {
+                    let stride: usize = (lb << 2usize);
+                    let mut k: usize = 0usize;
+                    let mut ko: usize = 0usize;
+                    let mut t1: usize = 0usize;
+                    let mut t2: usize = 0usize;
+                    while (k < l) {
+                        let w1r: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((twiddle.add(t1) as *const u16).read_unaligned() as u32)) as u16));
+                        let w1i: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((((twiddle.add(t1).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as u16));
+                        let w2r: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((twiddle.add(t2) as *const u16).read_unaligned() as u32)) as u16));
+                        let w2i: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((((twiddle.add(t2).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as u16));
+                        let mut off: usize = ko;
+                        while (off < total) {
+                            let q0: *mut u8 = p.add(off);
+                            let q1: *mut u8 = q0.add(lb);
+                            let q2: *mut u8 = q1.add(lb);
+                            let q3: *mut u8 = q2.add(lb);
+                            let a0r: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q0))));
+                            let a0i: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q0.add(half)))));
+                            let a1r: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q1))));
+                            let a1i: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q1.add(half)))));
+                            let a2r: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q2))));
+                            let a2i: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q2.add(half)))));
+                            let a3r: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q3))));
+                            let a3i: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<2>(vreinterpretq_s16_u8(vld1q_u8(q3.add(half)))));
+                            let t1r: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a1r), vreinterpretq_s16_u8(w1r)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a1i), vreinterpretq_s16_u8(w1i))))));
+                            let t1i: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a1r), vreinterpretq_s16_u8(w1i)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a1i), vreinterpretq_s16_u8(w1r))))));
+                            let t3r: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a3r), vreinterpretq_s16_u8(w1r)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a3i), vreinterpretq_s16_u8(w1i))))));
+                            let t3i: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a3r), vreinterpretq_s16_u8(w1i)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(a3i), vreinterpretq_s16_u8(w1r))))));
+                            let b0r: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(a0r), vreinterpretq_s16_u8(t1r)));
+                            let b0i: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(a0i), vreinterpretq_s16_u8(t1i)));
+                            let b1r: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(a0r), vreinterpretq_s16_u8(t1r)));
+                            let b1i: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(a0i), vreinterpretq_s16_u8(t1i)));
+                            let b2r: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(a2r), vreinterpretq_s16_u8(t3r)));
+                            let b2i: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(a2i), vreinterpretq_s16_u8(t3i)));
+                            let b3r: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(a2r), vreinterpretq_s16_u8(t3r)));
+                            let b3i: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(a2i), vreinterpretq_s16_u8(t3i)));
+                            let ur: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b2r), vreinterpretq_s16_u8(w2r)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b2i), vreinterpretq_s16_u8(w2i))))));
+                            let ui: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b2r), vreinterpretq_s16_u8(w2i)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b2i), vreinterpretq_s16_u8(w2r))))));
+                            let xr: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b3r), vreinterpretq_s16_u8(w2r)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b3i), vreinterpretq_s16_u8(w2i))))));
+                            let xi: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b3r), vreinterpretq_s16_u8(w2i)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(b3i), vreinterpretq_s16_u8(w2r))))));
+                            let vr: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(veorq_u8(xi, s_neg)), vreinterpretq_s16_u8(s_neg)));
+                            let vi: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(veorq_u8(xr, s_pos)), vreinterpretq_s16_u8(s_pos)));
+                            vst1q_u8(q0, vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(b0r), vreinterpretq_s16_u8(ur))));
+                            vst1q_u8(q0.add(half), vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(b0i), vreinterpretq_s16_u8(ui))));
+                            vst1q_u8(q2, vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(b0r), vreinterpretq_s16_u8(ur))));
+                            vst1q_u8(q2.add(half), vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(b0i), vreinterpretq_s16_u8(ui))));
+                            vst1q_u8(q1, vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(b1r), vreinterpretq_s16_u8(vr))));
+                            vst1q_u8(q1.add(half), vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(b1i), vreinterpretq_s16_u8(vi))));
+                            vst1q_u8(q3, vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(b1r), vreinterpretq_s16_u8(vr))));
+                            vst1q_u8(q3.add(half), vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(b1i), vreinterpretq_s16_u8(vi))));
+                            off = (off + stride);
+                        }
+                        k = (k + 1usize);
+                        ko = (ko + row);
+                        t1 = (t1 + ts1);
+                        t2 = (t2 + ts2);
+                    }
+                    l = (l << 2usize);
+                    lb = (lb << 2usize);
+                    ts1 = (ts1 >> 2usize);
+                    ts2 = (ts2 >> 2usize);
+                }
+                if ((l << 1usize) <= m) {
+                    let stride2: usize = (lb << 1usize);
+                    let mut k2: usize = 0usize;
+                    let mut ko2: usize = 0usize;
+                    let mut t: usize = 0usize;
+                    while (k2 < l) {
+                        let wr: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((twiddle.add(t) as *const u16).read_unaligned() as u32)) as u16));
+                        let wi: uint8x16_t = vreinterpretq_u8_u16(vdupq_n_u16((((((twiddle.add(t).add(2usize) as *const u16).read_unaligned() as u32) ^ flip) + inverse)) as u16));
+                        let mut off2: usize = ko2;
+                        while (off2 < total) {
+                            let qa: *mut u8 = p.add(off2);
+                            let qb: *mut u8 = qa.add(lb);
+                            let br: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<1>(vreinterpretq_s16_u8(vld1q_u8(qb))));
+                            let bi: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<1>(vreinterpretq_s16_u8(vld1q_u8(qb.add(half)))));
+                            let tr: uint8x16_t = vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(br), vreinterpretq_s16_u8(wr)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(bi), vreinterpretq_s16_u8(wi))))));
+                            let ti: uint8x16_t = vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(br), vreinterpretq_s16_u8(wi)))), vreinterpretq_s16_u8(vreinterpretq_u8_s16(vqrdmulhq_s16(vreinterpretq_s16_u8(bi), vreinterpretq_s16_u8(wr))))));
+                            let ar: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<1>(vreinterpretq_s16_u8(vld1q_u8(qa))));
+                            let ai: uint8x16_t = vreinterpretq_u8_s16(vshrq_n_s16::<1>(vreinterpretq_s16_u8(vld1q_u8(qa.add(half)))));
+                            vst1q_u8(qa, vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(ar), vreinterpretq_s16_u8(tr))));
+                            vst1q_u8(qa.add(half), vreinterpretq_u8_s16(vqaddq_s16(vreinterpretq_s16_u8(ai), vreinterpretq_s16_u8(ti))));
+                            vst1q_u8(qb, vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(ar), vreinterpretq_s16_u8(tr))));
+                            vst1q_u8(qb.add(half), vreinterpretq_u8_s16(vqsubq_s16(vreinterpretq_s16_u8(ai), vreinterpretq_s16_u8(ti))));
+                            off2 = (off2 + stride2);
+                        }
+                        k2 = (k2 + 1usize);
+                        ko2 = (ko2 + row);
+                        t = (t + ts1);
+                    }
+                }
+                c = (c + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// count complex Q15 (i16) transforms of size m at once, in place, planar batch layout (per element: count real parts, then count imaginary parts), scaled by 1/m; the same bits on every ISA. count a multiple of 16; reverse m u32; twiddle m/2 complex i16 in [-32767, 32767]; inverse 0 forward or 1 inverse. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_fft_complex_batch_q15(data: *mut u8, m: usize, count: usize, reverse: *const u8, twiddle: *const u8, inverse: u32) -> usize {
+        unsafe {
+            return nvol_fft_complex_batch_q15_neon(data, m, count, reverse, twiddle, inverse);
+        }
+    }
+
+    /// nvol_conv13_q15: the neon lanes (8 outputs per pass)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_conv13_q15_neon(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = ((w + 12usize) << 1usize);
+            let width: usize = (w << 1usize);
+            let zero: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(0u32));
+            let mut y: usize = 0usize;
+            let mut srow: usize = 0usize;
+            let mut orow: usize = 0usize;
+            while (y < h) {
+                let mut x: usize = 0usize;
+                while (x < width) {
+                    let mut lo: uint8x16_t = zero;
+                    let mut hi: uint8x16_t = zero;
+                    let mut s: usize = (srow + x);
+                    let mut t: usize = 0usize;
+                    let mut dy: usize = 0usize;
+                    while (dy < 13usize) {
+                        let p: *const u8 = src.add(s);
+                        let q: *const u8 = taps.add(t);
+                        let c0: uint8x16_t = vld1q_u8(p.add(0usize).add(2usize));
+                        let av0: uint8x16_t = vld1q_u8(p);
+                        let tv0: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av0), vreinterpretq_u16_u8(c0))))), vget_low_s16(vreinterpretq_s16_u8(tv0))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av0), vreinterpretq_u16_u8(c0)))), vreinterpretq_s16_u8(tv0)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av0), vreinterpretq_u16_u8(c0))))), vget_low_s16(vreinterpretq_s16_u8(tv0))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av0), vreinterpretq_u16_u8(c0)))), vreinterpretq_s16_u8(tv0)))))));
+                        let c1: uint8x16_t = vld1q_u8(p.add(4usize).add(2usize));
+                        let av1: uint8x16_t = vld1q_u8(p.add(4usize));
+                        let tv1: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(4usize) as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av1), vreinterpretq_u16_u8(c1))))), vget_low_s16(vreinterpretq_s16_u8(tv1))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av1), vreinterpretq_u16_u8(c1)))), vreinterpretq_s16_u8(tv1)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av1), vreinterpretq_u16_u8(c1))))), vget_low_s16(vreinterpretq_s16_u8(tv1))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av1), vreinterpretq_u16_u8(c1)))), vreinterpretq_s16_u8(tv1)))))));
+                        let c2: uint8x16_t = vld1q_u8(p.add(8usize).add(2usize));
+                        let av2: uint8x16_t = vld1q_u8(p.add(8usize));
+                        let tv2: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(8usize) as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av2), vreinterpretq_u16_u8(c2))))), vget_low_s16(vreinterpretq_s16_u8(tv2))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av2), vreinterpretq_u16_u8(c2)))), vreinterpretq_s16_u8(tv2)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av2), vreinterpretq_u16_u8(c2))))), vget_low_s16(vreinterpretq_s16_u8(tv2))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av2), vreinterpretq_u16_u8(c2)))), vreinterpretq_s16_u8(tv2)))))));
+                        let c3: uint8x16_t = vld1q_u8(p.add(12usize).add(2usize));
+                        let av3: uint8x16_t = vld1q_u8(p.add(12usize));
+                        let tv3: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(12usize) as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av3), vreinterpretq_u16_u8(c3))))), vget_low_s16(vreinterpretq_s16_u8(tv3))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av3), vreinterpretq_u16_u8(c3)))), vreinterpretq_s16_u8(tv3)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av3), vreinterpretq_u16_u8(c3))))), vget_low_s16(vreinterpretq_s16_u8(tv3))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av3), vreinterpretq_u16_u8(c3)))), vreinterpretq_s16_u8(tv3)))))));
+                        let c4: uint8x16_t = vld1q_u8(p.add(16usize).add(2usize));
+                        let av4: uint8x16_t = vld1q_u8(p.add(16usize));
+                        let tv4: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(16usize) as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av4), vreinterpretq_u16_u8(c4))))), vget_low_s16(vreinterpretq_s16_u8(tv4))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av4), vreinterpretq_u16_u8(c4)))), vreinterpretq_s16_u8(tv4)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av4), vreinterpretq_u16_u8(c4))))), vget_low_s16(vreinterpretq_s16_u8(tv4))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av4), vreinterpretq_u16_u8(c4)))), vreinterpretq_s16_u8(tv4)))))));
+                        let c5: uint8x16_t = vld1q_u8(p.add(20usize).add(2usize));
+                        let av5: uint8x16_t = vld1q_u8(p.add(20usize));
+                        let tv5: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(20usize) as *const u32).read_unaligned()));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av5), vreinterpretq_u16_u8(c5))))), vget_low_s16(vreinterpretq_s16_u8(tv5))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av5), vreinterpretq_u16_u8(c5)))), vreinterpretq_s16_u8(tv5)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av5), vreinterpretq_u16_u8(c5))))), vget_low_s16(vreinterpretq_s16_u8(tv5))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av5), vreinterpretq_u16_u8(c5)))), vreinterpretq_s16_u8(tv5)))))));
+                        let av6: uint8x16_t = vld1q_u8(p.add(24usize));
+                        let tv6: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(((q.add(24usize) as *const u16).read_unaligned() as u32)));
+                        lo = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(lo), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av6), vreinterpretq_u16_u8(zero))))), vget_low_s16(vreinterpretq_s16_u8(tv6))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip1q_u16(vreinterpretq_u16_u8(av6), vreinterpretq_u16_u8(zero)))), vreinterpretq_s16_u8(tv6)))))));
+                        hi = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(hi), vreinterpretq_u32_u8(vreinterpretq_u8_s32(vpaddq_s32(vmull_s16(vget_low_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av6), vreinterpretq_u16_u8(zero))))), vget_low_s16(vreinterpretq_s16_u8(tv6))), vmull_high_s16(vreinterpretq_s16_u8(vreinterpretq_u8_u16(vzip2q_u16(vreinterpretq_u16_u8(av6), vreinterpretq_u16_u8(zero)))), vreinterpretq_s16_u8(tv6)))))));
+                        s = (s + pitch);
+                        t = (t + 26usize);
+                        dy = (dy + 1usize);
+                    }
+                    let o: *mut u8 = out.add((orow + (x << 1usize)));
+                    vst1q_u8(o, lo);
+                    vst1q_u8(o.add(16usize), hi);
+                    x = (x + 16usize);
+                }
+                srow = (srow + pitch);
+                orow = (orow + (w << 2usize));
+                y = (y + 1usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_conv13_q15(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
+        unsafe {
+            return nvol_conv13_q15_neon(out, src, taps, w, h);
         }
     }
 

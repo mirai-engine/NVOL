@@ -152,6 +152,12 @@ int nvol_cpu_avx2_pclmul(void) {
     if (v < 0) { v = nvol_cpu_avx2_pclmul_detect(); nvol_cpu_avx2_pclmul_cache = v; }
     return v;
 }
+/* pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap */
+static inline NVOL_UNUSED __m128i nvol_mulhrs_sse2(__m128i a, __m128i b) {
+    __m128i hi = _mm_mulhi_epi16(a, b), lo = _mm_mullo_epi16(a, b);
+    __m128i q = _mm_srli_epi16(_mm_add_epi16(_mm_srli_epi16(lo, 14), _mm_set1_epi16(1)), 1);
+    return _mm_add_epi16(_mm_add_epi16(hi, hi), q);
+}
 #elif defined(__aarch64__) || defined(_M_ARM64)
 #include <arm_neon.h>
 #endif
@@ -233,6 +239,18 @@ uint32_t nvol_xchacha20_poly1305_ietf_decrypt_core_resolve(uint8_t *m, const uin
 typedef uint32_t (*nvol_xchacha20_poly1305_ietf_verify_core_fn_t)(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 extern nvol_xchacha20_poly1305_ietf_verify_core_fn_t nvol_xchacha20_poly1305_ietf_verify_core_ptr;
 uint32_t nvol_xchacha20_poly1305_ietf_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+typedef size_t (*nvol_fft_complex_batch_fn_t)(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+extern nvol_fft_complex_batch_fn_t nvol_fft_complex_batch_ptr;
+size_t nvol_fft_complex_batch_resolve(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+typedef size_t (*nvol_conv13_f32_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+extern nvol_conv13_f32_fn_t nvol_conv13_f32_ptr;
+size_t nvol_conv13_f32_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+typedef size_t (*nvol_fft_complex_batch_q15_fn_t)(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+extern nvol_fft_complex_batch_q15_fn_t nvol_fft_complex_batch_q15_ptr;
+size_t nvol_fft_complex_batch_q15_resolve(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+typedef size_t (*nvol_conv13_q15_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+extern nvol_conv13_q15_fn_t nvol_conv13_q15_ptr;
+size_t nvol_conv13_q15_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
@@ -266,6 +284,10 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = nvol_xchacha20_poly1305_ietf_encrypt_core_resolve;
     nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve;
     nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve;
+    nvol_fft_complex_batch_ptr = nvol_fft_complex_batch_resolve;
+    nvol_conv13_f32_ptr = nvol_conv13_f32_resolve;
+    nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve;
+    nvol_conv13_q15_ptr = nvol_conv13_q15_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)

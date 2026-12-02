@@ -168,6 +168,8 @@ def _rotl32_defs(t):
 
 X86_PRELUDE = X86_PRELUDE.replace("NVOL_ROTL32_ASM", _rotl32_defs(_ROTL32_ASM)) \
     .replace("NVOL_ROTL32_INTRIN", _rotl32_defs(_ROTL32_INTRIN))
+from ..ints16 import C_SSE2 as _MULHRS_SSE2  # noqa: E402
+X86_PRELUDE += _MULHRS_SSE2.rstrip(chr(10))
 
 ARM_PRELUDE = r"""
 #include <arm_neon.h>

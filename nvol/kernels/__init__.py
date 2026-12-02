@@ -1,10 +1,10 @@
 from ..ir import Module
 from ..isa import ARCH_ISAS, ISAS
-from . import aead, ascii, byteset, chacha, count, ct, memchr, memmem, poly1305, teddy
+from . import aead, ascii, byteset, chacha, conv, conv16, count, ct, fft, fft16, memchr, memmem, poly1305, teddy
 
-ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead")   # memmem needs memchr; teddy needs memmem
+ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead", "fft", "conv", "fft16", "conv16")   # memmem needs memchr; teddy needs memmem
 ARCHS = ("x86_64", "aarch64")
-_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead}
+_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead, "fft": fft, "conv": conv, "fft16": fft16, "conv16": conv16}
 
 
 def build_module(isa_names=None, kernels=ALL, arch="x86_64") -> Module:

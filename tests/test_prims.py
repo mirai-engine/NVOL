@@ -185,6 +185,32 @@ def _lane_functions(isa):
 FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32")
 
 
+# i16 lanes (nvol/ints16.py): vector to vector, and the splat of a u32's low half
+INT16_VEC = ("vadds16", "vsubs16", "vmulhrs16", "vmaddwd", "unpacklo16", "unpackhi16") +     tuple(f"vsra16_{n}" for n in range(1, 16))
+
+
+def _fn_splat16(isa):
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_vsplat16", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vsplat16", ir.prim("load32u", src)))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+def i16_operands(rng, n) -> bytes:
+    """n i16 lanes: the extremes and their neighbours, small values, random ones; never a pair
+    of -32768 in the same lane of the two operands (vmulhrs16's and vmaddwd's contracts)."""
+    pick = lambda: rng.choice([-32768, -32767, -16384, -1, 0, 1, 16384, 32767]) if rng.random() < 0.3         else rng.randint(-32768, 32767)
+    a = [pick() for _ in range(n // 2)]
+    b = [pick() for _ in range(n // 2)]
+    b = [y if not (x == y == -32768) else -32767 for x, y in zip(a, b)]
+    if rng.random() < 0.5:          # the pmaddwd wrap needs a pair of -32768 in each: keep one off
+        b = [y if not (x == -32768 and y == -32768) else 7 for x, y in zip(a, b)]
+    return b"".join((x & 0xFFFF).to_bytes(2, "little") for x in a + b)
+
+
 def _fn_fused(isa):
     """a * b + c in f32 lanes: the rounded product, then the sum (never one fused operation)."""
     V = ISAS[isa].bytes
@@ -255,6 +281,7 @@ def _module():
     for isa in ("sse2", "ssse3", "avx2"):
         mod.functions += _lane_functions(isa)
         mod.functions += [_fn_vec(isa, n) for n in FLOAT_PRIMS]
+        mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
     return mod
 
@@ -492,6 +519,16 @@ def _f32_words(rng, n):
     return out
 
 
+def finite_f32(rng, n) -> bytes:
+    """n f32 of _f32_words with no NaN or infinity, as bytes: finite operands never make a NaN
+    (+, - and * of finite values overflow to infinity at most), so a backend's bytes equal the
+    reference's (tests/test_asm.py)."""
+    out = [w for w in _f32_words(rng, 2 * n) if (w & 0x7F80_0000) != 0x7F80_0000][:n]
+    while len(out) < n:
+        out.append(rng.choice([0, 0x8000_0000, 0x3F80_0000, 0x0000_0001]))
+    return b"".join(w.to_bytes(4, "little") for w in out)
+
+
 def _canon(words):
     from nvol.floats import QNAN, is_nan
     return [QNAN if is_nan(w) else w for w in words]
@@ -587,3 +624,52 @@ def test_float_no_contraction(tmp_path):
         cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
         cfn(src, ctypes.addressof(out))
         assert bytes(out) == bytes(V), (isa, bytes(out).hex())
+
+
+# ---- i16 lanes (nvol/ints16.py) ----
+
+def test_int16_reference():
+    """The i16 lanes' semantics: saturation, pmulhrsw's rounding (and its SSE2 emulation, for
+    every pair on a grid of the range), pmaddwd and the arithmetic shift."""
+    from nvol.ints16 import mulhrs
+
+    class C:
+        nbytes = 16
+    r = lambda n, *x: bytes(PRIMS[n].ref(C, *x))
+    w = lambda v: [int.from_bytes(v[i:i + 2], "little", signed=True) for i in range(0, 16, 2)]
+    v = lambda xs: b"".join((x & 0xFFFF).to_bytes(2, "little") for x in xs)
+    assert w(r("vadds16", v([32767, -32768, 100] + [0] * 5), v([1, -1, -50] + [0] * 5)))[:3] == [32767, -32768, 50]
+    assert w(r("vsubs16", v([-32768, 32767] + [0] * 6), v([1, -1] + [0] * 6)))[:2] == [-32768, 32767]
+    assert mulhrs(16384, 16384) == 8192 and mulhrs(-1, 16384) == 0 and mulhrs(-32768, 32767) == -32767
+    assert mulhrs(1, 16384) == 1                      # 0.5 rounds up
+    assert w(r("vsra16_2", v([-5, 5, -32768, 7] + [0] * 4)))[:4] == [-2, 1, -8192, 1]
+    md = r("vmaddwd", v([1, 2, -3, 4, 32767, 32767, 0, 0]), v([5, 6, 7, 8, 32767, 32767, 0, 0]))
+    assert [int.from_bytes(md[i:i + 4], "little", signed=True) for i in range(0, 16, 4)] == [17, 11, 2 * 32767 * 32767, 0]
+    for a in range(-32768, 32768, 251):
+        for b in range(-32767, 32768, 263):
+            p = a * b
+            hi, lo = (p >> 16) & 0xFFFF, p & 0xFFFF
+            emu = (2 * hi + (((lo >> 14) + 1) >> 1)) & 0xFFFF
+            assert emu == mulhrs(a, b) & 0xFFFF, (a, b)
+
+
+@pytest.mark.parametrize("isa", ["sse2", "ssse3", "avx2"])
+def test_int16_lowerings(built, isa):
+    """The i16 lanes' C lowerings (SSE2's emulated pmulhrsw among them) against the reference."""
+    mod, lib = built
+    _skip_unless(lib, isa)
+    rng = random.Random(61)
+    V = ISAS[isa].bytes
+    for name in INT16_VEC + ("vsplat16",):
+        f = mod.fn(f"t_{isa}_{name}")
+        cfn = getattr(lib, f.name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for _ in range(300):
+            src = i16_operands(rng, V)
+            out = (ctypes.c_uint8 * V)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(V), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (f.name, src.hex(), bytes(out).hex())

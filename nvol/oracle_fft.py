@@ -1,0 +1,225 @@
+"""Executable specification of the float kernels (nvol/kernels/fft.py, nvol/kernels/conv.py):
+the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
+
+The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
+bit-reversed data, a trailing radix-2 stage when log2(m) is odd, twiddles e^(-2*pi*i*k/m) given
+by the caller. Values are f32 bit patterns (ints); every +, - and * is nvol.floats.f32_op, so
+this is what a scalar f32 loop computes on any IEEE machine that neither fuses nor flushes.
+Written independently of the IR, as nvol/oracle.py is."""
+from __future__ import annotations
+
+from .floats import f32_op
+
+SIGN = 0x8000_0000
+
+
+def _add(a, b):
+    return f32_op("add", a, b)
+
+
+def _sub(a, b):
+    return f32_op("sub", a, b)
+
+
+def _mul(a, b):
+    return f32_op("mul", a, b)
+
+
+def _neg_if(x, neg):
+    """-1 * x (exact: the sign bit flipped) when neg, else 1 * x."""
+    return x ^ SIGN if neg else x
+
+
+def fft_complex(data: list, reverse: list, twiddle: list, inverse: bool) -> list:
+    """mirai's fft_complex on one transform: data 2m f32 bits (re, im interleaved), reverse m
+    indices, twiddle m/2 complex bits; inverse = sign +1. Returns the new data."""
+    d = list(data)
+    m = len(d) // 2
+    for i in range(m):
+        j = reverse[i]
+        if j > i:
+            d[2 * i], d[2 * j] = d[2 * j], d[2 * i]
+            d[2 * i + 1], d[2 * j + 1] = d[2 * j + 1], d[2 * i + 1]
+    w = twiddle
+    # w1i = -sign*w: w forward (sign -1), -w inverse; vr = -sign*xi, vi = sign*xr
+    flip = inverse
+    l = 1
+    while 4 * l <= m:
+        size = 4 * l
+        step1, step2 = m // (2 * l), m // size
+        for k in range(l):
+            w1r, w1i = w[2 * k * step1], _neg_if(w[2 * k * step1 + 1], flip)
+            w2r, w2i = w[2 * k * step2], _neg_if(w[2 * k * step2 + 1], flip)
+            for base in range(k, m, size):
+                i0, i1, i2, i3 = 2 * base, 2 * (base + l), 2 * (base + 2 * l), 2 * (base + 3 * l)
+                a0r, a0i = d[i0], d[i0 + 1]
+                a1r, a1i = d[i1], d[i1 + 1]
+                a2r, a2i = d[i2], d[i2 + 1]
+                a3r, a3i = d[i3], d[i3 + 1]
+                t1r, t1i = _sub(_mul(a1r, w1r), _mul(a1i, w1i)), _add(_mul(a1r, w1i), _mul(a1i, w1r))
+                t3r, t3i = _sub(_mul(a3r, w1r), _mul(a3i, w1i)), _add(_mul(a3r, w1i), _mul(a3i, w1r))
+                b0r, b0i = _add(a0r, t1r), _add(a0i, t1i)
+                b1r, b1i = _sub(a0r, t1r), _sub(a0i, t1i)
+                b2r, b2i = _add(a2r, t3r), _add(a2i, t3i)
+                b3r, b3i = _sub(a2r, t3r), _sub(a2i, t3i)
+                ur, ui = _sub(_mul(b2r, w2r), _mul(b2i, w2i)), _add(_mul(b2r, w2i), _mul(b2i, w2r))
+                xr, xi = _sub(_mul(b3r, w2r), _mul(b3i, w2i)), _add(_mul(b3r, w2i), _mul(b3i, w2r))
+                vr, vi = _neg_if(xi, flip), _neg_if(xr, not flip)
+                d[i0], d[i0 + 1] = _add(b0r, ur), _add(b0i, ui)
+                d[i2], d[i2 + 1] = _sub(b0r, ur), _sub(b0i, ui)
+                d[i1], d[i1 + 1] = _add(b1r, vr), _add(b1i, vi)
+                d[i3], d[i3 + 1] = _sub(b1r, vr), _sub(b1i, vi)
+        l = size
+    if 2 * l <= m:
+        size = 2 * l
+        step = m // size
+        for k in range(l):
+            wr, wi = w[2 * k * step], _neg_if(w[2 * k * step + 1], flip)
+            for start in range(k, m, size):
+                a, b = 2 * start, 2 * (start + l)
+                br, bi = d[b], d[b + 1]
+                tr, ti = _sub(_mul(br, wr), _mul(bi, wi)), _add(_mul(br, wi), _mul(bi, wr))
+                ar, ai = d[a], d[a + 1]
+                d[a], d[a + 1] = _add(ar, tr), _add(ai, ti)
+                d[b], d[b + 1] = _sub(ar, tr), _sub(ai, ti)
+    return d
+
+
+def bit_reverse(m: int) -> list:
+    bits = m.bit_length() - 1
+    return [int(format(i, f"0{bits}b")[::-1], 2) if bits else 0 for i in range(m)]
+
+
+def twiddles(m: int) -> list:
+    """mirai's table: f32(cos), f32(sin) of -2*pi*k/m computed in f64, k < m/2 (as bits)."""
+    import math
+    from .floats import from_f32
+    out = []
+    for k in range(m // 2):
+        a = -2 * math.pi * k / m
+        out += [from_f32(math.cos(a)), from_f32(math.sin(a))]
+    return out
+
+
+def to_planar(transforms: list) -> list:
+    """count transforms (each 2m f32 interleaved) -> the batch layout of
+    nvol_fft_complex_batch: for each element e, the count real parts, then the count
+    imaginary parts."""
+    count, m = len(transforms), len(transforms[0]) // 2
+    out = []
+    for e in range(m):
+        out += [t[2 * e] for t in transforms]
+        out += [t[2 * e + 1] for t in transforms]
+    return out
+
+
+def from_planar(data: list, count: int) -> list:
+    m = len(data) // (2 * count)
+    return [[x for e in range(m) for x in (data[2 * e * count + t], data[(2 * e + 1) * count + t])]
+            for t in range(count)]
+
+
+def conv13(src: list, kernel: list, w: int, h: int) -> list:
+    """2D 13x13 correlation as mirai's fluid_ripples Appendix computes it: src padded
+    (w+12) x (h+12) f32 bits, kernel 169 f32 bits (row-major, dy outer); out[y][x] = the sum over
+    dy then dx of src[y+dy][x+dx] * kernel[dy][dx], accumulated from +0 in that order."""
+    pw = w + 12
+    out = []
+    for y in range(h):
+        for x in range(w):
+            acc = 0
+            for dy in range(13):
+                for dx in range(13):
+                    acc = _add(acc, _mul(src[(y + dy) * pw + x + dx], kernel[13 * dy + dx]))
+            out.append(acc)
+    return out
+
+
+# ---- fixed point (nvol/kernels/fft16.py, conv16.py): exact integers ----
+
+def _s16(x):
+    x &= 0xFFFF
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def _sat(x):
+    return max(-32768, min(32767, x))
+
+
+def _mulhrs(a, b):
+    return _s16((a * b + 0x4000) >> 15)
+
+
+def _qmul(ar, ai, wr, wi):
+    return (_sat(_mulhrs(ar, wr) - _mulhrs(ai, wi)), _sat(_mulhrs(ar, wi) + _mulhrs(ai, wr)))
+
+
+def fft_q15(data: list, reverse: list, twiddle: list, inverse: bool) -> list:
+    """nvol_fft_complex_batch_q15 on one transform: data 2m i16 (re, im interleaved, signed
+    ints), twiddle m/2 complex i16 in [-32767, 32767]. The radix-4 butterfly of fft_complex on
+    inputs shifted right by 2 (by 1 before the radix-2 stage), products pmulhrsw, sums saturated:
+    the DFT / m."""
+    d = list(data)
+    m = len(d) // 2
+    for i in range(m):
+        j = reverse[i]
+        if j > i:
+            d[2 * i], d[2 * j] = d[2 * j], d[2 * i]
+            d[2 * i + 1], d[2 * j + 1] = d[2 * j + 1], d[2 * i + 1]
+    w = twiddle
+    neg = lambda x: _sat(-x)
+    wi_of = lambda x: _s16(-x) if inverse else x          # within +-32767: exact
+    l = 1
+    while 4 * l <= m:
+        size = 4 * l
+        step1, step2 = m // (2 * l), m // size
+        for k in range(l):
+            w1r, w1i = w[2 * k * step1], wi_of(w[2 * k * step1 + 1])
+            w2r, w2i = w[2 * k * step2], wi_of(w[2 * k * step2 + 1])
+            for base in range(k, m, size):
+                ix = [2 * (base + q * l) for q in range(4)]
+                a = [(d[i] >> 2, d[i + 1] >> 2) for i in ix]
+                t1 = _qmul(*a[1], w1r, w1i)
+                t3 = _qmul(*a[3], w1r, w1i)
+                b0 = (_sat(a[0][0] + t1[0]), _sat(a[0][1] + t1[1]))
+                b1 = (_sat(a[0][0] - t1[0]), _sat(a[0][1] - t1[1]))
+                b2 = (_sat(a[2][0] + t3[0]), _sat(a[2][1] + t3[1]))
+                b3 = (_sat(a[2][0] - t3[0]), _sat(a[2][1] - t3[1]))
+                u = _qmul(*b2, w2r, w2i)
+                x = _qmul(*b3, w2r, w2i)
+                v = (neg(x[1]), x[0]) if inverse else (x[1], neg(x[0]))   # -sign*xi, sign*xr
+                for q, (er, ei) in ((0, (b0[0] + u[0], b0[1] + u[1])), (2, (b0[0] - u[0], b0[1] - u[1])),
+                                    (1, (b1[0] + v[0], b1[1] + v[1])), (3, (b1[0] - v[0], b1[1] - v[1]))):
+                    d[ix[q]], d[ix[q] + 1] = _sat(er), _sat(ei)
+        l = size
+    if 2 * l <= m:
+        size = 2 * l
+        step = m // size
+        for k in range(l):
+            wr, wi = w[2 * k * step], wi_of(w[2 * k * step + 1])
+            for start in range(k, m, size):
+                a, b = 2 * start, 2 * (start + l)
+                br, bi = d[b] >> 1, d[b + 1] >> 1
+                tr, ti = _qmul(br, bi, wr, wi)
+                ar, ai = d[a] >> 1, d[a + 1] >> 1
+                d[a], d[a + 1] = _sat(ar + tr), _sat(ai + ti)
+                d[b], d[b + 1] = _sat(ar - tr), _sat(ai - ti)
+    return d
+
+
+def twiddles_q15(m: int) -> list:
+    """round(32767 cos), round(32767 sin) of -2*pi*k/m, k < m/2 (signed ints)."""
+    import math
+    out = []
+    for k in range(m // 2):
+        a = -2 * math.pi * k / m
+        out += [round(32767 * math.cos(a)), round(32767 * math.sin(a))]
+    return out
+
+
+def conv13_q15(src: list, taps: list, w: int, h: int) -> list:
+    """nvol_conv13_q15: out[y][x] = the exact sum of taps[dy][dx] * src[y+dy][x+dx] (i16 inputs,
+    an i32 result; integers: no order to keep)."""
+    pw = w + 12
+    return [sum(taps[13 * dy + dx] * src[(y + dy) * pw + x + dx] for dy in range(13) for dx in range(13))
+            for y in range(h) for x in range(w)]
