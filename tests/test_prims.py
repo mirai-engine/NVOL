@@ -182,6 +182,21 @@ def _lane_functions(isa):
     return fs
 
 
+FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32")
+
+
+def _fn_fused(isa):
+    """a * b + c in f32 lanes: the rounded product, then the sum (never one fused operation)."""
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_muladd", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    x, y, z = (b.let(n, ir.prim("load_u", src + V * k if k else src)) for k, n in enumerate("xyz"))
+    r = b.let("r", ir.prim("vaddf32", ir.prim("vmulf32", x, y), z))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
 def _fn_prefix_xor(isa):
     b = ir.Builder(f"t_{isa}_prefix_xor", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
@@ -239,6 +254,8 @@ def _module():
     mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
     for isa in ("sse2", "ssse3", "avx2"):
         mod.functions += _lane_functions(isa)
+        mod.functions += [_fn_vec(isa, n) for n in FLOAT_PRIMS]
+    mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
     return mod
 
 
@@ -449,3 +466,124 @@ def test_lane_reference():
         assert r("unpacklo32", a, b)[:16] == a[0:4] + b[0:4] + a[4:8] + b[4:8]
     assert lanes.rotl32_bytes(8)[:4] == [3, 0, 1, 2]
     assert lanes.rotr64_bytes(16)[:8] == [2, 3, 4, 5, 6, 7, 0, 1]
+
+
+# ---- f32 lanes (nvol/floats.py) ----
+
+F32_SPECIAL = [0x0000_0000, 0x8000_0000, 0x3F80_0000, 0xBF80_0000, 0x7F80_0000, 0xFF80_0000,
+               0x7FC0_0000, 0xFFC0_0001, 0x7F7F_FFFF, 0xFF7F_FFFF, 0x0000_0001, 0x8000_0001,
+               0x007F_FFFF, 0x0080_0000, 0x3F80_0001, 0x3380_0000, 0x4B80_0000, 0x2000_0000]
+
+
+def _f32_words(rng, n):
+    """n f32 bit patterns: special values, random bits, values near each other (cancellation)
+    and around 1 (rounding ties)."""
+    out = []
+    for _ in range(n):
+        k = rng.random()
+        if k < 0.3:
+            out.append(rng.choice(F32_SPECIAL))
+        elif k < 0.6:
+            out.append(rng.getrandbits(32))
+        elif k < 0.8:
+            out.append((0x3F80_0000 + rng.randrange(-64, 64)) | (rng.getrandbits(1) << 31))
+        else:
+            out.append(rng.randrange(0x3000_0000, 0x5000_0000) | (rng.getrandbits(1) << 31))
+    return out
+
+
+def _canon(words):
+    from nvol.floats import QNAN, is_nan
+    return [QNAN if is_nan(w) else w for w in words]
+
+
+def _words(bs):
+    return [int.from_bytes(bs[i:i + 4], "little") for i in range(0, len(bs), 4)]
+
+
+def test_float_reference():
+    """vaddf32/vsubf32/vmulf32's reference: IEEE binary32 rounding, signed zeros, subnormals,
+    overflow and NaN, on values whose results are known."""
+    from nvol.floats import f32_op, from_f32, is_nan, to_f32
+    one, half_ulp = 0x3F80_0000, 0x3380_0000              # 1.0, 2^-24
+    assert f32_op("add", one, half_ulp) == one             # 1 + 2^-24: a tie, to even (1.0)
+    assert f32_op("add", 0x3F80_0001, half_ulp) == 0x3F80_0002   # a tie, to even (up)
+    assert f32_op("add", 0x0000_0000, 0x8000_0000) == 0x0000_0000   # +0 + -0 = +0
+    assert f32_op("add", 0x8000_0000, 0x8000_0000) == 0x8000_0000   # -0 + -0 = -0
+    assert f32_op("sub", 0x8000_0000, 0x0000_0000) == 0x8000_0000   # -0 - +0 = -0
+    assert f32_op("sub", one, one) == 0                    # x - x = +0
+    assert f32_op("mul", 0x8000_0000, one) == 0x8000_0000
+    assert f32_op("mul", 0x0080_0000, 0x3F00_0000) == 0x0040_0000   # FLT_MIN / 2: subnormal
+    assert f32_op("mul", 0x0000_0001, 0x3F00_0000) == 0       # 2^-150: a tie, to even (0)
+    assert f32_op("mul", 0x0000_0003, 0x3F00_0000) == 0x0000_0002   # 1.5 ulp: to even (2)
+    assert f32_op("add", 0x7F7F_FFFF, 0x7F7F_FFFF) == 0x7F80_0000   # overflow: inf
+    assert f32_op("mul", 0xFF7F_FFFF, 0x4000_0000) == 0xFF80_0000
+    assert f32_op("add", 0x7F7F_FFFF, 0x7300_0000) == 0x7F80_0000   # half an ulp of odd FLT_MAX: inf
+    assert f32_op("add", 0x7F7F_FFFF, 0x7280_0000) == 0x7F7F_FFFF   # a quarter: stays
+    assert is_nan(f32_op("sub", 0x7F80_0000, 0x7F80_0000))          # inf - inf
+    assert is_nan(f32_op("mul", 0x7F80_0000, 0))                   # inf * 0
+    assert is_nan(f32_op("add", 0x7FC0_0000, one))
+    # a product of two f32 is exact in f64: its one rounding to f32 is the only one
+    a = 0x3F80_0800                                        # (1 + 2^-12)^2 = 1 + 2^-11 + 2^-24:
+    assert f32_op("mul", a, a) == from_f32(to_f32(a) * to_f32(a)) == 0x3F80_1000   # a tie, to even
+
+
+@pytest.mark.parametrize("isa", ["sse2", "ssse3", "avx2"])
+def test_float_lowerings(built, isa):
+    """The f32 lanes' C lowerings against their reference, bit for bit (a NaN lane only as a
+    NaN): special values, random bits, cancellation and ties."""
+    mod, lib = built
+    _skip_unless(lib, isa)
+    rng = random.Random(57)
+    V = ISAS[isa].bytes
+    for name in FLOAT_PRIMS:
+        f = mod.fn(f"t_{isa}_{name}")
+        cfn = getattr(lib, f.name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for _ in range(400):
+            src = b"".join(w.to_bytes(4, "little") for w in _f32_words(rng, 2 * V // 4))
+            out = (ctypes.c_uint8 * V)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(V), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            got, want = _canon(_words(bytes(out))), _canon(_words(mem.region(0x9000)))
+            assert got == want, (f.name, src.hex(), [hex(x) for x in got], [hex(x) for x in want])
+
+
+def test_float_no_contraction(tmp_path):
+    """a * b + c stays two roundings in the C, even where the target has FMA and the compiler
+    fuses by default (GCC, -ffp-contract=fast): (1 + 2^-12)^2 rounds to 1 + 2^-11 (a tie, to
+    even), so minus that it is 0; fused, it would be 2^-24."""
+    import nvol.backends.c as cb
+    mod = ir.Module("fused")
+    mod.functions += [_fn_fused("sse2"), _fn_fused("avx2")]
+    for name, text in cb.generate(mod, "c").items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    (tmp_path / "cpu.c").write_text(CPU_C, encoding="utf-8")
+    cc = _cc()
+    if not cc:
+        pytest.skip("no C compiler")
+    lib = tmp_path / ("fused.dll" if sys.platform == "win32" else "libfused.so")
+    # -mfma: every function may fuse; -O2 and GNU C (ISO C modes turn GCC's contraction off)
+    # so that it would
+    cmd = [cc, "-O2", "-mfma", "-std=gnu99", "-shared", "-DNVOL_BUILD_DLL", "-o", str(lib),
+           str(tmp_path / "nvol.c"), str(tmp_path / "cpu.c")]
+    cmd.insert(1, "-static" if sys.platform == "win32" else "-fPIC")
+    subprocess.run(cmd, check=True)
+    lib = ctypes.CDLL(str(lib))
+    lib.prims_cpu_has.argtypes = [ctypes.c_char_p]
+    from nvol.floats import f32_op
+    a, c = 0x3F80_0800, 0xBF80_1000                        # 1 + 2^-12, -(1 + 2^-11)
+    assert f32_op("add", f32_op("mul", a, a), c) == 0
+    for isa in ("sse2", "avx2"):
+        if not lib.prims_cpu_has(isa.encode()):
+            continue
+        V = ISAS[isa].bytes
+        src = b"".join(w.to_bytes(4, "little") * (V // 4) for w in (a, a, c))
+        out = (ctypes.c_uint8 * V)()
+        cfn = getattr(lib, f"t_{isa}_muladd")
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn(src, ctypes.addressof(out))
+        assert bytes(out) == bytes(V), (isa, bytes(out).hex())

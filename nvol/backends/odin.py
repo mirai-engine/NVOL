@@ -13,6 +13,7 @@ Idiomatic wrappers return `(index: int, ok: bool)`.
 from __future__ import annotations
 
 from .. import ir
+from .. import floats as _floats
 from .. import lanes as _lanes
 from ..kernels.memmem import STATE_WORDS
 from ..kernels.teddy import STATE_BYTES as TEDDY_STATE_BYTES
@@ -127,6 +128,9 @@ X86_32.update(_lanes.odin_lowerings(32, False))
 NEON_16.update(_lanes.odin_lowerings(16, True))
 # rotations by 16 and 8 as a pshufb of a volatile-loaded mask (nvol/lanes.py odin_rot_pshufb);
 # not on SSE2, which has no pshufb
+# f32 lanes (nvol/floats.py)
+for _t, _n in ((X86_16, 16), (X86_16_SSE42, 16), (X86_32, 32), (NEON_16, 16)):
+    _t.update(_floats.odin_lowerings(_n))
 X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16)}
 X86_32.update(_lanes.odin_rot_pshufb(32))
 LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
@@ -242,7 +246,7 @@ U32x4 :: #simd[4]u32
 U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
-
+""" + _floats.ODIN_TYPES + """
 // visitor kernels (_visit): visit(ctx, chunk, mask) for every chunk with candidates; true stops
 Visitor :: struct {
 	visit: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool,

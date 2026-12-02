@@ -32,6 +32,8 @@ JCC = {"ja", "jae", "jb", "jbe", "je", "jne", "jz", "jnz", "js", "jns"}
 _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2, "pminub": 2, "paddq": 2, "punpckhqdq": 2,
         "punpcklbw": 2, "punpckhbw": 2, "psadbw": 2, "pxor": 2, "pandn": 2, "pmovmskb": 2, "movd": 2,
         "pshufb": 3, "paddd": 2, "pmuludq": 2, "punpckldq": 2, "punpckhdq": 2, "punpcklqdq": 2}
+# legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C)
+_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2}
 _SSE_IMM = {"pshufd": 2, "psrlw": 2, "palignr": 3, "pcmpistri": 3, "pclmulqdq": 3,
             "pslld": 2, "psrld": 2, "psllq": 2, "psrlq": 2, "pslldq": 2, "psrldq": 2}
 # VEX: map (1 = 0F, 2 = 0F38, 3 = 0F3A), W1, immediate
@@ -45,7 +47,8 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vpcmpistri": (3, 0, 1), "vpshufd": (1, 0, 1), "vpclmulqdq": (3, 0, 1),
         "vpaddd": (1, 0, 0), "vpmuludq": (1, 0, 0), "vpunpckldq": (1, 0, 0), "vpunpckhdq": (1, 0, 0),
         "vpunpcklqdq": (1, 0, 0), "vpslld": (1, 0, 1), "vpsrld": (1, 0, 1), "vpsllq": (1, 0, 1),
-        "vpsrlq": (1, 0, 1), "vpslldq": (1, 0, 1), "vpsrldq": (1, 0, 1), "vpbroadcastd": (2, 0, 0)}
+        "vpsrlq": (1, 0, 1), "vpslldq": (1, 0, 1), "vpsrldq": (1, 0, 1), "vpbroadcastd": (2, 0, 0),
+        "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0)}
 _ALU = {"add", "sub", "and", "or", "xor", "cmp"}
 
 
@@ -188,6 +191,8 @@ def length(ins) -> int:
         return _legacy(2, a, True, prefix=1)
     if op in _SSE:
         return _legacy(_SSE[op], a, prefix=1)
+    if op in _SSE_NP:
+        return _legacy(_SSE_NP[op], a)
     if op in _SSE_IMM:
         return _legacy(_SSE_IMM[op], [x for x in a if not isinstance(x, Imm)], prefix=1, imm=1)
     if op in ("vmovdqa", "vmovdqu"):

@@ -321,6 +321,10 @@ from . import lanes as _lanes  # noqa: E402
 for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
     _isa.lower.update(_lanes.isa_lowerings(_isa.name))
 SCALAR.update(_lanes.scalar_lowerings())
+# f32 lanes (nvol/floats.py)
+from . import floats as _floats  # noqa: E402
+for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
+    _isa.lower.update(_floats.isa_lowerings(_isa.name))
 
 ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}

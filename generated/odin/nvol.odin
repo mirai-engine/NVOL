@@ -16,6 +16,8 @@ U32x4 :: #simd[4]u32
 U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
+F32x4 :: #simd[4]f32
+F32x8 :: #simd[8]f32
 
 // visitor kernels (_visit): visit(ctx, chunk, mask) for every chunk with candidates; true stops
 Visitor :: struct {

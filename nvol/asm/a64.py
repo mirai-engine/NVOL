@@ -19,6 +19,7 @@ from .lower import CC, NEG, Lower, Unsupported, _bit_test, _const_value, _masked
 from .mir import (CONDJUMPS, PHYS, SP, TERMINATORS, XZR, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
+from .. import floats as _floats
 from .. import lanes as _lanes
 
 X0 = PHYS["x0"]
@@ -30,6 +31,7 @@ JCC = {"j" + k: v for k, v in COND.items()}
 VBIN = {"cmpeq": "vcmeq", "vor": "vorr", "mask_or": "vorr", "vand": "vand", "vxor": "veor", "vandnot": "vbic", "vsub8": "vsub", "vsubs8": "vuqsub",
         "vmin8": "vumin", "vadd32": "vadd4s", "unpacklo32": "vzip1s", "unpackhi32": "vzip2s",
         "unpacklo64": "vzip1d", "unpackhi64": "vzip2d"}
+VBIN.update(_floats.A64_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13}
 
 
