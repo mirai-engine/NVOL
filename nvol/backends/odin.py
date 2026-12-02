@@ -85,16 +85,16 @@ def _vec_common(n):
 
 X86_16 = {
     **_vec_common(16),
-    "movemask": "transmute(u32)nvol_pmovmskb128({0})",
-    "bmask64x4": "((u64(transmute(u32)nvol_pmovmskb128({0}))) | (u64(transmute(u32)nvol_pmovmskb128({1})) << 16) | (u64(transmute(u32)nvol_pmovmskb128({2})) << 32) | (u64(transmute(u32)nvol_pmovmskb128({3})) << 48))",
+    "movemask": "u32(nvol_pmovmskb128({0}))",
+    "bmask64x4": "(u64(u32(nvol_pmovmskb128({0}))) | (u64(u32(nvol_pmovmskb128({1}))) << 16) | (u64(u32(nvol_pmovmskb128({2}))) << 32) | (u64(u32(nvol_pmovmskb128({3}))) << 48))",
     "any_nonzero": "(nvol_pmovmskb128({0}) != 0)",          # memchr: movemask != 0
     "sad0": "transmute(V16)nvol_psadbw128({0}, V16(0))",
     "vshuffle": "nvol_pshufb128({0}, {1})",
 }
 X86_32 = {
     **_vec_common(32),
-    "movemask": "transmute(u32)nvol_pmovmskb256({0})",
-    "bmask64x2": "(u64(transmute(u32)nvol_pmovmskb256({0})) | u64(transmute(u32)nvol_pmovmskb256({1})) << 32)",
+    "movemask": "u32(nvol_pmovmskb256({0}))",
+    "bmask64x2": "(u64(u32(nvol_pmovmskb256({0}))) | u64(u32(nvol_pmovmskb256({1}))) << 32)",
     "prefix_xor64": "intrinsics.simd_extract(nvol_pclmulqdq(U64x2{{{0}, 0}}, U64x2(~u64(0)), 0), 0)",
     # like memchr: movemask != 0 (vpmovmskb + test/jcc fused). The vpsllw that LLVM 20
     # used to add came from the OR being folded into the i1 domain; see mask_or.

@@ -240,12 +240,12 @@ c_msvc() {
     else NVOL_CC=cl "$PY" -m pytest -q -k "$k" tests
     fi
 }
-# coexist: the package with core:simd and core:crypto in one program, on every
+# coexist: the package with core:simd and core:crypto in one program, with -vet, on every
 # target it has a branch for (a drifted intrinsic declaration is a redeclaration error)
 odin_native() {
     local t
     for t in windows_amd64 linux_amd64 linux_arm64 darwin_arm64; do
-        odin check "$ROOT/harness/odin/coexist" -collection:nvol="$ROOT/generated" -target:$t || return 1
+        odin check "$ROOT/harness/odin/coexist" -collection:nvol="$ROOT/generated" -vet -target:$t || return 1
     done
     odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:speed
 }

@@ -2049,9 +2049,11 @@ as (16); see Done. What remains is maturity (items 17-18):
   `core:simd/arm`, and Odin refuses a program that declares one foreign procedure twice with
   different types: any program that also linked core's AES-GCM did not build. They are now
   declared with core's exact types (`nvol_*_raw`), behind `#force_inline` wrappers with the
-  old names. `harness/odin/coexist` (the `odin` step of `harness/verify.sh`, `odin check`
-  on windows_amd64, linux_amd64, linux_arm64 and darwin_arm64) builds the package with
-  core:crypto and core:simd; before the fix it fails with the three redeclaration errors.
+  old names. `harness/odin/coexist` (the `odin` step of `harness/verify.sh`, `odin check
+  -vet` on windows_amd64, linux_amd64, linux_arm64 and darwin_arm64) builds the package with
+  core:crypto and core:simd; before the fix it fails with the three redeclaration errors. The
+  generated Odin also passes `-vet` now: the movemasks are `u32(...)`, not `transmute(u32)`
+  of an `i32` (35 vet errors before).
 
 - **Teddy: the −2 % rows were noise (former 1.12).** Measured with counters
   (`harness/rust/tedcounters.sh`: `tedcount` compiled for `x86_64-unknown-linux-musl` and

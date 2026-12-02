@@ -2,9 +2,9 @@
 // application links it (the Portmaster port: AES-GCM pulls in llvm.x86.pclmulqdq through
 // core:simd/x86). Odin refuses a program that declares one foreign procedure twice with
 // different types, so `odin check` of this package fails when an NVOL intrinsic declaration
-// drifts from core's. Checked for every target the
+// drifts from core's. Checked with -vet, as such applications build, for every target the
 // generated package has a `when` branch for (core_side: core_amd64.odin, core_arm64.odin):
-//   odin check harness/odin/coexist -collection:nvol=generated -target:windows_amd64
+//   odin check harness/odin/coexist -collection:nvol=generated -vet -target:windows_amd64
 //   (and linux_amd64, linux_arm64, darwin_arm64; harness/verify.sh's odin step runs all four)
 package coexist
 
