@@ -8,6 +8,7 @@ V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
 I8x32 :: #simd[32]i8
+I64x2 :: #simd[2]i64
 U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
@@ -38,8 +39,17 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.x86.ssse3.pshuf.b.128") nvol_pshufb128 :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.x86.avx2.pshuf.b")      nvol_pshufb256 :: proc(a, b: V32) -> V32 ---
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
-		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
-		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		// these two with core:simd/x86's exact types: Odin refuses one program that declares a
+		// foreign procedure twice with different types (core:crypto's AES-GCM links
+		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
+		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
+		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
+	}
+	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
+	}
+	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
 
 	@(private) nvol_rotl32_16_mask16 := V16{2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13}
@@ -21283,11 +21293,15 @@ when ODIN_ARCH == .amd64 {
 } else when ODIN_ARCH == .arm64 {
 	@(private, default_calling_convention = "none")
 	foreign _ {
-		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1 :: proc(a, b: V16) -> V16 ---
+		// core:simd/arm's exact types (see the x86 note on redeclarations); nvol_tbl1 wraps it
+		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1_raw :: proc(t: I8x16, idx: V16) -> I8x16 ---
 		@(link_name = "llvm.aarch64.neon.addp.v16i8")       nvol_addp :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
+	}
+	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
 
 	@(private, rodata) NVOL_TBL_RANK := [256]u8{55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 56, 32, 31, 30, 29, 28, 255, 148, 164, 149, 136, 160, 155, 173, 221, 222, 134, 122, 232, 202, 215, 224, 208, 220, 204, 187, 183, 179, 177, 168, 178, 200, 226, 195, 154, 184, 174, 126, 120, 191, 157, 194, 170, 189, 162, 161, 150, 193, 142, 137, 171, 176, 185, 167, 186, 112, 175, 192, 188, 156, 140, 143, 123, 133, 128, 147, 138, 146, 114, 223, 151, 249, 216, 238, 236, 253, 227, 218, 230, 247, 135, 180, 241, 233, 246, 244, 231, 139, 245, 243, 251, 235, 201, 196, 240, 214, 152, 182, 205, 181, 127, 27, 212, 211, 210, 213, 228, 197, 169, 159, 131, 172, 105, 80, 98, 96, 97, 81, 207, 145, 116, 115, 144, 130, 153, 121, 107, 132, 109, 110, 124, 111, 82, 108, 118, 141, 113, 129, 119, 125, 165, 117, 92, 106, 83, 72, 99, 93, 65, 79, 166, 237, 163, 199, 190, 225, 209, 203, 198, 217, 219, 206, 234, 248, 158, 239, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}

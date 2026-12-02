@@ -2043,6 +2043,15 @@ as (16); see Done. What remains is maturity (items 17-18):
   `default_calling_convention = "none"`, and the generated Odin did not compile for
   `linux_amd64`; now the Odin tests also pass there. Detail in
   `docs/benchmarks/2026-11-18-odin-counters-wsl.md`.
+  Second bug of the same kind (2026-12-02, found integrating the AEAD in the Portmaster
+  port): `llvm.x86.pclmulqdq`, `llvm.x86.sse42.pcmpistri128` and
+  `llvm.aarch64.neon.tbl1.v16i8` were declared with other types than `core:simd/x86` and
+  `core:simd/arm`, and Odin refuses a program that declares one foreign procedure twice with
+  different types: any program that also linked core's AES-GCM did not build. They are now
+  declared with core's exact types (`nvol_*_raw`), behind `#force_inline` wrappers with the
+  old names. `harness/odin/coexist` (the `odin` step of `harness/verify.sh`, `odin check`
+  on windows_amd64, linux_amd64, linux_arm64 and darwin_arm64) builds the package with
+  core:crypto and core:simd; before the fix it fails with the three redeclaration errors.
 
 - **Teddy: the −2 % rows were noise (former 1.12).** Measured with counters
   (`harness/rust/tedcounters.sh`: `tedcount` compiled for `x86_64-unknown-linux-musl` and

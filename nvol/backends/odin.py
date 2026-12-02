@@ -158,8 +158,17 @@ FOREIGN = {
 		@(link_name = "llvm.x86.ssse3.pshuf.b.128") nvol_pshufb128 :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.x86.avx2.pshuf.b")      nvol_pshufb256 :: proc(a, b: V32) -> V32 ---
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
-		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
-		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		// these two with core:simd/x86's exact types: Odin refuses one program that declares a
+		// foreign procedure twice with different types (core:crypto's AES-GCM links
+		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
+		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
+		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
+	}
+	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
+	}
+	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
 
 	@(private) nvol_test_avx2_override := -1
@@ -206,11 +215,15 @@ FOREIGN = {
 """,
     "aarch64": """	@(private, default_calling_convention = "none")
 	foreign _ {
-		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1 :: proc(a, b: V16) -> V16 ---
+		// core:simd/arm's exact types (see the x86 note on redeclarations); nvol_tbl1 wraps it
+		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1_raw :: proc(t: I8x16, idx: V16) -> I8x16 ---
 		@(link_name = "llvm.aarch64.neon.addp.v16i8")       nvol_addp :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
+	}
+	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
 """,
 }
@@ -221,6 +234,7 @@ TYPES = """V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
 I8x32 :: #simd[32]i8
+I64x2 :: #simd[2]i64
 U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
