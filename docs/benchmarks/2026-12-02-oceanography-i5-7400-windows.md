@@ -43,7 +43,7 @@ ones scaled back by 1/m.
 - **The gather decides.** "naive gather" adds the copies a caller pays to put interleaved
   sequences in the batch layout and back, written as two strided loops: they cost more than the
   transform saves. A caller that gathers anyway (mirai's spectrum gathers its columns) or keeps
-  the layout pays less: what mirai measured is in its `docs/SIMD.md`. A SIMD transposition kernel
+  the layout pays less: what mirai measured is in its `std/simd` reference (`.agents/skills/mirai-std/references/simd.md`). A SIMD transposition kernel
   is open ([PENDING](../PENDING.md), phase O).
 - **Q15.** 16 lanes per AVX2 vector (8 on SSE2), integer adds and one pmulhrsw per product: 6-11×
   on AVX2. SSE2 emulates pmulhrsw in 6 instructions, still 1.6-3× the scalar.
@@ -68,4 +68,4 @@ overflows but loses bits at each stage. SNR against an f64 DFT, on white noise o
 | SNR, dB | 75 | 72 | 67 | 60 | 58 | 54 |
 
 f32 is ~130 dB. What this costs on mirai's sea and ripples (a few loud bins, each transform with
-its own exponent) is in mirai's `docs/SIMD.md`.
+its own exponent) is in mirai's `std/simd` reference (`.agents/skills/mirai-std/references/simd.md`).
