@@ -971,6 +971,31 @@ Odin harnesses, differential tests against the three references built in WSL, th
 constant-time checks with a seeded secret branch as their red check, and counters in WSL (best
 of 15) against the best reference.
 
+### Audit 2026-12-03 (A1-A45)
+
+A reading audit of the whole project (no benchmark), in `docs/AUDIT_2026-12-03.md`: 45 items,
+each checked against the code; the order of the fixes is its section 6. Not started.
+- **Wrong results today:**
+  - A1: memmem misses periodic needles over 32 bytes (Two-Way's small-period test has
+    `is_suffix`'s arguments swapped); reaches rg and ugrep through the patches.
+  - A2: AVX2 Poly1305 loses a carry when it packs radix 2^26 back into 2^44, so a crafted
+    message of 256 bytes or more gets a wrong tag (the AEADs too).
+  - A3: Odin's `nvol_bcast128` breaks AVX2 byteset and fat Teddy at `-o:none` (likely the
+    `-o:none` failure recorded in C3).
+  - A4: Teddy's setup hash overflows.
+  - A5, A6: no ChaCha20 counter or length limit, and `rounds` unchecked, against
+    CRYPTO_API §4.
+  - A7: `teddy find_in` ranges are not checked in Odin, Python or C++.
+  - A8: the C++ header's inline SSE2 entries can be compiled by an `-mavx2` unit (COMDAT).
+- **Holes in the proof:** A9-A26. The main ones:
+  - A9: NVOL's aarch64 crypto assembly never runs.
+  - A10: no crypto function goes through the ABI trampoline.
+  - A11, A12: `--changed` misses renames, and pytest skips never fail verify.
+  - A13: the asm ct check ignores stack arguments.
+  - A14, A15: valgrind checks only AVX2 outside C, and Odin is tested at `-o:speed` only.
+- **Latent:** A27-A38.
+- **Docs and notices:** A39-A45. THIRD_PARTY_NOTICES lacks libsodium, ipsec-mb and donna.
+
 ### Phase 7. What the external reference does and NVOL does not
 
 Since item 10 each new kernel also ships in asm, and a new primitive needs its asm lowering
