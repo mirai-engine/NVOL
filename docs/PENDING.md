@@ -986,6 +986,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open |
 | O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
 | O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
+| O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
 
 ### Phase 7. What the external reference does and NVOL does not
 
