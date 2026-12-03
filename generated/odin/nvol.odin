@@ -8,6 +8,7 @@ V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
 I8x32 :: #simd[32]i8
+I64x2 :: #simd[2]i64
 U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
@@ -15,6 +16,13 @@ U32x4 :: #simd[4]u32
 U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
+F32x4 :: #simd[4]f32
+F32x8 :: #simd[8]f32
+I16x8 :: #simd[8]i16
+I16x16 :: #simd[16]i16
+I32x4 :: #simd[4]i32
+I32x8 :: #simd[8]i32
+I16x4 :: #simd[4]i16
 
 // visitor kernels (_visit): visit(ctx, chunk, mask) for every chunk with candidates; true stops
 Visitor :: struct {
@@ -38,8 +46,29 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.x86.ssse3.pshuf.b.128") nvol_pshufb128 :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.x86.avx2.pshuf.b")      nvol_pshufb256 :: proc(a, b: V32) -> V32 ---
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
-		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
-		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		// these two with core:simd/x86's exact types: Odin refuses one program that declares a
+		// foreign procedure twice with different types (core:crypto's AES-GCM links
+		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
+		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
+		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
+		@(link_name = "llvm.x86.ssse3.pmul.hr.sw.128") nvol_pmulhrsw128 :: proc(a, b: I16x8) -> I16x8 ---
+		@(link_name = "llvm.x86.avx2.pmul.hr.sw")      nvol_pmulhrsw256 :: proc(a, b: I16x16) -> I16x16 ---
+		@(link_name = "llvm.x86.sse2.pmadd.wd")        nvol_pmaddwd128 :: proc(a, b: I16x8) -> I32x4 ---
+		@(link_name = "llvm.x86.avx2.pmadd.wd")        nvol_pmaddwd256 :: proc(a, b: I16x16) -> I32x8 ---
+		@(link_name = "llvm.x86.sse2.pmulh.w")         nvol_pmulhw128 :: proc(a, b: I16x8) -> I16x8 ---
+	}
+// pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap
+	@(private) nvol_mulhrs_sse2 :: #force_inline proc "contextless" (a, b: I16x8) -> I16x8 {
+	hi := nvol_pmulhw128(a, b)
+	lo := transmute(U16x8)intrinsics.simd_mul(a, b)
+	q := transmute(I16x8)intrinsics.simd_shr(intrinsics.simd_add(intrinsics.simd_shr(lo, U16x8(14)), U16x8(1)), U16x8(1))
+	return intrinsics.simd_add(intrinsics.simd_add(hi, hi), q)
+}
+	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
+	}
+	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
 
 	@(private) nvol_rotl32_16_mask16 := V16{2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13}
@@ -158,7 +187,7 @@ when ODIN_ARCH == .amd64 {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
 		v1: V16 = V16(n1)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk, v1))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk, v1)))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -175,19 +204,19 @@ when ODIN_ARCH == .amd64 {
 				eq3: V16 = intrinsics.simd_lanes_eq(ld3, v1)
 				any: V16 = intrinsics.simd_max(intrinsics.simd_max(eq, eq1), intrinsics.simd_max(eq2, eq3))
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask1: u32 = u32(nvol_pmovmskb128(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask2: u32 = u32(nvol_pmovmskb128(eq1))
 					if (mask2 != u32(0)) {
 						return cur[uint(16):][uint(intrinsics.count_trailing_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb128(eq2)
+					mask3: u32 = u32(nvol_pmovmskb128(eq2))
 					if (mask3 != u32(0)) {
 						return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb128(eq3)
+					mask4: u32 = u32(nvol_pmovmskb128(eq3))
 					return cur[uint(48):][uint(intrinsics.count_trailing_zeros(mask4)):]
 				}
 				cur = cur[uint(64):]
@@ -195,7 +224,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask5: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk1, v1))
+			mask5: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk1, v1)))
 			if (mask5 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask5)):]
 			}
@@ -204,7 +233,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(16) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask6: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk2, v1))
+			mask6: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk2, v1)))
 			if (mask6 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask6)):]
 			}
@@ -218,7 +247,7 @@ when ODIN_ARCH == .amd64 {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
 		v1: V32 = V32(n1)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk, v1))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk, v1)))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -235,19 +264,19 @@ when ODIN_ARCH == .amd64 {
 				eq3: V32 = intrinsics.simd_lanes_eq(ld3, v1)
 				any: V32 = intrinsics.simd_max(intrinsics.simd_max(eq, eq1), intrinsics.simd_max(eq2, eq3))
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask1: u32 = u32(nvol_pmovmskb256(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask2: u32 = u32(nvol_pmovmskb256(eq1))
 					if (mask2 != u32(0)) {
 						return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb256(eq2)
+					mask3: u32 = u32(nvol_pmovmskb256(eq2))
 					if (mask3 != u32(0)) {
 						return cur[uint(64):][uint(intrinsics.count_trailing_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb256(eq3)
+					mask4: u32 = u32(nvol_pmovmskb256(eq3))
 					return cur[uint(96):][uint(intrinsics.count_trailing_zeros(mask4)):]
 				}
 				cur = cur[uint(128):]
@@ -255,7 +284,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask5: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk1, v1))
+			mask5: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk1, v1)))
 			if (mask5 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask5)):]
 			}
@@ -264,7 +293,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(32) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask6: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk2, v1))
+			mask6: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk2, v1)))
 			if (mask6 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask6)):]
 			}
@@ -381,7 +410,7 @@ when ODIN_ARCH == .amd64 {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
 		v1: V16 = V16(n1)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk, v1))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk, v1)))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -399,19 +428,19 @@ when ODIN_ARCH == .amd64 {
 				eq3: V16 = intrinsics.simd_lanes_eq(ld3, v1)
 				any: V16 = intrinsics.simd_max(intrinsics.simd_max(eq, eq1), intrinsics.simd_max(eq2, eq3))
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq3)
+					mask1: u32 = u32(nvol_pmovmskb128(eq3))
 					if (mask1 != u32(0)) {
 						return cur[uint(48):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq2)
+					mask2: u32 = u32(nvol_pmovmskb128(eq2))
 					if (mask2 != u32(0)) {
 						return cur[uint(32):][uint(31 - intrinsics.count_leading_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask3: u32 = u32(nvol_pmovmskb128(eq1))
 					if (mask3 != u32(0)) {
 						return cur[uint(16):][uint(31 - intrinsics.count_leading_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask4: u32 = u32(nvol_pmovmskb128(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 				}
 			}
@@ -419,14 +448,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(16):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(16))))
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask5: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk1, v1))
+			mask5: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk1, v1)))
 			if (mask5 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask5)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(start))
-			mask6: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk2, v1))
+			mask6: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(chunk2, v1)))
 			if (mask6 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask6)):]
 			}
@@ -440,7 +469,7 @@ when ODIN_ARCH == .amd64 {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
 		v1: V32 = V32(n1)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk, v1))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk, v1)))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -458,19 +487,19 @@ when ODIN_ARCH == .amd64 {
 				eq3: V32 = intrinsics.simd_lanes_eq(ld3, v1)
 				any: V32 = intrinsics.simd_max(intrinsics.simd_max(eq, eq1), intrinsics.simd_max(eq2, eq3))
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq3)
+					mask1: u32 = u32(nvol_pmovmskb256(eq3))
 					if (mask1 != u32(0)) {
 						return cur[uint(96):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq2)
+					mask2: u32 = u32(nvol_pmovmskb256(eq2))
 					if (mask2 != u32(0)) {
 						return cur[uint(64):][uint(31 - intrinsics.count_leading_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask3: u32 = u32(nvol_pmovmskb256(eq1))
 					if (mask3 != u32(0)) {
 						return cur[uint(32):][uint(31 - intrinsics.count_leading_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask4: u32 = u32(nvol_pmovmskb256(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 				}
 			}
@@ -478,14 +507,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(32):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(32))))
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask5: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk1, v1))
+			mask5: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk1, v1)))
 			if (mask5 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask5)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(start))
-			mask6: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk2, v1))
+			mask6: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(chunk2, v1)))
 			if (mask6 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask6)):]
 			}
@@ -616,7 +645,7 @@ when ODIN_ARCH == .amd64 {
 		v1: V16 = V16(n1)
 		v2: V16 = V16(n2)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -629,11 +658,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2))
 				any: V16 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask1: u32 = u32(nvol_pmovmskb128(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask2: u32 = u32(nvol_pmovmskb128(eq1))
 					return cur[uint(16):][uint(intrinsics.count_trailing_zeros(mask2)):]
 				}
 				cur = cur[uint(32):]
@@ -641,7 +670,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)))
+			mask3: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2))))
 			if (mask3 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask3)):]
 			}
@@ -650,7 +679,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(16) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask4: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)))
+			mask4: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2))))
 			if (mask4 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask4)):]
 			}
@@ -665,7 +694,7 @@ when ODIN_ARCH == .amd64 {
 		v1: V32 = V32(n1)
 		v2: V32 = V32(n2)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -678,11 +707,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2))
 				any: V32 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask1: u32 = u32(nvol_pmovmskb256(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask2: u32 = u32(nvol_pmovmskb256(eq1))
 					return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask2)):]
 				}
 				cur = cur[uint(64):]
@@ -690,7 +719,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)))
+			mask3: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2))))
 			if (mask3 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask3)):]
 			}
@@ -699,7 +728,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(32) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask4: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)))
+			mask4: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2))))
 			if (mask4 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask4)):]
 			}
@@ -830,7 +859,7 @@ when ODIN_ARCH == .amd64 {
 		v1: V16 = V16(n1)
 		v2: V16 = V16(n2)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2))))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -844,11 +873,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2))
 				any: V16 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask1: u32 = u32(nvol_pmovmskb128(eq1))
 					if (mask1 != u32(0)) {
 						return cur[uint(16):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask2: u32 = u32(nvol_pmovmskb128(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask2)):]
 				}
 			}
@@ -856,14 +885,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(16):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(16))))
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)))
+			mask3: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2))))
 			if (mask3 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask3)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(start))
-			mask4: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)))
+			mask4: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2))))
 			if (mask4 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 			}
@@ -878,7 +907,7 @@ when ODIN_ARCH == .amd64 {
 		v1: V32 = V32(n1)
 		v2: V32 = V32(n2)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2))))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -892,11 +921,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2))
 				any: V32 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask1: u32 = u32(nvol_pmovmskb256(eq1))
 					if (mask1 != u32(0)) {
 						return cur[uint(32):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask2: u32 = u32(nvol_pmovmskb256(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask2)):]
 				}
 			}
@@ -904,14 +933,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(32):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(32))))
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)))
+			mask3: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2))))
 			if (mask3 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask3)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(start))
-			mask4: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)))
+			mask4: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2))))
 			if (mask4 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 			}
@@ -1034,7 +1063,7 @@ when ODIN_ARCH == .amd64 {
 		v2: V16 = V16(n2)
 		v3: V16 = V16(n3)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3)))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -1047,11 +1076,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2)), intrinsics.simd_lanes_eq(ld1, v3))
 				any: V16 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask1: u32 = u32(nvol_pmovmskb128(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask2: u32 = u32(nvol_pmovmskb128(eq1))
 					return cur[uint(16):][uint(intrinsics.count_trailing_zeros(mask2)):]
 				}
 				cur = cur[uint(32):]
@@ -1059,7 +1088,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3)))
+			mask3: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3))))
 			if (mask3 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask3)):]
 			}
@@ -1068,7 +1097,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(16) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask4: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3)))
+			mask4: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3))))
 			if (mask4 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask4)):]
 			}
@@ -1084,7 +1113,7 @@ when ODIN_ARCH == .amd64 {
 		v2: V32 = V32(n2)
 		v3: V32 = V32(n3)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(start))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3)))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -1097,11 +1126,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2)), intrinsics.simd_lanes_eq(ld1, v3))
 				any: V32 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask1: u32 = u32(nvol_pmovmskb256(eq))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask2: u32 = u32(nvol_pmovmskb256(eq1))
 					return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask2)):]
 				}
 				cur = cur[uint(64):]
@@ -1109,7 +1138,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3)))
+			mask3: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3))))
 			if (mask3 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask3)):]
 			}
@@ -1118,7 +1147,7 @@ when ODIN_ARCH == .amd64 {
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int((uint(32) - uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))))))
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask4: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3)))
+			mask4: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3))))
 			if (mask4 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask4)):]
 			}
@@ -1241,7 +1270,7 @@ when ODIN_ARCH == .amd64 {
 		v2: V16 = V16(n2)
 		v3: V16 = V16(n3)
 		chunk: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3)))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3))))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -1255,11 +1284,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2)), intrinsics.simd_lanes_eq(ld1, v3))
 				any: V16 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb128(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(eq1)
+					mask1: u32 = u32(nvol_pmovmskb128(eq1))
 					if (mask1 != u32(0)) {
 						return cur[uint(16):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(eq)
+					mask2: u32 = u32(nvol_pmovmskb128(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask2)):]
 				}
 			}
@@ -1267,14 +1296,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(16):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(16))))
 			chunk1: V16 = intrinsics.unaligned_load((^V16)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3)))
+			mask3: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3))))
 			if (mask3 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask3)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V16 = intrinsics.unaligned_load((^V16)(start))
-			mask4: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3)))
+			mask4: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3))))
 			if (mask4 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 			}
@@ -1290,7 +1319,7 @@ when ODIN_ARCH == .amd64 {
 		v2: V32 = V32(n2)
 		v3: V32 = V32(n3)
 		chunk: V32 = intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3)))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk, v1), intrinsics.simd_lanes_eq(chunk, v2)), intrinsics.simd_lanes_eq(chunk, v3))))
 		if (mask != u32(0)) {
 			return ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))[uint(31 - intrinsics.count_leading_zeros(mask)):]
 		}
@@ -1304,11 +1333,11 @@ when ODIN_ARCH == .amd64 {
 				eq1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(ld1, v1), intrinsics.simd_lanes_eq(ld1, v2)), intrinsics.simd_lanes_eq(ld1, v3))
 				any: V32 = intrinsics.simd_max(eq, eq1)
 				if (nvol_pmovmskb256(any) != 0) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(eq1)
+					mask1: u32 = u32(nvol_pmovmskb256(eq1))
 					if (mask1 != u32(0)) {
 						return cur[uint(32):][uint(31 - intrinsics.count_leading_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(eq)
+					mask2: u32 = u32(nvol_pmovmskb256(eq))
 					return cur[uint(31 - intrinsics.count_leading_zeros(mask2)):]
 				}
 			}
@@ -1316,14 +1345,14 @@ when ODIN_ARCH == .amd64 {
 		for (cur >= start[uint(32):]) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(cur), -int(uint(32))))
 			chunk1: V32 = intrinsics.unaligned_load((^V32)(cur))
-			mask3: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3)))
+			mask3: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk1, v1), intrinsics.simd_lanes_eq(chunk1, v2)), intrinsics.simd_lanes_eq(chunk1, v3))))
 			if (mask3 != u32(0)) {
 				return cur[uint(31 - intrinsics.count_leading_zeros(mask3)):]
 			}
 		}
 		if (cur > start) {
 			chunk2: V32 = intrinsics.unaligned_load((^V32)(start))
-			mask4: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3)))
+			mask4: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(chunk2, v1), intrinsics.simd_lanes_eq(chunk2, v2)), intrinsics.simd_lanes_eq(chunk2, v3))))
 			if (mask4 != u32(0)) {
 				return start[uint(31 - intrinsics.count_leading_zeros(mask4)):]
 			}
@@ -1404,15 +1433,15 @@ when ODIN_ARCH == .amd64 {
 		}
 		if (len_ >= uint(64)) {
 			for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(64))))) {
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur)^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(16):])^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(32):])^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(48):])^, v1)))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur)^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(16):])^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(32):])^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq((^V16)(cur[uint(48):])^, v1))))))
 				cur = cur[uint(64):]
 			}
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
-			count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1)))))
+			count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1))))))
 			cur = cur[uint(16):]
 		}
 		for (cur < end) {
@@ -1440,15 +1469,15 @@ when ODIN_ARCH == .amd64 {
 		}
 		if (len_ >= uint(128)) {
 			for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(128))))) {
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur)^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(32):])^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(64):])^, v1)))))
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(96):])^, v1)))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur)^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(32):])^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(64):])^, v1))))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq((^V32)(cur[uint(96):])^, v1))))))
 				cur = cur[uint(128):]
 			}
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
-			count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1)))))
+			count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1))))))
 			cur = cur[uint(32):]
 		}
 		for (cur < end) {
@@ -1507,12 +1536,12 @@ when ODIN_ARCH == .amd64 {
 		count: uint = uint(0)
 		if (len_ < uint(64)) {
 			for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1)))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1))))))
 				cur = cur[uint(16):]
 			}
 			if (cur < end) {
 				rem: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))
-				mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16)))))), v1))
+				mask: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16)))))), v1)))
 				shift: u32 = u32((uint(16) - rem))
 				count = (count + uint(intrinsics.count_ones((mask >> shift))))
 			}
@@ -1536,12 +1565,12 @@ when ODIN_ARCH == .amd64 {
 			acc64 = transmute(V16)intrinsics.simd_add(transmute(U64x2)acc64, transmute(U64x2)transmute(V16)nvol_psadbw128(acc8, V16(0)))
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
-			count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1)))))
+			count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur)), v1))))))
 			cur = cur[uint(16):]
 		}
 		if (cur < end) {
 			rem1: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))
-			mask1: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16)))))), v1))
+			mask1: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16)))))), v1)))
 			shift1: u32 = u32((uint(16) - rem1))
 			count = (count + uint(intrinsics.count_ones((mask1 >> shift1))))
 		}
@@ -1557,12 +1586,12 @@ when ODIN_ARCH == .amd64 {
 		count: uint = uint(0)
 		if (len_ < uint(128)) {
 			for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
-				count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1)))))
+				count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1))))))
 				cur = cur[uint(32):]
 			}
 			if (cur < end) {
 				rem: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))
-				mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32)))))), v1))
+				mask: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32)))))), v1)))
 				shift: u32 = u32((uint(32) - rem))
 				count = (count + uint(intrinsics.count_ones((mask >> shift))))
 			}
@@ -1586,12 +1615,12 @@ when ODIN_ARCH == .amd64 {
 			acc64 = transmute(V32)intrinsics.simd_add(transmute(U64x4)acc64, transmute(U64x4)transmute(V32)nvol_psadbw256(acc8, V32(0)))
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
-			count = (count + uint(intrinsics.count_ones(transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1)))))
+			count = (count + uint(intrinsics.count_ones(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur)), v1))))))
 			cur = cur[uint(32):]
 		}
 		if (cur < end) {
 			rem1: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(cur)))
-			mask1: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32)))))), v1))
+			mask1: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32)))))), v1)))
 			shift1: u32 = u32((uint(32) - rem1))
 			count = (count + uint(intrinsics.count_ones((mask1 >> shift1))))
 		}
@@ -1653,7 +1682,7 @@ when ODIN_ARCH == .amd64 {
 	@(private)
 	nvol_first_non_ascii_sse2 :: #force_inline proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 #no_bounds_check {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
-		mask: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(start)))
+		mask: u32 = u32(nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(start))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -1664,20 +1693,20 @@ when ODIN_ARCH == .amd64 {
 				ld1: V16 = (^V16)(cur[uint(16):])^
 				ld2: V16 = (^V16)(cur[uint(32):])^
 				ld3: V16 = (^V16)(cur[uint(48):])^
-				if (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(ld, ld1), intrinsics.simd_bit_or(ld2, ld3))) != u32(0)) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb128(ld)
+				if (u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(ld, ld1), intrinsics.simd_bit_or(ld2, ld3)))) != u32(0)) {
+					mask1: u32 = u32(nvol_pmovmskb128(ld))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb128(ld1)
+					mask2: u32 = u32(nvol_pmovmskb128(ld1))
 					if (mask2 != u32(0)) {
 						return cur[uint(16):][uint(intrinsics.count_trailing_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb128(ld2)
+					mask3: u32 = u32(nvol_pmovmskb128(ld2))
 					if (mask3 != u32(0)) {
 						return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb128(ld3)
+					mask4: u32 = u32(nvol_pmovmskb128(ld3))
 					if (mask4 != u32(0)) {
 						return cur[uint(48):][uint(intrinsics.count_trailing_zeros(mask4)):]
 					}
@@ -1686,7 +1715,7 @@ when ODIN_ARCH == .amd64 {
 			}
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
-			mask5: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(cur)))
+			mask5: u32 = u32(nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(cur))))
 			if (mask5 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask5)):]
 			}
@@ -1694,7 +1723,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))
-			mask6: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(cur)))
+			mask6: u32 = u32(nvol_pmovmskb128(intrinsics.unaligned_load((^V16)(cur))))
 			if (mask6 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask6)):]
 			}
@@ -1706,7 +1735,7 @@ when ODIN_ARCH == .amd64 {
 	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
 	nvol_first_non_ascii_avx2 :: #force_inline proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 #no_bounds_check {
 		len_: uint = uint(intrinsics.ptr_sub((^u8)(end), (^u8)(start)))
-		mask: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(start)))
+		mask: u32 = u32(nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(start))))
 		if (mask != u32(0)) {
 			return start[uint(intrinsics.count_trailing_zeros(mask)):]
 		}
@@ -1717,20 +1746,20 @@ when ODIN_ARCH == .amd64 {
 				ld1: V32 = (^V32)(cur[uint(32):])^
 				ld2: V32 = (^V32)(cur[uint(64):])^
 				ld3: V32 = (^V32)(cur[uint(96):])^
-				if (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_or(intrinsics.simd_bit_or(ld, ld1), intrinsics.simd_bit_or(ld2, ld3))) != u32(0)) {
-					mask1: u32 = transmute(u32)nvol_pmovmskb256(ld)
+				if (u32(nvol_pmovmskb256(intrinsics.simd_bit_or(intrinsics.simd_bit_or(ld, ld1), intrinsics.simd_bit_or(ld2, ld3)))) != u32(0)) {
+					mask1: u32 = u32(nvol_pmovmskb256(ld))
 					if (mask1 != u32(0)) {
 						return cur[uint(intrinsics.count_trailing_zeros(mask1)):]
 					}
-					mask2: u32 = transmute(u32)nvol_pmovmskb256(ld1)
+					mask2: u32 = u32(nvol_pmovmskb256(ld1))
 					if (mask2 != u32(0)) {
 						return cur[uint(32):][uint(intrinsics.count_trailing_zeros(mask2)):]
 					}
-					mask3: u32 = transmute(u32)nvol_pmovmskb256(ld2)
+					mask3: u32 = u32(nvol_pmovmskb256(ld2))
 					if (mask3 != u32(0)) {
 						return cur[uint(64):][uint(intrinsics.count_trailing_zeros(mask3)):]
 					}
-					mask4: u32 = transmute(u32)nvol_pmovmskb256(ld3)
+					mask4: u32 = u32(nvol_pmovmskb256(ld3))
 					if (mask4 != u32(0)) {
 						return cur[uint(96):][uint(intrinsics.count_trailing_zeros(mask4)):]
 					}
@@ -1739,7 +1768,7 @@ when ODIN_ARCH == .amd64 {
 			}
 		}
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
-			mask5: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(cur)))
+			mask5: u32 = u32(nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(cur))))
 			if (mask5 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask5)):]
 			}
@@ -1747,7 +1776,7 @@ when ODIN_ARCH == .amd64 {
 		}
 		if (cur < end) {
 			cur = ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))
-			mask6: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(cur)))
+			mask6: u32 = u32(nvol_pmovmskb256(intrinsics.unaligned_load((^V32)(cur))))
 			if (mask6 != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(mask6)):]
 			}
@@ -2055,14 +2084,14 @@ when ODIN_ARCH == .amd64 {
 		max_: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(hend), -int(minh)))
 		cur: [^]u8 = hstart
 		for (cur <= max_) {
-			offs: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), v2)))
+			offs: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), v2))))
 			if (offs != u32(0)) {
 				return (uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(hstart))) + uint(intrinsics.count_trailing_zeros(offs)))
 			}
 			cur = cur[uint(16):]
 		}
 		if (cur < hend) {
-			offs1: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), v2)))
+			offs1: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), v2))))
 			if (offs1 != u32(0)) {
 				return (uint(intrinsics.ptr_sub((^u8)(max_), (^u8)(hstart))) + uint(intrinsics.count_trailing_zeros(offs1)))
 			}
@@ -2082,14 +2111,14 @@ when ODIN_ARCH == .amd64 {
 		max_: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(hend), -int(minh)))
 		cur: [^]u8 = hstart
 		for (cur <= max_) {
-			offs: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), v2)))
+			offs: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), v2))))
 			if (offs != u32(0)) {
 				return (uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(hstart))) + uint(intrinsics.count_trailing_zeros(offs)))
 			}
 			cur = cur[uint(32):]
 		}
 		if (cur < hend) {
-			offs1: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), v2)))
+			offs1: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), v2))))
 			if (offs1 != u32(0)) {
 				return (uint(intrinsics.ptr_sub((^u8)(max_), (^u8)(hstart))) + uint(intrinsics.count_trailing_zeros(offs1)))
 			}
@@ -2109,7 +2138,7 @@ when ODIN_ARCH == .amd64 {
 		max_: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(hend), -int(minh)))
 		cur: [^]u8 = hstart
 		for (cur <= max_) {
-			offs: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), v2)))
+			offs: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), v2))))
 			for (offs != u32(0)) {
 				cand: [^]u8 = cur[uint(intrinsics.count_trailing_zeros(offs)):]
 				if (uint(intrinsics.ptr_sub((^u8)(hend), (^u8)(cand))) < nlen) {
@@ -2128,7 +2157,7 @@ when ODIN_ARCH == .amd64 {
 			}
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(max_))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
-			offs1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), v2))) & tail_mask)
+			offs1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), v2)))) & tail_mask)
 			for (offs1 != u32(0)) {
 				cand1: [^]u8 = max_[uint(intrinsics.count_trailing_zeros(offs1)):]
 				if (uint(intrinsics.ptr_sub((^u8)(hend), (^u8)(cand1))) < nlen) {
@@ -2267,7 +2296,7 @@ when ODIN_ARCH == .amd64 {
 		max_: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(hend), -int(minh)))
 		cur: [^]u8 = hstart
 		for (cur <= max_) {
-			offs: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), v2)))
+			offs: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), v2))))
 			for (offs != u32(0)) {
 				cand: [^]u8 = cur[uint(intrinsics.count_trailing_zeros(offs)):]
 				if (uint(intrinsics.ptr_sub((^u8)(hend), (^u8)(cand))) < nlen) {
@@ -2286,7 +2315,7 @@ when ODIN_ARCH == .amd64 {
 			}
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(max_))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
-			offs1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), v2))) & tail_mask)
+			offs1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), v1), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), v2)))) & tail_mask)
 			for (offs1 != u32(0)) {
 				cand1: [^]u8 = max_[uint(intrinsics.count_trailing_zeros(offs1)):]
 				if (uint(intrinsics.ptr_sub((^u8)(hend), (^u8)(cand1))) < nlen) {
@@ -4055,7 +4084,7 @@ when ODIN_ARCH == .amd64 {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			idx: V16 = intrinsics.simd_bit_and(x, m8f)
 			bit: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x, V16(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4068,7 +4097,7 @@ when ODIN_ARCH == .amd64 {
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x1, V16(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4084,7 +4113,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4095,7 +4124,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4127,7 +4156,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x1, V16(4)))
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx1), nvol_pshufb128(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4144,7 +4173,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V16 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x3, V16(4)))
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx3), nvol_pshufb128(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4162,7 +4191,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4173,7 +4202,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4192,7 +4221,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4203,7 +4232,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4223,7 +4252,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4234,7 +4263,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4256,7 +4285,7 @@ when ODIN_ARCH == .amd64 {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			idx: V16 = intrinsics.simd_bit_and(x, m8f)
 			bit: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x, V16(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4269,7 +4298,7 @@ when ODIN_ARCH == .amd64 {
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x1, V16(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4286,7 +4315,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4297,7 +4326,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4313,7 +4342,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x, c), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x, c), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4324,7 +4353,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x1, c), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x1, c), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4341,7 +4370,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4352,7 +4381,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4370,7 +4399,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4381,7 +4410,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4400,7 +4429,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4411,7 +4440,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4431,7 +4460,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4442,7 +4471,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4463,7 +4492,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4474,7 +4503,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4496,7 +4525,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
 			idx: V16 = intrinsics.simd_bit_and(x, m8f)
 			bit: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x, V16(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx), nvol_pshufb128(tb, intrinsics.simd_sub(idx, m80))), bit), bit)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4510,7 +4539,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos, intrinsics.simd_shr(x1, V16(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta, idx1), nvol_pshufb128(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4527,7 +4556,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x, m0f)), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4539,7 +4568,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(nvol_pshufb128(ut, intrinsics.simd_bit_and(x1, m0f)), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4555,7 +4584,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(x, c))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(x, c)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4567,7 +4596,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(x1, c)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(x1, c))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4584,7 +4613,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4596,7 +4625,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4614,7 +4643,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4626,7 +4655,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4645,7 +4674,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4657,7 +4686,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4677,7 +4706,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4689,7 +4718,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4710,7 +4739,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4722,7 +4751,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4737,7 +4766,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4748,7 +4777,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4764,7 +4793,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4775,7 +4804,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4791,7 +4820,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4803,7 +4832,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4819,7 +4848,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4830,7 +4859,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4847,7 +4876,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4858,7 +4887,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4875,7 +4904,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4887,7 +4916,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4904,7 +4933,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4915,7 +4944,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4933,7 +4962,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4944,7 +4973,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4962,7 +4991,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -4974,7 +5003,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -4992,7 +5021,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5003,7 +5032,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5022,7 +5051,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)), zero))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5033,7 +5062,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5052,7 +5081,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(16))))) {
 			x: V16 = intrinsics.unaligned_load((^V16)(cur))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5064,7 +5093,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V16 = intrinsics.unaligned_load((^V16)(last))
 			intrinsics.unaligned_store((^V16)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5084,7 +5113,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a)
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5095,7 +5124,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a)
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5117,7 +5146,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5128,7 +5157,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5152,7 +5181,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5163,7 +5192,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5189,7 +5218,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5200,7 +5229,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5228,7 +5257,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5239,7 +5268,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5269,7 +5298,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a5))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5280,7 +5309,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a5))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5312,7 +5341,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x1, V16(4)))
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx1), nvol_pshufb128(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5331,7 +5360,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V16 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x3, V16(4)))
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx3), nvol_pshufb128(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5353,7 +5382,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a)
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5366,7 +5395,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a)
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5390,7 +5419,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5403,7 +5432,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5429,7 +5458,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5442,7 +5471,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5470,7 +5499,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5483,7 +5512,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5513,7 +5542,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5526,7 +5555,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5558,7 +5587,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a5))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5571,7 +5600,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a5))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(16))
@@ -5605,7 +5634,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V16 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x1, V16(4)))
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx1), nvol_pshufb128(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5624,7 +5653,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V16 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V16 = nvol_pshufb128(bitpos1, intrinsics.simd_shr(x3, V16(4)))
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb128(ta1, idx3), nvol_pshufb128(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5646,7 +5675,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a)
 			e2: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5659,7 +5688,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a)
 			e21: V16 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5683,7 +5712,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5696,7 +5725,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5722,7 +5751,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5735,7 +5764,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5763,7 +5792,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5776,7 +5805,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5806,7 +5835,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5819,7 +5848,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5851,7 +5880,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i1:])), a5))
 			e2: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -5864,7 +5893,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i1:])), a5))
 			e21: V16 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V16)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb128(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -5887,7 +5916,7 @@ when ODIN_ARCH == .amd64 {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			idx: V32 = intrinsics.simd_bit_and(x, m8f)
 			bit: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x, V32(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5900,7 +5929,7 @@ when ODIN_ARCH == .amd64 {
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x1, V32(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5916,7 +5945,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5927,7 +5956,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5959,7 +5988,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x1, V32(4)))
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx1), nvol_pshufb256(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -5976,7 +6005,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V32 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x3, V32(4)))
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx3), nvol_pshufb256(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -5994,7 +6023,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6005,7 +6034,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6024,7 +6053,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6035,7 +6064,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6055,7 +6084,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6066,7 +6095,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6088,7 +6117,7 @@ when ODIN_ARCH == .amd64 {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			idx: V32 = intrinsics.simd_bit_and(x, m8f)
 			bit: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x, V32(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6101,7 +6130,7 @@ when ODIN_ARCH == .amd64 {
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x1, V32(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6118,7 +6147,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6129,7 +6158,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6145,7 +6174,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x, c), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x, c), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6156,7 +6185,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x1, c), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(x1, c), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6173,7 +6202,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6184,7 +6213,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6202,7 +6231,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6213,7 +6242,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6232,7 +6261,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6243,7 +6272,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6263,7 +6292,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6274,7 +6303,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6295,7 +6324,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6306,7 +6335,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6328,7 +6357,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
 			idx: V32 = intrinsics.simd_bit_and(x, m8f)
 			bit: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x, V32(4)))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx), nvol_pshufb256(tb, intrinsics.simd_sub(idx, m80))), bit), bit)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6342,7 +6371,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos, intrinsics.simd_shr(x1, V32(4)))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta, idx1), nvol_pshufb256(tb, intrinsics.simd_sub(idx1, m80))), bit1), bit1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6359,7 +6388,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x, m0f)), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6371,7 +6400,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(nvol_pshufb256(ut, intrinsics.simd_bit_and(x1, m0f)), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6387,7 +6416,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(x, c))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(x, c)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6399,7 +6428,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(x1, c)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(x1, c))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6416,7 +6445,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6428,7 +6457,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6446,7 +6475,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6458,7 +6487,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6477,7 +6506,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6489,7 +6518,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6509,7 +6538,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6521,7 +6550,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6542,7 +6571,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x, c), intrinsics.simd_lanes_eq(x, c1)), intrinsics.simd_lanes_eq(x, c2)), intrinsics.simd_lanes_eq(x, c3)), intrinsics.simd_lanes_eq(x, c4)), intrinsics.simd_lanes_eq(x, c5))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6554,7 +6583,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(x1, c), intrinsics.simd_lanes_eq(x1, c1)), intrinsics.simd_lanes_eq(x1, c2)), intrinsics.simd_lanes_eq(x1, c3)), intrinsics.simd_lanes_eq(x1, c4)), intrinsics.simd_lanes_eq(x1, c5)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6569,7 +6598,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6580,7 +6609,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6596,7 +6625,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6607,7 +6636,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6623,7 +6652,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6635,7 +6664,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6651,7 +6680,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6662,7 +6691,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6679,7 +6708,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6690,7 +6719,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6707,7 +6736,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6719,7 +6748,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6736,7 +6765,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6747,7 +6776,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6765,7 +6794,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6776,7 +6805,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6794,7 +6823,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6806,7 +6835,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6824,7 +6853,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6835,7 +6864,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6854,7 +6883,7 @@ when ODIN_ARCH == .amd64 {
 		cur: [^]u8 = start
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)), zero))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)), zero)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6865,7 +6894,7 @@ when ODIN_ARCH == .amd64 {
 			overlap: u32 = u32(uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(last))))
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)), zero)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)), zero))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6884,7 +6913,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= ([^]u8)(intrinsics.ptr_offset((^u8)(end), -int(uint(32))))) {
 			x: V32 = intrinsics.unaligned_load((^V32)(cur))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(cur), (^u8)(start))):]), x)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2)))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x, top), x), intrinsics.simd_lanes_eq(x, e)), intrinsics.simd_lanes_eq(x, e1)), intrinsics.simd_lanes_eq(x, e2))))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6896,7 +6925,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			x1: V32 = intrinsics.unaligned_load((^V32)(last))
 			intrinsics.unaligned_store((^V32)(dst[uint(intrinsics.ptr_sub((^u8)(last), (^u8)(start))):]), x1)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2))) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.simd_min(x1, top), x1), intrinsics.simd_lanes_eq(x1, e)), intrinsics.simd_lanes_eq(x1, e1)), intrinsics.simd_lanes_eq(x1, e2)))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return last[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6916,7 +6945,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a)
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6927,7 +6956,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a)
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6949,7 +6978,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6960,7 +6989,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -6984,7 +7013,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -6995,7 +7024,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -7021,7 +7050,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -7032,7 +7061,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -7060,7 +7089,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -7071,7 +7100,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -7101,7 +7130,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a5))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				return cur[uint(intrinsics.count_trailing_zeros(hit)):]
 			}
@@ -7112,7 +7141,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a5))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				return max_[uint(intrinsics.count_trailing_zeros(hit1)):]
 			}
@@ -7144,7 +7173,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x1, V32(4)))
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx1), nvol_pshufb256(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7163,7 +7192,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V32 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x3, V32(4)))
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx3), nvol_pshufb256(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7185,7 +7214,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a)
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7198,7 +7227,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a)
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7222,7 +7251,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7235,7 +7264,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7261,7 +7290,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7274,7 +7303,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7302,7 +7331,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7315,7 +7344,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7345,7 +7374,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7358,7 +7387,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7390,7 +7419,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a5))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7403,7 +7432,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a5))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				intrinsics.unaligned_store((^u64)(out), u64(hit1))
 				intrinsics.unaligned_store((^u64)(out[uint(8):]), u64(32))
@@ -7437,7 +7466,7 @@ when ODIN_ARCH == .amd64 {
 			idx1: V32 = intrinsics.simd_bit_and(x1, m8f)
 			bit1: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x1, V32(4)))
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx1), nvol_pshufb256(tb1, intrinsics.simd_sub(idx1, m80))), bit1), bit1)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7456,7 +7485,7 @@ when ODIN_ARCH == .amd64 {
 			idx3: V32 = intrinsics.simd_bit_and(x3, m8f)
 			bit3: V32 = nvol_pshufb256(bitpos1, intrinsics.simd_shr(x3, V32(4)))
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.simd_bit_and(intrinsics.simd_bit_or(nvol_pshufb256(ta1, idx3), nvol_pshufb256(tb1, intrinsics.simd_sub(idx3, m80))), bit3), bit3)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7478,7 +7507,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a)
 			e2: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b)
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7491,7 +7520,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a)
 			e21: V32 = intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b)
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7515,7 +7544,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7528,7 +7557,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7554,7 +7583,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7567,7 +7596,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7595,7 +7624,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7608,7 +7637,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7638,7 +7667,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7651,7 +7680,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -7683,7 +7712,7 @@ when ODIN_ARCH == .amd64 {
 		for (cur <= max_) {
 			e1: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i1:])), a5))
 			e2: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(cur[i2:])), b5))
-			hit: u32 = transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2))
+			hit: u32 = u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e1, e2)))
 			if (hit != u32(0)) {
 				if visit.visit(visit.ctx, cur, u64(hit)) {
 					return cur
@@ -7696,7 +7725,7 @@ when ODIN_ARCH == .amd64 {
 			tail_mask: u32 = (u32(4294967295) << overlap)
 			e11: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i1:])), a5))
 			e21: V32 = intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_max(intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b1)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b2)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b3)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b4)), intrinsics.simd_lanes_eq(intrinsics.unaligned_load((^V32)(max_[i2:])), b5))
-			hit1: u32 = (transmute(u32)nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21)) & tail_mask)
+			hit1: u32 = (u32(nvol_pmovmskb256(intrinsics.simd_bit_and(e11, e21))) & tail_mask)
 			if (hit1 != u32(0)) {
 				if visit.visit(visit.ctx, max_, u64(hit1)) {
 					return max_
@@ -21251,6 +21280,927 @@ when ODIN_ARCH == .amd64 {
 		return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key)
 	}
 
+	// nvol_fft_complex_batch: the sse2 lanes (4 transforms per pass)
+	@(private)
+	nvol_fft_complex_batch_sse2 :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(3))
+		half: uint = (count << uint(2))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V16 = intrinsics.unaligned_load((^V16)(pi[o:]))
+					y: V16 = intrinsics.unaligned_load((^V16)(pj[o:]))
+					intrinsics.unaligned_store((^V16)(pi[o:]), y)
+					intrinsics.unaligned_store((^V16)(pj[o:]), x)
+					o = (o + uint(16))
+				}
+			}
+			i = (i + uint(1))
+		}
+		neg: V16 = transmute(V16)U32x4((inverse << u32(31)))
+		pos: V16 = transmute(V16)U32x4(((inverse << u32(31)) ~ u32(2147483648)))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(2))
+			ts2: uint = (m << uint(1))
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t1:])))
+					w1i: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t1:][uint(4):]))), neg)
+					w2r: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t2:])))
+					w2i: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t2:][uint(4):]))), neg)
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V16 = intrinsics.unaligned_load((^V16)(q0))
+						a0i: V16 = intrinsics.unaligned_load((^V16)(q0[half:]))
+						a1r: V16 = intrinsics.unaligned_load((^V16)(q1))
+						a1i: V16 = intrinsics.unaligned_load((^V16)(q1[half:]))
+						a2r: V16 = intrinsics.unaligned_load((^V16)(q2))
+						a2i: V16 = intrinsics.unaligned_load((^V16)(q2[half:]))
+						a3r: V16 = intrinsics.unaligned_load((^V16)(q3))
+						a3i: V16 = intrinsics.unaligned_load((^V16)(q3[half:]))
+						t1r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1r, transmute(F32x4)w1r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1i, transmute(F32x4)w1i))
+						t1i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1r, transmute(F32x4)w1i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1i, transmute(F32x4)w1r))
+						t3r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3r, transmute(F32x4)w1r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3i, transmute(F32x4)w1i))
+						t3i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3r, transmute(F32x4)w1i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3i, transmute(F32x4)w1r))
+						b0r: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a0r, transmute(F32x4)t1r)
+						b0i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a0i, transmute(F32x4)t1i)
+						b1r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a0r, transmute(F32x4)t1r)
+						b1i: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a0i, transmute(F32x4)t1i)
+						b2r: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a2r, transmute(F32x4)t3r)
+						b2i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a2i, transmute(F32x4)t3i)
+						b3r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a2r, transmute(F32x4)t3r)
+						b3i: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a2i, transmute(F32x4)t3i)
+						ur: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2r, transmute(F32x4)w2r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2i, transmute(F32x4)w2i))
+						ui: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2r, transmute(F32x4)w2i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2i, transmute(F32x4)w2r))
+						xr: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3r, transmute(F32x4)w2r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3i, transmute(F32x4)w2i))
+						xi: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3r, transmute(F32x4)w2i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3i, transmute(F32x4)w2r))
+						vr: V16 = intrinsics.simd_bit_xor(xi, neg)
+						vi: V16 = intrinsics.simd_bit_xor(xr, pos)
+						intrinsics.unaligned_store((^V16)(q0), transmute(V16)intrinsics.simd_add(transmute(F32x4)b0r, transmute(F32x4)ur))
+						intrinsics.unaligned_store((^V16)(q0[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)b0i, transmute(F32x4)ui))
+						intrinsics.unaligned_store((^V16)(q2), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b0r, transmute(F32x4)ur))
+						intrinsics.unaligned_store((^V16)(q2[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b0i, transmute(F32x4)ui))
+						intrinsics.unaligned_store((^V16)(q1), transmute(V16)intrinsics.simd_add(transmute(F32x4)b1r, transmute(F32x4)vr))
+						intrinsics.unaligned_store((^V16)(q1[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)b1i, transmute(F32x4)vi))
+						intrinsics.unaligned_store((^V16)(q3), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b1r, transmute(F32x4)vr))
+						intrinsics.unaligned_store((^V16)(q3[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b1i, transmute(F32x4)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t:])))
+					wi: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t:][uint(4):]))), neg)
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V16 = intrinsics.unaligned_load((^V16)(qb))
+						bi: V16 = intrinsics.unaligned_load((^V16)(qb[half:]))
+						tr: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)br, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)bi, transmute(F32x4)wi))
+						ti: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)br, transmute(F32x4)wi), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)bi, transmute(F32x4)wr))
+						ar: V16 = intrinsics.unaligned_load((^V16)(qa))
+						ai: V16 = intrinsics.unaligned_load((^V16)(qa[half:]))
+						intrinsics.unaligned_store((^V16)(qa), transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)tr))
+						intrinsics.unaligned_store((^V16)(qa[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ai, transmute(F32x4)ti))
+						intrinsics.unaligned_store((^V16)(qb), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)tr))
+						intrinsics.unaligned_store((^V16)(qb[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai, transmute(F32x4)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_fft_complex_batch: the avx2 lanes (8 transforms per pass)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_fft_complex_batch_avx2 :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(3))
+		half: uint = (count << uint(2))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V32 = intrinsics.unaligned_load((^V32)(pi[o:]))
+					y: V32 = intrinsics.unaligned_load((^V32)(pj[o:]))
+					intrinsics.unaligned_store((^V32)(pi[o:]), y)
+					intrinsics.unaligned_store((^V32)(pj[o:]), x)
+					o = (o + uint(32))
+				}
+			}
+			i = (i + uint(1))
+		}
+		neg: V32 = transmute(V32)U32x8((inverse << u32(31)))
+		pos: V32 = transmute(V32)U32x8(((inverse << u32(31)) ~ u32(2147483648)))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(2))
+			ts2: uint = (m << uint(1))
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t1:])))
+					w1i: V32 = intrinsics.simd_bit_xor(transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t1:][uint(4):]))), neg)
+					w2r: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t2:])))
+					w2i: V32 = intrinsics.simd_bit_xor(transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t2:][uint(4):]))), neg)
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V32 = intrinsics.unaligned_load((^V32)(q0))
+						a0i: V32 = intrinsics.unaligned_load((^V32)(q0[half:]))
+						a1r: V32 = intrinsics.unaligned_load((^V32)(q1))
+						a1i: V32 = intrinsics.unaligned_load((^V32)(q1[half:]))
+						a2r: V32 = intrinsics.unaligned_load((^V32)(q2))
+						a2i: V32 = intrinsics.unaligned_load((^V32)(q2[half:]))
+						a3r: V32 = intrinsics.unaligned_load((^V32)(q3))
+						a3i: V32 = intrinsics.unaligned_load((^V32)(q3[half:]))
+						t1r: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a1r, transmute(F32x8)w1r), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a1i, transmute(F32x8)w1i))
+						t1i: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a1r, transmute(F32x8)w1i), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a1i, transmute(F32x8)w1r))
+						t3r: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a3r, transmute(F32x8)w1r), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a3i, transmute(F32x8)w1i))
+						t3i: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a3r, transmute(F32x8)w1i), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)a3i, transmute(F32x8)w1r))
+						b0r: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)a0r, transmute(F32x8)t1r)
+						b0i: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)a0i, transmute(F32x8)t1i)
+						b1r: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)a0r, transmute(F32x8)t1r)
+						b1i: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)a0i, transmute(F32x8)t1i)
+						b2r: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)a2r, transmute(F32x8)t3r)
+						b2i: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)a2i, transmute(F32x8)t3i)
+						b3r: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)a2r, transmute(F32x8)t3r)
+						b3i: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)a2i, transmute(F32x8)t3i)
+						ur: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b2r, transmute(F32x8)w2r), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b2i, transmute(F32x8)w2i))
+						ui: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b2r, transmute(F32x8)w2i), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b2i, transmute(F32x8)w2r))
+						xr: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b3r, transmute(F32x8)w2r), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b3i, transmute(F32x8)w2i))
+						xi: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b3r, transmute(F32x8)w2i), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)b3i, transmute(F32x8)w2r))
+						vr: V32 = intrinsics.simd_bit_xor(xi, neg)
+						vi: V32 = intrinsics.simd_bit_xor(xr, pos)
+						intrinsics.unaligned_store((^V32)(q0), transmute(V32)intrinsics.simd_add(transmute(F32x8)b0r, transmute(F32x8)ur))
+						intrinsics.unaligned_store((^V32)(q0[half:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)b0i, transmute(F32x8)ui))
+						intrinsics.unaligned_store((^V32)(q2), transmute(V32)intrinsics.simd_sub(transmute(F32x8)b0r, transmute(F32x8)ur))
+						intrinsics.unaligned_store((^V32)(q2[half:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)b0i, transmute(F32x8)ui))
+						intrinsics.unaligned_store((^V32)(q1), transmute(V32)intrinsics.simd_add(transmute(F32x8)b1r, transmute(F32x8)vr))
+						intrinsics.unaligned_store((^V32)(q1[half:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)b1i, transmute(F32x8)vi))
+						intrinsics.unaligned_store((^V32)(q3), transmute(V32)intrinsics.simd_sub(transmute(F32x8)b1r, transmute(F32x8)vr))
+						intrinsics.unaligned_store((^V32)(q3[half:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)b1i, transmute(F32x8)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t:])))
+					wi: V32 = intrinsics.simd_bit_xor(transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(twiddle[t:][uint(4):]))), neg)
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V32 = intrinsics.unaligned_load((^V32)(qb))
+						bi: V32 = intrinsics.unaligned_load((^V32)(qb[half:]))
+						tr: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)br, transmute(F32x8)wr), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)bi, transmute(F32x8)wi))
+						ti: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)br, transmute(F32x8)wi), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)bi, transmute(F32x8)wr))
+						ar: V32 = intrinsics.unaligned_load((^V32)(qa))
+						ai: V32 = intrinsics.unaligned_load((^V32)(qa[half:]))
+						intrinsics.unaligned_store((^V32)(qa), transmute(V32)intrinsics.simd_add(transmute(F32x8)ar, transmute(F32x8)tr))
+						intrinsics.unaligned_store((^V32)(qa[half:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)ai, transmute(F32x8)ti))
+						intrinsics.unaligned_store((^V32)(qb), transmute(V32)intrinsics.simd_sub(transmute(F32x8)ar, transmute(F32x8)tr))
+						intrinsics.unaligned_store((^V32)(qb[half:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)ai, transmute(F32x8)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(32))
+		}
+		return uint(0)
+	}
+
+	// count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0.
+	@(private) nvol_fft_complex_batch_ptr: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_resolve
+	@(private) nvol_fft_complex_batch_resolve :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint {
+		f: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_sse2
+		if nvol_cpu_avx2() { f = nvol_fft_complex_batch_avx2 }
+		nvol_fft_complex_batch_ptr = f
+		return f(data, m, count, reverse, twiddle, inverse)
+	}
+	nvol_fft_complex_batch :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return nvol_fft_complex_batch_ptr(data, m, count, reverse, twiddle, inverse) }
+
+	// nvol_conv13_f32: the sse2 lanes (4 outputs per vector)
+	@(private)
+	nvol_conv13_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(2))
+		width: uint = (w << uint(2))
+		zero: V16 = transmute(V16)U32x4(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				acc: V16 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(4):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(4):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(8):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(8):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(12):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(12):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(16):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(16):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(20):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(20):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(24):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(24):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(28):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(28):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(32):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(32):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(36):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(36):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(40):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(40):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(44):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(44):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(48):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(48):]))))
+					s = (s + pitch)
+					t = (t + uint(52))
+					dy = (dy + uint(1))
+				}
+				intrinsics.unaligned_store((^V16)(out[(orow + x):]), acc)
+				x = (x + uint(16))
+			}
+			srow = (srow + pitch)
+			orow = (orow + width)
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// nvol_conv13_f32: the avx2 lanes (8 outputs per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_conv13_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(2))
+		width: uint = (w << uint(2))
+		zero: V32 = transmute(V32)U32x8(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				acc: V32 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(4):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(4):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(8):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(8):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(12):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(12):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(16):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(16):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(20):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(20):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(24):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(24):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(28):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(28):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(32):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(32):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(36):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(36):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(40):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(40):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(44):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(44):]))))
+					acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(48):]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(p[uint(48):]))))
+					s = (s + pitch)
+					t = (t + uint(52))
+					dy = (dy + uint(1))
+				}
+				intrinsics.unaligned_store((^V32)(out[(orow + x):]), acc)
+				x = (x + uint(32))
+			}
+			srow = (srow + pitch)
+			orow = (orow + width)
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0.
+	@(private) nvol_conv13_f32_ptr: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_f32_resolve
+	@(private) nvol_conv13_f32_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_conv13_f32_avx2 }
+		nvol_conv13_f32_ptr = f
+		return f(out, src, taps, w, h)
+	}
+	nvol_conv13_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return nvol_conv13_f32_ptr(out, src, taps, w, h) }
+
+	// nvol_fft_complex_batch_q15: the sse2 lanes (8 transforms per pass)
+	@(private)
+	nvol_fft_complex_batch_q15_sse2 :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(2))
+		half: uint = (count << uint(1))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V16 = intrinsics.unaligned_load((^V16)(pi[o:]))
+					y: V16 = intrinsics.unaligned_load((^V16)(pj[o:]))
+					intrinsics.unaligned_store((^V16)(pi[o:]), y)
+					intrinsics.unaligned_store((^V16)(pj[o:]), x)
+					o = (o + uint(16))
+				}
+			}
+			i = (i + uint(1))
+		}
+		flip: u32 = (inverse * u32(65535))
+		s_neg: V16 = transmute(V16)I16x8(i16(u16(flip)))
+		s_pos: V16 = transmute(V16)I16x8(i16(u16((flip ~ u32(65535)))))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(1))
+			ts2: uint = m
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t1:]))))))
+					w1i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t1:][uint(2):]))) ~ flip) + inverse))))
+					w2r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t2:]))))))
+					w2i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t2:][uint(2):]))) ~ flip) + inverse))))
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0)), U16x8(2))
+						a0i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0[half:])), U16x8(2))
+						a1r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1)), U16x8(2))
+						a1i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1[half:])), U16x8(2))
+						a2r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2)), U16x8(2))
+						a2i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2[half:])), U16x8(2))
+						a3r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3)), U16x8(2))
+						a3i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3[half:])), U16x8(2))
+						t1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a1r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a1i, transmute(I16x8)w1i))
+						t1i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a1r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a1i, transmute(I16x8)w1r))
+						t3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a3r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a3i, transmute(I16x8)w1i))
+						t3i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a3r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)a3i, transmute(I16x8)w1r))
+						b0r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b0i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b1i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b2r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b2i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						b3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b3i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						ur: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b2r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b2i, transmute(I16x8)w2i))
+						ui: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b2r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b2i, transmute(I16x8)w2r))
+						xr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b3r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b3i, transmute(I16x8)w2i))
+						xi: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b3r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)b3i, transmute(I16x8)w2r))
+						vr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xi, s_neg), transmute(I16x8)s_neg)
+						vi: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xr, s_pos), transmute(I16x8)s_pos)
+						intrinsics.unaligned_store((^V16)(q0), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q0[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q2), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q2[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q1), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q1[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1i, transmute(I16x8)vi))
+						intrinsics.unaligned_store((^V16)(q3), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q3[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1i, transmute(I16x8)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t:]))))))
+					wi: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t:][uint(2):]))) ~ flip) + inverse))))
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb)), U16x8(1))
+						bi: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb[half:])), U16x8(1))
+						tr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)br, transmute(I16x8)wr), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)bi, transmute(I16x8)wi))
+						ti: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)br, transmute(I16x8)wi), transmute(I16x8)transmute(V16)nvol_mulhrs_sse2(transmute(I16x8)bi, transmute(I16x8)wr))
+						ar: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa)), U16x8(1))
+						ai: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa[half:])), U16x8(1))
+						intrinsics.unaligned_store((^V16)(qa), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qa[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ai, transmute(I16x8)ti))
+						intrinsics.unaligned_store((^V16)(qb), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qb[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ai, transmute(I16x8)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_fft_complex_batch_q15: the ssse3 lanes (8 transforms per pass)
+	@(private, enable_target_feature="ssse3")
+	nvol_fft_complex_batch_q15_ssse3 :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(2))
+		half: uint = (count << uint(1))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V16 = intrinsics.unaligned_load((^V16)(pi[o:]))
+					y: V16 = intrinsics.unaligned_load((^V16)(pj[o:]))
+					intrinsics.unaligned_store((^V16)(pi[o:]), y)
+					intrinsics.unaligned_store((^V16)(pj[o:]), x)
+					o = (o + uint(16))
+				}
+			}
+			i = (i + uint(1))
+		}
+		flip: u32 = (inverse * u32(65535))
+		s_neg: V16 = transmute(V16)I16x8(i16(u16(flip)))
+		s_pos: V16 = transmute(V16)I16x8(i16(u16((flip ~ u32(65535)))))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(1))
+			ts2: uint = m
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t1:]))))))
+					w1i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t1:][uint(2):]))) ~ flip) + inverse))))
+					w2r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t2:]))))))
+					w2i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t2:][uint(2):]))) ~ flip) + inverse))))
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0)), U16x8(2))
+						a0i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0[half:])), U16x8(2))
+						a1r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1)), U16x8(2))
+						a1i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1[half:])), U16x8(2))
+						a2r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2)), U16x8(2))
+						a2i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2[half:])), U16x8(2))
+						a3r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3)), U16x8(2))
+						a3i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3[half:])), U16x8(2))
+						t1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a1r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a1i, transmute(I16x8)w1i))
+						t1i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a1r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a1i, transmute(I16x8)w1r))
+						t3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a3r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a3i, transmute(I16x8)w1i))
+						t3i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a3r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)a3i, transmute(I16x8)w1r))
+						b0r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b0i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b1i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b2r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b2i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						b3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b3i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						ur: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b2r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b2i, transmute(I16x8)w2i))
+						ui: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b2r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b2i, transmute(I16x8)w2r))
+						xr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b3r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b3i, transmute(I16x8)w2i))
+						xi: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b3r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)b3i, transmute(I16x8)w2r))
+						vr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xi, s_neg), transmute(I16x8)s_neg)
+						vi: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xr, s_pos), transmute(I16x8)s_pos)
+						intrinsics.unaligned_store((^V16)(q0), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q0[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q2), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q2[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q1), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q1[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1i, transmute(I16x8)vi))
+						intrinsics.unaligned_store((^V16)(q3), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q3[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1i, transmute(I16x8)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t:]))))))
+					wi: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t:][uint(2):]))) ~ flip) + inverse))))
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb)), U16x8(1))
+						bi: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb[half:])), U16x8(1))
+						tr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)br, transmute(I16x8)wr), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)bi, transmute(I16x8)wi))
+						ti: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)br, transmute(I16x8)wi), transmute(I16x8)transmute(V16)nvol_pmulhrsw128(transmute(I16x8)bi, transmute(I16x8)wr))
+						ar: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa)), U16x8(1))
+						ai: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa[half:])), U16x8(1))
+						intrinsics.unaligned_store((^V16)(qa), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qa[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ai, transmute(I16x8)ti))
+						intrinsics.unaligned_store((^V16)(qb), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qb[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ai, transmute(I16x8)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_fft_complex_batch_q15: the avx2 lanes (16 transforms per pass)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_fft_complex_batch_q15_avx2 :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(2))
+		half: uint = (count << uint(1))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V32 = intrinsics.unaligned_load((^V32)(pi[o:]))
+					y: V32 = intrinsics.unaligned_load((^V32)(pj[o:]))
+					intrinsics.unaligned_store((^V32)(pi[o:]), y)
+					intrinsics.unaligned_store((^V32)(pj[o:]), x)
+					o = (o + uint(32))
+				}
+			}
+			i = (i + uint(1))
+		}
+		flip: u32 = (inverse * u32(65535))
+		s_neg: V32 = transmute(V32)I16x16(i16(u16(flip)))
+		s_pos: V32 = transmute(V32)I16x16(i16(u16((flip ~ u32(65535)))))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(1))
+			ts2: uint = m
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V32 = transmute(V32)I16x16(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t1:]))))))
+					w1i: V32 = transmute(V32)I16x16(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t1:][uint(2):]))) ~ flip) + inverse))))
+					w2r: V32 = transmute(V32)I16x16(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t2:]))))))
+					w2i: V32 = transmute(V32)I16x16(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t2:][uint(2):]))) ~ flip) + inverse))))
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q0)), U16x16(2))
+						a0i: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q0[half:])), U16x16(2))
+						a1r: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q1)), U16x16(2))
+						a1i: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q1[half:])), U16x16(2))
+						a2r: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q2)), U16x16(2))
+						a2i: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q2[half:])), U16x16(2))
+						a3r: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q3)), U16x16(2))
+						a3i: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(q3[half:])), U16x16(2))
+						t1r: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a1r, transmute(I16x16)w1r), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a1i, transmute(I16x16)w1i))
+						t1i: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a1r, transmute(I16x16)w1i), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a1i, transmute(I16x16)w1r))
+						t3r: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a3r, transmute(I16x16)w1r), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a3i, transmute(I16x16)w1i))
+						t3i: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a3r, transmute(I16x16)w1i), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)a3i, transmute(I16x16)w1r))
+						b0r: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)a0r, transmute(I16x16)t1r)
+						b0i: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)a0i, transmute(I16x16)t1i)
+						b1r: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)a0r, transmute(I16x16)t1r)
+						b1i: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)a0i, transmute(I16x16)t1i)
+						b2r: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)a2r, transmute(I16x16)t3r)
+						b2i: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)a2i, transmute(I16x16)t3i)
+						b3r: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)a2r, transmute(I16x16)t3r)
+						b3i: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)a2i, transmute(I16x16)t3i)
+						ur: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b2r, transmute(I16x16)w2r), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b2i, transmute(I16x16)w2i))
+						ui: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b2r, transmute(I16x16)w2i), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b2i, transmute(I16x16)w2r))
+						xr: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b3r, transmute(I16x16)w2r), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b3i, transmute(I16x16)w2i))
+						xi: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b3r, transmute(I16x16)w2i), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)b3i, transmute(I16x16)w2r))
+						vr: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)intrinsics.simd_bit_xor(xi, s_neg), transmute(I16x16)s_neg)
+						vi: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)intrinsics.simd_bit_xor(xr, s_pos), transmute(I16x16)s_pos)
+						intrinsics.unaligned_store((^V32)(q0), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)b0r, transmute(I16x16)ur))
+						intrinsics.unaligned_store((^V32)(q0[half:]), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)b0i, transmute(I16x16)ui))
+						intrinsics.unaligned_store((^V32)(q2), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)b0r, transmute(I16x16)ur))
+						intrinsics.unaligned_store((^V32)(q2[half:]), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)b0i, transmute(I16x16)ui))
+						intrinsics.unaligned_store((^V32)(q1), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)b1r, transmute(I16x16)vr))
+						intrinsics.unaligned_store((^V32)(q1[half:]), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)b1i, transmute(I16x16)vi))
+						intrinsics.unaligned_store((^V32)(q3), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)b1r, transmute(I16x16)vr))
+						intrinsics.unaligned_store((^V32)(q3[half:]), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)b1i, transmute(I16x16)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V32 = transmute(V32)I16x16(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t:]))))))
+					wi: V32 = transmute(V32)I16x16(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t:][uint(2):]))) ~ flip) + inverse))))
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(qb)), U16x16(1))
+						bi: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(qb[half:])), U16x16(1))
+						tr: V32 = transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)br, transmute(I16x16)wr), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)bi, transmute(I16x16)wi))
+						ti: V32 = transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)br, transmute(I16x16)wi), transmute(I16x16)transmute(V32)nvol_pmulhrsw256(transmute(I16x16)bi, transmute(I16x16)wr))
+						ar: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(qa)), U16x16(1))
+						ai: V32 = transmute(V32)intrinsics.simd_shr(transmute(I16x16)intrinsics.unaligned_load((^V32)(qa[half:])), U16x16(1))
+						intrinsics.unaligned_store((^V32)(qa), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)ar, transmute(I16x16)tr))
+						intrinsics.unaligned_store((^V32)(qa[half:]), transmute(V32)intrinsics.simd_saturating_add(transmute(I16x16)ai, transmute(I16x16)ti))
+						intrinsics.unaligned_store((^V32)(qb), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)ar, transmute(I16x16)tr))
+						intrinsics.unaligned_store((^V32)(qb[half:]), transmute(V32)intrinsics.simd_saturating_sub(transmute(I16x16)ai, transmute(I16x16)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(32))
+		}
+		return uint(0)
+	}
+
+	// count complex Q15 (i16) transforms of size m at once, in place, planar batch layout (per element: count real parts, then count imaginary parts), scaled by 1/m; the same bits on every ISA. count a multiple of 16; reverse m u32; twiddle m/2 complex i16 in [-32767, 32767]; inverse 0 forward or 1 inverse. Returns 0.
+	@(private) nvol_fft_complex_batch_q15_ptr: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_q15_resolve
+	@(private) nvol_fft_complex_batch_q15_resolve :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint {
+		f: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_q15_sse2
+		if nvol_cpu_ssse3() { f = nvol_fft_complex_batch_q15_ssse3 }
+		if nvol_cpu_avx2() { f = nvol_fft_complex_batch_q15_avx2 }
+		nvol_fft_complex_batch_q15_ptr = f
+		return f(data, m, count, reverse, twiddle, inverse)
+	}
+	nvol_fft_complex_batch_q15 :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return nvol_fft_complex_batch_q15_ptr(data, m, count, reverse, twiddle, inverse) }
+
+	// nvol_conv13_q15: the sse2 lanes (8 outputs per pass)
+	@(private)
+	nvol_conv13_q15_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(1))
+		width: uint = (w << uint(1))
+		zero: V16 = transmute(V16)U32x4(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				lo: V16 = zero
+				hi: V16 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					c0: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):][uint(2):]))
+					av0: V16 = intrinsics.unaligned_load((^V16)(p))
+					tv0: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q)))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv0))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv0))
+					c1: V16 = intrinsics.unaligned_load((^V16)(p[uint(4):][uint(2):]))
+					av1: V16 = intrinsics.unaligned_load((^V16)(p[uint(4):]))
+					tv1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(4):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv1))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv1))
+					c2: V16 = intrinsics.unaligned_load((^V16)(p[uint(8):][uint(2):]))
+					av2: V16 = intrinsics.unaligned_load((^V16)(p[uint(8):]))
+					tv2: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(8):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv2))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv2))
+					c3: V16 = intrinsics.unaligned_load((^V16)(p[uint(12):][uint(2):]))
+					av3: V16 = intrinsics.unaligned_load((^V16)(p[uint(12):]))
+					tv3: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(12):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv3))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv3))
+					c4: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):][uint(2):]))
+					av4: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+					tv4: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(16):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv4))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv4))
+					c5: V16 = intrinsics.unaligned_load((^V16)(p[uint(20):][uint(2):]))
+					av5: V16 = intrinsics.unaligned_load((^V16)(p[uint(20):]))
+					tv5: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(20):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv5))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv5))
+					av6: V16 = intrinsics.unaligned_load((^V16)(p[uint(24):]))
+					tv6: V16 = transmute(V16)U32x4(u32(intrinsics.unaligned_load((^u16)(q[uint(24):]))))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)tv6))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_pmaddwd128(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)tv6))
+					s = (s + pitch)
+					t = (t + uint(26))
+					dy = (dy + uint(1))
+				}
+				o: [^]u8 = out[(orow + (x << uint(1))):]
+				intrinsics.unaligned_store((^V16)(o), lo)
+				intrinsics.unaligned_store((^V16)(o[uint(16):]), hi)
+				x = (x + uint(16))
+			}
+			srow = (srow + pitch)
+			orow = (orow + (w << uint(2)))
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// nvol_conv13_q15: the avx2 lanes (16 outputs per pass)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_conv13_q15_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(1))
+		width: uint = (w << uint(1))
+		zero: V32 = transmute(V32)U32x8(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				lo: V32 = zero
+				hi: V32 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					c0: V32 = intrinsics.unaligned_load((^V32)(p[uint(0):][uint(2):]))
+					av0: V32 = intrinsics.unaligned_load((^V32)(p))
+					tv0: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q)))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av0, transmute(I16x16)c0, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv0))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av0, transmute(I16x16)c0, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv0))
+					c1: V32 = intrinsics.unaligned_load((^V32)(p[uint(4):][uint(2):]))
+					av1: V32 = intrinsics.unaligned_load((^V32)(p[uint(4):]))
+					tv1: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(4):])))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av1, transmute(I16x16)c1, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv1))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av1, transmute(I16x16)c1, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv1))
+					c2: V32 = intrinsics.unaligned_load((^V32)(p[uint(8):][uint(2):]))
+					av2: V32 = intrinsics.unaligned_load((^V32)(p[uint(8):]))
+					tv2: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(8):])))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av2, transmute(I16x16)c2, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv2))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av2, transmute(I16x16)c2, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv2))
+					c3: V32 = intrinsics.unaligned_load((^V32)(p[uint(12):][uint(2):]))
+					av3: V32 = intrinsics.unaligned_load((^V32)(p[uint(12):]))
+					tv3: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(12):])))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av3, transmute(I16x16)c3, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv3))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av3, transmute(I16x16)c3, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv3))
+					c4: V32 = intrinsics.unaligned_load((^V32)(p[uint(16):][uint(2):]))
+					av4: V32 = intrinsics.unaligned_load((^V32)(p[uint(16):]))
+					tv4: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(16):])))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av4, transmute(I16x16)c4, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv4))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av4, transmute(I16x16)c4, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv4))
+					c5: V32 = intrinsics.unaligned_load((^V32)(p[uint(20):][uint(2):]))
+					av5: V32 = intrinsics.unaligned_load((^V32)(p[uint(20):]))
+					tv5: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(q[uint(20):])))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av5, transmute(I16x16)c5, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv5))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av5, transmute(I16x16)c5, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv5))
+					av6: V32 = intrinsics.unaligned_load((^V32)(p[uint(24):]))
+					tv6: V32 = transmute(V32)U32x8(u32(intrinsics.unaligned_load((^u16)(q[uint(24):]))))
+					lo = transmute(V32)intrinsics.simd_add(transmute(U32x8)lo, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av6, transmute(I16x16)zero, 0, 16, 1, 17, 2, 18, 3, 19, 8, 24, 9, 25, 10, 26, 11, 27), transmute(I16x16)tv6))
+					hi = transmute(V32)intrinsics.simd_add(transmute(U32x8)hi, transmute(U32x8)transmute(V32)nvol_pmaddwd256(transmute(I16x16)transmute(V32)intrinsics.simd_shuffle(transmute(I16x16)av6, transmute(I16x16)zero, 4, 20, 5, 21, 6, 22, 7, 23, 12, 28, 13, 29, 14, 30, 15, 31), transmute(I16x16)tv6))
+					s = (s + pitch)
+					t = (t + uint(26))
+					dy = (dy + uint(1))
+				}
+				o: [^]u8 = out[(orow + (x << uint(1))):]
+				intrinsics.unaligned_store((^V32)(o), intrinsics.simd_shuffle(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47))
+				intrinsics.unaligned_store((^V32)(o[uint(32):]), intrinsics.simd_shuffle(lo, hi, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63))
+				x = (x + uint(32))
+			}
+			srow = (srow + pitch)
+			orow = (orow + (w << uint(2)))
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0.
+	@(private) nvol_conv13_q15_ptr: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_q15_resolve
+	@(private) nvol_conv13_q15_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_q15_sse2
+		if nvol_cpu_avx2() { f = nvol_conv13_q15_avx2 }
+		nvol_conv13_q15_ptr = f
+		return f(out, src, taps, w, h)
+	}
+	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return nvol_conv13_q15_ptr(out, src, taps, w, h) }
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -21279,15 +22229,26 @@ when ODIN_ARCH == .amd64 {
 		nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = nvol_xchacha20_poly1305_ietf_encrypt_core_resolve
 		nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve
 		nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve
+		nvol_fft_complex_batch_ptr = nvol_fft_complex_batch_resolve
+		nvol_conv13_f32_ptr = nvol_conv13_f32_resolve
+		nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve
+		nvol_conv13_q15_ptr = nvol_conv13_q15_resolve
 	}
 } else when ODIN_ARCH == .arm64 {
 	@(private, default_calling_convention = "none")
 	foreign _ {
-		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1 :: proc(a, b: V16) -> V16 ---
+		// core:simd/arm's exact types (see the x86 note on redeclarations); nvol_tbl1 wraps it
+		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1_raw :: proc(t: I8x16, idx: V16) -> I8x16 ---
 		@(link_name = "llvm.aarch64.neon.addp.v16i8")       nvol_addp :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
+		@(link_name = "llvm.aarch64.neon.sqrdmulh.v8i16") nvol_sqrdmulh16 :: proc(a, b: I16x8) -> I16x8 ---
+		@(link_name = "llvm.aarch64.neon.smull.v4i32")   nvol_smull16 :: proc(a, b: I16x4) -> I32x4 ---
+		@(link_name = "llvm.aarch64.neon.addp.v4i32")    nvol_addp32 :: proc(a, b: I32x4) -> I32x4 ---
+	}
+	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
 
 	@(private, rodata) NVOL_TBL_RANK := [256]u8{55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 56, 32, 31, 30, 29, 28, 255, 148, 164, 149, 136, 160, 155, 173, 221, 222, 134, 122, 232, 202, 215, 224, 208, 220, 204, 187, 183, 179, 177, 168, 178, 200, 226, 195, 154, 184, 174, 126, 120, 191, 157, 194, 170, 189, 162, 161, 150, 193, 142, 137, 171, 176, 185, 167, 186, 112, 175, 192, 188, 156, 140, 143, 123, 133, 128, 147, 138, 146, 114, 223, 151, 249, 216, 238, 236, 253, 227, 218, 230, 247, 135, 180, 241, 233, 246, 244, 231, 139, 245, 243, 251, 235, 201, 196, 240, 214, 152, 182, 205, 181, 127, 27, 212, 211, 210, 213, 228, 197, 169, 159, 131, 172, 105, 80, 98, 96, 97, 81, 207, 145, 116, 115, 144, 130, 153, 121, 107, 132, 109, 110, 124, 111, 82, 108, 118, 141, 113, 129, 119, 125, 165, 117, 92, 106, 83, 72, 99, 93, 65, 79, 166, 237, 163, 199, 190, 225, 209, 203, 198, 217, 219, 206, 234, 248, 158, 239, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}
@@ -30804,6 +31765,401 @@ when ODIN_ARCH == .amd64 {
 	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce.
 	nvol_xchacha20_poly1305_ietf_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
 		return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key)
+	}
+
+	// nvol_fft_complex_batch: the neon lanes (4 transforms per pass)
+	@(private)
+	nvol_fft_complex_batch_neon :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(3))
+		half: uint = (count << uint(2))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V16 = intrinsics.unaligned_load((^V16)(pi[o:]))
+					y: V16 = intrinsics.unaligned_load((^V16)(pj[o:]))
+					intrinsics.unaligned_store((^V16)(pi[o:]), y)
+					intrinsics.unaligned_store((^V16)(pj[o:]), x)
+					o = (o + uint(16))
+				}
+			}
+			i = (i + uint(1))
+		}
+		neg: V16 = transmute(V16)U32x4((inverse << u32(31)))
+		pos: V16 = transmute(V16)U32x4(((inverse << u32(31)) ~ u32(2147483648)))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(2))
+			ts2: uint = (m << uint(1))
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t1:])))
+					w1i: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t1:][uint(4):]))), neg)
+					w2r: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t2:])))
+					w2i: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t2:][uint(4):]))), neg)
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V16 = intrinsics.unaligned_load((^V16)(q0))
+						a0i: V16 = intrinsics.unaligned_load((^V16)(q0[half:]))
+						a1r: V16 = intrinsics.unaligned_load((^V16)(q1))
+						a1i: V16 = intrinsics.unaligned_load((^V16)(q1[half:]))
+						a2r: V16 = intrinsics.unaligned_load((^V16)(q2))
+						a2i: V16 = intrinsics.unaligned_load((^V16)(q2[half:]))
+						a3r: V16 = intrinsics.unaligned_load((^V16)(q3))
+						a3i: V16 = intrinsics.unaligned_load((^V16)(q3[half:]))
+						t1r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1r, transmute(F32x4)w1r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1i, transmute(F32x4)w1i))
+						t1i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1r, transmute(F32x4)w1i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a1i, transmute(F32x4)w1r))
+						t3r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3r, transmute(F32x4)w1r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3i, transmute(F32x4)w1i))
+						t3i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3r, transmute(F32x4)w1i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)a3i, transmute(F32x4)w1r))
+						b0r: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a0r, transmute(F32x4)t1r)
+						b0i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a0i, transmute(F32x4)t1i)
+						b1r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a0r, transmute(F32x4)t1r)
+						b1i: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a0i, transmute(F32x4)t1i)
+						b2r: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a2r, transmute(F32x4)t3r)
+						b2i: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)a2i, transmute(F32x4)t3i)
+						b3r: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a2r, transmute(F32x4)t3r)
+						b3i: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)a2i, transmute(F32x4)t3i)
+						ur: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2r, transmute(F32x4)w2r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2i, transmute(F32x4)w2i))
+						ui: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2r, transmute(F32x4)w2i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b2i, transmute(F32x4)w2r))
+						xr: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3r, transmute(F32x4)w2r), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3i, transmute(F32x4)w2i))
+						xi: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3r, transmute(F32x4)w2i), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)b3i, transmute(F32x4)w2r))
+						vr: V16 = intrinsics.simd_bit_xor(xi, neg)
+						vi: V16 = intrinsics.simd_bit_xor(xr, pos)
+						intrinsics.unaligned_store((^V16)(q0), transmute(V16)intrinsics.simd_add(transmute(F32x4)b0r, transmute(F32x4)ur))
+						intrinsics.unaligned_store((^V16)(q0[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)b0i, transmute(F32x4)ui))
+						intrinsics.unaligned_store((^V16)(q2), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b0r, transmute(F32x4)ur))
+						intrinsics.unaligned_store((^V16)(q2[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b0i, transmute(F32x4)ui))
+						intrinsics.unaligned_store((^V16)(q1), transmute(V16)intrinsics.simd_add(transmute(F32x4)b1r, transmute(F32x4)vr))
+						intrinsics.unaligned_store((^V16)(q1[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)b1i, transmute(F32x4)vi))
+						intrinsics.unaligned_store((^V16)(q3), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b1r, transmute(F32x4)vr))
+						intrinsics.unaligned_store((^V16)(q3[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)b1i, transmute(F32x4)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t:])))
+					wi: V16 = intrinsics.simd_bit_xor(transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(twiddle[t:][uint(4):]))), neg)
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V16 = intrinsics.unaligned_load((^V16)(qb))
+						bi: V16 = intrinsics.unaligned_load((^V16)(qb[half:]))
+						tr: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)br, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)bi, transmute(F32x4)wi))
+						ti: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)br, transmute(F32x4)wi), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)bi, transmute(F32x4)wr))
+						ar: V16 = intrinsics.unaligned_load((^V16)(qa))
+						ai: V16 = intrinsics.unaligned_load((^V16)(qa[half:]))
+						intrinsics.unaligned_store((^V16)(qa), transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)tr))
+						intrinsics.unaligned_store((^V16)(qa[half:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ai, transmute(F32x4)ti))
+						intrinsics.unaligned_store((^V16)(qb), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)tr))
+						intrinsics.unaligned_store((^V16)(qb[half:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai, transmute(F32x4)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(16))
+		}
+		return uint(0)
+	}
+
+	// count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0.
+	nvol_fft_complex_batch :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		return nvol_fft_complex_batch_neon(data, m, count, reverse, twiddle, inverse)
+	}
+
+	// nvol_conv13_f32: the neon lanes (4 outputs per vector)
+	@(private)
+	nvol_conv13_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(2))
+		width: uint = (w << uint(2))
+		zero: V16 = transmute(V16)U32x4(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				acc: V16 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(4):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(4):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(8):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(8):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(12):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(12):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(16):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(16):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(20):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(20):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(24):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(24):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(28):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(28):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(32):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(32):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(36):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(36):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(40):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(40):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(44):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(44):]))))
+					acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(48):]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(p[uint(48):]))))
+					s = (s + pitch)
+					t = (t + uint(52))
+					dy = (dy + uint(1))
+				}
+				intrinsics.unaligned_store((^V16)(out[(orow + x):]), acc)
+				x = (x + uint(16))
+			}
+			srow = (srow + pitch)
+			orow = (orow + width)
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0.
+	nvol_conv13_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		return nvol_conv13_f32_neon(out, src, taps, w, h)
+	}
+
+	// nvol_fft_complex_batch_q15: the neon lanes (8 transforms per pass)
+	@(private)
+	nvol_fft_complex_batch_q15_neon :: #force_no_inline proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		row: uint = (count << uint(2))
+		half: uint = (count << uint(1))
+		total: uint = (m * row)
+		i: uint = uint(0)
+		for (i < m) {
+			j: uint = uint(intrinsics.unaligned_load((^u32)(reverse[(i << uint(2)):])))
+			if (j > i) {
+				pi: [^]u8 = data[(i * row):]
+				pj: [^]u8 = data[(j * row):]
+				o: uint = uint(0)
+				for (o < row) {
+					x: V16 = intrinsics.unaligned_load((^V16)(pi[o:]))
+					y: V16 = intrinsics.unaligned_load((^V16)(pj[o:]))
+					intrinsics.unaligned_store((^V16)(pi[o:]), y)
+					intrinsics.unaligned_store((^V16)(pj[o:]), x)
+					o = (o + uint(16))
+				}
+			}
+			i = (i + uint(1))
+		}
+		flip: u32 = (inverse * u32(65535))
+		s_neg: V16 = transmute(V16)I16x8(i16(u16(flip)))
+		s_pos: V16 = transmute(V16)I16x8(i16(u16((flip ~ u32(65535)))))
+		c: uint = uint(0)
+		for (c < half) {
+			p: [^]u8 = data[c:]
+			l: uint = uint(1)
+			lb: uint = row
+			ts1: uint = (m << uint(1))
+			ts2: uint = m
+			for ((l << uint(2)) <= m) {
+				stride: uint = (lb << uint(2))
+				k: uint = uint(0)
+				ko: uint = uint(0)
+				t1: uint = uint(0)
+				t2: uint = uint(0)
+				for (k < l) {
+					w1r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t1:]))))))
+					w1i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t1:][uint(2):]))) ~ flip) + inverse))))
+					w2r: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t2:]))))))
+					w2i: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t2:][uint(2):]))) ~ flip) + inverse))))
+					off: uint = ko
+					for (off < total) {
+						q0: [^]u8 = p[off:]
+						q1: [^]u8 = q0[lb:]
+						q2: [^]u8 = q1[lb:]
+						q3: [^]u8 = q2[lb:]
+						a0r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0)), U16x8(2))
+						a0i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q0[half:])), U16x8(2))
+						a1r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1)), U16x8(2))
+						a1i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q1[half:])), U16x8(2))
+						a2r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2)), U16x8(2))
+						a2i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q2[half:])), U16x8(2))
+						a3r: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3)), U16x8(2))
+						a3i: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(q3[half:])), U16x8(2))
+						t1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a1r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a1i, transmute(I16x8)w1i))
+						t1i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a1r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a1i, transmute(I16x8)w1r))
+						t3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a3r, transmute(I16x8)w1r), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a3i, transmute(I16x8)w1i))
+						t3i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a3r, transmute(I16x8)w1i), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)a3i, transmute(I16x8)w1r))
+						b0r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b0i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b1r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0r, transmute(I16x8)t1r)
+						b1i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a0i, transmute(I16x8)t1i)
+						b2r: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b2i: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						b3r: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2r, transmute(I16x8)t3r)
+						b3i: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)a2i, transmute(I16x8)t3i)
+						ur: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b2r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b2i, transmute(I16x8)w2i))
+						ui: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b2r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b2i, transmute(I16x8)w2r))
+						xr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b3r, transmute(I16x8)w2r), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b3i, transmute(I16x8)w2i))
+						xi: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b3r, transmute(I16x8)w2i), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)b3i, transmute(I16x8)w2r))
+						vr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xi, s_neg), transmute(I16x8)s_neg)
+						vi: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)intrinsics.simd_bit_xor(xr, s_pos), transmute(I16x8)s_pos)
+						intrinsics.unaligned_store((^V16)(q0), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q0[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q2), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0r, transmute(I16x8)ur))
+						intrinsics.unaligned_store((^V16)(q2[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b0i, transmute(I16x8)ui))
+						intrinsics.unaligned_store((^V16)(q1), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q1[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)b1i, transmute(I16x8)vi))
+						intrinsics.unaligned_store((^V16)(q3), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1r, transmute(I16x8)vr))
+						intrinsics.unaligned_store((^V16)(q3[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)b1i, transmute(I16x8)vi))
+						off = (off + stride)
+					}
+					k = (k + uint(1))
+					ko = (ko + row)
+					t1 = (t1 + ts1)
+					t2 = (t2 + ts2)
+				}
+				l = (l << uint(2))
+				lb = (lb << uint(2))
+				ts1 = (ts1 >> uint(2))
+				ts2 = (ts2 >> uint(2))
+			}
+			if ((l << uint(1)) <= m) {
+				stride2: uint = (lb << uint(1))
+				k2: uint = uint(0)
+				ko2: uint = uint(0)
+				t: uint = uint(0)
+				for (k2 < l) {
+					wr: V16 = transmute(V16)I16x8(i16(u16(u32(intrinsics.unaligned_load((^u16)(twiddle[t:]))))))
+					wi: V16 = transmute(V16)I16x8(i16(u16(((u32(intrinsics.unaligned_load((^u16)(twiddle[t:][uint(2):]))) ~ flip) + inverse))))
+					off2: uint = ko2
+					for (off2 < total) {
+						qa: [^]u8 = p[off2:]
+						qb: [^]u8 = qa[lb:]
+						br: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb)), U16x8(1))
+						bi: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qb[half:])), U16x8(1))
+						tr: V16 = transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)br, transmute(I16x8)wr), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)bi, transmute(I16x8)wi))
+						ti: V16 = transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)br, transmute(I16x8)wi), transmute(I16x8)transmute(V16)nvol_sqrdmulh16(transmute(I16x8)bi, transmute(I16x8)wr))
+						ar: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa)), U16x8(1))
+						ai: V16 = transmute(V16)intrinsics.simd_shr(transmute(I16x8)intrinsics.unaligned_load((^V16)(qa[half:])), U16x8(1))
+						intrinsics.unaligned_store((^V16)(qa), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qa[half:]), transmute(V16)intrinsics.simd_saturating_add(transmute(I16x8)ai, transmute(I16x8)ti))
+						intrinsics.unaligned_store((^V16)(qb), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ar, transmute(I16x8)tr))
+						intrinsics.unaligned_store((^V16)(qb[half:]), transmute(V16)intrinsics.simd_saturating_sub(transmute(I16x8)ai, transmute(I16x8)ti))
+						off2 = (off2 + stride2)
+					}
+					k2 = (k2 + uint(1))
+					ko2 = (ko2 + row)
+					t = (t + ts1)
+				}
+			}
+			c = (c + uint(16))
+		}
+		return uint(0)
+	}
+
+	// count complex Q15 (i16) transforms of size m at once, in place, planar batch layout (per element: count real parts, then count imaginary parts), scaled by 1/m; the same bits on every ISA. count a multiple of 16; reverse m u32; twiddle m/2 complex i16 in [-32767, 32767]; inverse 0 forward or 1 inverse. Returns 0.
+	nvol_fft_complex_batch_q15 :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint #no_bounds_check {
+		return nvol_fft_complex_batch_q15_neon(data, m, count, reverse, twiddle, inverse)
+	}
+
+	// nvol_conv13_q15: the neon lanes (8 outputs per pass)
+	@(private)
+	nvol_conv13_q15_neon :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = ((w + uint(12)) << uint(1))
+		width: uint = (w << uint(1))
+		zero: V16 = transmute(V16)U32x4(u32(0))
+		y: uint = uint(0)
+		srow: uint = uint(0)
+		orow: uint = uint(0)
+		for (y < h) {
+			x: uint = uint(0)
+			for (x < width) {
+				lo: V16 = zero
+				hi: V16 = zero
+				s: uint = (srow + x)
+				t: uint = uint(0)
+				dy: uint = uint(0)
+				for (dy < uint(13)) {
+					p: [^]u8 = src[s:]
+					q: [^]u8 = taps[t:]
+					c0: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):][uint(2):]))
+					av0: V16 = intrinsics.unaligned_load((^V16)(p))
+					tv0: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q)))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv0, transmute(I16x8)tv0, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv0, transmute(I16x8)tv0, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv0, transmute(I16x8)tv0, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av0, transmute(I16x8)c0, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv0, transmute(I16x8)tv0, 4, 5, 6, 7))))
+					c1: V16 = intrinsics.unaligned_load((^V16)(p[uint(4):][uint(2):]))
+					av1: V16 = intrinsics.unaligned_load((^V16)(p[uint(4):]))
+					tv1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(4):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv1, transmute(I16x8)tv1, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv1, transmute(I16x8)tv1, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv1, transmute(I16x8)tv1, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av1, transmute(I16x8)c1, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv1, transmute(I16x8)tv1, 4, 5, 6, 7))))
+					c2: V16 = intrinsics.unaligned_load((^V16)(p[uint(8):][uint(2):]))
+					av2: V16 = intrinsics.unaligned_load((^V16)(p[uint(8):]))
+					tv2: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(8):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv2, transmute(I16x8)tv2, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv2, transmute(I16x8)tv2, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv2, transmute(I16x8)tv2, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av2, transmute(I16x8)c2, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv2, transmute(I16x8)tv2, 4, 5, 6, 7))))
+					c3: V16 = intrinsics.unaligned_load((^V16)(p[uint(12):][uint(2):]))
+					av3: V16 = intrinsics.unaligned_load((^V16)(p[uint(12):]))
+					tv3: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(12):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv3, transmute(I16x8)tv3, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv3, transmute(I16x8)tv3, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv3, transmute(I16x8)tv3, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av3, transmute(I16x8)c3, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv3, transmute(I16x8)tv3, 4, 5, 6, 7))))
+					c4: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):][uint(2):]))
+					av4: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+					tv4: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(16):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv4, transmute(I16x8)tv4, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv4, transmute(I16x8)tv4, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv4, transmute(I16x8)tv4, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av4, transmute(I16x8)c4, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv4, transmute(I16x8)tv4, 4, 5, 6, 7))))
+					c5: V16 = intrinsics.unaligned_load((^V16)(p[uint(20):][uint(2):]))
+					av5: V16 = intrinsics.unaligned_load((^V16)(p[uint(20):]))
+					tv5: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[uint(20):])))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv5, transmute(I16x8)tv5, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv5, transmute(I16x8)tv5, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv5, transmute(I16x8)tv5, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av5, transmute(I16x8)c5, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv5, transmute(I16x8)tv5, 4, 5, 6, 7))))
+					av6: V16 = intrinsics.unaligned_load((^V16)(p[uint(24):]))
+					tv6: V16 = transmute(V16)U32x4(u32(intrinsics.unaligned_load((^u16)(q[uint(24):]))))
+					lo = transmute(V16)intrinsics.simd_add(transmute(U32x4)lo, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 0, 8, 1, 9, 2, 10, 3, 11), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv6, transmute(I16x8)tv6, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 0, 8, 1, 9, 2, 10, 3, 11), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 0, 8, 1, 9, 2, 10, 3, 11), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv6, transmute(I16x8)tv6, 4, 5, 6, 7))))
+					hi = transmute(V16)intrinsics.simd_add(transmute(U32x4)hi, transmute(U32x4)transmute(V16)nvol_addp32(nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 4, 12, 5, 13, 6, 14, 7, 15), 0, 1, 2, 3), intrinsics.simd_shuffle(transmute(I16x8)tv6, transmute(I16x8)tv6, 0, 1, 2, 3)), nvol_smull16(intrinsics.simd_shuffle(transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 4, 12, 5, 13, 6, 14, 7, 15), transmute(I16x8)transmute(V16)intrinsics.simd_shuffle(transmute(I16x8)av6, transmute(I16x8)zero, 4, 12, 5, 13, 6, 14, 7, 15), 4, 5, 6, 7), intrinsics.simd_shuffle(transmute(I16x8)tv6, transmute(I16x8)tv6, 4, 5, 6, 7))))
+					s = (s + pitch)
+					t = (t + uint(26))
+					dy = (dy + uint(1))
+				}
+				o: [^]u8 = out[(orow + (x << uint(1))):]
+				intrinsics.unaligned_store((^V16)(o), lo)
+				intrinsics.unaligned_store((^V16)(o[uint(16):]), hi)
+				x = (x + uint(16))
+			}
+			srow = (srow + pitch)
+			orow = (orow + (w << uint(2)))
+			y = (y + uint(1))
+		}
+		return uint(0)
+	}
+
+	// out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0.
+	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		return nvol_conv13_q15_neon(out, src, taps, w, h)
 	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)

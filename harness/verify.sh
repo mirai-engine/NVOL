@@ -46,7 +46,8 @@
 #             harness/cpp/setup-aarch64-sysroot.sh once, in Alpine)
 #   rust      harness/rust: cargo test, native
 #   rust-a64  harness/rust for aarch64 under QEMU (emulated: correctness only)
-#   odin      harness/odin/tests, native (every forced x86 path)
+#   odin      harness/odin/coexist (odin check, four targets), harness/odin/tests, native
+#             (every forced x86 path)
 #   odin-a64  harness/odin/tests for aarch64 under QEMU
 #   asm       the committed generated/nasm, generated/masm and generated/gas (NVOL's own
 #             x86_64 assembly, Win64) assembled with NASM, ml64 and GNU as
@@ -239,7 +240,15 @@ c_msvc() {
     else NVOL_CC=cl "$PY" -m pytest -q -k "$k" tests
     fi
 }
-odin_native() { odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:speed; }
+# coexist: the package with core:simd and core:crypto in one program, with -vet, on every
+# target it has a branch for (a drifted intrinsic declaration is a redeclaration error)
+odin_native() {
+    local t
+    for t in windows_amd64 linux_amd64 linux_arm64 darwin_arm64; do
+        odin check "$ROOT/harness/odin/coexist" -collection:nvol="$ROOT/generated" -vet -target:$t || return 1
+    done
+    odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:speed
+}
 odin_a64() { need_qemu && bash "$ROOT/harness/odin/run-aarch64.sh"; }
 asm_a64() { need_qemu && linux_sh "$ROOT/harness/asm/run-a64.sh"; }
 # valgrind, rustc and odin: in archlinux, not in Alpine (WSL_DISTRO, the QEMU steps' distro)

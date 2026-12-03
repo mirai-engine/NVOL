@@ -971,6 +971,23 @@ Odin harnesses, differential tests against the three references built in WSL, th
 constant-time checks with a seeded secret branch as their red check, and counters in WSL (best
 of 15) against the best reference.
 
+### Phase O. Oceanography (mirai's water, 2026-12-02)
+
+mirai's water asked for its transforms in SIMD with **the same bits on every path** (rollback
+compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evidence:
+[2026-12-02-oceanography](benchmarks/2026-12-02-oceanography-i5-7400-windows.md).
+
+| # | Item | State |
+|---|---|---|
+| O1 | f32 lanes of VEC: `vaddf32`, `vsubf32`, `vmulf32`, one rounding each, no fusing (`nvol/floats.py`); no F32 scalar type (a constant comes in as its u32 bits) | done |
+| O2 | `nvol_fft_complex_batch`: many complex f32 FFTs at once, one lane each, mirai's `fft_complex` bit for bit (`kernels/fft.py`, `oracle_fft.py`) | done |
+| O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
+| O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
+| O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open |
+| O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
+| O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
+| O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
+
 ### Phase 7. What the external reference does and NVOL does not
 
 Since item 10 each new kernel also ships in asm, and a new primitive needs its asm lowering
@@ -2043,6 +2060,17 @@ as (16); see Done. What remains is maturity (items 17-18):
   `default_calling_convention = "none"`, and the generated Odin did not compile for
   `linux_amd64`; now the Odin tests also pass there. Detail in
   `docs/benchmarks/2026-11-18-odin-counters-wsl.md`.
+  Second bug of the same kind (2026-12-02, found integrating the AEAD in the Portmaster
+  port): `llvm.x86.pclmulqdq`, `llvm.x86.sse42.pcmpistri128` and
+  `llvm.aarch64.neon.tbl1.v16i8` were declared with other types than `core:simd/x86` and
+  `core:simd/arm`, and Odin refuses a program that declares one foreign procedure twice with
+  different types: any program that also linked core's AES-GCM did not build. They are now
+  declared with core's exact types (`nvol_*_raw`), behind `#force_inline` wrappers with the
+  old names. `harness/odin/coexist` (the `odin` step of `harness/verify.sh`, `odin check
+  -vet` on windows_amd64, linux_amd64, linux_arm64 and darwin_arm64) builds the package with
+  core:crypto and core:simd; before the fix it fails with the three redeclaration errors. The
+  generated Odin also passes `-vet` now: the movemasks are `u32(...)`, not `transmute(u32)`
+  of an `i32` (35 vet errors before).
 
 - **Teddy: the −2 % rows were noise (former 1.12).** Measured with counters
   (`harness/rust/tedcounters.sh`: `tedcount` compiled for `x86_64-unknown-linux-musl` and

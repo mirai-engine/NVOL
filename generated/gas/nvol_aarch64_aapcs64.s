@@ -31057,6 +31057,850 @@ L.nvol_xchacha20_poly1305_ietf_verify:
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify, .-nvol_xchacha20_poly1305_ietf_verify
 
+    nop
+    nop
+.globl nvol_fft_complex_batch_neon
+.type nvol_fft_complex_batch_neon, %function
+.hidden nvol_fft_complex_batch_neon
+nvol_fft_complex_batch_neon:
+L.nvol_fft_complex_batch_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-32]!
+.cfi_def_cfa_offset 32
+.cfi_offset 19, -32
+.cfi_offset 20, -24
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -16
+.cfi_offset 22, -8
+    mov w5, w5
+    lsl x9, x2, #3
+    lsl x10, x2, #2
+    mul x11, x1, x9
+    movz w12, #0
+    cmp x12, x1
+    b.hs .Lnvol_fft_complex_batch_neon.L3
+    nop
+.Lnvol_fft_complex_batch_neon.L2:
+    lsl x13, x12, #2
+    ldr w13, [x3, x13]
+    cmp x13, x12
+    b.hi .Lnvol_fft_complex_batch_neon.Lrare1
+.Lnvol_fft_complex_batch_neon.L4:
+    add x12, x12, #1
+    cmp x12, x1
+    b.lo .Lnvol_fft_complex_batch_neon.L2
+.Lnvol_fft_complex_batch_neon.L3:
+    lsl w12, w5, #31
+    dup v0.4s, w12
+    lsl w12, w5, #31
+    eor x12, x12, #2147483648
+    dup v1.4s, w12
+    movz w12, #0
+    cmp x12, x10
+    b.hs .Lnvol_fft_complex_batch_neon.L9
+    nop
+.Lnvol_fft_complex_batch_neon.L8:
+    add x13, x0, x12
+    orr w14, wzr, #1
+    mov x15, x9
+    lsl x2, x1, #2
+    lsl x3, x1, #1
+    lsl x5, x14, #2
+    cmp x5, x1
+    b.hi .Lnvol_fft_complex_batch_neon.L11
+    nop
+    nop
+.Lnvol_fft_complex_batch_neon.L10:
+    lsl x5, x15, #2
+    movz w6, #0
+    movz w7, #0
+    movz w8, #0
+    movz w16, #0
+    cmp x6, x14
+    b.hs .Lnvol_fft_complex_batch_neon.L13
+    nop
+.Lnvol_fft_complex_batch_neon.L12:
+    ldr w17, [x4, x8]
+    dup v2.4s, w17
+    add x17, x4, x8
+    ldr w17, [x17, #4]
+    dup v3.4s, w17
+    eor v3.16b, v3.16b, v0.16b
+    ldr w17, [x4, x16]
+    dup v4.4s, w17
+    add x17, x4, x16
+    ldr w17, [x17, #4]
+    dup v5.4s, w17
+    eor v5.16b, v5.16b, v0.16b
+    mov x17, x7
+    cmp x17, x11
+    b.hs .Lnvol_fft_complex_batch_neon.L15
+    nop
+.Lnvol_fft_complex_batch_neon.L14:
+    add x19, x13, x17
+    add x20, x19, x15
+    add x21, x20, x15
+    add x22, x21, x15
+    ldr q6, [x19]
+    ldr q7, [x19, x10]
+    ldr q16, [x20]
+    ldr q17, [x20, x10]
+    ldr q18, [x21]
+    ldr q19, [x21, x10]
+    ldr q20, [x22]
+    ldr q21, [x22, x10]
+    fmul v22.4s, v16.4s, v2.4s
+    fmul v23.4s, v17.4s, v3.4s
+    fsub v22.4s, v22.4s, v23.4s
+    fmul v16.4s, v16.4s, v3.4s
+    fmul v17.4s, v17.4s, v2.4s
+    fadd v16.4s, v16.4s, v17.4s
+    fmul v17.4s, v20.4s, v2.4s
+    fmul v23.4s, v21.4s, v3.4s
+    fsub v17.4s, v17.4s, v23.4s
+    fmul v20.4s, v20.4s, v3.4s
+    fmul v21.4s, v21.4s, v2.4s
+    fadd v20.4s, v20.4s, v21.4s
+    fadd v21.4s, v6.4s, v22.4s
+    fadd v23.4s, v7.4s, v16.4s
+    fsub v6.4s, v6.4s, v22.4s
+    fsub v7.4s, v7.4s, v16.4s
+    fadd v16.4s, v18.4s, v17.4s
+    fadd v22.4s, v19.4s, v20.4s
+    fsub v17.4s, v18.4s, v17.4s
+    fsub v18.4s, v19.4s, v20.4s
+    fmul v19.4s, v16.4s, v4.4s
+    fmul v20.4s, v22.4s, v5.4s
+    fsub v19.4s, v19.4s, v20.4s
+    fmul v16.4s, v16.4s, v5.4s
+    fmul v20.4s, v22.4s, v4.4s
+    fadd v16.4s, v16.4s, v20.4s
+    fmul v20.4s, v17.4s, v4.4s
+    fmul v22.4s, v18.4s, v5.4s
+    fsub v20.4s, v20.4s, v22.4s
+    fmul v17.4s, v17.4s, v5.4s
+    fmul v18.4s, v18.4s, v4.4s
+    fadd v17.4s, v17.4s, v18.4s
+    eor v17.16b, v17.16b, v0.16b
+    eor v18.16b, v20.16b, v1.16b
+    fadd v20.4s, v21.4s, v19.4s
+    str q20, [x19]
+    fadd v20.4s, v23.4s, v16.4s
+    str q20, [x19, x10]
+    fsub v19.4s, v21.4s, v19.4s
+    str q19, [x21]
+    fsub v16.4s, v23.4s, v16.4s
+    str q16, [x21, x10]
+    fadd v16.4s, v6.4s, v17.4s
+    str q16, [x20]
+    fadd v16.4s, v7.4s, v18.4s
+    str q16, [x20, x10]
+    fsub v6.4s, v6.4s, v17.4s
+    str q6, [x22]
+    fsub v6.4s, v7.4s, v18.4s
+    str q6, [x22, x10]
+    add x17, x17, x5
+    cmp x17, x11
+    b.lo .Lnvol_fft_complex_batch_neon.L14
+.Lnvol_fft_complex_batch_neon.L15:
+    add x6, x6, #1
+    add x7, x7, x9
+    add x8, x8, x2
+    add x16, x16, x3
+    cmp x6, x14
+    b.lo .Lnvol_fft_complex_batch_neon.L12
+.Lnvol_fft_complex_batch_neon.L13:
+    lsl x14, x14, #2
+    mov x15, x5
+    lsr x2, x2, #2
+    lsr x3, x3, #2
+    lsl x5, x14, #2
+    cmp x5, x1
+    b.ls .Lnvol_fft_complex_batch_neon.L10
+.Lnvol_fft_complex_batch_neon.L11:
+    lsl x3, x14, #1
+    cmp x3, x1
+    b.ls .Lnvol_fft_complex_batch_neon.Lrare2
+.Lnvol_fft_complex_batch_neon.L16:
+    add x12, x12, #16
+    cmp x12, x10
+    b.lo .Lnvol_fft_complex_batch_neon.L8
+.Lnvol_fft_complex_batch_neon.L9:
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #32
+    ret
+.Lnvol_fft_complex_batch_neon.Lrare1:
+    mul x14, x12, x9
+    add x14, x0, x14
+    mul x13, x13, x9
+    add x13, x0, x13
+    movz w15, #0
+    cmp x15, x9
+    b.hs .Lnvol_fft_complex_batch_neon.L7
+    nop
+.Lnvol_fft_complex_batch_neon.L6:
+    ldr q0, [x14, x15]
+    ldr q1, [x13, x15]
+    str q1, [x14, x15]
+    str q0, [x13, x15]
+    add x15, x15, #16
+    cmp x15, x9
+    b.lo .Lnvol_fft_complex_batch_neon.L6
+.Lnvol_fft_complex_batch_neon.L7:
+    b .Lnvol_fft_complex_batch_neon.L4
+.Lnvol_fft_complex_batch_neon.Lrare2:
+    lsl x3, x15, #1
+    movz w5, #0
+    movz w6, #0
+    movz w7, #0
+    cmp x5, x14
+    b.hs .Lnvol_fft_complex_batch_neon.L19
+    nop
+    nop
+.Lnvol_fft_complex_batch_neon.L18:
+    ldr w8, [x4, x7]
+    dup v2.4s, w8
+    add x8, x4, x7
+    ldr w8, [x8, #4]
+    dup v3.4s, w8
+    eor v3.16b, v3.16b, v0.16b
+    mov x8, x6
+    cmp x8, x11
+    b.hs .Lnvol_fft_complex_batch_neon.L21
+    nop
+.Lnvol_fft_complex_batch_neon.L20:
+    add x16, x13, x8
+    add x17, x16, x15
+    ldr q4, [x17]
+    ldr q5, [x17, x10]
+    fmul v6.4s, v4.4s, v2.4s
+    fmul v7.4s, v5.4s, v3.4s
+    fsub v6.4s, v6.4s, v7.4s
+    fmul v4.4s, v4.4s, v3.4s
+    fmul v5.4s, v5.4s, v2.4s
+    fadd v4.4s, v4.4s, v5.4s
+    ldr q5, [x16]
+    ldr q7, [x16, x10]
+    fadd v16.4s, v5.4s, v6.4s
+    str q16, [x16]
+    fadd v16.4s, v7.4s, v4.4s
+    str q16, [x16, x10]
+    fsub v5.4s, v5.4s, v6.4s
+    str q5, [x17]
+    fsub v4.4s, v7.4s, v4.4s
+    str q4, [x17, x10]
+    add x8, x8, x3
+    cmp x8, x11
+    b.lo .Lnvol_fft_complex_batch_neon.L20
+.Lnvol_fft_complex_batch_neon.L21:
+    add x5, x5, #1
+    add x6, x6, x9
+    add x7, x7, x2
+    cmp x5, x14
+    b.lo .Lnvol_fft_complex_batch_neon.L18
+.Lnvol_fft_complex_batch_neon.L19:
+    b .Lnvol_fft_complex_batch_neon.L16
+.cfi_endproc
+.size nvol_fft_complex_batch_neon, .-nvol_fft_complex_batch_neon
+
+    nop
+.globl nvol_fft_complex_batch
+.type nvol_fft_complex_batch, %function
+nvol_fft_complex_batch:
+L.nvol_fft_complex_batch:
+.cfi_startproc
+    b L.nvol_fft_complex_batch_neon
+    ret
+.cfi_endproc
+.size nvol_fft_complex_batch, .-nvol_fft_complex_batch
+
+    nop
+    nop
+.globl nvol_conv13_f32_neon
+.type nvol_conv13_f32_neon, %function
+.hidden nvol_conv13_f32_neon
+nvol_conv13_f32_neon:
+L.nvol_conv13_f32_neon:
+.cfi_startproc
+    add x9, x3, #12
+    lsl x9, x9, #2
+    lsl x10, x3, #2
+    movz w11, #0
+    dup v0.4s, w11
+    movz w11, #0
+    movz w12, #0
+    movz w13, #0
+    cmp x11, x4
+    b.hs .Lnvol_conv13_f32_neon.L3
+    nop
+    nop
+.Lnvol_conv13_f32_neon.L2:
+    movz w14, #0
+    cmp x14, x10
+    b.hs .Lnvol_conv13_f32_neon.L5
+    nop
+.Lnvol_conv13_f32_neon.L4:
+    mov v1.16b, v0.16b
+    add x15, x12, x14
+    movz w3, #0
+    movz w5, #0
+    cmp x5, #13
+    b.hs .Lnvol_conv13_f32_neon.L7
+    nop
+    nop
+.Lnvol_conv13_f32_neon.L6:
+    add x6, x1, x15
+    add x7, x2, x3
+    ldr w8, [x7]
+    dup v2.4s, w8
+    ldr q3, [x6]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #4]
+    dup v2.4s, w8
+    ldur q3, [x6, #4]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #8]
+    dup v2.4s, w8
+    ldur q3, [x6, #8]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #12]
+    dup v2.4s, w8
+    ldur q3, [x6, #12]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #16]
+    dup v2.4s, w8
+    ldr q3, [x6, #16]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #20]
+    dup v2.4s, w8
+    ldur q3, [x6, #20]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #24]
+    dup v2.4s, w8
+    ldur q3, [x6, #24]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #28]
+    dup v2.4s, w8
+    ldur q3, [x6, #28]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #32]
+    dup v2.4s, w8
+    ldr q3, [x6, #32]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #36]
+    dup v2.4s, w8
+    ldur q3, [x6, #36]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #40]
+    dup v2.4s, w8
+    ldur q3, [x6, #40]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w8, [x7, #44]
+    dup v2.4s, w8
+    ldur q3, [x6, #44]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    ldr w7, [x7, #48]
+    dup v2.4s, w7
+    ldr q3, [x6, #48]
+    fmul v2.4s, v2.4s, v3.4s
+    fadd v1.4s, v1.4s, v2.4s
+    add x15, x15, x9
+    add x3, x3, #52
+    add x5, x5, #1
+    cmp x5, #13
+    b.lo .Lnvol_conv13_f32_neon.L6
+.Lnvol_conv13_f32_neon.L7:
+    add x15, x13, x14
+    str q1, [x0, x15]
+    add x14, x14, #16
+    cmp x14, x10
+    b.lo .Lnvol_conv13_f32_neon.L4
+.Lnvol_conv13_f32_neon.L5:
+    add x12, x12, x9
+    add x13, x13, x10
+    add x11, x11, #1
+    cmp x11, x4
+    b.lo .Lnvol_conv13_f32_neon.L2
+.Lnvol_conv13_f32_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_conv13_f32_neon, .-nvol_conv13_f32_neon
+
+.globl nvol_conv13_f32
+.type nvol_conv13_f32, %function
+nvol_conv13_f32:
+L.nvol_conv13_f32:
+.cfi_startproc
+    b L.nvol_conv13_f32_neon
+    ret
+.cfi_endproc
+.size nvol_conv13_f32, .-nvol_conv13_f32
+
+    nop
+    nop
+.globl nvol_fft_complex_batch_q15_neon
+.type nvol_fft_complex_batch_q15_neon, %function
+.hidden nvol_fft_complex_batch_q15_neon
+nvol_fft_complex_batch_q15_neon:
+L.nvol_fft_complex_batch_q15_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-48]!
+.cfi_def_cfa_offset 48
+.cfi_offset 19, -48
+.cfi_offset 20, -40
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -32
+.cfi_offset 22, -24
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -16
+.cfi_offset 24, -8
+    mov w5, w5
+    lsl x9, x2, #2
+    lsl x10, x2, #1
+    mul x11, x1, x9
+    movz w12, #0
+    cmp x12, x1
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L3
+    nop
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L2:
+    lsl x13, x12, #2
+    ldr w13, [x3, x13]
+    cmp x13, x12
+    b.hi .Lnvol_fft_complex_batch_q15_neon.Lrare1
+.Lnvol_fft_complex_batch_q15_neon.L4:
+    add x12, x12, #1
+    cmp x12, x1
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L2
+.Lnvol_fft_complex_batch_q15_neon.L3:
+    orr w12, wzr, #65535
+    mul w12, w5, w12
+    dup v0.8h, w12
+    eor x13, x12, #65535
+    dup v1.8h, w13
+    movz w13, #0
+    cmp x13, x10
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L9
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L8:
+    add x14, x0, x13
+    orr w15, wzr, #1
+    mov x2, x9
+    lsl x3, x1, #1
+    mov x6, x1
+    lsl x7, x15, #2
+    cmp x7, x1
+    b.hi .Lnvol_fft_complex_batch_q15_neon.L11
+.Lnvol_fft_complex_batch_q15_neon.L10:
+    lsl x7, x2, #2
+    movz w8, #0
+    movz w16, #0
+    movz w17, #0
+    movz w19, #0
+    cmp x8, x15
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L13
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L12:
+    ldrh w20, [x4, x17]
+    dup v2.8h, w20
+    add x20, x4, x17
+    ldrh w20, [x20, #2]
+    eor x20, x20, x12
+    add x20, x20, x5
+    dup v3.8h, w20
+    ldrh w20, [x4, x19]
+    dup v4.8h, w20
+    add x20, x4, x19
+    ldrh w20, [x20, #2]
+    eor x20, x20, x12
+    add x20, x20, x5
+    dup v5.8h, w20
+    mov x20, x16
+    cmp x20, x11
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L15
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L14:
+    add x21, x14, x20
+    add x22, x21, x2
+    add x23, x22, x2
+    add x24, x23, x2
+    ldr q6, [x21]
+    sshr v6.8h, v6.8h, #2
+    ldr q7, [x21, x10]
+    sshr v7.8h, v7.8h, #2
+    ldr q16, [x22]
+    sshr v16.8h, v16.8h, #2
+    ldr q17, [x22, x10]
+    sshr v17.8h, v17.8h, #2
+    ldr q18, [x23]
+    sshr v18.8h, v18.8h, #2
+    ldr q19, [x23, x10]
+    sshr v19.8h, v19.8h, #2
+    ldr q20, [x24]
+    sshr v20.8h, v20.8h, #2
+    ldr q21, [x24, x10]
+    sshr v21.8h, v21.8h, #2
+    sqrdmulh v22.8h, v16.8h, v2.8h
+    sqrdmulh v23.8h, v17.8h, v3.8h
+    sqsub v22.8h, v22.8h, v23.8h
+    sqrdmulh v16.8h, v16.8h, v3.8h
+    sqrdmulh v17.8h, v17.8h, v2.8h
+    sqadd v16.8h, v16.8h, v17.8h
+    sqrdmulh v17.8h, v20.8h, v2.8h
+    sqrdmulh v23.8h, v21.8h, v3.8h
+    sqsub v17.8h, v17.8h, v23.8h
+    sqrdmulh v20.8h, v20.8h, v3.8h
+    sqrdmulh v21.8h, v21.8h, v2.8h
+    sqadd v20.8h, v20.8h, v21.8h
+    sqadd v21.8h, v6.8h, v22.8h
+    sqadd v23.8h, v7.8h, v16.8h
+    sqsub v6.8h, v6.8h, v22.8h
+    sqsub v7.8h, v7.8h, v16.8h
+    sqadd v16.8h, v18.8h, v17.8h
+    sqadd v22.8h, v19.8h, v20.8h
+    sqsub v17.8h, v18.8h, v17.8h
+    sqsub v18.8h, v19.8h, v20.8h
+    sqrdmulh v19.8h, v16.8h, v4.8h
+    sqrdmulh v20.8h, v22.8h, v5.8h
+    sqsub v19.8h, v19.8h, v20.8h
+    sqrdmulh v16.8h, v16.8h, v5.8h
+    sqrdmulh v20.8h, v22.8h, v4.8h
+    sqadd v16.8h, v16.8h, v20.8h
+    sqrdmulh v20.8h, v17.8h, v4.8h
+    sqrdmulh v22.8h, v18.8h, v5.8h
+    sqsub v20.8h, v20.8h, v22.8h
+    sqrdmulh v17.8h, v17.8h, v5.8h
+    sqrdmulh v18.8h, v18.8h, v4.8h
+    sqadd v17.8h, v17.8h, v18.8h
+    eor v17.16b, v17.16b, v0.16b
+    sqsub v17.8h, v17.8h, v0.8h
+    eor v18.16b, v20.16b, v1.16b
+    sqsub v18.8h, v18.8h, v1.8h
+    sqadd v20.8h, v21.8h, v19.8h
+    str q20, [x21]
+    sqadd v20.8h, v23.8h, v16.8h
+    str q20, [x21, x10]
+    sqsub v19.8h, v21.8h, v19.8h
+    str q19, [x23]
+    sqsub v16.8h, v23.8h, v16.8h
+    str q16, [x23, x10]
+    sqadd v16.8h, v6.8h, v17.8h
+    str q16, [x22]
+    sqadd v16.8h, v7.8h, v18.8h
+    str q16, [x22, x10]
+    sqsub v6.8h, v6.8h, v17.8h
+    str q6, [x24]
+    sqsub v6.8h, v7.8h, v18.8h
+    str q6, [x24, x10]
+    add x20, x20, x7
+    cmp x20, x11
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L14
+.Lnvol_fft_complex_batch_q15_neon.L15:
+    add x8, x8, #1
+    add x16, x16, x9
+    add x17, x17, x3
+    add x19, x19, x6
+    cmp x8, x15
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L12
+.Lnvol_fft_complex_batch_q15_neon.L13:
+    lsl x15, x15, #2
+    mov x2, x7
+    lsr x3, x3, #2
+    lsr x6, x6, #2
+    lsl x7, x15, #2
+    cmp x7, x1
+    b.ls .Lnvol_fft_complex_batch_q15_neon.L10
+.Lnvol_fft_complex_batch_q15_neon.L11:
+    lsl x6, x15, #1
+    cmp x6, x1
+    b.ls .Lnvol_fft_complex_batch_q15_neon.Lrare2
+.Lnvol_fft_complex_batch_q15_neon.L16:
+    add x13, x13, #16
+    cmp x13, x10
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L8
+.Lnvol_fft_complex_batch_q15_neon.L9:
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+    ldp x23, x24, [sp, #32]
+    ldp x19, x20, [sp], #48
+    ret
+.Lnvol_fft_complex_batch_q15_neon.Lrare1:
+    mul x14, x12, x9
+    add x14, x0, x14
+    mul x13, x13, x9
+    add x13, x0, x13
+    movz w15, #0
+    cmp x15, x9
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L7
+.Lnvol_fft_complex_batch_q15_neon.L6:
+    ldr q0, [x14, x15]
+    ldr q1, [x13, x15]
+    str q1, [x14, x15]
+    str q0, [x13, x15]
+    add x15, x15, #16
+    cmp x15, x9
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L6
+.Lnvol_fft_complex_batch_q15_neon.L7:
+    b .Lnvol_fft_complex_batch_q15_neon.L4
+.Lnvol_fft_complex_batch_q15_neon.Lrare2:
+    lsl x6, x2, #1
+    movz w7, #0
+    movz w8, #0
+    movz w16, #0
+    cmp x7, x15
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L19
+    nop
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L18:
+    ldrh w17, [x4, x16]
+    dup v2.8h, w17
+    add x17, x4, x16
+    ldrh w17, [x17, #2]
+    eor x17, x17, x12
+    add x17, x17, x5
+    dup v3.8h, w17
+    mov x17, x8
+    cmp x17, x11
+    b.hs .Lnvol_fft_complex_batch_q15_neon.L21
+    nop
+    nop
+.Lnvol_fft_complex_batch_q15_neon.L20:
+    add x19, x14, x17
+    add x20, x19, x2
+    ldr q4, [x20]
+    sshr v4.8h, v4.8h, #1
+    ldr q5, [x20, x10]
+    sshr v5.8h, v5.8h, #1
+    sqrdmulh v6.8h, v4.8h, v2.8h
+    sqrdmulh v7.8h, v5.8h, v3.8h
+    sqsub v6.8h, v6.8h, v7.8h
+    sqrdmulh v4.8h, v4.8h, v3.8h
+    sqrdmulh v5.8h, v5.8h, v2.8h
+    sqadd v4.8h, v4.8h, v5.8h
+    ldr q5, [x19]
+    sshr v5.8h, v5.8h, #1
+    ldr q7, [x19, x10]
+    sshr v7.8h, v7.8h, #1
+    sqadd v16.8h, v5.8h, v6.8h
+    str q16, [x19]
+    sqadd v16.8h, v7.8h, v4.8h
+    str q16, [x19, x10]
+    sqsub v5.8h, v5.8h, v6.8h
+    str q5, [x20]
+    sqsub v4.8h, v7.8h, v4.8h
+    str q4, [x20, x10]
+    add x17, x17, x6
+    cmp x17, x11
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L20
+.Lnvol_fft_complex_batch_q15_neon.L21:
+    add x7, x7, #1
+    add x8, x8, x9
+    add x16, x16, x3
+    cmp x7, x15
+    b.lo .Lnvol_fft_complex_batch_q15_neon.L18
+.Lnvol_fft_complex_batch_q15_neon.L19:
+    b .Lnvol_fft_complex_batch_q15_neon.L16
+.cfi_endproc
+.size nvol_fft_complex_batch_q15_neon, .-nvol_fft_complex_batch_q15_neon
+
+    nop
+    nop
+    nop
+.globl nvol_fft_complex_batch_q15
+.type nvol_fft_complex_batch_q15, %function
+nvol_fft_complex_batch_q15:
+L.nvol_fft_complex_batch_q15:
+.cfi_startproc
+    b L.nvol_fft_complex_batch_q15_neon
+    ret
+.cfi_endproc
+.size nvol_fft_complex_batch_q15, .-nvol_fft_complex_batch_q15
+
+    nop
+    nop
+.globl nvol_conv13_q15_neon
+.type nvol_conv13_q15_neon, %function
+.hidden nvol_conv13_q15_neon
+nvol_conv13_q15_neon:
+L.nvol_conv13_q15_neon:
+.cfi_startproc
+    add x9, x3, #12
+    lsl x9, x9, #1
+    lsl x10, x3, #1
+    movz w11, #0
+    dup v0.4s, w11
+    movz w11, #0
+    movz w12, #0
+    movz w13, #0
+    cmp x11, x4
+    b.hs .Lnvol_conv13_q15_neon.L3
+    nop
+    nop
+.Lnvol_conv13_q15_neon.L2:
+    movz w14, #0
+    cmp x14, x10
+    b.hs .Lnvol_conv13_q15_neon.L5
+    nop
+.Lnvol_conv13_q15_neon.L4:
+    mov v1.16b, v0.16b
+    mov v2.16b, v0.16b
+    add x15, x12, x14
+    movz w5, #0
+    movz w6, #0
+    cmp x6, #13
+    b.hs .Lnvol_conv13_q15_neon.L7
+    nop
+.Lnvol_conv13_q15_neon.L6:
+    add x7, x1, x15
+    add x8, x2, x5
+    ldur q3, [x7, #2]
+    ldr q4, [x7]
+    ldr w16, [x8]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #6]
+    ldur q4, [x7, #4]
+    ldr w16, [x8, #4]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #10]
+    ldur q4, [x7, #8]
+    ldr w16, [x8, #8]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #14]
+    ldur q4, [x7, #12]
+    ldr w16, [x8, #12]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #18]
+    ldr q4, [x7, #16]
+    ldr w16, [x8, #16]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #22]
+    ldur q4, [x7, #20]
+    ldr w16, [x8, #20]
+    dup v5.4s, w16
+    zip1 v6.8h, v4.8h, v3.8h
+    smull v7.4s, v6.4h, v5.4h
+    smull2 v6.4s, v6.8h, v5.8h
+    addp v6.4s, v7.4s, v6.4s
+    add v1.4s, v1.4s, v6.4s
+    zip2 v3.8h, v4.8h, v3.8h
+    smull v4.4s, v3.4h, v5.4h
+    smull2 v3.4s, v3.8h, v5.8h
+    addp v3.4s, v4.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    ldur q3, [x7, #24]
+    ldrh w7, [x8, #24]
+    dup v4.4s, w7
+    zip1 v5.8h, v3.8h, v0.8h
+    smull v6.4s, v5.4h, v4.4h
+    smull2 v5.4s, v5.8h, v4.8h
+    addp v5.4s, v6.4s, v5.4s
+    add v1.4s, v1.4s, v5.4s
+    zip2 v3.8h, v3.8h, v0.8h
+    smull v5.4s, v3.4h, v4.4h
+    smull2 v3.4s, v3.8h, v4.8h
+    addp v3.4s, v5.4s, v3.4s
+    add v2.4s, v2.4s, v3.4s
+    add x15, x15, x9
+    add x5, x5, #26
+    add x6, x6, #1
+    cmp x6, #13
+    b.lo .Lnvol_conv13_q15_neon.L6
+.Lnvol_conv13_q15_neon.L7:
+    lsl x15, x14, #1
+    add x15, x13, x15
+    add x15, x0, x15
+    str q1, [x15]
+    str q2, [x15, #16]
+    add x14, x14, #16
+    cmp x14, x10
+    b.lo .Lnvol_conv13_q15_neon.L4
+.Lnvol_conv13_q15_neon.L5:
+    add x12, x12, x9
+    lsl x14, x3, #2
+    add x13, x13, x14
+    add x11, x11, #1
+    cmp x11, x4
+    b.lo .Lnvol_conv13_q15_neon.L2
+.Lnvol_conv13_q15_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_conv13_q15_neon, .-nvol_conv13_q15_neon
+
+.globl nvol_conv13_q15
+.type nvol_conv13_q15, %function
+nvol_conv13_q15:
+L.nvol_conv13_q15:
+.cfi_startproc
+    b L.nvol_conv13_q15_neon
+    ret
+.cfi_endproc
+.size nvol_conv13_q15, .-nvol_conv13_q15
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy

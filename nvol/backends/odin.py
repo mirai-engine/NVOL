@@ -13,6 +13,8 @@ Idiomatic wrappers return `(index: int, ok: bool)`.
 from __future__ import annotations
 
 from .. import ir
+from .. import floats as _floats
+from .. import ints16 as _ints16
 from .. import lanes as _lanes
 from ..kernels.memmem import STATE_WORDS
 from ..kernels.teddy import STATE_BYTES as TEDDY_STATE_BYTES
@@ -85,16 +87,16 @@ def _vec_common(n):
 
 X86_16 = {
     **_vec_common(16),
-    "movemask": "transmute(u32)nvol_pmovmskb128({0})",
-    "bmask64x4": "((u64(transmute(u32)nvol_pmovmskb128({0}))) | (u64(transmute(u32)nvol_pmovmskb128({1})) << 16) | (u64(transmute(u32)nvol_pmovmskb128({2})) << 32) | (u64(transmute(u32)nvol_pmovmskb128({3})) << 48))",
+    "movemask": "u32(nvol_pmovmskb128({0}))",
+    "bmask64x4": "(u64(u32(nvol_pmovmskb128({0}))) | (u64(u32(nvol_pmovmskb128({1}))) << 16) | (u64(u32(nvol_pmovmskb128({2}))) << 32) | (u64(u32(nvol_pmovmskb128({3}))) << 48))",
     "any_nonzero": "(nvol_pmovmskb128({0}) != 0)",          # memchr: movemask != 0
     "sad0": "transmute(V16)nvol_psadbw128({0}, V16(0))",
     "vshuffle": "nvol_pshufb128({0}, {1})",
 }
 X86_32 = {
     **_vec_common(32),
-    "movemask": "transmute(u32)nvol_pmovmskb256({0})",
-    "bmask64x2": "(u64(transmute(u32)nvol_pmovmskb256({0})) | u64(transmute(u32)nvol_pmovmskb256({1})) << 32)",
+    "movemask": "u32(nvol_pmovmskb256({0}))",
+    "bmask64x2": "(u64(u32(nvol_pmovmskb256({0}))) | u64(u32(nvol_pmovmskb256({1}))) << 32)",
     "prefix_xor64": "intrinsics.simd_extract(nvol_pclmulqdq(U64x2{{{0}, 0}}, U64x2(~u64(0)), 0), 0)",
     # like memchr: movemask != 0 (vpmovmskb + test/jcc fused). The vpsllw that LLVM 20
     # used to add came from the OR being folded into the i1 domain; see mask_or.
@@ -127,7 +129,13 @@ X86_32.update(_lanes.odin_lowerings(32, False))
 NEON_16.update(_lanes.odin_lowerings(16, True))
 # rotations by 16 and 8 as a pshufb of a volatile-loaded mask (nvol/lanes.py odin_rot_pshufb);
 # not on SSE2, which has no pshufb
-X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16)}
+# f32 lanes (nvol/floats.py)
+for _t, _n in ((X86_16, 16), (X86_16_SSE42, 16), (X86_32, 32), (NEON_16, 16)):
+    _t.update(_floats.odin_lowerings(_n))
+# i16 lanes (nvol/ints16.py): SSE2 emulates pmulhrsw, the others have it
+for _t, _n, _i in ((X86_16, 16, "sse2"), (X86_16_SSE42, 16, "sse42"), (X86_32, 32, "avx2"), (NEON_16, 16, "neon")):
+    _t.update(_ints16.odin_lowerings(_n, _i))
+X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16), **_ints16.odin_lowerings(16, "ssse3")}
 X86_32.update(_lanes.odin_rot_pshufb(32))
 LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
 SCALAR = {
@@ -158,8 +166,16 @@ FOREIGN = {
 		@(link_name = "llvm.x86.ssse3.pshuf.b.128") nvol_pshufb128 :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.x86.avx2.pshuf.b")      nvol_pshufb256 :: proc(a, b: V32) -> V32 ---
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
-		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
-		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		// these two with core:simd/x86's exact types: Odin refuses one program that declares a
+		// foreign procedure twice with different types (core:crypto's AES-GCM links
+		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
+		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
+		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
+""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
+	}
+	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
 
 	@(private) nvol_test_avx2_override := -1
@@ -206,11 +222,15 @@ FOREIGN = {
 """,
     "aarch64": """	@(private, default_calling_convention = "none")
 	foreign _ {
-		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1 :: proc(a, b: V16) -> V16 ---
+		// core:simd/arm's exact types (see the x86 note on redeclarations); nvol_tbl1 wraps it
+		@(link_name = "llvm.aarch64.neon.tbl1.v16i8")       nvol_tbl1_raw :: proc(t: I8x16, idx: V16) -> I8x16 ---
 		@(link_name = "llvm.aarch64.neon.addp.v16i8")       nvol_addp :: proc(a, b: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
+""" + _ints16.ODIN_FOREIGN_A64 + """	}
+	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
 """,
 }
@@ -221,6 +241,7 @@ TYPES = """V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
 I8x32 :: #simd[32]i8
+I64x2 :: #simd[2]i64
 U8x8  :: #simd[8]u8
 U16x8 :: #simd[8]u16
 U16x16 :: #simd[16]u16
@@ -228,7 +249,7 @@ U32x4 :: #simd[4]u32
 U32x8 :: #simd[8]u32
 U64x2 :: #simd[2]u64
 U64x4 :: #simd[4]u64
-
+""" + _floats.ODIN_TYPES + _ints16.ODIN_TYPES + """
 // visitor kernels (_visit): visit(ctx, chunk, mask) for every chunk with candidates; true stops
 Visitor :: struct {
 	visit: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool,
@@ -398,7 +419,10 @@ class OdinPrinter(Printer):
         self.line(f"return f({args})")
         self.depth -= 1
         self.line("}")
-        self.line(f"{f.name} :: #force_inline {self.sig(f)} {{ return {f.name}_ptr({args}) }}")
+        # noinline: a plain proc, so that a caller's inlining never reaches the private pointer
+        # (mirai's declaration stage keeps #force_inline bodies but not the private globals they read)
+        inline = "" if f.noinline else "#force_inline "
+        self.line(f"{f.name} :: {inline}{self.sig(f)} {{ return {f.name}_ptr({args}) }}")
         self.line()
         self.ifunc_names.append(f.name)
 

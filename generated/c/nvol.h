@@ -120,6 +120,14 @@ NVOL_API size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, c
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0. */
+NVOL_API size_t nvol_fft_complex_batch(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+/* out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0. */
+NVOL_API size_t nvol_conv13_f32(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+/* count complex Q15 (i16) transforms of size m at once, in place, planar batch layout (per element: count real parts, then count imaginary parts), scaled by 1/m; the same bits on every ISA. count a multiple of 16; reverse m u32; twiddle m/2 complex i16 in [-32767, 32767]; inverse 0 forward or 1 inverse. Returns 0. */
+NVOL_API size_t nvol_fft_complex_batch_q15(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
+/* out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0. */
+NVOL_API size_t nvol_conv13_q15(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

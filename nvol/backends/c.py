@@ -168,6 +168,8 @@ def _rotl32_defs(t):
 
 X86_PRELUDE = X86_PRELUDE.replace("NVOL_ROTL32_ASM", _rotl32_defs(_ROTL32_ASM)) \
     .replace("NVOL_ROTL32_INTRIN", _rotl32_defs(_ROTL32_INTRIN))
+from ..ints16 import C_SSE2 as _MULHRS_SSE2  # noqa: E402
+X86_PRELUDE += _MULHRS_SSE2.rstrip(chr(10))
 
 ARM_PRELUDE = r"""
 #include <arm_neon.h>
@@ -176,6 +178,33 @@ ARM_PRELUDE = r"""
 ARCH_GUARD = {"x86_64": "defined(__x86_64__) || defined(_M_X64)",
               "aarch64": "defined(__aarch64__) || defined(_M_ARM64)"}
 ARCH_PRELUDE = {"x86_64": X86_PRELUDE, "aarch64": ARM_PRELUDE}
+
+# f32 lanes (nvol/floats.py): one rounding per operation, never a fused multiply-add. GCC fuses
+# across its intrinsics by default (-ffp-contract=fast; its NEON ones are plain a * b and a + b,
+# and an x86 function whose target has FMA would fuse _mm_mul_ps into _mm_add_ps) and ignores
+# the STDC pragma: its own option, pushed and popped so that the C++ header leaves its
+# includer's settings alone. Clang contracts only inside one source expression (-ffp-contract=on),
+# which an intrinsic's body never spans; MSVC fuses only under /fp:contract or /fp:fast. Only in a
+# library that has f32 lanes.
+FP_CONTRACT_OFF = r"""
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC push_options
+#  pragma GCC optimize ("fp-contract=off")
+#endif
+"""
+FP_CONTRACT_POP = r"""
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC pop_options
+#endif
+"""
+_F32_LOWERED = ("_add_ps(", "_sub_ps(", "_mul_ps(", "vaddq_f32(", "vsubq_f32(", "vmulq_f32(")
+
+
+def _fp_contract(out: list, start: int) -> list:
+    """out with the f32 code from `start` on fenced by FP_CONTRACT_OFF/POP, if it has any."""
+    if not any(k in s for s in out[start:] for k in _F32_LOWERED):
+        return out
+    return out[:start] + [FP_CONTRACT_OFF] + out[start:] + [FP_CONTRACT_POP]
 
 
 def _cpp(prelude: str) -> str:
@@ -494,8 +523,10 @@ class CPrinter(Printer):
             pre = _asm(ARCH_PRELUDE[arch]) if arch in self.asm and arch == "x86_64" else ARCH_PRELUDE[arch]
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", pre]
         self.out += ["#endif", ""]
+        start = len(self.out)
         self.arch_blocks(testing_hook=True)
         self.out += iters.c_source(self.mod) + finder.c_source(self.mod) + packed.c_source(self.mod)
+        self.out = _fp_contract(self.out, start)
         return {"nvol.h": "\n".join(h), "nvol.c": self.text()}
 
     def emit_cpp(self) -> dict:
@@ -511,7 +542,9 @@ class CPrinter(Printer):
         for i, (arch, _) in enumerate(self.mods.items()):
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", _cpp(ARCH_PRELUDE[arch])]
         self.out += ["#endif", "", "namespace nvol {", "namespace raw {", ""]
+        start = len(self.out)
         self.arch_blocks(testing_hook=False)
+        self.out = _fp_contract(self.out, start)
         self.out += iters.c_header(self.mod) + iters.c_source(self.mod, cpp=True)
         self.out += byteset_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
         self.out += packed.c_header(self.mod) + packed.c_source(self.mod, cpp=True)

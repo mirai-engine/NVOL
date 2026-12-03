@@ -19,6 +19,8 @@ from .lower import CC, NEG, Lower, Unsupported, _bit_test, _const_value, _masked
 from .mir import (CONDJUMPS, PHYS, SP, TERMINATORS, XZR, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
+from .. import floats as _floats
+from .. import ints16 as _ints16
 from .. import lanes as _lanes
 
 X0 = PHYS["x0"]
@@ -30,6 +32,8 @@ JCC = {"j" + k: v for k, v in COND.items()}
 VBIN = {"cmpeq": "vcmeq", "vor": "vorr", "mask_or": "vorr", "vand": "vand", "vxor": "veor", "vandnot": "vbic", "vsub8": "vsub", "vsubs8": "vuqsub",
         "vmin8": "vumin", "vadd32": "vadd4s", "unpacklo32": "vzip1s", "unpackhi32": "vzip2s",
         "unpacklo64": "vzip1d", "unpackhi64": "vzip2d"}
+VBIN.update(_floats.A64_VBIN)
+VBIN.update(_ints16.A64_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13}
 
 
@@ -526,6 +530,17 @@ class A64Lower(Lower):
             return self.v1("vsshr", self.gen(e.args[0]), 7)
         if n in _lanes.VEC_FAMILIES or _lanes.VEC_IMM.fullmatch(n) or n == "vmuludq":
             return self.lanes(e)
+        if n == "vsplat16":                 # i16 lanes (nvol/ints16.py)
+            x = e.args[0]
+            r = self.const(_const_value(x) & 0xFFFF) if isinstance(x, ir.Const) else self.gen(x)
+            d = self.new("v")
+            self.emit("dup8h", [Reg(d, 128), Reg(r, 32)], defs=[d], uses=[r])
+            return d
+        if n.startswith("vsra16_"):
+            return self.v1("vsshr8h", self.gen(e.args[0]), int(n.rsplit("_", 1)[1]))
+        if n == "vmaddwd":                  # smull, smull2, then addp of the products' pairs
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            return self.v2("vaddp4s", self.v2("vsmull4s", a, b), self.v2("vsmull2_4s", a, b))
         raise Unsupported(f"{self.f.name}: primitive {n}")
 
     def vconst(self, data: bytes) -> VReg:

@@ -31,6 +31,8 @@ up to ±3 % (geomean ±0.3 %). "asm" is NVOL's own assembly (sysv NASM build of
 | [Rust `first_non_ascii` inline for 16-31 B](#16-rust-first_non_ascii-inline-for-16-31-b-item-29) (item 29) | 32 B +17 %, 64-256 B +8…+20 % | 16-31 B −65 % (11 → 4 cycles) | the maintainer accepted it; two other forms were worse |
 | [SWAR memchr, three needles](#17-swar-memchr-item-28) (item 28) | memchr3 1 B, +1.5 cycles (11.3 → 12.9) | memchr3 3-15 B −7…−53 % | 10 live values, one more than the caller-saved registers |
 | [SWAR memchr, word path from 4 B](#17-swar-memchr-item-28) (item 28) | asm memchr / memrchr 4-5 B, +0.5-0.8 cycles | Rust 4-5 B −13…−30 %, ahead of the crate | one threshold serves every backend; Rust's gain is the larger |
+| [Q15 FFT and correlation](#18-q15-fft-and-correlation-phase-o) (phase O, O4) | precision: SNR against an f64 DFT 75 dB (m = 4) to 54 dB (m = 256) on white noise, against ~130 dB for f32; its own bits, not the scalar's | FFT 6-11×, 13 × 13 correlation 32.7× the scalar on AVX2; the same bits on every path, SSE2 included | a separate kernel, never a replacement: the caller picks it knowing its error (mirai: `Fluid_Waves.simd = .Integer`) |
+| [f32 batch layout](#18-q15-fft-and-correlation-phase-o) (phase O, O2) | a caller holding interleaved sequences pays a gather and a scatter: 0.77-1.10× the scalar with two strided loops | 2.1-2.8× on AVX2 with the data already planar; the scalar's bits | the layout is what lets each lane run one sequence in the scalar's order; a transposition kernel (O5) removes the cost |
 
 ### 1.2 `cmov` for a select (item 17)
 
@@ -125,6 +127,37 @@ into each ISA entry, and there the size test moved memchr2's byte loop across a 
 (2 B +16.5 %). So two needles check 1-3 bytes in straight-line code. For one needle the
 straight-line block overflows a µop-cache window (memchr 2 B +52 %, 1.5 cycles of DSB-to-MITE
 switch per call), so one and three needles keep the loop.
+
+### 1.8 Q15 FFT and correlation (phase O)
+
+Machine and method for this entry: i5-7400, Windows 10, Odin dev-2026-12 `-o:speed`,
+`harness/odin/fftbench`, best of 9 batches
+([benchmark](benchmarks/2026-12-02-oceanography-i5-7400-windows.md)).
+
+- **What got worse: the numbers.** `nvol_fft_complex_batch_q15` scales by 1/4 before each radix-4
+  stage and 1/2 before the radix-2 one, so it never overflows but drops bits at each stage:
+
+  | m | 4 | 8 | 16 | 64 | 128 | 256 |
+  |---|---|---|---|---|---|---|
+  | SNR vs f64 DFT, dB | 75 | 72 | 67 | 60 | 58 | 54 |
+
+  That is white noise of the full range, the worst case (`tests/test_fixed.py` holds the
+  floors); f32 is about 130 dB. On mirai's sea, a few loud bins each scaled by its own exponent,
+  the fields the physics reads did not change (slope error 0.099 against 0.098 of the scalar,
+  mirai's `bench_spectrum_fidelity`).
+- **What got better: speed, and one result everywhere.** Q15 AVX2 runs the FFT 6-11× and the
+  13 × 13 correlation 32.7× the scalar. Integers have no FMA, no subnormals and no order of sums
+  to keep, so every path gives the same bits, SSE2's emulated `pmulhrsw` included.
+- **Why it stays.** It is a kernel of its own next to the f32 one, never in its place. The f32
+  kernels keep the scalar's bits; the Q15 ones are chosen by a caller that accepts their error.
+  In mirai the cost of converting to Q15 and back, done per sequence in scalar code, outweighs
+  the transform for the FFTs (1.4-1.8× the scalar there) and not for the correlation (0.11×).
+  Vectorizing those conversions is open.
+
+The f32 batch layout has a cost of its own, listed above: the planar rows that let each lane run
+one sequence. A caller with interleaved data pays the gather (0.77-1.10× the scalar with two
+strided loops); mirai's spectrum already gathers its columns, and gets 0.87-0.89× of the scalar
+overall. A transposition kernel is O5 of [PENDING](PENDING.md).
 
 ## 2. Position losses
 

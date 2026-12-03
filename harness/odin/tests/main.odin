@@ -7,6 +7,7 @@
 package tests
 
 import "core:fmt"
+import "core:math"
 import "core:os"
 import nvol "nvol:odin"
 
@@ -456,6 +457,9 @@ main :: proc() {
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+			fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
+			conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
+			fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
 			continue
 		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
@@ -466,6 +470,9 @@ main :: proc() {
 		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+		fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
+		conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
+		fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }
@@ -525,5 +532,212 @@ aead_tests :: proc() {
 			check(bad == 1 && ver == 0 && zeroed, "aead forged", n, x)
 		}
 	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the batched FFT (nvol/kernels/fft.py) against mirai's scalar fft_complex
+// (mirai std/math/fft.odin, copied verbatim below: the code it replaces), bit for bit
+
+ref_fft_complex :: proc "contextless" (m:int,reverse:[]u32,twiddle:[]f32,data:[]f32,sign:f32) #no_bounds_check {
+    d:=raw_data(data)
+    w:=raw_data(twiddle)
+    for i in 0..<m {
+        j:=int(reverse[i])
+        if j>i {
+            d[2*i],d[2*j]=d[2*j],d[2*i]
+            d[2*i+1],d[2*j+1]=d[2*j+1],d[2*i+1]
+        }
+    }
+    l:=1
+    for 4*l<=m {
+        size:=4*l
+        step1,step2:=m/(2*l),m/size
+        for k in 0..<l {
+            w1r,w1i:=w[2*k*step1],-sign*w[2*k*step1+1]
+            w2r,w2i:=w[2*k*step2],-sign*w[2*k*step2+1]
+            for base:=k;base<m;base+=size {
+                i0,i1,i2,i3:=2*base,2*(base+l),2*(base+2*l),2*(base+3*l)
+                a0r,a0i:=d[i0],d[i0+1]
+                a1r,a1i:=d[i1],d[i1+1]
+                a2r,a2i:=d[i2],d[i2+1]
+                a3r,a3i:=d[i3],d[i3+1]
+                t1r,t1i:=a1r*w1r-a1i*w1i,a1r*w1i+a1i*w1r
+                t3r,t3i:=a3r*w1r-a3i*w1i,a3r*w1i+a3i*w1r
+                b0r,b0i:=a0r+t1r,a0i+t1i
+                b1r,b1i:=a0r-t1r,a0i-t1i
+                b2r,b2i:=a2r+t3r,a2i+t3i
+                b3r,b3i:=a2r-t3r,a2i-t3i
+                ur,ui:=b2r*w2r-b2i*w2i,b2r*w2i+b2i*w2r
+                xr,xi:=b3r*w2r-b3i*w2i,b3r*w2i+b3i*w2r
+                vr,vi:=-sign*xi,sign*xr
+                d[i0],d[i0+1]=b0r+ur,b0i+ui
+                d[i2],d[i2+1]=b0r-ur,b0i-ui
+                d[i1],d[i1+1]=b1r+vr,b1i+vi
+                d[i3],d[i3+1]=b1r-vr,b1i-vi
+            }
+        }
+        l=size
+    }
+    if 2*l<=m {
+        size:=2*l
+        step:=m/size
+        for k in 0..<l {
+            wr,wi:=w[2*k*step],-sign*w[2*k*step+1]
+            for start:=k;start<m;start+=size {
+                a,b:=2*start,2*(start+l)
+                br,bi:=d[b],d[b+1]
+                tr,ti:=br*wr-bi*wi,br*wi+bi*wr
+                ar,ai:=d[a],d[a+1]
+                d[a],d[a+1]=ar+tr,ai+ti
+                d[b],d[b+1]=ar-tr,ai-ti
+            }
+        }
+    }
+}
+
+// mirai's fft_complex_init tables
+ref_fft_tables :: proc(m:int) -> (reverse:[]u32,twiddle:[]f32) {
+    reverse=make([]u32,m,context.temp_allocator)
+    twiddle=make([]f32,max(m,2),context.temp_allocator)
+    bits:=0
+    for 1<<uint(bits)<m {bits+=1}
+    for i in 0..<m {
+        r:=u32(0)
+        for b in 0..<bits {r|=u32((i>>uint(b))&1)<<uint(bits-1-b)}
+        reverse[i]=r
+    }
+    for k in 0..<m/2 {
+        angle:=-2*math.PI*f64(k)/f64(m)
+        twiddle[2*k],twiddle[2*k+1]=f32(math.cos(angle)),f32(math.sin(angle))
+    }
+    return
+}
+
+fft_value :: proc(rng: ^Rng) -> f32 {
+	switch below(rng, 40) {
+	case 0: return 0
+	case 1: return transmute(f32)u32(0x8000_0000)        // -0
+	case 2: return transmute(f32)u32(below(rng, 0x7FFFFF) + 1)   // subnormal
+	case 3: return 1 + f32(below(rng, 16) - 8) * f32(math.ldexp(1.0, -23))  // around 1: rounding ties
+	}
+	x := f32(below(rng, 2_000_001) - 1_000_000) / 1_000_000
+	return x * f32(math.ldexp(1.0, below(rng, 40) - 20))
+}
+
+fft_tests :: proc() {
+	rng := Rng{0x51A3_F00D_C0DE_1234}
+	for m in ([]int{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024}) {
+		reverse, twiddle := ref_fft_tables(m)
+		for count in ([]int{8, 24}) {
+			for inverse in ([]u32{0, 1}) {
+				sign: f32 = inverse == 1 ? 1 : -1
+				want := make([]f32, 2 * m * count, context.temp_allocator)
+				batch := make([]f32, 2 * m * count, context.temp_allocator)
+				for t in 0..<count {
+					seq := want[2 * m * t:][:2 * m]
+					for &x in seq { x = fft_value(&rng) }
+					for e in 0..<m {                       // the planar batch layout
+						batch[2 * e * count + t] = seq[2 * e]
+						batch[(2 * e + 1) * count + t] = seq[2 * e + 1]
+					}
+					ref_fft_complex(m, reverse, twiddle, seq, sign)
+				}
+				r := nvol.nvol_fft_complex_batch(([^]u8)(raw_data(batch)), uint(m), uint(count),
+					([^]u8)(raw_data(reverse)), ([^]u8)(raw_data(twiddle)), inverse)
+				same := r == 0
+				for t in 0..<count {
+					for e in 0..<m {
+						re, im := want[2 * m * t + 2 * e], want[2 * m * t + 2 * e + 1]
+						same &= transmute(u32)batch[2 * e * count + t] == transmute(u32)re
+						same &= transmute(u32)batch[(2 * e + 1) * count + t] == transmute(u32)im
+					}
+				}
+				check(same, "fft batch != mirai's fft_complex", m, count, inverse)
+			}
+		}
+		free_all(context.temp_allocator)
+	}
+}
+
+// ---- the 13x13 correlation (nvol/kernels/conv.py) against mirai's Appendix loop
+// (plugins/physics/runtime/sim/fluid_ripples.odin, verbatim but for its names), bit for bit
+
+conv_tests :: proc() {
+	rng := Rng{0x0DDC_0FFE_E15B_AD00}
+	for wh in ([][2]int{{8, 1}, {16, 5}, {64, 64}}) {
+		W, H := wh[0], wh[1]
+		P := W + 12
+		padded := make([]f32, P * (H + 12), context.temp_allocator)
+		taps: [13 * 13]f32
+		for &x in padded { x = fft_value(&rng) }
+		for &x in taps { x = fft_value(&rng) }
+		want := make([]f32, W * H, context.temp_allocator)
+		got := make([]f32, W * H, context.temp_allocator)
+		for j in 0..<H {
+			for i in 0..<W {
+				sum: f32
+				for dj in 0..<13 {
+					row := padded[(j + dj) * P + i:][:13]
+					tp := taps[dj * 13:][:13]
+					for di in 0..<13 { sum += tp[di] * row[di] }
+				}
+				want[j * W + i] = sum
+			}
+		}
+		r := nvol.nvol_conv13_f32(([^]u8)(raw_data(got)), ([^]u8)(raw_data(padded)), ([^]u8)(&taps[0]), uint(W), uint(H))
+		same := r == 0
+		for x, i in want { same &= transmute(u32)x == transmute(u32)got[i] }
+		check(same, "conv13_f32 != mirai's Appendix loop", W, H)
+	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the fixed-point kernels (nvol/kernels/fft16.py, conv16.py): the same bits on every path
+// (the first path run is the reference of the others), and the Q15 FFT close to the f32 one
+
+fixed_ref_fft: [dynamic]i16
+fixed_ref_conv: [dynamic]i32
+
+fixed_tests :: proc(path: string) {
+	rng := Rng{0xF1BED_0F_15}
+	m, count := 128, 32
+	reverse, twiddle := ref_fft_tables(m)
+	tq := make([]i16, m, context.temp_allocator)
+	for k in 0..<m / 2 {
+		a := -2 * math.PI * f64(k) / f64(m)
+		tq[2 * k], tq[2 * k + 1] = i16(math.round(32767 * math.cos(a))), i16(math.round(32767 * math.sin(a)))
+	}
+	data := make([]i16, 2 * m * count, context.temp_allocator)
+	flt := make([]f32, 2 * m * count, context.temp_allocator)
+	for &x, i in data { x = i16(below(&rng, 46341) - 23170); flt[i] = f32(x) }
+	nvol.nvol_fft_complex_batch_q15(([^]u8)(raw_data(data)), uint(m), uint(count), ([^]u8)(raw_data(reverse)), ([^]u8)(raw_data(tq)), 0)
+	nvol.nvol_fft_complex_batch(([^]u8)(raw_data(flt)), uint(m), uint(count), ([^]u8)(raw_data(reverse)), ([^]u8)(raw_data(twiddle)), 0)
+	err, ref: f64
+	for x, i in flt {
+		d := f64(data[i]) - f64(x) / f64(m)
+		err += d * d; ref += f64(x) / f64(m) * f64(x) / f64(m)
+	}
+	check(10 * math.log10(ref / err) > 50, "q15 fft far from the f32 one", path, 10 * math.log10(ref / err))
+
+	W, H := 64, 64
+	src := make([]i16, (W + 12) * (H + 12), context.temp_allocator)
+	taps: [169]i16
+	for &x in src { x = i16(below(&rng, 65535) - 32767) }
+	for &x in taps { x = i16(below(&rng, 775) - 387) }
+	out := make([]i32, W * H, context.temp_allocator)
+	nvol.nvol_conv13_q15(([^]u8)(raw_data(out)), ([^]u8)(raw_data(src)), ([^]u8)(&taps[0]), uint(W), uint(H))
+	if len(fixed_ref_fft) == 0 {
+		append(&fixed_ref_fft, ..data[:]); append(&fixed_ref_conv, ..out[:])
+	} else {
+		same_fft, same_conv := true, true
+		for x, i in data { same_fft &= x == fixed_ref_fft[i] }
+		for x, i in out { same_conv &= x == fixed_ref_conv[i] }
+		check(same_fft, "q15 fft bits differ between paths", path)
+		check(same_conv, "q15 conv bits differ between paths", path)
+	}
+	// one exact sum, by hand
+	want: i32
+	for dy in 0..<13 { for dx in 0..<13 { want += i32(taps[dy * 13 + dx]) * i32(src[(5 + dy) * (W + 12) + 7 + dx]) } }
+	check(out[5 * W + 7] == want, "q15 conv sum", path)
 	free_all(context.temp_allocator)
 }

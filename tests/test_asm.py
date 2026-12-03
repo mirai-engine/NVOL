@@ -90,6 +90,10 @@ def _neon_prims():
     mod.functions.append(test_prims._fn_store32("neon"))
     mod.functions.append(test_prims._fn_prefix_xor("neon"))
     mod.functions += test_prims._lane_functions("neon")
+    mod.functions += [test_prims._fn_vec("neon", n) for n in test_prims.FLOAT_PRIMS]
+    mod.functions.append(test_prims._fn_fused("neon"))
+    mod.functions += [test_prims._fn_vec("neon", n) for n in test_prims.INT16_VEC]
+    mod.functions.append(test_prims._fn_splat16("neon"))
     return mod
 
 
@@ -498,6 +502,10 @@ def test_primitive(primlib, name):
     for _ in range(12 if prim in test_prims.LANE_PRIMS else CASES):
         if prim == "skip_set16":
             src = test_prims._set16_operands(rng)
+        elif prim in test_prims.INT16_VEC or prim == "vsplat16":    # i16 lanes: their contracts
+            src = test_prims.i16_operands(rng, V)
+        elif prim in test_prims.FLOAT_PRIMS or prim == "muladd":     # f32 lanes: finite operands
+            src = test_prims.finite_f32(rng, (3 if prim == "muladd" else 2) * V // 4)
         elif prim in test_prims.MASK_ONLY:
             src = test_prims._masks(rng, 64 if prim.startswith("bmask64") else 2 * V)
         else:
