@@ -174,6 +174,42 @@ def test_hibit_zero(lib):
         assert out.raw == oc.poly1305(k, t)
 
 
+def test_hibit_zero_avx2_sized(lib):
+    """hibit 0 over 256 bytes and more (the AVX2 path's length): blocks taken as already padded
+    (audit A21: hibit 0 had only run on one block)."""
+    rng = random.Random(10)
+    for n in (256, 320, 512, 1040):
+        k, m = rng.randbytes(32), rng.randbytes(n)
+        st = ctypes.create_string_buffer(64)
+        lib.nvol_poly1305_init(st, k)
+        lib.nvol_poly1305_blocks(st, m, n, 0)
+        out = ctypes.create_string_buffer(16)
+        lib.nvol_poly1305_finish(out, st, None, 0)
+        # without the 2^128 bit, each 16-byte block is the 17-byte block of the oracle minus
+        # that bit: the same as the oracle over blocks whose top byte is 0 and padded by hand
+        assert out.raw == _poly_nohibit(k, m), n
+
+
+def _poly_nohibit(key, msg):
+    """Poly1305 of whole 16-byte blocks without the 2^128 bit (RFC 8439 2.5's loop with hibit 0)."""
+    p = (1 << 130) - 5
+    r = int.from_bytes(key[:16], "little") & 0x0FFFFFFC0FFFFFFC0FFFFFFC0FFFFFFF
+    s = int.from_bytes(key[16:], "little")
+    acc = 0
+    for i in range(0, len(msg), 16):
+        acc = (acc + int.from_bytes(msg[i:i + 16], "little")) * r % p
+    return ((acc + s) & ((1 << 128) - 1)).to_bytes(16, "little")
+
+
+def test_two_avx2_calls(lib):
+    """Two and three blocks calls of 256 bytes and more in a row: an AVX2-produced state fed
+    back into the AVX2 path (audit A21)."""
+    rng = random.Random(11)
+    for cuts in ([256], [512], [256, 512], [320, 768]):
+        k, m = rng.randbytes(32), rng.randbytes(1088)
+        assert _incremental(lib, k, m, cuts) == oc.poly1305(k, m), cuts
+
+
 def test_vectors(lib):
     for v in _rfc():
         assert _tag(lib, x(v["key"]), x(v["msg"])) == x(v["tag"]), v["source"]

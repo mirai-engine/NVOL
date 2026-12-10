@@ -75,6 +75,30 @@ def test_interpreter(arch):
         assert mem.region(0x70000)[:n] == m
 
 
+@pytest.mark.parametrize("avx2", [True, False])
+def test_interpreter_long(avx2):
+    """Lengths that reach the AVX2 cores' two-block path ((n & 511) >= 64) and their AVX2
+    Poly1305 (256 bytes and up), under the UB-checking interpreter (audit A21)."""
+    mod = build_modules(["chacha", "poly1305", "aead"])["x86_64"]
+    rng = random.Random(9)
+    for n, xf in ((64, False), (300, True), (577, False)):
+        key, m, ad = rng.randbytes(32), rng.randbytes(n), rng.randbytes(13)
+        nonce = rng.randbytes(24 if xf else 12)
+        c_want, t_want = _seal(xf, key, nonce, ad, m)
+        mem = Memory(m + bytes(8), 0x10000)
+        mem.add(ad + bytes(8), 0x20000)
+        mem.add(nonce, 0x30000)
+        mem.add(key, 0x40000)
+        mem.add(bytes(n + 8), 0x50000)
+        mem.add(bytes(16), 0x60000)
+        mem.add(bytes(n + 8), 0x70000)
+        it = Interpreter(mod, mem, {"avx2": avx2, "ssse3": True})
+        assert it.call(PRE[xf] + "encrypt", [0x50000, 0x60000, 0x10000, n, 0x20000, 13, 0x30000, 0x40000]) == 0
+        assert mem.region(0x50000)[:n] == c_want and mem.region(0x60000)[:16] == t_want, (avx2, xf, n)
+        assert it.call(PRE[xf] + "decrypt", [0x70000, 0x50000, n, 0x60000, 0x20000, 13, 0x30000, 0x40000]) == 0
+        assert mem.region(0x70000)[:n] == m
+
+
 # ---- native ----
 
 @pytest.fixture(params=list(PATHS))
