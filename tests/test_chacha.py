@@ -190,13 +190,48 @@ def test_hchacha_drg(lib):
 
 
 def test_counter_wraps(lib):
-    """Across 2^32 blocks: the original layout carries into word 13 (libsodium); the IETF one
-    wraps word 12 alone (RFC 8439 2.4: a message stops there; this is what the cores do)."""
+    """Across 2^32 blocks: the original layout carries into word 13 (libsodium); the IETF cores
+    wrap word 12 alone (the public IETF functions refuse that: test_limits_refused)."""
     rng = random.Random(7)
     k, n8, n12 = rng.randbytes(32), rng.randbytes(8), rng.randbytes(12)
     for start in ((1 << 32) - 1, (1 << 32) - 5, (1 << 32) - 8, (1 << 33) - 2):
         m = rng.randbytes(64 * 20 + 7)
         assert _call(lib, "nvol_chacha20_xor", [k, n8, start], m) == oc.chacha20_original(k, start, n8, m)
-    m = rng.randbytes(64 * 12)
-    want = b"".join(oc.chacha20(k, (0xFFFFFFFB + j) & 0xFFFFFFFF, n12, m[64 * j:64 * j + 64]) for j in range(12))
-    assert _call(lib, "nvol_chacha20_ietf_xor", [k, n12, 0xFFFFFFFB], m) == want
+    m = rng.randbytes(64 * 5)
+    assert _call(lib, "nvol_chacha20_ietf_xor", [k, n12, 0xFFFFFFFB], m) == oc.chacha20(k, 0xFFFFFFFB, n12, m)
+
+
+def _refused(L, name, args, n):
+    """name(out, msg, n, ...) returns 1 and writes nothing (n may exceed the buffers: a refusal
+    reads no input)."""
+    out = ctypes.create_string_buffer(GUARD * 8)
+    src = ctypes.create_string_buffer(bytes(128))
+    keep = [_buf(a) if isinstance(a, bytes) else a for a in args]
+    assert getattr(L, name)(out, src, n, *keep) == 1, (name, n, args[2:])
+    assert out.raw[:128] == GUARD * 8, (name, n, "wrote on a refusal")
+
+
+def test_limits_refused(lib):
+    """Audit A5, A6: what the oracle refuses (a counter past 2^32 or 2^64 blocks, rounds other
+    than 8, 12, 20, a DRG output over 2^38) returns 1 with nothing written; the last block
+    before the limit is still taken."""
+    rng = random.Random(8)
+    k, n8, n12, n24 = rng.randbytes(32), rng.randbytes(8), rng.randbytes(12), rng.randbytes(24)
+    top = 1 << 64
+    for name, args, limit in (("nvol_chacha20_ietf_xor", [k, n12], 1 << 32),
+                              ("nvol_chacha_ietf_xor", [k, n12], 1 << 32),
+                              ("nvol_chacha20_xor", [k, n8], top), ("nvol_chacha_xor", [k, n8], top),
+                              ("nvol_xchacha20_xor", [k, n24], top)):
+        r = [] if "chacha20" in name else [20]
+        for ctr, n in ((limit - 1, 65), (limit - 3, 64 * 3 + 1), (limit - 1, 1 << 40)):
+            _refused(lib, name, args + [ctr] + r, n)
+        if limit == top:        # a length near 2^64 (the block count must not overflow)
+            _refused(lib, name, args + [top - (1 << 57)] + r, (1 << 64) - 1)
+        m = rng.randbytes(64 * 2 + 9)
+        assert _call(lib, name, args + [limit - 3] + r, m) is not None   # 3 blocks: allowed
+    for rounds in (0, 1, 7, 10, 21, 256 + 20, 0xFFFFFFFF):
+        _refused(lib, "nvol_chacha_ietf_xor", [k, n12, 0, rounds], 64)
+        _refused(lib, "nvol_chacha_xor", [k, n8, 0, rounds], 64)
+    out = ctypes.create_string_buffer(GUARD * 8)
+    assert lib.nvol_random_deterministic(out, (1 << 38) + 1, _buf(k)) == 1
+    assert out.raw[:128] == GUARD * 8

@@ -37,16 +37,25 @@ first two layers.
 
 ## 2. Verification
 
-- **Comparing a tag:** an open compares the tag it computes with the received one through
-  `nvol_ct_eq(a, b, len)`. It never uses `memcmp`, an early exit or a comparison the language
-  may turn into one. `nvol_ct_eq` returns 1 when equal and 0 otherwise, and its time depends
-  on `len` only.
-- **No plaintext on a bad tag:** a failed open releases no plaintext.
-  - Where the tag covers the ciphertext (GCM, ChaCha20-Poly1305), the open checks the tag
-    before it decrypts.
+- **Comparing a tag:** an open never uses `memcmp`, an early exit or a comparison the
+  language may turn into one. The (X)ChaCha20-Poly1305 opens fold the 16 bytes as two u64
+  XORs ORed together, and turn the result into 0 or 1 without a branch. `nvol_ct_eq(a, b, len)`
+  does the same for any length, for callers: it returns 1 when equal and 0 otherwise, and its
+  time depends on `len` only.
+- **No plaintext on a bad tag:** the output buffer of a failed open holds no plaintext byte
+  when the open returns.
+  - (X)ChaCha20-Poly1305 computes and checks the tag first, then decrypts into the output and
+    masks every byte with the check's result (all ones or zero, through `barrier64`). Without
+    a branch on the result, the plaintext is in the buffer while the open runs, and zeros are
+    there when it returns.
   - Where decryption and authentication run in one pass (AEGIS), the open wipes the output with
     `nvol_wipe` before it reports the failure.
-  - Either way, the output buffer of a failed open holds no plaintext byte.
+- **Results:** they follow libsodium's where one exists, except where noted.
+  - An encrypt returns 0, or 1 when it refuses its input (section 4).
+  - A decrypt returns 0 when the tag matched, and 1 when it did not or the input was refused.
+  - A verify returns 1 when the tag is valid and 0 otherwise. libsodium's
+    `crypto_aead_*_verify` does not exist, and its `crypto_onetimeauth_verify` returns 0 on
+    success. NVOL's verify answers the question its name asks, like `nvol_ct_eq`.
 - **Refused inputs:** an open refuses a tag length the algorithm does not define, as the
   oracle does (`ValueError` there, an error result in the kernels).
 
@@ -81,8 +90,11 @@ NVOL generates no nonces, keys or random numbers. The caller provides them.
   | XChaCha20-Poly1305 | the 192-bit nonce is meant to be random | draft-irtf-cfrg-xchacha |
   | ChaCha20-Poly1305 | a counter is the safe choice for its 96-bit nonce | RFC 8439 |
 - **Limits refused:** a kernel refuses an input that would break its algorithm's limits, as
-  the oracle does:
-  - a ChaCha20 block counter that would wrap;
+  the oracle does. It returns 1 (a verify: 0) and writes nothing:
+  - a ChaCha block counter that would wrap: past 2^32 blocks in RFC 8439's layout (also
+    ChaCha20-Poly1305's 2^38 - 64 bytes), past 2^64 in the original and XChaCha20 layouts;
+  - a ChaCha round count other than 8, 12 or 20;
+  - a deterministic random output over 2^38 bytes;
   - more CTR blocks than its counter field holds;
   - an empty GCM IV;
   - an XTS data unit shorter than one block or longer than 2^20 blocks;

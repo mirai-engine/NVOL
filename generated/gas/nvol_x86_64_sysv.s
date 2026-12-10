@@ -63339,10 +63339,42 @@ L.nvol_chacha_ietf_xor:
     sub $24, %rsp
 .cfi_def_cfa_offset 32
     mov %r9d, %r9d
-    mov 32(%rsp), %eax
-    or $256, %eax
-    mov %rax, (%rsp)
+    mov 32(%rsp), %r10d
+    cmp $8, %r10d
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    cmp $12, %r10d
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    cmp $20, %r10d
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha_ietf_xor.L2:
+.cfi_restore_state
+    mov %rdx, %rax
+    shr $6, %rax
+    mov %rdx, %r11
+    and $63, %r11
+    lea 63(%r11), %r11
+    shr $6, %r11
+    lea (%rax,%r11), %rax
+    lea (%r9,%rax), %rax
+    movabsq $4294967296, %r11
+    cmp %r11, %rax
+    {disp8} jbe .Lnvol_chacha_ietf_xor.L4
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha_ietf_xor.L4:
+.cfi_restore_state
+    or $256, %r10d
+    mov %r10, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha_ietf_xor.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
@@ -63350,9 +63382,7 @@ L.nvol_chacha_ietf_xor:
 .size nvol_chacha_ietf_xor, .-nvol_chacha_ietf_xor
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 144
 .globl nvol_chacha_xor
 .type nvol_chacha_xor, @function
 nvol_chacha_xor:
@@ -63360,19 +63390,51 @@ L.nvol_chacha_xor:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
-    mov 32(%rsp), %eax
-    or $512, %eax
-    mov %rax, (%rsp)
+    mov 32(%rsp), %r10d
+    cmp $8, %r10d
+    {disp8} je .Lnvol_chacha_xor.L2
+    cmp $12, %r10d
+    {disp8} je .Lnvol_chacha_xor.L2
+    cmp $20, %r10d
+    {disp8} je .Lnvol_chacha_xor.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha_xor.L2:
+.cfi_restore_state
+    mov %rdx, %rax
+    shr $6, %rax
+    mov %rdx, %r11
+    and $63, %r11
+    lea 63(%r11), %r11
+    shr $6, %r11
+    lea (%rax,%r11), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_chacha_xor.L4
+    lea -1(%rax), %rax
+    mov $-1, %r11
+    sub %r9, %r11
+    cmp %r11, %rax
+    {disp8} jbe .Lnvol_chacha_xor.L4
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha_xor.L4:
+.cfi_restore_state
+    or $512, %r10d
+    mov %r10, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha_xor.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
 .cfi_endproc
 .size nvol_chacha_xor, .-nvol_chacha_xor
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_chacha20_ietf_xor
 .type nvol_chacha20_ietf_xor, @function
@@ -63382,15 +63444,35 @@ L.nvol_chacha20_ietf_xor:
     sub $24, %rsp
 .cfi_def_cfa_offset 32
     mov %r9d, %r9d
+    mov %rdx, %rax
+    shr $6, %rax
+    mov %rdx, %r10
+    and $63, %r10
+    lea 63(%r10), %r10
+    shr $6, %r10
+    lea (%rax,%r10), %rax
+    lea (%r9,%rax), %rax
+    movabsq $4294967296, %r10
+    cmp %r10, %rax
+    {disp8} jbe .Lnvol_chacha20_ietf_xor.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha20_ietf_xor.L2:
+.cfi_restore_state
     mov $276, %eax
     mov %rax, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha20_ietf_xor.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
 .cfi_endproc
 .size nvol_chacha20_ietf_xor, .-nvol_chacha20_ietf_xor
 
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
@@ -63403,9 +63485,31 @@ L.nvol_chacha20_xor:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
+    mov %rdx, %rax
+    shr $6, %rax
+    mov %rdx, %r10
+    and $63, %r10
+    lea 63(%r10), %r10
+    shr $6, %r10
+    lea (%rax,%r10), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_chacha20_xor.L2
+    lea -1(%rax), %rax
+    mov $-1, %r10
+    sub %r9, %r10
+    cmp %r10, %rax
+    {disp8} jbe .Lnvol_chacha20_xor.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha20_xor.L2:
+.cfi_restore_state
     mov $532, %eax
     mov %rax, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha20_xor.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
@@ -63416,7 +63520,7 @@ L.nvol_chacha20_xor:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_xchacha20_xor
 .type nvol_xchacha20_xor, @function
 nvol_xchacha20_xor:
@@ -63424,9 +63528,31 @@ L.nvol_xchacha20_xor:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
+    mov %rdx, %rax
+    shr $6, %rax
+    mov %rdx, %r10
+    and $63, %r10
+    lea 63(%r10), %r10
+    shr $6, %r10
+    lea (%rax,%r10), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_xchacha20_xor.L2
+    lea -1(%rax), %rax
+    mov $-1, %r10
+    sub %r9, %r10
+    cmp %r10, %rax
+    {disp8} jbe .Lnvol_xchacha20_xor.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_xchacha20_xor.L2:
+.cfi_restore_state
     mov $1044, %eax
     mov %rax, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_xchacha20_xor.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
@@ -63437,7 +63563,7 @@ L.nvol_xchacha20_xor:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 64, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_hchacha20
 .type nvol_hchacha20, @function
 nvol_hchacha20:
@@ -63710,25 +63836,38 @@ L.nvol_random_deterministic:
     sub $24, %rsp
 .cfi_def_cfa_offset 32
     mov %rdi, %r8
-    mov %rsi, %rax
-    mov %rdx, %rcx
-    xor %edx, %edx
-    cmp %rax, %rdx
-    {disp8} jae .Lnvol_random_deterministic.L3
-    .byte 15, 31, 64, 0
+    mov %rsi, %rcx
+    mov %rdx, %r9
+    movabsq $274877906944, %rax
+    cmp %rax, %rcx
+    {disp8} jbe .Lnvol_random_deterministic.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
 .Lnvol_random_deterministic.L2:
-    movb $0, (%r8,%rdx)
-    add $1, %rdx
-    cmp %rax, %rdx
-    {disp8} jb .Lnvol_random_deterministic.L2
-.Lnvol_random_deterministic.L3:
-    xor %r9d, %r9d
+.cfi_restore_state
+    xor %eax, %eax
+    cmp %rcx, %rax
+    {disp8} jae .Lnvol_random_deterministic.L5
+    .byte 15, 31, 0
+.Lnvol_random_deterministic.L4:
+    movb $0, (%r8,%rax)
+    add $1, %rax
+    cmp %rcx, %rax
+    {disp8} jb .Lnvol_random_deterministic.L4
+.Lnvol_random_deterministic.L5:
+    xor %eax, %eax
     mov $2068, %r10d
     mov %r8, %rdi
     mov %r8, %rsi
-    mov %rax, %rdx
+    mov %rcx, %rdx
+    mov %r9, %rcx
+    mov %rax, %r9
     mov %r10, (%rsp)
     call *L.nvol_chacha_core_ptr(%rip)
+.Lnvol_random_deterministic.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
@@ -63738,10 +63877,7 @@ L.nvol_random_deterministic:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 144
 .globl nvol_poly1305_blocks_core_scalar
 .type nvol_poly1305_blocks_core_scalar, @function
 .hidden nvol_poly1305_blocks_core_scalar
@@ -73079,21 +73215,29 @@ L.nvol_chacha20_poly1305_ietf_encrypt:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
-    mov 32(%rsp), %rax
-    mov 40(%rsp), %r10
-    mov %rax, (%rsp)
-    mov %r10, 8(%rsp)
+    mov 32(%rsp), %r10
+    mov 40(%rsp), %r11
+    movabsq $274877906880, %rax
+    cmp %rax, %rcx
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_encrypt.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha20_poly1305_ietf_encrypt.L2:
+.cfi_restore_state
+    mov %r10, (%rsp)
+    mov %r11, 8(%rsp)
     call *L.nvol_chacha20_poly1305_ietf_encrypt_core_ptr(%rip)
+.Lnvol_chacha20_poly1305_ietf_encrypt.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt, .-nvol_chacha20_poly1305_ietf_encrypt
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_chacha20_poly1305_ietf_decrypt_scalar
 .type nvol_chacha20_poly1305_ietf_decrypt_scalar, @function
 .hidden nvol_chacha20_poly1305_ietf_decrypt_scalar
@@ -77528,22 +77672,30 @@ L.nvol_chacha20_poly1305_ietf_decrypt:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
-    mov 32(%rsp), %rax
-    mov 40(%rsp), %r10
-    mov %rax, (%rsp)
-    mov %r10, 8(%rsp)
+    mov 32(%rsp), %r10
+    mov 40(%rsp), %r11
+    movabsq $274877906880, %rax
+    cmp %rax, %rdx
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_decrypt.L2
+    mov $1, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha20_poly1305_ietf_decrypt.L2:
+.cfi_restore_state
+    mov %r10, (%rsp)
+    mov %r11, 8(%rsp)
     call *L.nvol_chacha20_poly1305_ietf_decrypt_core_ptr(%rip)
     mov %eax, %eax
+.Lnvol_chacha20_poly1305_ietf_decrypt.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_decrypt, .-nvol_chacha20_poly1305_ietf_decrypt
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 0
 .globl nvol_chacha20_poly1305_ietf_verify_scalar
 .type nvol_chacha20_poly1305_ietf_verify_scalar, @function
 .hidden nvol_chacha20_poly1305_ietf_verify_scalar
@@ -81944,10 +82096,21 @@ L.nvol_chacha20_poly1305_ietf_verify:
 .cfi_startproc
     sub $24, %rsp
 .cfi_def_cfa_offset 32
-    mov 32(%rsp), %rax
-    mov %rax, (%rsp)
+    mov 32(%rsp), %r10
+    movabsq $274877906880, %rax
+    cmp %rax, %rdx
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_verify.L2
+    xor %eax, %eax
+.cfi_remember_state
+    add $24, %rsp
+.cfi_def_cfa_offset 8
+    ret
+.Lnvol_chacha20_poly1305_ietf_verify.L2:
+.cfi_restore_state
+    mov %r10, (%rsp)
     call *L.nvol_chacha20_poly1305_ietf_verify_core_ptr(%rip)
     mov %eax, %eax
+.Lnvol_chacha20_poly1305_ietf_verify.L1:
     add $24, %rsp
 .cfi_def_cfa_offset 8
     ret
@@ -81955,10 +82118,7 @@ L.nvol_chacha20_poly1305_ietf_verify:
 .size nvol_chacha20_poly1305_ietf_verify, .-nvol_chacha20_poly1305_ietf_verify
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_xchacha20_poly1305_ietf_encrypt_scalar
 .type nvol_xchacha20_poly1305_ietf_encrypt_scalar, @function
 .hidden nvol_xchacha20_poly1305_ietf_encrypt_scalar

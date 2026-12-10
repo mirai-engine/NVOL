@@ -23026,14 +23026,32 @@ L.nvol_chacha_ietf_xor:
 .cfi_startproc
     mov w5, w5
     mov w6, w6
+    cmp x6, #8
+    b.eq .Lnvol_chacha_ietf_xor.L2
+    cmp x6, #12
+    b.eq .Lnvol_chacha_ietf_xor.L2
+    cmp x6, #20
+    b.eq .Lnvol_chacha_ietf_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha_ietf_xor.L2:
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    add x9, x5, x9
+    orr x10, xzr, #4294967296
+    cmp x9, x10
+    b.ls .Lnvol_chacha_ietf_xor.L4
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha_ietf_xor.L4:
     orr x6, x6, #256
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_chacha_ietf_xor, .-nvol_chacha_ietf_xor
 
-    nop
-    nop
     nop
 .globl nvol_chacha_xor
 .type nvol_chacha_xor, %function
@@ -23041,9 +23059,31 @@ nvol_chacha_xor:
 L.nvol_chacha_xor:
 .cfi_startproc
     mov w6, w6
+    cmp x6, #8
+    b.eq .Lnvol_chacha_xor.L2
+    cmp x6, #12
+    b.eq .Lnvol_chacha_xor.L2
+    cmp x6, #20
+    b.eq .Lnvol_chacha_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha_xor.L2:
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_chacha_xor.L4
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_chacha_xor.L4
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha_xor.L4:
     orr x6, x6, #512
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_chacha_xor, .-nvol_chacha_xor
 
@@ -23053,20 +23093,46 @@ nvol_chacha20_ietf_xor:
 L.nvol_chacha20_ietf_xor:
 .cfi_startproc
     mov w5, w5
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    add x9, x5, x9
+    orr x10, xzr, #4294967296
+    cmp x9, x10
+    b.ls .Lnvol_chacha20_ietf_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha20_ietf_xor.L2:
     movz w6, #276
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_chacha20_ietf_xor, .-nvol_chacha20_ietf_xor
 
+    nop
+    nop
 .globl nvol_chacha20_xor
 .type nvol_chacha20_xor, %function
 nvol_chacha20_xor:
 L.nvol_chacha20_xor:
 .cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_chacha20_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_chacha20_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_chacha20_xor.L2:
     movz w6, #532
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_chacha20_xor, .-nvol_chacha20_xor
 
@@ -23076,9 +23142,22 @@ L.nvol_chacha20_xor:
 nvol_xchacha20_xor:
 L.nvol_xchacha20_xor:
 .cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_xchacha20_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_xchacha20_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_xchacha20_xor.L2:
     movz w6, #1044
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_xchacha20_xor, .-nvol_xchacha20_xor
 
@@ -23233,27 +23312,32 @@ L.nvol_random_deterministic:
     mov x4, x0
     mov x9, x1
     mov x3, x2
+    orr x10, xzr, #274877906944
+    cmp x9, x10
+    b.ls .Lnvol_random_deterministic.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_random_deterministic.L2:
     movz w10, #0
     cmp x10, x9
-    b.hs .Lnvol_random_deterministic.L3
+    b.hs .Lnvol_random_deterministic.L5
     nop
-    nop
-.Lnvol_random_deterministic.L2:
+.Lnvol_random_deterministic.L4:
     strb wzr, [x4, x10]
     add x10, x10, #1
     cmp x10, x9
-    b.lo .Lnvol_random_deterministic.L2
-.Lnvol_random_deterministic.L3:
+    b.lo .Lnvol_random_deterministic.L4
+.Lnvol_random_deterministic.L5:
     movz w5, #0
     movz w6, #2068
     mov x0, x4
     mov x1, x4
     mov x2, x9
     b L.nvol_chacha_core_neon
-    ret
 .cfi_endproc
 .size nvol_random_deterministic, .-nvol_random_deterministic
 
+    nop
     nop
 .globl nvol_poly1305_blocks_core_scalar
 .type nvol_poly1305_blocks_core_scalar, %function
@@ -25289,8 +25373,13 @@ L.nvol_chacha20_poly1305_ietf_encrypt_core:
 nvol_chacha20_poly1305_ietf_encrypt:
 L.nvol_chacha20_poly1305_ietf_encrypt:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_encrypt_scalar
+    orr x9, xzr, #274877906880
+    cmp x3, x9
+    b.ls .Lnvol_chacha20_poly1305_ietf_encrypt.L2
+    orr w0, wzr, #1
     ret
+.Lnvol_chacha20_poly1305_ietf_encrypt.L2:
+    b L.nvol_chacha20_poly1305_ietf_encrypt_scalar
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt, .-nvol_chacha20_poly1305_ietf_encrypt
 
@@ -26400,8 +26489,13 @@ L.nvol_chacha20_poly1305_ietf_decrypt_core:
 nvol_chacha20_poly1305_ietf_decrypt:
 L.nvol_chacha20_poly1305_ietf_decrypt:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_decrypt_scalar
+    orr x9, xzr, #274877906880
+    cmp x2, x9
+    b.ls .Lnvol_chacha20_poly1305_ietf_decrypt.L2
+    orr w0, wzr, #1
     ret
+.Lnvol_chacha20_poly1305_ietf_decrypt.L2:
+    b L.nvol_chacha20_poly1305_ietf_decrypt_scalar
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_decrypt, .-nvol_chacha20_poly1305_ietf_decrypt
 
@@ -27456,8 +27550,13 @@ L.nvol_chacha20_poly1305_ietf_verify_core:
 nvol_chacha20_poly1305_ietf_verify:
 L.nvol_chacha20_poly1305_ietf_verify:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_verify_scalar
+    orr x9, xzr, #274877906880
+    cmp x2, x9
+    b.ls .Lnvol_chacha20_poly1305_ietf_verify.L2
+    movz w0, #0
     ret
+.Lnvol_chacha20_poly1305_ietf_verify.L2:
+    b L.nvol_chacha20_poly1305_ietf_verify_scalar
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_verify, .-nvol_chacha20_poly1305_ietf_verify
 

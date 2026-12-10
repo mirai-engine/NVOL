@@ -62668,102 +62668,254 @@ nvol_chacha_core_resolve:
 .def nvol_chacha_ietf_xor; .scl 2; .type 32; .endef
 nvol_chacha_ietf_xor:
 .seh_proc nvol_chacha_ietf_xor
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
     sub $72, %rsp
 .seh_stackalloc 72
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10d
-    mov 128(%rsp), %r11d
-    or $256, %r11d
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
-    call *nvol_chacha_core_ptr(%rip)
+    mov 128(%rsp), %r10
+    mov 136(%rsp), %r11d
+    mov 144(%rsp), %esi
+    cmp $8, %esi
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    cmp $12, %esi
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    cmp $20, %esi
+    {disp8} je .Lnvol_chacha_ietf_xor.L2
+    mov $1, %eax
     add $72, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha_ietf_xor.L2:
+    mov %r8, %rax
+    shr $6, %rax
+    mov %r8, %rdi
+    and $63, %rdi
+    lea 63(%rdi), %rdi
+    shr $6, %rdi
+    lea (%rax,%rdi), %rax
+    lea (%r11,%rax), %rax
+    movabsq $4294967296, %rdi
+    cmp %rdi, %rax
+    {disp8} jbe .Lnvol_chacha_ietf_xor.L4
+    mov $1, %eax
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha_ietf_xor.L4:
+    or $256, %esi
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rsi, 48(%rsp)
+    call *nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha_ietf_xor.L1:
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
     ret
 .seh_endproc
 
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_chacha_xor
 .def nvol_chacha_xor; .scl 2; .type 32; .endef
 nvol_chacha_xor:
 .seh_proc nvol_chacha_xor
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
     sub $72, %rsp
 .seh_stackalloc 72
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov 128(%rsp), %r11d
-    or $512, %r11d
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
-    call *nvol_chacha_core_ptr(%rip)
+    mov 128(%rsp), %r10
+    mov 136(%rsp), %r11
+    mov 144(%rsp), %esi
+    cmp $8, %esi
+    {disp8} je .Lnvol_chacha_xor.L2
+    cmp $12, %esi
+    {disp8} je .Lnvol_chacha_xor.L2
+    cmp $20, %esi
+    {disp8} je .Lnvol_chacha_xor.L2
+    mov $1, %eax
     add $72, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha_xor.L2:
+    mov %r8, %rax
+    shr $6, %rax
+    mov %r8, %rdi
+    and $63, %rdi
+    lea 63(%rdi), %rdi
+    shr $6, %rdi
+    lea (%rax,%rdi), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_chacha_xor.L4
+    lea -1(%rax), %rax
+    mov $-1, %rdi
+    sub %r11, %rdi
+    cmp %rdi, %rax
+    {disp8} jbe .Lnvol_chacha_xor.L4
+    mov $1, %eax
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha_xor.L4:
+    or $512, %esi
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rsi, 48(%rsp)
+    call *nvol_chacha_core_ptr(%rip)
+.Lnvol_chacha_xor.L1:
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .globl nvol_chacha20_ietf_xor
 .def nvol_chacha20_ietf_xor; .scl 2; .type 32; .endef
 nvol_chacha20_ietf_xor:
 .seh_proc nvol_chacha20_ietf_xor
-    sub $72, %rsp
-.seh_stackalloc 72
+    push %rsi
+.seh_pushreg %rsi
+    sub $64, %rsp
+.seh_stackalloc 64
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10d
-    mov $276, %r11d
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
+    mov 112(%rsp), %r10
+    mov 120(%rsp), %r11d
+    mov %r8, %rax
+    shr $6, %rax
+    mov %r8, %rsi
+    and $63, %rsi
+    lea 63(%rsi), %rsi
+    shr $6, %rsi
+    lea (%rax,%rsi), %rax
+    lea (%r11,%rax), %rax
+    movabsq $4294967296, %rsi
+    cmp %rsi, %rax
+    {disp8} jbe .Lnvol_chacha20_ietf_xor.L2
+    mov $1, %eax
+    add $64, %rsp
+    pop %rsi
+    ret
+.Lnvol_chacha20_ietf_xor.L2:
+    mov $276, %eax
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rax, 48(%rsp)
     call *nvol_chacha_core_ptr(%rip)
-    add $72, %rsp
+.Lnvol_chacha20_ietf_xor.L1:
+    add $64, %rsp
+    pop %rsi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_chacha20_xor
 .def nvol_chacha20_xor; .scl 2; .type 32; .endef
 nvol_chacha20_xor:
 .seh_proc nvol_chacha20_xor
-    sub $72, %rsp
-.seh_stackalloc 72
+    push %rsi
+.seh_pushreg %rsi
+    sub $64, %rsp
+.seh_stackalloc 64
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov $532, %r11d
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
+    mov 112(%rsp), %r10
+    mov 120(%rsp), %r11
+    mov %r8, %rax
+    shr $6, %rax
+    mov %r8, %rsi
+    and $63, %rsi
+    lea 63(%rsi), %rsi
+    shr $6, %rsi
+    lea (%rax,%rsi), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_chacha20_xor.L2
+    lea -1(%rax), %rax
+    mov $-1, %rsi
+    sub %r11, %rsi
+    cmp %rsi, %rax
+    {disp8} jbe .Lnvol_chacha20_xor.L2
+    mov $1, %eax
+    add $64, %rsp
+    pop %rsi
+    ret
+.Lnvol_chacha20_xor.L2:
+    mov $532, %eax
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rax, 48(%rsp)
     call *nvol_chacha_core_ptr(%rip)
-    add $72, %rsp
+.Lnvol_chacha20_xor.L1:
+    add $64, %rsp
+    pop %rsi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_xchacha20_xor
 .def nvol_xchacha20_xor; .scl 2; .type 32; .endef
 nvol_xchacha20_xor:
 .seh_proc nvol_xchacha20_xor
-    sub $72, %rsp
-.seh_stackalloc 72
+    push %rsi
+.seh_pushreg %rsi
+    sub $64, %rsp
+.seh_stackalloc 64
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov $1044, %r11d
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
+    mov 112(%rsp), %r10
+    mov 120(%rsp), %r11
+    mov %r8, %rax
+    shr $6, %rax
+    mov %r8, %rsi
+    and $63, %rsi
+    lea 63(%rsi), %rsi
+    shr $6, %rsi
+    lea (%rax,%rsi), %rax
+    test %rax, %rax
+    {disp8} je .Lnvol_xchacha20_xor.L2
+    lea -1(%rax), %rax
+    mov $-1, %rsi
+    sub %r11, %rsi
+    cmp %rsi, %rax
+    {disp8} jbe .Lnvol_xchacha20_xor.L2
+    mov $1, %eax
+    add $64, %rsp
+    pop %rsi
+    ret
+.Lnvol_xchacha20_xor.L2:
+    mov $1044, %eax
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rax, 48(%rsp)
     call *nvol_chacha_core_ptr(%rip)
-    add $72, %rsp
+.Lnvol_xchacha20_xor.L1:
+    add $64, %rsp
+    pop %rsi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_hchacha20
 .def nvol_hchacha20; .scl 2; .type 32; .endef
 nvol_hchacha20:
@@ -63030,29 +63182,38 @@ nvol_random_deterministic:
     sub $64, %rsp
 .seh_stackalloc 64
 .seh_endprologue
-    mov %rcx, %rax
+    mov %rcx, %r10
     mov %rdx, %r9
-    mov %r8, %r10
-    xor %ecx, %ecx
-    cmp %r9, %rcx
-    {disp8} jae .Lnvol_random_deterministic.L3
-    .byte 15, 31, 0
+    mov %r8, %r11
+    movabsq $274877906944, %rax
+    cmp %rax, %r9
+    {disp8} jbe .Lnvol_random_deterministic.L2
+    mov $1, %eax
+    add $64, %rsp
+    pop %rsi
+    ret
 .Lnvol_random_deterministic.L2:
-    movb $0, (%rax,%rcx)
-    add $1, %rcx
-    cmp %r9, %rcx
-    {disp8} jb .Lnvol_random_deterministic.L2
-.Lnvol_random_deterministic.L3:
-    xor %r11d, %r11d
+    xor %eax, %eax
+    cmp %r9, %rax
+    {disp8} jae .Lnvol_random_deterministic.L5
+    .byte 144
+.Lnvol_random_deterministic.L4:
+    movb $0, (%r10,%rax)
+    add $1, %rax
+    cmp %r9, %rax
+    {disp8} jb .Lnvol_random_deterministic.L4
+.Lnvol_random_deterministic.L5:
+    xor %eax, %eax
     mov $2068, %esi
-    mov %rax, %rcx
-    mov %rax, %rdx
+    mov %r10, %rcx
+    mov %r10, %rdx
     mov %r9, %r8
-    mov %r10, %r9
-    mov %rax, 32(%rsp)
-    mov %r11, 40(%rsp)
+    mov %r11, %r9
+    mov %r10, 32(%rsp)
+    mov %rax, 40(%rsp)
     mov %rsi, 48(%rsp)
     call *nvol_chacha_core_ptr(%rip)
+.Lnvol_random_deterministic.L1:
     add $64, %rsp
     pop %rsi
     ret
@@ -63060,9 +63221,7 @@ nvol_random_deterministic:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_poly1305_blocks_core_scalar
 .def nvol_poly1305_blocks_core_scalar; .scl 2; .type 32; .endef
 nvol_poly1305_blocks_core_scalar:
@@ -72347,26 +72506,42 @@ nvol_chacha20_poly1305_ietf_encrypt_core_resolve:
 .def nvol_chacha20_poly1305_ietf_encrypt; .scl 2; .type 32; .endef
 nvol_chacha20_poly1305_ietf_encrypt:
 .seh_proc nvol_chacha20_poly1305_ietf_encrypt
+    push %rdi
+.seh_pushreg %rdi
     push %rsi
 .seh_pushreg %rsi
-    sub $64, %rsp
-.seh_stackalloc 64
+    sub $72, %rsp
+.seh_stackalloc 72
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov 128(%rsp), %r11
-    mov 136(%rsp), %rsi
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
-    mov %rsi, 56(%rsp)
-    call *nvol_chacha20_poly1305_ietf_encrypt_core_ptr(%rip)
-    add $64, %rsp
+    mov 128(%rsp), %r10
+    mov 136(%rsp), %r11
+    mov 144(%rsp), %rsi
+    mov 152(%rsp), %rdi
+    movabsq $274877906880, %rax
+    cmp %rax, %r9
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_encrypt.L2
+    mov $1, %eax
+    add $72, %rsp
     pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha20_poly1305_ietf_encrypt.L2:
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rsi, 48(%rsp)
+    mov %rdi, 56(%rsp)
+    call *nvol_chacha20_poly1305_ietf_encrypt_core_ptr(%rip)
+.Lnvol_chacha20_poly1305_ietf_encrypt.L1:
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
     ret
 .seh_endproc
 
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .globl nvol_chacha20_poly1305_ietf_decrypt_scalar
 .def nvol_chacha20_poly1305_ietf_decrypt_scalar; .scl 2; .type 32; .endef
 nvol_chacha20_poly1305_ietf_decrypt_scalar:
@@ -76802,33 +76977,43 @@ nvol_chacha20_poly1305_ietf_decrypt_core_resolve:
 .def nvol_chacha20_poly1305_ietf_decrypt; .scl 2; .type 32; .endef
 nvol_chacha20_poly1305_ietf_decrypt:
 .seh_proc nvol_chacha20_poly1305_ietf_decrypt
+    push %rdi
+.seh_pushreg %rdi
     push %rsi
 .seh_pushreg %rsi
-    sub $64, %rsp
-.seh_stackalloc 64
+    sub $72, %rsp
+.seh_stackalloc 72
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov 128(%rsp), %r11
-    mov 136(%rsp), %rsi
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
-    mov %rsi, 56(%rsp)
+    mov 128(%rsp), %r10
+    mov 136(%rsp), %r11
+    mov 144(%rsp), %rsi
+    mov 152(%rsp), %rdi
+    movabsq $274877906880, %rax
+    cmp %rax, %r8
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_decrypt.L2
+    mov $1, %eax
+    add $72, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_chacha20_poly1305_ietf_decrypt.L2:
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rsi, 48(%rsp)
+    mov %rdi, 56(%rsp)
     call *nvol_chacha20_poly1305_ietf_decrypt_core_ptr(%rip)
     mov %eax, %eax
-    add $64, %rsp
+.Lnvol_chacha20_poly1305_ietf_decrypt.L1:
+    add $72, %rsp
     pop %rsi
+    pop %rdi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_chacha20_poly1305_ietf_verify_scalar
 .def nvol_chacha20_poly1305_ietf_verify_scalar; .scl 2; .type 32; .endef
 nvol_chacha20_poly1305_ietf_verify_scalar:
@@ -81212,23 +81397,39 @@ nvol_chacha20_poly1305_ietf_verify_core_resolve:
 .def nvol_chacha20_poly1305_ietf_verify; .scl 2; .type 32; .endef
 nvol_chacha20_poly1305_ietf_verify:
 .seh_proc nvol_chacha20_poly1305_ietf_verify
-    sub $72, %rsp
-.seh_stackalloc 72
+    push %rsi
+.seh_pushreg %rsi
+    sub $64, %rsp
+.seh_stackalloc 64
 .seh_endprologue
-    mov 112(%rsp), %rax
-    mov 120(%rsp), %r10
-    mov 128(%rsp), %r11
-    mov %rax, 32(%rsp)
-    mov %r10, 40(%rsp)
-    mov %r11, 48(%rsp)
+    mov 112(%rsp), %r10
+    mov 120(%rsp), %r11
+    mov 128(%rsp), %rsi
+    movabsq $274877906880, %rax
+    cmp %rax, %r8
+    {disp8} jbe .Lnvol_chacha20_poly1305_ietf_verify.L2
+    xor %eax, %eax
+    add $64, %rsp
+    pop %rsi
+    ret
+.Lnvol_chacha20_poly1305_ietf_verify.L2:
+    mov %r10, 32(%rsp)
+    mov %r11, 40(%rsp)
+    mov %rsi, 48(%rsp)
     call *nvol_chacha20_poly1305_ietf_verify_core_ptr(%rip)
     mov %eax, %eax
-    add $72, %rsp
+.Lnvol_chacha20_poly1305_ietf_verify.L1:
+    add $64, %rsp
+    pop %rsi
     ret
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_xchacha20_poly1305_ietf_encrypt_scalar
 .def nvol_xchacha20_poly1305_ietf_encrypt_scalar; .scl 2; .type 32; .endef
 nvol_xchacha20_poly1305_ietf_encrypt_scalar:

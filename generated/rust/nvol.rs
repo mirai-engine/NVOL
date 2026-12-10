@@ -11804,42 +11804,68 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(out, msg, len_, key, nonce, counter, mode) }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20.
     #[inline(always)]
     pub unsafe fn nvol_chacha_ietf_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u32, rounds: u32) -> usize {
         unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if (((counter as u64) + nblk) > 4294967296u64) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, (counter as u64), (rounds | 256u32));
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
     #[inline(always)]
     pub unsafe fn nvol_chacha_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, rounds: u32) -> usize {
         unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, (rounds | 512u32));
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_ietf_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u32) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if (((counter as u64) + nblk) > 4294967296u64) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, (counter as u64), 276u32);
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, 532u32);
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
     #[inline(always)]
     pub unsafe fn nvol_xchacha20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, 1044u32);
         }
     }
@@ -11988,10 +12014,13 @@ pub mod raw {
         }
     }
 
-    /// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0.
+    /// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0; 1, with nothing written, when len is over 2^38.
     #[inline(always)]
     pub unsafe fn nvol_random_deterministic(out: *mut u8, len_: usize, seed: *const u8) -> usize {
         unsafe {
+            if (len_ > 274877906944usize) {
+                return 1usize;
+            }
             let mut i: usize = 0usize;
             while (i < len_) {
                 *(out.add(i)) = (0u8) as u8;
@@ -14678,10 +14707,13 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(c, tag, m, mlen, ad, adlen, nonce, key) }
     }
 
-    /// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0.
+    /// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit).
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_encrypt(c: *mut u8, tag: *mut u8, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
         unsafe {
+            if (mlen > 274877906880usize) {
+                return 1usize;
+            }
             return nvol_chacha20_poly1305_ietf_encrypt_core(c, tag, m, mlen, ad, adlen, nonce, key);
         }
     }
@@ -15991,10 +16023,13 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(m, c, clen, tag, ad, adlen, nonce, key) }
     }
 
-    /// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
+    /// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
+            if (clen > 274877906880usize) {
+                return 1u32;
+            }
             return nvol_chacha20_poly1305_ietf_decrypt_core(m, c, clen, tag, ad, adlen, nonce, key);
         }
     }
@@ -17357,10 +17392,13 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(tag, c, clen, ad, adlen, nonce, key) }
     }
 
-    /// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce.
+    /// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_verify(tag: *const u8, c: *const u8, clen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
+            if (clen > 274877906880usize) {
+                return 0u32;
+            }
             return nvol_chacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
         }
     }
@@ -27789,42 +27827,68 @@ pub mod raw {
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20.
     #[inline(always)]
     pub unsafe fn nvol_chacha_ietf_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u32, rounds: u32) -> usize {
         unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if (((counter as u64) + nblk) > 4294967296u64) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, (counter as u64), (rounds | 256u32));
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
     #[inline(always)]
     pub unsafe fn nvol_chacha_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, rounds: u32) -> usize {
         unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, (rounds | 512u32));
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_ietf_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u32) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if (((counter as u64) + nblk) > 4294967296u64) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, (counter as u64), 276u32);
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, 532u32);
         }
     }
 
-    /// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+    /// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
     #[inline(always)]
     pub unsafe fn nvol_xchacha20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
         unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
             return nvol_chacha_core(out, msg, len_, key, nonce, counter, 1044u32);
         }
     }
@@ -27973,10 +28037,13 @@ pub mod raw {
         }
     }
 
-    /// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0.
+    /// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0; 1, with nothing written, when len is over 2^38.
     #[inline(always)]
     pub unsafe fn nvol_random_deterministic(out: *mut u8, len_: usize, seed: *const u8) -> usize {
         unsafe {
+            if (len_ > 274877906944usize) {
+                return 1usize;
+            }
             let mut i: usize = 0usize;
             while (i < len_) {
                 *(out.add(i)) = (0u8) as u8;
@@ -28959,10 +29026,13 @@ pub mod raw {
         }
     }
 
-    /// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0.
+    /// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit).
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_encrypt(c: *mut u8, tag: *mut u8, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
         unsafe {
+            if (mlen > 274877906880usize) {
+                return 1usize;
+            }
             return nvol_chacha20_poly1305_ietf_encrypt_core(c, tag, m, mlen, ad, adlen, nonce, key);
         }
     }
@@ -29496,10 +29566,13 @@ pub mod raw {
         }
     }
 
-    /// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
+    /// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
+            if (clen > 274877906880usize) {
+                return 1u32;
+            }
             return nvol_chacha20_poly1305_ietf_decrypt_core(m, c, clen, tag, ad, adlen, nonce, key);
         }
     }
@@ -30021,10 +30094,13 @@ pub mod raw {
         }
     }
 
-    /// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce.
+    /// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce.
     #[inline(always)]
     pub unsafe fn nvol_chacha20_poly1305_ietf_verify(tag: *const u8, c: *const u8, clen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
+            if (clen > 274877906880usize) {
+                return 0u32;
+            }
             return nvol_chacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
         }
     }

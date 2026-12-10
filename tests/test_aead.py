@@ -99,6 +99,20 @@ def _buf(b, extra=0):
     return ctypes.create_string_buffer(b + bytes(extra), max(1, len(b) + extra))
 
 
+def test_ietf_limit_refused(lib):
+    """Audit A5: ChaCha20-Poly1305 refuses a message over RFC 8439's 2^38 - 64 bytes (its
+    32-bit counter would wrap onto block 0, the Poly1305 key) before reading any of it:
+    encrypt and decrypt return 1 with nothing written, verify returns 0. XChaCha20-Poly1305 has
+    no such limit (its counter carries into word 13)."""
+    over = 64 * ((1 << 32) - 1) + 1
+    k, n12 = _buf(bytes(range(32))), _buf(bytes(12))
+    out, tag, src = _buf(GUARD * 4), _buf(GUARD), _buf(bytes(64))
+    assert getattr(lib, PRE[False] + "encrypt")(out, tag, src, over, src, 0, n12, k) == 1
+    assert getattr(lib, PRE[False] + "decrypt")(out, src, over, src, src, 0, n12, k) == 1
+    assert getattr(lib, PRE[False] + "verify")(src, src, over, src, 0, n12, k) == 0
+    assert out.raw[:64] == GUARD * 4 and tag.raw[:16] == GUARD, "wrote on a refusal"
+
+
 def _encrypt(L, xf, key, nonce, ad, m):
     """(c, tag); the bytes after c and after the tag stay untouched."""
     c = _buf(bytes(len(m)) + GUARD)

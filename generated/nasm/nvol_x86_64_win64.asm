@@ -61034,84 +61034,229 @@ nvol_chacha_core_resolve:
     db 0xf, 0x1f, 0x44, 0x0, 0x0
 global nvol_chacha_ietf_xor
 nvol_chacha_ietf_xor:
+    push rdi
+    push rsi
     sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10d, dword [rsp + 120]
-    mov r11d, dword [rsp + 128]
-    or r11d, 256
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
-    call qword [rel nvol_chacha_core_ptr]
+    mov r10, qword [rsp + 128]
+    mov r11d, dword [rsp + 136]
+    mov esi, dword [rsp + 144]
+    cmp esi, 8
+    je strict short .L2
+    cmp esi, 12
+    je strict short .L2
+    cmp esi, 20
+    je strict short .L2
+    mov eax, 1
     add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+.L2:
+    mov rax, r8
+    shr rax, 6
+    mov rdi, r8
+    and rdi, 63
+    lea rdi, [rdi + 63]
+    shr rdi, 6
+    lea rax, [rax + rdi]
+    lea rax, [r11 + rax]
+    mov rdi, 4294967296
+    cmp rax, rdi
+    jbe strict short .L4
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+.L4:
+    or esi, 256
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rsi
+    call qword [rel nvol_chacha_core_ptr]
+.L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 .unwind_end:
 
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 global nvol_chacha_xor
 nvol_chacha_xor:
+    push rdi
+    push rsi
     sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11d, dword [rsp + 128]
-    or r11d, 512
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
-    call qword [rel nvol_chacha_core_ptr]
+    mov r10, qword [rsp + 128]
+    mov r11, qword [rsp + 136]
+    mov esi, dword [rsp + 144]
+    cmp esi, 8
+    je strict short .L2
+    cmp esi, 12
+    je strict short .L2
+    cmp esi, 20
+    je strict short .L2
+    mov eax, 1
     add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+.L2:
+    mov rax, r8
+    shr rax, 6
+    mov rdi, r8
+    and rdi, 63
+    lea rdi, [rdi + 63]
+    shr rdi, 6
+    lea rax, [rax + rdi]
+    test rax, rax
+    je strict short .L4
+    lea rax, [rax - 1]
+    mov rdi, -1
+    sub rdi, r11
+    cmp rax, rdi
+    jbe strict short .L4
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+.L4:
+    or esi, 512
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rsi
+    call qword [rel nvol_chacha_core_ptr]
+.L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
 global nvol_chacha20_ietf_xor
 nvol_chacha20_ietf_xor:
-    sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10d, dword [rsp + 120]
-    mov r11d, 276
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
+    push rsi
+    sub rsp, 64
+    mov r10, qword [rsp + 112]
+    mov r11d, dword [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    lea rax, [r11 + rax]
+    mov rsi, 4294967296
+    cmp rax, rsi
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+.L2:
+    mov eax, 276
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rax
     call qword [rel nvol_chacha_core_ptr]
-    add rsp, 72
+.L1:
+    add rsp, 64
+    pop rsi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
 global nvol_chacha20_xor
 nvol_chacha20_xor:
-    sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11d, 532
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
+    push rsi
+    sub rsp, 64
+    mov r10, qword [rsp + 112]
+    mov r11, qword [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    test rax, rax
+    je strict short .L2
+    lea rax, [rax - 1]
+    mov rsi, -1
+    sub rsi, r11
+    cmp rax, rsi
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+.L2:
+    mov eax, 532
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rax
     call qword [rel nvol_chacha_core_ptr]
-    add rsp, 72
+.L1:
+    add rsp, 64
+    pop rsi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
 global nvol_xchacha20_xor
 nvol_xchacha20_xor:
-    sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11d, 1044
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
+    push rsi
+    sub rsp, 64
+    mov r10, qword [rsp + 112]
+    mov r11, qword [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    test rax, rax
+    je strict short .L2
+    lea rax, [rax - 1]
+    mov rsi, -1
+    sub rsi, r11
+    cmp rax, rsi
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+.L2:
+    mov eax, 1044
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rax
     call qword [rel nvol_chacha_core_ptr]
-    add rsp, 72
+.L1:
+    add rsp, 64
+    pop rsi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
 global nvol_hchacha20
 nvol_hchacha20:
     push rbx
@@ -61361,29 +61506,38 @@ global nvol_random_deterministic
 nvol_random_deterministic:
     push rsi
     sub rsp, 64
-    mov rax, rcx
+    mov r10, rcx
     mov r9, rdx
-    mov r10, r8
-    xor ecx, ecx
-    cmp rcx, r9
-    jae strict short .L3
-    db 0xf, 0x1f, 0x0
+    mov r11, r8
+    mov rax, 274877906944
+    cmp r9, rax
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
 .L2:
-    mov byte [rax + rcx], 0
-    add rcx, 1
-    cmp rcx, r9
-    jb strict short .L2
-.L3:
-    xor r11d, r11d
+    xor eax, eax
+    cmp rax, r9
+    jae strict short .L5
+    db 0x90
+.L4:
+    mov byte [r10 + rax], 0
+    add rax, 1
+    cmp rax, r9
+    jb strict short .L4
+.L5:
+    xor eax, eax
     mov esi, 2068
-    mov rcx, rax
-    mov rdx, rax
+    mov rcx, r10
+    mov rdx, r10
     mov r8, r9
-    mov r9, r10
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r11
+    mov r9, r11
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], rax
     mov qword [rsp + 48], rsi
     call qword [rel nvol_chacha_core_ptr]
+.L1:
     add rsp, 64
     pop rsi
     ret
@@ -61391,9 +61545,7 @@ nvol_random_deterministic:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
 global nvol_poly1305_blocks_core_scalar
 nvol_poly1305_blocks_core_scalar:
     push rbx
@@ -70532,23 +70684,38 @@ nvol_chacha20_poly1305_ietf_encrypt_core_resolve:
     db 0xf, 0x1f, 0x40, 0x0
 global nvol_chacha20_poly1305_ietf_encrypt
 nvol_chacha20_poly1305_ietf_encrypt:
+    push rdi
     push rsi
-    sub rsp, 64
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11, qword [rsp + 128]
-    mov rsi, qword [rsp + 136]
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
-    mov qword [rsp + 56], rsi
-    call qword [rel nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
-    add rsp, 64
+    sub rsp, 72
+    mov r10, qword [rsp + 128]
+    mov r11, qword [rsp + 136]
+    mov rsi, qword [rsp + 144]
+    mov rdi, qword [rsp + 152]
+    mov rax, 274877906880
+    cmp r9, rax
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 72
     pop rsi
+    pop rdi
+    ret
+.L2:
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rsi
+    mov qword [rsp + 56], rdi
+    call qword [rel nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
+.L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 .unwind_end:
 
-    db 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
 global nvol_chacha20_poly1305_ietf_decrypt_scalar
 nvol_chacha20_poly1305_ietf_decrypt_scalar:
     push rbx
@@ -74939,30 +75106,39 @@ nvol_chacha20_poly1305_ietf_decrypt_core_resolve:
     db 0xf, 0x1f, 0x40, 0x0
 global nvol_chacha20_poly1305_ietf_decrypt
 nvol_chacha20_poly1305_ietf_decrypt:
+    push rdi
     push rsi
-    sub rsp, 64
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11, qword [rsp + 128]
-    mov rsi, qword [rsp + 136]
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
-    mov qword [rsp + 56], rsi
+    sub rsp, 72
+    mov r10, qword [rsp + 128]
+    mov r11, qword [rsp + 136]
+    mov rsi, qword [rsp + 144]
+    mov rdi, qword [rsp + 152]
+    mov rax, 274877906880
+    cmp r8, rax
+    jbe strict short .L2
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+.L2:
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rsi
+    mov qword [rsp + 56], rdi
     call qword [rel nvol_chacha20_poly1305_ietf_decrypt_core_ptr]
     mov eax, eax
-    add rsp, 64
+.L1:
+    add rsp, 72
     pop rsi
+    pop rdi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 global nvol_chacha20_poly1305_ietf_verify_scalar
 nvol_chacha20_poly1305_ietf_verify_scalar:
     push rbx
@@ -79301,21 +79477,36 @@ nvol_chacha20_poly1305_ietf_verify_core_resolve:
     db 0xf, 0x1f, 0x40, 0x0
 global nvol_chacha20_poly1305_ietf_verify
 nvol_chacha20_poly1305_ietf_verify:
-    sub rsp, 72
-    mov rax, qword [rsp + 112]
-    mov r10, qword [rsp + 120]
-    mov r11, qword [rsp + 128]
-    mov qword [rsp + 32], rax
-    mov qword [rsp + 40], r10
-    mov qword [rsp + 48], r11
+    push rsi
+    sub rsp, 64
+    mov r10, qword [rsp + 112]
+    mov r11, qword [rsp + 120]
+    mov rsi, qword [rsp + 128]
+    mov rax, 274877906880
+    cmp r8, rax
+    jbe strict short .L2
+    xor eax, eax
+    add rsp, 64
+    pop rsi
+    ret
+.L2:
+    mov qword [rsp + 32], r10
+    mov qword [rsp + 40], r11
+    mov qword [rsp + 48], rsi
     call qword [rel nvol_chacha20_poly1305_ietf_verify_core_ptr]
     mov eax, eax
-    add rsp, 72
+.L1:
+    add rsp, 64
+    pop rsi
     ret
 .unwind_end:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 global nvol_xchacha20_poly1305_ietf_encrypt_scalar
 nvol_xchacha20_poly1305_ietf_encrypt_scalar:
     push rbx
@@ -93922,19 +94113,19 @@ nvol_unwind_nvol_chacha_core_resolve:
     db 1, 10, 5, 0, 10, 66, 6, 144, 4, 128, 2, 32, 1, 16, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha_ietf_xor:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 6, 3, 0, 6, 130, 2, 96, 1, 112, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha_xor:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 6, 3, 0, 6, 130, 2, 96, 1, 112, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_ietf_xor:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 5, 2, 0, 5, 114, 1, 96
 align 4, db 0
 nvol_unwind_nvol_chacha20_xor:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 5, 2, 0, 5, 114, 1, 96
 align 4, db 0
 nvol_unwind_nvol_xchacha20_xor:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 5, 2, 0, 5, 114, 1, 96
 align 4, db 0
 nvol_unwind_nvol_hchacha20:
     db 1, 19, 10, 0, 19, 1, 65, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
@@ -93973,7 +94164,7 @@ nvol_unwind_nvol_chacha20_poly1305_ietf_encrypt_core_resolve:
     db 1, 10, 5, 0, 10, 66, 6, 144, 4, 128, 2, 32, 1, 16, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_poly1305_ietf_encrypt:
-    db 1, 5, 2, 0, 5, 114, 1, 96
+    db 1, 6, 3, 0, 6, 130, 2, 96, 1, 112, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_poly1305_ietf_decrypt_scalar:
     db 1, 19, 10, 0, 19, 1, 73, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
@@ -93985,7 +94176,7 @@ nvol_unwind_nvol_chacha20_poly1305_ietf_decrypt_core_resolve:
     db 1, 10, 5, 0, 10, 66, 6, 144, 4, 128, 2, 32, 1, 16, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_poly1305_ietf_decrypt:
-    db 1, 5, 2, 0, 5, 114, 1, 96
+    db 1, 6, 3, 0, 6, 130, 2, 96, 1, 112, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_poly1305_ietf_verify_scalar:
     db 1, 19, 10, 0, 19, 1, 57, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
@@ -93997,7 +94188,7 @@ nvol_unwind_nvol_chacha20_poly1305_ietf_verify_core_resolve:
     db 1, 10, 5, 0, 10, 66, 6, 144, 4, 128, 2, 32, 1, 16, 0, 0
 align 4, db 0
 nvol_unwind_nvol_chacha20_poly1305_ietf_verify:
-    db 1, 4, 1, 0, 4, 130, 0, 0
+    db 1, 5, 2, 0, 5, 114, 1, 96
 align 4, db 0
 nvol_unwind_nvol_xchacha20_poly1305_ietf_encrypt_scalar:
     db 1, 19, 10, 0, 19, 1, 85, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48

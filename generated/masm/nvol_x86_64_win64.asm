@@ -62054,90 +62054,242 @@ nvol_chacha_core_resolve ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 15, 31, 68, 0, 0
 nvol_chacha_ietf_xor PROC PUBLIC FRAME
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
     sub rsp, 72
     .ALLOCSTACK 72
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10d, dword ptr [rsp + 120]
-    mov r11d, dword ptr [rsp + 128]
-    or r11d, 256
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
-    call qword ptr [nvol_chacha_core_ptr]
+    mov r10, qword ptr [rsp + 128]
+    mov r11d, dword ptr [rsp + 136]
+    mov esi, dword ptr [rsp + 144]
+    cmp esi, 8
+    je SHORT L_L2
+    cmp esi, 12
+    je SHORT L_L2
+    cmp esi, 20
+    je SHORT L_L2
+    mov eax, 1
     add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+L_L2:
+    mov rax, r8
+    shr rax, 6
+    mov rdi, r8
+    and rdi, 63
+    lea rdi, [rdi + 63]
+    shr rdi, 6
+    lea rax, [rax + rdi]
+    lea rax, [r11 + rax]
+    mov rdi, 4294967296
+    cmp rax, rdi
+    jbe SHORT L_L4
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+L_L4:
+    or esi, 256
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rsi
+    call qword ptr [nvol_chacha_core_ptr]
+L_L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 nvol_chacha_ietf_xor ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_chacha_xor PROC PUBLIC FRAME
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
     sub rsp, 72
     .ALLOCSTACK 72
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11d, dword ptr [rsp + 128]
-    or r11d, 512
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
-    call qword ptr [nvol_chacha_core_ptr]
+    mov r10, qword ptr [rsp + 128]
+    mov r11, qword ptr [rsp + 136]
+    mov esi, dword ptr [rsp + 144]
+    cmp esi, 8
+    je SHORT L_L2
+    cmp esi, 12
+    je SHORT L_L2
+    cmp esi, 20
+    je SHORT L_L2
+    mov eax, 1
     add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+L_L2:
+    mov rax, r8
+    shr rax, 6
+    mov rdi, r8
+    and rdi, 63
+    lea rdi, [rdi + 63]
+    shr rdi, 6
+    lea rax, [rax + rdi]
+    test rax, rax
+    je SHORT L_L4
+    lea rax, [rax - 1]
+    mov rdi, -1
+    sub rdi, r11
+    cmp rax, rdi
+    jbe SHORT L_L4
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+L_L4:
+    or esi, 512
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rsi
+    call qword ptr [nvol_chacha_core_ptr]
+L_L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 nvol_chacha_xor ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
 nvol_chacha20_ietf_xor PROC PUBLIC FRAME
-    sub rsp, 72
-    .ALLOCSTACK 72
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10d, dword ptr [rsp + 120]
-    mov r11d, 276
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
+    mov r10, qword ptr [rsp + 112]
+    mov r11d, dword ptr [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    lea rax, [r11 + rax]
+    mov rsi, 4294967296
+    cmp rax, rsi
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+L_L2:
+    mov eax, 276
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rax
     call qword ptr [nvol_chacha_core_ptr]
-    add rsp, 72
+L_L1:
+    add rsp, 64
+    pop rsi
     ret
 nvol_chacha20_ietf_xor ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 nvol_chacha20_xor PROC PUBLIC FRAME
-    sub rsp, 72
-    .ALLOCSTACK 72
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11d, 532
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
+    mov r10, qword ptr [rsp + 112]
+    mov r11, qword ptr [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    test rax, rax
+    je SHORT L_L2
+    lea rax, [rax - 1]
+    mov rsi, -1
+    sub rsi, r11
+    cmp rax, rsi
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+L_L2:
+    mov eax, 532
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rax
     call qword ptr [nvol_chacha_core_ptr]
-    add rsp, 72
+L_L1:
+    add rsp, 64
+    pop rsi
     ret
 nvol_chacha20_xor ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
 nvol_xchacha20_xor PROC PUBLIC FRAME
-    sub rsp, 72
-    .ALLOCSTACK 72
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11d, 1044
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
+    mov r10, qword ptr [rsp + 112]
+    mov r11, qword ptr [rsp + 120]
+    mov rax, r8
+    shr rax, 6
+    mov rsi, r8
+    and rsi, 63
+    lea rsi, [rsi + 63]
+    shr rsi, 6
+    lea rax, [rax + rsi]
+    test rax, rax
+    je SHORT L_L2
+    lea rax, [rax - 1]
+    mov rsi, -1
+    sub rsi, r11
+    cmp rax, rsi
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
+L_L2:
+    mov eax, 1044
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rax
     call qword ptr [nvol_chacha_core_ptr]
-    add rsp, 72
+L_L1:
+    add rsp, 64
+    pop rsi
     ret
 nvol_xchacha20_xor ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
 nvol_hchacha20 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -62398,29 +62550,38 @@ nvol_random_deterministic PROC PUBLIC FRAME
     sub rsp, 64
     .ALLOCSTACK 64
     .ENDPROLOG
-    mov rax, rcx
+    mov r10, rcx
     mov r9, rdx
-    mov r10, r8
-    xor ecx, ecx
-    cmp rcx, r9
-    jae SHORT L_L3
-    DB 15, 31, 0
+    mov r11, r8
+    mov rax, 274877906944
+    cmp r9, rax
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 64
+    pop rsi
+    ret
 L_L2:
-    mov byte ptr [rax + rcx], 0
-    add rcx, 1
-    cmp rcx, r9
-    jb SHORT L_L2
-L_L3:
-    xor r11d, r11d
+    xor eax, eax
+    cmp rax, r9
+    jae SHORT L_L5
+    DB 144
+L_L4:
+    mov byte ptr [r10 + rax], 0
+    add rax, 1
+    cmp rax, r9
+    jb SHORT L_L4
+L_L5:
+    xor eax, eax
     mov esi, 2068
-    mov rcx, rax
-    mov rdx, rax
+    mov rcx, r10
+    mov rdx, r10
     mov r8, r9
-    mov r9, r10
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r11
+    mov r9, r11
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], rax
     mov qword ptr [rsp + 48], rsi
     call qword ptr [nvol_chacha_core_ptr]
+L_L1:
     add rsp, 64
     pop rsi
     ret
@@ -62428,9 +62589,7 @@ nvol_random_deterministic ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
 nvol_poly1305_blocks_core_scalar PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -71676,26 +71835,42 @@ nvol_chacha20_poly1305_ietf_encrypt_core_resolve ENDP
 
     DB 15, 31, 64, 0
 nvol_chacha20_poly1305_ietf_encrypt PROC PUBLIC FRAME
+    push rdi
+    .PUSHREG rdi
     push rsi
     .PUSHREG rsi
-    sub rsp, 64
-    .ALLOCSTACK 64
+    sub rsp, 72
+    .ALLOCSTACK 72
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11, qword ptr [rsp + 128]
-    mov rsi, qword ptr [rsp + 136]
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
-    mov qword ptr [rsp + 56], rsi
-    call qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
-    add rsp, 64
+    mov r10, qword ptr [rsp + 128]
+    mov r11, qword ptr [rsp + 136]
+    mov rsi, qword ptr [rsp + 144]
+    mov rdi, qword ptr [rsp + 152]
+    mov rax, 274877906880
+    cmp r9, rax
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 72
     pop rsi
+    pop rdi
+    ret
+L_L2:
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rsi
+    mov qword ptr [rsp + 56], rdi
+    call qword ptr [nvol_chacha20_poly1305_ietf_encrypt_core_ptr]
+L_L1:
+    add rsp, 72
+    pop rsi
+    pop rdi
     ret
 nvol_chacha20_poly1305_ietf_encrypt ENDP
 
-    DB 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
 nvol_chacha20_poly1305_ietf_decrypt_scalar PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -76118,33 +76293,43 @@ nvol_chacha20_poly1305_ietf_decrypt_core_resolve ENDP
 
     DB 15, 31, 64, 0
 nvol_chacha20_poly1305_ietf_decrypt PROC PUBLIC FRAME
+    push rdi
+    .PUSHREG rdi
     push rsi
     .PUSHREG rsi
-    sub rsp, 64
-    .ALLOCSTACK 64
+    sub rsp, 72
+    .ALLOCSTACK 72
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11, qword ptr [rsp + 128]
-    mov rsi, qword ptr [rsp + 136]
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
-    mov qword ptr [rsp + 56], rsi
+    mov r10, qword ptr [rsp + 128]
+    mov r11, qword ptr [rsp + 136]
+    mov rsi, qword ptr [rsp + 144]
+    mov rdi, qword ptr [rsp + 152]
+    mov rax, 274877906880
+    cmp r8, rax
+    jbe SHORT L_L2
+    mov eax, 1
+    add rsp, 72
+    pop rsi
+    pop rdi
+    ret
+L_L2:
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rsi
+    mov qword ptr [rsp + 56], rdi
     call qword ptr [nvol_chacha20_poly1305_ietf_decrypt_core_ptr]
     mov eax, eax
-    add rsp, 64
+L_L1:
+    add rsp, 72
     pop rsi
+    pop rdi
     ret
 nvol_chacha20_poly1305_ietf_decrypt ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 nvol_chacha20_poly1305_ietf_verify_scalar PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -80515,23 +80700,39 @@ nvol_chacha20_poly1305_ietf_verify_core_resolve ENDP
 
     DB 15, 31, 64, 0
 nvol_chacha20_poly1305_ietf_verify PROC PUBLIC FRAME
-    sub rsp, 72
-    .ALLOCSTACK 72
+    push rsi
+    .PUSHREG rsi
+    sub rsp, 64
+    .ALLOCSTACK 64
     .ENDPROLOG
-    mov rax, qword ptr [rsp + 112]
-    mov r10, qword ptr [rsp + 120]
-    mov r11, qword ptr [rsp + 128]
-    mov qword ptr [rsp + 32], rax
-    mov qword ptr [rsp + 40], r10
-    mov qword ptr [rsp + 48], r11
+    mov r10, qword ptr [rsp + 112]
+    mov r11, qword ptr [rsp + 120]
+    mov rsi, qword ptr [rsp + 128]
+    mov rax, 274877906880
+    cmp r8, rax
+    jbe SHORT L_L2
+    xor eax, eax
+    add rsp, 64
+    pop rsi
+    ret
+L_L2:
+    mov qword ptr [rsp + 32], r10
+    mov qword ptr [rsp + 40], r11
+    mov qword ptr [rsp + 48], rsi
     call qword ptr [nvol_chacha20_poly1305_ietf_verify_core_ptr]
     mov eax, eax
-    add rsp, 72
+L_L1:
+    add rsp, 64
+    pop rsi
     ret
 nvol_chacha20_poly1305_ietf_verify ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 nvol_xchacha20_poly1305_ietf_encrypt_scalar PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx

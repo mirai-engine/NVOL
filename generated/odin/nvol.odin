@@ -11161,28 +11161,54 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_chacha_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint { return nvol_chacha_core_ptr(out, msg, len_, key, nonce, counter, mode) }
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20.
 	nvol_chacha_ietf_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u32, rounds: u32) -> uint #no_bounds_check {
+		if (((rounds != u32(8)) && (rounds != u32(12))) && (rounds != u32(20))) {
+			return uint(1)
+		}
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((u64(counter) + nblk) > u64(4294967296)) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, u64(counter), (rounds | u32(256)))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
 	nvol_chacha_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, rounds: u32) -> uint #no_bounds_check {
+		if (((rounds != u32(8)) && (rounds != u32(12))) && (rounds != u32(20))) {
+			return uint(1)
+		}
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, (rounds | u32(512)))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32.
 	nvol_chacha20_ietf_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u32) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((u64(counter) + nblk) > u64(4294967296)) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, u64(counter), u32(276))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
 	nvol_chacha20_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, u32(532))
 	}
 
-	// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
 	nvol_xchacha20_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, u32(1044))
 	}
 
@@ -11327,8 +11353,11 @@ when ODIN_ARCH == .amd64 {
 		return
 	}
 
-	// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0.
+	// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0; 1, with nothing written, when len is over 2^38.
 	nvol_random_deterministic :: proc "contextless" (out: [^]u8, len_: uint, seed: [^]u8) -> uint #no_bounds_check {
+		if (len_ > uint(274877906944)) {
+			return uint(1)
+		}
 		i: uint = uint(0)
 		for (i < len_) {
 			out[i:][0] = u8(u8(0))
@@ -13969,8 +13998,11 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_chacha20_poly1305_ietf_encrypt_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return nvol_chacha20_poly1305_ietf_encrypt_core_ptr(c, tag, m, mlen, ad, adlen, nonce, key) }
 
-	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0.
+	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit).
 	nvol_chacha20_poly1305_ietf_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (mlen > uint(274877906880)) {
+			return uint(1)
+		}
 		return nvol_chacha20_poly1305_ietf_encrypt_core(c, tag, m, mlen, ad, adlen, nonce, key)
 	}
 
@@ -15268,8 +15300,11 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_chacha20_poly1305_ietf_decrypt_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_chacha20_poly1305_ietf_decrypt_core_ptr(m, c, clen, tag, ad, adlen, nonce, key) }
 
-	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
+	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
+		if (clen > uint(274877906880)) {
+			return u32(1)
+		}
 		return nvol_chacha20_poly1305_ietf_decrypt_core(m, c, clen, tag, ad, adlen, nonce, key)
 	}
 
@@ -16620,8 +16655,11 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_chacha20_poly1305_ietf_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_chacha20_poly1305_ietf_verify_core_ptr(tag, c, clen, ad, adlen, nonce, key) }
 
-	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce.
+	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
+		if (clen > uint(274877906880)) {
+			return u32(0)
+		}
 		return nvol_chacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key)
 	}
 
@@ -26720,28 +26758,54 @@ when ODIN_ARCH == .amd64 {
 		return nvol_chacha_core_neon(out, msg, len_, key, nonce, counter, mode)
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20.
 	nvol_chacha_ietf_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u32, rounds: u32) -> uint #no_bounds_check {
+		if (((rounds != u32(8)) && (rounds != u32(12))) && (rounds != u32(20))) {
+			return uint(1)
+		}
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((u64(counter) + nblk) > u64(4294967296)) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, u64(counter), (rounds | u32(256)))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
 	nvol_chacha_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, rounds: u32) -> uint #no_bounds_check {
+		if (((rounds != u32(8)) && (rounds != u32(12))) && (rounds != u32(20))) {
+			return uint(1)
+		}
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, (rounds | u32(512)))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32.
 	nvol_chacha20_ietf_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u32) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((u64(counter) + nblk) > u64(4294967296)) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, u64(counter), u32(276))
 	}
 
-	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
 	nvol_chacha20_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, u32(532))
 	}
 
-	// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0.
+	// out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
 	nvol_xchacha20_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64) -> uint #no_bounds_check {
+		nblk: u64 = u64(((len_ >> uint(6)) + (((len_ & uint(63)) + uint(63)) >> uint(6))))
+		if ((nblk != u64(0)) && ((nblk - u64(1)) > (u64(18446744073709551615) - counter))) {
+			return uint(1)
+		}
 		return nvol_chacha_core(out, msg, len_, key, nonce, counter, u32(1044))
 	}
 
@@ -26886,8 +26950,11 @@ when ODIN_ARCH == .amd64 {
 		return
 	}
 
-	// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0.
+	// out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0; 1, with nothing written, when len is over 2^38.
 	nvol_random_deterministic :: proc "contextless" (out: [^]u8, len_: uint, seed: [^]u8) -> uint #no_bounds_check {
+		if (len_ > uint(274877906944)) {
+			return uint(1)
+		}
 		i: uint = uint(0)
 		for (i < len_) {
 			out[i:][0] = u8(u8(0))
@@ -27845,8 +27912,11 @@ when ODIN_ARCH == .amd64 {
 		return nvol_chacha20_poly1305_ietf_encrypt_scalar(c, tag, m, mlen, ad, adlen, nonce, key)
 	}
 
-	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0.
+	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit).
 	nvol_chacha20_poly1305_ietf_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (mlen > uint(274877906880)) {
+			return uint(1)
+		}
 		return nvol_chacha20_poly1305_ietf_encrypt_core(c, tag, m, mlen, ad, adlen, nonce, key)
 	}
 
@@ -28375,8 +28445,11 @@ when ODIN_ARCH == .amd64 {
 		return nvol_chacha20_poly1305_ietf_decrypt_scalar(m, c, clen, tag, ad, adlen, nonce, key)
 	}
 
-	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
+	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
+		if (clen > uint(274877906880)) {
+			return u32(1)
+		}
 		return nvol_chacha20_poly1305_ietf_decrypt_core(m, c, clen, tag, ad, adlen, nonce, key)
 	}
 
@@ -28893,8 +28966,11 @@ when ODIN_ARCH == .amd64 {
 		return nvol_chacha20_poly1305_ietf_verify_scalar(tag, c, clen, ad, adlen, nonce, key)
 	}
 
-	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce.
+	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
+		if (clen > uint(274877906880)) {
+			return u32(0)
+		}
 		return nvol_chacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key)
 	}
 
