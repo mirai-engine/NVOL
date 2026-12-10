@@ -2782,7 +2782,7 @@ pub mod raw {
             let mut h: u64 = 0u64;
             let mut j: usize = 0usize;
             while (j < hl) {
-                h = ((h << 1u64) + ((*hstart.add(j)) as u64));
+                h = (h << 1u64).wrapping_add(((*hstart.add(j)) as u64));
                 j = (j + 1usize);
             }
             let top: u64 = ((hl - 1usize) as u64);
@@ -2838,7 +2838,7 @@ pub mod raw {
                 let mut h: u64 = 0u64;
                 let mut j: usize = 0usize;
                 while (j < minlen) {
-                    h = ((h << 1u64) + ((*rp.add(j)) as u64));
+                    h = (h << 1u64).wrapping_add(((*rp.add(j)) as u64));
                     j = (j + 1usize);
                 }
                 let slot: *mut u8 = out.add(1424usize).add((((h & 63u64) as usize) << 3usize));
@@ -23799,7 +23799,7 @@ pub mod raw {
             let mut h: u64 = 0u64;
             let mut j: usize = 0usize;
             while (j < hl) {
-                h = ((h << 1u64) + ((*hstart.add(j)) as u64));
+                h = (h << 1u64).wrapping_add(((*hstart.add(j)) as u64));
                 j = (j + 1usize);
             }
             let top: u64 = ((hl - 1usize) as u64);
@@ -23855,7 +23855,7 @@ pub mod raw {
                 let mut h: u64 = 0u64;
                 let mut j: usize = 0usize;
                 while (j < minlen) {
-                    h = ((h << 1u64) + ((*rp.add(j)) as u64));
+                    h = (h << 1u64).wrapping_add(((*rp.add(j)) as u64));
                     j = (j + 1usize);
                 }
                 let slot: *mut u8 = out.add(1424usize).add((((h & 63u64) as usize) << 3usize));

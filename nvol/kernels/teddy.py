@@ -189,7 +189,9 @@ def _rk_hash(b, at, hl):
     h = b.var("h", lift(0, U64))
     j = b.var("j", 0, USIZE)
     with b.while_(j < hl):
-        b.set(h, (h << 1) + (at + j).load8().cast(U64))
+        # wrapping, as aho-corasick's (audit A4: a checked add overflowed for 64 equal bytes
+        # and a larger one after them: a panic in Rust debug builds)
+        b.set(h, (h << 1).wadd((at + j).load8().cast(U64)))
         b.set(j, j + 1)
     return h
 

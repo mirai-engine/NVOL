@@ -2633,7 +2633,7 @@ NVOL_NOINLINE inline size_t nvol_teddy_slow(const uint8_t *state, const uint8_t 
     uint64_t h = UINT64_C(0);
     size_t j = ((size_t)0u);
     while (j < hl) {
-        h = ((h << UINT64_C(1)) + ((uint64_t)((*((hstart + j))))));
+        h = ((uint64_t)((h << UINT64_C(1)) + ((uint64_t)((*((hstart + j)))))));
         j = (j + ((size_t)1u));
     }
     const uint64_t top = ((uint64_t)((hl - ((size_t)1u))));
@@ -2686,7 +2686,7 @@ inline void nvol_teddy_init(const uint8_t *blob, uint8_t *out) {
         uint64_t h = UINT64_C(0);
         size_t j = ((size_t)0u);
         while (j < minlen) {
-            h = ((h << UINT64_C(1)) + ((uint64_t)((*((rp + j))))));
+            h = ((uint64_t)((h << UINT64_C(1)) + ((uint64_t)((*((rp + j)))))));
             j = (j + ((size_t)1u));
         }
         uint8_t *const slot = ((out + ((size_t)1424u)) + (((size_t)((h & UINT64_C(63)))) << ((size_t)3u)));
@@ -22798,7 +22798,7 @@ NVOL_NOINLINE inline size_t nvol_teddy_slow(const uint8_t *state, const uint8_t 
     uint64_t h = UINT64_C(0);
     size_t j = ((size_t)0u);
     while (j < hl) {
-        h = ((h << UINT64_C(1)) + ((uint64_t)((*((hstart + j))))));
+        h = ((uint64_t)((h << UINT64_C(1)) + ((uint64_t)((*((hstart + j)))))));
         j = (j + ((size_t)1u));
     }
     const uint64_t top = ((uint64_t)((hl - ((size_t)1u))));
@@ -22851,7 +22851,7 @@ inline void nvol_teddy_init(const uint8_t *blob, uint8_t *out) {
         uint64_t h = UINT64_C(0);
         size_t j = ((size_t)0u);
         while (j < minlen) {
-            h = ((h << UINT64_C(1)) + ((uint64_t)((*((rp + j))))));
+            h = ((uint64_t)((h << UINT64_C(1)) + ((uint64_t)((*((rp + j)))))));
             j = (j + ((size_t)1u));
         }
         uint8_t *const slot = ((out + ((size_t)1424u)) + (((size_t)((h & UINT64_C(63)))) << ((size_t)3u)));

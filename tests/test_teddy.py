@@ -7,7 +7,9 @@ import random
 import pytest
 
 from nvol import oracle
-from nvol.__main__ import teddy_cases
+from nvol.__main__ import teddy_blob, teddy_cases
+from nvol.interp import Interpreter, Memory
+from nvol.kernels import build_modules
 from conftest import ARCH, paths
 
 PATHS = paths({"ssse3": 0, "avx2": 1})
@@ -48,6 +50,35 @@ def test_long_haystacks_and_alignment(native, path):
                     buf[off + at:off + at + len(p)] = p
                     hay = memoryview(buf)[off:off + hl]
                     assert s.find(hay) == oracle.leftmost_first(pats, bytes(hay)), (path, npat, lens, hl, off)
+
+
+LONG = [[b" " * 64 + b"a", b"xyzw" * 17], [b"\x01" * 70 + b"\xff", b"\x7f" * 80 + b"\xfe" * 3]]
+
+
+@pytest.mark.parametrize("pats", LONG)
+def test_long_patterns_interpreter(pats):
+    """Audit A4: the Rabin-Karp hash of patterns of 57 bytes and more (64 equal bytes, then a
+    larger one) overflowed a checked add in nvol_teddy_init; it wraps, as aho-corasick's."""
+    from nvol.kernels.teddy import STATE_BYTES
+    mod = build_modules(["teddy"])["x86_64"]
+    hay = b"-" * 40 + pats[1] + b"--" + pats[0] + b"-" * 9
+    mem = Memory(hay, 0x10000)
+    mem.add(teddy_blob(pats), 0x80000)
+    mem.add(bytes(STATE_BYTES), 0xC0000)
+    it = Interpreter(mod, mem, {"avx2": True, "ssse3": True})
+    it.call("nvol_teddy_init", [0x80000, 0xC0000])
+    if int.from_bytes(mem.region(0xC0000)[:8], "little"):
+        r = it.call("nvol_teddy_find_raw", [0xC0000, 0x80000, 0x10000, 0x10000 + len(hay)])
+        want = oracle.leftmost_first(pats, hay)
+        assert (r & 0xFF, r >> 8) == (want[0], want[1])
+
+
+@pytest.mark.parametrize("pats", LONG)
+def test_long_patterns(native, path, pats):
+    s = native.PackedSearcher.build(pats)
+    hay = b"-" * 40 + pats[1] + b"--" + pats[0] + b"-" * 9
+    if s is not None:
+        assert s.find(hay) == oracle.leftmost_first(pats, hay)
 
 
 def test_find_iter_and_none(native):
