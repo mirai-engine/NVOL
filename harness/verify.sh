@@ -239,7 +239,15 @@ c_msvc() {
     else NVOL_CC=cl "$PY" -m pytest -q -k "$k" tests
     fi
 }
-odin_native() { odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:speed; }
+# -o:speed and -o:none: at -o:none Odin inlines nothing, so a value crossing a #force_inline
+# proc is really passed (audit A3, A15: a downstream -debug build is -o:none)
+odin_native() {
+    local o
+    for o in speed none; do
+        echo "--- odin -o:$o"
+        odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:$o || return 1
+    done
+}
 odin_a64() { need_qemu && bash "$ROOT/harness/odin/run-aarch64.sh"; }
 asm_a64() { need_qemu && linux_sh "$ROOT/harness/asm/run-a64.sh"; }
 # valgrind, rustc and odin: in archlinux, not in Alpine (WSL_DISTRO, the QEMU steps' distro)

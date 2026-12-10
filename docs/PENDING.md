@@ -905,8 +905,9 @@ mostly new primitives, in the current style (each primitive names its lane width
     inline asm) likewise under.
   - NVOL's asm ~5% at 16 KiB-1 MiB and 5-7% at 64 B: see C3x.
   Found on the way: the Odin harness fails teddy and other families at `-o:none` (also at the
-  parent commit, so not ChaCha's; ChaCha passes at every level and hook): to look at with
-  P-384's Odin audit.
+  parent commit, so not ChaCha's; ChaCha passes at every level and hook). Cause found by the
+  2026-12-03 audit (A3): `nvol_bcast128` returned a V32 from a proc without AVX; fixed, and the
+  `odin` step of verify runs the harness at `-o:none` too.
 - **C3x. The asm allocator's spill choice** (found in C3, 2026-12-01; recorded, not started).
   The allocator reserves one vector scratch register here (`_need`), so 15 are free, but it
   spills the four c-row vectors of ChaCha's AVX2 rounds loop and loads and stores each in every

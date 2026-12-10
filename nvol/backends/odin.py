@@ -200,7 +200,11 @@ FOREIGN = {
 		return nvol_cpu_detect() & 1 != 0
 	}
 
-	@(private) nvol_bcast128 :: #force_inline proc "contextless" (x: V16) -> V32 {
+	// AVX2 like its callers: at -o:none #force_inline is a real call, and before Odin PR #8547
+	// (not in dev-2026-11) a V32 result was passed by each side's own features (xmm0:xmm1 out of
+	// a plain proc, ymm0 read by the AVX2 caller): the upper 16 bytes came back as garbage
+	// (audit A3)
+	@(private, enable_target_feature="avx2") nvol_bcast128 :: #force_inline proc "contextless" (x: V16) -> V32 {
 		return intrinsics.simd_shuffle(x, x, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 	}
 """,
