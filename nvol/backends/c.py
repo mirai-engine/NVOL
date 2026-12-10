@@ -178,6 +178,9 @@ ARCH_GUARD = {"x86_64": "defined(__x86_64__) || defined(_M_X64)",
 ARCH_PRELUDE = {"x86_64": X86_PRELUDE, "aarch64": ARM_PRELUDE}
 
 
+CPP_OPEN = ['// the headers the prelude includes, first at global scope: inside the namespaces below their', "// include guards make the prelude's own #includes empty", '#include <stddef.h>', '#include <stdint.h>', '#include <string.h>', '#if defined(_MSC_VER) && !defined(__clang__)', '#  include <intrin.h>', '#endif', '#if defined(__x86_64__) || defined(_M_X64)', '#  include <immintrin.h>', '#elif defined(__aarch64__) || defined(_M_ARM64)', '#  include <arm_neon.h>', '#endif', '#ifndef NVOL_VISITOR_DEFINED', '#define NVOL_VISITOR_DEFINED', '/* visitor kernels (_visit): fn(ctx, chunk, mask) for every chunk with candidates; non-zero stops */', 'typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_t mask); void *ctx; } nvol_visitor;', '#endif', '', '// Every unit compiled with the same ISA flags shares one copy of each function (inline). A', '// unit compiled with more (-mavx2, /arch:AVX2) gets its own, in another inline namespace:', "// otherwise the linker may keep that unit's AVX-encoded copy of a baseline entry, resolver", '// or helper for every unit, and a CPU without AVX2 faults on the path made for it (audit', "// A8). Highway's HWY_NAMESPACE does the same.", '#ifndef NVOL_TU_TAG', '#  if defined(__AVX512F__)', '#    define NVOL_TU_TAG tu_avx512', '#  elif defined(__AVX2__)', '#    define NVOL_TU_TAG tu_avx2', '#  elif defined(__AVX__)', '#    define NVOL_TU_TAG tu_avx', '#  elif defined(__SSE4_2__)', '#    define NVOL_TU_TAG tu_sse42', '#  elif defined(__SSSE3__)', '#    define NVOL_TU_TAG tu_ssse3', '#  else', '#    define NVOL_TU_TAG tu_base', '#  endif', '#endif', '', 'namespace nvol {', 'inline namespace NVOL_TU_TAG {', 'namespace raw {', '']
+
+
 def _cpp(prelude: str) -> str:
     """The C prelude for the C++ header. Every helper there is `static` in C; in C++ the
     kernels and wrappers are `inline` (external linkage, one definition across units), and an
@@ -506,11 +509,11 @@ class CPrinter(Printer):
                     "#  define NVOL_CPP_WRAPPERS 1",
                     "#  include <optional>", "#  include <string_view>", "#  include <span>", "#  include <vector>", "#  include <iterator>",
                     "#endif",
-                    "#ifndef NVOL_API", "#  define NVOL_API inline", "#endif",
-                    _cpp(COMMON_PRELUDE)]
+                    "#ifndef NVOL_API", "#  define NVOL_API inline", "#endif"]
+        self.out += CPP_OPEN + [_cpp(COMMON_PRELUDE)]
         for i, (arch, _) in enumerate(self.mods.items()):
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", _cpp(ARCH_PRELUDE[arch])]
-        self.out += ["#endif", "", "namespace nvol {", "namespace raw {", ""]
+        self.out += ["#endif", ""]
         self.arch_blocks(testing_hook=False)
         self.out += iters.c_header(self.mod) + iters.c_source(self.mod, cpp=True)
         self.out += byteset_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
@@ -532,7 +535,7 @@ class CPrinter(Printer):
                 self.out.append("    return p ? std::optional<std::size_t>(static_cast<std::size_t>(p - hay.data())) : std::nullopt;")
                 self.out.append("}")
         self.out += [""] + iters.cpp_wrappers(self.mod) + finder.cpp_wrappers(self.mod) + packed.cpp_wrappers(self.mod)
-        self.out += ["#endif  // NVOL_CPP_WRAPPERS", "}  // namespace nvol", ""]
+        self.out += ["#endif  // NVOL_CPP_WRAPPERS", "}  // namespace NVOL_TU_TAG", "}  // namespace nvol", ""]
         return {"nvol.hpp": self.text()}
 
 

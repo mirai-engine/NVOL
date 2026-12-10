@@ -16,6 +16,50 @@
 #ifndef NVOL_API
 #  define NVOL_API inline
 #endif
+// the headers the prelude includes, first at global scope: inside the namespaces below their
+// include guards make the prelude's own #includes empty
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#if defined(_MSC_VER) && !defined(__clang__)
+#  include <intrin.h>
+#endif
+#if defined(__x86_64__) || defined(_M_X64)
+#  include <immintrin.h>
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#  include <arm_neon.h>
+#endif
+#ifndef NVOL_VISITOR_DEFINED
+#define NVOL_VISITOR_DEFINED
+/* visitor kernels (_visit): fn(ctx, chunk, mask) for every chunk with candidates; non-zero stops */
+typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_t mask); void *ctx; } nvol_visitor;
+#endif
+
+// Every unit compiled with the same ISA flags shares one copy of each function (inline). A
+// unit compiled with more (-mavx2, /arch:AVX2) gets its own, in another inline namespace:
+// otherwise the linker may keep that unit's AVX-encoded copy of a baseline entry, resolver
+// or helper for every unit, and a CPU without AVX2 faults on the path made for it (audit
+// A8). Highway's HWY_NAMESPACE does the same.
+#ifndef NVOL_TU_TAG
+#  if defined(__AVX512F__)
+#    define NVOL_TU_TAG tu_avx512
+#  elif defined(__AVX2__)
+#    define NVOL_TU_TAG tu_avx2
+#  elif defined(__AVX__)
+#    define NVOL_TU_TAG tu_avx
+#  elif defined(__SSE4_2__)
+#    define NVOL_TU_TAG tu_sse42
+#  elif defined(__SSSE3__)
+#    define NVOL_TU_TAG tu_ssse3
+#  else
+#    define NVOL_TU_TAG tu_base
+#  endif
+#endif
+
+namespace nvol {
+inline namespace NVOL_TU_TAG {
+namespace raw {
+
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -166,9 +210,6 @@ inline NVOL_UNUSED int nvol_cpu_avx2_pclmul(void) {   /* no kernel dispatches on
 #elif defined(__aarch64__) || defined(_M_ARM64)
 #include <arm_neon.h>
 #endif
-
-namespace nvol {
-namespace raw {
 
 #if defined(__x86_64__) || defined(_M_X64)
 inline constexpr uint8_t nvol_tbl_rank[256] = {
@@ -30971,5 +31012,6 @@ private:
 }  // namespace packed
 
 #endif  // NVOL_CPP_WRAPPERS
+}  // namespace NVOL_TU_TAG
 }  // namespace nvol
 

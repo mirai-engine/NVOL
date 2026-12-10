@@ -180,7 +180,24 @@ int main() { return 0; }'
     echo "$tu" | "$CXX" -x c++ -std=c++17 -Wall -Wextra -Werror -I"$ROOT/generated/cpp" -fsyntax-only - &&
     echo "$tu" | "$CXX" -x c++ -std=c++20 -Wall -Wextra -Werror -I"$ROOT/generated/cpp" -fsyntax-only - &&
     "$CXX" -std=c++20 -O2 -Wall -Wextra -Werror "$ROOT/harness/cpp/smoke.cpp" -o "$LOG/smoke.exe" &&
-    "$LOG/smoke.exe"
+    "$LOG/smoke.exe" &&
+    cpp_two_units
+}
+
+# Two units, one with -mavx2, both calling a dispatched function: they must define no NVOL
+# symbol in common, or the linker may keep the AVX2 unit's copy of a baseline entry (audit A8).
+cpp_two_units() {
+    local f='#include <nvol.hpp>
+const std::uint8_t *F(const std::uint8_t *a, const std::uint8_t *b) { return nvol::raw::nvol_memchr2_raw(1, 2, a, b); }'
+    local shared
+    echo "${f/F(/base(}" | "$CXX" -x c++ -std=c++17 -O0 -c -I"$ROOT/generated/cpp" -o "$LOG/base.o" - &&
+    echo "${f/F(/wide(}" | "$CXX" -x c++ -std=c++17 -O0 -mavx2 -c -I"$ROOT/generated/cpp" -o "$LOG/wide.o" - &&
+    nm --defined-only "$LOG/base.o" | awk '{print $NF}' | grep nvol | sort -u > "$LOG/base.sym" &&
+    nm --defined-only "$LOG/wide.o" | awk '{print $NF}' | grep nvol | sort -u > "$LOG/wide.sym" &&
+    [ -s "$LOG/base.sym" ] && [ -s "$LOG/wide.sym" ] || { echo "two units: no NVOL symbol found"; return 1; }
+    shared=$(comm -12 "$LOG/base.sym" "$LOG/wide.sym")
+    if [ -n "$shared" ]; then echo "NVOL symbols defined in both units:"; echo "$shared" | head; return 1; fi
+    echo "two units (-mavx2 and not): no NVOL definition in common"
 }
 
 # a script meant for Linux: directly when QEMU is native, through WSL otherwise
