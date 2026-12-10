@@ -35,6 +35,7 @@ import asm_abi_stub
 import test_prims
 from conftest import _cc
 from nvol import ir
+from nvol import oracle_crypto as oc
 from nvol.asm import SYNTAX_EXT, asm_module, library
 from nvol.asm.masm import find_ml64
 from nvol.interp import UB, Interpreter, Memory
@@ -67,12 +68,22 @@ CT = {ir.U8: ctypes.c_uint8, ir.U32: ctypes.c_uint32, ir.U64: ctypes.c_uint64,
       ir.MPTR: ctypes.c_void_p}
 
 
+# Functions test_asm does not generate cases for, on purpose; any other one it cannot
+# generate is a failure (test_every_function_tested), not a silent drop (audit A9).
+UNTESTED = set()
+
+
 def _tested(f) -> bool:
     try:
         _gen(random.Random(0), f.name, 8)
         return True
     except KeyError:
         return False
+
+
+def test_every_function_tested():
+    missing = sorted(f.name for f in MOD.functions if not _tested(f) and f.name not in UNTESTED)
+    assert not missing, missing
 
 
 # the NEON primitives (NEON is the baseline of aarch64: every one runs)
@@ -444,7 +455,97 @@ def _gen(rng, name, maxlen):
         if "copy" in name:
             args.append(_ptr(c.region(bytes(len(hay))), 0))
         return c, args
+    if name.startswith(CRYPTO):
+        return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
+
+
+CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
+          "nvol_random_deterministic")
+_MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
+
+
+def _poly_state(rng, key):
+    """A Poly1305 state as nvol_poly1305_init leaves it, with h somewhere in its range."""
+    t0, t1 = int.from_bytes(key[:8], "little"), int.from_bytes(key[8:16], "little")
+    r = [t0 & 0xFFC0FFFFFFF, ((t0 >> 44) | (t1 << 20)) & 0xFFFFFC0FFFF, (t1 >> 24) & 0x00FFFFFFC0F]
+    h = [rng.randrange(1 << 44), rng.randrange(1 << 44), rng.randrange(1 << 42)]
+    if rng.random() < 0.3:
+        h = [0, 0, 0]
+    return b"".join(v.to_bytes(8, "little") for v in r + h) + key[16:32]
+
+
+def _crypto(rng, c, name, maxlen):
+    """(Case, args) for the crypto family, by parameter name: the length a buffer pairs with,
+    keys and nonces of their size, a state, a tag (valid half the time for the opens)."""
+    f = MOD.fn(name)
+    names = [p.name for p in f.params]
+    # lengths up to past the AVX2 thresholds (256 for Poly1305, 512 for ChaCha's 8 blocks)
+    n = rng.choice([0, 1, 15, 16, 17, 63, 64, 65, 127, 128, 200, 255, 256, 257, 320, 511, 512, 513,
+                    rng.randrange(0, 700)])
+    n = min(n, max(maxlen, 8) * 64)
+    if name == "nvol_poly1305_finish":     # the last partial block
+        n = rng.randrange(16)
+    ad = _bytes(rng, rng.randrange(0, 40), list(range(256)))
+    key = _bytes(rng, 32, list(range(256)))
+    nonce = _bytes(rng, 24, list(range(256)))
+    data = _bytes(rng, n, list(range(256)))
+    args = []
+    for p in f.params:
+        k = p.name
+        if k in ("len_", "mlen", "clen"):
+            args.append(n)
+        elif k == "adlen":
+            args.append(len(ad))
+        elif k in ("msg", "a") or (k in ("m", "c") and p.ty is ir.PTR):
+            args.append(_ptr(c.region(data), 0))
+        elif k == "b":          # ct_eq: equal half the time, else one bit off
+            y = bytearray(data)
+            if y and rng.random() < 0.5:
+                y[rng.randrange(len(y))] ^= 1 << rng.randrange(8)
+            args.append(_ptr(c.region(bytes(y)), 0))
+        elif k in ("out", "m", "c", "p") and p.ty is ir.MPTR:
+            size = 32 if name == "nvol_hchacha20" else 16 if name.startswith("nvol_poly1305") and k == "out" else n
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k == "ad":
+            args.append(_ptr(c.region(ad), 0))
+        elif k in ("key", "seed"):
+            args.append(_ptr(c.region(key), 0))
+        elif k in ("nonce", "in16"):
+            args.append(_ptr(c.region(nonce), 0))
+        elif k == "tag":
+            if p.ty is ir.MPTR:
+                args.append(_ptr(c.region(bytes(16)), 0))
+            else:
+                tag = _bytes(rng, 16, list(range(256)))
+                if rng.random() < 0.5:
+                    tag = _tag_of("xchacha" in name, key, nonce, ad, data)
+                args.append(_ptr(c.region(tag), 0))
+        elif k == "st":
+            args.append(_ptr(c.region(_poly_state(rng, key)), 0))
+        elif k == "counter":
+            big = p.ty is ir.U64
+            args.append(rng.choice([0, 1, 7, rng.randrange(1 << 32),
+                                    (1 << (64 if big else 32)) - rng.randrange(1, 12)]))
+        elif k == "mode":
+            args.append(rng.choice(_MODES))
+        elif k == "rounds":
+            args.append(rng.choice([8, 12, 20, 20, 20, 0, 7]))
+        elif k == "hibit":
+            args.append(rng.choice([0, 1]))
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    return c, args
+
+
+def _tag_of(x, key, nonce, ad, ct):
+    """The tag of ciphertext ct (the Poly1305 of ad and ct under block 0's key)."""
+    if x:
+        sub = oc.hchacha20(key, nonce[:16])
+        otk = oc.chacha20_block(sub, 0, bytes(4) + nonce[16:24])[:32]
+    else:
+        otk = oc.chacha20_block(key, 0, nonce[:12])[:32]
+    return oc._aead_mac(otk, ad, ct)
 
 
 def _end(name, h, a, b):
@@ -457,6 +558,8 @@ VECTOR = [f.name for f in MOD.functions if f.isa and _tested(f)]
 
 
 def _cases(lib, name, maxlen, cases=CASES):
+    if name.startswith(CRYPTO):
+        cases = 24          # up to 700 bytes each: slow under the interpreter
     rng = random.Random(zlib.crc32(name.encode()))
     ran = 0
     for _ in range(cases):
