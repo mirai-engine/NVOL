@@ -81,6 +81,16 @@ def test_long_patterns(native, path, pats):
         assert s.find(hay) == oracle.leftmost_first(pats, hay)
 
 
+def test_find_range_checked(native):
+    """Audit A7: a range outside the haystack is refused, not read."""
+    s = native.PackedSearcher.build([b"foo", b"bar"])
+    for start, end in ((0, 9), (5, 3), (-1, 4)):
+        with pytest.raises(ValueError):
+            s.find(b"xxfooxx", start, end)
+    with pytest.raises(ValueError):
+        native.memchr(256, b"ab\x00")
+
+
 def test_find_iter_and_none(native):
     s = native.PackedSearcher.build([b"foo", b"bar", b"fo"])
     assert list(s.find_iter(b"xfoobarfo foox")) == [(0, 1, 4), (1, 4, 7), (2, 7, 9), (0, 10, 13)]

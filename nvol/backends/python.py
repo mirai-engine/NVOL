@@ -114,15 +114,20 @@ def generate(module) -> dict:
         out.append(f"_lib.{name}.restype = ctypes.c_size_t")
         params = "".join(f"n{i + 1}: int, " for i in range(n))
         nargs = "".join(f"n{i + 1}, " for i in range(n))
+        # (ctypes' c_uint8 truncates: 256 searched for 0)
+        check = [line for i in range(n) for line in
+                 (f"    if not 0 <= n{i + 1} < 256:", f"        raise ValueError(f'not a byte: {{n{i + 1}}}')")]
         doc = next(f.doc for f in module.functions if f.name == name)
         if kind == "count":
             out.append(f"\n\ndef {short}({params}hay) -> int:")
             out.append(f'    """{doc}"""')
+            out += check
             out.append("    p, ln, _keep = _buf(hay)")
             out.append(f"    return _lib.{name}({nargs}p, ln)")
         else:
             out.append(f"\n\ndef {short}({params}hay) -> Optional[int]:")
             out.append(f'    """{doc}"""')
+            out += check
             out.append("    p, ln, _keep = _buf(hay)")
             out.append(f"    r = _lib.{name}({nargs}p, ln)")
             out.append("    return None if r == _NONE else r")

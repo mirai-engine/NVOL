@@ -31075,11 +31075,13 @@ teddy_build :: proc (patterns: []string, allocator := context.allocator) -> (t: 
 
 teddy_destroy :: proc (t: ^Teddy, allocator := context.allocator) { delete(t.blob, allocator); t.blob = nil }
 
-// Leftmost-first match within hay[start:end].
+// Leftmost-first match within hay[start:end] (bounds-checked like any slice: a
+// range outside hay panics, as Rust's find_in asserts).
 teddy_find_in :: proc "contextless" (t: ^Teddy, hay: []u8, start, end: int) -> (m: Teddy_Match, ok: bool) {
-	h := raw_data(hay)
+	win := hay[start:end]
+	h := ([^]u8)(raw_data(win))
 	b := ([^]u8)(raw_data(t.blob))
-	r := nvol_teddy_find_raw(([^]u8)(&t.state), b, h[start:], h[end:])
+	r := nvol_teddy_find_raw(([^]u8)(&t.state), b, h, h[len(win):])
 	if r == max(uint) { return {}, false }
 	pid := int(r & 0xFF)
 	ln := int(intrinsics.unaligned_load((^u64)(b[16 + 16 * pid:])))

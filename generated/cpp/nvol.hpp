@@ -30950,7 +30950,9 @@ public:
     }
     Searcher(const Searcher &o) : blob_(o.blob_), t_(o.t_) { t_.blob = reinterpret_cast<const std::uint8_t *>(blob_.data()); }
     Searcher(Searcher &&o) noexcept : blob_(std::move(o.blob_)), t_(o.t_) { t_.blob = reinterpret_cast<const std::uint8_t *>(blob_.data()); }
+    // hay[start, end); a range outside hay has no match (Rust's find_in asserts instead)
     std::optional<Match> find_in(std::span<const std::uint8_t> hay, std::size_t start, std::size_t end) const {
+        if (start > end || end > hay.size()) return std::nullopt;
         raw::nvol_teddy_match m;
         if (!raw::nvol_teddy_find_in(&t_, hay.data(), start, end, &m)) return std::nullopt;
         return Match{m.pattern, m.start, m.end};

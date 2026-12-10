@@ -48,6 +48,8 @@ _lib.nvol_memchr.restype = ctypes.c_size_t
 
 def memchr(n1: int, hay) -> Optional[int]:
     """First index in hay[0..len) equal to any of 1 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memchr(n1, p, ln)
     return None if r == _NONE else r
@@ -59,6 +61,8 @@ _lib.nvol_memrchr.restype = ctypes.c_size_t
 
 def memrchr(n1: int, hay) -> Optional[int]:
     """Last index in hay[0..len) equal to any of 1 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memrchr(n1, p, ln)
     return None if r == _NONE else r
@@ -70,6 +74,10 @@ _lib.nvol_memchr2.restype = ctypes.c_size_t
 
 def memchr2(n1: int, n2: int, hay) -> Optional[int]:
     """First index in hay[0..len) equal to any of 2 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
+    if not 0 <= n2 < 256:
+        raise ValueError(f'not a byte: {n2}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memchr2(n1, n2, p, ln)
     return None if r == _NONE else r
@@ -81,6 +89,10 @@ _lib.nvol_memrchr2.restype = ctypes.c_size_t
 
 def memrchr2(n1: int, n2: int, hay) -> Optional[int]:
     """Last index in hay[0..len) equal to any of 2 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
+    if not 0 <= n2 < 256:
+        raise ValueError(f'not a byte: {n2}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memrchr2(n1, n2, p, ln)
     return None if r == _NONE else r
@@ -92,6 +104,12 @@ _lib.nvol_memchr3.restype = ctypes.c_size_t
 
 def memchr3(n1: int, n2: int, n3: int, hay) -> Optional[int]:
     """First index in hay[0..len) equal to any of 3 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
+    if not 0 <= n2 < 256:
+        raise ValueError(f'not a byte: {n2}')
+    if not 0 <= n3 < 256:
+        raise ValueError(f'not a byte: {n3}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memchr3(n1, n2, n3, p, ln)
     return None if r == _NONE else r
@@ -103,6 +121,12 @@ _lib.nvol_memrchr3.restype = ctypes.c_size_t
 
 def memrchr3(n1: int, n2: int, n3: int, hay) -> Optional[int]:
     """Last index in hay[0..len) equal to any of 3 needle byte(s), or SIZE_MAX/usize::MAX if none."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
+    if not 0 <= n2 < 256:
+        raise ValueError(f'not a byte: {n2}')
+    if not 0 <= n3 < 256:
+        raise ValueError(f'not a byte: {n3}')
     p, ln, _keep = _buf(hay)
     r = _lib.nvol_memrchr3(n1, n2, n3, p, ln)
     return None if r == _NONE else r
@@ -114,6 +138,8 @@ _lib.nvol_count_parity.restype = ctypes.c_size_t
 
 def count_parity(n1: int, hay) -> int:
     """Number of bytes in hay[0..len) equal to n1 (parity strategy)."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
     p, ln, _keep = _buf(hay)
     return _lib.nvol_count_parity(n1, p, ln)
 
@@ -124,6 +150,8 @@ _lib.nvol_count.restype = ctypes.c_size_t
 
 def count(n1: int, hay) -> int:
     """Number of bytes in hay[0..len) equal to n1 (sad strategy)."""
+    if not 0 <= n1 < 256:
+        raise ValueError(f'not a byte: {n1}')
     p, ln, _keep = _buf(hay)
     return _lib.nvol_count(n1, p, ln)
 
@@ -298,6 +326,8 @@ class PackedSearcher:
         """(pattern id, start, end) of the leftmost-first match in hay[start:end], or None."""
         p, ln, _keep = _buf(hay)
         end = ln if end is None else end
+        if not 0 <= start <= end <= ln:
+            raise ValueError(f'range {start}..{end} outside a haystack of {ln} bytes')
         r = _lib.nvol_teddy_find_raw(ctypes.addressof(self._state), ctypes.addressof(self._blob), p + start, p + end)
         if r == _NONE:
             return None
