@@ -7,6 +7,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
+command -v clang >/dev/null || { echo "no clang: the step would skip every C build" >&2; exit 1; }
 clang --version | head -1
 N=""      # one worker per CPU with pytest-xdist
 if python3 -c "import xdist" 2>/dev/null; then N="-n $(nproc)"; fi

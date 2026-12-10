@@ -81,8 +81,12 @@ STEPS="check pytest c-clang c-msvc cpp cpp-a64 rust rust-a64 odin odin-a64 asm a
 
 # the files that differ from $1 (tracked changes and untracked files) -> the steps they reach
 changed_steps() {
-    local rev=$1 f out=""
-    for f in $( { git diff --name-only "$rev" --; git ls-files --others --exclude-standard; } | sort -u); do
+    # --no-renames: a move (git mv nvol/x.py archive/) lists its source too, not only the
+    # destination that reaches no step; a git error (a bad revision) fails (audit A11)
+    local rev=$1 f out="" files
+    files=$(git diff --name-only --no-renames "$rev" --) || return 1
+    files+=$'\n'$(git ls-files --others --exclude-standard) || return 1
+    for f in $(echo "$files" | sort -u); do
         case $f in
             nvol/*)                              out+=" check pytest c-clang c-msvc ct" ;;
             generated/c/*)                       out+=" pytest c-clang c-msvc cpp-a64 asm-a64 ct" ;;
@@ -114,7 +118,7 @@ changed_steps() {
 SELECTED=""
 if [ $# -gt 0 ] && [ "$1" = --changed ]; then
     REV=${2:-HEAD}
-    SELECTED=$(changed_steps "$REV")
+    SELECTED=$(changed_steps "$REV") || { echo "--changed $REV: git diff failed (not a revision?)"; exit 2; }
     if [ -z "${SELECTED// /}" ]; then
         echo "--changed $REV: no file reaches a step; nothing to verify"
         exit 0
@@ -134,7 +138,10 @@ CXX=${CXX:-g++}
 PY=${PY:-python}
 PYTEST_K=${PYTEST_K:-}
 export PYTEST_K
-WSLENV="${WSLENV:+$WSLENV:}PYTEST_K/u"     # into WSL for run-sysv.sh and run-a64.sh
+# a pytest skip fails its step unless its reason is one the step expects (tests/conftest.py,
+# audit A12): a missing assembler or compiler must not pass as "ok"
+export NVOL_STRICT_SKIPS=1
+WSLENV="${WSLENV:+$WSLENV:}PYTEST_K/u:NVOL_STRICT_SKIPS/u:NVOL_ALLOWED_SKIPS/u"     # into WSL for run-sysv.sh and run-a64.sh
 export WSLENV
 if [ -z "${QEMU:-}" ]; then
     if command -v qemu-aarch64 >/dev/null 2>&1; then QEMU=qemu-aarch64
