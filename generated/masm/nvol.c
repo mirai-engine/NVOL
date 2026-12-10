@@ -1530,7 +1530,7 @@ NVOL_API void nvol_memmem_init(const uint8_t *nstart, const uint8_t *nend, uint8
     nvol_store64((out + ((size_t)40u)), ((uint64_t)(crit)));
     const size_t large = ((crit) > ((nlen - crit)) ? (crit) : ((nlen - crit)));
     if ((crit << ((size_t)1u)) < nlen) {
-        if ((plb <= crit) && nvol_is_equal((nstart + (crit - plb)), (nstart + crit), plb)) {
+        if ((crit <= plb) && nvol_is_equal((nstart + plb), nstart, crit)) {
             nvol_store64((out + ((size_t)48u)), UINT64_C(1));
             nvol_store64((out + ((size_t)56u)), ((uint64_t)(plb)));
             return;

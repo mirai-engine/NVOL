@@ -434,8 +434,11 @@ def init() -> Function:
     # Shift::forward
     large = b.let("large", max_(crit, nlen - crit))
     with b.if_((crit << 1) < nlen):
-        # is_suffix(u = needle[..crit], needle = v[..plb] = needle[crit..crit+plb])
-        with b.if_(land(plb <= crit, _eq(n + (crit - plb), n + crit, plb))):
+        # memchr's is_suffix(&v[..plb], u): u = needle[..crit] is a suffix of
+        # v[..plb] = needle[crit..crit+plb], i.e. crit <= plb and needle[plb..plb+crit] equals
+        # needle[..crit]. (The arguments were swapped until audit A1: the small period was
+        # never chosen, and the large shift skipped a match one period after a near miss.)
+        with b.if_(land(crit <= plb, _eq(n + plb, n, crit))):
             put(F_SMALL, lift(1, U64))
             put(F_PERIOD_OR_SHIFT, plb.cast(U64))
             b.ret()

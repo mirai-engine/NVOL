@@ -12039,41 +12039,38 @@ nvol_memmem_init:
     shl rdx, 1
     cmp rdx, r9
     jae strict near .L40
-    cmp r10, rsi
-    ja strict near .L42
-    mov rdx, rsi
-    sub rdx, r10
-    lea rdx, [rax + rdx]
-    lea rax, [rax + rsi]
+    cmp rsi, r10
+    ja strict short .L42
+    lea rdx, [rax + r10]
     xor r9d, r9d
     lea r11, [r9 + 4]
-    cmp r11, r10
+    cmp r11, rsi
     ja strict short .L46
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
 .L45:
     mov r11d, dword [rdx + r9]
-    mov esi, dword [rax + r9]
-    cmp r11d, esi
+    mov edi, dword [rax + r9]
+    cmp r11d, edi
     jne strict short .L48
 .L47:
     lea r9, [r9 + 4]
     lea r11, [r9 + 4]
-    cmp r11, r10
+    cmp r11, rsi
     jbe strict short .L45
 .L46:
     lea r11, [r9 + 2]
-    cmp r11, r10
+    cmp r11, rsi
     ja strict short .L49
     movzx r11d, word [rdx + r9]
-    movzx esi, word [rax + r9]
-    cmp r11d, esi
+    movzx edi, word [rax + r9]
+    cmp r11d, edi
     je strict short .L51
     xor eax, eax
     jmp strict short .L44
 .L51:
     lea r9, [r9 + 2]
 .L49:
-    cmp r9, r10
+    cmp r9, rsi
     jae strict short .L53
     movzx edx, byte [rdx + r9]
     movzx eax, byte [rax + r9]
@@ -12109,7 +12106,9 @@ nvol_memmem_init:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
 global nvol_memmem_pppre_sse2
 nvol_memmem_pppre_sse2:
     mov r10, qword [rsp + 40]

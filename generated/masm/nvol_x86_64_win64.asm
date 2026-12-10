@@ -12190,41 +12190,38 @@ L_L38:
     shl rdx, 1
     cmp rdx, r9
     jae NEAR PTR L_L40
-    cmp r10, rsi
-    ja NEAR PTR L_L42
-    mov rdx, rsi
-    sub rdx, r10
-    lea rdx, [rax + rdx]
-    lea rax, [rax + rsi]
+    cmp rsi, r10
+    ja SHORT L_L42
+    lea rdx, [rax + r10]
     xor r9d, r9d
     lea r11, [r9 + 4]
-    cmp r11, r10
+    cmp r11, rsi
     ja SHORT L_L46
-    DB 15, 31, 68, 0, 0
+    DB 15, 31, 0
 L_L45:
     mov r11d, dword ptr [rdx + r9]
-    mov esi, dword ptr [rax + r9]
-    cmp r11d, esi
+    mov edi, dword ptr [rax + r9]
+    cmp r11d, edi
     jne SHORT L_L48
 L_L47:
     lea r9, [r9 + 4]
     lea r11, [r9 + 4]
-    cmp r11, r10
+    cmp r11, rsi
     jbe SHORT L_L45
 L_L46:
     lea r11, [r9 + 2]
-    cmp r11, r10
+    cmp r11, rsi
     ja SHORT L_L49
     movzx r11d, word ptr [rdx + r9]
-    movzx esi, word ptr [rax + r9]
-    cmp r11d, esi
+    movzx edi, word ptr [rax + r9]
+    cmp r11d, edi
     je SHORT L_L51
     xor eax, eax
     jmp SHORT L_L44
 L_L51:
     lea r9, [r9 + 2]
 L_L49:
-    cmp r9, r10
+    cmp r9, rsi
     jae SHORT L_L53
     movzx edx, byte ptr [rdx + r9]
     movzx eax, byte ptr [rax + r9]
@@ -12260,7 +12257,9 @@ nvol_memmem_init ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
 nvol_memmem_pppre_sse2 PROC PUBLIC
     mov r10, qword ptr [rsp + 40]
     sub r8, rdx

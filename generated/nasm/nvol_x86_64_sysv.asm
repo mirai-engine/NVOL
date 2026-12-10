@@ -11356,7 +11356,7 @@ L.nvol_memmem_suffix_max:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x0
-global nvol_memmem_init:function 877
+global nvol_memmem_init:function 861
 nvol_memmem_init:
 L.nvol_memmem_init:
     push rbx
@@ -11450,7 +11450,7 @@ L.nvol_memmem_init:
     mov qword [rdx + 40], 0
     mov qword [rdx + 48], 0
     mov qword [rdx + 56], 0
-    jmp strict near L.nvol_memmem_init + 866
+    jmp strict near L.nvol_memmem_init + 850
 ; .L16:
     xor r8d, r8d
     mov r9, rdi
@@ -11587,58 +11587,55 @@ L.nvol_memmem_init:
     mov rsi, r10
     shl rsi, 1
     cmp rsi, rax
-    jae strict near L.nvol_memmem_init + 854
-    cmp r8, r10
-    ja strict near L.nvol_memmem_init + 854
-    mov rax, r10
-    sub rax, r8
-    lea rax, [rdi + rax]
-    lea rsi, [rdi + r10]
-    xor edi, edi
-    lea r9, [rdi + 4]
-    cmp r9, r8
-    ja strict short L.nvol_memmem_init + 778
-    db 0x66, 0x90
+    jae strict short L.nvol_memmem_init + 838
+    cmp r10, r8
+    ja strict short L.nvol_memmem_init + 838
+    lea rax, [rdi + r8]
+    xor esi, esi
+    lea r9, [rsi + 4]
+    cmp r9, r10
+    ja strict short L.nvol_memmem_init + 762
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L45:
-    mov r9d, dword [rax + rdi]
-    mov r10d, dword [rsi + rdi]
-    cmp r9d, r10d
-    jne strict short L.nvol_memmem_init + 873
+    mov r9d, dword [rax + rsi]
+    mov r11d, dword [rdi + rsi]
+    cmp r9d, r11d
+    jne strict short L.nvol_memmem_init + 857
 ; .L47:
-    lea rdi, [rdi + 4]
-    lea r9, [rdi + 4]
-    cmp r9, r8
-    jbe strict short L.nvol_memmem_init + 752
+    lea rsi, [rsi + 4]
+    lea r9, [rsi + 4]
+    cmp r9, r10
+    jbe strict short L.nvol_memmem_init + 736
 ; .L46:
-    lea r9, [rdi + 2]
-    cmp r9, r8
-    ja strict short L.nvol_memmem_init + 810
-    movzx r9d, word [rax + rdi]
-    movzx r10d, word [rsi + rdi]
-    cmp r9d, r10d
-    je strict short L.nvol_memmem_init + 806
+    lea r9, [rsi + 2]
+    cmp r9, r10
+    ja strict short L.nvol_memmem_init + 794
+    movzx r9d, word [rax + rsi]
+    movzx r11d, word [rdi + rsi]
+    cmp r9d, r11d
+    je strict short L.nvol_memmem_init + 790
     xor eax, eax
-    jmp strict short L.nvol_memmem_init + 836
+    jmp strict short L.nvol_memmem_init + 820
 ; .L51:
-    lea rdi, [rdi + 2]
+    lea rsi, [rsi + 2]
 ; .L49:
-    cmp rdi, r8
-    jae strict short L.nvol_memmem_init + 831
-    movzx eax, byte [rax + rdi]
-    movzx esi, byte [rsi + rdi]
+    cmp rsi, r10
+    jae strict short L.nvol_memmem_init + 815
+    movzx eax, byte [rax + rsi]
+    movzx esi, byte [rdi + rsi]
     cmp eax, esi
-    je strict short L.nvol_memmem_init + 831
+    je strict short L.nvol_memmem_init + 815
     xor eax, eax
-    jmp strict short L.nvol_memmem_init + 836
+    jmp strict short L.nvol_memmem_init + 820
 ; .L55:
 ; .L53:
     mov eax, 1
 ; .L44:
     test eax, eax
-    je strict short L.nvol_memmem_init + 854
+    je strict short L.nvol_memmem_init + 838
     mov qword [rdx + 48], 1
     mov qword [rdx + 56], r8
-    jmp strict short L.nvol_memmem_init + 866
+    jmp strict short L.nvol_memmem_init + 850
 ; .L42:
 ; .L40:
     mov qword [rdx + 48], 0
@@ -11651,11 +11648,12 @@ L.nvol_memmem_init:
     ret
 ; .L48:
     xor eax, eax
-    jmp strict short L.nvol_memmem_init + 836
+    jmp strict short L.nvol_memmem_init + 820
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 global nvol_memmem_pppre_sse2:function hidden 194
 nvol_memmem_pppre_sse2:
 L.nvol_memmem_pppre_sse2:
@@ -92526,8 +92524,8 @@ nvol_cie:
     dd 52
     dd $ - nvol_cie
     dd L.nvol_memmem_init - $
-    dd 877
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 3, 92, 3, 10, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0
+    dd 861
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 3, 76, 3, 10, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_memmem_pppre_sse2 - $

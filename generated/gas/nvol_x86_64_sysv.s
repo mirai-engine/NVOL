@@ -12707,45 +12707,42 @@ L.nvol_memmem_init:
     mov %r10, %rsi
     shl $1, %rsi
     cmp %rax, %rsi
-    {disp32} jae .Lnvol_memmem_init.L40
-    cmp %r10, %r8
-    {disp32} ja .Lnvol_memmem_init.L42
-    mov %r10, %rax
-    sub %r8, %rax
-    lea (%rdi,%rax), %rax
-    lea (%rdi,%r10), %rsi
-    xor %edi, %edi
-    lea 4(%rdi), %r9
-    cmp %r8, %r9
+    {disp8} jae .Lnvol_memmem_init.L40
+    cmp %r8, %r10
+    {disp8} ja .Lnvol_memmem_init.L42
+    lea (%rdi,%r8), %rax
+    xor %esi, %esi
+    lea 4(%rsi), %r9
+    cmp %r10, %r9
     {disp8} ja .Lnvol_memmem_init.L46
-    .byte 102, 144
+    .byte 15, 31, 64, 0
 .Lnvol_memmem_init.L45:
-    mov (%rax,%rdi), %r9d
-    mov (%rsi,%rdi), %r10d
-    cmp %r10d, %r9d
+    mov (%rax,%rsi), %r9d
+    mov (%rdi,%rsi), %r11d
+    cmp %r11d, %r9d
     {disp8} jne .Lnvol_memmem_init.L48
 .Lnvol_memmem_init.L47:
-    lea 4(%rdi), %rdi
-    lea 4(%rdi), %r9
-    cmp %r8, %r9
+    lea 4(%rsi), %rsi
+    lea 4(%rsi), %r9
+    cmp %r10, %r9
     {disp8} jbe .Lnvol_memmem_init.L45
 .Lnvol_memmem_init.L46:
-    lea 2(%rdi), %r9
-    cmp %r8, %r9
+    lea 2(%rsi), %r9
+    cmp %r10, %r9
     {disp8} ja .Lnvol_memmem_init.L49
-    movzwl (%rax,%rdi), %r9d
-    movzwl (%rsi,%rdi), %r10d
-    cmp %r10d, %r9d
+    movzwl (%rax,%rsi), %r9d
+    movzwl (%rdi,%rsi), %r11d
+    cmp %r11d, %r9d
     {disp8} je .Lnvol_memmem_init.L51
     xor %eax, %eax
     {disp8} jmp .Lnvol_memmem_init.L44
 .Lnvol_memmem_init.L51:
-    lea 2(%rdi), %rdi
+    lea 2(%rsi), %rsi
 .Lnvol_memmem_init.L49:
-    cmp %r8, %rdi
+    cmp %r10, %rsi
     {disp8} jae .Lnvol_memmem_init.L53
-    movzbl (%rax,%rdi), %eax
-    movzbl (%rsi,%rdi), %esi
+    movzbl (%rax,%rsi), %eax
+    movzbl (%rdi,%rsi), %esi
     cmp %esi, %eax
     {disp8} je .Lnvol_memmem_init.L55
     xor %eax, %eax
@@ -12783,7 +12780,8 @@ L.nvol_memmem_init:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_memmem_pppre_sse2
 .type nvol_memmem_pppre_sse2, @function
 .hidden nvol_memmem_pppre_sse2

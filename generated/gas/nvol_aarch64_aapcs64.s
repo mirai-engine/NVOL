@@ -5851,44 +5851,40 @@ L.nvol_memmem_init:
     lsl x12, x14, #1
     cmp x12, x9
     b.hs .Lnvol_memmem_init.L40
-    cmp x11, x14
-    b.hi .Lnvol_memmem_init.L42
-    sub x9, x14, x11
-    add x9, x0, x9
-    add x12, x0, x14
-    movz w13, #0
-    add x14, x13, #4
     cmp x14, x11
+    b.hi .Lnvol_memmem_init.L42
+    add x9, x0, x11
+    movz w12, #0
+    add x13, x12, #4
+    cmp x13, x14
     b.hi .Lnvol_memmem_init.L46
-    nop
-    nop
 .Lnvol_memmem_init.L45:
-    ldr w14, [x9, x13]
-    ldr w15, [x12, x13]
-    cmp x14, x15
+    ldr w13, [x9, x12]
+    ldr w15, [x0, x12]
+    cmp x13, x15
     b.ne .Lnvol_memmem_init.L48
 .Lnvol_memmem_init.L47:
-    add x13, x13, #4
-    add x14, x13, #4
-    cmp x14, x11
+    add x12, x12, #4
+    add x13, x12, #4
+    cmp x13, x14
     b.ls .Lnvol_memmem_init.L45
 .Lnvol_memmem_init.L46:
-    add x14, x13, #2
-    cmp x14, x11
+    add x13, x12, #2
+    cmp x13, x14
     b.hi .Lnvol_memmem_init.L49
-    ldrh w14, [x9, x13]
-    ldrh w15, [x12, x13]
-    cmp x14, x15
+    ldrh w13, [x9, x12]
+    ldrh w15, [x0, x12]
+    cmp x13, x15
     b.eq .Lnvol_memmem_init.L51
     movz w9, #0
     b .Lnvol_memmem_init.L44
 .Lnvol_memmem_init.L51:
-    add x13, x13, #2
+    add x12, x12, #2
 .Lnvol_memmem_init.L49:
-    cmp x13, x11
+    cmp x12, x14
     b.hs .Lnvol_memmem_init.L53
-    ldrb w9, [x9, x13]
-    ldrb w12, [x12, x13]
+    ldrb w9, [x9, x12]
+    ldrb w12, [x0, x12]
     cmp x9, x12
     b.eq .Lnvol_memmem_init.L55
     movz w9, #0

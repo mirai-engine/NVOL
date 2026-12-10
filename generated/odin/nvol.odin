@@ -2033,7 +2033,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(out[uint(40):]), u64(crit))
 		large: uint = max(crit, (nlen - crit))
 		if ((crit << uint(1)) < nlen) {
-			if ((plb <= crit) && nvol_is_equal(nstart[(crit - plb):], nstart[crit:], plb)) {
+			if ((crit <= plb) && nvol_is_equal(nstart[plb:], nstart, crit)) {
 				intrinsics.unaligned_store((^u64)(out[uint(48):]), u64(1))
 				intrinsics.unaligned_store((^u64)(out[uint(56):]), u64(plb))
 				return
@@ -22572,7 +22572,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(out[uint(40):]), u64(crit))
 		large: uint = max(crit, (nlen - crit))
 		if ((crit << uint(1)) < nlen) {
-			if ((plb <= crit) && nvol_is_equal(nstart[(crit - plb):], nstart[crit:], plb)) {
+			if ((crit <= plb) && nvol_is_equal(nstart[plb:], nstart, crit)) {
 				intrinsics.unaligned_store((^u64)(out[uint(48):]), u64(1))
 				intrinsics.unaligned_store((^u64)(out[uint(56):]), u64(plb))
 				return

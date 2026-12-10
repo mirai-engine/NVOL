@@ -12379,41 +12379,38 @@ nvol_memmem_init:
     shl $1, %rdx
     cmp %r9, %rdx
     {disp32} jae .Lnvol_memmem_init.L40
-    cmp %rsi, %r10
-    {disp32} ja .Lnvol_memmem_init.L42
-    mov %rsi, %rdx
-    sub %r10, %rdx
-    lea (%rax,%rdx), %rdx
-    lea (%rax,%rsi), %rax
+    cmp %r10, %rsi
+    {disp8} ja .Lnvol_memmem_init.L42
+    lea (%rax,%r10), %rdx
     xor %r9d, %r9d
     lea 4(%r9), %r11
-    cmp %r10, %r11
+    cmp %rsi, %r11
     {disp8} ja .Lnvol_memmem_init.L46
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_memmem_init.L45:
     mov (%rdx,%r9), %r11d
-    mov (%rax,%r9), %esi
-    cmp %esi, %r11d
+    mov (%rax,%r9), %edi
+    cmp %edi, %r11d
     {disp8} jne .Lnvol_memmem_init.L48
 .Lnvol_memmem_init.L47:
     lea 4(%r9), %r9
     lea 4(%r9), %r11
-    cmp %r10, %r11
+    cmp %rsi, %r11
     {disp8} jbe .Lnvol_memmem_init.L45
 .Lnvol_memmem_init.L46:
     lea 2(%r9), %r11
-    cmp %r10, %r11
+    cmp %rsi, %r11
     {disp8} ja .Lnvol_memmem_init.L49
     movzwl (%rdx,%r9), %r11d
-    movzwl (%rax,%r9), %esi
-    cmp %esi, %r11d
+    movzwl (%rax,%r9), %edi
+    cmp %edi, %r11d
     {disp8} je .Lnvol_memmem_init.L51
     xor %eax, %eax
     {disp8} jmp .Lnvol_memmem_init.L44
 .Lnvol_memmem_init.L51:
     lea 2(%r9), %r9
 .Lnvol_memmem_init.L49:
-    cmp %r10, %r9
+    cmp %rsi, %r9
     {disp8} jae .Lnvol_memmem_init.L53
     movzbl (%rdx,%r9), %edx
     movzbl (%rax,%r9), %eax
@@ -12449,7 +12446,9 @@ nvol_memmem_init:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .globl nvol_memmem_pppre_sse2
 .def nvol_memmem_pppre_sse2; .scl 2; .type 32; .endef
 nvol_memmem_pppre_sse2:

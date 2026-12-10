@@ -77,7 +77,7 @@ def memmem_cases(rng, n):
         hl = rng.choice([0, 1, 5, 15, 16, 17, 31, 33, 48, 64, 100, 200, 400])
         hay = bytes(rng.choice(alpha) for _ in range(hl))
         nl = rng.choice([0, 1, 2, 3, 4, 7, 8, 16, 31, 32, 33, 40, 64, 80])
-        kind = rng.randrange(4)
+        kind = rng.randrange(5)
         if kind == 0 and hl >= nl:          # needle taken from the haystack
             o = rng.randrange(hl - nl + 1)
             needle = hay[o:o + nl]
@@ -89,7 +89,24 @@ def memmem_cases(rng, n):
         if kind == 3 and hl >= nl and nl:   # plant it near the end
             o = hl - nl - rng.randrange(min(8, hl - nl) + 1)
             hay = hay[:o] + needle + hay[o + nl:]
+        if kind == 4:                       # a periodic needle after a near miss (audit A1)
+            hay, needle = near_miss(rng, alpha)
         yield hay, needle
+
+
+def near_miss(rng, alpha=b"abc"):
+    """A periodic needle of 33-80 bytes, and a haystack holding it one period after a copy
+    with one byte of its first period changed: Two-Way's small-period case (memchr's
+    Shift::Small), where a shift by more than the period skips the match."""
+    unit = bytes(rng.choice(alpha) for _ in range(rng.randint(2, 6)))
+    nl = rng.randint(33, 80)
+    needle = (unit * 80)[:nl]
+    p = next(q for q in range(1, nl + 1) if needle[q:] == needle[:nl - q])
+    j = rng.randrange(p)
+    miss = needle[:j] + bytes([needle[j] ^ 0x80]) + needle[j + 1:]
+    tail = needle[nl - p:] * rng.randint(1, 3)
+    pre = bytes(rng.choice(alpha) for _ in range(rng.randint(0, 70)))
+    return pre + miss + tail + b"end", needle
 
 
 def memmem_state(mod, mem, nbase, nlen, sbase=0xC0000):

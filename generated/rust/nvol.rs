@@ -2207,7 +2207,7 @@ pub mod raw {
             (out.add(40usize) as *mut u64).write_unaligned((crit as u64));
             let large: usize = crit.max((nlen - crit));
             if ((crit << 1usize) < nlen) {
-                if ((plb <= crit) && nvol_is_equal(nstart.add((crit - plb)), nstart.add(crit), plb)) {
+                if ((crit <= plb) && nvol_is_equal(nstart.add(plb), nstart, crit)) {
                     (out.add(48usize) as *mut u64).write_unaligned(1u64);
                     (out.add(56usize) as *mut u64).write_unaligned((plb as u64));
                     return;
@@ -23457,7 +23457,7 @@ pub mod raw {
             (out.add(40usize) as *mut u64).write_unaligned((crit as u64));
             let large: usize = crit.max((nlen - crit));
             if ((crit << 1usize) < nlen) {
-                if ((plb <= crit) && nvol_is_equal(nstart.add((crit - plb)), nstart.add(crit), plb)) {
+                if ((crit <= plb) && nvol_is_equal(nstart.add(plb), nstart, crit)) {
                     (out.add(48usize) as *mut u64).write_unaligned(1u64);
                     (out.add(56usize) as *mut u64).write_unaligned((plb as u64));
                     return;
