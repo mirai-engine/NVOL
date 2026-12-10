@@ -58,6 +58,10 @@ main :: proc() {
 			if bad != 0 { failures += 1; fmt.eprintln("FAIL wipe n=", n, "off=", off, ":", bad, "bytes wrong") }
 		}
 	}
+	// every x86 path, SSE2 (3), SSSE3 (0), AVX2 (1), through the test hook: valgrind's CPU
+	// has AVX2 (audit A14)
+	for hook in ([]int{3, 0, 1}) {
+	when ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(hook) }
 	// ChaCha: driver.c's cases (round trips with the key and the message secret, the
 	// deterministic stream against the IETF stream of zeros, RFC 8439 A.1 #1)
 	key, nonce: [32]u8
@@ -169,6 +173,8 @@ main :: proc() {
 			nvol_ct_public(&m[0], N)
 		}
 	}
+	}
+	when ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(-1) }
 	if failures != 0 { os.exit(1) }
 	fmt.println("ct functions under valgrind: ok")
 }

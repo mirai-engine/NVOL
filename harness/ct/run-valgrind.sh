@@ -41,7 +41,7 @@ for cc in gcc clang; do
     done
 done
 for cxx in g++ clang++; do
-    $cxx -O2 -std=c++17 -Wall -Wextra -DNVOL_CT_CPP -x c++ -o "$W/cpp" -I"$G/cpp" "$HERE/driver.c" -x none "$W/poison.o"
+    $cxx -O2 -std=c++17 -Wall -Wextra -DNVOL_CT_CPP -DNVOL_TESTING -x c++ -o "$W/cpp" -I"$G/cpp" "$HERE/driver.c" -x none "$W/poison.o"
     run "C++, $cxx -O2" "$W/cpp"
 done
 nasm -f elf64 "$G/nasm/nvol_x86_64_sysv.asm" -o "$W/nasm.o"
@@ -51,7 +51,7 @@ for syntax in nasm gas; do
     run "NVOL's assembly, $syntax (System V)" "$W/asm"
 done
 cp "$G/rust/nvol.rs" "$HERE/driver.rs" "$W/"
-rustc -O --edition 2021 -o "$W/rust" "$W/driver.rs" -L "$W" -l static=poison
+rustc -O --edition 2021 --cfg nvol_testing -o "$W/rust" "$W/driver.rs" -L "$W" -l static=poison
 run "Rust, rustc -O" "$W/rust"
 mkdir "$W/odin-src"     # main.odin's foreign import finds libpoison.a next to it
 cp "$HERE/odin/main.odin" "$W/libpoison.a" "$W/odin-src/"

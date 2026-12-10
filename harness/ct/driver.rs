@@ -60,6 +60,11 @@ fn main() {
             if bad != 0 { failures += 1; eprintln!("FAIL wipe n={n} off={off}: {bad} bytes wrong"); }
         }
     }
+    // every x86 path, SSE2 (3), SSSE3 (0), AVX2 (1), through the test hook (run-valgrind.sh
+    // builds with --cfg nvol_testing): valgrind's CPU has AVX2 (audit A14)
+    for &hook in &[3i32, 0, 1] {
+    #[cfg(target_arch = "x86_64")]
+    nvol_test_set_avx2(hook);
     // ChaCha: driver.c's cases (round trips with the key and the message secret, the
     // deterministic stream against the IETF stream of zeros, RFC 8439 A.1 #1)
     for &n in &[0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031] {
@@ -167,6 +172,9 @@ fn main() {
             }
         }
     }
+    }
+    #[cfg(target_arch = "x86_64")]
+    nvol_test_set_avx2(-1);
     if failures != 0 { std::process::exit(1); }
     println!("ct functions under valgrind: ok");
 }

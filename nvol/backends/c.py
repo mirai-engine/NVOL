@@ -514,7 +514,7 @@ class CPrinter(Printer):
         for i, (arch, _) in enumerate(self.mods.items()):
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", _cpp(ARCH_PRELUDE[arch])]
         self.out += ["#endif", ""]
-        self.arch_blocks(testing_hook=False)
+        self.arch_blocks(testing_hook=True)      # under #ifdef NVOL_TESTING (audit A14)
         self.out += iters.c_header(self.mod) + iters.c_source(self.mod, cpp=True)
         self.out += byteset_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
         self.out += packed.c_header(self.mod) + packed.c_source(self.mod, cpp=True)

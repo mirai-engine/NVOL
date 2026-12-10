@@ -21295,6 +21295,40 @@ inline uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const ui
     return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
 }
 
+#ifdef NVOL_TESTING
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+NVOL_API void nvol_test_set_avx2(int v) {
+    nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
+    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
+    nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
+    nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
+    nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
+    nvol_memrchr_raw_ptr = nvol_memrchr_raw_resolve;
+    nvol_memchr2_raw_ptr = nvol_memchr2_raw_resolve;
+    nvol_memrchr2_raw_ptr = nvol_memrchr2_raw_resolve;
+    nvol_memchr3_raw_ptr = nvol_memchr3_raw_resolve;
+    nvol_memrchr3_raw_ptr = nvol_memrchr3_raw_resolve;
+    nvol_count_parity_raw_ptr = nvol_count_parity_raw_resolve;
+    nvol_count_raw_ptr = nvol_count_raw_resolve;
+    nvol_first_non_ascii_raw_ptr = nvol_first_non_ascii_raw_resolve;
+    nvol_memmem_find_raw_ptr = nvol_memmem_find_raw_resolve;
+    nvol_copy_until_byteset_raw_ptr = nvol_copy_until_byteset_raw_resolve;
+    nvol_find_byteset_pair_visit_raw_ptr = nvol_find_byteset_pair_visit_raw_resolve;
+    nvol_find_byteset_raw_ptr = nvol_find_byteset_raw_resolve;
+    nvol_find_not_byteset_raw_ptr = nvol_find_not_byteset_raw_resolve;
+    nvol_find_byteset_pair_raw_ptr = nvol_find_byteset_pair_raw_resolve;
+    nvol_find_byteset_pair_mask_raw_ptr = nvol_find_byteset_pair_mask_raw_resolve;
+    nvol_chacha_core_ptr = nvol_chacha_core_resolve;
+    nvol_poly1305_blocks_core_ptr = nvol_poly1305_blocks_core_resolve;
+    nvol_poly1305_core_ptr = nvol_poly1305_core_resolve;
+    nvol_chacha20_poly1305_ietf_encrypt_core_ptr = nvol_chacha20_poly1305_ietf_encrypt_core_resolve;
+    nvol_chacha20_poly1305_ietf_decrypt_core_ptr = nvol_chacha20_poly1305_ietf_decrypt_core_resolve;
+    nvol_chacha20_poly1305_ietf_verify_core_ptr = nvol_chacha20_poly1305_ietf_verify_core_resolve;
+    nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = nvol_xchacha20_poly1305_ietf_encrypt_core_resolve;
+    nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve;
+    nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve;
+}
+#endif
 #elif defined(__aarch64__) || defined(_M_ARM64)
 inline constexpr uint8_t nvol_tbl_rank[256] = {
     55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43,
@@ -30758,6 +30792,12 @@ inline uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const ui
     return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
 }
 
+#ifdef NVOL_TESTING
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+NVOL_API void nvol_test_set_avx2(int v) {
+    (void)v;
+}
+#endif
 #else
 #  error "NVOL: unsupported architecture (x86_64 and aarch64 are generated)"
 #endif

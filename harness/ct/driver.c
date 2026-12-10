@@ -15,8 +15,8 @@ extern "C" {
 void nvol_ct_secret(const void *p, size_t n);
 void nvol_ct_public(const void *p, size_t n);
 int nvol_ct_under_valgrind(void);
-#ifdef NVOL_TESTING
-void nvol_test_set_avx2(int v);     /* the generated C's test hook */
+#if defined(NVOL_TESTING) && !defined(NVOL_CT_CPP)
+void nvol_test_set_avx2(int v);     /* the generated C's test hook (the C++ header declares its own) */
 #endif
 #ifdef NVOL_CT_CPP
 }
