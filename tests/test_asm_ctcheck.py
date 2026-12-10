@@ -12,6 +12,40 @@ from test_ctcheck import RULES, _kernel
 ABIS = ["sysv", "win64", "aapcs64"]
 
 
+def _stack_cases():
+    """f passes a secret as the 8th argument (on the stack on both x86 ABIs) to g; f2 branches
+    on the answer of a ct callee h whose only secret argument went on the stack."""
+    from nvol.ir import MPTR, U8, Const
+    b = Builder("f", USIZE, ct=True, secret=("k",))
+    k = b.param("k", PTR)
+    b.ret(Call("g", [Const(0, USIZE)] * 7 + [k.load8().cast(USIZE)], USIZE))
+    f = b.build()
+    gb = Builder("g", USIZE, noinline=True)
+    ps = [gb.param(f"a{i}", USIZE) for i in range(8)]
+    gb.ret(ps[7] + ps[0])
+    b = Builder("f2", USIZE, ct=True, secret=("k",))
+    k, out = b.param("k", PTR), b.param("out", MPTR)
+    r = b.let("r", Call("h", [Const(0, USIZE)] * 7 + [k.load8().cast(USIZE)], USIZE))
+    with b.if_(r.ne(0)):          # two stores: a branch, not a select
+        b.store8(out, Const(1, U8))
+        b.store8(out + 1, Const(2, U8))
+    b.ret(Const(0, USIZE))
+    f2 = b.build()
+    hb = Builder("h", USIZE, noinline=True, ct=True, secret=("a7",))
+    ps = [hb.param(f"a{i}", USIZE) for i in range(8)]
+    hb.ret(ps[7] + ps[0])
+    return (f, ir.Module("t", [f, gb.build()])), (f2, ir.Module("t2", [f2, hb.build()]))
+
+
+@pytest.mark.parametrize("abi", ABIS)
+def test_stack_arguments(abi):
+    """Audit A13: a secret passed on the stack is followed like one in a register."""
+    (f, mod), (f2, mod2) = _stack_cases()
+    e1, e2 = ctcheck.check_function(f, abi, mod), ctcheck.check_function(f2, abi, mod2)
+    assert any("secret" in m and "argument" in m for m in e1), e1
+    assert any("a branch on" in m for m in e2), e2
+
+
 def test_kernels_keep_the_rules():
     for arch, mod in build_modules().items():
         assert any(f.ct for f in mod.functions), arch
