@@ -11677,9 +11677,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_poly1305_blocks_core_avx2(uint
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h0 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h1 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h2 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w0 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w1 = (((w0 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h0 = (w0 & UINT64_C(17592186044415));
+        h1 = (w1 & UINT64_C(17592186044415));
+        h2 = ((w1 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     const uint64_t hb = ((uint64_t)(hibit));
     while (left >= ((size_t)16u)) {
@@ -12269,9 +12271,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_poly1305_core_avx2(uint8_t *ou
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h0 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h1 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h2 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w0 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w1 = (((w0 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h0 = (w0 & UINT64_C(17592186044415));
+        h1 = (w1 & UINT64_C(17592186044415));
+        h2 = ((w1 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left >= ((size_t)16u)) {
         const uint64_t t0 = nvol_load64(p);
@@ -12439,10 +12443,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_poly1305_core_avx2(uint8_t *ou
     h0 = ((h0 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h1 = ((h1 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h2 = ((h2 & drop) | (g21 & keep));
-    const uint64_t w0 = (h0 | (h1 << UINT64_C(44)));
-    const uint64_t w1 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w0 + sk0));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + sk1)) + (((w0 & sk0) | ((w0 | sk0) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w01 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w11 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w01 + sk0));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + sk1)) + (((w01 & sk0) | ((w01 | sk0) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     nvol_store64(out, o0);
     nvol_store64((out + ((size_t)8u)), o1);
     return ((size_t)0u);
@@ -13655,9 +13659,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha20_poly1305_ietf_encrypt
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h0 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h1 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h2 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w01 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w11 = (((w01 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h0 = (w01 & UINT64_C(17592186044415));
+        h1 = (w11 & UINT64_C(17592186044415));
+        h2 = ((w11 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -13873,10 +13879,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_chacha20_poly1305_ietf_encrypt
     h0 = ((h0 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h1 = ((h1 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h2 = ((h2 & drop) | (g21 & keep));
-    const uint64_t w01 = (h0 | (h1 << UINT64_C(44)));
-    const uint64_t w11 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w01 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w02 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w12 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w02 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w12 + ot3)) + (((w02 & ot2) | ((w02 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     nvol_store64(tag, o0);
     nvol_store64((tag + ((size_t)8u)), o1);
     return res;
@@ -14933,9 +14939,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_chacha20_poly1305_ietf_decry
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h0 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h1 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h2 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w01 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w11 = (((w01 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h0 = (w01 & UINT64_C(17592186044415));
+        h1 = (w11 & UINT64_C(17592186044415));
+        h2 = ((w11 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -15151,10 +15159,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_chacha20_poly1305_ietf_decry
     h0 = ((h0 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h1 = ((h1 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h2 = ((h2 & drop) | (g21 & keep));
-    const uint64_t w01 = (h0 | (h1 << UINT64_C(44)));
-    const uint64_t w11 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w01 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w02 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w12 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w02 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w12 + ot3)) + (((w02 & ot2) | ((w02 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
     const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
     size_t res = ((size_t)0u);
@@ -16302,9 +16310,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_chacha20_poly1305_ietf_verif
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h0 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h1 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h2 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w0 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w1 = (((w0 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h0 = (w0 & UINT64_C(17592186044415));
+        h1 = (w1 & UINT64_C(17592186044415));
+        h2 = ((w1 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -16520,10 +16530,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_chacha20_poly1305_ietf_verif
     h0 = ((h0 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h1 = ((h1 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h2 = ((h2 & drop) | (g21 & keep));
-    const uint64_t w0 = (h0 | (h1 << UINT64_C(44)));
-    const uint64_t w1 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w0 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + ot3)) + (((w0 & ot2) | ((w0 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w01 = (h0 | (h1 << UINT64_C(44)));
+    const uint64_t w11 = ((h1 >> UINT64_C(20)) | (h2 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w01 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
     const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
     return ((uint32_t)(ok));
@@ -17815,9 +17825,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_xchacha20_poly1305_ietf_encryp
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h01 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h16 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h21 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w01 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w11 = (((w01 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h01 = (w01 & UINT64_C(17592186044415));
+        h16 = (w11 & UINT64_C(17592186044415));
+        h21 = ((w11 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -18033,10 +18045,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_xchacha20_poly1305_ietf_encryp
     h01 = ((h01 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h16 = ((h16 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h21 = ((h21 & drop) | (g21 & keep));
-    const uint64_t w01 = (h01 | (h16 << UINT64_C(44)));
-    const uint64_t w11 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w01 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w02 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w12 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w02 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w12 + ot3)) + (((w02 & ot2) | ((w02 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     nvol_store64(tag, o0);
     nvol_store64((tag + ((size_t)8u)), o1);
     return res;
@@ -19331,9 +19343,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_xchacha20_poly1305_ietf_decr
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h01 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h16 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h21 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w01 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w11 = (((w01 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h01 = (w01 & UINT64_C(17592186044415));
+        h16 = (w11 & UINT64_C(17592186044415));
+        h21 = ((w11 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -19549,10 +19563,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_xchacha20_poly1305_ietf_decr
     h01 = ((h01 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h16 = ((h16 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h21 = ((h21 & drop) | (g21 & keep));
-    const uint64_t w01 = (h01 | (h16 << UINT64_C(44)));
-    const uint64_t w11 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w01 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w02 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w12 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w02 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w12 + ot3)) + (((w02 & ot2) | ((w02 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
     const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
     size_t res = ((size_t)0u);
@@ -20938,9 +20952,11 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_xchacha20_poly1305_ietf_veri
         lc = (L0 >> UINT64_C(26));
         L0 = (L0 & UINT64_C(67108863));
         L1 = ((uint64_t)(L1 + lc));
-        h01 = ((L0 | (L1 << UINT64_C(26))) & UINT64_C(17592186044415));
-        h16 = ((((L1 >> UINT64_C(18)) | (L2 << UINT64_C(8))) | (L3 << UINT64_C(34))) & UINT64_C(17592186044415));
-        h21 = ((L3 >> UINT64_C(10)) | (L4 << UINT64_C(16)));
+        const uint64_t w0 = (L0 + (L1 << UINT64_C(26)));
+        const uint64_t w1 = (((w0 >> UINT64_C(44)) + (L2 << UINT64_C(8))) + (L3 << UINT64_C(34)));
+        h01 = (w0 & UINT64_C(17592186044415));
+        h16 = (w1 & UINT64_C(17592186044415));
+        h21 = ((w1 >> UINT64_C(44)) + (L4 << UINT64_C(16)));
     }
     while (left1 >= ((size_t)16u)) {
         const uint64_t t01 = nvol_load64(p1);
@@ -21156,10 +21172,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE static uint32_t nvol_xchacha20_poly1305_ietf_veri
     h01 = ((h01 & drop) | ((g01 & UINT64_C(17592186044415)) & keep));
     h16 = ((h16 & drop) | ((g11 & UINT64_C(17592186044415)) & keep));
     h21 = ((h21 & drop) | (g21 & keep));
-    const uint64_t w0 = (h01 | (h16 << UINT64_C(44)));
-    const uint64_t w1 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
-    const uint64_t o0 = ((uint64_t)(w0 + ot2));
-    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + ot3)) + (((w0 & ot2) | ((w0 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t w01 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w11 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w01 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w11 + ot3)) + (((w01 & ot2) | ((w01 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
     const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
     const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
     return ((uint32_t)(ok));

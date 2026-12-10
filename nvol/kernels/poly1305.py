@@ -238,9 +238,14 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
         b.set(c, lv[0] >> 26)
         b.set(lv[0], lv[0] & M26)
         b.set(lv[1], lv[1].wadd(c))
-        b.set(h[0], (lv[0] | (lv[1] << 26)) & M44)
-        b.set(h[1], ((lv[1] >> 18) | (lv[2] << 8) | (lv[3] << 34)) & M44)
-        b.set(h[2], (lv[3] >> 10) | (lv[4] << 16))
+        # back in radix 2^44 through a carry chain of adds: lv[1] can be exactly 2^26 here, and
+        # an OR of the shifted limbs then dropped its top bit where it met lv[2]'s low bit
+        # (2^52 lost: a wrong tag for a message built for it, audit A2)
+        w0 = b.let("w0", lv[0] + (lv[1] << 26))                      # < 2^53
+        w1 = b.let("w1", (w0 >> 44) + (lv[2] << 8) + (lv[3] << 34))  # < 2^61
+        b.set(h[0], w0 & M44)
+        b.set(h[1], w1 & M44)
+        b.set(h[2], (w1 >> 44) + (lv[4] << 16))                      # < 2^42 + 2^17
 
 
 def _last(b, r, s, h, msg, length):

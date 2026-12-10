@@ -60657,7 +60657,7 @@ L.nvol_poly1305_blocks_core_scalar:
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
-global nvol_poly1305_blocks_core_avx2:function hidden 6993
+global nvol_poly1305_blocks_core_avx2:function hidden 6985
 nvol_poly1305_blocks_core_avx2:
 L.nvol_poly1305_blocks_core_avx2:
     push rbx
@@ -60695,7 +60695,7 @@ L.nvol_poly1305_blocks_core_avx2:
     mov qword [rsp + 256], rdx
     mov r11, rdx
     cmp r11, 256
-    jb strict near L.nvol_poly1305_blocks_core_avx2 + 6062
+    jb strict near L.nvol_poly1305_blocks_core_avx2 + 6057
     mov rsi, qword [rsp + 160]
     mov r14, qword [rsp + 192]
     mov qword [rsp + 320], r9
@@ -61906,31 +61906,27 @@ L.nvol_poly1305_blocks_core_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov rbx, rax
-    mov rax, rcx
-    shl rax, 26
-    or rbx, rax
-    mov rax, 17592186044415
-    and rbx, rax
-    mov rbp, rcx
-    shr rbp, 18
+    shl rcx, 26
+    lea rbx, [rax + rcx]
+    mov rax, rbx
+    shr rax, 44
     shl rdx, 8
-    or rbp, rdx
-    mov rax, rsi
-    shl rax, 34
-    or rbp, rax
-    mov rax, 17592186044415
-    and rbp, rax
-    mov r12, rsi
-    shr r12, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and rbx, rcx
+    mov rbp, rax
+    mov rcx, 17592186044415
+    and rbp, rcx
+    shr rax, 44
     shl rdi, 16
-    or r12, rdi
+    lea r12, [rax + rdi]
 ; .L2:
     mov rcx, qword [rsp + 32]
     mov r11, [rsp + 256]
     cmp r11, 16
-    jb strict near L.nvol_poly1305_blocks_core_avx2 + 6946
-    db 0xf, 0x1f, 0x0
+    jb strict near L.nvol_poly1305_blocks_core_avx2 + 6938
 ; .L6:
     mov r11, [rsp + 224]
     mov rax, qword [r11]
@@ -62158,7 +62154,7 @@ L.nvol_poly1305_blocks_core_avx2:
     lea r11, [r11 - 16]
     mov [rsp + 256], r11
     cmp r11, 16
-    jae strict near L.nvol_poly1305_blocks_core_avx2 + 6088
+    jae strict near L.nvol_poly1305_blocks_core_avx2 + 6080
 ; .L7:
     mov r11, [rsp]
     mov qword [r11 + 24], rbx
@@ -62182,7 +62178,8 @@ L.nvol_poly1305_blocks_core_avx2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0x90
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
 global nvol_poly1305_core_scalar:function hidden 2333
 nvol_poly1305_core_scalar:
 L.nvol_poly1305_core_scalar:
@@ -62819,7 +62816,7 @@ L.nvol_poly1305_core_scalar:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_poly1305_core_avx2:function hidden 8192
+global nvol_poly1305_core_avx2:function hidden 8184
 nvol_poly1305_core_avx2:
 L.nvol_poly1305_core_avx2:
     push rbx
@@ -62866,7 +62863,7 @@ L.nvol_poly1305_core_avx2:
     mov qword [rsp + 256], rdx
     mov r11, rdx
     cmp r11, 256
-    jb strict near L.nvol_poly1305_core_avx2 + 6030
+    jb strict near L.nvol_poly1305_core_avx2 + 6025
     mov rsi, qword [rsp + 64]
     mov r15, qword [rsp + 96]
     mov r10, qword [rsp + 128]
@@ -64065,31 +64062,27 @@ L.nvol_poly1305_core_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r12, rax
-    mov rax, rcx
-    shl rax, 26
-    or r12, rax
-    mov rax, 17592186044415
-    and r12, rax
-    mov r13, rcx
-    shr r13, 18
+    shl rcx, 26
+    lea r12, [rax + rcx]
+    mov rax, r12
+    shr rax, 44
     shl rdx, 8
-    or r13, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r13, rax
-    mov rax, 17592186044415
-    and r13, rax
-    mov r14, rsi
-    shr r14, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov r13, rax
+    mov rcx, 17592186044415
+    and r13, rcx
+    shr rax, 44
     shl rdi, 16
-    or r14, rdi
+    lea r14, [rax + rdi]
 ; .L2:
     mov r11, [rsp + 256]
     cmp r11, 16
-    jb strict near L.nvol_poly1305_core_avx2 + 6886
+    jb strict near L.nvol_poly1305_core_avx2 + 6878
     mov r15, qword [rsp + 64]
-    db 0xf, 0x1f, 0x0
 ; .L6:
     mov r11, [rsp + 224]
     mov rax, qword [r11]
@@ -64311,11 +64304,11 @@ L.nvol_poly1305_core_avx2:
     lea r11, [r11 - 16]
     mov [rsp + 256], r11
     cmp r11, 16
-    jae strict near L.nvol_poly1305_core_avx2 + 6056
+    jae strict near L.nvol_poly1305_core_avx2 + 6048
 ; .L7:
     mov r11, [rsp + 256]
     cmp r11, 0
-    jbe strict near L.nvol_poly1305_core_avx2 + 7777
+    jbe strict near L.nvol_poly1305_core_avx2 + 7769
     mov r15, qword [rsp + 64]
     mov rbp, qword [rsp + 96]
     mov rbx, qword [rsp + 128]
@@ -64326,18 +64319,18 @@ L.nvol_poly1305_core_avx2:
     xor esi, esi
     mov r11, [rsp + 256]
     cmp rsi, r11
-    jae strict short L.nvol_poly1305_core_avx2 + 7025
+    jae strict short L.nvol_poly1305_core_avx2 + 7017
     mov r10, qword [rsp + 224]
     db 0xf, 0x1f, 0x0
 ; .L10:
     movzx edi, byte [r10 + rsi]
     cmp rsi, 8
-    jae strict short L.nvol_poly1305_core_avx2 + 6994
+    jae strict short L.nvol_poly1305_core_avx2 + 6986
     mov rcx, rsi
     shl rcx, 3
     shl rdi, cl
     or rax, rdi
-    jmp strict short L.nvol_poly1305_core_avx2 + 7008
+    jmp strict short L.nvol_poly1305_core_avx2 + 7000
 ; .L12:
     lea rcx, [rsi - 8]
     shl rcx, 3
@@ -64347,17 +64340,17 @@ L.nvol_poly1305_core_avx2:
     lea rsi, [rsi + 1]
     mov r11, [rsp + 256]
     cmp rsi, r11
-    jb strict short L.nvol_poly1305_core_avx2 + 6968
+    jb strict short L.nvol_poly1305_core_avx2 + 6960
 ; .L11:
     mov r11, [rsp + 256]
     cmp r11, 8
-    jae strict short L.nvol_poly1305_core_avx2 + 7064
+    jae strict short L.nvol_poly1305_core_avx2 + 7056
     mov esi, 1
     mov rcx, qword [rsp + 256]
     shl rcx, 3
     shl rsi, cl
     or rax, rsi
-    jmp strict short L.nvol_poly1305_core_avx2 + 7091
+    jmp strict short L.nvol_poly1305_core_avx2 + 7083
 ; .L14:
     mov esi, 1
     mov r11, [rsp + 256]
@@ -64674,6 +64667,7 @@ L.nvol_poly1305_core_avx2:
     pop rbx
     ret
 
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 global nvol_poly1305_blocks_core:function 6
 nvol_poly1305_blocks_core:
 L.nvol_poly1305_blocks_core:
@@ -66723,7 +66717,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_scalar:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x90
-global nvol_chacha20_poly1305_ietf_encrypt_avx2:function hidden 11589
+global nvol_chacha20_poly1305_ietf_encrypt_avx2:function hidden 11581
 nvol_chacha20_poly1305_ietf_encrypt_avx2:
 L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     push rbx
@@ -67384,7 +67378,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov r11, qword [rsp + 72]
     mov qword [rsp + 104], r11
     cmp r11, 256
-    jb strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 8554
+    jb strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 8549
     mov rcx, qword [rsp + 168]
     mov rsi, qword [rsp + 200]
     mov rdi, qword [rsp + 232]
@@ -68590,33 +68584,30 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r8, rax
-    mov rax, rcx
-    shl rax, 26
-    or r8, rax
-    mov rax, 17592186044415
-    and r8, rax
-    mov r9, rcx
-    shr r9, 18
+    shl rcx, 26
+    lea r8, [rax + rcx]
+    mov rax, r8
+    shr rax, 44
     shl rdx, 8
-    or r9, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r9, rax
-    mov rax, 17592186044415
-    and r9, rax
-    mov r11, rsi
-    shr r11, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov r9, rax
+    mov rcx, 17592186044415
+    and r9, rcx
+    shr rax, 44
     shl rdi, 16
-    or r11, rdi
+    lea r11, [rax + rdi]
     mov [rsp + 424], r11
 ; .L14:
     mov r11, [rsp + 104]
     cmp r11, 16
-    jb strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9438
+    jb strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9430
     mov r14, qword [rsp + 168]
     mov r15, qword [rsp + 200]
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L18:
     mov r11, [rsp + 8]
     mov rax, qword [r11]
@@ -68837,11 +68828,11 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     lea r11, [r11 - 16]
     mov [rsp + 104], r11
     cmp r11, 16
-    jae strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 8592
+    jae strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 8584
 ; .L19:
     mov r11, [rsp + 104]
     cmp r11, 0
-    jbe strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 10258
+    jbe strict near L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 10250
     mov rcx, qword [rsp + 104]
     mov r14, qword [rsp + 168]
     mov r13, qword [rsp + 200]
@@ -68852,19 +68843,19 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     xor edx, edx
     xor esi, esi
     cmp rsi, rcx
-    jae strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9569
+    jae strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9561
     mov r10, qword [rsp + 8]
     mov rbp, rcx
     db 0xf, 0x1f, 0x0
 ; .L22:
     movzx edi, byte [r10 + rsi]
     cmp rsi, 8
-    jae strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9546
+    jae strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9538
     mov rcx, rsi
     shl rcx, 3
     shl rdi, cl
     or rax, rdi
-    jmp strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9560
+    jmp strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9552
 ; .L24:
     lea rcx, [rsi - 8]
     shl rcx, 3
@@ -68873,7 +68864,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
 ; .L25:
     add rsi, 1
     cmp rsi, rbp
-    jb strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9520
+    jb strict short L.nvol_chacha20_poly1305_ietf_encrypt_avx2 + 9512
 ; .L23:
     mov rcx, rax
     mov rsi, 17592186044415
@@ -69404,13 +69395,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     pop rbx
     ret
 
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x44, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
 global nvol_chacha20_poly1305_ietf_encrypt_core:function 6
 nvol_chacha20_poly1305_ietf_encrypt_core:
 L.nvol_chacha20_poly1305_ietf_encrypt_core:
@@ -71671,7 +71656,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov r11, qword [rsp + 72]
     mov qword [rsp + 584], r11
     cmp r11, 256
-    jb strict near L.nvol_chacha20_poly1305_ietf_decrypt_avx2 + 8490
+    jb strict near L.nvol_chacha20_poly1305_ietf_decrypt_avx2 + 8485
     mov rcx, qword [rsp + 232]
     mov rsi, qword [rsp + 264]
     mov rdi, qword [rsp + 296]
@@ -72877,25 +72862,22 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r15, rax
-    mov rax, rcx
-    shl rax, 26
-    or r15, rax
-    mov rax, 17592186044415
-    and r15, rax
-    mov r12, rcx
-    shr r12, 18
+    shl rcx, 26
+    lea r15, [rax + rcx]
+    mov rax, r15
+    shr rax, 44
     shl rdx, 8
-    or r12, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r12, rax
-    mov rax, 17592186044415
-    and r12, rax
-    mov r11, rsi
-    shr r11, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r15, rcx
+    mov r12, rax
+    mov rcx, 17592186044415
+    and r12, rcx
+    shr rax, 44
     shl rdi, 16
-    or r11, rdi
+    lea r11, [rax + rdi]
     mov [rsp + 520], r11
 ; .L12:
     mov r11, [rsp + 584]
@@ -72903,7 +72885,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     jb strict near L.nvol_chacha20_poly1305_ietf_decrypt_avx2 + 9392
     mov r13, qword [rsp + 232]
     mov r14, qword [rsp + 264]
-    db 0xf, 0x1f, 0x40, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L16:
     mov r11, [rsp + 552]
     mov rax, qword [r11]
@@ -75355,7 +75337,7 @@ L.nvol_chacha20_poly1305_ietf_verify_scalar:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x90
-global nvol_chacha20_poly1305_ietf_verify_avx2:function hidden 11746
+global nvol_chacha20_poly1305_ietf_verify_avx2:function hidden 11738
 nvol_chacha20_poly1305_ietf_verify_avx2:
 L.nvol_chacha20_poly1305_ietf_verify_avx2:
     push rbx
@@ -76078,7 +76060,7 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     mov r11, qword [rsp + 64]
     mov qword [rsp + 96], r11
     cmp r11, 256
-    jb strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 8690
+    jb strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 8685
     mov rcx, qword [rsp + 160]
     mov rsi, qword [rsp + 192]
     mov rdi, qword [rsp + 224]
@@ -77284,33 +77266,30 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r12, rax
-    mov rax, rcx
-    shl rax, 26
-    or r12, rax
-    mov rax, 17592186044415
-    and r12, rax
-    mov r13, rcx
-    shr r13, 18
+    shl rcx, 26
+    lea r12, [rax + rcx]
+    mov rax, r12
+    shr rax, 44
     shl rdx, 8
-    or r13, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r13, rax
-    mov rax, 17592186044415
-    and r13, rax
-    mov r11, rsi
-    shr r11, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov r13, rax
+    mov rcx, 17592186044415
+    and r13, rcx
+    shr rax, 44
     shl rdi, 16
-    or r11, rdi
+    lea r11, [rax + rdi]
     mov [rsp + 384], r11
 ; .L12:
     mov r11, [rsp + 96]
     cmp r11, 16
-    jb strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9574
+    jb strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9566
     mov r14, qword [rsp + 160]
     mov r15, qword [rsp + 192]
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L16:
     mov r11, [rsp + 32]
     mov rax, qword [r11]
@@ -77531,11 +77510,11 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     lea r11, [r11 - 16]
     mov [rsp + 96], r11
     cmp r11, 16
-    jae strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 8728
+    jae strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 8720
 ; .L17:
     mov r11, [rsp + 96]
     cmp r11, 0
-    jbe strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 10394
+    jbe strict near L.nvol_chacha20_poly1305_ietf_verify_avx2 + 10386
     mov rcx, qword [rsp + 96]
     mov r14, qword [rsp + 160]
     mov rbp, qword [rsp + 192]
@@ -77546,19 +77525,19 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     xor edx, edx
     xor esi, esi
     cmp rsi, rcx
-    jae strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9705
+    jae strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9697
     mov r8, qword [rsp + 32]
     mov r10, rcx
     db 0xf, 0x1f, 0x0
 ; .L20:
     movzx edi, byte [r8 + rsi]
     cmp rsi, 8
-    jae strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9682
+    jae strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9674
     mov rcx, rsi
     shl rcx, 3
     shl rdi, cl
     or rax, rdi
-    jmp strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9696
+    jmp strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9688
 ; .L22:
     lea rcx, [rsi - 8]
     shl rcx, 3
@@ -77567,7 +77546,7 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
 ; .L23:
     add rsi, 1
     cmp rsi, r10
-    jb strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9656
+    jb strict short L.nvol_chacha20_poly1305_ietf_verify_avx2 + 9648
 ; .L21:
     mov rcx, rax
     mov rsi, 17592186044415
@@ -78110,7 +78089,8 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
 global nvol_chacha20_poly1305_ietf_verify_core:function 6
 nvol_chacha20_poly1305_ietf_verify_core:
 L.nvol_chacha20_poly1305_ietf_verify_core:
@@ -80720,7 +80700,7 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     mov r11, qword [rsp + 104]
     mov qword [rsp + 136], r11
     cmp r11, 256
-    jb strict near L.nvol_xchacha20_poly1305_ietf_encrypt_avx2 + 9214
+    jb strict near L.nvol_xchacha20_poly1305_ietf_encrypt_avx2 + 9209
     mov rcx, qword [rsp + 264]
     mov rsi, qword [rsp + 296]
     mov rdi, qword [rsp + 328]
@@ -81918,29 +81898,27 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r8, rax
-    mov rax, rcx
-    shl rax, 26
-    or r8, rax
-    mov rax, 17592186044415
-    and r8, rax
-    mov r9, rcx
-    shr r9, 18
+    shl rcx, 26
+    lea r8, [rax + rcx]
+    mov rax, r8
+    shr rax, 44
     shl rdx, 8
-    or r9, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r9, rax
-    mov rax, 17592186044415
-    and r9, rax
-    mov r10, rsi
-    shr r10, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r8, rcx
+    mov r9, rax
+    mov rcx, 17592186044415
+    and r9, rcx
+    shr rax, 44
     shl rdi, 16
-    or r10, rdi
+    lea r10, [rax + rdi]
 ; .L16:
     cmp r11, 16
     jb strict near L.nvol_xchacha20_poly1305_ietf_encrypt_avx2 + 10056
     mov r15, qword [rsp + 264]
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L20:
     mov r11, [rsp + 8]
     mov rax, qword [r11]
@@ -85338,7 +85316,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     mov r11, qword [rsp + 72]
     mov qword [rsp + 584], r11
     cmp r11, 256
-    jb strict near L.nvol_xchacha20_poly1305_ietf_decrypt_avx2 + 9082
+    jb strict near L.nvol_xchacha20_poly1305_ietf_decrypt_avx2 + 9077
     mov rcx, qword [rsp + 264]
     mov rsi, qword [rsp + 296]
     mov rdi, qword [rsp + 328]
@@ -86531,25 +86509,22 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov r12, rax
-    mov rax, rcx
-    shl rax, 26
-    or r12, rax
-    mov rax, 17592186044415
-    and r12, rax
-    mov r13, rcx
-    shr r13, 18
+    shl rcx, 26
+    lea r12, [rax + rcx]
+    mov rax, r12
+    shr rax, 44
     shl rdx, 8
-    or r13, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r13, rax
-    mov rax, 17592186044415
-    and r13, rax
-    mov r11, rsi
-    shr r11, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and r12, rcx
+    mov r13, rax
+    mov rcx, 17592186044415
+    and r13, rcx
+    shr rax, 44
     shl rdi, 16
-    or r11, rdi
+    lea r11, [rax + rdi]
     mov [rsp + 552], r11
 ; .L14:
     mov r11, [rsp + 584]
@@ -86557,7 +86532,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     jb strict near L.nvol_xchacha20_poly1305_ietf_decrypt_avx2 + 9984
     mov r14, qword [rsp + 264]
     mov r15, qword [rsp + 296]
-    db 0xf, 0x1f, 0x40, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
 ; .L18:
     mov r11, [rsp + 136]
     mov rax, qword [r11]
@@ -89189,7 +89164,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_scalar:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_xchacha20_poly1305_ietf_verify_avx2:function hidden 12295
+global nvol_xchacha20_poly1305_ietf_verify_avx2:function hidden 12287
 nvol_xchacha20_poly1305_ietf_verify_avx2:
 L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     push rbx
@@ -90084,7 +90059,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     mov r11, qword [rsp + 64]
     mov qword [rsp + 96], r11
     cmp r11, 256
-    jb strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 9234
+    jb strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 9229
     mov rcx, qword [rsp + 160]
     mov rsi, qword [rsp + 192]
     mov rdi, qword [rsp + 224]
@@ -91276,33 +91251,30 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     shr r8, 26
     and rax, 67108863
     add rcx, r8
-    mov rbp, rax
-    mov rax, rcx
-    shl rax, 26
-    or rbp, rax
-    mov rax, 17592186044415
-    and rbp, rax
-    mov r12, rcx
-    shr r12, 18
+    shl rcx, 26
+    lea rbp, [rax + rcx]
+    mov rax, rbp
+    shr rax, 44
     shl rdx, 8
-    or r12, rdx
-    mov rax, rsi
-    shl rax, 34
-    or r12, rax
-    mov rax, 17592186044415
-    and r12, rax
-    mov r11, rsi
-    shr r11, 10
+    lea rax, [rax + rdx]
+    shl rsi, 34
+    lea rax, [rax + rsi]
+    mov rcx, 17592186044415
+    and rbp, rcx
+    mov r12, rax
+    mov rcx, 17592186044415
+    and r12, rcx
+    shr rax, 44
     shl rdi, 16
-    or r11, rdi
+    lea r11, [rax + rdi]
     mov [rsp + 384], r11
 ; .L14:
     mov r11, [rsp + 96]
     cmp r11, 16
-    jb strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10118
+    jb strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10110
     mov r14, qword [rsp + 160]
     mov r15, qword [rsp + 192]
-    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
 ; .L18:
     mov r11, [rsp + 32]
     mov rax, qword [r11]
@@ -91523,11 +91495,11 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     lea r11, [r11 - 16]
     mov [rsp + 96], r11
     cmp r11, 16
-    jae strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 9272
+    jae strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 9264
 ; .L19:
     mov r11, [rsp + 96]
     cmp r11, 0
-    jbe strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10943
+    jbe strict near L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10935
     mov rbx, qword [rsp + 352]
     mov r14, qword [rsp + 160]
     mov r13, qword [rsp + 192]
@@ -91539,18 +91511,18 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     xor esi, esi
     mov r11, [rsp + 96]
     cmp rsi, r11
-    jae strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10254
+    jae strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10246
     mov r10, qword [rsp + 32]
     db 0xf, 0x1f, 0x0
 ; .L22:
     movzx edi, byte [r10 + rsi]
     cmp rsi, 8
-    jae strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10226
+    jae strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10218
     mov rcx, rsi
     shl rcx, 3
     shl rdi, cl
     or rax, rdi
-    jmp strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10240
+    jmp strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10232
 ; .L24:
     lea rcx, [rsi - 8]
     shl rcx, 3
@@ -91560,7 +91532,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     lea rsi, [rsi + 1]
     mov r11, [rsp + 96]
     cmp rsi, r11
-    jb strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10200
+    jb strict short L.nvol_xchacha20_poly1305_ietf_verify_avx2 + 10192
 ; .L23:
     mov rcx, rax
     mov rsi, 17592186044415
@@ -92100,13 +92072,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     pop rbx
     ret
 
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x0
+    db 0x90
 global nvol_xchacha20_poly1305_ietf_verify_core:function 6
 nvol_xchacha20_poly1305_ietf_verify_core:
 L.nvol_xchacha20_poly1305_ietf_verify_core:
@@ -93485,8 +93451,8 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_poly1305_blocks_core_avx2 - $
-    dd 6993
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 224, 7, 3, 53, 27, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 6985
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 224, 7, 3, 45, 27, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 72
     dd $ - nvol_cie
     dd L.nvol_poly1305_core_scalar - $
@@ -93495,8 +93461,8 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_poly1305_core_avx2 - $
-    dd 8192
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 224, 7, 3, 228, 31, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 8184
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 224, 7, 3, 220, 31, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_poly1305_blocks_core - $
@@ -93545,8 +93511,8 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_chacha20_poly1305_ietf_encrypt_avx2 - $
-    dd 11589
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 240, 8, 3, 41, 45, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 11581
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 240, 8, 3, 33, 45, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_chacha20_poly1305_ietf_encrypt_core - $
@@ -93595,8 +93561,8 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_chacha20_poly1305_ietf_verify_avx2 - $
-    dd 11746
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 8, 3, 198, 45, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 11738
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 8, 3, 190, 45, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_chacha20_poly1305_ietf_verify_core - $
@@ -93670,8 +93636,8 @@ nvol_cie:
     dd 72
     dd $ - nvol_cie
     dd L.nvol_xchacha20_poly1305_ietf_verify_avx2 - $
-    dd 12295
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 8, 3, 235, 47, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 12287
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 8, 3, 227, 47, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_xchacha20_poly1305_ietf_verify_core - $

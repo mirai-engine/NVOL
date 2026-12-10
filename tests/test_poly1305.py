@@ -35,6 +35,18 @@ def _rfc():
         return json.load(f)["poly1305"]
 
 
+# audit A2: a message built so that the AVX2 path's last limb carry lands on 2^26 exactly
+# (with an odd third limb): packing back into radix 2^44 with OR lost 2^52
+CRAFTED = (x("cd072cd8be6f9f62ac4c09c28206e7e35594aa6b342f5d0a3a5e4842fab428f7"), x(
+    "62e6e282e5c1657c78c3a967b36711eb3906a7c8603d71d409e7a54d87bdc1f70442027aaf1fa95b7f86589578df43e4"
+    "13167ae8d9dceb37762833811a71a723738626482f61c62379627cc124d446183c6e4d9ea1a5a5ccf72e2140c304bdfc"
+    "6a21e5e81217568835d497fb212b86b49e656acf0641169a0b59f4e629439f25d9d4654fec8d4819fb40d6bab2c8e012"
+    "1c441ae614a7b8d92a9219af1ece87545758de781ef34f8ff48dc7198711925aa2e2256f5544f250b916639cbfc9f2a3"
+    "bc17bbe948a75834c18373f70431728d06501d7a135a54719ef384dd9a6e7785c39faf42028ef10fba4d16cee68320eb"
+    "7a3aae0e216e08fdcd70b2ad8108126c"))
+CRAFTED_TAG = x("5994aa6b342f3d6d9f18df8b1b1a83fd")
+
+
 def _cases(seed):
     """(key, msg): random ones at every length, then the edge values."""
     rng = random.Random(seed)
@@ -43,6 +55,7 @@ def _cases(seed):
     out += [(ones, b"\xff" * n) for n in (16, 17, 64, 256, 257, 320, 1024, 4096 + 15)]
     out += [(ones, bytes(n)) for n in (0, 16, 48)]
     out += [(bytes(16) + ones[:16], b"\xff" * 33), (b"\x01" + bytes(31), b"\xff" * 16)]
+    out += [CRAFTED, (CRAFTED[0], CRAFTED[1] + bytes(16))]
     return out
 
 
@@ -65,6 +78,19 @@ def test_interpreter(arch):
         it.call("nvol_poly1305_blocks", [0x40000, 0x10000, whole, 1])
         it.call("nvol_poly1305_finish", [0x30000, 0x40000, 0x10000 + whole, n % 16])
         assert mem.region(0x30000)[:16] == oc.poly1305(k, m), (arch, n, "incremental")
+
+
+@pytest.mark.parametrize("fn", ["nvol_poly1305_core_avx2", "nvol_poly1305_core_scalar"])
+def test_interpreter_crafted(fn):
+    """The audit A2 message through each core, under the interpreter (the oracle agrees)."""
+    assert oc.poly1305(*CRAFTED) == CRAFTED_TAG
+    mod = build_modules(["poly1305"])["x86_64"]
+    k, m = CRAFTED
+    mem = Memory(m + bytes(16), 0x10000)
+    mem.add(k, 0x20000)
+    mem.add(bytes(16), 0x30000)
+    Interpreter(mod, mem, {}).call(fn, [0x30000, 0x10000, len(m), 0x20000])
+    assert mem.region(0x30000)[:16] == CRAFTED_TAG
 
 
 # ---- native ----

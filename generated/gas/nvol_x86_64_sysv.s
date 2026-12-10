@@ -65311,31 +65311,27 @@ L.nvol_poly1305_blocks_core_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %rbx
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %rbx
-    movabsq $17592186044415, %rax
-    and %rax, %rbx
-    mov %rcx, %rbp
-    shr $18, %rbp
+    shl $26, %rcx
+    lea (%rax,%rcx), %rbx
+    mov %rbx, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %rbp
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %rbp
-    movabsq $17592186044415, %rax
-    and %rax, %rbp
-    mov %rsi, %r12
-    shr $10, %r12
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rbx
+    mov %rax, %rbp
+    movabsq $17592186044415, %rcx
+    and %rcx, %rbp
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r12
+    lea (%rax,%rdi), %r12
 .Lnvol_poly1305_blocks_core_avx2.L2:
     mov 32(%rsp), %rcx
     mov 256(%rsp), %r11
     cmp $16, %r11
     {disp32} jb .Lnvol_poly1305_blocks_core_avx2.L7
-    .byte 15, 31, 0
 .Lnvol_poly1305_blocks_core_avx2.L6:
     mov 224(%rsp), %r11
     mov (%r11), %rax
@@ -65596,7 +65592,8 @@ L.nvol_poly1305_blocks_core_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_poly1305_core_scalar
 .type nvol_poly1305_core_scalar, @function
 .hidden nvol_poly1305_core_scalar
@@ -67520,31 +67517,27 @@ L.nvol_poly1305_core_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r12
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r12
-    movabsq $17592186044415, %rax
-    and %rax, %r12
-    mov %rcx, %r13
-    shr $18, %r13
+    shl $26, %rcx
+    lea (%rax,%rcx), %r12
+    mov %r12, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r13
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r13
-    movabsq $17592186044415, %rax
-    and %rax, %r13
-    mov %rsi, %r14
-    shr $10, %r14
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rax, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r14
+    lea (%rax,%rdi), %r14
 .Lnvol_poly1305_core_avx2.L2:
     mov 256(%rsp), %r11
     cmp $16, %r11
     {disp32} jb .Lnvol_poly1305_core_avx2.L7
     mov 64(%rsp), %r15
-    .byte 15, 31, 0
 .Lnvol_poly1305_core_avx2.L6:
     mov 224(%rsp), %r11
     mov (%r11), %rax
@@ -68138,6 +68131,7 @@ L.nvol_poly1305_core_avx2:
 .cfi_endproc
 .size nvol_poly1305_core_avx2, .-nvol_poly1305_core_avx2
 
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_poly1305_blocks_core
 .type nvol_poly1305_blocks_core, @function
 nvol_poly1305_blocks_core:
@@ -72189,25 +72183,22 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r8
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r8
-    movabsq $17592186044415, %rax
-    and %rax, %r8
-    mov %rcx, %r9
-    shr $18, %r9
+    shl $26, %rcx
+    lea (%rax,%rcx), %r8
+    mov %r8, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r9
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r9
-    movabsq $17592186044415, %rax
-    and %rax, %r9
-    mov %rsi, %r11
-    shr $10, %r11
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rax, %r9
+    movabsq $17592186044415, %rcx
+    and %rcx, %r9
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r11
+    lea (%rax,%rdi), %r11
     mov %r11, 424(%rsp)
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L14:
     mov 104(%rsp), %r11
@@ -72215,7 +72206,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L19
     mov 168(%rsp), %r14
     mov 200(%rsp), %r15
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L18:
     mov 8(%rsp), %r11
     mov (%r11), %rax
@@ -73012,13 +73003,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt_avx2, .-nvol_chacha20_poly1305_ietf_encrypt_avx2
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .globl nvol_chacha20_poly1305_ietf_encrypt_core
 .type nvol_chacha20_poly1305_ietf_encrypt_core, @function
 nvol_chacha20_poly1305_ietf_encrypt_core:
@@ -76561,25 +76546,22 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r15
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r15
-    movabsq $17592186044415, %rax
-    and %rax, %r15
-    mov %rcx, %r12
-    shr $18, %r12
+    shl $26, %rcx
+    lea (%rax,%rcx), %r15
+    mov %r15, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r12
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r12
-    movabsq $17592186044415, %rax
-    and %rax, %r12
-    mov %rsi, %r11
-    shr $10, %r11
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %rax, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r11
+    lea (%rax,%rdi), %r11
     mov %r11, 520(%rsp)
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L12:
     mov 584(%rsp), %r11
@@ -76587,7 +76569,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L17
     mov 232(%rsp), %r13
     mov 264(%rsp), %r14
-    .byte 15, 31, 64, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L16:
     mov 552(%rsp), %r11
     mov (%r11), %rax
@@ -81053,25 +81035,22 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r12
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r12
-    movabsq $17592186044415, %rax
-    and %rax, %r12
-    mov %rcx, %r13
-    shr $18, %r13
+    shl $26, %rcx
+    lea (%rax,%rcx), %r12
+    mov %r12, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r13
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r13
-    movabsq $17592186044415, %rax
-    and %rax, %r13
-    mov %rsi, %r11
-    shr $10, %r11
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rax, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r11
+    lea (%rax,%rdi), %r11
     mov %r11, 384(%rsp)
 .Lnvol_chacha20_poly1305_ietf_verify_avx2.L12:
     mov 96(%rsp), %r11
@@ -81079,7 +81058,7 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_verify_avx2.L17
     mov 160(%rsp), %r14
     mov 192(%rsp), %r15
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_chacha20_poly1305_ietf_verify_avx2.L16:
     mov 32(%rsp), %r11
     mov (%r11), %rax
@@ -81888,7 +81867,8 @@ L.nvol_chacha20_poly1305_ietf_verify_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 144
 .globl nvol_chacha20_poly1305_ietf_verify_core
 .type nvol_chacha20_poly1305_ietf_verify_core, @function
 nvol_chacha20_poly1305_ietf_verify_core:
@@ -85772,29 +85752,27 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r8
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r8
-    movabsq $17592186044415, %rax
-    and %rax, %r8
-    mov %rcx, %r9
-    shr $18, %r9
+    shl $26, %rcx
+    lea (%rax,%rcx), %r8
+    mov %r8, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r9
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r9
-    movabsq $17592186044415, %rax
-    and %rax, %r9
-    mov %rsi, %r10
-    shr $10, %r10
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rax, %r9
+    movabsq $17592186044415, %rcx
+    and %rcx, %r9
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r10
+    lea (%rax,%rdi), %r10
 .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L16:
     cmp $16, %r11
     {disp32} jb .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L21
     mov 264(%rsp), %r15
+    .byte 15, 31, 68, 0, 0
 .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L20:
     mov 8(%rsp), %r11
     mov (%r11), %rax
@@ -90470,25 +90448,22 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %r12
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %r12
-    movabsq $17592186044415, %rax
-    and %rax, %r12
-    mov %rcx, %r13
-    shr $18, %r13
+    shl $26, %rcx
+    lea (%rax,%rcx), %r12
+    mov %r12, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r13
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r13
-    movabsq $17592186044415, %rax
-    and %rax, %r13
-    mov %rsi, %r11
-    shr $10, %r11
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rax, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r11
+    lea (%rax,%rdi), %r11
     mov %r11, 552(%rsp)
 .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L14:
     mov 584(%rsp), %r11
@@ -90496,7 +90471,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     {disp32} jb .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L19
     mov 264(%rsp), %r14
     mov 296(%rsp), %r15
-    .byte 15, 31, 64, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L18:
     mov 136(%rsp), %r11
     mov (%r11), %rax
@@ -95300,25 +95275,22 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     shr $26, %r8
     and $67108863, %rax
     add %r8, %rcx
-    mov %rax, %rbp
-    mov %rcx, %rax
-    shl $26, %rax
-    or %rax, %rbp
-    movabsq $17592186044415, %rax
-    and %rax, %rbp
-    mov %rcx, %r12
-    shr $18, %r12
+    shl $26, %rcx
+    lea (%rax,%rcx), %rbp
+    mov %rbp, %rax
+    shr $44, %rax
     shl $8, %rdx
-    or %rdx, %r12
-    mov %rsi, %rax
-    shl $34, %rax
-    or %rax, %r12
-    movabsq $17592186044415, %rax
-    and %rax, %r12
-    mov %rsi, %r11
-    shr $10, %r11
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rbp
+    mov %rax, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    shr $44, %rax
     shl $16, %rdi
-    or %rdi, %r11
+    lea (%rax,%rdi), %r11
     mov %r11, 384(%rsp)
 .Lnvol_xchacha20_poly1305_ietf_verify_avx2.L14:
     mov 96(%rsp), %r11
@@ -95326,7 +95298,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
     {disp32} jb .Lnvol_xchacha20_poly1305_ietf_verify_avx2.L19
     mov 160(%rsp), %r14
     mov 192(%rsp), %r15
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .Lnvol_xchacha20_poly1305_ietf_verify_avx2.L18:
     mov 32(%rsp), %r11
     mov (%r11), %rax
@@ -96133,13 +96105,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_avx2:
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify_avx2, .-nvol_xchacha20_poly1305_ietf_verify_avx2
 
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 144
 .globl nvol_xchacha20_poly1305_ietf_verify_core
 .type nvol_xchacha20_poly1305_ietf_verify_core, @function
 nvol_xchacha20_poly1305_ietf_verify_core:

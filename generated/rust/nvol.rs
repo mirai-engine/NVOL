@@ -12416,9 +12416,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w0: u64 = (L0 + (L1 << 26u64));
+                let w1: u64 = (((w0 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h0 = (w0 & 17592186044415u64);
+                h1 = (w1 & 17592186044415u64);
+                h2 = ((w1 >> 44u64) + (L4 << 16u64));
             }
             let hb: u64 = (hibit as u64);
             while (left >= 16usize) {
@@ -13015,9 +13017,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w0: u64 = (L0 + (L1 << 26u64));
+                let w1: u64 = (((w0 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h0 = (w0 & 17592186044415u64);
+                h1 = (w1 & 17592186044415u64);
+                h2 = ((w1 >> 44u64) + (L4 << 16u64));
             }
             while (left >= 16usize) {
                 let t0: u64 = (p as *const u64).read_unaligned();
@@ -13185,10 +13189,10 @@ pub mod raw {
             h0 = ((h0 & drop) | ((g01 & 17592186044415u64) & keep));
             h1 = ((h1 & drop) | ((g11 & 17592186044415u64) & keep));
             h2 = ((h2 & drop) | (g21 & keep));
-            let w0: u64 = (h0 | (h1 << 44u64));
-            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w0.wrapping_add(sk0);
-            let o1: u64 = w1.wrapping_add(sk1).wrapping_add((((w0 & sk0) | ((w0 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w01: u64 = (h0 | (h1 << 44u64));
+            let w11: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w01.wrapping_add(sk0);
+            let o1: u64 = w11.wrapping_add(sk1).wrapping_add((((w01 & sk0) | ((w01 | sk0) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             (out as *mut u64).write_unaligned(o0);
             (out.add(8usize) as *mut u64).write_unaligned(o1);
             return 0usize;
@@ -14428,9 +14432,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w01: u64 = (L0 + (L1 << 26u64));
+                let w11: u64 = (((w01 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h0 = (w01 & 17592186044415u64);
+                h1 = (w11 & 17592186044415u64);
+                h2 = ((w11 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -14646,10 +14652,10 @@ pub mod raw {
             h0 = ((h0 & drop) | ((g01 & 17592186044415u64) & keep));
             h1 = ((h1 & drop) | ((g11 & 17592186044415u64) & keep));
             h2 = ((h2 & drop) | (g21 & keep));
-            let w01: u64 = (h0 | (h1 << 44u64));
-            let w11: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w01.wrapping_add(ot2);
-            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w02: u64 = (h0 | (h1 << 44u64));
+            let w12: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w02.wrapping_add(ot2);
+            let o1: u64 = w12.wrapping_add(ot3).wrapping_add((((w02 & ot2) | ((w02 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             (tag as *mut u64).write_unaligned(o0);
             (tag.add(8usize) as *mut u64).write_unaligned(o1);
             return res;
@@ -15720,9 +15726,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w01: u64 = (L0 + (L1 << 26u64));
+                let w11: u64 = (((w01 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h0 = (w01 & 17592186044415u64);
+                h1 = (w11 & 17592186044415u64);
+                h2 = ((w11 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -15938,10 +15946,10 @@ pub mod raw {
             h0 = ((h0 & drop) | ((g01 & 17592186044415u64) & keep));
             h1 = ((h1 & drop) | ((g11 & 17592186044415u64) & keep));
             h2 = ((h2 & drop) | (g21 & keep));
-            let w01: u64 = (h0 | (h1 << 44u64));
-            let w11: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w01.wrapping_add(ot2);
-            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w02: u64 = (h0 | (h1 << 44u64));
+            let w12: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w02.wrapping_add(ot2);
+            let o1: u64 = w12.wrapping_add(ot3).wrapping_add((((w02 & ot2) | ((w02 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             let d: u64 = ((o0 ^ (tag as *const u64).read_unaligned()) | (o1 ^ (tag.add(8usize) as *const u64).read_unaligned()));
             let ok: u64 = (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
             let mut res: usize = 0usize;
@@ -17103,9 +17111,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h0 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h1 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h2 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w0: u64 = (L0 + (L1 << 26u64));
+                let w1: u64 = (((w0 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h0 = (w0 & 17592186044415u64);
+                h1 = (w1 & 17592186044415u64);
+                h2 = ((w1 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -17321,10 +17331,10 @@ pub mod raw {
             h0 = ((h0 & drop) | ((g01 & 17592186044415u64) & keep));
             h1 = ((h1 & drop) | ((g11 & 17592186044415u64) & keep));
             h2 = ((h2 & drop) | (g21 & keep));
-            let w0: u64 = (h0 | (h1 << 44u64));
-            let w1: u64 = ((h1 >> 20u64) | (h2 << 24u64));
-            let o0: u64 = w0.wrapping_add(ot2);
-            let o1: u64 = w1.wrapping_add(ot3).wrapping_add((((w0 & ot2) | ((w0 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w01: u64 = (h0 | (h1 << 44u64));
+            let w11: u64 = ((h1 >> 20u64) | (h2 << 24u64));
+            let o0: u64 = w01.wrapping_add(ot2);
+            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             let d: u64 = ((o0 ^ (tag as *const u64).read_unaligned()) | (o1 ^ (tag.add(8usize) as *const u64).read_unaligned()));
             let ok: u64 = (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
             return (ok as u32);
@@ -18630,9 +18640,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h01 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h16 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h21 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w01: u64 = (L0 + (L1 << 26u64));
+                let w11: u64 = (((w01 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h01 = (w01 & 17592186044415u64);
+                h16 = (w11 & 17592186044415u64);
+                h21 = ((w11 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -18848,10 +18860,10 @@ pub mod raw {
             h01 = ((h01 & drop) | ((g01 & 17592186044415u64) & keep));
             h16 = ((h16 & drop) | ((g11 & 17592186044415u64) & keep));
             h21 = ((h21 & drop) | (g21 & keep));
-            let w01: u64 = (h01 | (h16 << 44u64));
-            let w11: u64 = ((h16 >> 20u64) | (h21 << 24u64));
-            let o0: u64 = w01.wrapping_add(ot2);
-            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w02: u64 = (h01 | (h16 << 44u64));
+            let w12: u64 = ((h16 >> 20u64) | (h21 << 24u64));
+            let o0: u64 = w02.wrapping_add(ot2);
+            let o1: u64 = w12.wrapping_add(ot3).wrapping_add((((w02 & ot2) | ((w02 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             (tag as *mut u64).write_unaligned(o0);
             (tag.add(8usize) as *mut u64).write_unaligned(o1);
             return res;
@@ -20160,9 +20172,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h01 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h16 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h21 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w01: u64 = (L0 + (L1 << 26u64));
+                let w11: u64 = (((w01 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h01 = (w01 & 17592186044415u64);
+                h16 = (w11 & 17592186044415u64);
+                h21 = ((w11 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -20378,10 +20392,10 @@ pub mod raw {
             h01 = ((h01 & drop) | ((g01 & 17592186044415u64) & keep));
             h16 = ((h16 & drop) | ((g11 & 17592186044415u64) & keep));
             h21 = ((h21 & drop) | (g21 & keep));
-            let w01: u64 = (h01 | (h16 << 44u64));
-            let w11: u64 = ((h16 >> 20u64) | (h21 << 24u64));
-            let o0: u64 = w01.wrapping_add(ot2);
-            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w02: u64 = (h01 | (h16 << 44u64));
+            let w12: u64 = ((h16 >> 20u64) | (h21 << 24u64));
+            let o0: u64 = w02.wrapping_add(ot2);
+            let o1: u64 = w12.wrapping_add(ot3).wrapping_add((((w02 & ot2) | ((w02 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             let d: u64 = ((o0 ^ (tag as *const u64).read_unaligned()) | (o1 ^ (tag.add(8usize) as *const u64).read_unaligned()));
             let ok: u64 = (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
             let mut res: usize = 0usize;
@@ -21781,9 +21795,11 @@ pub mod raw {
                 lc = (L0 >> 26u64);
                 L0 = (L0 & 67108863u64);
                 L1 = L1.wrapping_add(lc);
-                h01 = ((L0 | (L1 << 26u64)) & 17592186044415u64);
-                h16 = ((((L1 >> 18u64) | (L2 << 8u64)) | (L3 << 34u64)) & 17592186044415u64);
-                h21 = ((L3 >> 10u64) | (L4 << 16u64));
+                let w0: u64 = (L0 + (L1 << 26u64));
+                let w1: u64 = (((w0 >> 44u64) + (L2 << 8u64)) + (L3 << 34u64));
+                h01 = (w0 & 17592186044415u64);
+                h16 = (w1 & 17592186044415u64);
+                h21 = ((w1 >> 44u64) + (L4 << 16u64));
             }
             while (left1 >= 16usize) {
                 let t01: u64 = (p1 as *const u64).read_unaligned();
@@ -21999,10 +22015,10 @@ pub mod raw {
             h01 = ((h01 & drop) | ((g01 & 17592186044415u64) & keep));
             h16 = ((h16 & drop) | ((g11 & 17592186044415u64) & keep));
             h21 = ((h21 & drop) | (g21 & keep));
-            let w0: u64 = (h01 | (h16 << 44u64));
-            let w1: u64 = ((h16 >> 20u64) | (h21 << 24u64));
-            let o0: u64 = w0.wrapping_add(ot2);
-            let o1: u64 = w1.wrapping_add(ot3).wrapping_add((((w0 & ot2) | ((w0 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
+            let w01: u64 = (h01 | (h16 << 44u64));
+            let w11: u64 = ((h16 >> 20u64) | (h21 << 24u64));
+            let o0: u64 = w01.wrapping_add(ot2);
+            let o1: u64 = w11.wrapping_add(ot3).wrapping_add((((w01 & ot2) | ((w01 | ot2) & (o0 ^ 18446744073709551615u64))) >> 63u64));
             let d: u64 = ((o0 ^ (tag as *const u64).read_unaligned()) | (o1 ^ (tag.add(8usize) as *const u64).read_unaligned()));
             let ok: u64 = (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
             return (ok as u32);
