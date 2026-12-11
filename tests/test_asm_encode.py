@@ -115,8 +115,10 @@ def _assemble(syntax, tool, code, d):
     return samebytes.disassemble(str(obj))[0]["f"]
 
 
-@pytest.mark.parametrize("syntax,tool", [s for s in SYNTAXES if s[1]], ids=lambda x: str(x))
+@pytest.mark.parametrize("syntax,tool", SYNTAXES, ids=lambda x: str(x))
 def test_lengths(syntax, tool, tmp_path):
+    if not tool:
+        pytest.skip(f"no {syntax}")
     if not shutil.which("objdump"):
         pytest.skip("no objdump")
     code = _cases()

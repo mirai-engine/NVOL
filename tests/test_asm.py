@@ -107,8 +107,9 @@ def _neon_prims():
 PRIMS = _neon_prims() if A64 else test_prims._module()
 
 
-SYNTAXES = ["gas"] if A64 else ["nasm"] + (["masm"] if ABI == "win64" and find_ml64() else []) + \
-    (["gas"] if shutil.which("as") else [])
+# every syntax of this ABI: an assembler missing is a skip in `tools` (a failure under
+# verify's NVOL_STRICT_SKIPS), not a syntax quietly left out (audit A26)
+SYNTAXES = ["gas"] if A64 else ["nasm"] + (["masm"] if ABI == "win64" else []) + ["gas"]
 
 
 class Libs(list):
@@ -170,6 +171,10 @@ def tools():
         return A64_CC[0]
     if not shutil.which("nasm"):
         pytest.skip("no nasm")
+    if "masm" in SYNTAXES and not find_ml64():
+        pytest.skip("no masm (ml64)")
+    if "gas" in SYNTAXES and not shutil.which("as"):
+        pytest.skip("no GNU as")
     cc = _cc()
     if not cc:
         pytest.skip("no C compiler")

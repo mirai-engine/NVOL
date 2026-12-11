@@ -20,9 +20,10 @@ from nvol.isa import ISAS, prefix_xor
 from nvol.primitives import PRIMS
 
 VEC_TO_VEC = {
-    "ssse3": ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshr4", "vshuffle", "shin1", "shin2", "shin3"],
+    "ssse3": ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshr4", "vshuffle", "shin1", "shin2", "shin3",
+              "vnib_hi"],
     "avx2": ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshr4", "vshuffle", "shin1", "shin2", "shin3",
-             "hshin1", "hshin2", "hshin3", "swap_halves", "unpacklo8", "unpackhi8", "sad0", "vadd64"],
+             "hshin1", "hshin2", "hshin3", "swap_halves", "unpacklo8", "unpackhi8", "sad0", "vadd64", "vnib_hi"],
 }
 VEC_TO_SCALAR = {
     "ssse3": ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1"],
@@ -33,6 +34,9 @@ BLOCK = {"ssse3": ["bmask64x4"], "avx2": ["bmask64x2"]}
 # u64 -> usize, inside an ISA function: the assembly picks popcnt by the ISA (SSE4.2 and AVX2
 # have it; below, a byte table), which the ISA-less fuzzer never reaches
 U64_TO_SCALAR = {"ssse3": ["popcnt64"], "avx2": ["popcnt64", "prefix_xor64"]}
+# u32 -> usize (audit A16: never tested on their own); first/last_offset need a nonzero input
+U32_TO_SCALAR = {"ssse3": ["first_offset", "last_offset", "popcnt"], "avx2": ["first_offset", "last_offset", "popcnt"]}
+NONZERO = {"first_offset", "last_offset"}
 # statements, not primitives: t_<isa>_store32 (a register and an immediate, at odd offsets)
 STORES = {"ssse3": ["store32"], "avx2": []}
 # IR helpers of nvol.isa, not primitives: t_<isa>_prefix_xor (the shift/xor steps without PCLMUL)
@@ -233,6 +237,8 @@ def _module():
         mod.functions += [_fn_block(isa, n) for n in names]
     for isa, names in U64_TO_SCALAR.items():
         mod.functions += [_fn_u64(isa, n) for n in names]
+    for isa, names in U32_TO_SCALAR.items():
+        mod.functions += [_fn_u32(isa, n) for n in names]
     mod.functions += [_fn_store32(isa) for isa, names in STORES.items() if names]
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
     mod.functions.append(_fn_half("load_half_bcast"))
@@ -339,7 +345,7 @@ def test_lowerings_match_reference(built, isa):
     _skip_unless(lib, isa)
     rng = random.Random(11)
     V = ISAS[isa].bytes
-    names = VEC_TO_VEC[isa] + VEC_TO_SCALAR[isa] + BLOCK[isa] + U64_TO_SCALAR[isa] + STORES[isa] + HELPERS[isa] + (["load_half_bcast"] if isa == "avx2" else [])
+    names = VEC_TO_VEC[isa] + VEC_TO_SCALAR[isa] + BLOCK[isa] + U64_TO_SCALAR[isa] + U32_TO_SCALAR[isa] + STORES[isa] + HELPERS[isa] + (["load_half_bcast"] if isa == "avx2" else [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)
@@ -350,6 +356,9 @@ def test_lowerings_match_reference(built, isa):
             src = _masks(rng, n) if name in MASK_ONLY else _vectors(rng, n)
             if name in ("is_zero",) and rng.random() < 0.3:
                 src = bytes(2 * V)
+            if name in NONZERO:
+                src = bytes([src[0] | 1 << rng.randrange(8)]) + src[1:] if rng.random() < 0.5 else \
+                    src[:3] + bytes([src[3] | 0x80]) + src[4:]
             out = (ctypes.c_uint8 * V)()
             cfn(src, ctypes.addressof(out))
             mem = Memory(src, 0x1000)

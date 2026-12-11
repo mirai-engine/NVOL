@@ -88,14 +88,14 @@ changed_steps() {
     files+=$'\n'$(git ls-files --others --exclude-standard) || return 1
     for f in $(echo "$files" | sort -u); do
         case $f in
-            nvol/*)                              out+=" check pytest c-clang c-msvc ct" ;;
+            nvol/*)                              out+=" check pytest c-clang c-msvc asm-a64 ct" ;;
             generated/c/*)                       out+=" pytest c-clang c-msvc cpp-a64 asm-a64 ct" ;;
-            generated/cpp/*)                     out+=" cpp cpp-a64 ct" ;;
-            generated/rust/*)                    out+=" rust rust-a64 ct" ;;
-            generated/odin/*)                    out+=" odin odin-a64 ct" ;;
+            generated/cpp/*)                     out+=" pytest cpp cpp-a64 ct" ;;
+            generated/rust/*)                    out+=" pytest rust rust-a64 ct" ;;
+            generated/odin/*)                    out+=" pytest odin odin-a64 ct" ;;
             generated/python/*)                  out+=" pytest" ;;
-            generated/gas/nvol.c|generated/gas/nvol.h)  out+=" asm asm-sysv asm-a64 ct" ;;
-            generated/gas/*aarch64*)             out+=" asm-a64" ;;
+            generated/gas/nvol.c|generated/gas/nvol.h)  out+=" pytest asm asm-sysv asm-a64 ct" ;;
+            generated/gas/*aarch64*)             out+=" pytest asm-a64" ;;
             generated/nasm/*|generated/masm/*|generated/gas/*)  out+=" asm asm-sysv pytest ct" ;;
             tests/*)                             out+=" pytest c-clang c-msvc asm-sysv asm-a64 ct" ;;
             harness/rust/*|harness/run-aarch64.sh)  out+=" rust rust-a64" ;;

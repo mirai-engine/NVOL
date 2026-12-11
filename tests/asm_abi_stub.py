@@ -5,7 +5,7 @@ checks what the ABI says the callee must keep:
                               callee-saved register came back intact
 
 Before the call it puts a distinct value in every callee-saved register (rbx, rbp, r12-r15, and
-on Win64 rdi, rsi and xmm6-xmm15), passes arguments 5-8 (Win64) or 7-8 (System V) on the stack
+on Win64 rdi, rsi and both halves of xmm6-xmm15), passes arguments 5-8 (Win64) or 7-8 (System V) on the stack
 and leaves the 32-byte shadow space on Win64. Narrow arguments arrive as the caller put them in
 argv: the test fills their upper bits with garbage, which the callee must ignore."""
 
@@ -29,8 +29,9 @@ def win64() -> str:
         L += [f"    mov r10, [rax + {32 + 8 * k}]", f"    mov [rsp + {32 + 8 * k}], r10"]
     for k, r in enumerate(gprs):
         L.append(f"    mov {r}, {MAGIC + k}")
-    for k in range(10):
-        L += [f"    mov r10, {MAGIC + 100 + k}", f"    movq xmm{6 + k}, r10"]
+    for k in range(10):     # both halves: Win64 keeps all 128 bits of xmm6-15 (audit A25)
+        L += [f"    mov r10, {MAGIC + 100 + k}", f"    movq xmm{6 + k}, r10",
+              f"    mov r10, {MAGIC + 200 + k}", f"    pinsrq xmm{6 + k}, r10, 1"]
     L += ["    mov rcx, [rax]", "    mov rdx, [rax + 8]", "    mov r8, [rax + 16]",
           "    mov r9, [rax + 24]", "    call [rsp + 224]",
           "    mov r10, [rsp + 232]", "    mov [r10], rax", "    xor r11d, r11d"]
@@ -39,6 +40,8 @@ def win64() -> str:
     for k in range(10):
         L += [f"    movq rcx, xmm{6 + k}"]
         _check(L, "rcx", 100 + k)
+        L += [f"    pextrq rcx, xmm{6 + k}, 1"]
+        _check(L, "rcx", 200 + k)
     L += ["    mov [r10 + 8], r11"]
     for k in range(10):
         L.append(f"    movdqu xmm{6 + k}, [rsp + {64 + 16 * k}]")
