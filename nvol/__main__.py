@@ -185,7 +185,7 @@ def check_teddy(mod, cases: int, seed: int) -> int:
         blob = teddy_blob(pats)
         for cpu in cpus:
             hb, bb, sb = 0x10000 + rng.randrange(64), 0x80000, 0xC0000
-            mem = Memory(hay, hb)
+            mem = Memory(hay[start:end], hb + start)     # the window only (audit A18)
             mem.add(blob, bb)
             mem.add(bytes(STATE_BYTES), sb)
             it = Interpreter(mod, mem, cpu)
@@ -249,7 +249,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
         want2 = next((p for p in range(start, end - max(i1, i2)) if hay[p + i1] in s1 and hay[p + i2] in s2), None)
         for cpu in cpus:
             hb, s1b, s2b, cb, pb = 0x10000 + rng.randrange(64), 0x80000, 0x90000, 0xC0000, 0xD0000
-            mem = Memory(hay, hb)
+            mem = Memory(hay[start:end], hb + start)     # the window only (audit A18)
             mem.add(s1, s1b)
             mem.add(s2, s2b)
             mem.add(bytes(CLASS_BYTES), cb)
@@ -270,7 +270,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
                 if L:
                     nhay[rng.randrange(L)] = rng.randrange(256)
             nb = 0x40000 + rng.randrange(64)
-            mem.add(bytes(nhay), nb)
+            mem.add(bytes(nhay[start:end]), nb + start)
             rn = it.call("nvol_find_not_byteset_raw", [cb, nb + start, nb + end])
             gotn = None if rn == 0 else rn - nb
             wantn = next((i for i in range(start, end) if nhay[i] not in s1), None)
@@ -347,8 +347,8 @@ def check(mod, cases: int, seed: int) -> int:
     for kind, name, n in mod.api:
         if kind in ("memmem", "teddy"):
             continue
-        for _ in range(cases):
-            L = rng.choice(lens)
+        # every edge length once, then random ones (audit A19: 20 draws missed 5-8 of them)
+        for L in lens + [rng.choice(lens) for _ in range(cases)]:
             alpha = rng.choice(alphabets)
             hay = bytes(rng.choice(alpha) for _ in range(L))
             needles = [] if kind == "ascii" else [rng.choice(b"abc\n\x00\x80\xff") for _ in range(n)]

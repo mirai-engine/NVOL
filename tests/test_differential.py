@@ -71,6 +71,67 @@ def test_random_dense(native, module, path):
             assert got == oracle.expected(name, needles, data), (name, path, L, off)
 
 
+def _guarded(size):
+    """Three pages: no access, read-write, no access (VirtualAlloc/VirtualProtect on Windows,
+    mmap/mprotect elsewhere). Returns (start of the middle page, page size, keep-alive)."""
+    import mmap
+    import sys
+    page = mmap.PAGESIZE
+    assert size <= page
+    if sys.platform == "win32":
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.VirtualAlloc.restype = ctypes.c_void_p
+        k32.VirtualAlloc.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32]
+        k32.VirtualProtect.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_void_p]
+        base = k32.VirtualAlloc(None, 3 * page, 0x3000, 0x04)
+        old = ctypes.c_uint32()
+        for at in (base, base + 2 * page):
+            assert k32.VirtualProtect(at, page, 0x01, ctypes.byref(old))
+        return base + page, page, None
+    m = mmap.mmap(-1, 3 * page)
+    base = ctypes.addressof(ctypes.c_char.from_buffer(m))
+    libc = ctypes.CDLL(None)
+    libc.mprotect.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]
+    for at in (base, base + 2 * page):
+        assert libc.mprotect(at, page, 0) == 0
+    return base + page, page, m
+
+
+def test_page_boundaries(native, module, path):
+    """Every positional kernel on haystacks that start right after, or end right at, a page with
+    no access (audit A17): a read past either end faults instead of passing unseen. The other
+    tests leave 64 bytes of slack after every window."""
+    mid, page, _keep = _guarded(4096)
+    rng = random.Random(12)
+    for kind, name, n in _api(module):
+        needles = [] if kind == "ascii" else [ord("x"), ord("y"), ord("z")][:n]
+        fn = getattr(native._lib, name)
+        for L in list(range(0, 130)) + [255, 256, 257, 511, 512, 513, 1000, 4095, 4096]:
+            for at_end in (False, True):
+                start = mid + page - L if at_end else mid
+                data = bytearray(rng.choice(b"ab\x80") for _ in range(L))
+                if L and rng.random() < 0.5:
+                    data[rng.randrange(L)] = 0x80 if kind == "ascii" else needles[-1]
+                ctypes.memmove(start, bytes(data), L)
+                got = fn(*needles, start, L)
+                assert got == oracle.expected(name, needles, bytes(data)), (name, path, L, at_end)
+
+
+def test_count_accumulator_folds(native, module, path):
+    """count's u8 lane accumulators fold every 63 steps (4 vectors a step): all-match runs
+    across 4032 (16-byte vectors) and 8064 bytes (32-byte) and far past them (audit A22: only
+    the Rust harness reached the fold)."""
+    for kind, name, n in _api(module):
+        if kind != "count":
+            continue
+        for L in (4031, 4032, 4033, 4100, 8063, 8064, 8065, 8200, 20000, 70001):
+            for off in (0, 1, 31):
+                buf = bytearray(off) + bytearray(b"\n" * L) + bytearray(64)
+                got = call(native, kind, name, [ord("\n")] * n, buf, off, L)
+                want = oracle.expected(name, [ord("\n")] * n, bytes(buf[off:off + L]))
+                assert got == want, (name, path, L, off, got, want)
+
+
 def test_python_wrappers(native):
     assert native.memchr(ord("c"), b"abcabc") == 2
     assert native.memrchr(ord("c"), b"abcabc") == 5
