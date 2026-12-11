@@ -5,7 +5,7 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
+Last review: 2026-12-10, during the audit's fixes ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
 on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
 wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
@@ -60,6 +60,41 @@ with each other, not as hardware speed.
 What is discovered midway is recorded as a new item in its phase. It is fixed on the spot only
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
+
+### Pending at a glance (regenerated 2026-12-10)
+
+The whole project's pending work, in the maintainer's order. The detail of each line is in its
+section below.
+
+1. **The audit (A1-A45), in progress.** A24, A16's and A26's rests, the latent A27-A38, the
+   docs A40 and A42-A45. A41 won't be done. Then the verify's length (verify-1 to verify-4).
+2. **Phase C, cryptography, the rest:**
+   - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
+   - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
+   - C4b: NEON Poly1305 and `secretbox` (XSalsa20-Poly1305, after C3b).
+   - C5 AES-NI and AES-CTR; C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
+     C9b BLAKE2b/2s; C10 parity, docs and close.
+   - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
+3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
+   merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
+   `feat/json-stage2-strings`, `feat/utf8-validation`.
+4. **Phases 7 and 8** (items 39-45).
+5. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
+6. **Phase 9, regenerated** (items 46-51).
+7. **grepper:** paused for phase C; its features F1-F11, G1 and M1 are done; it resumes at its `docs/DEBT.md` M2. Its asks
+   of NVOL are G2, G4 and G6 below.
+8. **Optional: NVOL in place of other projects' SIMD** (after the list above; the order is
+   decided when it starts):
+   - databases: ClickHouse, PostgreSQL, DuckDB;
+   - game engines and 3D: O3DE, Source SDK 2013, Bevy;
+   - modelling: Blender, with its Cycles renderer;
+   - cryptography: libsodium, intel-ipsec-mb, BLAKE3.
+9. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+   cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
+   the vectorised ChaCha20, and the rest), in the docs next to each kernel.
+
+Blocked by hardware or third parties, unchanged: item 25 and 2.12 (native Linux, AMD, real
+ARM), 2.1b (reporting to Odin).
 
 ### Done: phases 0-3 up to item 16
 
@@ -975,27 +1010,65 @@ of 15) against the best reference.
 ### Audit 2026-12-03 (A1-A45)
 
 A reading audit of the whole project (no benchmark), in `docs/AUDIT_2026-12-03.md`: 45 items,
-each checked against the code; the order of the fixes is its section 6. Not started.
-- **Wrong results today:**
-  - A1: memmem misses periodic needles over 32 bytes (Two-Way's small-period test has
-    `is_suffix`'s arguments swapped); reaches rg and ugrep through the patches.
-  - A2: AVX2 Poly1305 loses a carry when it packs radix 2^26 back into 2^44, so a crafted
-    message of 256 bytes or more gets a wrong tag (the AEADs too).
-  - A3: Odin's `nvol_bcast128` breaks AVX2 byteset and fat Teddy at `-o:none` (likely the
-    `-o:none` failure recorded in C3).
-  - A4: Teddy's setup hash overflows.
-  - A5, A6: no ChaCha20 counter or length limit, and `rounds` unchecked, against
-    CRYPTO_API §4.
-  - A7: `teddy find_in` ranges are not checked in Odin, Python or C++.
-  - A8: the C++ header's inline SSE2 entries can be compiled by an `-mavx2` unit (COMDAT).
-- **Holes in the proof:** A9-A26. The main ones:
-  - A9: NVOL's aarch64 crypto assembly never runs.
-  - A10: no crypto function goes through the ABI trampoline.
-  - A11, A12: `--changed` misses renames, and pytest skips never fail verify.
-  - A13: the asm ct check ignores stack arguments.
-  - A14, A15: valgrind checks only AVX2 outside C, and Odin is tested at `-o:speed` only.
-- **Latent:** A27-A38.
-- **Docs and notices:** A39-A45. THIRD_PARTY_NOTICES lacks libsodium, ipsec-mb and donna.
+each checked against the code; the order of the fixes is its section 6, the state of each item
+its section 7. **In progress.**
+- **Done (2026-12-03 to 12-10):** A1-A15, A17-A23, A25, A39, and the x86 part of A16 and A26.
+  Each on its own `fix/` branch with a red check, merged to `main` (`4bd4555` to `5f2bb95`).
+- **Open, in this order:**
+  1. A24: the harnesses' asymmetric coverage. The patch is written, not applied.
+  2. A16's rest (Odin and NEON per-primitive tests, `msb_lanes`) and A26's rest (the asm fuzz
+     on aarch64).
+  3. The latent items A27-A38: effectful calls dropped by `prune_unused_lets`, C's u8 `shl`,
+     signed `hsum64`, `last_offset64`'s contract, the interpreter's region ties, `mptr - n`,
+     `Const(None)` and negative constants, unchecked contracts and an unbounded `While`, the
+     Win64 `jmp rax` after an epilogue, `vzeroupper`'s defs, the GCM oracle's limit, the A64
+     epilogue CFI.
+  4. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
+     README), A44 (TOOLCHAINS and the inventory), A45 (links to unmerged branches).
+- **Won't do:** A41 (the maintainer, 2026-12-10). The compared projects get no
+  THIRD_PARTY_NOTICES entry: NVOL measures itself against them and owes them nothing. The
+  final item below (academic citations) takes its place.
+
+### The verify's length (2026-12-10)
+
+The maintainer asked whether about one hour per verify is justified, given that a change is
+meant to be checked one SIMD algorithm at a time. The last `--changed` run (`5f2bb95`, audit
+A16-A26) took 3967 s:
+
+| Step | s | Share |
+|---|---|---|
+| asm-a64 (QEMU) | 1377 | 35 % |
+| pytest | 1025 | 26 % |
+| c-clang | 519 | 13 % |
+| c-msvc | 395 | 10 % |
+| asm-sysv | 355 | 9 % |
+| ct, check, the other seven | 296 | 7 % |
+
+**Findings:**
+- **For a cross-cutting change the hour is justified.** The audit fixes touched the IR, the
+  backends, the harness and shared tests: every language, every forced path and both arches
+  really are affected, and A1-A3 got through precisely because a part of that matrix was not
+  run.
+- **For a change confined to one kernel it is not.** `--changed` selects steps by file, not by
+  algorithm: any file under `nvol/` or `tests/` selects almost every step, and every step runs
+  its whole suite. A change to `nvol/kernels/poly1305.py` therefore runs memchr, memmem, Teddy
+  and byteset again, in every language, under QEMU too.
+- **The steps run one after another.** The Windows steps (pytest, c-msvc, c-clang) and the WSL
+  ones (asm-sysv, asm-a64, ct) share no state.
+
+**Proposals** (verify-1 to verify-4; none started):
+- **verify-1. Scope by kernel.** A change only to `nvol/kernels/<k>.py`, `tests/test_<k>.py` or
+  `generated/*` text belonging to `<k>` derives a pytest `-k` and a test list for asm-a64 and
+  asm-sysv from a map kernel → tests (poly1305 → poly1305, aead, ct; memmem → memmem,
+  differential; …). Anything shared (`ir.py`, `isa.py`, `backends/`, `asm/`, `interp.py`, the
+  harness) keeps the full selection. Expected: 10-20 min per intermediate commit.
+- **verify-2. Windows and WSL in parallel.** Two groups, the step logs kept apart, the overall
+  line computed at the end. Expected: the hour becomes about 35 min, bounded by the WSL group;
+  to be measured, since the i5-7400 has 4 cores and pytest already uses xdist.
+- **verify-3. Keep the logs.** Each run's `/tmp/tmp.*` directory is lost; the step times and
+  failures should go to `harness/logs/<date>-<commit>/`, untracked.
+- **verify-4. The full run stays the gate** for closing an item and before a merge to `main`,
+  as now. The scoped run is for intermediate commits only.
 
 ### Phase 7. What the external reference does and NVOL does not
 
