@@ -83,12 +83,9 @@ section below.
 6. **Phase 9, regenerated** (items 46-51).
 7. **grepper:** paused for phase C; its features F1-F11, G1 and M1 are done; it resumes at its `docs/DEBT.md` M2. Its asks
    of NVOL are G2, G4 and G6 below.
-8. **Optional: NVOL in place of other projects' SIMD** (after the list above; the order is
-   decided when it starts):
-   - databases: ClickHouse, PostgreSQL, DuckDB;
-   - game engines and 3D: O3DE, Source SDK 2013, Bevy;
-   - modelling: Blender, with its Cycles renderer;
-   - cryptography: libsodium, intel-ipsec-mb, BLAKE3.
+8. **Objective: NVOL in place of other projects' SIMD** (after the list above; not optional).
+   The target projects are kept in the maintainer's notes, not in this repository, apart from
+   the cryptography references already used by phase C (libsodium, intel-ipsec-mb, BLAKE3).
 9. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
    cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
    the vectorised ChaCha20, and the rest), in the docs next to each kernel.
@@ -1173,28 +1170,20 @@ grepper's rule: every SIMD step it needs is an NVOL kernel, written and tested h
 
 ### After the work list: NVOL in place of other projects' SIMD
 
-The maintainer's intention, recorded 2026-11-23: once phases 6-9 and the extras are done, try
-NVOL in place of the hand-written SIMD of the projects below, with the same process as
-simdjson. For each project:
+An objective of the project, not an option. The maintainer's intention, recorded 2026-11-23
+and confirmed 2026-12-10: once phases 6-9 and the extras are done, NVOL replaces the
+hand-written SIMD of a set of target projects, with the same process as simdjson. For each
+project:
 - first an analysis of where its SIMD lives and which kernels and primitives it needs;
 - then one `feat/<kind>` branch per kind of feature;
 - then the project's own tests, plus counters against its original code.
 
-The order is decided when the work starts.
-
-- **Databases:** [ClickHouse](https://github.com/ClickHouse/ClickHouse),
-  [PostgreSQL](https://github.com/postgres/postgres), [DuckDB](https://github.com/duckdb/duckdb).
-- **Renderers, 3D simulators, game engines, 3D editors:**
-  - [O3DE](https://github.com/o3de/o3de);
-  - [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013);
-  - [Bevy](https://github.com/bevyengine/bevy);
-  - [Blender](https://github.com/blender/blender), with its [Cycles](https://github.com/blender/cycles)
-    renderer. Which of Blender's other dependencies carry SIMD worth replacing is part of its
-    analysis.
-- **Cryptography:** [libsodium](https://github.com/jedisct1/libsodium),
-  [intel-ipsec-mb](https://github.com/intel/intel-ipsec-mb),
-  [BLAKE3](https://github.com/BLAKE3-team/BLAKE3). The extras A and B (ChaCha20, P-384 field
-  arithmetic) are the first step of this group.
+The target projects are listed in the maintainer's notes, outside this repository; the order
+is decided when the work starts. The one group named here is cryptography, whose references
+phase C already uses: [libsodium](https://github.com/jedisct1/libsodium),
+[intel-ipsec-mb](https://github.com/intel/intel-ipsec-mb),
+[BLAKE3](https://github.com/BLAKE3-team/BLAKE3). The extras A and B (ChaCha20, P-384 field
+arithmetic) are the first step of that group.
 
 ## 1. Parity with ripgrep's SIMD
 
