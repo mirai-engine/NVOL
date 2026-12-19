@@ -21,4 +21,8 @@ fi
 if [ ! -d "$(ls -d "$R"/usr/lib/python3*/site-packages/xdist 2>/dev/null | head -1)" ]; then
     apk --arch aarch64 --root "$R" --allow-untrusted --no-scripts -q add py3-pytest-xdist
 fi
+# musl searches /lib before /usr/lib, and qemu-aarch64 -L falls back to the host's file when the
+# sysroot lacks one: on a host whose /lib holds an x86 libpython3 (Arch: /lib -> usr/lib), the
+# sysroot's python3 loads it and fails. /usr/lib first keeps every lookup inside the sysroot.
+printf '/usr/lib\n/lib\n' > "$R/etc/ld-musl-aarch64.path"
 echo "aarch64 sysroot ready: $R"
