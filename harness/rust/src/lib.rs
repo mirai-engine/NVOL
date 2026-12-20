@@ -929,6 +929,34 @@ mod tests {
         }
     }) }
 
+    // ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the
+    // longest key), whole and fed 7 bytes at a time
+    #[test]
+    fn blake2_kat() {
+        for (big, empty, keyed) in [(true, "786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"), (false, "69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd")] {
+            let half = if big { 64usize } else { 32 };
+            let data: Vec<u8> = (0..255u32).map(|i| i as u8).collect();
+            let key: Vec<u8> = (0..half as u32).map(|i| i as u8).collect();
+            for (input, k, want) in [(&data[..0], &key[..0], empty), (&data[..], &key[..], keyed)] {
+                for step in [input.len().max(1), 7] {
+                    let (mut st, mut out) = (vec![0u8; 256], vec![0u8; half]);
+                    unsafe {
+                        let r = if big { raw::nvol_blake2b_init(st.as_mut_ptr(), half, k.as_ptr(), k.len()) }
+                                else { raw::nvol_blake2s_init(st.as_mut_ptr(), half, k.as_ptr(), k.len()) };
+                        assert_eq!(r, 0);
+                        for piece in input.chunks(step) {
+                            if big { raw::nvol_blake2b_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+                            else { raw::nvol_blake2s_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+                        }
+                        if big { raw::nvol_blake2b_final(st.as_mut_ptr(), out.as_mut_ptr()); }
+                        else { raw::nvol_blake2s_final(st.as_mut_ptr(), out.as_mut_ptr()); }
+                    }
+                    assert_eq!(&out[..], &hx(want)[..], "blake2 big={big} n={} step={step}", input.len());
+                }
+            }
+        }
+    }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

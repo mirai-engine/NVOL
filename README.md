@@ -16,8 +16,8 @@ See [docs/RIPGREP_SIMD_INVENTORY.md](docs/RIPGREP_SIMD_INVENTORY.md).
 
 Second goal (phase C, in progress): SIMD cryptography equal to or better than the best of
 libsodium, intel-ipsec-mb and BLAKE3, constant time checked in three layers. The ChaCha20
-family, Salsa20, Poly1305, the two AEADs, AES-CTR, AES-GCM, AES-XTS, AEGIS and BLAKE3 are
-done; BLAKE2 follows
+family, Salsa20, Poly1305, the two AEADs, AES-CTR, AES-GCM, AES-XTS, AEGIS, BLAKE3 and BLAKE2
+(scalar) are done
 ([inventory](docs/CRYPTO_SIMD_INVENTORY.md), [API and constant time](docs/CRYPTO_API.md)).
 
 ## Usage
@@ -89,6 +89,7 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | XTS-AES-128 and XTS-AES-256 (one data unit, ciphertext stealing, in place) | intel-ipsec-mb | ✅ tested (CAVP, Wycheproof) and constant time in three layers; not measured yet |
 | AEGIS-128L and AEGIS-256 (encrypt, decrypt; 16- or 32-byte tags) | libsodium | ✅ tested (draft -18, Wycheproof) and constant time in three layers; not measured yet |
 | BLAKE3 (hash, keyed_hash, derive_key, extendable output; hash_many SSE2/SSSE3/NEON 4-way, AVX2 8-way) | BLAKE3 | ✅ tested (test_vectors.json); not measured yet |
+| BLAKE2b and BLAKE2s (incremental, keyed, salt and personalization; scalar) | libsodium | ✅ tested (BLAKE2's KAT); the vector forms and the measurement open |
 | Poly1305 (scalar radix 2^64, AVX2 radix 2^26) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
 | ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
 | `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
@@ -119,7 +120,7 @@ each primitive in Python) executes the same tree, and the backends print it. Det
 nvol/primitives.py  semantics + contract of each primitive
 nvol/isa.py         lowering primitive → intrinsic (SSE2, SSSE3, SSE4.2, AVX2, AES-NI, NEON) per language
 nvol/ir.py          IR + Builder
-nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc), chacha.py, salsa.py, poly1305.py, aead.py, secretbox.py, aes.py, gcm.py, xts.py, aegis.py, blake3.py, ct.py
+nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc), chacha.py, salsa.py, poly1305.py, aead.py, secretbox.py, aes.py, gcm.py, xts.py, aegis.py, blake3.py, blake2.py, ct.py
 nvol/interp.py      reference interpreter (detects UB)
 nvol/oracle.py      executable specification of each API (oracle_crypto.py: the ciphers, from their RFCs)
 nvol/ctcheck.py     constant time, first layer (the IR); nvol/asm/ctcheck.py is the second (the assembly)
@@ -166,7 +167,7 @@ harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, S
     [PENDING](docs/PENDING.md).
 11. SIMD cryptography (phase C): ~~constant time in three layers~~ · ~~ChaCha20, HChaCha20,
     XChaCha20~~ · ~~Poly1305~~ · ~~ChaCha20-Poly1305, XChaCha20-Poly1305~~ · ~~Salsa20~~ (to measure) ·
-    ~~`secretbox`~~ (to measure) · ~~AES-NI and AES-CTR~~ (to measure) · ~~GHASH and AES-GCM~~ (to measure) · ~~AES-XTS~~ (to measure) · ~~AEGIS~~ (to measure) · ~~BLAKE3~~ (to measure) · BLAKE2.
+    ~~`secretbox`~~ (to measure) · ~~AES-NI and AES-CTR~~ (to measure) · ~~GHASH and AES-GCM~~ (to measure) · ~~AES-XTS~~ (to measure) · ~~AEGIS~~ (to measure) · ~~BLAKE3~~ (to measure) · BLAKE2 (scalar done).
 
 ## License
 

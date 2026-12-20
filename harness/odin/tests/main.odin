@@ -563,6 +563,7 @@ main :: proc() {
 			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
 			blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
+			blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -580,6 +581,7 @@ main :: proc() {
 		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 		aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
 		blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
+		blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -833,6 +835,35 @@ blake3_tests :: proc() {
 				_ = nvol.nvol_blake3_finalize(&st[0], &out[0], 32)
 				hx(WANT[mode][vi], want[:])
 				check(out == want, "blake3", n, mode, step)
+			}
+		}
+	}
+}
+
+// ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the longest
+// key), whole and fed 7 bytes at a time
+blake2_tests :: proc() {
+	data, key: [255]u8
+	for i in 0..<255 { data[i] = u8(i); key[i] = u8(i) }
+	WANT := [2][2]string{{"786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"}, {"69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd"}}
+	for big in 0..<2 {
+		half := 64 if big == 0 else 32
+		for keyed in 0..<2 {
+			n, kl := 255 * keyed, half * keyed
+			for step in ([]int{max(n, 1), 7}) {
+				st: [256]u8
+				out, want: [64]u8
+				if big == 0 {
+					_ = nvol.nvol_blake2b_init(&st[0], uint(half), &key[0], uint(kl))
+					for at := 0; at < n; at += step { _ = nvol.nvol_blake2b_update(&st[0], &data[at], uint(min(step, n - at))) }
+					_ = nvol.nvol_blake2b_final(&st[0], &out[0])
+				} else {
+					_ = nvol.nvol_blake2s_init(&st[0], uint(half), &key[0], uint(kl))
+					for at := 0; at < n; at += step { _ = nvol.nvol_blake2s_update(&st[0], &data[at], uint(min(step, n - at))) }
+					_ = nvol.nvol_blake2s_final(&st[0], &out[0])
+				}
+				hx(WANT[big][keyed], want[:])
+				check(out == want, "blake2", big, n, step)
 			}
 		}
 	}

@@ -419,6 +419,32 @@ static void blake3() {
     }
 }
 
+// BLAKE2b and BLAKE2s through the C++ header: BLAKE2's KAT (the empty input unkeyed, 255 bytes
+// under the longest key), whole and fed 7 bytes at a time
+static void blake2() {
+    using namespace nvol::raw;
+    const char *want[2][2] = {{"786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"}, {"69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd"}};
+    std::vector<std::uint8_t> data(255), key(64);
+    for (int i = 0; i < 255; i++) data[i] = std::uint8_t(i);
+    for (int i = 0; i < 64; i++) key[i] = std::uint8_t(i);
+    for (int big = 0; big < 2; big++) {
+        std::size_t half = big == 0 ? 64 : 32;
+        auto init = big == 0 ? nvol_blake2b_init : nvol_blake2s_init;
+        auto update = big == 0 ? nvol_blake2b_update : nvol_blake2s_update;
+        auto fin = big == 0 ? nvol_blake2b_final : nvol_blake2s_final;
+        for (int keyed = 0; keyed < 2; keyed++) {
+            std::size_t n = keyed ? 255 : 0, kl = keyed ? half : 0;
+            for (std::size_t step : {std::max<std::size_t>(n, 1), std::size_t(7)}) {
+                std::vector<std::uint8_t> st(256), out(half);
+                assert(init(st.data(), half, key.data(), kl) == 0);
+                for (std::size_t at = 0; at < n; at += step) update(st.data(), data.data() + at, std::min(step, n - at));
+                fin(st.data(), out.data());
+                assert(out == hx(want[big][keyed]));
+            }
+        }
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -510,6 +536,7 @@ static void all() {
     aes_xts();
     aegis();
     blake3();
+    blake2();
     secretbox();
     byteset();
 }

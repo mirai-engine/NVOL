@@ -339,6 +339,37 @@ fn main() {
             nvol_ct_public(st.as_ptr(), 2176);
         }
     }
+    // BLAKE2b and BLAKE2s: driver.c's cases (keyed hashing of secret data, whole against fed 7
+    // bytes at a time)
+    for big in [true, false] {
+        let half = if big { 64usize } else { 32 };
+        for &n in &[0usize, 1, 63, 64, 65, 128, 129, 1000] {
+            let key: Vec<u8> = (0..half).map(|_| rnd()).collect();
+            let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+            let mut outs = [[0u8; 64]; 2];
+            unsafe {
+                nvol_ct_secret(key.as_ptr(), half);
+                nvol_ct_secret(m.as_ptr(), n);
+                for (split, o) in outs.iter_mut().enumerate() {
+                    let mut st = [0u8; 256];
+                    if big { nvol_blake2b_init(st.as_mut_ptr(), half, key.as_ptr(), half); } else { nvol_blake2s_init(st.as_mut_ptr(), half, key.as_ptr(), half); }
+                    let step = if split == 1 { 7 } else { n.max(1) };
+                    let mut at = 0;
+                    while at < n {
+                        let k = (n - at).min(step);
+                        if big { nvol_blake2b_update(st.as_mut_ptr(), m.as_ptr().add(at), k); } else { nvol_blake2s_update(st.as_mut_ptr(), m.as_ptr().add(at), k); }
+                        at += k;
+                    }
+                    if big { nvol_blake2b_final(st.as_mut_ptr(), o.as_mut_ptr()); } else { nvol_blake2s_final(st.as_mut_ptr(), o.as_mut_ptr()); }
+                    nvol_ct_public(o.as_ptr(), 64);
+                    nvol_ct_public(st.as_ptr(), 256);
+                }
+                if outs[0][..half] != outs[1][..half] { failures += 1; eprintln!("FAIL blake2 big={big} n={n}: whole and split differ"); }
+                nvol_ct_public(key.as_ptr(), half);
+                nvol_ct_public(m.as_ptr(), n);
+            }
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

@@ -192,6 +192,22 @@ NVOL_API uint32_t nvol_blake3_update(uint8_t *st, const uint8_t *inp, size_t len
 NVOL_API uint32_t nvol_blake3_finalize(uint8_t *st, uint8_t *out, size_t outlen);
 /* st[0..2176) = a BLAKE3 hasher in the derive_key mode: the context string ctx[0..ctxlen) is hashed first (its 32-byte hash is the key); the key material then goes through nvol_blake3_update. Returns 0. */
 NVOL_API uint32_t nvol_blake3_init_derive_key(uint8_t *st, const uint8_t *ctx, size_t ctxlen);
+/* st[0..256) = a BLAKE2B state for an outlen-byte digest (1-64) under key[0..keylen) (0-64 bytes). Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2b_init(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen);
+/* st[0..256) = a BLAKE2B state for an outlen-byte digest (1-64) under key[0..keylen) (0-64 bytes), with the 16-byte salt and personalization. Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2b_init_salt_personal(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen, const uint8_t *salt, const uint8_t *personal);
+/* Hashes inp[0..len) into the BLAKE2B state st. Returns 0. */
+NVOL_API uint32_t nvol_blake2b_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE2B digest of everything hashed into st (outlen as given to init). The state is consumed. Returns 0. */
+NVOL_API uint32_t nvol_blake2b_final(uint8_t *st, uint8_t *out);
+/* st[0..256) = a BLAKE2S state for an outlen-byte digest (1-32) under key[0..keylen) (0-32 bytes). Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2s_init(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen);
+/* st[0..256) = a BLAKE2S state for an outlen-byte digest (1-32) under key[0..keylen) (0-32 bytes), with the 8-byte salt and personalization. Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2s_init_salt_personal(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen, const uint8_t *salt, const uint8_t *personal);
+/* Hashes inp[0..len) into the BLAKE2S state st. Returns 0. */
+NVOL_API uint32_t nvol_blake2s_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE2S digest of everything hashed into st (outlen as given to init). The state is consumed. Returns 0. */
+NVOL_API uint32_t nvol_blake2s_final(uint8_t *st, uint8_t *out);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

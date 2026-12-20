@@ -333,6 +333,34 @@ main :: proc() {
 		nvol_ct_public(&m[0], N)
 		nvol_ct_public(&bst[0], 2176)
 	}
+	// BLAKE2b and BLAKE2s: driver.c's cases (keyed hashing of secret data, whole against fed 7
+	// bytes at a time)
+	for big in 0 ..< 2 {
+		half := 64 if big == 1 else 32
+		for n in ([]int{0, 1, 63, 64, 65, 128, 129, 1000}) {
+			b2key: [64]u8
+			outs: [2][64]u8
+			for i in 0 ..< half { b2key[i] = rnd() }
+			for i in 0 ..< n { m[i] = rnd() }
+			nvol_ct_secret(&b2key[0], uint(half))
+			nvol_ct_secret(&m[0], uint(n))
+			for split in 0 ..< 2 {
+				b2st: [256]u8
+				step := 7 if split == 1 else max(n, 1)
+				if big == 1 { _ = nvol.nvol_blake2b_init(&b2st[0], uint(half), &b2key[0], uint(half)) } else { _ = nvol.nvol_blake2s_init(&b2st[0], uint(half), &b2key[0], uint(half)) }
+				for at := 0; at < n; at += step {
+					k := uint(min(step, n - at))
+					if big == 1 { _ = nvol.nvol_blake2b_update(&b2st[0], &m[at], k) } else { _ = nvol.nvol_blake2s_update(&b2st[0], &m[at], k) }
+				}
+				if big == 1 { _ = nvol.nvol_blake2b_final(&b2st[0], &outs[split][0]) } else { _ = nvol.nvol_blake2s_final(&b2st[0], &outs[split][0]) }
+				nvol_ct_public(&outs[split][0], 64)
+				nvol_ct_public(&b2st[0], 256)
+			}
+			if string(outs[0][:half]) != string(outs[1][:half]) { failures += 1; fmt.eprintln("FAIL blake2", big, "n=", n) }
+			nvol_ct_public(&b2key[0], uint(half))
+			nvol_ct_public(&m[0], uint(n))
+		}
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

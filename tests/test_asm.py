@@ -448,6 +448,8 @@ def _gen(rng, name, maxlen):
         return c, args
     if name.startswith("nvol_blake3"):
         return _blake3(rng, c, name)
+    if name.startswith("nvol_blake2"):
+        return _blake2(rng, c, name)
     if name.startswith(CRYPTO):
         return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
@@ -479,6 +481,48 @@ def _blake3_state(rng):
         it.call("nvol_blake3_init_derive_key", [ST, K, 20])
     it.call("nvol_blake3_update", [ST, IN, n])
     return mem.region(ST)
+
+
+def _blake2(rng, c, name):
+    """(Case, args) for BLAKE2b and BLAKE2s: a state as init and update leave it (the
+    interpreter's), lengths in and out of range."""
+    from nvol.kernels.blake2 import STATE
+    f = MOD.fn(name)
+    half = 64 if "2b" in name else 32
+    ST, IN, K = 0x100000, 0x200000, 0x300000
+    pre = rng.choice([0, 1, half, 2 * half, 2 * half + 3, 700])
+    mem = Memory(bytes(STATE), ST)
+    mem.add(_bytes(rng, max(pre, 1), list(range(256))), IN)
+    mem.add(_bytes(rng, half, list(range(256))), K)
+    it = Interpreter(MOD, mem, {})
+    w = name[len("nvol_"):len("nvol_blake2b")]
+    it.call(f"nvol_{w}_init", [ST, rng.randrange(1, half + 1), K, rng.randrange(half + 1)])
+    it.call(f"nvol_{w}_update", [ST, IN, pre])
+    n = rng.choice([0, 1, half - 1, 2 * half, 2 * half + 1, rng.randrange(1000)])
+    args = []
+    for p in f.params:
+        k = p.name
+        if k == "st":
+            args.append(_ptr(c.region(mem.region(ST)), 0))
+        elif k == "outlen":
+            args.append(rng.choice([0, 1, half // 2, half, half + 1]))
+        elif k == "keylen":
+            args.append(rng.choice([0, 1, half, half + 1]))
+        elif k in ("key", "salt", "personal"):
+            args.append(_ptr(c.region(_bytes(rng, half + 1, list(range(256)))), 0))
+        elif k == "inp":
+            args.append(_ptr(c.region(_bytes(rng, n, list(range(256)))), 0))
+        elif k == "len_":
+            args.append(n)
+        elif k == "out":
+            args.append(_ptr(c.region(bytes(half)), 0))
+        elif k == "block":
+            args.append(_ptr(c.region(_bytes(rng, 2 * half, list(range(256)))), 0))
+        elif k == "last":
+            args.append(rng.randrange(2))
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    return c, args
 
 
 def _blake3(rng, c, name):
@@ -718,7 +762,7 @@ VECTOR = [f.name for f in MOD.functions if f.isa and _tested(f)]
 
 
 def _cases(lib, name, maxlen, cases=CASES):
-    if name.startswith(CRYPTO) or name.startswith("nvol_blake3"):
+    if name.startswith(CRYPTO) or name.startswith(("nvol_blake3", "nvol_blake2")):
         cases = 24          # up to 700 bytes each: slow under the interpreter
     rng = random.Random(zlib.crc32(name.encode()))
     ran = 0

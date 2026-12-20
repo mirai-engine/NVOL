@@ -77,7 +77,9 @@ section below.
    - C7: AES-XTS done but for the measurement.
    - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
    - C9: BLAKE3 done but for the measurement.
-   - C9b BLAKE2b/2s; C10 parity, docs and close.
+   - C9b: BLAKE2b and BLAKE2s done in scalar, but for the measurement; their vector row forms
+     are open.
+   - C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
    merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
@@ -1068,7 +1070,13 @@ mostly new primitives, in the current style (each primitive names its lane width
   idle i5-7400), and parent nodes through hash_many (the reference compresses whole subtrees
   wide; NVOL merges parents one at a time) if the measurement asks for it.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
-  (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar.
+  (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar. **Scalar done
+  2026-12-20** (`nvol/kernels/blake2.py`): incremental, keyed, salt and personalization,
+  tested against BLAKE2's KAT and the oracle (`tests/test_blake2.py`), test_asm, every
+  harness and the constant-time layers. Open: the vector row forms (one 256-bit row a vector
+  on AVX2, two 128-bit halves on SSE4.1 and NEON, the diagonal turn by vpermq or palignr, the
+  message words gathered per round), which need a vpermq primitive and vmake64x2 outside the
+  `aes` ISA; then the measurement against libsodium.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
   benchmark report per family, and an integration note for the Odin and C APIs.
 

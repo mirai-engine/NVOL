@@ -430,6 +430,39 @@ static void blake3_cases(void) {
     }
 }
 
+/* BLAKE2b and BLAKE2s (nvol/kernels/blake2.py): the key and the data secret. Keyed hashing whole
+ * and fed in pieces of 7 bytes gives the same digest. */
+static void blake2_cases(void) {
+    static const size_t lens[] = {0, 1, 63, 64, 65, 128, 129, 1000};
+    static uint8_t key[64], m[1024], st[256], a[64], b[64];
+    for (int big = 0; big < 2; big++) {
+        size_t half = big ? 64 : 32;
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < half; i++) key[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, half);
+            nvol_ct_secret(m, n);
+            for (int split = 0; split < 2; split++) {
+                uint8_t *o = split ? b : a;
+                if (big) nvol_blake2b_init(st, half, key, half); else nvol_blake2s_init(st, half, key, half);
+                for (size_t at = 0; at < n || (!at && !n); at += split ? 7 : n) {
+                    size_t k = split ? (n - at < 7 ? n - at : 7) : n;
+                    if (big) nvol_blake2b_update(st, m + at, k); else nvol_blake2s_update(st, m + at, k);
+                    if (!n) break;
+                }
+                if (big) nvol_blake2b_final(st, o); else nvol_blake2s_final(st, o);
+            }
+            nvol_ct_public(a, half);
+            nvol_ct_public(b, half);
+            CHECK(!memcmp(a, b, half), "blake2 big=%d n=%zu: whole and split differ", big, n);
+            nvol_ct_public(key, half);
+            nvol_ct_public(m, n);
+            nvol_ct_public(st, sizeof st);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -446,6 +479,7 @@ int main(void) {
         xts_cases();
         aegis_cases();
         blake3_cases();
+        blake2_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -460,6 +494,7 @@ int main(void) {
     xts_cases();
     aegis_cases();
     blake3_cases();
+    blake2_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};
