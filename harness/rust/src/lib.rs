@@ -853,6 +853,50 @@ mod tests {
         }
     }) }
 
+    // ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes
+    // with the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2
+    // without AES-NI
+    #[test]
+    fn aegis() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let (ad, m) = (hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829"), hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"));
+        let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
+        let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
+        for (wide, key, nonce, want, t16, t32, long_t, kl) in [
+            (true, "10010000000000000000000000000000", "10000200000000000000000000000000", "b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "7542a745733014f9474417b337399507", "b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", 16usize),
+            (false, "1001000000000000000000000000000000000000000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67", "ab8a7d53fd0e98d727accca94925e128", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0", 32)] {
+            let (key, nonce) = (hx(key), hx(nonce));
+            let seal = |c: &mut [u8], tag: &mut [u8], tl: u32, m: &[u8], ad: &[u8], n: &[u8], k: &[u8]| unsafe {
+                if wide { raw::nvol_aegis128l_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+                else { raw::nvol_aegis256_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+            };
+            let open = |d: &mut [u8], c: &[u8], tag: &[u8], ad: &[u8], n: &[u8], k: &[u8]| unsafe {
+                if wide { raw::nvol_aegis128l_decrypt(d.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), tag.len() as u32, ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+                else { raw::nvol_aegis256_decrypt(d.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), tag.len() as u32, ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+            };
+            for (tl, want_t) in [(16u32, t16), (32, t32)] {
+                let (mut c, mut tag) = (vec![0u8; m.len()], vec![0u8; tl as usize]);
+                let r = seal(&mut c, &mut tag, tl, &m, &ad, &nonce, &key);
+                if avail == 0 {
+                    assert_eq!(r, 2, "aegis unavailable");
+                    assert!(c.iter().all(|&b| b == 0), "aegis unavailable wrote");
+                    continue;
+                }
+                assert_eq!((r, &c[..], &tag[..]), (0, &hx(want)[..], &hx(want_t)[..]), "aegis wide={wide} tl={tl}");
+                let mut d = vec![0x55u8; m.len()];
+                assert_eq!((open(&mut d, &c, &tag, &ad, &nonce, &key), &d[..]), (0, &m[..]), "aegis open");
+                tag[3] ^= 8;
+                assert_eq!(open(&mut d, &c, &tag, &ad, &nonce, &key), 1, "aegis open bad");
+                assert!(d.iter().all(|&b| b == 0), "aegis open of a bad tag left plaintext");
+            }
+            if avail == 0 { continue; }
+            let lk: Vec<u8> = (0..kl as u32).map(|i| (i * 11 + 5) as u8).collect();
+            let ln: Vec<u8> = (0..kl as u8).collect();
+            let (mut lc, mut lt) = (vec![0u8; 150], vec![0u8; 32]);
+            assert_eq!((seal(&mut lc, &mut lt, 32, &long_m, &long_ad, &ln, &lk), &lt[..]), (0, &hx(long_t)[..]), "aegis 150 bytes");
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

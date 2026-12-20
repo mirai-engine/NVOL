@@ -561,6 +561,7 @@ main :: proc() {
 			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -576,6 +577,7 @@ main :: proc() {
 		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+		aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -750,6 +752,55 @@ xts_tests :: proc() {
 		hx(LONG[ki], lw[:])
 		check(enc(&lc[0], &lm[0], 150, &tw[0], &st[0]) == 0 && lc == lw, "aes-xts 150 bytes", ki)
 		check(dec(&ld[0], &lc[0], 150, &tw[0], &st[0]) == 0 && ld == lm, "aes-xts 150 bytes back", ki)
+	}
+}
+
+// ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes with
+// the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2 without AES-NI
+aegis_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"}
+	NONCES := [2]string{"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"}
+	CTS := [2]string{"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"}
+	T16 := [2]string{"7542a745733014f9474417b337399507", "ab8a7d53fd0e98d727accca94925e128"}
+	T32 := [2]string{"b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734"}
+	LONG := [2]string{"16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0"}
+	for ai in 0..<2 {
+		key, nonce: [32]u8
+		ad: [42]u8
+		m, c, d, want: [40]u8
+		hx(KEYS[ai], key[:])
+		hx(NONCES[ai], nonce[:])
+		hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829", ad[:])
+		hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637", m[:])
+		hx(CTS[ai], want[:])
+		seal := nvol.nvol_aegis128l_encrypt if ai == 0 else nvol.nvol_aegis256_encrypt
+		open := nvol.nvol_aegis128l_decrypt if ai == 0 else nvol.nvol_aegis256_decrypt
+		for tl in ([]u32{16, 32}) {
+			tag, wt: [32]u8
+			hx(T16[ai] if tl == 16 else T32[ai], wt[:])
+			r := seal(&c[0], &tag[0], tl, &m[0], 40, &ad[0], 42, &nonce[0], &key[0])
+			if avail == 0 {
+				check(r == 2, "aegis unavailable", ai)
+				for b in c { check(b == 0, "aegis unavailable wrote", ai) }
+				continue
+			}
+			check(r == 0 && c == want && tag == wt, "aegis known answer", ai)
+			for &b in d { b = 0x55 }
+			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 0 && d == m, "aegis open", ai)
+			tag[3] ~= 8
+			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 1, "aegis open bad", ai)
+			for b in d { check(b == 0, "aegis open bad left plaintext", ai) }
+		}
+		if avail == 0 { continue }
+		lm, lc: [150]u8
+		la: [20]u8
+		lt, lw: [32]u8
+		for i in 0..<150 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<20 { la[i] = u8(i * 5 + 1) }
+		for i in 0..<32 { key[i] = u8(i * 11 + 5); nonce[i] = u8(i) }
+		hx(LONG[ai], lw[:])
+		check(seal(&lc[0], &lt[0], 32, &lm[0], 150, &la[0], 20, &nonce[0], &key[0]) == 0 && lt == lw, "aegis 150 bytes", ai)
 	}
 }
 

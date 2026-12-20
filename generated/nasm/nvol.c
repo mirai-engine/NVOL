@@ -11856,6 +11856,36 @@ NVOL_API size_t nvol_aes256xts_decrypt(uint8_t *out, const uint8_t *inp, size_t 
     return ((size_t)2u);
 }
 
+/* AEGIS128L (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 16-byte key and 16-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis128l_encrypt(uint8_t *c, uint8_t *tag, uint32_t taglen, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key) {
+    (void)c; (void)tag; (void)m; (void)mlen; (void)ad; (void)adlen; (void)nonce; (void)key;
+    if ((taglen != 16u) && (taglen != 32u)) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AEGIS128L: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis128l_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, uint32_t taglen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key) {
+    (void)m; (void)c; (void)clen; (void)tag; (void)taglen; (void)ad; (void)adlen; (void)nonce; (void)key;
+    return ((size_t)2u);
+}
+
+/* AEGIS256 (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 32-byte key and 32-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis256_encrypt(uint8_t *c, uint8_t *tag, uint32_t taglen, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key) {
+    (void)c; (void)tag; (void)m; (void)mlen; (void)ad; (void)adlen; (void)nonce; (void)key;
+    if ((taglen != 16u) && (taglen != 32u)) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AEGIS256: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis256_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, uint32_t taglen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key) {
+    (void)m; (void)c; (void)clen; (void)tag; (void)taglen; (void)ad; (void)adlen; (void)nonce; (void)key;
+    return ((size_t)2u);
+}
+
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {

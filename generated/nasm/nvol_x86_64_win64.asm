@@ -290,6 +290,10 @@ section .drectve info
     db "-export:nvol_aes256xts_init "
     db "-export:nvol_aes256xts_encrypt "
     db "-export:nvol_aes256xts_decrypt "
+    db "-export:nvol_aegis128l_encrypt "
+    db "-export:nvol_aegis128l_decrypt "
+    db "-export:nvol_aegis256_encrypt "
+    db "-export:nvol_aegis256_decrypt "
 section .text align=64
 
 global nvol_memchr_scalar
@@ -115759,6 +115763,3420 @@ nvol_aes256xts_decrypt:
     ret
 .unwind_end:
 
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_aegis128l_enc_aes
+nvol_aegis128l_enc_aes:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    sub rsp, 120
+    movdqu [rsp], xmm6
+    movdqu [rsp + 16], xmm7
+    movdqu [rsp + 32], xmm8
+    movdqu [rsp + 48], xmm9
+    movdqu [rsp + 64], xmm10
+    movdqu [rsp + 80], xmm11
+    movdqu [rsp + 96], xmm12
+    mov eax, dword [rsp + 208]
+    mov r10, qword [rsp + 216]
+    mov r11, qword [rsp + 224]
+    mov rsi, qword [rsp + 232]
+    mov rdi, qword [rsp + 240]
+    mov rbx, 939006032783409408
+    mov rbp, 7095959494080274965
+    movq xmm0, rbx
+    movq xmm1, rbp
+    punpcklqdq xmm0, xmm1
+    mov rbx, 17379323261880909275
+    mov rbp, 15936186788086878496
+    movq xmm1, rbx
+    movq xmm2, rbp
+    punpcklqdq xmm1, xmm2
+    movdqu xmm2, [rdi]
+    movdqu xmm3, [rsi]
+    movdqa xmm4, xmm2
+    pxor xmm4, xmm3
+    movdqa xmm5, xmm4
+    movdqa xmm6, xmm1
+    movdqa xmm7, xmm0
+    movdqa xmm8, xmm1
+    movdqa xmm9, xmm2
+    pxor xmm9, xmm0
+    movdqa xmm10, xmm2
+    pxor xmm10, xmm1
+    movdqa xmm1, xmm2
+    pxor xmm1, xmm0
+    xor esi, esi
+    cmp esi, 10
+    jae strict near .L3
+    db 0xf, 0x1f, 0x0
+.L2:
+    movdqa xmm0, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm6
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm6
+    movdqa xmm6, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm3
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm11
+    add rsi, 1
+    cmp esi, 10
+    jb strict near .L2
+.L3:
+    mov rsi, r11
+    cmp rsi, 32
+    jb strict near .L5
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+.L4:
+    movdqu xmm0, [r10]
+    movdqu xmm2, [r10 + 16]
+    movdqa xmm3, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm0
+    movdqa xmm5, xmm3
+    aesenc xmm5, xmm2
+    lea r10, [r10 + 32]
+    add rsi, -32
+    cmp rsi, 32
+    jae strict near .L4
+.L5:
+    cmp rsi, 0
+    jbe strict near .L6
+    xor edi, edi
+    xor ebx, ebx
+    xor ebp, ebp
+    xor r12d, r12d
+    cmp rsi, 0
+    jbe strict short .L8
+    movzx r13d, byte [r10]
+    or rdi, r13
+.L8:
+    cmp rsi, 1
+    jbe strict short .L10
+    movzx r13d, byte [r10 + 1]
+    shl r13, 8
+    or rdi, r13
+.L10:
+    cmp rsi, 2
+    jbe strict short .L12
+    movzx r13d, byte [r10 + 2]
+    shl r13, 16
+    or rdi, r13
+.L12:
+    cmp rsi, 3
+    jbe strict short .L14
+    movzx r13d, byte [r10 + 3]
+    shl r13, 24
+    or rdi, r13
+.L14:
+    cmp rsi, 4
+    jbe strict short .L16
+    movzx r13d, byte [r10 + 4]
+    shl r13, 32
+    or rdi, r13
+.L16:
+    cmp rsi, 5
+    jbe strict short .L18
+    movzx r13d, byte [r10 + 5]
+    shl r13, 40
+    or rdi, r13
+.L18:
+    cmp rsi, 6
+    jbe strict short .L20
+    movzx r13d, byte [r10 + 6]
+    shl r13, 48
+    or rdi, r13
+.L20:
+    cmp rsi, 7
+    jbe strict short .L22
+    movzx r13d, byte [r10 + 7]
+    shl r13, 56
+    or rdi, r13
+.L22:
+    cmp rsi, 8
+    jbe strict short .L24
+    movzx r13d, byte [r10 + 8]
+    or rbx, r13
+.L24:
+    cmp rsi, 9
+    jbe strict short .L26
+    movzx r13d, byte [r10 + 9]
+    shl r13, 8
+    or rbx, r13
+.L26:
+    cmp rsi, 10
+    jbe strict short .L28
+    movzx r13d, byte [r10 + 10]
+    shl r13, 16
+    or rbx, r13
+.L28:
+    cmp rsi, 11
+    jbe strict short .L30
+    movzx r13d, byte [r10 + 11]
+    shl r13, 24
+    or rbx, r13
+.L30:
+    cmp rsi, 12
+    jbe strict short .L32
+    movzx r13d, byte [r10 + 12]
+    shl r13, 32
+    or rbx, r13
+.L32:
+    cmp rsi, 13
+    jbe strict short .L34
+    movzx r13d, byte [r10 + 13]
+    shl r13, 40
+    or rbx, r13
+.L34:
+    cmp rsi, 14
+    jbe strict short .L36
+    movzx r13d, byte [r10 + 14]
+    shl r13, 48
+    or rbx, r13
+.L36:
+    cmp rsi, 15
+    jbe strict short .L38
+    movzx r13d, byte [r10 + 15]
+    shl r13, 56
+    or rbx, r13
+.L38:
+    cmp rsi, 16
+    jbe strict short .L40
+    movzx r13d, byte [r10 + 16]
+    or rbp, r13
+.L40:
+    cmp rsi, 17
+    jbe strict short .L42
+    movzx r13d, byte [r10 + 17]
+    shl r13, 8
+    or rbp, r13
+.L42:
+    cmp rsi, 18
+    jbe strict short .L44
+    movzx r13d, byte [r10 + 18]
+    shl r13, 16
+    or rbp, r13
+.L44:
+    cmp rsi, 19
+    jbe strict short .L46
+    movzx r13d, byte [r10 + 19]
+    shl r13, 24
+    or rbp, r13
+.L46:
+    cmp rsi, 20
+    jbe strict short .L48
+    movzx r13d, byte [r10 + 20]
+    shl r13, 32
+    or rbp, r13
+.L48:
+    cmp rsi, 21
+    jbe strict short .L50
+    movzx r13d, byte [r10 + 21]
+    shl r13, 40
+    or rbp, r13
+.L50:
+    cmp rsi, 22
+    jbe strict short .L52
+    movzx r13d, byte [r10 + 22]
+    shl r13, 48
+    or rbp, r13
+.L52:
+    cmp rsi, 23
+    jbe strict short .L54
+    movzx r13d, byte [r10 + 23]
+    shl r13, 56
+    or rbp, r13
+.L54:
+    cmp rsi, 24
+    jbe strict short .L56
+    movzx r13d, byte [r10 + 24]
+    or r12, r13
+.L56:
+    cmp rsi, 25
+    jbe strict short .L58
+    movzx r13d, byte [r10 + 25]
+    shl r13, 8
+    or r12, r13
+.L58:
+    cmp rsi, 26
+    jbe strict short .L60
+    movzx r13d, byte [r10 + 26]
+    shl r13, 16
+    or r12, r13
+.L60:
+    cmp rsi, 27
+    jbe strict short .L62
+    movzx r13d, byte [r10 + 27]
+    shl r13, 24
+    or r12, r13
+.L62:
+    cmp rsi, 28
+    jbe strict short .L64
+    movzx r13d, byte [r10 + 28]
+    shl r13, 32
+    or r12, r13
+.L64:
+    cmp rsi, 29
+    jbe strict short .L66
+    movzx r13d, byte [r10 + 29]
+    shl r13, 40
+    or r12, r13
+.L66:
+    cmp rsi, 30
+    jbe strict short .L68
+    movzx r10d, byte [r10 + 30]
+    shl r10, 48
+    or r12, r10
+.L68:
+    movq xmm0, rdi
+    movq xmm2, rbx
+    punpcklqdq xmm0, xmm2
+    movq xmm2, rbp
+    movq xmm3, r12
+    punpcklqdq xmm2, xmm3
+    movdqa xmm3, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm0
+    movdqa xmm5, xmm3
+    aesenc xmm5, xmm2
+.L6:
+    mov r10, r8
+    cmp r10, 32
+    jb strict near .L71
+    db 0xf, 0x1f, 0x40, 0x0
+.L70:
+    movdqa xmm0, xmm10
+    pxor xmm0, xmm6
+    movdqa xmm2, xmm7
+    pand xmm2, xmm8
+    pxor xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm9
+    movdqa xmm3, xmm10
+    pand xmm3, xmm1
+    pxor xmm2, xmm3
+    movdqu xmm3, [rdx]
+    movdqu xmm11, [rdx + 16]
+    movdqa xmm12, xmm3
+    pxor xmm12, xmm0
+    movdqu [rcx], xmm12
+    movdqa xmm0, xmm11
+    pxor xmm0, xmm2
+    movdqu [rcx + 16], xmm0
+    movdqa xmm0, xmm1
+    movdqa xmm2, xmm10
+    aesenc xmm2, xmm1
+    movdqa xmm1, xmm2
+    movdqa xmm2, xmm9
+    aesenc xmm2, xmm10
+    movdqa xmm10, xmm2
+    movdqa xmm2, xmm4
+    aesenc xmm2, xmm9
+    movdqa xmm9, xmm2
+    movdqa xmm2, xmm4
+    pxor xmm2, xmm11
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm2
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm3
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm2
+    lea rcx, [rcx + 32]
+    lea rdx, [rdx + 32]
+    add r10, -32
+    cmp r10, 32
+    jae strict near .L70
+.L71:
+    cmp r10, 0
+    jbe strict near .L72
+    movdqa xmm0, xmm10
+    pxor xmm0, xmm6
+    movdqa xmm2, xmm7
+    pand xmm2, xmm8
+    pxor xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm9
+    movdqa xmm3, xmm10
+    pand xmm3, xmm1
+    pxor xmm2, xmm3
+    xor esi, esi
+    xor edi, edi
+    xor ebx, ebx
+    xor ebp, ebp
+    cmp r10, 0
+    jbe strict short .L74
+    movzx r12d, byte [rdx]
+    or rsi, r12
+.L74:
+    cmp r10, 1
+    jbe strict short .L76
+    movzx r12d, byte [rdx + 1]
+    shl r12, 8
+    or rsi, r12
+.L76:
+    cmp r10, 2
+    jbe strict short .L78
+    movzx r12d, byte [rdx + 2]
+    shl r12, 16
+    or rsi, r12
+.L78:
+    cmp r10, 3
+    jbe strict short .L80
+    movzx r12d, byte [rdx + 3]
+    shl r12, 24
+    or rsi, r12
+.L80:
+    cmp r10, 4
+    jbe strict short .L82
+    movzx r12d, byte [rdx + 4]
+    shl r12, 32
+    or rsi, r12
+.L82:
+    cmp r10, 5
+    jbe strict short .L84
+    movzx r12d, byte [rdx + 5]
+    shl r12, 40
+    or rsi, r12
+.L84:
+    cmp r10, 6
+    jbe strict short .L86
+    movzx r12d, byte [rdx + 6]
+    shl r12, 48
+    or rsi, r12
+.L86:
+    cmp r10, 7
+    jbe strict short .L88
+    movzx r12d, byte [rdx + 7]
+    shl r12, 56
+    or rsi, r12
+.L88:
+    cmp r10, 8
+    jbe strict short .L90
+    movzx r12d, byte [rdx + 8]
+    or rdi, r12
+.L90:
+    cmp r10, 9
+    jbe strict short .L92
+    movzx r12d, byte [rdx + 9]
+    shl r12, 8
+    or rdi, r12
+.L92:
+    cmp r10, 10
+    jbe strict short .L94
+    movzx r12d, byte [rdx + 10]
+    shl r12, 16
+    or rdi, r12
+.L94:
+    cmp r10, 11
+    jbe strict short .L96
+    movzx r12d, byte [rdx + 11]
+    shl r12, 24
+    or rdi, r12
+.L96:
+    cmp r10, 12
+    jbe strict short .L98
+    movzx r12d, byte [rdx + 12]
+    shl r12, 32
+    or rdi, r12
+.L98:
+    cmp r10, 13
+    jbe strict short .L100
+    movzx r12d, byte [rdx + 13]
+    shl r12, 40
+    or rdi, r12
+.L100:
+    cmp r10, 14
+    jbe strict short .L102
+    movzx r12d, byte [rdx + 14]
+    shl r12, 48
+    or rdi, r12
+.L102:
+    cmp r10, 15
+    jbe strict short .L104
+    movzx r12d, byte [rdx + 15]
+    shl r12, 56
+    or rdi, r12
+.L104:
+    cmp r10, 16
+    jbe strict short .L106
+    movzx r12d, byte [rdx + 16]
+    or rbx, r12
+.L106:
+    cmp r10, 17
+    jbe strict short .L108
+    movzx r12d, byte [rdx + 17]
+    shl r12, 8
+    or rbx, r12
+.L108:
+    cmp r10, 18
+    jbe strict short .L110
+    movzx r12d, byte [rdx + 18]
+    shl r12, 16
+    or rbx, r12
+.L110:
+    cmp r10, 19
+    jbe strict short .L112
+    movzx r12d, byte [rdx + 19]
+    shl r12, 24
+    or rbx, r12
+.L112:
+    cmp r10, 20
+    jbe strict short .L114
+    movzx r12d, byte [rdx + 20]
+    shl r12, 32
+    or rbx, r12
+.L114:
+    cmp r10, 21
+    jbe strict short .L116
+    movzx r12d, byte [rdx + 21]
+    shl r12, 40
+    or rbx, r12
+.L116:
+    cmp r10, 22
+    jbe strict short .L118
+    movzx r12d, byte [rdx + 22]
+    shl r12, 48
+    or rbx, r12
+.L118:
+    cmp r10, 23
+    jbe strict short .L120
+    movzx r12d, byte [rdx + 23]
+    shl r12, 56
+    or rbx, r12
+.L120:
+    cmp r10, 24
+    jbe strict short .L122
+    movzx r12d, byte [rdx + 24]
+    or rbp, r12
+.L122:
+    cmp r10, 25
+    jbe strict short .L124
+    movzx r12d, byte [rdx + 25]
+    shl r12, 8
+    or rbp, r12
+.L124:
+    cmp r10, 26
+    jbe strict short .L126
+    movzx r12d, byte [rdx + 26]
+    shl r12, 16
+    or rbp, r12
+.L126:
+    cmp r10, 27
+    jbe strict short .L128
+    movzx r12d, byte [rdx + 27]
+    shl r12, 24
+    or rbp, r12
+.L128:
+    cmp r10, 28
+    jbe strict short .L130
+    movzx r12d, byte [rdx + 28]
+    shl r12, 32
+    or rbp, r12
+.L130:
+    cmp r10, 29
+    jbe strict short .L132
+    movzx r12d, byte [rdx + 29]
+    shl r12, 40
+    or rbp, r12
+.L132:
+    cmp r10, 30
+    jbe strict short .L134
+    movzx edx, byte [rdx + 30]
+    shl rdx, 48
+    or rbp, rdx
+.L134:
+    movq xmm3, rsi
+    movq xmm11, rdi
+    punpcklqdq xmm3, xmm11
+    movq xmm11, rbx
+    movq xmm12, rbp
+    punpcklqdq xmm11, xmm12
+    movdqa xmm12, xmm3
+    pxor xmm12, xmm0
+    movq rdx, xmm12
+    movdqa xmm12, xmm3
+    pxor xmm12, xmm0
+    movdqa xmm0, xmm12
+    punpckhqdq xmm0, xmm12
+    movq rsi, xmm0
+    movdqa xmm0, xmm11
+    pxor xmm0, xmm2
+    movq rdi, xmm0
+    movdqa xmm0, xmm11
+    pxor xmm0, xmm2
+    movdqa xmm2, xmm0
+    punpckhqdq xmm2, xmm0
+    movq rbx, xmm2
+    cmp r10, 0
+    jbe strict short .L136
+    mov rbp, rdx
+    and rbp, 255
+    mov byte [rcx], bpl
+.L136:
+    cmp r10, 1
+    jbe strict short .L138
+    mov rbp, rdx
+    shr rbp, 8
+    and rbp, 255
+    mov byte [rcx + 1], bpl
+.L138:
+    cmp r10, 2
+    jbe strict short .L140
+    mov rbp, rdx
+    shr rbp, 16
+    and rbp, 255
+    mov byte [rcx + 2], bpl
+.L140:
+    cmp r10, 3
+    jbe strict short .L142
+    mov rbp, rdx
+    shr rbp, 24
+    and rbp, 255
+    mov byte [rcx + 3], bpl
+.L142:
+    cmp r10, 4
+    jbe strict short .L144
+    mov rbp, rdx
+    shr rbp, 32
+    and rbp, 255
+    mov byte [rcx + 4], bpl
+.L144:
+    cmp r10, 5
+    jbe strict short .L146
+    mov rbp, rdx
+    shr rbp, 40
+    and rbp, 255
+    mov byte [rcx + 5], bpl
+.L146:
+    cmp r10, 6
+    jbe strict short .L148
+    mov rbp, rdx
+    shr rbp, 48
+    and rbp, 255
+    mov byte [rcx + 6], bpl
+.L148:
+    cmp r10, 7
+    jbe strict short .L150
+    shr rdx, 56
+    and rdx, 255
+    mov byte [rcx + 7], dl
+.L150:
+    cmp r10, 8
+    jbe strict short .L152
+    mov rdx, rsi
+    and rdx, 255
+    mov byte [rcx + 8], dl
+.L152:
+    cmp r10, 9
+    jbe strict short .L154
+    mov rdx, rsi
+    shr rdx, 8
+    and rdx, 255
+    mov byte [rcx + 9], dl
+.L154:
+    cmp r10, 10
+    jbe strict short .L156
+    mov rdx, rsi
+    shr rdx, 16
+    and rdx, 255
+    mov byte [rcx + 10], dl
+.L156:
+    cmp r10, 11
+    jbe strict short .L158
+    mov rdx, rsi
+    shr rdx, 24
+    and rdx, 255
+    mov byte [rcx + 11], dl
+.L158:
+    cmp r10, 12
+    jbe strict short .L160
+    mov rdx, rsi
+    shr rdx, 32
+    and rdx, 255
+    mov byte [rcx + 12], dl
+.L160:
+    cmp r10, 13
+    jbe strict short .L162
+    mov rdx, rsi
+    shr rdx, 40
+    and rdx, 255
+    mov byte [rcx + 13], dl
+.L162:
+    cmp r10, 14
+    jbe strict short .L164
+    mov rdx, rsi
+    shr rdx, 48
+    and rdx, 255
+    mov byte [rcx + 14], dl
+.L164:
+    cmp r10, 15
+    jbe strict short .L166
+    shr rsi, 56
+    and rsi, 255
+    mov byte [rcx + 15], sil
+.L166:
+    cmp r10, 16
+    jbe strict short .L168
+    mov rdx, rdi
+    and rdx, 255
+    mov byte [rcx + 16], dl
+.L168:
+    cmp r10, 17
+    jbe strict short .L170
+    mov rdx, rdi
+    shr rdx, 8
+    and rdx, 255
+    mov byte [rcx + 17], dl
+.L170:
+    cmp r10, 18
+    jbe strict short .L172
+    mov rdx, rdi
+    shr rdx, 16
+    and rdx, 255
+    mov byte [rcx + 18], dl
+.L172:
+    cmp r10, 19
+    jbe strict short .L174
+    mov rdx, rdi
+    shr rdx, 24
+    and rdx, 255
+    mov byte [rcx + 19], dl
+.L174:
+    cmp r10, 20
+    jbe strict short .L176
+    mov rdx, rdi
+    shr rdx, 32
+    and rdx, 255
+    mov byte [rcx + 20], dl
+.L176:
+    cmp r10, 21
+    jbe strict short .L178
+    mov rdx, rdi
+    shr rdx, 40
+    and rdx, 255
+    mov byte [rcx + 21], dl
+.L178:
+    cmp r10, 22
+    jbe strict short .L180
+    mov rdx, rdi
+    shr rdx, 48
+    and rdx, 255
+    mov byte [rcx + 22], dl
+.L180:
+    cmp r10, 23
+    jbe strict short .L182
+    shr rdi, 56
+    and rdi, 255
+    mov byte [rcx + 23], dil
+.L182:
+    cmp r10, 24
+    jbe strict short .L184
+    mov rdx, rbx
+    and rdx, 255
+    mov byte [rcx + 24], dl
+.L184:
+    cmp r10, 25
+    jbe strict short .L186
+    mov rdx, rbx
+    shr rdx, 8
+    and rdx, 255
+    mov byte [rcx + 25], dl
+.L186:
+    cmp r10, 26
+    jbe strict short .L188
+    mov rdx, rbx
+    shr rdx, 16
+    and rdx, 255
+    mov byte [rcx + 26], dl
+.L188:
+    cmp r10, 27
+    jbe strict short .L190
+    mov rdx, rbx
+    shr rdx, 24
+    and rdx, 255
+    mov byte [rcx + 27], dl
+.L190:
+    cmp r10, 28
+    jbe strict short .L192
+    mov rdx, rbx
+    shr rdx, 32
+    and rdx, 255
+    mov byte [rcx + 28], dl
+.L192:
+    cmp r10, 29
+    jbe strict short .L194
+    mov rdx, rbx
+    shr rdx, 40
+    and rdx, 255
+    mov byte [rcx + 29], dl
+.L194:
+    cmp r10, 30
+    jbe strict short .L196
+    shr rbx, 48
+    and rbx, 255
+    mov byte [rcx + 30], bl
+.L196:
+    movdqa xmm0, xmm1
+    movdqa xmm2, xmm10
+    aesenc xmm2, xmm1
+    movdqa xmm1, xmm2
+    movdqa xmm2, xmm9
+    aesenc xmm2, xmm10
+    movdqa xmm10, xmm2
+    movdqa xmm2, xmm4
+    aesenc xmm2, xmm9
+    movdqa xmm9, xmm2
+    movdqa xmm2, xmm4
+    pxor xmm2, xmm11
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm2
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm3
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm2
+.L72:
+    shl r11, 3
+    shl r8, 3
+    movq xmm0, r11
+    movq xmm2, r8
+    punpcklqdq xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm0
+    xor ecx, ecx
+    cmp ecx, 7
+    jae strict near .L199
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+.L198:
+    movdqa xmm0, xmm1
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm1
+    movdqa xmm1, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm4
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm4
+    pxor xmm3, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm6
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm6
+    movdqa xmm6, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm3
+    add rcx, 1
+    cmp ecx, 7
+    jb strict near .L198
+.L199:
+    movdqa xmm0, xmm5
+    pxor xmm0, xmm6
+    pxor xmm0, xmm7
+    pxor xmm0, xmm8
+    pxor xmm0, xmm4
+    pxor xmm0, xmm9
+    pxor xmm0, xmm10
+    pxor xmm5, xmm6
+    pxor xmm5, xmm7
+    pxor xmm5, xmm8
+    pxor xmm4, xmm9
+    pxor xmm4, xmm10
+    pxor xmm4, xmm1
+    cmp eax, 16
+    jne strict short .L200
+    movdqu [r9], xmm0
+    xor eax, eax
+    jmp strict short .L1
+.L200:
+    movdqu [r9], xmm5
+    movdqu [r9 + 16], xmm4
+    xor eax, eax
+.L1:
+    movdqu xmm6, [rsp]
+    movdqu xmm7, [rsp + 16]
+    movdqu xmm8, [rsp + 32]
+    movdqu xmm9, [rsp + 48]
+    movdqu xmm10, [rsp + 64]
+    movdqu xmm11, [rsp + 80]
+    movdqu xmm12, [rsp + 96]
+    add rsp, 120
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_aegis128l_dec_aes
+nvol_aegis128l_dec_aes:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 200
+    movdqu [rsp + 96], xmm6
+    movdqu [rsp + 112], xmm7
+    movdqu [rsp + 128], xmm8
+    movdqu [rsp + 144], xmm9
+    movdqu [rsp + 160], xmm10
+    movdqu [rsp + 176], xmm11
+    mov qword [rsp], r8
+    mov r11d, dword [rsp + 304]
+    mov [rsp + 32], r11
+    mov r10, qword [rsp + 312]
+    mov r11, qword [rsp + 320]
+    mov [rsp + 64], r11
+    mov rdi, qword [rsp + 328]
+    mov rbx, qword [rsp + 336]
+    mov rbp, 939006032783409408
+    mov r12, 7095959494080274965
+    movq xmm0, rbp
+    movq xmm1, r12
+    punpcklqdq xmm0, xmm1
+    mov rbp, 17379323261880909275
+    mov r12, 15936186788086878496
+    movq xmm1, rbp
+    movq xmm2, r12
+    punpcklqdq xmm1, xmm2
+    movdqu xmm2, [rbx]
+    movdqu xmm3, [rdi]
+    movdqa xmm4, xmm2
+    pxor xmm4, xmm3
+    movdqa xmm5, xmm4
+    movdqa xmm6, xmm1
+    movdqa xmm7, xmm0
+    movdqa xmm8, xmm1
+    movdqa xmm9, xmm2
+    pxor xmm9, xmm0
+    movdqa xmm10, xmm2
+    pxor xmm10, xmm1
+    movdqa xmm1, xmm2
+    pxor xmm1, xmm0
+    xor edi, edi
+    cmp edi, 10
+    jae strict near .L3
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+.L2:
+    movdqa xmm0, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm6
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm6
+    movdqa xmm6, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm3
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm11
+    add rdi, 1
+    cmp edi, 10
+    jb strict near .L2
+.L3:
+    mov rdi, qword [rsp + 64]
+    cmp rdi, 32
+    jb strict near .L5
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+.L4:
+    movdqu xmm0, [r10]
+    movdqu xmm2, [r10 + 16]
+    movdqa xmm3, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm0
+    movdqa xmm5, xmm3
+    aesenc xmm5, xmm2
+    lea r10, [r10 + 32]
+    add rdi, -32
+    cmp rdi, 32
+    jae strict near .L4
+.L5:
+    cmp rdi, 0
+    jbe strict near .L6
+    xor ebx, ebx
+    xor ebp, ebp
+    xor r12d, r12d
+    xor r13d, r13d
+    cmp rdi, 0
+    jbe strict short .L8
+    movzx r14d, byte [r10]
+    or rbx, r14
+.L8:
+    cmp rdi, 1
+    jbe strict short .L10
+    movzx r14d, byte [r10 + 1]
+    shl r14, 8
+    or rbx, r14
+.L10:
+    cmp rdi, 2
+    jbe strict short .L12
+    movzx r14d, byte [r10 + 2]
+    shl r14, 16
+    or rbx, r14
+.L12:
+    cmp rdi, 3
+    jbe strict short .L14
+    movzx r14d, byte [r10 + 3]
+    shl r14, 24
+    or rbx, r14
+.L14:
+    cmp rdi, 4
+    jbe strict short .L16
+    movzx r14d, byte [r10 + 4]
+    shl r14, 32
+    or rbx, r14
+.L16:
+    cmp rdi, 5
+    jbe strict short .L18
+    movzx r14d, byte [r10 + 5]
+    shl r14, 40
+    or rbx, r14
+.L18:
+    cmp rdi, 6
+    jbe strict short .L20
+    movzx r14d, byte [r10 + 6]
+    shl r14, 48
+    or rbx, r14
+.L20:
+    cmp rdi, 7
+    jbe strict short .L22
+    movzx r14d, byte [r10 + 7]
+    shl r14, 56
+    or rbx, r14
+.L22:
+    cmp rdi, 8
+    jbe strict short .L24
+    movzx r14d, byte [r10 + 8]
+    or rbp, r14
+.L24:
+    cmp rdi, 9
+    jbe strict short .L26
+    movzx r14d, byte [r10 + 9]
+    shl r14, 8
+    or rbp, r14
+.L26:
+    cmp rdi, 10
+    jbe strict short .L28
+    movzx r14d, byte [r10 + 10]
+    shl r14, 16
+    or rbp, r14
+.L28:
+    cmp rdi, 11
+    jbe strict short .L30
+    movzx r14d, byte [r10 + 11]
+    shl r14, 24
+    or rbp, r14
+.L30:
+    cmp rdi, 12
+    jbe strict short .L32
+    movzx r14d, byte [r10 + 12]
+    shl r14, 32
+    or rbp, r14
+.L32:
+    cmp rdi, 13
+    jbe strict short .L34
+    movzx r14d, byte [r10 + 13]
+    shl r14, 40
+    or rbp, r14
+.L34:
+    cmp rdi, 14
+    jbe strict short .L36
+    movzx r14d, byte [r10 + 14]
+    shl r14, 48
+    or rbp, r14
+.L36:
+    cmp rdi, 15
+    jbe strict short .L38
+    movzx r14d, byte [r10 + 15]
+    shl r14, 56
+    or rbp, r14
+.L38:
+    cmp rdi, 16
+    jbe strict short .L40
+    movzx r14d, byte [r10 + 16]
+    or r12, r14
+.L40:
+    cmp rdi, 17
+    jbe strict short .L42
+    movzx r14d, byte [r10 + 17]
+    shl r14, 8
+    or r12, r14
+.L42:
+    cmp rdi, 18
+    jbe strict short .L44
+    movzx r14d, byte [r10 + 18]
+    shl r14, 16
+    or r12, r14
+.L44:
+    cmp rdi, 19
+    jbe strict short .L46
+    movzx r14d, byte [r10 + 19]
+    shl r14, 24
+    or r12, r14
+.L46:
+    cmp rdi, 20
+    jbe strict short .L48
+    movzx r14d, byte [r10 + 20]
+    shl r14, 32
+    or r12, r14
+.L48:
+    cmp rdi, 21
+    jbe strict short .L50
+    movzx r14d, byte [r10 + 21]
+    shl r14, 40
+    or r12, r14
+.L50:
+    cmp rdi, 22
+    jbe strict short .L52
+    movzx r14d, byte [r10 + 22]
+    shl r14, 48
+    or r12, r14
+.L52:
+    cmp rdi, 23
+    jbe strict short .L54
+    movzx r14d, byte [r10 + 23]
+    shl r14, 56
+    or r12, r14
+.L54:
+    cmp rdi, 24
+    jbe strict short .L56
+    movzx r14d, byte [r10 + 24]
+    or r13, r14
+.L56:
+    cmp rdi, 25
+    jbe strict short .L58
+    movzx r14d, byte [r10 + 25]
+    shl r14, 8
+    or r13, r14
+.L58:
+    cmp rdi, 26
+    jbe strict short .L60
+    movzx r14d, byte [r10 + 26]
+    shl r14, 16
+    or r13, r14
+.L60:
+    cmp rdi, 27
+    jbe strict short .L62
+    movzx r14d, byte [r10 + 27]
+    shl r14, 24
+    or r13, r14
+.L62:
+    cmp rdi, 28
+    jbe strict short .L64
+    movzx r14d, byte [r10 + 28]
+    shl r14, 32
+    or r13, r14
+.L64:
+    cmp rdi, 29
+    jbe strict short .L66
+    movzx r14d, byte [r10 + 29]
+    shl r14, 40
+    or r13, r14
+.L66:
+    cmp rdi, 30
+    jbe strict short .L68
+    movzx r10d, byte [r10 + 30]
+    shl r10, 48
+    or r13, r10
+.L68:
+    movq xmm0, rbx
+    movq xmm2, rbp
+    punpcklqdq xmm0, xmm2
+    movq xmm2, r12
+    movq xmm3, r13
+    punpcklqdq xmm2, xmm3
+    movdqa xmm3, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm0
+    movdqa xmm5, xmm3
+    aesenc xmm5, xmm2
+.L6:
+    mov r10, qword [rsp]
+    cmp r10, 32
+    jb strict near .L71
+    db 0x66, 0x90
+.L70:
+    movdqa xmm0, xmm10
+    pxor xmm0, xmm6
+    movdqa xmm2, xmm7
+    pand xmm2, xmm8
+    pxor xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm9
+    movdqa xmm3, xmm10
+    pand xmm3, xmm1
+    pxor xmm2, xmm3
+    movdqu xmm3, [rdx]
+    pxor xmm3, xmm0
+    movdqu xmm0, [rdx + 16]
+    pxor xmm0, xmm2
+    movdqu [rcx], xmm3
+    movdqu [rcx + 16], xmm0
+    movdqa xmm2, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm0
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm0, xmm7
+    aesenc xmm0, xmm8
+    movdqa xmm8, xmm0
+    movdqa xmm0, xmm6
+    aesenc xmm0, xmm7
+    movdqa xmm7, xmm0
+    movdqa xmm0, xmm5
+    aesenc xmm0, xmm6
+    movdqa xmm6, xmm0
+    movdqa xmm0, xmm5
+    pxor xmm0, xmm3
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm0
+    lea rcx, [rcx + 32]
+    lea rdx, [rdx + 32]
+    add r10, -32
+    cmp r10, 32
+    jae strict near .L70
+.L71:
+    cmp r10, 0
+    jbe strict near .L72
+    movdqa xmm0, xmm10
+    pxor xmm0, xmm6
+    movdqa xmm2, xmm7
+    pand xmm2, xmm8
+    pxor xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm9
+    movdqa xmm3, xmm10
+    pand xmm3, xmm1
+    pxor xmm2, xmm3
+    xor edi, edi
+    xor ebx, ebx
+    xor ebp, ebp
+    xor r12d, r12d
+    movq r13, xmm0
+    movdqa xmm3, xmm0
+    punpckhqdq xmm3, xmm0
+    movq r14, xmm3
+    movq r15, xmm2
+    movdqa xmm0, xmm2
+    punpckhqdq xmm0, xmm2
+    movq rax, xmm0
+    cmp r10, 0
+    jbe strict short .L74
+    movzx r8d, byte [rdx]
+    xor r8, r13
+    and r8, 255
+    mov byte [rcx], r8b
+    or rdi, r8
+.L74:
+    cmp r10, 1
+    jbe strict short .L76
+    movzx r8d, byte [rdx + 1]
+    mov rsi, r13
+    shr rsi, 8
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 1], r8b
+    shl r8, 8
+    or rdi, r8
+.L76:
+    cmp r10, 2
+    jbe strict short .L78
+    movzx r8d, byte [rdx + 2]
+    mov rsi, r13
+    shr rsi, 16
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 2], r8b
+    shl r8, 16
+    or rdi, r8
+.L78:
+    cmp r10, 3
+    jbe strict short .L80
+    movzx r8d, byte [rdx + 3]
+    mov rsi, r13
+    shr rsi, 24
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 3], r8b
+    shl r8, 24
+    or rdi, r8
+.L80:
+    cmp r10, 4
+    jbe strict short .L82
+    movzx r8d, byte [rdx + 4]
+    mov rsi, r13
+    shr rsi, 32
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 4], r8b
+    shl r8, 32
+    or rdi, r8
+.L82:
+    cmp r10, 5
+    jbe strict short .L84
+    movzx r8d, byte [rdx + 5]
+    mov rsi, r13
+    shr rsi, 40
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 5], r8b
+    shl r8, 40
+    or rdi, r8
+.L84:
+    cmp r10, 6
+    jbe strict short .L86
+    movzx r8d, byte [rdx + 6]
+    mov rsi, r13
+    shr rsi, 48
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 6], r8b
+    shl r8, 48
+    or rdi, r8
+.L86:
+    cmp r10, 7
+    jbe strict short .L88
+    movzx r8d, byte [rdx + 7]
+    shr r13, 56
+    xor r8, r13
+    and r8, 255
+    mov byte [rcx + 7], r8b
+    shl r8, 56
+    or rdi, r8
+.L88:
+    cmp r10, 8
+    jbe strict short .L90
+    movzx r8d, byte [rdx + 8]
+    xor r8, r14
+    and r8, 255
+    mov byte [rcx + 8], r8b
+    or rbx, r8
+.L90:
+    cmp r10, 9
+    jbe strict short .L92
+    movzx r8d, byte [rdx + 9]
+    mov rsi, r14
+    shr rsi, 8
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 9], r8b
+    shl r8, 8
+    or rbx, r8
+.L92:
+    cmp r10, 10
+    jbe strict short .L94
+    movzx r8d, byte [rdx + 10]
+    mov rsi, r14
+    shr rsi, 16
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 10], r8b
+    shl r8, 16
+    or rbx, r8
+.L94:
+    cmp r10, 11
+    jbe strict short .L96
+    movzx r8d, byte [rdx + 11]
+    mov rsi, r14
+    shr rsi, 24
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 11], r8b
+    shl r8, 24
+    or rbx, r8
+.L96:
+    cmp r10, 12
+    jbe strict short .L98
+    movzx r8d, byte [rdx + 12]
+    mov rsi, r14
+    shr rsi, 32
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 12], r8b
+    shl r8, 32
+    or rbx, r8
+.L98:
+    cmp r10, 13
+    jbe strict short .L100
+    movzx r8d, byte [rdx + 13]
+    mov rsi, r14
+    shr rsi, 40
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 13], r8b
+    shl r8, 40
+    or rbx, r8
+.L100:
+    cmp r10, 14
+    jbe strict short .L102
+    movzx r8d, byte [rdx + 14]
+    mov rsi, r14
+    shr rsi, 48
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 14], r8b
+    shl r8, 48
+    or rbx, r8
+.L102:
+    cmp r10, 15
+    jbe strict short .L104
+    movzx r8d, byte [rdx + 15]
+    shr r14, 56
+    xor r8, r14
+    and r8, 255
+    mov byte [rcx + 15], r8b
+    shl r8, 56
+    or rbx, r8
+.L104:
+    cmp r10, 16
+    jbe strict short .L106
+    movzx r8d, byte [rdx + 16]
+    xor r8, r15
+    and r8, 255
+    mov byte [rcx + 16], r8b
+    or rbp, r8
+.L106:
+    cmp r10, 17
+    jbe strict short .L108
+    movzx r8d, byte [rdx + 17]
+    mov rsi, r15
+    shr rsi, 8
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 17], r8b
+    shl r8, 8
+    or rbp, r8
+.L108:
+    cmp r10, 18
+    jbe strict short .L110
+    movzx r8d, byte [rdx + 18]
+    mov rsi, r15
+    shr rsi, 16
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 18], r8b
+    shl r8, 16
+    or rbp, r8
+.L110:
+    cmp r10, 19
+    jbe strict short .L112
+    movzx r8d, byte [rdx + 19]
+    mov rsi, r15
+    shr rsi, 24
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 19], r8b
+    shl r8, 24
+    or rbp, r8
+.L112:
+    cmp r10, 20
+    jbe strict short .L114
+    movzx r8d, byte [rdx + 20]
+    mov rsi, r15
+    shr rsi, 32
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 20], r8b
+    shl r8, 32
+    or rbp, r8
+.L114:
+    cmp r10, 21
+    jbe strict short .L116
+    movzx r8d, byte [rdx + 21]
+    mov rsi, r15
+    shr rsi, 40
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 21], r8b
+    shl r8, 40
+    or rbp, r8
+.L116:
+    cmp r10, 22
+    jbe strict short .L118
+    movzx r8d, byte [rdx + 22]
+    mov rsi, r15
+    shr rsi, 48
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 22], r8b
+    shl r8, 48
+    or rbp, r8
+.L118:
+    cmp r10, 23
+    jbe strict short .L120
+    movzx r8d, byte [rdx + 23]
+    shr r15, 56
+    xor r8, r15
+    and r8, 255
+    mov byte [rcx + 23], r8b
+    shl r8, 56
+    or rbp, r8
+.L120:
+    cmp r10, 24
+    jbe strict short .L122
+    movzx r8d, byte [rdx + 24]
+    xor r8, rax
+    and r8, 255
+    mov byte [rcx + 24], r8b
+    or r12, r8
+.L122:
+    cmp r10, 25
+    jbe strict short .L124
+    movzx r8d, byte [rdx + 25]
+    mov rsi, rax
+    shr rsi, 8
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 25], r8b
+    shl r8, 8
+    or r12, r8
+.L124:
+    cmp r10, 26
+    jbe strict short .L126
+    movzx r8d, byte [rdx + 26]
+    mov rsi, rax
+    shr rsi, 16
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 26], r8b
+    shl r8, 16
+    or r12, r8
+.L126:
+    cmp r10, 27
+    jbe strict short .L128
+    movzx r8d, byte [rdx + 27]
+    mov rsi, rax
+    shr rsi, 24
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 27], r8b
+    shl r8, 24
+    or r12, r8
+.L128:
+    cmp r10, 28
+    jbe strict short .L130
+    movzx r8d, byte [rdx + 28]
+    mov rsi, rax
+    shr rsi, 32
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 28], r8b
+    shl r8, 32
+    or r12, r8
+.L130:
+    cmp r10, 29
+    jbe strict short .L132
+    movzx r8d, byte [rdx + 29]
+    mov rsi, rax
+    shr rsi, 40
+    xor r8, rsi
+    and r8, 255
+    mov byte [rcx + 29], r8b
+    shl r8, 40
+    or r12, r8
+.L132:
+    cmp r10, 30
+    jbe strict short .L134
+    movzx edx, byte [rdx + 30]
+    shr rax, 48
+    xor rdx, rax
+    and rdx, 255
+    mov byte [rcx + 30], dl
+    shl rdx, 48
+    or r12, rdx
+.L134:
+    movq xmm0, rdi
+    movq xmm2, rbx
+    punpcklqdq xmm0, xmm2
+    movq xmm2, rbp
+    movq xmm3, r12
+    punpcklqdq xmm2, xmm3
+    movdqa xmm3, xmm1
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm1
+    movdqa xmm1, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm4
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm4
+    pxor xmm11, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm11
+    movdqa xmm2, xmm7
+    aesenc xmm2, xmm8
+    movdqa xmm8, xmm2
+    movdqa xmm2, xmm6
+    aesenc xmm2, xmm7
+    movdqa xmm7, xmm2
+    movdqa xmm2, xmm5
+    aesenc xmm2, xmm6
+    movdqa xmm6, xmm2
+    movdqa xmm2, xmm5
+    pxor xmm2, xmm0
+    movdqa xmm5, xmm3
+    aesenc xmm5, xmm2
+.L72:
+    mov rax, qword [rsp + 64]
+    shl rax, 3
+    mov rcx, qword [rsp]
+    shl rcx, 3
+    movq xmm0, rax
+    movq xmm2, rcx
+    punpcklqdq xmm0, xmm2
+    movdqa xmm2, xmm7
+    pxor xmm2, xmm0
+    xor eax, eax
+    cmp eax, 7
+    jae strict near .L137
+.L136:
+    movdqa xmm0, xmm1
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm1
+    movdqa xmm1, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm4
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm4
+    pxor xmm3, xmm2
+    movdqa xmm4, xmm8
+    aesenc xmm4, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm6
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm6
+    movdqa xmm6, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm0
+    aesenc xmm5, xmm3
+    add rax, 1
+    cmp eax, 7
+    jb strict near .L136
+.L137:
+    movdqa xmm0, xmm5
+    pxor xmm0, xmm6
+    pxor xmm0, xmm7
+    pxor xmm0, xmm8
+    pxor xmm0, xmm4
+    pxor xmm0, xmm9
+    pxor xmm0, xmm10
+    pxor xmm5, xmm6
+    pxor xmm5, xmm7
+    pxor xmm5, xmm8
+    pxor xmm4, xmm9
+    pxor xmm4, xmm10
+    pxor xmm4, xmm1
+    movq rax, xmm0
+    mov rcx, qword [r9]
+    xor rax, rcx
+    movdqa xmm1, xmm0
+    punpckhqdq xmm1, xmm0
+    movq rcx, xmm1
+    mov rdx, qword [r9 + 8]
+    xor rcx, rdx
+    or rax, rcx
+    mov r11, [rsp + 32]
+    cmp r11d, 32
+    jne strict short .L138
+    movq rax, xmm5
+    mov rcx, qword [r9]
+    xor rax, rcx
+    movdqa xmm0, xmm5
+    punpckhqdq xmm0, xmm5
+    movq rcx, xmm0
+    mov rdx, qword [r9 + 8]
+    xor rcx, rdx
+    or rax, rcx
+    movq rcx, xmm4
+    mov rdx, qword [r9 + 16]
+    xor rcx, rdx
+    or rax, rcx
+    movdqa xmm0, xmm4
+    punpckhqdq xmm0, xmm4
+    movq rcx, xmm0
+    mov rdx, qword [r9 + 24]
+    xor rcx, rdx
+    or rax, rcx
+.L138:
+    mov rcx, rax
+    xor edx, edx
+    sub rdx, rax
+    or rcx, rdx
+    shr rcx, 63
+    xor rcx, 1
+    mov rax, rcx
+    movdqu xmm6, [rsp + 96]
+    movdqu xmm7, [rsp + 112]
+    movdqu xmm8, [rsp + 128]
+    movdqu xmm9, [rsp + 144]
+    movdqu xmm10, [rsp + 160]
+    movdqu xmm11, [rsp + 176]
+    add rsp, 200
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+global nvol_aegis128l_encrypt
+nvol_aegis128l_encrypt:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 152
+    mov qword [rsp + 72], rcx
+    mov qword [rsp + 104], rdx
+    mov ebx, r8d
+    mov rbp, r9
+    mov r12, qword [rsp + 256]
+    mov r13, qword [rsp + 264]
+    mov r14, qword [rsp + 272]
+    mov r15, qword [rsp + 280]
+    mov rdi, qword [rsp + 288]
+    cmp ebx, 16
+    je strict short .L2
+    cmp ebx, 32
+    je strict short .L2
+    mov eax, 1
+    jmp strict short .L1
+.L2:
+    call nvol_cpu_aes
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short .L4
+    mov eax, 2
+    jmp strict short .L1
+.L4:
+    xor esi, esi
+    mov rcx, qword [rsp + 72]
+    mov rdx, rbp
+    mov r8, r12
+    mov r9, qword [rsp + 104]
+    mov qword [rsp + 32], rbx
+    mov qword [rsp + 40], r13
+    mov qword [rsp + 48], r14
+    mov qword [rsp + 56], r15
+    mov qword [rsp + 64], rdi
+    call nvol_aegis128l_enc_aes
+    mov rsi, rax
+.L1:
+    add rsp, 152
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aegis128l_decrypt
+nvol_aegis128l_decrypt:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 120
+    mov rsi, rcx
+    mov rdi, rdx
+    mov rbx, r8
+    mov rbp, r9
+    mov r12d, dword [rsp + 224]
+    mov r13, qword [rsp + 232]
+    mov r14, qword [rsp + 240]
+    mov r15, qword [rsp + 248]
+    mov r11, qword [rsp + 256]
+    mov [rsp + 72], r11
+    call nvol_cpu_aes
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short .L2
+    mov eax, 2
+    jmp strict near .L1
+.L2:
+    xor eax, eax
+    cmp r12d, 16
+    je strict short .L6
+    cmp r12d, 32
+    jne strict short .L4
+.L6:
+    mov rcx, rsi
+    mov rdx, rdi
+    mov r8, rbx
+    mov r9, rbp
+    mov qword [rsp + 32], r12
+    mov qword [rsp + 40], r13
+    mov qword [rsp + 48], r14
+    mov qword [rsp + 56], r15
+    mov r11, [rsp + 72]
+    mov qword [rsp + 64], r11
+    call nvol_aegis128l_dec_aes
+.L4:
+    xor ecx, ecx
+    sub rcx, rax
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    cmp r9, rbx
+    ja strict short .L8
+    db 0xf, 0x1f, 0x40, 0x0
+.L7:
+    mov r9, qword [rsi + r8]
+    and r9, rcx
+    mov qword [rsi + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rbx
+    jbe strict short .L7
+.L8:
+    cmp r8, rbx
+    jae strict short .L10
+    db 0xf, 0x1f, 0x0
+.L9:
+    movzx ecx, byte [rsi + r8]
+    and rcx, rdx
+    mov byte [rsi + r8], cl
+    add r8, 1
+    cmp r8, rbx
+    jb strict short .L9
+.L10:
+    xor rax, 1
+.L1:
+    add rsp, 120
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_aegis256_enc_aes
+nvol_aegis256_enc_aes:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    sub rsp, 104
+    movdqu [rsp], xmm6
+    movdqu [rsp + 16], xmm7
+    movdqu [rsp + 32], xmm8
+    movdqu [rsp + 48], xmm9
+    movdqu [rsp + 64], xmm10
+    movdqu [rsp + 80], xmm11
+    mov eax, dword [rsp + 176]
+    mov r10, qword [rsp + 184]
+    mov r11, qword [rsp + 192]
+    mov rsi, qword [rsp + 200]
+    mov rdi, qword [rsp + 208]
+    mov rbx, 939006032783409408
+    mov rbp, 7095959494080274965
+    movq xmm0, rbx
+    movq xmm1, rbp
+    punpcklqdq xmm0, xmm1
+    mov rbx, 17379323261880909275
+    mov rbp, 15936186788086878496
+    movq xmm1, rbx
+    movq xmm2, rbp
+    punpcklqdq xmm1, xmm2
+    movdqu xmm2, [rdi]
+    movdqu xmm3, [rdi + 16]
+    movdqu xmm4, [rsi]
+    movdqu xmm5, [rsi + 16]
+    movdqa xmm6, xmm2
+    pxor xmm6, xmm4
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm5
+    movdqa xmm5, xmm6
+    movdqa xmm7, xmm4
+    movdqa xmm8, xmm1
+    movdqa xmm9, xmm0
+    movdqa xmm10, xmm2
+    pxor xmm10, xmm0
+    movdqa xmm0, xmm3
+    pxor xmm0, xmm1
+    xor esi, esi
+    cmp esi, 4
+    jae strict near .L3
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+.L2:
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm3
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm6
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm4
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    add rsi, 1
+    cmp esi, 4
+    jb strict near .L2
+.L3:
+    mov rsi, r11
+    cmp rsi, 16
+    jb strict short .L5
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+.L4:
+    movdqu xmm1, [r10]
+    movdqa xmm2, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm1
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm3
+    lea r10, [r10 + 16]
+    add rsi, -16
+    cmp rsi, 16
+    jae strict short .L4
+.L5:
+    cmp rsi, 0
+    jbe strict near .L6
+    xor edi, edi
+    xor ebx, ebx
+    cmp rsi, 0
+    jbe strict short .L8
+    movzx ebp, byte [r10]
+    or rdi, rbp
+.L8:
+    cmp rsi, 1
+    jbe strict short .L10
+    movzx ebp, byte [r10 + 1]
+    shl rbp, 8
+    or rdi, rbp
+.L10:
+    cmp rsi, 2
+    jbe strict short .L12
+    movzx ebp, byte [r10 + 2]
+    shl rbp, 16
+    or rdi, rbp
+.L12:
+    cmp rsi, 3
+    jbe strict short .L14
+    movzx ebp, byte [r10 + 3]
+    shl rbp, 24
+    or rdi, rbp
+.L14:
+    cmp rsi, 4
+    jbe strict short .L16
+    movzx ebp, byte [r10 + 4]
+    shl rbp, 32
+    or rdi, rbp
+.L16:
+    cmp rsi, 5
+    jbe strict short .L18
+    movzx ebp, byte [r10 + 5]
+    shl rbp, 40
+    or rdi, rbp
+.L18:
+    cmp rsi, 6
+    jbe strict short .L20
+    movzx ebp, byte [r10 + 6]
+    shl rbp, 48
+    or rdi, rbp
+.L20:
+    cmp rsi, 7
+    jbe strict short .L22
+    movzx ebp, byte [r10 + 7]
+    shl rbp, 56
+    or rdi, rbp
+.L22:
+    cmp rsi, 8
+    jbe strict short .L24
+    movzx ebp, byte [r10 + 8]
+    or rbx, rbp
+.L24:
+    cmp rsi, 9
+    jbe strict short .L26
+    movzx ebp, byte [r10 + 9]
+    shl rbp, 8
+    or rbx, rbp
+.L26:
+    cmp rsi, 10
+    jbe strict short .L28
+    movzx ebp, byte [r10 + 10]
+    shl rbp, 16
+    or rbx, rbp
+.L28:
+    cmp rsi, 11
+    jbe strict short .L30
+    movzx ebp, byte [r10 + 11]
+    shl rbp, 24
+    or rbx, rbp
+.L30:
+    cmp rsi, 12
+    jbe strict short .L32
+    movzx ebp, byte [r10 + 12]
+    shl rbp, 32
+    or rbx, rbp
+.L32:
+    cmp rsi, 13
+    jbe strict short .L34
+    movzx ebp, byte [r10 + 13]
+    shl rbp, 40
+    or rbx, rbp
+.L34:
+    cmp rsi, 14
+    jbe strict short .L36
+    movzx r10d, byte [r10 + 14]
+    shl r10, 48
+    or rbx, r10
+.L36:
+    movq xmm1, rdi
+    movq xmm2, rbx
+    punpcklqdq xmm1, xmm2
+    movdqa xmm2, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm1
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm3
+.L6:
+    mov r10, r8
+    cmp r10, 16
+    jb strict near .L39
+    db 0x90
+.L38:
+    movdqa xmm1, xmm7
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    movdqa xmm2, xmm8
+    pand xmm2, xmm9
+    pxor xmm1, xmm2
+    movdqu xmm2, [rdx]
+    movdqa xmm3, xmm2
+    pxor xmm3, xmm1
+    movdqu [rcx], xmm3
+    movdqa xmm1, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm3
+    lea rcx, [rcx + 16]
+    lea rdx, [rdx + 16]
+    add r10, -16
+    cmp r10, 16
+    jae strict near .L38
+.L39:
+    cmp r10, 0
+    jbe strict near .L40
+    movdqa xmm1, xmm7
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    movdqa xmm2, xmm8
+    pand xmm2, xmm9
+    pxor xmm1, xmm2
+    xor esi, esi
+    xor edi, edi
+    cmp r10, 0
+    jbe strict short .L42
+    movzx ebx, byte [rdx]
+    or rsi, rbx
+.L42:
+    cmp r10, 1
+    jbe strict short .L44
+    movzx ebx, byte [rdx + 1]
+    shl rbx, 8
+    or rsi, rbx
+.L44:
+    cmp r10, 2
+    jbe strict short .L46
+    movzx ebx, byte [rdx + 2]
+    shl rbx, 16
+    or rsi, rbx
+.L46:
+    cmp r10, 3
+    jbe strict short .L48
+    movzx ebx, byte [rdx + 3]
+    shl rbx, 24
+    or rsi, rbx
+.L48:
+    cmp r10, 4
+    jbe strict short .L50
+    movzx ebx, byte [rdx + 4]
+    shl rbx, 32
+    or rsi, rbx
+.L50:
+    cmp r10, 5
+    jbe strict short .L52
+    movzx ebx, byte [rdx + 5]
+    shl rbx, 40
+    or rsi, rbx
+.L52:
+    cmp r10, 6
+    jbe strict short .L54
+    movzx ebx, byte [rdx + 6]
+    shl rbx, 48
+    or rsi, rbx
+.L54:
+    cmp r10, 7
+    jbe strict short .L56
+    movzx ebx, byte [rdx + 7]
+    shl rbx, 56
+    or rsi, rbx
+.L56:
+    cmp r10, 8
+    jbe strict short .L58
+    movzx ebx, byte [rdx + 8]
+    or rdi, rbx
+.L58:
+    cmp r10, 9
+    jbe strict short .L60
+    movzx ebx, byte [rdx + 9]
+    shl rbx, 8
+    or rdi, rbx
+.L60:
+    cmp r10, 10
+    jbe strict short .L62
+    movzx ebx, byte [rdx + 10]
+    shl rbx, 16
+    or rdi, rbx
+.L62:
+    cmp r10, 11
+    jbe strict short .L64
+    movzx ebx, byte [rdx + 11]
+    shl rbx, 24
+    or rdi, rbx
+.L64:
+    cmp r10, 12
+    jbe strict short .L66
+    movzx ebx, byte [rdx + 12]
+    shl rbx, 32
+    or rdi, rbx
+.L66:
+    cmp r10, 13
+    jbe strict short .L68
+    movzx ebx, byte [rdx + 13]
+    shl rbx, 40
+    or rdi, rbx
+.L68:
+    cmp r10, 14
+    jbe strict short .L70
+    movzx edx, byte [rdx + 14]
+    shl rdx, 48
+    or rdi, rdx
+.L70:
+    movq xmm2, rsi
+    movq xmm3, rdi
+    punpcklqdq xmm2, xmm3
+    movdqa xmm3, xmm2
+    pxor xmm3, xmm1
+    movq rdx, xmm3
+    movdqa xmm3, xmm2
+    pxor xmm3, xmm1
+    movdqa xmm1, xmm3
+    punpckhqdq xmm1, xmm3
+    movq rsi, xmm1
+    cmp r10, 0
+    jbe strict short .L72
+    mov rdi, rdx
+    and rdi, 255
+    mov byte [rcx], dil
+.L72:
+    cmp r10, 1
+    jbe strict short .L74
+    mov rdi, rdx
+    shr rdi, 8
+    and rdi, 255
+    mov byte [rcx + 1], dil
+.L74:
+    cmp r10, 2
+    jbe strict short .L76
+    mov rdi, rdx
+    shr rdi, 16
+    and rdi, 255
+    mov byte [rcx + 2], dil
+.L76:
+    cmp r10, 3
+    jbe strict short .L78
+    mov rdi, rdx
+    shr rdi, 24
+    and rdi, 255
+    mov byte [rcx + 3], dil
+.L78:
+    cmp r10, 4
+    jbe strict short .L80
+    mov rdi, rdx
+    shr rdi, 32
+    and rdi, 255
+    mov byte [rcx + 4], dil
+.L80:
+    cmp r10, 5
+    jbe strict short .L82
+    mov rdi, rdx
+    shr rdi, 40
+    and rdi, 255
+    mov byte [rcx + 5], dil
+.L82:
+    cmp r10, 6
+    jbe strict short .L84
+    mov rdi, rdx
+    shr rdi, 48
+    and rdi, 255
+    mov byte [rcx + 6], dil
+.L84:
+    cmp r10, 7
+    jbe strict short .L86
+    shr rdx, 56
+    and rdx, 255
+    mov byte [rcx + 7], dl
+.L86:
+    cmp r10, 8
+    jbe strict short .L88
+    mov rdx, rsi
+    and rdx, 255
+    mov byte [rcx + 8], dl
+.L88:
+    cmp r10, 9
+    jbe strict short .L90
+    mov rdx, rsi
+    shr rdx, 8
+    and rdx, 255
+    mov byte [rcx + 9], dl
+.L90:
+    cmp r10, 10
+    jbe strict short .L92
+    mov rdx, rsi
+    shr rdx, 16
+    and rdx, 255
+    mov byte [rcx + 10], dl
+.L92:
+    cmp r10, 11
+    jbe strict short .L94
+    mov rdx, rsi
+    shr rdx, 24
+    and rdx, 255
+    mov byte [rcx + 11], dl
+.L94:
+    cmp r10, 12
+    jbe strict short .L96
+    mov rdx, rsi
+    shr rdx, 32
+    and rdx, 255
+    mov byte [rcx + 12], dl
+.L96:
+    cmp r10, 13
+    jbe strict short .L98
+    mov rdx, rsi
+    shr rdx, 40
+    and rdx, 255
+    mov byte [rcx + 13], dl
+.L98:
+    cmp r10, 14
+    jbe strict short .L100
+    shr rsi, 48
+    and rsi, 255
+    mov byte [rcx + 14], sil
+.L100:
+    movdqa xmm1, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm3
+.L40:
+    shl r11, 3
+    shl r8, 3
+    movq xmm1, r11
+    movq xmm2, r8
+    punpcklqdq xmm1, xmm2
+    movdqa xmm2, xmm9
+    pxor xmm2, xmm1
+    xor ecx, ecx
+    cmp ecx, 7
+    jae strict short .L103
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+.L102:
+    movdqa xmm1, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm3
+    add rcx, 1
+    cmp ecx, 7
+    jb strict short .L102
+.L103:
+    movdqa xmm1, xmm5
+    pxor xmm1, xmm7
+    pxor xmm1, xmm8
+    pxor xmm1, xmm9
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    pxor xmm5, xmm7
+    pxor xmm5, xmm8
+    pxor xmm9, xmm10
+    pxor xmm9, xmm0
+    cmp eax, 16
+    jne strict short .L104
+    movdqu [r9], xmm1
+    xor eax, eax
+    jmp strict short .L1
+.L104:
+    movdqu [r9], xmm5
+    movdqu [r9 + 16], xmm9
+    xor eax, eax
+.L1:
+    movdqu xmm6, [rsp]
+    movdqu xmm7, [rsp + 16]
+    movdqu xmm8, [rsp + 32]
+    movdqu xmm9, [rsp + 48]
+    movdqu xmm10, [rsp + 64]
+    movdqu xmm11, [rsp + 80]
+    add rsp, 104
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_aegis256_dec_aes
+nvol_aegis256_dec_aes:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    sub rsp, 104
+    movdqu [rsp], xmm6
+    movdqu [rsp + 16], xmm7
+    movdqu [rsp + 32], xmm8
+    movdqu [rsp + 48], xmm9
+    movdqu [rsp + 64], xmm10
+    movdqu [rsp + 80], xmm11
+    mov eax, dword [rsp + 192]
+    mov r10, qword [rsp + 200]
+    mov r11, qword [rsp + 208]
+    mov rsi, qword [rsp + 216]
+    mov rdi, qword [rsp + 224]
+    mov rbx, 939006032783409408
+    mov rbp, 7095959494080274965
+    movq xmm0, rbx
+    movq xmm1, rbp
+    punpcklqdq xmm0, xmm1
+    mov rbx, 17379323261880909275
+    mov rbp, 15936186788086878496
+    movq xmm1, rbx
+    movq xmm2, rbp
+    punpcklqdq xmm1, xmm2
+    movdqu xmm2, [rdi]
+    movdqu xmm3, [rdi + 16]
+    movdqu xmm4, [rsi]
+    movdqu xmm5, [rsi + 16]
+    movdqa xmm6, xmm2
+    pxor xmm6, xmm4
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm5
+    movdqa xmm5, xmm6
+    movdqa xmm7, xmm4
+    movdqa xmm8, xmm1
+    movdqa xmm9, xmm0
+    movdqa xmm10, xmm2
+    pxor xmm10, xmm0
+    movdqa xmm0, xmm3
+    pxor xmm0, xmm1
+    xor esi, esi
+    cmp esi, 4
+    jae strict near .L3
+    db 0x90
+.L2:
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm3
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm6
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    movdqa xmm1, xmm0
+    movdqa xmm11, xmm10
+    aesenc xmm11, xmm0
+    movdqa xmm0, xmm11
+    movdqa xmm11, xmm9
+    aesenc xmm11, xmm10
+    movdqa xmm10, xmm11
+    movdqa xmm11, xmm8
+    aesenc xmm11, xmm9
+    movdqa xmm9, xmm11
+    movdqa xmm11, xmm7
+    aesenc xmm11, xmm8
+    movdqa xmm8, xmm11
+    movdqa xmm11, xmm5
+    aesenc xmm11, xmm7
+    movdqa xmm7, xmm11
+    movdqa xmm11, xmm5
+    pxor xmm11, xmm4
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm11
+    add rsi, 1
+    cmp esi, 4
+    jb strict near .L2
+.L3:
+    mov rsi, r11
+    cmp rsi, 16
+    jb strict short .L5
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+.L4:
+    movdqu xmm1, [r10]
+    movdqa xmm2, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm1
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm3
+    lea r10, [r10 + 16]
+    add rsi, -16
+    cmp rsi, 16
+    jae strict short .L4
+.L5:
+    cmp rsi, 0
+    jbe strict near .L6
+    xor edi, edi
+    xor ebx, ebx
+    cmp rsi, 0
+    jbe strict short .L8
+    movzx ebp, byte [r10]
+    or rdi, rbp
+.L8:
+    cmp rsi, 1
+    jbe strict short .L10
+    movzx ebp, byte [r10 + 1]
+    shl rbp, 8
+    or rdi, rbp
+.L10:
+    cmp rsi, 2
+    jbe strict short .L12
+    movzx ebp, byte [r10 + 2]
+    shl rbp, 16
+    or rdi, rbp
+.L12:
+    cmp rsi, 3
+    jbe strict short .L14
+    movzx ebp, byte [r10 + 3]
+    shl rbp, 24
+    or rdi, rbp
+.L14:
+    cmp rsi, 4
+    jbe strict short .L16
+    movzx ebp, byte [r10 + 4]
+    shl rbp, 32
+    or rdi, rbp
+.L16:
+    cmp rsi, 5
+    jbe strict short .L18
+    movzx ebp, byte [r10 + 5]
+    shl rbp, 40
+    or rdi, rbp
+.L18:
+    cmp rsi, 6
+    jbe strict short .L20
+    movzx ebp, byte [r10 + 6]
+    shl rbp, 48
+    or rdi, rbp
+.L20:
+    cmp rsi, 7
+    jbe strict short .L22
+    movzx ebp, byte [r10 + 7]
+    shl rbp, 56
+    or rdi, rbp
+.L22:
+    cmp rsi, 8
+    jbe strict short .L24
+    movzx ebp, byte [r10 + 8]
+    or rbx, rbp
+.L24:
+    cmp rsi, 9
+    jbe strict short .L26
+    movzx ebp, byte [r10 + 9]
+    shl rbp, 8
+    or rbx, rbp
+.L26:
+    cmp rsi, 10
+    jbe strict short .L28
+    movzx ebp, byte [r10 + 10]
+    shl rbp, 16
+    or rbx, rbp
+.L28:
+    cmp rsi, 11
+    jbe strict short .L30
+    movzx ebp, byte [r10 + 11]
+    shl rbp, 24
+    or rbx, rbp
+.L30:
+    cmp rsi, 12
+    jbe strict short .L32
+    movzx ebp, byte [r10 + 12]
+    shl rbp, 32
+    or rbx, rbp
+.L32:
+    cmp rsi, 13
+    jbe strict short .L34
+    movzx ebp, byte [r10 + 13]
+    shl rbp, 40
+    or rbx, rbp
+.L34:
+    cmp rsi, 14
+    jbe strict short .L36
+    movzx r10d, byte [r10 + 14]
+    shl r10, 48
+    or rbx, r10
+.L36:
+    movq xmm1, rdi
+    movq xmm2, rbx
+    punpcklqdq xmm1, xmm2
+    movdqa xmm2, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm1
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm3
+.L6:
+    mov r10, r8
+    cmp r10, 16
+    jb strict near .L39
+    db 0x90
+.L38:
+    movdqa xmm1, xmm7
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    movdqa xmm2, xmm8
+    pand xmm2, xmm9
+    pxor xmm1, xmm2
+    movdqu xmm2, [rdx]
+    pxor xmm2, xmm1
+    movdqu [rcx], xmm2
+    movdqa xmm1, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm3
+    lea rcx, [rcx + 16]
+    lea rdx, [rdx + 16]
+    add r10, -16
+    cmp r10, 16
+    jae strict near .L38
+.L39:
+    cmp r10, 0
+    jbe strict near .L40
+    movdqa xmm1, xmm7
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    movdqa xmm2, xmm8
+    pand xmm2, xmm9
+    pxor xmm1, xmm2
+    xor esi, esi
+    xor edi, edi
+    movq rbx, xmm1
+    movdqa xmm2, xmm1
+    punpckhqdq xmm2, xmm1
+    movq rbp, xmm2
+    cmp r10, 0
+    jbe strict short .L42
+    movzx r12d, byte [rdx]
+    xor r12, rbx
+    and r12, 255
+    mov byte [rcx], r12b
+    or rsi, r12
+.L42:
+    cmp r10, 1
+    jbe strict short .L44
+    movzx r12d, byte [rdx + 1]
+    mov r13, rbx
+    shr r13, 8
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 1], r12b
+    shl r12, 8
+    or rsi, r12
+.L44:
+    cmp r10, 2
+    jbe strict short .L46
+    movzx r12d, byte [rdx + 2]
+    mov r13, rbx
+    shr r13, 16
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 2], r12b
+    shl r12, 16
+    or rsi, r12
+.L46:
+    cmp r10, 3
+    jbe strict short .L48
+    movzx r12d, byte [rdx + 3]
+    mov r13, rbx
+    shr r13, 24
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 3], r12b
+    shl r12, 24
+    or rsi, r12
+.L48:
+    cmp r10, 4
+    jbe strict short .L50
+    movzx r12d, byte [rdx + 4]
+    mov r13, rbx
+    shr r13, 32
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 4], r12b
+    shl r12, 32
+    or rsi, r12
+.L50:
+    cmp r10, 5
+    jbe strict short .L52
+    movzx r12d, byte [rdx + 5]
+    mov r13, rbx
+    shr r13, 40
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 5], r12b
+    shl r12, 40
+    or rsi, r12
+.L52:
+    cmp r10, 6
+    jbe strict short .L54
+    movzx r12d, byte [rdx + 6]
+    mov r13, rbx
+    shr r13, 48
+    xor r12, r13
+    and r12, 255
+    mov byte [rcx + 6], r12b
+    shl r12, 48
+    or rsi, r12
+.L54:
+    cmp r10, 7
+    jbe strict short .L56
+    movzx r12d, byte [rdx + 7]
+    shr rbx, 56
+    xor r12, rbx
+    and r12, 255
+    mov byte [rcx + 7], r12b
+    shl r12, 56
+    or rsi, r12
+.L56:
+    cmp r10, 8
+    jbe strict short .L58
+    movzx ebx, byte [rdx + 8]
+    xor rbx, rbp
+    and rbx, 255
+    mov byte [rcx + 8], bl
+    or rdi, rbx
+.L58:
+    cmp r10, 9
+    jbe strict short .L60
+    movzx ebx, byte [rdx + 9]
+    mov r12, rbp
+    shr r12, 8
+    xor rbx, r12
+    and rbx, 255
+    mov byte [rcx + 9], bl
+    shl rbx, 8
+    or rdi, rbx
+.L60:
+    cmp r10, 10
+    jbe strict short .L62
+    movzx ebx, byte [rdx + 10]
+    mov r12, rbp
+    shr r12, 16
+    xor rbx, r12
+    and rbx, 255
+    mov byte [rcx + 10], bl
+    shl rbx, 16
+    or rdi, rbx
+.L62:
+    cmp r10, 11
+    jbe strict short .L64
+    movzx ebx, byte [rdx + 11]
+    mov r12, rbp
+    shr r12, 24
+    xor rbx, r12
+    and rbx, 255
+    mov byte [rcx + 11], bl
+    shl rbx, 24
+    or rdi, rbx
+.L64:
+    cmp r10, 12
+    jbe strict short .L66
+    movzx ebx, byte [rdx + 12]
+    mov r12, rbp
+    shr r12, 32
+    xor rbx, r12
+    and rbx, 255
+    mov byte [rcx + 12], bl
+    shl rbx, 32
+    or rdi, rbx
+.L66:
+    cmp r10, 13
+    jbe strict short .L68
+    movzx ebx, byte [rdx + 13]
+    mov r12, rbp
+    shr r12, 40
+    xor rbx, r12
+    and rbx, 255
+    mov byte [rcx + 13], bl
+    shl rbx, 40
+    or rdi, rbx
+.L68:
+    cmp r10, 14
+    jbe strict short .L70
+    movzx edx, byte [rdx + 14]
+    shr rbp, 48
+    xor rdx, rbp
+    and rdx, 255
+    mov byte [rcx + 14], dl
+    shl rdx, 48
+    or rdi, rdx
+.L70:
+    movq xmm1, rsi
+    movq xmm2, rdi
+    punpcklqdq xmm1, xmm2
+    movdqa xmm2, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm1
+    movdqa xmm5, xmm2
+    aesenc xmm5, xmm3
+.L40:
+    shl r11, 3
+    shl r8, 3
+    movq xmm1, r11
+    movq xmm2, r8
+    punpcklqdq xmm1, xmm2
+    movdqa xmm2, xmm9
+    pxor xmm2, xmm1
+    xor ecx, ecx
+    cmp ecx, 7
+    jae strict short .L73
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+.L72:
+    movdqa xmm1, xmm0
+    movdqa xmm3, xmm10
+    aesenc xmm3, xmm0
+    movdqa xmm0, xmm3
+    movdqa xmm3, xmm9
+    aesenc xmm3, xmm10
+    movdqa xmm10, xmm3
+    movdqa xmm3, xmm8
+    aesenc xmm3, xmm9
+    movdqa xmm9, xmm3
+    movdqa xmm3, xmm7
+    aesenc xmm3, xmm8
+    movdqa xmm8, xmm3
+    movdqa xmm3, xmm5
+    aesenc xmm3, xmm7
+    movdqa xmm7, xmm3
+    movdqa xmm3, xmm5
+    pxor xmm3, xmm2
+    movdqa xmm5, xmm1
+    aesenc xmm5, xmm3
+    add rcx, 1
+    cmp ecx, 7
+    jb strict short .L72
+.L73:
+    movdqa xmm1, xmm5
+    pxor xmm1, xmm7
+    pxor xmm1, xmm8
+    pxor xmm1, xmm9
+    pxor xmm1, xmm10
+    pxor xmm1, xmm0
+    pxor xmm5, xmm7
+    pxor xmm5, xmm8
+    pxor xmm9, xmm10
+    pxor xmm9, xmm0
+    movq rcx, xmm1
+    mov rdx, qword [r9]
+    xor rcx, rdx
+    movdqa xmm0, xmm1
+    punpckhqdq xmm0, xmm1
+    movq rdx, xmm0
+    mov r8, qword [r9 + 8]
+    xor rdx, r8
+    or rcx, rdx
+    cmp eax, 32
+    jne strict short .L74
+    movq rcx, xmm5
+    mov rax, qword [r9]
+    xor rcx, rax
+    movdqa xmm0, xmm5
+    punpckhqdq xmm0, xmm5
+    movq rax, xmm0
+    mov rdx, qword [r9 + 8]
+    xor rax, rdx
+    or rcx, rax
+    movq rax, xmm9
+    mov rdx, qword [r9 + 16]
+    xor rax, rdx
+    or rcx, rax
+    movdqa xmm0, xmm9
+    punpckhqdq xmm0, xmm9
+    movq rax, xmm0
+    mov rdx, qword [r9 + 24]
+    xor rax, rdx
+    or rcx, rax
+.L74:
+    mov rax, rcx
+    xor edx, edx
+    sub rdx, rcx
+    or rax, rdx
+    shr rax, 63
+    xor rax, 1
+    movdqu xmm6, [rsp]
+    movdqu xmm7, [rsp + 16]
+    movdqu xmm8, [rsp + 32]
+    movdqu xmm9, [rsp + 48]
+    movdqu xmm10, [rsp + 64]
+    movdqu xmm11, [rsp + 80]
+    add rsp, 104
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aegis256_encrypt
+nvol_aegis256_encrypt:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 152
+    mov qword [rsp + 72], rcx
+    mov qword [rsp + 104], rdx
+    mov ebx, r8d
+    mov rbp, r9
+    mov r12, qword [rsp + 256]
+    mov r13, qword [rsp + 264]
+    mov r14, qword [rsp + 272]
+    mov r15, qword [rsp + 280]
+    mov rdi, qword [rsp + 288]
+    cmp ebx, 16
+    je strict short .L2
+    cmp ebx, 32
+    je strict short .L2
+    mov eax, 1
+    jmp strict short .L1
+.L2:
+    call nvol_cpu_aes
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short .L4
+    mov eax, 2
+    jmp strict short .L1
+.L4:
+    xor esi, esi
+    mov rcx, qword [rsp + 72]
+    mov rdx, rbp
+    mov r8, r12
+    mov r9, qword [rsp + 104]
+    mov qword [rsp + 32], rbx
+    mov qword [rsp + 40], r13
+    mov qword [rsp + 48], r14
+    mov qword [rsp + 56], r15
+    mov qword [rsp + 64], rdi
+    call nvol_aegis256_enc_aes
+    mov rsi, rax
+.L1:
+    add rsp, 152
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aegis256_decrypt
+nvol_aegis256_decrypt:
+    push rbx
+    push rbp
+    push rdi
+    push rsi
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 120
+    mov rsi, rcx
+    mov rdi, rdx
+    mov rbx, r8
+    mov rbp, r9
+    mov r12d, dword [rsp + 224]
+    mov r13, qword [rsp + 232]
+    mov r14, qword [rsp + 240]
+    mov r15, qword [rsp + 248]
+    mov r11, qword [rsp + 256]
+    mov [rsp + 72], r11
+    call nvol_cpu_aes
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short .L2
+    mov eax, 2
+    jmp strict near .L1
+.L2:
+    xor eax, eax
+    cmp r12d, 16
+    je strict short .L6
+    cmp r12d, 32
+    jne strict short .L4
+.L6:
+    mov rcx, rsi
+    mov rdx, rdi
+    mov r8, rbx
+    mov r9, rbp
+    mov qword [rsp + 32], r12
+    mov qword [rsp + 40], r13
+    mov qword [rsp + 48], r14
+    mov qword [rsp + 56], r15
+    mov r11, [rsp + 72]
+    mov qword [rsp + 64], r11
+    call nvol_aegis256_dec_aes
+.L4:
+    xor ecx, ecx
+    sub rcx, rax
+    mov rdx, rcx
+    and rdx, 255
+    xor r8d, r8d
+    lea r9, [r8 + 8]
+    cmp r9, rbx
+    ja strict short .L8
+    db 0xf, 0x1f, 0x40, 0x0
+.L7:
+    mov r9, qword [rsi + r8]
+    and r9, rcx
+    mov qword [rsi + r8], r9
+    lea r8, [r8 + 8]
+    lea r9, [r8 + 8]
+    cmp r9, rbx
+    jbe strict short .L7
+.L8:
+    cmp r8, rbx
+    jae strict short .L10
+    db 0xf, 0x1f, 0x0
+.L9:
+    movzx ecx, byte [rsi + r8]
+    and rcx, rdx
+    mov byte [rsi + r8], cl
+    add r8, 1
+    cmp r8, rbx
+    jb strict short .L9
+.L10:
+    xor rax, 1
+.L1:
+    add rsp, 120
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+.unwind_end:
+
 align 8
 nvol_fntbl_teddy:
     dd nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy
@@ -116540,6 +119958,30 @@ nvol_unwind_nvol_aes256xts_encrypt:
 align 4, db 0
 nvol_unwind_nvol_aes256xts_decrypt:
     db 1, 12, 7, 0, 12, 98, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
+align 4, db 0
+nvol_unwind_nvol_aegis128l_enc_aes:
+    db 1, 58, 21, 0, 58, 200, 6, 0, 51, 184, 5, 0, 44, 168, 4, 0, 37, 152, 3, 0, 30, 136, 2, 0, 23, 120, 1, 0, 17, 104, 0, 0, 12, 226, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
+align 4, db 0
+nvol_unwind_nvol_aegis128l_dec_aes:
+    db 1, 71, 22, 0, 71, 184, 11, 0, 61, 168, 10, 0, 51, 152, 9, 0, 41, 136, 8, 0, 31, 120, 7, 0, 25, 104, 6, 0, 19, 1, 25, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
+align 4, db 0
+nvol_unwind_nvol_aegis128l_encrypt:
+    db 1, 19, 10, 0, 19, 1, 19, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
+align 4, db 0
+nvol_unwind_nvol_aegis128l_decrypt:
+    db 1, 16, 9, 0, 16, 226, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
+align 4, db 0
+nvol_unwind_nvol_aegis256_enc_aes:
+    db 1, 47, 17, 0, 47, 184, 5, 0, 40, 168, 4, 0, 33, 152, 3, 0, 26, 136, 2, 0, 19, 120, 1, 0, 13, 104, 0, 0, 8, 194, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
+align 4, db 0
+nvol_unwind_nvol_aegis256_dec_aes:
+    db 1, 51, 19, 0, 51, 184, 5, 0, 44, 168, 4, 0, 37, 152, 3, 0, 30, 136, 2, 0, 23, 120, 1, 0, 17, 104, 0, 0, 12, 194, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
+align 4, db 0
+nvol_unwind_nvol_aegis256_encrypt:
+    db 1, 19, 10, 0, 19, 1, 19, 0, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48
+align 4, db 0
+nvol_unwind_nvol_aegis256_decrypt:
+    db 1, 16, 9, 0, 16, 226, 12, 240, 10, 224, 8, 208, 6, 192, 4, 96, 3, 112, 2, 80, 1, 48, 0, 0
 
 section .pdata rdata align=4
     dd nvol_memchr_sse2 wrt ..imagebase, nvol_memchr_sse2.unwind_end wrt ..imagebase, nvol_unwind_nvol_memchr_sse2 wrt ..imagebase
@@ -116797,3 +120239,11 @@ section .pdata rdata align=4
     dd nvol_aes256xts_init wrt ..imagebase, nvol_aes256xts_init.unwind_end wrt ..imagebase, nvol_unwind_nvol_aes256xts_init wrt ..imagebase
     dd nvol_aes256xts_encrypt wrt ..imagebase, nvol_aes256xts_encrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aes256xts_encrypt wrt ..imagebase
     dd nvol_aes256xts_decrypt wrt ..imagebase, nvol_aes256xts_decrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aes256xts_decrypt wrt ..imagebase
+    dd nvol_aegis128l_enc_aes wrt ..imagebase, nvol_aegis128l_enc_aes.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis128l_enc_aes wrt ..imagebase
+    dd nvol_aegis128l_dec_aes wrt ..imagebase, nvol_aegis128l_dec_aes.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis128l_dec_aes wrt ..imagebase
+    dd nvol_aegis128l_encrypt wrt ..imagebase, nvol_aegis128l_encrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis128l_encrypt wrt ..imagebase
+    dd nvol_aegis128l_decrypt wrt ..imagebase, nvol_aegis128l_decrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis128l_decrypt wrt ..imagebase
+    dd nvol_aegis256_enc_aes wrt ..imagebase, nvol_aegis256_enc_aes.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis256_enc_aes wrt ..imagebase
+    dd nvol_aegis256_dec_aes wrt ..imagebase, nvol_aegis256_dec_aes.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis256_dec_aes wrt ..imagebase
+    dd nvol_aegis256_encrypt wrt ..imagebase, nvol_aegis256_encrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis256_encrypt wrt ..imagebase
+    dd nvol_aegis256_decrypt wrt ..imagebase, nvol_aegis256_decrypt.unwind_end wrt ..imagebase, nvol_unwind_nvol_aegis256_decrypt wrt ..imagebase

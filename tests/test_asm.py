@@ -453,7 +453,7 @@ def _gen(rng, name, maxlen):
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
           "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox",
-          "nvol_aes", "nvol_gcm", "nvol_xts")
+          "nvol_aes", "nvol_gcm", "nvol_xts", "nvol_aegis")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
@@ -482,6 +482,7 @@ def _crypto(rng, c, name, maxlen):
     if name == "nvol_poly1305_finish":     # the last partial block
         n = rng.randrange(16)
     ad = _bytes(rng, rng.randrange(0, 40), list(range(256)))
+    taglen = rng.choice([16, 32, 16, 32, 8]) if "aegis" in name else 0
     key = _bytes(rng, 32, list(range(256)))
     nonce = _bytes(rng, 24, list(range(256)))
     data = _bytes(rng, n, list(range(256)))
@@ -508,11 +509,20 @@ def _crypto(rng, c, name, maxlen):
             args.append(_ptr(c.region(key + key[::-1]), 0))
         elif k in ("key", "seed"):
             args.append(_ptr(c.region(key), 0))
+        elif k == "nonce" and "aegis" in name:     # AEGIS-256 takes 32 bytes
+            args.append(_ptr(c.region(nonce + nonce[:8]), 0))
+        elif k == "taglen":
+            args.append(taglen)
         elif k in ("nonce", "in16"):
             args.append(_ptr(c.region(nonce), 0))
         elif k == "tag":
             if p.ty is ir.MPTR:
-                args.append(_ptr(c.region(bytes(16)), 0))
+                args.append(_ptr(c.region(bytes(32 if "aegis" in name else 16)), 0))
+            elif "aegis" in name:
+                tag = _bytes(rng, 32, list(range(256)))
+                if taglen in (16, 32) and rng.random() < 0.5:
+                    tag = _aegis_tag(name, key, nonce + nonce[:8], ad, data, taglen).ljust(32, b"\0")
+                args.append(_ptr(c.region(tag), 0))
             else:
                 tag = _bytes(rng, 16, list(range(256)))
                 if name.startswith("nvol_secretbox") and rng.random() < 0.5:
@@ -605,6 +615,20 @@ def _xts_state(name, key):
     d1 = [e1[nr]] + [bytes(_mix_columns(list(e1[nr - i]), INV_MIX)) for i in range(1, nr)] + [e1[0]]
     return (b"".join(e1).ljust(240, b"\0") + b"".join(d1).ljust(240, b"\0")
             + b"".join(e2).ljust(240, b"\0") + bytes(48))
+
+
+def _aegis_tag(name, key, nonce, ad, ct, taglen):
+    """The tag a ciphertext would carry (the oracle's open, without the comparison)."""
+    cls = oc._Aegis128L if "128l" in name else oc._Aegis256
+    st = cls(key[:cls.KEY], nonce[:cls.NONCE])
+    r = cls.RATE
+    for i in range(0, len(ad), r):
+        st.absorb(oc._zero_pad(ad[i:i + r], r))
+    whole = len(ct) - len(ct) % r
+    msg = b"".join(st.dec(ct[i:i + r]) for i in range(0, whole, r))
+    if whole < len(ct):
+        msg += st.dec_partial(ct[whole:])
+    return st.finalize(ad, len(msg), taglen)
 
 
 def _tag_of(x, key, nonce, ad, ct):

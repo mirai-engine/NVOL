@@ -280,6 +280,42 @@ fn main() {
             }
         }
     }
+    // AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; 2 without
+    // AES-NI)
+    for wide in 0..2 {
+        for (li, &n) in [0usize, 1, 15, 16, 17, 31, 32, 33, 300, 1031].iter().enumerate() {
+            let a = n % 40;
+            let tl: u32 = if li & 1 == 1 { 32 } else { 16 };
+            let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+            let nonce: Vec<u8> = (0..32).map(|_| rnd()).collect();
+            let ad: Vec<u8> = (0..a + 1).map(|_| rnd()).collect();
+            let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+            let (mut c, mut d, mut tag) = (vec![0u8; n + 1], vec![0u8; n + 1], [0u8; 32]);
+            unsafe {
+                nvol_ct_secret(key.as_ptr(), 32);
+                nvol_ct_secret(m.as_ptr(), n);
+                let r = if wide == 1 { nvol_aegis128l_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), n, ad.as_ptr(), a, nonce.as_ptr(), key.as_ptr()) }
+                        else { nvol_aegis256_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), n, ad.as_ptr(), a, nonce.as_ptr(), key.as_ptr()) };
+                nvol_ct_public(c.as_ptr(), n);
+                nvol_ct_public(tag.as_ptr(), 32);
+                for bad in 0..2 {
+                    if bad == 1 { tag[5] ^= 1; }
+                    let o = if wide == 1 { nvol_aegis128l_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), tl, ad.as_ptr(), a, nonce.as_ptr(), key.as_ptr()) }
+                            else { nvol_aegis256_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tag.as_ptr(), tl, ad.as_ptr(), a, nonce.as_ptr(), key.as_ptr()) };
+                    nvol_ct_public(&o as *const usize as *const u8, std::mem::size_of::<usize>());
+                    nvol_ct_public(d.as_ptr(), n);
+                    nvol_ct_public(m.as_ptr(), n);
+                    let ok = if avail == 0 { (r, o) == (2, 2) }
+                             else if bad == 1 { (r, o) == (0, 1) && d[..n].iter().all(|&b| b == 0) }
+                             else { (r, o) == (0, 0) && d[..n] == m[..n] };
+                    if !ok { failures += 1; eprintln!("FAIL aegis wide={wide} n={n} bad={bad}: {r} {o}"); }
+                    nvol_ct_secret(m.as_ptr(), n);
+                }
+                nvol_ct_public(key.as_ptr(), 32);
+                nvol_ct_public(m.as_ptr(), n);
+            }
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

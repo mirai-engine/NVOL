@@ -75,7 +75,8 @@ section below.
    - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
    - C6: GHASH and AES-GCM done but for the measurement.
    - C7: AES-XTS done but for the measurement.
-   - C8 AEGIS-128L/256; C9 BLAKE3;
+   - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
+   - C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
@@ -1048,7 +1049,13 @@ mostly new primitives, in the current style (each primitive names its lane width
   Wycheproof's vectors (`tests/test_xts.py`), test_prims, test_asm, every harness and the
   three constant-time layers. Open: the measurement against ipsec-mb (an idle i5-7400); the
   tweak doubling in vectors (ipsec-mb's) if the measurement asks for it.
-- **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
+- **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256. **Done 2026-12-20, but for the measurement**
+  (`nvol/kernels/aegis.py`): `nvol_aegis128l_*` and `nvol_aegis256_*` encrypt and decrypt
+  (draft -18, 16- or 32-byte tags; the state in registers, one aesenc a block; decryption
+  masked through barrier64). Their nine parameters made the A64 lowering read stack arguments
+  (AAPCS64 slots past x7). Tested against the oracle, the draft's vectors and Wycheproof's
+  (`tests/test_aegis.py`), test_asm, every harness and the three constant-time layers. Open:
+  the measurement against libsodium's AES-NI AEGIS (an idle i5-7400); the ARMv8 form with C5b.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
   the chunk and tree glue, keyed, `derive_key` and XOF.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2

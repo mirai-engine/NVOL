@@ -28642,6 +28642,1416 @@ pub mod raw {
         }
     }
 
+    /// AEGIS128L encryption
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_aegis128l_enc_aes(out: *mut u8, inp: *const u8, len_: usize, tag: *mut u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u64 {
+        unsafe {
+            let c0: __m128i = _mm_set_epi64x(7095959494080274965u64 as i64, 939006032783409408u64 as i64);
+            let c1: __m128i = _mm_set_epi64x(15936186788086878496u64 as i64, 17379323261880909275u64 as i64);
+            let k: __m128i = _mm_loadu_si128(key as *const __m128i);
+            let n: __m128i = _mm_loadu_si128(nonce as *const __m128i);
+            let kn: __m128i = _mm_xor_si128(k, n);
+            let mut s0: __m128i = kn;
+            let mut s1: __m128i = c1;
+            let mut s2: __m128i = c0;
+            let mut s3: __m128i = c1;
+            let mut s4: __m128i = kn;
+            let mut s5: __m128i = _mm_xor_si128(k, c0);
+            let mut s6: __m128i = _mm_xor_si128(k, c1);
+            let mut s7: __m128i = _mm_xor_si128(k, c0);
+            let mut ir: u32 = 0u32;
+            while (ir < 10u32) {
+                let so: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, k));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so, _mm_xor_si128(s0, n));
+                ir = (ir + 1u32);
+            }
+            let mut ap: *const u8 = ad;
+            let mut al: usize = adlen;
+            while (al >= 32usize) {
+                let a0: __m128i = _mm_loadu_si128(ap as *const __m128i);
+                let a1: __m128i = _mm_loadu_si128(ap.add(16usize) as *const __m128i);
+                let so1: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, a1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so1, _mm_xor_si128(s0, a0));
+                ap = ap.add(32usize);
+                al = (al - 32usize);
+            }
+            if (al > 0usize) {
+                let mut w0: u64 = 0u64;
+                let mut w1: u64 = 0u64;
+                let mut w2: u64 = 0u64;
+                let mut w3: u64 = 0u64;
+                if (al > 0usize) {
+                    w0 = (w0 | ((*ap) as u64));
+                }
+                if (al > 1usize) {
+                    w0 = (w0 | (((*ap.add(1usize)) as u64) << 8u64));
+                }
+                if (al > 2usize) {
+                    w0 = (w0 | (((*ap.add(2usize)) as u64) << 16u64));
+                }
+                if (al > 3usize) {
+                    w0 = (w0 | (((*ap.add(3usize)) as u64) << 24u64));
+                }
+                if (al > 4usize) {
+                    w0 = (w0 | (((*ap.add(4usize)) as u64) << 32u64));
+                }
+                if (al > 5usize) {
+                    w0 = (w0 | (((*ap.add(5usize)) as u64) << 40u64));
+                }
+                if (al > 6usize) {
+                    w0 = (w0 | (((*ap.add(6usize)) as u64) << 48u64));
+                }
+                if (al > 7usize) {
+                    w0 = (w0 | (((*ap.add(7usize)) as u64) << 56u64));
+                }
+                if (al > 8usize) {
+                    w1 = (w1 | ((*ap.add(8usize)) as u64));
+                }
+                if (al > 9usize) {
+                    w1 = (w1 | (((*ap.add(9usize)) as u64) << 8u64));
+                }
+                if (al > 10usize) {
+                    w1 = (w1 | (((*ap.add(10usize)) as u64) << 16u64));
+                }
+                if (al > 11usize) {
+                    w1 = (w1 | (((*ap.add(11usize)) as u64) << 24u64));
+                }
+                if (al > 12usize) {
+                    w1 = (w1 | (((*ap.add(12usize)) as u64) << 32u64));
+                }
+                if (al > 13usize) {
+                    w1 = (w1 | (((*ap.add(13usize)) as u64) << 40u64));
+                }
+                if (al > 14usize) {
+                    w1 = (w1 | (((*ap.add(14usize)) as u64) << 48u64));
+                }
+                if (al > 15usize) {
+                    w1 = (w1 | (((*ap.add(15usize)) as u64) << 56u64));
+                }
+                if (al > 16usize) {
+                    w2 = (w2 | ((*ap.add(16usize)) as u64));
+                }
+                if (al > 17usize) {
+                    w2 = (w2 | (((*ap.add(17usize)) as u64) << 8u64));
+                }
+                if (al > 18usize) {
+                    w2 = (w2 | (((*ap.add(18usize)) as u64) << 16u64));
+                }
+                if (al > 19usize) {
+                    w2 = (w2 | (((*ap.add(19usize)) as u64) << 24u64));
+                }
+                if (al > 20usize) {
+                    w2 = (w2 | (((*ap.add(20usize)) as u64) << 32u64));
+                }
+                if (al > 21usize) {
+                    w2 = (w2 | (((*ap.add(21usize)) as u64) << 40u64));
+                }
+                if (al > 22usize) {
+                    w2 = (w2 | (((*ap.add(22usize)) as u64) << 48u64));
+                }
+                if (al > 23usize) {
+                    w2 = (w2 | (((*ap.add(23usize)) as u64) << 56u64));
+                }
+                if (al > 24usize) {
+                    w3 = (w3 | ((*ap.add(24usize)) as u64));
+                }
+                if (al > 25usize) {
+                    w3 = (w3 | (((*ap.add(25usize)) as u64) << 8u64));
+                }
+                if (al > 26usize) {
+                    w3 = (w3 | (((*ap.add(26usize)) as u64) << 16u64));
+                }
+                if (al > 27usize) {
+                    w3 = (w3 | (((*ap.add(27usize)) as u64) << 24u64));
+                }
+                if (al > 28usize) {
+                    w3 = (w3 | (((*ap.add(28usize)) as u64) << 32u64));
+                }
+                if (al > 29usize) {
+                    w3 = (w3 | (((*ap.add(29usize)) as u64) << 40u64));
+                }
+                if (al > 30usize) {
+                    w3 = (w3 | (((*ap.add(30usize)) as u64) << 48u64));
+                }
+                let ap0: __m128i = _mm_set_epi64x(w1 as i64, w0 as i64);
+                let ap1: __m128i = _mm_set_epi64x(w3 as i64, w2 as i64);
+                let so2: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, ap1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so2, _mm_xor_si128(s0, ap0));
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = len_;
+            while (left >= 32usize) {
+                let z0: __m128i = _mm_xor_si128(_mm_xor_si128(s6, s1), _mm_and_si128(s2, s3));
+                let z1: __m128i = _mm_xor_si128(_mm_xor_si128(s2, s5), _mm_and_si128(s6, s7));
+                let x0: __m128i = _mm_loadu_si128(p as *const __m128i);
+                let x1: __m128i = _mm_loadu_si128(p.add(16usize) as *const __m128i);
+                _mm_storeu_si128(o as *mut __m128i, _mm_xor_si128(x0, z0));
+                _mm_storeu_si128(o.add(16usize) as *mut __m128i, _mm_xor_si128(x1, z1));
+                let so3: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, x1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so3, _mm_xor_si128(s0, x0));
+                o = o.add(32usize);
+                p = p.add(32usize);
+                left = (left - 32usize);
+            }
+            if (left > 0usize) {
+                let zt0: __m128i = _mm_xor_si128(_mm_xor_si128(s6, s1), _mm_and_si128(s2, s3));
+                let zt1: __m128i = _mm_xor_si128(_mm_xor_si128(s2, s5), _mm_and_si128(s6, s7));
+                let mut w01: u64 = 0u64;
+                let mut w11: u64 = 0u64;
+                let mut w21: u64 = 0u64;
+                let mut w31: u64 = 0u64;
+                if (left > 0usize) {
+                    w01 = (w01 | ((*p) as u64));
+                }
+                if (left > 1usize) {
+                    w01 = (w01 | (((*p.add(1usize)) as u64) << 8u64));
+                }
+                if (left > 2usize) {
+                    w01 = (w01 | (((*p.add(2usize)) as u64) << 16u64));
+                }
+                if (left > 3usize) {
+                    w01 = (w01 | (((*p.add(3usize)) as u64) << 24u64));
+                }
+                if (left > 4usize) {
+                    w01 = (w01 | (((*p.add(4usize)) as u64) << 32u64));
+                }
+                if (left > 5usize) {
+                    w01 = (w01 | (((*p.add(5usize)) as u64) << 40u64));
+                }
+                if (left > 6usize) {
+                    w01 = (w01 | (((*p.add(6usize)) as u64) << 48u64));
+                }
+                if (left > 7usize) {
+                    w01 = (w01 | (((*p.add(7usize)) as u64) << 56u64));
+                }
+                if (left > 8usize) {
+                    w11 = (w11 | ((*p.add(8usize)) as u64));
+                }
+                if (left > 9usize) {
+                    w11 = (w11 | (((*p.add(9usize)) as u64) << 8u64));
+                }
+                if (left > 10usize) {
+                    w11 = (w11 | (((*p.add(10usize)) as u64) << 16u64));
+                }
+                if (left > 11usize) {
+                    w11 = (w11 | (((*p.add(11usize)) as u64) << 24u64));
+                }
+                if (left > 12usize) {
+                    w11 = (w11 | (((*p.add(12usize)) as u64) << 32u64));
+                }
+                if (left > 13usize) {
+                    w11 = (w11 | (((*p.add(13usize)) as u64) << 40u64));
+                }
+                if (left > 14usize) {
+                    w11 = (w11 | (((*p.add(14usize)) as u64) << 48u64));
+                }
+                if (left > 15usize) {
+                    w11 = (w11 | (((*p.add(15usize)) as u64) << 56u64));
+                }
+                if (left > 16usize) {
+                    w21 = (w21 | ((*p.add(16usize)) as u64));
+                }
+                if (left > 17usize) {
+                    w21 = (w21 | (((*p.add(17usize)) as u64) << 8u64));
+                }
+                if (left > 18usize) {
+                    w21 = (w21 | (((*p.add(18usize)) as u64) << 16u64));
+                }
+                if (left > 19usize) {
+                    w21 = (w21 | (((*p.add(19usize)) as u64) << 24u64));
+                }
+                if (left > 20usize) {
+                    w21 = (w21 | (((*p.add(20usize)) as u64) << 32u64));
+                }
+                if (left > 21usize) {
+                    w21 = (w21 | (((*p.add(21usize)) as u64) << 40u64));
+                }
+                if (left > 22usize) {
+                    w21 = (w21 | (((*p.add(22usize)) as u64) << 48u64));
+                }
+                if (left > 23usize) {
+                    w21 = (w21 | (((*p.add(23usize)) as u64) << 56u64));
+                }
+                if (left > 24usize) {
+                    w31 = (w31 | ((*p.add(24usize)) as u64));
+                }
+                if (left > 25usize) {
+                    w31 = (w31 | (((*p.add(25usize)) as u64) << 8u64));
+                }
+                if (left > 26usize) {
+                    w31 = (w31 | (((*p.add(26usize)) as u64) << 16u64));
+                }
+                if (left > 27usize) {
+                    w31 = (w31 | (((*p.add(27usize)) as u64) << 24u64));
+                }
+                if (left > 28usize) {
+                    w31 = (w31 | (((*p.add(28usize)) as u64) << 32u64));
+                }
+                if (left > 29usize) {
+                    w31 = (w31 | (((*p.add(29usize)) as u64) << 40u64));
+                }
+                if (left > 30usize) {
+                    w31 = (w31 | (((*p.add(30usize)) as u64) << 48u64));
+                }
+                let xt0: __m128i = _mm_set_epi64x(w11 as i64, w01 as i64);
+                let xt1: __m128i = _mm_set_epi64x(w31 as i64, w21 as i64);
+                let tl0: u64 = (_mm_cvtsi128_si64(_mm_xor_si128(xt0, zt0)) as u64);
+                let tl1: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(_mm_xor_si128(xt0, zt0), _mm_xor_si128(xt0, zt0))) as u64);
+                let tl2: u64 = (_mm_cvtsi128_si64(_mm_xor_si128(xt1, zt1)) as u64);
+                let tl3: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(_mm_xor_si128(xt1, zt1), _mm_xor_si128(xt1, zt1))) as u64);
+                if (left > 0usize) {
+                    *(o) = (((tl0 & 255u64) as u8)) as u8;
+                }
+                if (left > 1usize) {
+                    *(o.add(1usize)) = ((((tl0 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 2usize) {
+                    *(o.add(2usize)) = ((((tl0 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 3usize) {
+                    *(o.add(3usize)) = ((((tl0 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 4usize) {
+                    *(o.add(4usize)) = ((((tl0 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 5usize) {
+                    *(o.add(5usize)) = ((((tl0 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 6usize) {
+                    *(o.add(6usize)) = ((((tl0 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 7usize) {
+                    *(o.add(7usize)) = ((((tl0 >> 56u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 8usize) {
+                    *(o.add(8usize)) = (((tl1 & 255u64) as u8)) as u8;
+                }
+                if (left > 9usize) {
+                    *(o.add(9usize)) = ((((tl1 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 10usize) {
+                    *(o.add(10usize)) = ((((tl1 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 11usize) {
+                    *(o.add(11usize)) = ((((tl1 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 12usize) {
+                    *(o.add(12usize)) = ((((tl1 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 13usize) {
+                    *(o.add(13usize)) = ((((tl1 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 14usize) {
+                    *(o.add(14usize)) = ((((tl1 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 15usize) {
+                    *(o.add(15usize)) = ((((tl1 >> 56u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 16usize) {
+                    *(o.add(16usize)) = (((tl2 & 255u64) as u8)) as u8;
+                }
+                if (left > 17usize) {
+                    *(o.add(17usize)) = ((((tl2 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 18usize) {
+                    *(o.add(18usize)) = ((((tl2 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 19usize) {
+                    *(o.add(19usize)) = ((((tl2 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 20usize) {
+                    *(o.add(20usize)) = ((((tl2 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 21usize) {
+                    *(o.add(21usize)) = ((((tl2 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 22usize) {
+                    *(o.add(22usize)) = ((((tl2 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 23usize) {
+                    *(o.add(23usize)) = ((((tl2 >> 56u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 24usize) {
+                    *(o.add(24usize)) = (((tl3 & 255u64) as u8)) as u8;
+                }
+                if (left > 25usize) {
+                    *(o.add(25usize)) = ((((tl3 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 26usize) {
+                    *(o.add(26usize)) = ((((tl3 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 27usize) {
+                    *(o.add(27usize)) = ((((tl3 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 28usize) {
+                    *(o.add(28usize)) = ((((tl3 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 29usize) {
+                    *(o.add(29usize)) = ((((tl3 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 30usize) {
+                    *(o.add(30usize)) = ((((tl3 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                let so4: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, xt1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so4, _mm_xor_si128(s0, xt0));
+            }
+            let t: __m128i = _mm_xor_si128(s2, _mm_set_epi64x(((len_ as u64) << 3u64) as i64, ((adlen as u64) << 3u64) as i64));
+            let mut f: u32 = 0u32;
+            while (f < 7u32) {
+                let so5: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, t));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so5, _mm_xor_si128(s0, t));
+                f = (f + 1u32);
+            }
+            let t16: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3), s4), s5), s6);
+            let ta: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3);
+            let tb: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s4, s5), s6), s7);
+            if (taglen == 16u32) {
+                _mm_storeu_si128(tag as *mut __m128i, t16);
+                return 0u64;
+            }
+            _mm_storeu_si128(tag as *mut __m128i, ta);
+            _mm_storeu_si128(tag.add(16usize) as *mut __m128i, tb);
+            return 0u64;
+        }
+    }
+
+    /// AEGIS128L decryption (returns 1 when the tag matches)
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_aegis128l_dec_aes(out: *mut u8, inp: *const u8, len_: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u64 {
+        unsafe {
+            let c0: __m128i = _mm_set_epi64x(7095959494080274965u64 as i64, 939006032783409408u64 as i64);
+            let c1: __m128i = _mm_set_epi64x(15936186788086878496u64 as i64, 17379323261880909275u64 as i64);
+            let k: __m128i = _mm_loadu_si128(key as *const __m128i);
+            let n: __m128i = _mm_loadu_si128(nonce as *const __m128i);
+            let kn: __m128i = _mm_xor_si128(k, n);
+            let mut s0: __m128i = kn;
+            let mut s1: __m128i = c1;
+            let mut s2: __m128i = c0;
+            let mut s3: __m128i = c1;
+            let mut s4: __m128i = kn;
+            let mut s5: __m128i = _mm_xor_si128(k, c0);
+            let mut s6: __m128i = _mm_xor_si128(k, c1);
+            let mut s7: __m128i = _mm_xor_si128(k, c0);
+            let mut ir: u32 = 0u32;
+            while (ir < 10u32) {
+                let so: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, k));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so, _mm_xor_si128(s0, n));
+                ir = (ir + 1u32);
+            }
+            let mut ap: *const u8 = ad;
+            let mut al: usize = adlen;
+            while (al >= 32usize) {
+                let a0: __m128i = _mm_loadu_si128(ap as *const __m128i);
+                let a1: __m128i = _mm_loadu_si128(ap.add(16usize) as *const __m128i);
+                let so1: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, a1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so1, _mm_xor_si128(s0, a0));
+                ap = ap.add(32usize);
+                al = (al - 32usize);
+            }
+            if (al > 0usize) {
+                let mut w0: u64 = 0u64;
+                let mut w1: u64 = 0u64;
+                let mut w2: u64 = 0u64;
+                let mut w3: u64 = 0u64;
+                if (al > 0usize) {
+                    w0 = (w0 | ((*ap) as u64));
+                }
+                if (al > 1usize) {
+                    w0 = (w0 | (((*ap.add(1usize)) as u64) << 8u64));
+                }
+                if (al > 2usize) {
+                    w0 = (w0 | (((*ap.add(2usize)) as u64) << 16u64));
+                }
+                if (al > 3usize) {
+                    w0 = (w0 | (((*ap.add(3usize)) as u64) << 24u64));
+                }
+                if (al > 4usize) {
+                    w0 = (w0 | (((*ap.add(4usize)) as u64) << 32u64));
+                }
+                if (al > 5usize) {
+                    w0 = (w0 | (((*ap.add(5usize)) as u64) << 40u64));
+                }
+                if (al > 6usize) {
+                    w0 = (w0 | (((*ap.add(6usize)) as u64) << 48u64));
+                }
+                if (al > 7usize) {
+                    w0 = (w0 | (((*ap.add(7usize)) as u64) << 56u64));
+                }
+                if (al > 8usize) {
+                    w1 = (w1 | ((*ap.add(8usize)) as u64));
+                }
+                if (al > 9usize) {
+                    w1 = (w1 | (((*ap.add(9usize)) as u64) << 8u64));
+                }
+                if (al > 10usize) {
+                    w1 = (w1 | (((*ap.add(10usize)) as u64) << 16u64));
+                }
+                if (al > 11usize) {
+                    w1 = (w1 | (((*ap.add(11usize)) as u64) << 24u64));
+                }
+                if (al > 12usize) {
+                    w1 = (w1 | (((*ap.add(12usize)) as u64) << 32u64));
+                }
+                if (al > 13usize) {
+                    w1 = (w1 | (((*ap.add(13usize)) as u64) << 40u64));
+                }
+                if (al > 14usize) {
+                    w1 = (w1 | (((*ap.add(14usize)) as u64) << 48u64));
+                }
+                if (al > 15usize) {
+                    w1 = (w1 | (((*ap.add(15usize)) as u64) << 56u64));
+                }
+                if (al > 16usize) {
+                    w2 = (w2 | ((*ap.add(16usize)) as u64));
+                }
+                if (al > 17usize) {
+                    w2 = (w2 | (((*ap.add(17usize)) as u64) << 8u64));
+                }
+                if (al > 18usize) {
+                    w2 = (w2 | (((*ap.add(18usize)) as u64) << 16u64));
+                }
+                if (al > 19usize) {
+                    w2 = (w2 | (((*ap.add(19usize)) as u64) << 24u64));
+                }
+                if (al > 20usize) {
+                    w2 = (w2 | (((*ap.add(20usize)) as u64) << 32u64));
+                }
+                if (al > 21usize) {
+                    w2 = (w2 | (((*ap.add(21usize)) as u64) << 40u64));
+                }
+                if (al > 22usize) {
+                    w2 = (w2 | (((*ap.add(22usize)) as u64) << 48u64));
+                }
+                if (al > 23usize) {
+                    w2 = (w2 | (((*ap.add(23usize)) as u64) << 56u64));
+                }
+                if (al > 24usize) {
+                    w3 = (w3 | ((*ap.add(24usize)) as u64));
+                }
+                if (al > 25usize) {
+                    w3 = (w3 | (((*ap.add(25usize)) as u64) << 8u64));
+                }
+                if (al > 26usize) {
+                    w3 = (w3 | (((*ap.add(26usize)) as u64) << 16u64));
+                }
+                if (al > 27usize) {
+                    w3 = (w3 | (((*ap.add(27usize)) as u64) << 24u64));
+                }
+                if (al > 28usize) {
+                    w3 = (w3 | (((*ap.add(28usize)) as u64) << 32u64));
+                }
+                if (al > 29usize) {
+                    w3 = (w3 | (((*ap.add(29usize)) as u64) << 40u64));
+                }
+                if (al > 30usize) {
+                    w3 = (w3 | (((*ap.add(30usize)) as u64) << 48u64));
+                }
+                let ap0: __m128i = _mm_set_epi64x(w1 as i64, w0 as i64);
+                let ap1: __m128i = _mm_set_epi64x(w3 as i64, w2 as i64);
+                let so2: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, ap1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so2, _mm_xor_si128(s0, ap0));
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = len_;
+            while (left >= 32usize) {
+                let z0: __m128i = _mm_xor_si128(_mm_xor_si128(s6, s1), _mm_and_si128(s2, s3));
+                let z1: __m128i = _mm_xor_si128(_mm_xor_si128(s2, s5), _mm_and_si128(s6, s7));
+                let x0: __m128i = _mm_xor_si128(_mm_loadu_si128(p as *const __m128i), z0);
+                let x1: __m128i = _mm_xor_si128(_mm_loadu_si128(p.add(16usize) as *const __m128i), z1);
+                _mm_storeu_si128(o as *mut __m128i, x0);
+                _mm_storeu_si128(o.add(16usize) as *mut __m128i, x1);
+                let so3: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, x1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so3, _mm_xor_si128(s0, x0));
+                o = o.add(32usize);
+                p = p.add(32usize);
+                left = (left - 32usize);
+            }
+            if (left > 0usize) {
+                let zt0: __m128i = _mm_xor_si128(_mm_xor_si128(s6, s1), _mm_and_si128(s2, s3));
+                let zt1: __m128i = _mm_xor_si128(_mm_xor_si128(s2, s5), _mm_and_si128(s6, s7));
+                let mut w01: u64 = 0u64;
+                let mut w11: u64 = 0u64;
+                let mut w21: u64 = 0u64;
+                let mut w31: u64 = 0u64;
+                let zl0: u64 = (_mm_cvtsi128_si64(zt0) as u64);
+                let zl1: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(zt0, zt0)) as u64);
+                let zl2: u64 = (_mm_cvtsi128_si64(zt1) as u64);
+                let zl3: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(zt1, zt1)) as u64);
+                if (left > 0usize) {
+                    let db: u64 = ((((*p) as u64) ^ zl0) & 255u64);
+                    *(o) = ((db as u8)) as u8;
+                    w01 = (w01 | db);
+                }
+                if (left > 1usize) {
+                    let db1: u64 = ((((*p.add(1usize)) as u64) ^ (zl0 >> 8u64)) & 255u64);
+                    *(o.add(1usize)) = ((db1 as u8)) as u8;
+                    w01 = (w01 | (db1 << 8u64));
+                }
+                if (left > 2usize) {
+                    let db2: u64 = ((((*p.add(2usize)) as u64) ^ (zl0 >> 16u64)) & 255u64);
+                    *(o.add(2usize)) = ((db2 as u8)) as u8;
+                    w01 = (w01 | (db2 << 16u64));
+                }
+                if (left > 3usize) {
+                    let db3: u64 = ((((*p.add(3usize)) as u64) ^ (zl0 >> 24u64)) & 255u64);
+                    *(o.add(3usize)) = ((db3 as u8)) as u8;
+                    w01 = (w01 | (db3 << 24u64));
+                }
+                if (left > 4usize) {
+                    let db4: u64 = ((((*p.add(4usize)) as u64) ^ (zl0 >> 32u64)) & 255u64);
+                    *(o.add(4usize)) = ((db4 as u8)) as u8;
+                    w01 = (w01 | (db4 << 32u64));
+                }
+                if (left > 5usize) {
+                    let db5: u64 = ((((*p.add(5usize)) as u64) ^ (zl0 >> 40u64)) & 255u64);
+                    *(o.add(5usize)) = ((db5 as u8)) as u8;
+                    w01 = (w01 | (db5 << 40u64));
+                }
+                if (left > 6usize) {
+                    let db6: u64 = ((((*p.add(6usize)) as u64) ^ (zl0 >> 48u64)) & 255u64);
+                    *(o.add(6usize)) = ((db6 as u8)) as u8;
+                    w01 = (w01 | (db6 << 48u64));
+                }
+                if (left > 7usize) {
+                    let db7: u64 = ((((*p.add(7usize)) as u64) ^ (zl0 >> 56u64)) & 255u64);
+                    *(o.add(7usize)) = ((db7 as u8)) as u8;
+                    w01 = (w01 | (db7 << 56u64));
+                }
+                if (left > 8usize) {
+                    let db8: u64 = ((((*p.add(8usize)) as u64) ^ zl1) & 255u64);
+                    *(o.add(8usize)) = ((db8 as u8)) as u8;
+                    w11 = (w11 | db8);
+                }
+                if (left > 9usize) {
+                    let db9: u64 = ((((*p.add(9usize)) as u64) ^ (zl1 >> 8u64)) & 255u64);
+                    *(o.add(9usize)) = ((db9 as u8)) as u8;
+                    w11 = (w11 | (db9 << 8u64));
+                }
+                if (left > 10usize) {
+                    let db10: u64 = ((((*p.add(10usize)) as u64) ^ (zl1 >> 16u64)) & 255u64);
+                    *(o.add(10usize)) = ((db10 as u8)) as u8;
+                    w11 = (w11 | (db10 << 16u64));
+                }
+                if (left > 11usize) {
+                    let db11: u64 = ((((*p.add(11usize)) as u64) ^ (zl1 >> 24u64)) & 255u64);
+                    *(o.add(11usize)) = ((db11 as u8)) as u8;
+                    w11 = (w11 | (db11 << 24u64));
+                }
+                if (left > 12usize) {
+                    let db12: u64 = ((((*p.add(12usize)) as u64) ^ (zl1 >> 32u64)) & 255u64);
+                    *(o.add(12usize)) = ((db12 as u8)) as u8;
+                    w11 = (w11 | (db12 << 32u64));
+                }
+                if (left > 13usize) {
+                    let db13: u64 = ((((*p.add(13usize)) as u64) ^ (zl1 >> 40u64)) & 255u64);
+                    *(o.add(13usize)) = ((db13 as u8)) as u8;
+                    w11 = (w11 | (db13 << 40u64));
+                }
+                if (left > 14usize) {
+                    let db14: u64 = ((((*p.add(14usize)) as u64) ^ (zl1 >> 48u64)) & 255u64);
+                    *(o.add(14usize)) = ((db14 as u8)) as u8;
+                    w11 = (w11 | (db14 << 48u64));
+                }
+                if (left > 15usize) {
+                    let db15: u64 = ((((*p.add(15usize)) as u64) ^ (zl1 >> 56u64)) & 255u64);
+                    *(o.add(15usize)) = ((db15 as u8)) as u8;
+                    w11 = (w11 | (db15 << 56u64));
+                }
+                if (left > 16usize) {
+                    let db16: u64 = ((((*p.add(16usize)) as u64) ^ zl2) & 255u64);
+                    *(o.add(16usize)) = ((db16 as u8)) as u8;
+                    w21 = (w21 | db16);
+                }
+                if (left > 17usize) {
+                    let db17: u64 = ((((*p.add(17usize)) as u64) ^ (zl2 >> 8u64)) & 255u64);
+                    *(o.add(17usize)) = ((db17 as u8)) as u8;
+                    w21 = (w21 | (db17 << 8u64));
+                }
+                if (left > 18usize) {
+                    let db18: u64 = ((((*p.add(18usize)) as u64) ^ (zl2 >> 16u64)) & 255u64);
+                    *(o.add(18usize)) = ((db18 as u8)) as u8;
+                    w21 = (w21 | (db18 << 16u64));
+                }
+                if (left > 19usize) {
+                    let db19: u64 = ((((*p.add(19usize)) as u64) ^ (zl2 >> 24u64)) & 255u64);
+                    *(o.add(19usize)) = ((db19 as u8)) as u8;
+                    w21 = (w21 | (db19 << 24u64));
+                }
+                if (left > 20usize) {
+                    let db20: u64 = ((((*p.add(20usize)) as u64) ^ (zl2 >> 32u64)) & 255u64);
+                    *(o.add(20usize)) = ((db20 as u8)) as u8;
+                    w21 = (w21 | (db20 << 32u64));
+                }
+                if (left > 21usize) {
+                    let db21: u64 = ((((*p.add(21usize)) as u64) ^ (zl2 >> 40u64)) & 255u64);
+                    *(o.add(21usize)) = ((db21 as u8)) as u8;
+                    w21 = (w21 | (db21 << 40u64));
+                }
+                if (left > 22usize) {
+                    let db22: u64 = ((((*p.add(22usize)) as u64) ^ (zl2 >> 48u64)) & 255u64);
+                    *(o.add(22usize)) = ((db22 as u8)) as u8;
+                    w21 = (w21 | (db22 << 48u64));
+                }
+                if (left > 23usize) {
+                    let db23: u64 = ((((*p.add(23usize)) as u64) ^ (zl2 >> 56u64)) & 255u64);
+                    *(o.add(23usize)) = ((db23 as u8)) as u8;
+                    w21 = (w21 | (db23 << 56u64));
+                }
+                if (left > 24usize) {
+                    let db24: u64 = ((((*p.add(24usize)) as u64) ^ zl3) & 255u64);
+                    *(o.add(24usize)) = ((db24 as u8)) as u8;
+                    w31 = (w31 | db24);
+                }
+                if (left > 25usize) {
+                    let db25: u64 = ((((*p.add(25usize)) as u64) ^ (zl3 >> 8u64)) & 255u64);
+                    *(o.add(25usize)) = ((db25 as u8)) as u8;
+                    w31 = (w31 | (db25 << 8u64));
+                }
+                if (left > 26usize) {
+                    let db26: u64 = ((((*p.add(26usize)) as u64) ^ (zl3 >> 16u64)) & 255u64);
+                    *(o.add(26usize)) = ((db26 as u8)) as u8;
+                    w31 = (w31 | (db26 << 16u64));
+                }
+                if (left > 27usize) {
+                    let db27: u64 = ((((*p.add(27usize)) as u64) ^ (zl3 >> 24u64)) & 255u64);
+                    *(o.add(27usize)) = ((db27 as u8)) as u8;
+                    w31 = (w31 | (db27 << 24u64));
+                }
+                if (left > 28usize) {
+                    let db28: u64 = ((((*p.add(28usize)) as u64) ^ (zl3 >> 32u64)) & 255u64);
+                    *(o.add(28usize)) = ((db28 as u8)) as u8;
+                    w31 = (w31 | (db28 << 32u64));
+                }
+                if (left > 29usize) {
+                    let db29: u64 = ((((*p.add(29usize)) as u64) ^ (zl3 >> 40u64)) & 255u64);
+                    *(o.add(29usize)) = ((db29 as u8)) as u8;
+                    w31 = (w31 | (db29 << 40u64));
+                }
+                if (left > 30usize) {
+                    let db30: u64 = ((((*p.add(30usize)) as u64) ^ (zl3 >> 48u64)) & 255u64);
+                    *(o.add(30usize)) = ((db30 as u8)) as u8;
+                    w31 = (w31 | (db30 << 48u64));
+                }
+                let xt0: __m128i = _mm_set_epi64x(w11 as i64, w01 as i64);
+                let xt1: __m128i = _mm_set_epi64x(w31 as i64, w21 as i64);
+                let so4: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, xt1));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so4, _mm_xor_si128(s0, xt0));
+            }
+            let t: __m128i = _mm_xor_si128(s2, _mm_set_epi64x(((len_ as u64) << 3u64) as i64, ((adlen as u64) << 3u64) as i64));
+            let mut f: u32 = 0u32;
+            while (f < 7u32) {
+                let so5: __m128i = s7;
+                s7 = _mm_aesenc_si128(s6, s7);
+                s6 = _mm_aesenc_si128(s5, s6);
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, _mm_xor_si128(s4, t));
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so5, _mm_xor_si128(s0, t));
+                f = (f + 1u32);
+            }
+            let t16: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3), s4), s5), s6);
+            let ta: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3);
+            let tb: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s4, s5), s6), s7);
+            let d16: u64 = (((_mm_cvtsi128_si64(t16) as u64) ^ (tag as *const u64).read_unaligned()) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(t16, t16)) as u64) ^ (tag.add(8usize) as *const u64).read_unaligned()));
+            let mut d: u64 = d16;
+            if (taglen == 32u32) {
+                d = (((((_mm_cvtsi128_si64(ta) as u64) ^ (tag as *const u64).read_unaligned()) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(ta, ta)) as u64) ^ (tag.add(8usize) as *const u64).read_unaligned())) | ((_mm_cvtsi128_si64(tb) as u64) ^ (tag.add(16usize) as *const u64).read_unaligned())) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(tb, tb)) as u64) ^ (tag.add(24usize) as *const u64).read_unaligned()));
+            }
+            return (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
+        }
+    }
+
+    /// AEGIS128L (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 16-byte key and 16-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis128l_encrypt(c: *mut u8, tag: *mut u8, taglen: u32, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((taglen != 16u32) && (taglen != 32u32)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut r: u64 = 0u64;
+            r = nvol_aegis128l_enc_aes(c, m, mlen, tag, taglen, ad, adlen, nonce, key);
+            return (r as usize);
+        }
+    }
+
+    /// AEGIS128L: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis128l_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut ok: u64 = 0u64;
+            if ((taglen == 16u32) || (taglen == 32u32)) {
+                ok = nvol_aegis128l_dec_aes(m, c, clen, tag, taglen, ad, adlen, nonce, key);
+            }
+            let keep: u64 = { let mut v: u64 = 0u64.wrapping_sub(ok); unsafe { core::arch::asm!("/* {0} */", inout(reg) v, options(pure, nomem, nostack, preserves_flags)); } v };
+            let keep8: u64 = (keep & 255u64);
+            let mut i: usize = 0usize;
+            while ((i + 8usize) <= clen) {
+                (m.add(i) as *mut u64).write_unaligned(((m.add(i) as *const u64).read_unaligned() & keep));
+                i = (i + 8usize);
+            }
+            while (i < clen) {
+                *(m.add(i)) = (((((*m.add(i)) as u64) & keep8) as u8)) as u8;
+                i = (i + 1usize);
+            }
+            return ((ok ^ 1u64) as usize);
+        }
+    }
+
+    /// AEGIS256 encryption
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_aegis256_enc_aes(out: *mut u8, inp: *const u8, len_: usize, tag: *mut u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u64 {
+        unsafe {
+            let c0: __m128i = _mm_set_epi64x(7095959494080274965u64 as i64, 939006032783409408u64 as i64);
+            let c1: __m128i = _mm_set_epi64x(15936186788086878496u64 as i64, 17379323261880909275u64 as i64);
+            let k0: __m128i = _mm_loadu_si128(key as *const __m128i);
+            let k1: __m128i = _mm_loadu_si128(key.add(16usize) as *const __m128i);
+            let n0: __m128i = _mm_loadu_si128(nonce as *const __m128i);
+            let n1: __m128i = _mm_loadu_si128(nonce.add(16usize) as *const __m128i);
+            let kn0: __m128i = _mm_xor_si128(k0, n0);
+            let kn1: __m128i = _mm_xor_si128(k1, n1);
+            let mut s0: __m128i = kn0;
+            let mut s1: __m128i = kn1;
+            let mut s2: __m128i = c1;
+            let mut s3: __m128i = c0;
+            let mut s4: __m128i = _mm_xor_si128(k0, c0);
+            let mut s5: __m128i = _mm_xor_si128(k1, c1);
+            let mut ir: u32 = 0u32;
+            while (ir < 4u32) {
+                let so: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so, _mm_xor_si128(s0, k0));
+                let so1: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so1, _mm_xor_si128(s0, k1));
+                let so2: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so2, _mm_xor_si128(s0, kn0));
+                let so3: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so3, _mm_xor_si128(s0, kn1));
+                ir = (ir + 1u32);
+            }
+            let mut ap: *const u8 = ad;
+            let mut al: usize = adlen;
+            while (al >= 16usize) {
+                let a0: __m128i = _mm_loadu_si128(ap as *const __m128i);
+                let so4: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so4, _mm_xor_si128(s0, a0));
+                ap = ap.add(16usize);
+                al = (al - 16usize);
+            }
+            if (al > 0usize) {
+                let mut w0: u64 = 0u64;
+                let mut w1: u64 = 0u64;
+                if (al > 0usize) {
+                    w0 = (w0 | ((*ap) as u64));
+                }
+                if (al > 1usize) {
+                    w0 = (w0 | (((*ap.add(1usize)) as u64) << 8u64));
+                }
+                if (al > 2usize) {
+                    w0 = (w0 | (((*ap.add(2usize)) as u64) << 16u64));
+                }
+                if (al > 3usize) {
+                    w0 = (w0 | (((*ap.add(3usize)) as u64) << 24u64));
+                }
+                if (al > 4usize) {
+                    w0 = (w0 | (((*ap.add(4usize)) as u64) << 32u64));
+                }
+                if (al > 5usize) {
+                    w0 = (w0 | (((*ap.add(5usize)) as u64) << 40u64));
+                }
+                if (al > 6usize) {
+                    w0 = (w0 | (((*ap.add(6usize)) as u64) << 48u64));
+                }
+                if (al > 7usize) {
+                    w0 = (w0 | (((*ap.add(7usize)) as u64) << 56u64));
+                }
+                if (al > 8usize) {
+                    w1 = (w1 | ((*ap.add(8usize)) as u64));
+                }
+                if (al > 9usize) {
+                    w1 = (w1 | (((*ap.add(9usize)) as u64) << 8u64));
+                }
+                if (al > 10usize) {
+                    w1 = (w1 | (((*ap.add(10usize)) as u64) << 16u64));
+                }
+                if (al > 11usize) {
+                    w1 = (w1 | (((*ap.add(11usize)) as u64) << 24u64));
+                }
+                if (al > 12usize) {
+                    w1 = (w1 | (((*ap.add(12usize)) as u64) << 32u64));
+                }
+                if (al > 13usize) {
+                    w1 = (w1 | (((*ap.add(13usize)) as u64) << 40u64));
+                }
+                if (al > 14usize) {
+                    w1 = (w1 | (((*ap.add(14usize)) as u64) << 48u64));
+                }
+                let ap0: __m128i = _mm_set_epi64x(w1 as i64, w0 as i64);
+                let so5: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so5, _mm_xor_si128(s0, ap0));
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = len_;
+            while (left >= 16usize) {
+                let z0: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s1, s4), s5), _mm_and_si128(s2, s3));
+                let x0: __m128i = _mm_loadu_si128(p as *const __m128i);
+                _mm_storeu_si128(o as *mut __m128i, _mm_xor_si128(x0, z0));
+                let so6: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so6, _mm_xor_si128(s0, x0));
+                o = o.add(16usize);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            if (left > 0usize) {
+                let zt0: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s1, s4), s5), _mm_and_si128(s2, s3));
+                let mut w01: u64 = 0u64;
+                let mut w11: u64 = 0u64;
+                if (left > 0usize) {
+                    w01 = (w01 | ((*p) as u64));
+                }
+                if (left > 1usize) {
+                    w01 = (w01 | (((*p.add(1usize)) as u64) << 8u64));
+                }
+                if (left > 2usize) {
+                    w01 = (w01 | (((*p.add(2usize)) as u64) << 16u64));
+                }
+                if (left > 3usize) {
+                    w01 = (w01 | (((*p.add(3usize)) as u64) << 24u64));
+                }
+                if (left > 4usize) {
+                    w01 = (w01 | (((*p.add(4usize)) as u64) << 32u64));
+                }
+                if (left > 5usize) {
+                    w01 = (w01 | (((*p.add(5usize)) as u64) << 40u64));
+                }
+                if (left > 6usize) {
+                    w01 = (w01 | (((*p.add(6usize)) as u64) << 48u64));
+                }
+                if (left > 7usize) {
+                    w01 = (w01 | (((*p.add(7usize)) as u64) << 56u64));
+                }
+                if (left > 8usize) {
+                    w11 = (w11 | ((*p.add(8usize)) as u64));
+                }
+                if (left > 9usize) {
+                    w11 = (w11 | (((*p.add(9usize)) as u64) << 8u64));
+                }
+                if (left > 10usize) {
+                    w11 = (w11 | (((*p.add(10usize)) as u64) << 16u64));
+                }
+                if (left > 11usize) {
+                    w11 = (w11 | (((*p.add(11usize)) as u64) << 24u64));
+                }
+                if (left > 12usize) {
+                    w11 = (w11 | (((*p.add(12usize)) as u64) << 32u64));
+                }
+                if (left > 13usize) {
+                    w11 = (w11 | (((*p.add(13usize)) as u64) << 40u64));
+                }
+                if (left > 14usize) {
+                    w11 = (w11 | (((*p.add(14usize)) as u64) << 48u64));
+                }
+                let xt0: __m128i = _mm_set_epi64x(w11 as i64, w01 as i64);
+                let tl0: u64 = (_mm_cvtsi128_si64(_mm_xor_si128(xt0, zt0)) as u64);
+                let tl1: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(_mm_xor_si128(xt0, zt0), _mm_xor_si128(xt0, zt0))) as u64);
+                if (left > 0usize) {
+                    *(o) = (((tl0 & 255u64) as u8)) as u8;
+                }
+                if (left > 1usize) {
+                    *(o.add(1usize)) = ((((tl0 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 2usize) {
+                    *(o.add(2usize)) = ((((tl0 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 3usize) {
+                    *(o.add(3usize)) = ((((tl0 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 4usize) {
+                    *(o.add(4usize)) = ((((tl0 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 5usize) {
+                    *(o.add(5usize)) = ((((tl0 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 6usize) {
+                    *(o.add(6usize)) = ((((tl0 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 7usize) {
+                    *(o.add(7usize)) = ((((tl0 >> 56u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 8usize) {
+                    *(o.add(8usize)) = (((tl1 & 255u64) as u8)) as u8;
+                }
+                if (left > 9usize) {
+                    *(o.add(9usize)) = ((((tl1 >> 8u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 10usize) {
+                    *(o.add(10usize)) = ((((tl1 >> 16u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 11usize) {
+                    *(o.add(11usize)) = ((((tl1 >> 24u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 12usize) {
+                    *(o.add(12usize)) = ((((tl1 >> 32u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 13usize) {
+                    *(o.add(13usize)) = ((((tl1 >> 40u64) & 255u64) as u8)) as u8;
+                }
+                if (left > 14usize) {
+                    *(o.add(14usize)) = ((((tl1 >> 48u64) & 255u64) as u8)) as u8;
+                }
+                let so7: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so7, _mm_xor_si128(s0, xt0));
+            }
+            let t: __m128i = _mm_xor_si128(s3, _mm_set_epi64x(((len_ as u64) << 3u64) as i64, ((adlen as u64) << 3u64) as i64));
+            let mut f: u32 = 0u32;
+            while (f < 7u32) {
+                let so8: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so8, _mm_xor_si128(s0, t));
+                f = (f + 1u32);
+            }
+            let t16: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3), s4), s5);
+            let ta: __m128i = _mm_xor_si128(_mm_xor_si128(s0, s1), s2);
+            let tb: __m128i = _mm_xor_si128(_mm_xor_si128(s3, s4), s5);
+            if (taglen == 16u32) {
+                _mm_storeu_si128(tag as *mut __m128i, t16);
+                return 0u64;
+            }
+            _mm_storeu_si128(tag as *mut __m128i, ta);
+            _mm_storeu_si128(tag.add(16usize) as *mut __m128i, tb);
+            return 0u64;
+        }
+    }
+
+    /// AEGIS256 decryption (returns 1 when the tag matches)
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_aegis256_dec_aes(out: *mut u8, inp: *const u8, len_: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u64 {
+        unsafe {
+            let c0: __m128i = _mm_set_epi64x(7095959494080274965u64 as i64, 939006032783409408u64 as i64);
+            let c1: __m128i = _mm_set_epi64x(15936186788086878496u64 as i64, 17379323261880909275u64 as i64);
+            let k0: __m128i = _mm_loadu_si128(key as *const __m128i);
+            let k1: __m128i = _mm_loadu_si128(key.add(16usize) as *const __m128i);
+            let n0: __m128i = _mm_loadu_si128(nonce as *const __m128i);
+            let n1: __m128i = _mm_loadu_si128(nonce.add(16usize) as *const __m128i);
+            let kn0: __m128i = _mm_xor_si128(k0, n0);
+            let kn1: __m128i = _mm_xor_si128(k1, n1);
+            let mut s0: __m128i = kn0;
+            let mut s1: __m128i = kn1;
+            let mut s2: __m128i = c1;
+            let mut s3: __m128i = c0;
+            let mut s4: __m128i = _mm_xor_si128(k0, c0);
+            let mut s5: __m128i = _mm_xor_si128(k1, c1);
+            let mut ir: u32 = 0u32;
+            while (ir < 4u32) {
+                let so: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so, _mm_xor_si128(s0, k0));
+                let so1: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so1, _mm_xor_si128(s0, k1));
+                let so2: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so2, _mm_xor_si128(s0, kn0));
+                let so3: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so3, _mm_xor_si128(s0, kn1));
+                ir = (ir + 1u32);
+            }
+            let mut ap: *const u8 = ad;
+            let mut al: usize = adlen;
+            while (al >= 16usize) {
+                let a0: __m128i = _mm_loadu_si128(ap as *const __m128i);
+                let so4: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so4, _mm_xor_si128(s0, a0));
+                ap = ap.add(16usize);
+                al = (al - 16usize);
+            }
+            if (al > 0usize) {
+                let mut w0: u64 = 0u64;
+                let mut w1: u64 = 0u64;
+                if (al > 0usize) {
+                    w0 = (w0 | ((*ap) as u64));
+                }
+                if (al > 1usize) {
+                    w0 = (w0 | (((*ap.add(1usize)) as u64) << 8u64));
+                }
+                if (al > 2usize) {
+                    w0 = (w0 | (((*ap.add(2usize)) as u64) << 16u64));
+                }
+                if (al > 3usize) {
+                    w0 = (w0 | (((*ap.add(3usize)) as u64) << 24u64));
+                }
+                if (al > 4usize) {
+                    w0 = (w0 | (((*ap.add(4usize)) as u64) << 32u64));
+                }
+                if (al > 5usize) {
+                    w0 = (w0 | (((*ap.add(5usize)) as u64) << 40u64));
+                }
+                if (al > 6usize) {
+                    w0 = (w0 | (((*ap.add(6usize)) as u64) << 48u64));
+                }
+                if (al > 7usize) {
+                    w0 = (w0 | (((*ap.add(7usize)) as u64) << 56u64));
+                }
+                if (al > 8usize) {
+                    w1 = (w1 | ((*ap.add(8usize)) as u64));
+                }
+                if (al > 9usize) {
+                    w1 = (w1 | (((*ap.add(9usize)) as u64) << 8u64));
+                }
+                if (al > 10usize) {
+                    w1 = (w1 | (((*ap.add(10usize)) as u64) << 16u64));
+                }
+                if (al > 11usize) {
+                    w1 = (w1 | (((*ap.add(11usize)) as u64) << 24u64));
+                }
+                if (al > 12usize) {
+                    w1 = (w1 | (((*ap.add(12usize)) as u64) << 32u64));
+                }
+                if (al > 13usize) {
+                    w1 = (w1 | (((*ap.add(13usize)) as u64) << 40u64));
+                }
+                if (al > 14usize) {
+                    w1 = (w1 | (((*ap.add(14usize)) as u64) << 48u64));
+                }
+                let ap0: __m128i = _mm_set_epi64x(w1 as i64, w0 as i64);
+                let so5: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so5, _mm_xor_si128(s0, ap0));
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = len_;
+            while (left >= 16usize) {
+                let z0: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s1, s4), s5), _mm_and_si128(s2, s3));
+                let x0: __m128i = _mm_xor_si128(_mm_loadu_si128(p as *const __m128i), z0);
+                _mm_storeu_si128(o as *mut __m128i, x0);
+                let so6: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so6, _mm_xor_si128(s0, x0));
+                o = o.add(16usize);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            if (left > 0usize) {
+                let zt0: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s1, s4), s5), _mm_and_si128(s2, s3));
+                let mut w01: u64 = 0u64;
+                let mut w11: u64 = 0u64;
+                let zl0: u64 = (_mm_cvtsi128_si64(zt0) as u64);
+                let zl1: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(zt0, zt0)) as u64);
+                if (left > 0usize) {
+                    let db: u64 = ((((*p) as u64) ^ zl0) & 255u64);
+                    *(o) = ((db as u8)) as u8;
+                    w01 = (w01 | db);
+                }
+                if (left > 1usize) {
+                    let db1: u64 = ((((*p.add(1usize)) as u64) ^ (zl0 >> 8u64)) & 255u64);
+                    *(o.add(1usize)) = ((db1 as u8)) as u8;
+                    w01 = (w01 | (db1 << 8u64));
+                }
+                if (left > 2usize) {
+                    let db2: u64 = ((((*p.add(2usize)) as u64) ^ (zl0 >> 16u64)) & 255u64);
+                    *(o.add(2usize)) = ((db2 as u8)) as u8;
+                    w01 = (w01 | (db2 << 16u64));
+                }
+                if (left > 3usize) {
+                    let db3: u64 = ((((*p.add(3usize)) as u64) ^ (zl0 >> 24u64)) & 255u64);
+                    *(o.add(3usize)) = ((db3 as u8)) as u8;
+                    w01 = (w01 | (db3 << 24u64));
+                }
+                if (left > 4usize) {
+                    let db4: u64 = ((((*p.add(4usize)) as u64) ^ (zl0 >> 32u64)) & 255u64);
+                    *(o.add(4usize)) = ((db4 as u8)) as u8;
+                    w01 = (w01 | (db4 << 32u64));
+                }
+                if (left > 5usize) {
+                    let db5: u64 = ((((*p.add(5usize)) as u64) ^ (zl0 >> 40u64)) & 255u64);
+                    *(o.add(5usize)) = ((db5 as u8)) as u8;
+                    w01 = (w01 | (db5 << 40u64));
+                }
+                if (left > 6usize) {
+                    let db6: u64 = ((((*p.add(6usize)) as u64) ^ (zl0 >> 48u64)) & 255u64);
+                    *(o.add(6usize)) = ((db6 as u8)) as u8;
+                    w01 = (w01 | (db6 << 48u64));
+                }
+                if (left > 7usize) {
+                    let db7: u64 = ((((*p.add(7usize)) as u64) ^ (zl0 >> 56u64)) & 255u64);
+                    *(o.add(7usize)) = ((db7 as u8)) as u8;
+                    w01 = (w01 | (db7 << 56u64));
+                }
+                if (left > 8usize) {
+                    let db8: u64 = ((((*p.add(8usize)) as u64) ^ zl1) & 255u64);
+                    *(o.add(8usize)) = ((db8 as u8)) as u8;
+                    w11 = (w11 | db8);
+                }
+                if (left > 9usize) {
+                    let db9: u64 = ((((*p.add(9usize)) as u64) ^ (zl1 >> 8u64)) & 255u64);
+                    *(o.add(9usize)) = ((db9 as u8)) as u8;
+                    w11 = (w11 | (db9 << 8u64));
+                }
+                if (left > 10usize) {
+                    let db10: u64 = ((((*p.add(10usize)) as u64) ^ (zl1 >> 16u64)) & 255u64);
+                    *(o.add(10usize)) = ((db10 as u8)) as u8;
+                    w11 = (w11 | (db10 << 16u64));
+                }
+                if (left > 11usize) {
+                    let db11: u64 = ((((*p.add(11usize)) as u64) ^ (zl1 >> 24u64)) & 255u64);
+                    *(o.add(11usize)) = ((db11 as u8)) as u8;
+                    w11 = (w11 | (db11 << 24u64));
+                }
+                if (left > 12usize) {
+                    let db12: u64 = ((((*p.add(12usize)) as u64) ^ (zl1 >> 32u64)) & 255u64);
+                    *(o.add(12usize)) = ((db12 as u8)) as u8;
+                    w11 = (w11 | (db12 << 32u64));
+                }
+                if (left > 13usize) {
+                    let db13: u64 = ((((*p.add(13usize)) as u64) ^ (zl1 >> 40u64)) & 255u64);
+                    *(o.add(13usize)) = ((db13 as u8)) as u8;
+                    w11 = (w11 | (db13 << 40u64));
+                }
+                if (left > 14usize) {
+                    let db14: u64 = ((((*p.add(14usize)) as u64) ^ (zl1 >> 48u64)) & 255u64);
+                    *(o.add(14usize)) = ((db14 as u8)) as u8;
+                    w11 = (w11 | (db14 << 48u64));
+                }
+                let xt0: __m128i = _mm_set_epi64x(w11 as i64, w01 as i64);
+                let so7: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so7, _mm_xor_si128(s0, xt0));
+            }
+            let t: __m128i = _mm_xor_si128(s3, _mm_set_epi64x(((len_ as u64) << 3u64) as i64, ((adlen as u64) << 3u64) as i64));
+            let mut f: u32 = 0u32;
+            while (f < 7u32) {
+                let so8: __m128i = s5;
+                s5 = _mm_aesenc_si128(s4, s5);
+                s4 = _mm_aesenc_si128(s3, s4);
+                s3 = _mm_aesenc_si128(s2, s3);
+                s2 = _mm_aesenc_si128(s1, s2);
+                s1 = _mm_aesenc_si128(s0, s1);
+                s0 = _mm_aesenc_si128(so8, _mm_xor_si128(s0, t));
+                f = (f + 1u32);
+            }
+            let t16: __m128i = _mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(_mm_xor_si128(s0, s1), s2), s3), s4), s5);
+            let ta: __m128i = _mm_xor_si128(_mm_xor_si128(s0, s1), s2);
+            let tb: __m128i = _mm_xor_si128(_mm_xor_si128(s3, s4), s5);
+            let d16: u64 = (((_mm_cvtsi128_si64(t16) as u64) ^ (tag as *const u64).read_unaligned()) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(t16, t16)) as u64) ^ (tag.add(8usize) as *const u64).read_unaligned()));
+            let mut d: u64 = d16;
+            if (taglen == 32u32) {
+                d = (((((_mm_cvtsi128_si64(ta) as u64) ^ (tag as *const u64).read_unaligned()) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(ta, ta)) as u64) ^ (tag.add(8usize) as *const u64).read_unaligned())) | ((_mm_cvtsi128_si64(tb) as u64) ^ (tag.add(16usize) as *const u64).read_unaligned())) | ((_mm_cvtsi128_si64(_mm_unpackhi_epi64(tb, tb)) as u64) ^ (tag.add(24usize) as *const u64).read_unaligned()));
+            }
+            return (((d | 0u64.wrapping_sub(d)) >> 63u64) ^ 1u64);
+        }
+    }
+
+    /// AEGIS256 (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 32-byte key and 32-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis256_encrypt(c: *mut u8, tag: *mut u8, taglen: u32, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((taglen != 16u32) && (taglen != 32u32)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut r: u64 = 0u64;
+            r = nvol_aegis256_enc_aes(c, m, mlen, tag, taglen, ad, adlen, nonce, key);
+            return (r as usize);
+        }
+    }
+
+    /// AEGIS256: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis256_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut ok: u64 = 0u64;
+            if ((taglen == 16u32) || (taglen == 32u32)) {
+                ok = nvol_aegis256_dec_aes(m, c, clen, tag, taglen, ad, adlen, nonce, key);
+            }
+            let keep: u64 = { let mut v: u64 = 0u64.wrapping_sub(ok); unsafe { core::arch::asm!("/* {0} */", inout(reg) v, options(pure, nomem, nostack, preserves_flags)); } v };
+            let keep8: u64 = (keep & 255u64);
+            let mut i: usize = 0usize;
+            while ((i + 8usize) <= clen) {
+                (m.add(i) as *mut u64).write_unaligned(((m.add(i) as *const u64).read_unaligned() & keep));
+                i = (i + 8usize);
+            }
+            while (i < clen) {
+                *(m.add(i)) = (((((*m.add(i)) as u64) & keep8) as u8)) as u8;
+                i = (i + 1usize);
+            }
+            return ((ok ^ 1u64) as usize);
+        }
+    }
+
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 12] = [
         nvol_teddy_slim_ssse3_1,
         nvol_teddy_slim_ssse3_2,
@@ -40783,6 +42193,44 @@ pub mod raw {
             if ((len_ < 16usize) || (len_ > 16777216usize)) {
                 return 1usize;
             }
+            return 2usize;
+        }
+    }
+
+    /// AEGIS128L (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 16-byte key and 16-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis128l_encrypt(c: *mut u8, tag: *mut u8, taglen: u32, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((taglen != 16u32) && (taglen != 32u32)) {
+                return 1usize;
+            }
+            return 2usize;
+        }
+    }
+
+    /// AEGIS128L: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis128l_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            return 2usize;
+        }
+    }
+
+    /// AEGIS256 (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 32-byte key and 32-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis256_encrypt(c: *mut u8, tag: *mut u8, taglen: u32, m: *const u8, mlen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
+            if ((taglen != 16u32) && (taglen != 32u32)) {
+                return 1usize;
+            }
+            return 2usize;
+        }
+    }
+
+    /// AEGIS256: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aegis256_decrypt(m: *mut u8, c: *const u8, clen: usize, tag: *const u8, taglen: u32, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> usize {
+        unsafe {
             return 2usize;
         }
     }

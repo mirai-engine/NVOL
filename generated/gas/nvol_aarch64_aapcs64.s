@@ -36786,6 +36786,77 @@ L.nvol_aes256xts_decrypt:
 .cfi_endproc
 .size nvol_aes256xts_decrypt, .-nvol_aes256xts_decrypt
 
+    nop
+    nop
+    nop
+.globl nvol_aegis128l_encrypt
+.type nvol_aegis128l_encrypt, %function
+nvol_aegis128l_encrypt:
+L.nvol_aegis128l_encrypt:
+.cfi_startproc
+    mov w2, w2
+    ldr x9, [sp]
+    cmp x2, #16
+    b.eq .Lnvol_aegis128l_encrypt.L2
+    cmp x2, #32
+    b.eq .Lnvol_aegis128l_encrypt.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_aegis128l_encrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aegis128l_encrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aegis128l_encrypt, .-nvol_aegis128l_encrypt
+
+    nop
+    nop
+.globl nvol_aegis128l_decrypt
+.type nvol_aegis128l_decrypt, %function
+nvol_aegis128l_decrypt:
+L.nvol_aegis128l_decrypt:
+.cfi_startproc
+    mov w4, w4
+    ldr x9, [sp]
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aegis128l_decrypt, .-nvol_aegis128l_decrypt
+
+.globl nvol_aegis256_encrypt
+.type nvol_aegis256_encrypt, %function
+nvol_aegis256_encrypt:
+L.nvol_aegis256_encrypt:
+.cfi_startproc
+    mov w2, w2
+    ldr x9, [sp]
+    cmp x2, #16
+    b.eq .Lnvol_aegis256_encrypt.L2
+    cmp x2, #32
+    b.eq .Lnvol_aegis256_encrypt.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_aegis256_encrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aegis256_encrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aegis256_encrypt, .-nvol_aegis256_encrypt
+
+    nop
+    nop
+.globl nvol_aegis256_decrypt
+.type nvol_aegis256_decrypt, %function
+nvol_aegis256_decrypt:
+L.nvol_aegis256_decrypt:
+.cfi_startproc
+    mov w4, w4
+    ldr x9, [sp]
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aegis256_decrypt, .-nvol_aegis256_decrypt
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy

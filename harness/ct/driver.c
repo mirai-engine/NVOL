@@ -366,6 +366,44 @@ static void xts_cases(void) {
     }
 }
 
+/* AEGIS-128L and AEGIS-256 (nvol/kernels/aegis.py): the key and the plaintext secret. Each
+ * seals and opens back; a changed tag is refused (1, all zeros). 2 without AES-NI. */
+static void aegis_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 31, 32, 33, 300, 1031};
+    static uint8_t key[32], nonce[32], ad[40], m[1100], c[1100], d[1100], tag[32];
+    const uint32_t avail = nvol_aes_available();
+    for (int wide = 0; wide < 2; wide++) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li], a = lens[li] % 40;
+            uint32_t tl = li & 1 ? 32 : 16;
+            for (size_t i = 0; i < 32; i++) { key[i] = rnd(); nonce[i] = rnd(); }
+            for (size_t i = 0; i < a; i++) ad[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            size_t r = wide ? nvol_aegis128l_encrypt(c, tag, tl, m, n, ad, a, nonce, key)
+                            : nvol_aegis256_encrypt(c, tag, tl, m, n, ad, a, nonce, key);
+            nvol_ct_public(c, n);
+            nvol_ct_public(tag, sizeof tag);
+            for (int bad = 0; bad < 2; bad++) {
+                if (bad) tag[5] ^= 1;
+                size_t o = wide ? nvol_aegis128l_decrypt(d, c, n, tag, tl, ad, a, nonce, key)
+                                : nvol_aegis256_decrypt(d, c, n, tag, tl, ad, a, nonce, key);
+                nvol_ct_public(&o, sizeof o);
+                nvol_ct_public(d, n);
+                nvol_ct_public(m, n);
+                int zero = 1;
+                for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+                CHECK(!avail ? (r == 2 && o == 2) : bad ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && !memcmp(d, m, n)),
+                      "aegis wide=%d n=%zu bad=%d avail=%u: %zu %zu", wide, n, bad, avail, r, o);
+                nvol_ct_secret(m, n);
+            }
+            nvol_ct_public(key, 32);
+            nvol_ct_public(m, n);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -380,6 +418,7 @@ int main(void) {
         aes_cases();
         gcm_cases();
         xts_cases();
+        aegis_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -392,6 +431,7 @@ int main(void) {
     aes_cases();
     gcm_cases();
     xts_cases();
+    aegis_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

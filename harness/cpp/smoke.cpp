@@ -355,6 +355,43 @@ static void aes_xts() {
     }
 }
 
+// AEGIS-128L and AEGIS-256 through the C++ header: the draft's A.2.6 and A.3.6 (both tag
+// lengths), 150 bytes with the oracle's 32-byte tag, the round trip and a changed tag
+static void aegis() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"};
+    const char *nonces[2] = {"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"};
+    const char *cts[2] = {"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"};
+    const char *t16[2] = {"7542a745733014f9474417b337399507", "ab8a7d53fd0e98d727accca94925e128"}, *t32[2] = {"b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734"};
+    const char *longs[2] = {"16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0"};
+    auto ad = hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829"), m = hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637");
+    for (int ai = 0; ai < 2; ai++) {
+        auto seal = ai ? nvol_aegis256_encrypt : nvol_aegis128l_encrypt;
+        auto open = ai ? nvol_aegis256_decrypt : nvol_aegis128l_decrypt;
+        auto key = hx(keys[ai]), nonce = hx(nonces[ai]), want = hx(cts[ai]);
+        for (std::uint32_t tl : {16u, 32u}) {
+            std::vector<std::uint8_t> c(m.size(), 0), d(m.size(), 0x55), tag(tl, 0);
+            std::size_t r = seal(c.data(), tag.data(), tl, m.data(), m.size(), ad.data(), ad.size(), nonce.data(), key.data());
+            if (!avail) {
+                assert(r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+                continue;
+            }
+            assert(r == 0 && c == want && tag == hx(tl == 16 ? t16[ai] : t32[ai]));
+            assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 0 && d == m);
+            tag[3] ^= 8;
+            assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 1);
+            assert(std::all_of(d.begin(), d.end(), [](std::uint8_t b) { return b == 0; }));
+        }
+        if (!avail) continue;
+        std::vector<std::uint8_t> lm(150), lc(150), la(20), lk(32), ln(32), lt(32);
+        for (int i = 0; i < 150; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 20; i++) la[i] = std::uint8_t(i * 5 + 1);
+        for (int i = 0; i < 32; i++) { lk[i] = std::uint8_t(i * 11 + 5); ln[i] = std::uint8_t(i); }
+        assert(seal(lc.data(), lt.data(), 32, lm.data(), 150, la.data(), 20, ln.data(), lk.data()) == 0 && lt == hx(longs[ai]));
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -444,6 +481,7 @@ static void all() {
     aes();
     aes_gcm();
     aes_xts();
+    aegis();
     secretbox();
     byteset();
 }
