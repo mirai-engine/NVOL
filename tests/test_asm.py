@@ -268,7 +268,7 @@ def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
         elif p.ty is ir.U32:
             v |= 0xA5C3E1F000000000
         vals.append(v)
-    argv = (ctypes.c_uint64 * 8)(*vals)
+    argv = (ctypes.c_uint64 * 12)(*vals)          # up to 12 arguments (asm_abi_stub)
     out = (ctypes.c_uint64 * 2)()
     lib.abi_call(ctypes.cast(getattr(lib, name), ctypes.c_void_p), argv, out)
     assert out[1] == 0, (syntax, name, "a callee-saved register came back changed")
@@ -696,6 +696,38 @@ def _inline_module():
     r = b.let("r", ir.Call("t_bump", [y], ir.U64))
     b.ret(r.wmul(3).wadd(y).wadd(ir.Load8(p).cast(ir.U64)))
     return ir.Module("t", [callee, b.build()])
+
+
+def _stack_args_module():
+    """A public function of 11 parameters (AAPCS64 and System V pass the last ones on the
+    stack, Win64 from the 5th): u64, u32 and u8 ones and a pointer among them, each weighed
+    differently so that a swapped or truncated slot changes the result."""
+    tys = [ir.U64, ir.U32, ir.U8, ir.U64, ir.U32, ir.U64, ir.U8, ir.U64, ir.U32, ir.U8, ir.PTR]
+    b = ir.Builder("t_stack_args", ir.U64, public=True)
+    ps = [b.param(f"a{i}", t) for i, t in enumerate(tys)]
+    acc = b.var("acc", ir.Const(0, ir.U64))
+    for i, p in enumerate(ps[:-1]):
+        b.set(acc, acc.wmul(31).wadd(p.cast(ir.U64)).wadd(i))
+    b.ret(acc ^ ir.prim("load64", ps[-1]))
+    mod = ir.Module("stackargs")
+    mod.arch = ARCH
+    mod.functions.append(b.build())
+    return mod
+
+
+def test_stack_arguments(tools, tmp_path_factory):
+    """Parameters past the argument registers (the A64 lowering reads them from the caller's
+    stack slots since AEGIS's 9-parameter functions)."""
+    mod = _stack_args_module()
+    lib = _build(tmp_path_factory.mktemp("asmstack"), "s", mod.functions, tools, mod)
+    rng = random.Random(9)
+    for _ in range(50):
+        c = Case()
+        h = c.region(rng.randbytes(8))
+        args = [rng.randrange(1 << 64), rng.randrange(1 << 32), rng.randrange(256), rng.randrange(1 << 64),
+                rng.randrange(1 << 32), rng.randrange(1 << 64), rng.randrange(256), rng.randrange(1 << 64),
+                rng.randrange(1 << 32), rng.randrange(256), _ptr(h, 0)]
+        _run(lib, mod, "t_stack_args", c, args)
 
 
 def test_inline_assigned_param(tools, tmp_path_factory):

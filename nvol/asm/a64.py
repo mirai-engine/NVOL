@@ -761,12 +761,17 @@ class A64Lower(Lower):
             raise Unsupported(f"{f.name}: ifunc")
         if f.ret is ir.VEC or any(p.ty is ir.VEC for p in f.params):
             raise Unsupported(f"{f.name}: vectors are passed only to inlined functions")
-        if len(f.params) > len(self.abi.args):
-            raise Unsupported(f"{f.name}: stack arguments")
         for i, p in enumerate(f.params):
             d = self.new()
             self.vars[p.name] = d
             r = self.abi.arg_reg(i)
+            if r is None:
+                # past x7: AAPCS64 passes it in an 8-byte stack slot at entry (the frame's
+                # Mem(arg=i) fixup), the upper bits of a narrow one unspecified
+                w = 8 if p.ty in (ir.U8, ir.BOOL) else 32 if p.ty is ir.U32 else 64
+                m = Mem(arg=i, w=w)
+                self.emit("ldrb" if w == 8 else "ldr", [Reg(d, 32 if w < 64 else 64), m], defs=[d])
+                continue
             # AAPCS64 leaves the upper bits of a narrow argument unspecified: zero-extend
             # (unless it is only passed on to a callee that extends it)
             if p.ty in (ir.U8, ir.BOOL, ir.U32) and self.forwarded_only(p):
