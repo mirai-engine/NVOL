@@ -66,9 +66,8 @@ machine. A borderline row is repeated three times and the noise is recorded.
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **The audit (A1-A45), in progress.** The docs A40 and A42-A45 (the latent A27-A38 are
-   done). A41 won't be done. Then the verify's length
-   (verify-1 to verify-4).
+1. **The verify's length** (verify-1 to verify-4). The audit (A1-A45) is closed; A41 won't
+   be done.
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
@@ -1013,7 +1012,7 @@ of 15) against the best reference.
 
 A reading audit of the whole project (no benchmark), in `docs/AUDIT_2026-12-03.md`: 45 items,
 each checked against the code; the order of the fixes is its section 6, the state of each item
-its section 7. **In progress.**
+its section 7. **Closed 2026-12-20.**
 - **Done (2026-12-03 to 12-10):** A1-A15, A17-A23, A25, A39, and the x86 part of A16 and A26.
   Each on its own `fix/` branch with a red check, merged to `main` (`4bd4555` to `5f2bb95`).
 - **Done (2026-12-19 to 12-20):** A24 (`0c51367`), A16's rest (`fde64cc`) and A26's rest
@@ -1025,9 +1024,9 @@ its section 7. **In progress.**
   way, A27's check caught the asm fuzz generating unread call results (the calls had never
   run), and A31's first version made every first region read-only, which the ciphers and
   `wipe` write into.
-- **Open, in this order:**
-  1. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
-     README), A44 (TOOLCHAINS and the inventory), A45 (links to unmerged branches).
+- **Done (2026-12-20), the docs:** A40 (`97f6660`: valgrind carries undefinedness through a
+  cmov and reports only a later branch or address), A42 (`03e0161`), A43 (`3a7ebc0`), A44
+  (`519feff`: TOOLCHAINS T18-T22), A45 (`47ba825`).
 - **Won't do:** A41 (the maintainer, 2026-12-10). The compared projects get no
   THIRD_PARTY_NOTICES entry: NVOL measures itself against them and owes them nothing. The
   final item below (academic citations) takes its place.
