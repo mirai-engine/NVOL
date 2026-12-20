@@ -120,6 +120,18 @@ NVOL_API size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, c
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20. */
+NVOL_API size_t nvol_salsa_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t rounds);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 12 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa2012_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 8 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa208_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR XSalsa20 (libsodium's crypto_stream_xsalsa20: the HSalsa20 subkey of nonce[0..16), then Salsa20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_xsalsa20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..32) = HSalsa20(key[0..32), in16[0..16)): XSalsa20's subkey (libsodium's crypto_core_hsalsa20 with the default constant) */
+NVOL_API void nvol_hsalsa20(uint8_t *out, const uint8_t *key, const uint8_t *in16);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

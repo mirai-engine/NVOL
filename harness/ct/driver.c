@@ -93,6 +93,62 @@ static void chacha_cases(void) {
     CHECK(!memcmp(c, a11, 8), "chacha20 RFC 8439 A.1 #1");
 }
 
+/* Salsa20 (nvol/kernels/salsa.py): the key and the message secret. Each function run twice
+ * gives the message back; XSalsa20 equals Salsa20 under HSalsa20's subkey; the Salsa20
+ * specification's section 9 example (key 1..16, 201..216; n = 101..116) gives its expansion. */
+static void salsa_cases(void) {
+    static const size_t lens[] = {0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031};
+    static uint8_t key[32], nonce[24], m[1100], c[1100], d[1100], z[1100], sub[32];
+    static const uint8_t spec[8] = {0x45, 0x25, 0x44, 0x27, 0x29, 0x0f, 0x6b, 0xc1};
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < 24; i++) nonce[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        for (int f = 0; f < 8; f++) {
+            static const uint32_t R[3] = {8, 12, 20};
+            for (int pass = 0; pass < 2; pass++) {
+                const uint8_t *in = pass ? c : m;
+                uint8_t *out = pass ? d : c;
+                uint64_t c64 = 0xFFFFFFFEu;          /* crosses 2^32: the carry into word 9 */
+                switch (f) {
+                case 0: case 1: case 2: nvol_salsa_xor(out, in, n, key, nonce, c64, R[f]); break;
+                case 3: nvol_salsa20_xor(out, in, n, key, nonce, c64); break;
+                case 4: nvol_salsa2012_xor(out, in, n, key, nonce, 0); break;
+                case 5: nvol_salsa208_xor(out, in, n, key, nonce, 1); break;
+                case 6: nvol_xsalsa20_xor(out, in, n, key, nonce, c64); break;
+                default: nvol_xsalsa20_xor(out, in, n, key, nonce, 0); break;
+                }
+            }
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(!memcmp(d, m, n), "salsa function %d n=%zu: no round trip", f, n);
+            nvol_ct_secret(m, n);
+        }
+        memset(z, 0, n);
+        nvol_hsalsa20(sub, key, nonce);
+        nvol_salsa20_xor(c, z, n, sub, nonce + 16, 0);
+        nvol_xsalsa20_xor(d, z, n, key, nonce, 0);
+        nvol_ct_public(c, n);
+        nvol_ct_public(d, n);
+        CHECK(!memcmp(c, d, n), "xsalsa20 n=%zu: not salsa20 under hsalsa20", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(sub, 32);
+        nvol_ct_public(m, n);
+    }
+    for (int i = 0; i < 16; i++) { key[i] = (uint8_t)(1 + i); key[16 + i] = (uint8_t)(201 + i); nonce[i] = (uint8_t)(101 + i); }
+    memset(z, 0, 64);
+    nvol_ct_secret(key, 32);
+    uint64_t ctr = 0;
+    for (int i = 7; i >= 0; i--) ctr = ctr << 8 | nonce[8 + i];
+    nvol_salsa20_xor(c, z, 64, key, nonce, ctr);
+    nvol_ct_public(c, 64);
+    CHECK(!memcmp(c, spec, 8), "salsa20 specification section 9");
+    nvol_ct_public(key, 32);
+}
+
 /* Poly1305 (nvol/kernels/poly1305.py): the key and the message secret (the state too, derived
  * from them). The one-shot tag equals the incremental one (blocks in two pieces), and RFC 8439
  * 2.5.2's vector holds. */
@@ -181,12 +237,14 @@ int main(void) {
     for (int pi = 0; pi < 3; pi++) {
         nvol_test_set_avx2(paths[pi]);
         chacha_cases();
+        salsa_cases();
         poly1305_cases();
         aead_cases();
     }
     nvol_test_set_avx2(-1);
 #else
     chacha_cases();
+    salsa_cases();
     poly1305_cases();
     aead_cases();
 #endif

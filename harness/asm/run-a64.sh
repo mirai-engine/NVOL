@@ -35,7 +35,7 @@ if [ $# -eq 0 ]; then
         -o "$W/libnvol_a64.so" generated/gas/nvol.c "$W/kernels.o"
     qemu-aarch64 -L "$R" "$R/usr/bin/python3" harness/asm/smoke.py "$W/libnvol_a64.so"
     set -- tests/test_asm.py tests/test_asm_fuzz.py tests/test_prims.py tests/test_differential.py tests/test_byteset.py \
-        tests/test_memmem.py tests/test_teddy.py tests/test_chacha.py tests/test_poly1305.py \
+        tests/test_memmem.py tests/test_teddy.py tests/test_chacha.py tests/test_salsa.py tests/test_poly1305.py \
         tests/test_aead.py tests/test_ct.py
 fi
 # one QEMU process per CPU when the sysroot has pytest-xdist (QEMU user mode is single-threaded).

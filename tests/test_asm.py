@@ -448,8 +448,9 @@ def _gen(rng, name, maxlen):
 
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
-          "nvol_random_deterministic")
+          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
+_SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
 
 def _poly_state(rng, key):
@@ -492,7 +493,7 @@ def _crypto(rng, c, name, maxlen):
                 y[rng.randrange(len(y))] ^= 1 << rng.randrange(8)
             args.append(_ptr(c.region(bytes(y)), 0))
         elif k in ("out", "m", "c", "p") and p.ty is ir.MPTR:
-            size = 32 if name == "nvol_hchacha20" else 16 if name.startswith("nvol_poly1305") and k == "out" else n
+            size = 32 if name in ("nvol_hchacha20", "nvol_hsalsa20") else 16 if name.startswith("nvol_poly1305") and k == "out" else n
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k == "ad":
             args.append(_ptr(c.region(ad), 0))
@@ -515,7 +516,7 @@ def _crypto(rng, c, name, maxlen):
             args.append(rng.choice([0, 1, 7, rng.randrange(1 << 32),
                                     (1 << (64 if big else 32)) - rng.randrange(1, 12)]))
         elif k == "mode":
-            args.append(rng.choice(_MODES))
+            args.append(rng.choice(_SALSA_MODES if name.startswith("nvol_salsa") else _MODES))
         elif k == "rounds":
             args.append(rng.choice([8, 12, 20, 20, 20, 0, 7]))
         elif k == "hibit":

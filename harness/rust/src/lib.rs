@@ -509,6 +509,84 @@ mod tests {
         assert_eq!(ks[..8], [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90], "RFC 8439 A.1 #1");
     }) }
 
+    // ---- Salsa20: a plain reference from the Salsa20 specification (sections 3-10) and NaCl's
+    // HSalsa20
+    fn ref_salsa_rounds(s: &[u32; 16], rounds: usize) -> [u32; 16] {
+        let mut x = *s;
+        let qr = |x: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize| {
+            x[b] ^= x[a].wrapping_add(x[d]).rotate_left(7);
+            x[c] ^= x[b].wrapping_add(x[a]).rotate_left(9);
+            x[d] ^= x[c].wrapping_add(x[b]).rotate_left(13);
+            x[a] ^= x[d].wrapping_add(x[c]).rotate_left(18);
+        };
+        for _ in 0..rounds / 2 {
+            qr(&mut x, 0, 4, 8, 12); qr(&mut x, 5, 9, 13, 1); qr(&mut x, 10, 14, 2, 6); qr(&mut x, 15, 3, 7, 11);
+            qr(&mut x, 0, 1, 2, 3); qr(&mut x, 5, 6, 7, 4); qr(&mut x, 10, 11, 8, 9); qr(&mut x, 15, 12, 13, 14);
+        }
+        x
+    }
+    fn ref_salsa_state(k: &[u32; 8], n: [u32; 4]) -> [u32; 16] {
+        [SIGMA[0], k[0], k[1], k[2], k[3], SIGMA[1], n[0], n[1], n[2], n[3], SIGMA[2], k[4], k[5], k[6], k[7], SIGMA[3]]
+    }
+    /// msg XOR the Salsa20 stream of key k, nonce words (n0, n1) and the 64-bit counter c
+    fn ref_salsa_xor(msg: &[u8], k: &[u32; 8], n0: u32, n1: u32, mut c: u64, rounds: usize) -> Vec<u8> {
+        let mut out = vec![0u8; msg.len()];
+        for (blk, chunk) in msg.chunks(64).enumerate() {
+            let s = ref_salsa_state(k, [n0, n1, c as u32, (c >> 32) as u32]);
+            let x = ref_salsa_rounds(&s, rounds);
+            for (j, &m) in chunk.iter().enumerate() {
+                out[64 * blk + j] = m ^ (x[j / 4].wrapping_add(s[j / 4]) >> (8 * (j % 4))) as u8;
+            }
+            c = c.wrapping_add(1);
+        }
+        out
+    }
+    fn ref_hsalsa(k: &[u32; 8], n: &[u8]) -> [u32; 8] {
+        let x = ref_salsa_rounds(&ref_salsa_state(k, core::array::from_fn(|i| word(n, i))), 20);
+        [x[0], x[5], x[10], x[15], x[6], x[7], x[8], x[9]]
+    }
+
+    /// Salsa20/20/12/8, XSalsa20 and HSalsa20 against the reference above (on every x86 path,
+    /// through paths(), and each core directly).
+    #[test]
+    fn salsa() { paths(|| {
+        let mut rng = Rng(0x9E3779B97F4A7C15);
+        for n in [0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049] {
+            for r in [8u32, 12, 20] {
+                let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+                let nonce: Vec<u8> = (0..24).map(|_| rng.next() as u8).collect();
+                let msg: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+                let k: [u32; 8] = core::array::from_fn(|i| word(&key, i));
+                let c64 = (1u64 << 32) - 1 - rng.next() % 9;          // crosses 2^32: the carry
+                let mut got = vec![0u8; n + 1];
+                unsafe { raw::nvol_salsa_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r) };
+                let want = ref_salsa_xor(&msg, &k, word(&nonce, 0), word(&nonce, 1), c64, r as usize);
+                assert_eq!(got[..n], want[..], "salsa_xor n={n} r={r}");
+                #[cfg(target_arch = "x86_64")]
+                {
+                    type Core = unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, u64, u32) -> usize;
+                    let cores: [(&str, Core, bool); 2] = [
+                        ("sse2", raw::nvol_salsa_core_sse2, true),
+                        ("avx2", raw::nvol_salsa_core_avx2, std::is_x86_feature_detected!("avx2"))];
+                    for (name, core, ok) in cores {
+                        if !ok { continue; }
+                        unsafe { core(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r | 0x200) };
+                        assert_eq!(got[..n], want[..], "salsa core_{name} n={n} r={r}");
+                    }
+                }
+                if r != 20 { continue; }
+                unsafe { raw::nvol_salsa20_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64) };
+                assert_eq!(got[..n], want[..], "salsa20_xor n={n}");
+                let sub = ref_hsalsa(&k, &nonce[..16]);
+                unsafe { raw::nvol_xsalsa20_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64) };
+                assert_eq!(got[..n], ref_salsa_xor(&msg, &sub, word(&nonce, 4), word(&nonce, 5), c64, 20)[..], "xsalsa20_xor n={n}");
+                let mut hs = [0u8; 32];
+                unsafe { raw::nvol_hsalsa20(hs.as_mut_ptr(), key.as_ptr(), nonce.as_ptr()) };
+                assert_eq!(core::array::from_fn::<u32, 8, _>(|i| word(&hs, i)), sub, "hsalsa20");
+            }
+        }
+    }) }
+
     // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic) ----
     fn ref_poly1305(key: &[u8], msg: &[u8]) -> [u8; 16] {
         let m26 = 0x3ff_ffffu32;

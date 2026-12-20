@@ -63,6 +63,69 @@ static void chacha() {
     for (int i = 0; i < 8; i++) assert(ks[i] == a11[i]);
 }
 
+// Salsa20: a plain reference from the Salsa20 specification (sections 3-10)
+static void ref_salsa_block(std::uint32_t x[16], const std::uint32_t s[16], int rounds) {
+    for (int i = 0; i < 16; i++) x[i] = s[i];
+    auto qr = [&](int a, int b, int c, int d) {
+        x[b] ^= rotl(x[a] + x[d], 7); x[c] ^= rotl(x[b] + x[a], 9);
+        x[d] ^= rotl(x[c] + x[b], 13); x[a] ^= rotl(x[d] + x[c], 18);
+    };
+    for (int r = 0; r < rounds; r += 2) {
+        qr(0, 4, 8, 12); qr(5, 9, 13, 1); qr(10, 14, 2, 6); qr(15, 3, 7, 11);
+        qr(0, 1, 2, 3); qr(5, 6, 7, 4); qr(10, 11, 8, 9); qr(15, 12, 13, 14);
+    }
+}
+static void ref_salsa_state(std::uint32_t s[16], const std::uint32_t k[8], std::uint32_t n0, std::uint32_t n1,
+                            std::uint32_t n2, std::uint32_t n3) {
+    const std::uint32_t c[4] = {0x61707865, 0x3320646E, 0x79622D32, 0x6B206574};
+    const std::uint32_t w[16] = {c[0], k[0], k[1], k[2], k[3], c[1], n0, n1, n2, n3, c[2], k[4], k[5], k[6], k[7], c[3]};
+    for (int i = 0; i < 16; i++) s[i] = w[i];
+}
+static std::vector<std::uint8_t> ref_salsa_xor(const std::vector<std::uint8_t> &m, const std::uint32_t k[8],
+                                               std::uint32_t n0, std::uint32_t n1, std::uint64_t c, int rounds) {
+    std::vector<std::uint8_t> out(m.size());
+    for (std::size_t at = 0; at < m.size(); at += 64, c++) {
+        std::uint32_t s[16], x[16];
+        ref_salsa_state(s, k, n0, n1, std::uint32_t(c), std::uint32_t(c >> 32));
+        ref_salsa_block(x, s, rounds);
+        for (std::size_t j = 0; j < 64 && at + j < m.size(); j++)
+            out[at + j] = m[at + j] ^ std::uint8_t((x[j / 4] + s[j / 4]) >> (8 * (j % 4)));
+    }
+    return out;
+}
+
+// Salsa20/20/12/8 and XSalsa20 (HSalsa20's subkey: words 0, 5, 10, 15, 6-9 of 20 rounds, no
+// final addition) through the C++ header against the reference
+static void salsa() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x9E3779B97F4A7C15u;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049}) {
+        for (int r : {8, 12, 20}) {
+            std::uint8_t key[32], nonce[24];
+            for (auto &b : key) b = rnd();
+            for (auto &b : nonce) b = rnd();
+            std::vector<std::uint8_t> m(n), got(n + 1);
+            for (auto &b : m) b = rnd();
+            std::uint32_t k[8];
+            for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+            std::uint64_t c64 = (std::uint64_t(1) << 32) - 1 - rnd() % 9;   // crosses 2^32: the carry
+            nvol_salsa_xor(got.data(), m.data(), n, key, nonce, c64, std::uint32_t(r));
+            assert(std::vector<std::uint8_t>(got.begin(), got.begin() + n) ==
+                   ref_salsa_xor(m, k, word(nonce), word(nonce + 4), c64, r));
+            if (r != 20) continue;
+            std::uint32_t s[16], x[16], sub[8];
+            ref_salsa_state(s, k, word(nonce), word(nonce + 4), word(nonce + 8), word(nonce + 12));
+            ref_salsa_block(x, s, 20);
+            const int at[8] = {0, 5, 10, 15, 6, 7, 8, 9};
+            for (int i = 0; i < 8; i++) sub[i] = x[at[i]];
+            nvol_xsalsa20_xor(got.data(), m.data(), n, key, nonce, c64);
+            assert(std::vector<std::uint8_t>(got.begin(), got.begin() + n) ==
+                   ref_salsa_xor(m, sub, word(nonce + 16), word(nonce + 20), c64, 20));
+        }
+    }
+}
+
 // Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
 // HChaCha20 (draft-irtf-cfrg-xchacha 2.2): 20 rounds, no final addition, words 0-3 and 12-15
 static void ref_hchacha(std::uint32_t out[8], const std::uint8_t *key, const std::uint8_t *n16) {
@@ -230,6 +293,7 @@ static void byteset() {
 
 static void all() {
     chacha();
+    salsa();
     poly1305();
     aead();
     byteset();

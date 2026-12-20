@@ -70,7 +70,7 @@ section below.
    be done.
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
-   - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
+   - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
    - C4b: NEON Poly1305 and `secretbox` (XSalsa20-Poly1305, after C3b).
    - C5 AES-NI and AES-CTR; C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
@@ -955,7 +955,17 @@ mostly new primitives, in the current style (each primitive names its lane width
   `nvol/asm/regalloc.py`, which every asm kernel shares: to do with `tests/test_spills.py`
   bounds tightened and the parity of every family rechecked.
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
-  AVX2 (4 and 8 blocks), NEON; against libsodium's.
+  AVX2 (4 and 8 blocks), NEON; against libsodium's. **Done 2026-12-20, but for the measurement**
+  (`nvol/kernels/salsa.py`): the cores of ChaCha's shape (one state word per vector, 4 blocks
+  on SSE2 and NEON, 8 on AVX2, the transpose, the scalar loop for the tail and across a 2^32
+  wrap of word 8); no SSSE3 core (the rotations by 7, 9, 13 and 18 are no byte moves). The
+  public functions are libsodium's `_xor_ic` set: `nvol_salsa_xor` (rounds 8, 12, 20),
+  `nvol_salsa20_xor`, `nvol_salsa2012_xor`, `nvol_salsa208_xor`, `nvol_xsalsa20_xor`,
+  `nvol_hsalsa20`; a counter past 2^64 blocks is refused. Tested against the oracle, the
+  specification's section 9 example and NaCl's HSalsa20, Salsa20 and XSalsa20 streams
+  (`tests/test_salsa.py`), in test_asm, the Rust, Odin and C++ harnesses (each with its own
+  reference) and the three constant-time layers. Open: the measurement against libsodium (on an
+  idle i5-7400), and the rounds loop's 23 stack operations against ChaCha's 16 (C3x).
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
   4-way, NEON; the RFC 8439 AEAD, XChaCha20-Poly1305 and XSalsa20-Poly1305 (`secretbox`).
   **Done 2026-12-01** for Poly1305 and the two ChaCha AEADs (each branch merged to main when its

@@ -111,6 +111,45 @@ main :: proc() {
 	nvol_ct_public(&c0[0], 64)
 	a11 := [8]u8{0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90}
 	if string(c0[:8]) != string(a11[:]) { failures += 1; fmt.eprintln("FAIL chacha20 RFC 8439 A.1 #1") }
+	// Salsa20: driver.c's cases (round trips with the key and the message secret, XSalsa20
+	// against Salsa20 under HSalsa20's subkey)
+	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031}) {
+		for i in 0 ..< 32 { key[i] = rnd() }
+		for i in 0 ..< 24 { nonce[i] = rnd() }
+		for i in 0 ..< n { m[i] = rnd() }
+		N := uint(n)
+		nvol_ct_secret(&key[0], 32)
+		nvol_ct_secret(&m[0], N)
+		for f in 0 ..< 6 {
+			for pass in 0 ..< 2 {
+				src := pass == 0 ? raw_data(m[:]) : raw_data(c[:])
+				dst := pass == 0 ? raw_data(c[:]) : raw_data(d[:])
+				k, nn := raw_data(key[:]), raw_data(nonce[:])
+				switch f {
+				case 0: nvol.nvol_salsa_xor(dst, src, N, k, nn, 0xFFFF_FFFE, 8)
+				case 1: nvol.nvol_salsa_xor(dst, src, N, k, nn, 9, 12)
+				case 2: nvol.nvol_salsa20_xor(dst, src, N, k, nn, 0xFFFF_FFFE)
+				case 3: nvol.nvol_salsa2012_xor(dst, src, N, k, nn, 0)
+				case 4: nvol.nvol_salsa208_xor(dst, src, N, k, nn, 1)
+				case: nvol.nvol_xsalsa20_xor(dst, src, N, k, nn, 0xFFFF_FFFE)
+				}
+			}
+			nvol_ct_public(&d[0], N)
+			nvol_ct_public(&m[0], N)
+			if string(d[:n]) != string(m[:n]) { failures += 1; fmt.eprintln("FAIL salsa function", f, "n=", n) }
+			nvol_ct_secret(&m[0], N)
+		}
+		ssub: [32]u8
+		nvol.nvol_hsalsa20(raw_data(ssub[:]), raw_data(key[:]), raw_data(nonce[:]))
+		nvol.nvol_salsa20_xor(raw_data(c[:]), raw_data(z[:]), N, raw_data(ssub[:]), raw_data(nonce[16:]), 0)
+		nvol.nvol_xsalsa20_xor(raw_data(d[:]), raw_data(z[:]), N, raw_data(key[:]), raw_data(nonce[:]), 0)
+		nvol_ct_public(&c[0], N)
+		nvol_ct_public(&d[0], N)
+		if string(c[:n]) != string(d[:n]) { failures += 1; fmt.eprintln("FAIL xsalsa20 n=", n) }
+		nvol_ct_public(&key[0], 32)
+		nvol_ct_public(&ssub[0], 32)
+		nvol_ct_public(&m[0], N)
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

@@ -22172,6 +22172,1354 @@ pub mod raw {
         }
     }
 
+    /// Salsa20 core, 4 blocks at a time
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_salsa_core_sse2(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+        unsafe {
+            let mut k0: u32 = (key as *const u32).read_unaligned();
+            let mut k1: u32 = (key.add(4usize) as *const u32).read_unaligned();
+            let mut k2: u32 = (key.add(8usize) as *const u32).read_unaligned();
+            let mut k3: u32 = (key.add(12usize) as *const u32).read_unaligned();
+            let mut k4: u32 = (key.add(16usize) as *const u32).read_unaligned();
+            let mut k5: u32 = (key.add(20usize) as *const u32).read_unaligned();
+            let mut k6: u32 = (key.add(24usize) as *const u32).read_unaligned();
+            let mut k7: u32 = (key.add(28usize) as *const u32).read_unaligned();
+            let mut c8: u32 = ((counter & 4294967295u64) as u32);
+            let mut c9: u32 = ((counter >> 32u64) as u32);
+            let mut n6: u32 = 0u32;
+            let mut n7: u32 = 0u32;
+            let rounds: u32 = (mode & 255u32);
+            if ((mode & 512u32) != 0u32) {
+                n6 = (nonce as *const u32).read_unaligned();
+                n7 = (nonce.add(4usize) as *const u32).read_unaligned();
+            }
+            if ((mode & 1024u32) != 0u32) {
+                let hn0: u32 = (nonce as *const u32).read_unaligned();
+                let hn1: u32 = (nonce.add(4usize) as *const u32).read_unaligned();
+                let hn2: u32 = (nonce.add(8usize) as *const u32).read_unaligned();
+                let hn3: u32 = (nonce.add(12usize) as *const u32).read_unaligned();
+                let mut h0: u32 = 1634760805u32;
+                let mut h1: u32 = k0;
+                let mut h2: u32 = k1;
+                let mut h3: u32 = k2;
+                let mut h4: u32 = k3;
+                let mut h5: u32 = 857760878u32;
+                let mut h6: u32 = hn0;
+                let mut h7: u32 = hn1;
+                let mut h8: u32 = hn2;
+                let mut h9: u32 = hn3;
+                let mut h10: u32 = 2036477234u32;
+                let mut h11: u32 = k4;
+                let mut h12: u32 = k5;
+                let mut h13: u32 = k6;
+                let mut h14: u32 = k7;
+                let mut h15: u32 = 1797285236u32;
+                let mut r: u32 = 0u32;
+                while (r < 20u32) {
+                    h4 = (h4 ^ (h0.wrapping_add(h12)).rotate_left(7));
+                    h8 = (h8 ^ (h4.wrapping_add(h0)).rotate_left(9));
+                    h12 = (h12 ^ (h8.wrapping_add(h4)).rotate_left(13));
+                    h0 = (h0 ^ (h12.wrapping_add(h8)).rotate_left(18));
+                    h9 = (h9 ^ (h5.wrapping_add(h1)).rotate_left(7));
+                    h13 = (h13 ^ (h9.wrapping_add(h5)).rotate_left(9));
+                    h1 = (h1 ^ (h13.wrapping_add(h9)).rotate_left(13));
+                    h5 = (h5 ^ (h1.wrapping_add(h13)).rotate_left(18));
+                    h14 = (h14 ^ (h10.wrapping_add(h6)).rotate_left(7));
+                    h2 = (h2 ^ (h14.wrapping_add(h10)).rotate_left(9));
+                    h6 = (h6 ^ (h2.wrapping_add(h14)).rotate_left(13));
+                    h10 = (h10 ^ (h6.wrapping_add(h2)).rotate_left(18));
+                    h3 = (h3 ^ (h15.wrapping_add(h11)).rotate_left(7));
+                    h7 = (h7 ^ (h3.wrapping_add(h15)).rotate_left(9));
+                    h11 = (h11 ^ (h7.wrapping_add(h3)).rotate_left(13));
+                    h15 = (h15 ^ (h11.wrapping_add(h7)).rotate_left(18));
+                    h1 = (h1 ^ (h0.wrapping_add(h3)).rotate_left(7));
+                    h2 = (h2 ^ (h1.wrapping_add(h0)).rotate_left(9));
+                    h3 = (h3 ^ (h2.wrapping_add(h1)).rotate_left(13));
+                    h0 = (h0 ^ (h3.wrapping_add(h2)).rotate_left(18));
+                    h6 = (h6 ^ (h5.wrapping_add(h4)).rotate_left(7));
+                    h7 = (h7 ^ (h6.wrapping_add(h5)).rotate_left(9));
+                    h4 = (h4 ^ (h7.wrapping_add(h6)).rotate_left(13));
+                    h5 = (h5 ^ (h4.wrapping_add(h7)).rotate_left(18));
+                    h11 = (h11 ^ (h10.wrapping_add(h9)).rotate_left(7));
+                    h8 = (h8 ^ (h11.wrapping_add(h10)).rotate_left(9));
+                    h9 = (h9 ^ (h8.wrapping_add(h11)).rotate_left(13));
+                    h10 = (h10 ^ (h9.wrapping_add(h8)).rotate_left(18));
+                    h12 = (h12 ^ (h15.wrapping_add(h14)).rotate_left(7));
+                    h13 = (h13 ^ (h12.wrapping_add(h15)).rotate_left(9));
+                    h14 = (h14 ^ (h13.wrapping_add(h12)).rotate_left(13));
+                    h15 = (h15 ^ (h14.wrapping_add(h13)).rotate_left(18));
+                    r = (r + 2u32);
+                }
+                k0 = h0;
+                k1 = h5;
+                k2 = h10;
+                k3 = h15;
+                k4 = h6;
+                k5 = h7;
+                k6 = h8;
+                k7 = h9;
+                n6 = (nonce.add(16usize) as *const u32).read_unaligned();
+                n7 = (nonce.add(20usize) as *const u32).read_unaligned();
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = msg;
+            let mut left: usize = len_;
+            let s0: __m128i = _mm_set1_epi32((1634760805u32) as i32);
+            let s1: __m128i = _mm_set1_epi32((k0) as i32);
+            let s2: __m128i = _mm_set1_epi32((k1) as i32);
+            let s3: __m128i = _mm_set1_epi32((k2) as i32);
+            let s4: __m128i = _mm_set1_epi32((k3) as i32);
+            let s5: __m128i = _mm_set1_epi32((857760878u32) as i32);
+            let s6: __m128i = _mm_set1_epi32((n6) as i32);
+            let s7: __m128i = _mm_set1_epi32((n7) as i32);
+            let s10: __m128i = _mm_set1_epi32((2036477234u32) as i32);
+            let s11: __m128i = _mm_set1_epi32((k4) as i32);
+            let s12: __m128i = _mm_set1_epi32((k5) as i32);
+            let s13: __m128i = _mm_set1_epi32((k6) as i32);
+            let s14: __m128i = _mm_set1_epi32((k7) as i32);
+            let s15: __m128i = _mm_set1_epi32((1797285236u32) as i32);
+            let inc: __m128i = _mm_setr_epi32(0u32 as i32, 1u32 as i32, 2u32 as i32, 3u32 as i32);
+            while ((left >= 256usize) && (c8 <= 4294967292u32)) {
+                let v8: __m128i = _mm_add_epi32(_mm_set1_epi32((c8) as i32), inc);
+                let v9: __m128i = _mm_set1_epi32((c9) as i32);
+                let mut x0: __m128i = s0;
+                let mut x1: __m128i = s1;
+                let mut x2: __m128i = s2;
+                let mut x3: __m128i = s3;
+                let mut x4: __m128i = s4;
+                let mut x5: __m128i = s5;
+                let mut x6: __m128i = s6;
+                let mut x7: __m128i = s7;
+                let mut x8: __m128i = v8;
+                let mut x9: __m128i = v9;
+                let mut x10: __m128i = s10;
+                let mut x11: __m128i = s11;
+                let mut x12: __m128i = s12;
+                let mut x13: __m128i = s13;
+                let mut x14: __m128i = s14;
+                let mut x15: __m128i = s15;
+                let mut r1: u32 = 0u32;
+                while (r1 < rounds) {
+                    x4 = _mm_xor_si128(x4, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x0, x12)), _mm_srli_epi32::<25>(_mm_add_epi32(x0, x12))));
+                    x8 = _mm_xor_si128(x8, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x4, x0)), _mm_srli_epi32::<23>(_mm_add_epi32(x4, x0))));
+                    x12 = _mm_xor_si128(x12, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x8, x4)), _mm_srli_epi32::<19>(_mm_add_epi32(x8, x4))));
+                    x0 = _mm_xor_si128(x0, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x12, x8)), _mm_srli_epi32::<14>(_mm_add_epi32(x12, x8))));
+                    x9 = _mm_xor_si128(x9, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x5, x1)), _mm_srli_epi32::<25>(_mm_add_epi32(x5, x1))));
+                    x13 = _mm_xor_si128(x13, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x9, x5)), _mm_srli_epi32::<23>(_mm_add_epi32(x9, x5))));
+                    x1 = _mm_xor_si128(x1, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x13, x9)), _mm_srli_epi32::<19>(_mm_add_epi32(x13, x9))));
+                    x5 = _mm_xor_si128(x5, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x1, x13)), _mm_srli_epi32::<14>(_mm_add_epi32(x1, x13))));
+                    x14 = _mm_xor_si128(x14, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x10, x6)), _mm_srli_epi32::<25>(_mm_add_epi32(x10, x6))));
+                    x2 = _mm_xor_si128(x2, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x14, x10)), _mm_srli_epi32::<23>(_mm_add_epi32(x14, x10))));
+                    x6 = _mm_xor_si128(x6, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x2, x14)), _mm_srli_epi32::<19>(_mm_add_epi32(x2, x14))));
+                    x10 = _mm_xor_si128(x10, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x6, x2)), _mm_srli_epi32::<14>(_mm_add_epi32(x6, x2))));
+                    x3 = _mm_xor_si128(x3, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x15, x11)), _mm_srli_epi32::<25>(_mm_add_epi32(x15, x11))));
+                    x7 = _mm_xor_si128(x7, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x3, x15)), _mm_srli_epi32::<23>(_mm_add_epi32(x3, x15))));
+                    x11 = _mm_xor_si128(x11, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x7, x3)), _mm_srli_epi32::<19>(_mm_add_epi32(x7, x3))));
+                    x15 = _mm_xor_si128(x15, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x11, x7)), _mm_srli_epi32::<14>(_mm_add_epi32(x11, x7))));
+                    x1 = _mm_xor_si128(x1, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x0, x3)), _mm_srli_epi32::<25>(_mm_add_epi32(x0, x3))));
+                    x2 = _mm_xor_si128(x2, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x1, x0)), _mm_srli_epi32::<23>(_mm_add_epi32(x1, x0))));
+                    x3 = _mm_xor_si128(x3, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x2, x1)), _mm_srli_epi32::<19>(_mm_add_epi32(x2, x1))));
+                    x0 = _mm_xor_si128(x0, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x3, x2)), _mm_srli_epi32::<14>(_mm_add_epi32(x3, x2))));
+                    x6 = _mm_xor_si128(x6, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x5, x4)), _mm_srli_epi32::<25>(_mm_add_epi32(x5, x4))));
+                    x7 = _mm_xor_si128(x7, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x6, x5)), _mm_srli_epi32::<23>(_mm_add_epi32(x6, x5))));
+                    x4 = _mm_xor_si128(x4, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x7, x6)), _mm_srli_epi32::<19>(_mm_add_epi32(x7, x6))));
+                    x5 = _mm_xor_si128(x5, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x4, x7)), _mm_srli_epi32::<14>(_mm_add_epi32(x4, x7))));
+                    x11 = _mm_xor_si128(x11, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x10, x9)), _mm_srli_epi32::<25>(_mm_add_epi32(x10, x9))));
+                    x8 = _mm_xor_si128(x8, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x11, x10)), _mm_srli_epi32::<23>(_mm_add_epi32(x11, x10))));
+                    x9 = _mm_xor_si128(x9, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x8, x11)), _mm_srli_epi32::<19>(_mm_add_epi32(x8, x11))));
+                    x10 = _mm_xor_si128(x10, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x9, x8)), _mm_srli_epi32::<14>(_mm_add_epi32(x9, x8))));
+                    x12 = _mm_xor_si128(x12, _mm_or_si128(_mm_slli_epi32::<7>(_mm_add_epi32(x15, x14)), _mm_srli_epi32::<25>(_mm_add_epi32(x15, x14))));
+                    x13 = _mm_xor_si128(x13, _mm_or_si128(_mm_slli_epi32::<9>(_mm_add_epi32(x12, x15)), _mm_srli_epi32::<23>(_mm_add_epi32(x12, x15))));
+                    x14 = _mm_xor_si128(x14, _mm_or_si128(_mm_slli_epi32::<13>(_mm_add_epi32(x13, x12)), _mm_srli_epi32::<19>(_mm_add_epi32(x13, x12))));
+                    x15 = _mm_xor_si128(x15, _mm_or_si128(_mm_slli_epi32::<18>(_mm_add_epi32(x14, x13)), _mm_srli_epi32::<14>(_mm_add_epi32(x14, x13))));
+                    r1 = (r1 + 2u32);
+                }
+                let z0: __m128i = _mm_add_epi32(x0, s0);
+                let z1: __m128i = _mm_add_epi32(x1, s1);
+                let z2: __m128i = _mm_add_epi32(x2, s2);
+                let z3: __m128i = _mm_add_epi32(x3, s3);
+                let t: __m128i = _mm_unpacklo_epi32(z0, z1);
+                let t1: __m128i = _mm_unpacklo_epi32(z2, z3);
+                let t2: __m128i = _mm_unpackhi_epi32(z0, z1);
+                let t3: __m128i = _mm_unpackhi_epi32(z2, z3);
+                let r2: __m128i = _mm_unpacklo_epi64(t, t1);
+                let r3: __m128i = _mm_unpackhi_epi64(t, t1);
+                let r4: __m128i = _mm_unpacklo_epi64(t2, t3);
+                let r5: __m128i = _mm_unpackhi_epi64(t2, t3);
+                _mm_storeu_si128(o as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p as *const __m128i), r2));
+                _mm_storeu_si128(o.add(64usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(64usize) as *const __m128i), r3));
+                _mm_storeu_si128(o.add(128usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(128usize) as *const __m128i), r4));
+                _mm_storeu_si128(o.add(192usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(192usize) as *const __m128i), r5));
+                let z4: __m128i = _mm_add_epi32(x4, s4);
+                let z5: __m128i = _mm_add_epi32(x5, s5);
+                let z6: __m128i = _mm_add_epi32(x6, s6);
+                let z7: __m128i = _mm_add_epi32(x7, s7);
+                let t4: __m128i = _mm_unpacklo_epi32(z4, z5);
+                let t5: __m128i = _mm_unpacklo_epi32(z6, z7);
+                let t6: __m128i = _mm_unpackhi_epi32(z4, z5);
+                let t7: __m128i = _mm_unpackhi_epi32(z6, z7);
+                let r6: __m128i = _mm_unpacklo_epi64(t4, t5);
+                let r7: __m128i = _mm_unpackhi_epi64(t4, t5);
+                let r8: __m128i = _mm_unpacklo_epi64(t6, t7);
+                let r9: __m128i = _mm_unpackhi_epi64(t6, t7);
+                _mm_storeu_si128(o.add(16usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(16usize) as *const __m128i), r6));
+                _mm_storeu_si128(o.add(80usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(80usize) as *const __m128i), r7));
+                _mm_storeu_si128(o.add(144usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(144usize) as *const __m128i), r8));
+                _mm_storeu_si128(o.add(208usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(208usize) as *const __m128i), r9));
+                let z8: __m128i = _mm_add_epi32(x8, v8);
+                let z9: __m128i = _mm_add_epi32(x9, v9);
+                let z10: __m128i = _mm_add_epi32(x10, s10);
+                let z11: __m128i = _mm_add_epi32(x11, s11);
+                let t8: __m128i = _mm_unpacklo_epi32(z8, z9);
+                let t9: __m128i = _mm_unpacklo_epi32(z10, z11);
+                let t10: __m128i = _mm_unpackhi_epi32(z8, z9);
+                let t11: __m128i = _mm_unpackhi_epi32(z10, z11);
+                let r10: __m128i = _mm_unpacklo_epi64(t8, t9);
+                let r11: __m128i = _mm_unpackhi_epi64(t8, t9);
+                let r12: __m128i = _mm_unpacklo_epi64(t10, t11);
+                let r13: __m128i = _mm_unpackhi_epi64(t10, t11);
+                _mm_storeu_si128(o.add(32usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(32usize) as *const __m128i), r10));
+                _mm_storeu_si128(o.add(96usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(96usize) as *const __m128i), r11));
+                _mm_storeu_si128(o.add(160usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(160usize) as *const __m128i), r12));
+                _mm_storeu_si128(o.add(224usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(224usize) as *const __m128i), r13));
+                let z12: __m128i = _mm_add_epi32(x12, s12);
+                let z13: __m128i = _mm_add_epi32(x13, s13);
+                let z14: __m128i = _mm_add_epi32(x14, s14);
+                let z15: __m128i = _mm_add_epi32(x15, s15);
+                let t12: __m128i = _mm_unpacklo_epi32(z12, z13);
+                let t13: __m128i = _mm_unpacklo_epi32(z14, z15);
+                let t14: __m128i = _mm_unpackhi_epi32(z12, z13);
+                let t15: __m128i = _mm_unpackhi_epi32(z14, z15);
+                let r14: __m128i = _mm_unpacklo_epi64(t12, t13);
+                let r15: __m128i = _mm_unpackhi_epi64(t12, t13);
+                let r16: __m128i = _mm_unpacklo_epi64(t14, t15);
+                let r17: __m128i = _mm_unpackhi_epi64(t14, t15);
+                _mm_storeu_si128(o.add(48usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(48usize) as *const __m128i), r14));
+                _mm_storeu_si128(o.add(112usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(112usize) as *const __m128i), r15));
+                _mm_storeu_si128(o.add(176usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(176usize) as *const __m128i), r16));
+                _mm_storeu_si128(o.add(240usize) as *mut __m128i, _mm_xor_si128(_mm_loadu_si128(p.add(240usize) as *const __m128i), r17));
+                o = o.add(256usize);
+                p = p.add(256usize);
+                left = (left - 256usize);
+                c8 = c8.wrapping_add(4u32);
+                if ((c8 < 4u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            while (left >= 64usize) {
+                let mut x01: u32 = 1634760805u32;
+                let mut x16: u32 = k0;
+                let mut x21: u32 = k1;
+                let mut x31: u32 = k2;
+                let mut x41: u32 = k3;
+                let mut x51: u32 = 857760878u32;
+                let mut x61: u32 = n6;
+                let mut x71: u32 = n7;
+                let mut x81: u32 = c8;
+                let mut x91: u32 = c9;
+                let mut x101: u32 = 2036477234u32;
+                let mut x111: u32 = k4;
+                let mut x121: u32 = k5;
+                let mut x131: u32 = k6;
+                let mut x141: u32 = k7;
+                let mut x151: u32 = 1797285236u32;
+                let mut r18: u32 = 0u32;
+                while (r18 < rounds) {
+                    x41 = (x41 ^ (x01.wrapping_add(x121)).rotate_left(7));
+                    x81 = (x81 ^ (x41.wrapping_add(x01)).rotate_left(9));
+                    x121 = (x121 ^ (x81.wrapping_add(x41)).rotate_left(13));
+                    x01 = (x01 ^ (x121.wrapping_add(x81)).rotate_left(18));
+                    x91 = (x91 ^ (x51.wrapping_add(x16)).rotate_left(7));
+                    x131 = (x131 ^ (x91.wrapping_add(x51)).rotate_left(9));
+                    x16 = (x16 ^ (x131.wrapping_add(x91)).rotate_left(13));
+                    x51 = (x51 ^ (x16.wrapping_add(x131)).rotate_left(18));
+                    x141 = (x141 ^ (x101.wrapping_add(x61)).rotate_left(7));
+                    x21 = (x21 ^ (x141.wrapping_add(x101)).rotate_left(9));
+                    x61 = (x61 ^ (x21.wrapping_add(x141)).rotate_left(13));
+                    x101 = (x101 ^ (x61.wrapping_add(x21)).rotate_left(18));
+                    x31 = (x31 ^ (x151.wrapping_add(x111)).rotate_left(7));
+                    x71 = (x71 ^ (x31.wrapping_add(x151)).rotate_left(9));
+                    x111 = (x111 ^ (x71.wrapping_add(x31)).rotate_left(13));
+                    x151 = (x151 ^ (x111.wrapping_add(x71)).rotate_left(18));
+                    x16 = (x16 ^ (x01.wrapping_add(x31)).rotate_left(7));
+                    x21 = (x21 ^ (x16.wrapping_add(x01)).rotate_left(9));
+                    x31 = (x31 ^ (x21.wrapping_add(x16)).rotate_left(13));
+                    x01 = (x01 ^ (x31.wrapping_add(x21)).rotate_left(18));
+                    x61 = (x61 ^ (x51.wrapping_add(x41)).rotate_left(7));
+                    x71 = (x71 ^ (x61.wrapping_add(x51)).rotate_left(9));
+                    x41 = (x41 ^ (x71.wrapping_add(x61)).rotate_left(13));
+                    x51 = (x51 ^ (x41.wrapping_add(x71)).rotate_left(18));
+                    x111 = (x111 ^ (x101.wrapping_add(x91)).rotate_left(7));
+                    x81 = (x81 ^ (x111.wrapping_add(x101)).rotate_left(9));
+                    x91 = (x91 ^ (x81.wrapping_add(x111)).rotate_left(13));
+                    x101 = (x101 ^ (x91.wrapping_add(x81)).rotate_left(18));
+                    x121 = (x121 ^ (x151.wrapping_add(x141)).rotate_left(7));
+                    x131 = (x131 ^ (x121.wrapping_add(x151)).rotate_left(9));
+                    x141 = (x141 ^ (x131.wrapping_add(x121)).rotate_left(13));
+                    x151 = (x151 ^ (x141.wrapping_add(x131)).rotate_left(18));
+                    r18 = (r18 + 2u32);
+                }
+                let z01: u32 = x01.wrapping_add(1634760805u32);
+                let z16: u32 = x16.wrapping_add(k0);
+                let z21: u32 = x21.wrapping_add(k1);
+                let z31: u32 = x31.wrapping_add(k2);
+                let z41: u32 = x41.wrapping_add(k3);
+                let z51: u32 = x51.wrapping_add(857760878u32);
+                let z61: u32 = x61.wrapping_add(n6);
+                let z71: u32 = x71.wrapping_add(n7);
+                let z81: u32 = x81.wrapping_add(c8);
+                let z91: u32 = x91.wrapping_add(c9);
+                let z101: u32 = x101.wrapping_add(2036477234u32);
+                let z111: u32 = x111.wrapping_add(k4);
+                let z121: u32 = x121.wrapping_add(k5);
+                let z131: u32 = x131.wrapping_add(k6);
+                let z141: u32 = x141.wrapping_add(k7);
+                let z151: u32 = x151.wrapping_add(1797285236u32);
+                (o as *mut u32).write_unaligned(((p as *const u32).read_unaligned() ^ z01));
+                (o.add(4usize) as *mut u32).write_unaligned(((p.add(4usize) as *const u32).read_unaligned() ^ z16));
+                (o.add(8usize) as *mut u32).write_unaligned(((p.add(8usize) as *const u32).read_unaligned() ^ z21));
+                (o.add(12usize) as *mut u32).write_unaligned(((p.add(12usize) as *const u32).read_unaligned() ^ z31));
+                (o.add(16usize) as *mut u32).write_unaligned(((p.add(16usize) as *const u32).read_unaligned() ^ z41));
+                (o.add(20usize) as *mut u32).write_unaligned(((p.add(20usize) as *const u32).read_unaligned() ^ z51));
+                (o.add(24usize) as *mut u32).write_unaligned(((p.add(24usize) as *const u32).read_unaligned() ^ z61));
+                (o.add(28usize) as *mut u32).write_unaligned(((p.add(28usize) as *const u32).read_unaligned() ^ z71));
+                (o.add(32usize) as *mut u32).write_unaligned(((p.add(32usize) as *const u32).read_unaligned() ^ z81));
+                (o.add(36usize) as *mut u32).write_unaligned(((p.add(36usize) as *const u32).read_unaligned() ^ z91));
+                (o.add(40usize) as *mut u32).write_unaligned(((p.add(40usize) as *const u32).read_unaligned() ^ z101));
+                (o.add(44usize) as *mut u32).write_unaligned(((p.add(44usize) as *const u32).read_unaligned() ^ z111));
+                (o.add(48usize) as *mut u32).write_unaligned(((p.add(48usize) as *const u32).read_unaligned() ^ z121));
+                (o.add(52usize) as *mut u32).write_unaligned(((p.add(52usize) as *const u32).read_unaligned() ^ z131));
+                (o.add(56usize) as *mut u32).write_unaligned(((p.add(56usize) as *const u32).read_unaligned() ^ z141));
+                (o.add(60usize) as *mut u32).write_unaligned(((p.add(60usize) as *const u32).read_unaligned() ^ z151));
+                o = o.add(64usize);
+                p = p.add(64usize);
+                left = (left - 64usize);
+                c8 = c8.wrapping_add(1u32);
+                if ((c8 < 1u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            if (left > 0usize) {
+                let mut x02: u32 = 1634760805u32;
+                let mut x17: u32 = k0;
+                let mut x22: u32 = k1;
+                let mut x32: u32 = k2;
+                let mut x42: u32 = k3;
+                let mut x52: u32 = 857760878u32;
+                let mut x62: u32 = n6;
+                let mut x72: u32 = n7;
+                let mut x82: u32 = c8;
+                let mut x92: u32 = c9;
+                let mut x102: u32 = 2036477234u32;
+                let mut x112: u32 = k4;
+                let mut x122: u32 = k5;
+                let mut x132: u32 = k6;
+                let mut x142: u32 = k7;
+                let mut x152: u32 = 1797285236u32;
+                let mut r19: u32 = 0u32;
+                while (r19 < rounds) {
+                    x42 = (x42 ^ (x02.wrapping_add(x122)).rotate_left(7));
+                    x82 = (x82 ^ (x42.wrapping_add(x02)).rotate_left(9));
+                    x122 = (x122 ^ (x82.wrapping_add(x42)).rotate_left(13));
+                    x02 = (x02 ^ (x122.wrapping_add(x82)).rotate_left(18));
+                    x92 = (x92 ^ (x52.wrapping_add(x17)).rotate_left(7));
+                    x132 = (x132 ^ (x92.wrapping_add(x52)).rotate_left(9));
+                    x17 = (x17 ^ (x132.wrapping_add(x92)).rotate_left(13));
+                    x52 = (x52 ^ (x17.wrapping_add(x132)).rotate_left(18));
+                    x142 = (x142 ^ (x102.wrapping_add(x62)).rotate_left(7));
+                    x22 = (x22 ^ (x142.wrapping_add(x102)).rotate_left(9));
+                    x62 = (x62 ^ (x22.wrapping_add(x142)).rotate_left(13));
+                    x102 = (x102 ^ (x62.wrapping_add(x22)).rotate_left(18));
+                    x32 = (x32 ^ (x152.wrapping_add(x112)).rotate_left(7));
+                    x72 = (x72 ^ (x32.wrapping_add(x152)).rotate_left(9));
+                    x112 = (x112 ^ (x72.wrapping_add(x32)).rotate_left(13));
+                    x152 = (x152 ^ (x112.wrapping_add(x72)).rotate_left(18));
+                    x17 = (x17 ^ (x02.wrapping_add(x32)).rotate_left(7));
+                    x22 = (x22 ^ (x17.wrapping_add(x02)).rotate_left(9));
+                    x32 = (x32 ^ (x22.wrapping_add(x17)).rotate_left(13));
+                    x02 = (x02 ^ (x32.wrapping_add(x22)).rotate_left(18));
+                    x62 = (x62 ^ (x52.wrapping_add(x42)).rotate_left(7));
+                    x72 = (x72 ^ (x62.wrapping_add(x52)).rotate_left(9));
+                    x42 = (x42 ^ (x72.wrapping_add(x62)).rotate_left(13));
+                    x52 = (x52 ^ (x42.wrapping_add(x72)).rotate_left(18));
+                    x112 = (x112 ^ (x102.wrapping_add(x92)).rotate_left(7));
+                    x82 = (x82 ^ (x112.wrapping_add(x102)).rotate_left(9));
+                    x92 = (x92 ^ (x82.wrapping_add(x112)).rotate_left(13));
+                    x102 = (x102 ^ (x92.wrapping_add(x82)).rotate_left(18));
+                    x122 = (x122 ^ (x152.wrapping_add(x142)).rotate_left(7));
+                    x132 = (x132 ^ (x122.wrapping_add(x152)).rotate_left(9));
+                    x142 = (x142 ^ (x132.wrapping_add(x122)).rotate_left(13));
+                    x152 = (x152 ^ (x142.wrapping_add(x132)).rotate_left(18));
+                    r19 = (r19 + 2u32);
+                }
+                let z02: u32 = x02.wrapping_add(1634760805u32);
+                let z17: u32 = x17.wrapping_add(k0);
+                let z22: u32 = x22.wrapping_add(k1);
+                let z32: u32 = x32.wrapping_add(k2);
+                let z42: u32 = x42.wrapping_add(k3);
+                let z52: u32 = x52.wrapping_add(857760878u32);
+                let z62: u32 = x62.wrapping_add(n6);
+                let z72: u32 = x72.wrapping_add(n7);
+                let z82: u32 = x82.wrapping_add(c8);
+                let z92: u32 = x92.wrapping_add(c9);
+                let z102: u32 = x102.wrapping_add(2036477234u32);
+                let z112: u32 = x112.wrapping_add(k4);
+                let z122: u32 = x122.wrapping_add(k5);
+                let z132: u32 = x132.wrapping_add(k6);
+                let z142: u32 = x142.wrapping_add(k7);
+                let z152: u32 = x152.wrapping_add(1797285236u32);
+                if (left > 0usize) {
+                    *(o) = (((*p) ^ ((z02 & 255u32) as u8))) as u8;
+                }
+                if (left > 1usize) {
+                    *(o.add(1usize)) = (((*p.add(1usize)) ^ (((z02 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 2usize) {
+                    *(o.add(2usize)) = (((*p.add(2usize)) ^ (((z02 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 3usize) {
+                    *(o.add(3usize)) = (((*p.add(3usize)) ^ (((z02 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 4usize) {
+                    *(o.add(4usize)) = (((*p.add(4usize)) ^ ((z17 & 255u32) as u8))) as u8;
+                }
+                if (left > 5usize) {
+                    *(o.add(5usize)) = (((*p.add(5usize)) ^ (((z17 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 6usize) {
+                    *(o.add(6usize)) = (((*p.add(6usize)) ^ (((z17 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 7usize) {
+                    *(o.add(7usize)) = (((*p.add(7usize)) ^ (((z17 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 8usize) {
+                    *(o.add(8usize)) = (((*p.add(8usize)) ^ ((z22 & 255u32) as u8))) as u8;
+                }
+                if (left > 9usize) {
+                    *(o.add(9usize)) = (((*p.add(9usize)) ^ (((z22 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 10usize) {
+                    *(o.add(10usize)) = (((*p.add(10usize)) ^ (((z22 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 11usize) {
+                    *(o.add(11usize)) = (((*p.add(11usize)) ^ (((z22 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 12usize) {
+                    *(o.add(12usize)) = (((*p.add(12usize)) ^ ((z32 & 255u32) as u8))) as u8;
+                }
+                if (left > 13usize) {
+                    *(o.add(13usize)) = (((*p.add(13usize)) ^ (((z32 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 14usize) {
+                    *(o.add(14usize)) = (((*p.add(14usize)) ^ (((z32 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 15usize) {
+                    *(o.add(15usize)) = (((*p.add(15usize)) ^ (((z32 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 16usize) {
+                    *(o.add(16usize)) = (((*p.add(16usize)) ^ ((z42 & 255u32) as u8))) as u8;
+                }
+                if (left > 17usize) {
+                    *(o.add(17usize)) = (((*p.add(17usize)) ^ (((z42 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 18usize) {
+                    *(o.add(18usize)) = (((*p.add(18usize)) ^ (((z42 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 19usize) {
+                    *(o.add(19usize)) = (((*p.add(19usize)) ^ (((z42 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 20usize) {
+                    *(o.add(20usize)) = (((*p.add(20usize)) ^ ((z52 & 255u32) as u8))) as u8;
+                }
+                if (left > 21usize) {
+                    *(o.add(21usize)) = (((*p.add(21usize)) ^ (((z52 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 22usize) {
+                    *(o.add(22usize)) = (((*p.add(22usize)) ^ (((z52 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 23usize) {
+                    *(o.add(23usize)) = (((*p.add(23usize)) ^ (((z52 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 24usize) {
+                    *(o.add(24usize)) = (((*p.add(24usize)) ^ ((z62 & 255u32) as u8))) as u8;
+                }
+                if (left > 25usize) {
+                    *(o.add(25usize)) = (((*p.add(25usize)) ^ (((z62 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 26usize) {
+                    *(o.add(26usize)) = (((*p.add(26usize)) ^ (((z62 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 27usize) {
+                    *(o.add(27usize)) = (((*p.add(27usize)) ^ (((z62 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 28usize) {
+                    *(o.add(28usize)) = (((*p.add(28usize)) ^ ((z72 & 255u32) as u8))) as u8;
+                }
+                if (left > 29usize) {
+                    *(o.add(29usize)) = (((*p.add(29usize)) ^ (((z72 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 30usize) {
+                    *(o.add(30usize)) = (((*p.add(30usize)) ^ (((z72 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 31usize) {
+                    *(o.add(31usize)) = (((*p.add(31usize)) ^ (((z72 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 32usize) {
+                    *(o.add(32usize)) = (((*p.add(32usize)) ^ ((z82 & 255u32) as u8))) as u8;
+                }
+                if (left > 33usize) {
+                    *(o.add(33usize)) = (((*p.add(33usize)) ^ (((z82 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 34usize) {
+                    *(o.add(34usize)) = (((*p.add(34usize)) ^ (((z82 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 35usize) {
+                    *(o.add(35usize)) = (((*p.add(35usize)) ^ (((z82 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 36usize) {
+                    *(o.add(36usize)) = (((*p.add(36usize)) ^ ((z92 & 255u32) as u8))) as u8;
+                }
+                if (left > 37usize) {
+                    *(o.add(37usize)) = (((*p.add(37usize)) ^ (((z92 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 38usize) {
+                    *(o.add(38usize)) = (((*p.add(38usize)) ^ (((z92 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 39usize) {
+                    *(o.add(39usize)) = (((*p.add(39usize)) ^ (((z92 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 40usize) {
+                    *(o.add(40usize)) = (((*p.add(40usize)) ^ ((z102 & 255u32) as u8))) as u8;
+                }
+                if (left > 41usize) {
+                    *(o.add(41usize)) = (((*p.add(41usize)) ^ (((z102 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 42usize) {
+                    *(o.add(42usize)) = (((*p.add(42usize)) ^ (((z102 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 43usize) {
+                    *(o.add(43usize)) = (((*p.add(43usize)) ^ (((z102 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 44usize) {
+                    *(o.add(44usize)) = (((*p.add(44usize)) ^ ((z112 & 255u32) as u8))) as u8;
+                }
+                if (left > 45usize) {
+                    *(o.add(45usize)) = (((*p.add(45usize)) ^ (((z112 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 46usize) {
+                    *(o.add(46usize)) = (((*p.add(46usize)) ^ (((z112 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 47usize) {
+                    *(o.add(47usize)) = (((*p.add(47usize)) ^ (((z112 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 48usize) {
+                    *(o.add(48usize)) = (((*p.add(48usize)) ^ ((z122 & 255u32) as u8))) as u8;
+                }
+                if (left > 49usize) {
+                    *(o.add(49usize)) = (((*p.add(49usize)) ^ (((z122 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 50usize) {
+                    *(o.add(50usize)) = (((*p.add(50usize)) ^ (((z122 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 51usize) {
+                    *(o.add(51usize)) = (((*p.add(51usize)) ^ (((z122 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 52usize) {
+                    *(o.add(52usize)) = (((*p.add(52usize)) ^ ((z132 & 255u32) as u8))) as u8;
+                }
+                if (left > 53usize) {
+                    *(o.add(53usize)) = (((*p.add(53usize)) ^ (((z132 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 54usize) {
+                    *(o.add(54usize)) = (((*p.add(54usize)) ^ (((z132 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 55usize) {
+                    *(o.add(55usize)) = (((*p.add(55usize)) ^ (((z132 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 56usize) {
+                    *(o.add(56usize)) = (((*p.add(56usize)) ^ ((z142 & 255u32) as u8))) as u8;
+                }
+                if (left > 57usize) {
+                    *(o.add(57usize)) = (((*p.add(57usize)) ^ (((z142 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 58usize) {
+                    *(o.add(58usize)) = (((*p.add(58usize)) ^ (((z142 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 59usize) {
+                    *(o.add(59usize)) = (((*p.add(59usize)) ^ (((z142 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 60usize) {
+                    *(o.add(60usize)) = (((*p.add(60usize)) ^ ((z152 & 255u32) as u8))) as u8;
+                }
+                if (left > 61usize) {
+                    *(o.add(61usize)) = (((*p.add(61usize)) ^ (((z152 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 62usize) {
+                    *(o.add(62usize)) = (((*p.add(62usize)) ^ (((z152 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 63usize) {
+                    *(o.add(63usize)) = (((*p.add(63usize)) ^ (((z152 >> 24u32) & 255u32) as u8))) as u8;
+                }
+            }
+            return 0usize;
+        }
+    }
+
+    /// Salsa20 core, 8 blocks at a time
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_salsa_core_avx2(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+        unsafe {
+            let mut k0: u32 = (key as *const u32).read_unaligned();
+            let mut k1: u32 = (key.add(4usize) as *const u32).read_unaligned();
+            let mut k2: u32 = (key.add(8usize) as *const u32).read_unaligned();
+            let mut k3: u32 = (key.add(12usize) as *const u32).read_unaligned();
+            let mut k4: u32 = (key.add(16usize) as *const u32).read_unaligned();
+            let mut k5: u32 = (key.add(20usize) as *const u32).read_unaligned();
+            let mut k6: u32 = (key.add(24usize) as *const u32).read_unaligned();
+            let mut k7: u32 = (key.add(28usize) as *const u32).read_unaligned();
+            let mut c8: u32 = ((counter & 4294967295u64) as u32);
+            let mut c9: u32 = ((counter >> 32u64) as u32);
+            let mut n6: u32 = 0u32;
+            let mut n7: u32 = 0u32;
+            let rounds: u32 = (mode & 255u32);
+            if ((mode & 512u32) != 0u32) {
+                n6 = (nonce as *const u32).read_unaligned();
+                n7 = (nonce.add(4usize) as *const u32).read_unaligned();
+            }
+            if ((mode & 1024u32) != 0u32) {
+                let hn0: u32 = (nonce as *const u32).read_unaligned();
+                let hn1: u32 = (nonce.add(4usize) as *const u32).read_unaligned();
+                let hn2: u32 = (nonce.add(8usize) as *const u32).read_unaligned();
+                let hn3: u32 = (nonce.add(12usize) as *const u32).read_unaligned();
+                let mut h0: u32 = 1634760805u32;
+                let mut h1: u32 = k0;
+                let mut h2: u32 = k1;
+                let mut h3: u32 = k2;
+                let mut h4: u32 = k3;
+                let mut h5: u32 = 857760878u32;
+                let mut h6: u32 = hn0;
+                let mut h7: u32 = hn1;
+                let mut h8: u32 = hn2;
+                let mut h9: u32 = hn3;
+                let mut h10: u32 = 2036477234u32;
+                let mut h11: u32 = k4;
+                let mut h12: u32 = k5;
+                let mut h13: u32 = k6;
+                let mut h14: u32 = k7;
+                let mut h15: u32 = 1797285236u32;
+                let mut r: u32 = 0u32;
+                while (r < 20u32) {
+                    h4 = (h4 ^ (h0.wrapping_add(h12)).rotate_left(7));
+                    h8 = (h8 ^ (h4.wrapping_add(h0)).rotate_left(9));
+                    h12 = (h12 ^ (h8.wrapping_add(h4)).rotate_left(13));
+                    h0 = (h0 ^ (h12.wrapping_add(h8)).rotate_left(18));
+                    h9 = (h9 ^ (h5.wrapping_add(h1)).rotate_left(7));
+                    h13 = (h13 ^ (h9.wrapping_add(h5)).rotate_left(9));
+                    h1 = (h1 ^ (h13.wrapping_add(h9)).rotate_left(13));
+                    h5 = (h5 ^ (h1.wrapping_add(h13)).rotate_left(18));
+                    h14 = (h14 ^ (h10.wrapping_add(h6)).rotate_left(7));
+                    h2 = (h2 ^ (h14.wrapping_add(h10)).rotate_left(9));
+                    h6 = (h6 ^ (h2.wrapping_add(h14)).rotate_left(13));
+                    h10 = (h10 ^ (h6.wrapping_add(h2)).rotate_left(18));
+                    h3 = (h3 ^ (h15.wrapping_add(h11)).rotate_left(7));
+                    h7 = (h7 ^ (h3.wrapping_add(h15)).rotate_left(9));
+                    h11 = (h11 ^ (h7.wrapping_add(h3)).rotate_left(13));
+                    h15 = (h15 ^ (h11.wrapping_add(h7)).rotate_left(18));
+                    h1 = (h1 ^ (h0.wrapping_add(h3)).rotate_left(7));
+                    h2 = (h2 ^ (h1.wrapping_add(h0)).rotate_left(9));
+                    h3 = (h3 ^ (h2.wrapping_add(h1)).rotate_left(13));
+                    h0 = (h0 ^ (h3.wrapping_add(h2)).rotate_left(18));
+                    h6 = (h6 ^ (h5.wrapping_add(h4)).rotate_left(7));
+                    h7 = (h7 ^ (h6.wrapping_add(h5)).rotate_left(9));
+                    h4 = (h4 ^ (h7.wrapping_add(h6)).rotate_left(13));
+                    h5 = (h5 ^ (h4.wrapping_add(h7)).rotate_left(18));
+                    h11 = (h11 ^ (h10.wrapping_add(h9)).rotate_left(7));
+                    h8 = (h8 ^ (h11.wrapping_add(h10)).rotate_left(9));
+                    h9 = (h9 ^ (h8.wrapping_add(h11)).rotate_left(13));
+                    h10 = (h10 ^ (h9.wrapping_add(h8)).rotate_left(18));
+                    h12 = (h12 ^ (h15.wrapping_add(h14)).rotate_left(7));
+                    h13 = (h13 ^ (h12.wrapping_add(h15)).rotate_left(9));
+                    h14 = (h14 ^ (h13.wrapping_add(h12)).rotate_left(13));
+                    h15 = (h15 ^ (h14.wrapping_add(h13)).rotate_left(18));
+                    r = (r + 2u32);
+                }
+                k0 = h0;
+                k1 = h5;
+                k2 = h10;
+                k3 = h15;
+                k4 = h6;
+                k5 = h7;
+                k6 = h8;
+                k7 = h9;
+                n6 = (nonce.add(16usize) as *const u32).read_unaligned();
+                n7 = (nonce.add(20usize) as *const u32).read_unaligned();
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = msg;
+            let mut left: usize = len_;
+            let s0: __m256i = _mm256_set1_epi32((1634760805u32) as i32);
+            let s1: __m256i = _mm256_set1_epi32((k0) as i32);
+            let s2: __m256i = _mm256_set1_epi32((k1) as i32);
+            let s3: __m256i = _mm256_set1_epi32((k2) as i32);
+            let s4: __m256i = _mm256_set1_epi32((k3) as i32);
+            let s5: __m256i = _mm256_set1_epi32((857760878u32) as i32);
+            let s6: __m256i = _mm256_set1_epi32((n6) as i32);
+            let s7: __m256i = _mm256_set1_epi32((n7) as i32);
+            let s10: __m256i = _mm256_set1_epi32((2036477234u32) as i32);
+            let s11: __m256i = _mm256_set1_epi32((k4) as i32);
+            let s12: __m256i = _mm256_set1_epi32((k5) as i32);
+            let s13: __m256i = _mm256_set1_epi32((k6) as i32);
+            let s14: __m256i = _mm256_set1_epi32((k7) as i32);
+            let s15: __m256i = _mm256_set1_epi32((1797285236u32) as i32);
+            let inc: __m256i = _mm256_setr_epi32(0u32 as i32, 1u32 as i32, 2u32 as i32, 3u32 as i32, 4u32 as i32, 5u32 as i32, 6u32 as i32, 7u32 as i32);
+            while ((left >= 512usize) && (c8 <= 4294967288u32)) {
+                let v8: __m256i = _mm256_add_epi32(_mm256_set1_epi32((c8) as i32), inc);
+                let v9: __m256i = _mm256_set1_epi32((c9) as i32);
+                let mut x0: __m256i = s0;
+                let mut x1: __m256i = s1;
+                let mut x2: __m256i = s2;
+                let mut x3: __m256i = s3;
+                let mut x4: __m256i = s4;
+                let mut x5: __m256i = s5;
+                let mut x6: __m256i = s6;
+                let mut x7: __m256i = s7;
+                let mut x8: __m256i = v8;
+                let mut x9: __m256i = v9;
+                let mut x10: __m256i = s10;
+                let mut x11: __m256i = s11;
+                let mut x12: __m256i = s12;
+                let mut x13: __m256i = s13;
+                let mut x14: __m256i = s14;
+                let mut x15: __m256i = s15;
+                let mut r1: u32 = 0u32;
+                while (r1 < rounds) {
+                    x4 = _mm256_xor_si256(x4, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x0, x12)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x0, x12))));
+                    x8 = _mm256_xor_si256(x8, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x4, x0)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x4, x0))));
+                    x12 = _mm256_xor_si256(x12, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x8, x4)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x8, x4))));
+                    x0 = _mm256_xor_si256(x0, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x12, x8)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x12, x8))));
+                    x9 = _mm256_xor_si256(x9, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x5, x1)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x5, x1))));
+                    x13 = _mm256_xor_si256(x13, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x9, x5)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x9, x5))));
+                    x1 = _mm256_xor_si256(x1, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x13, x9)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x13, x9))));
+                    x5 = _mm256_xor_si256(x5, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x1, x13)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x1, x13))));
+                    x14 = _mm256_xor_si256(x14, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x10, x6)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x10, x6))));
+                    x2 = _mm256_xor_si256(x2, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x14, x10)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x14, x10))));
+                    x6 = _mm256_xor_si256(x6, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x2, x14)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x2, x14))));
+                    x10 = _mm256_xor_si256(x10, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x6, x2)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x6, x2))));
+                    x3 = _mm256_xor_si256(x3, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x15, x11)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x15, x11))));
+                    x7 = _mm256_xor_si256(x7, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x3, x15)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x3, x15))));
+                    x11 = _mm256_xor_si256(x11, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x7, x3)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x7, x3))));
+                    x15 = _mm256_xor_si256(x15, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x11, x7)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x11, x7))));
+                    x1 = _mm256_xor_si256(x1, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x0, x3)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x0, x3))));
+                    x2 = _mm256_xor_si256(x2, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x1, x0)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x1, x0))));
+                    x3 = _mm256_xor_si256(x3, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x2, x1)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x2, x1))));
+                    x0 = _mm256_xor_si256(x0, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x3, x2)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x3, x2))));
+                    x6 = _mm256_xor_si256(x6, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x5, x4)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x5, x4))));
+                    x7 = _mm256_xor_si256(x7, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x6, x5)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x6, x5))));
+                    x4 = _mm256_xor_si256(x4, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x7, x6)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x7, x6))));
+                    x5 = _mm256_xor_si256(x5, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x4, x7)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x4, x7))));
+                    x11 = _mm256_xor_si256(x11, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x10, x9)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x10, x9))));
+                    x8 = _mm256_xor_si256(x8, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x11, x10)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x11, x10))));
+                    x9 = _mm256_xor_si256(x9, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x8, x11)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x8, x11))));
+                    x10 = _mm256_xor_si256(x10, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x9, x8)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x9, x8))));
+                    x12 = _mm256_xor_si256(x12, _mm256_or_si256(_mm256_slli_epi32::<7>(_mm256_add_epi32(x15, x14)), _mm256_srli_epi32::<25>(_mm256_add_epi32(x15, x14))));
+                    x13 = _mm256_xor_si256(x13, _mm256_or_si256(_mm256_slli_epi32::<9>(_mm256_add_epi32(x12, x15)), _mm256_srli_epi32::<23>(_mm256_add_epi32(x12, x15))));
+                    x14 = _mm256_xor_si256(x14, _mm256_or_si256(_mm256_slli_epi32::<13>(_mm256_add_epi32(x13, x12)), _mm256_srli_epi32::<19>(_mm256_add_epi32(x13, x12))));
+                    x15 = _mm256_xor_si256(x15, _mm256_or_si256(_mm256_slli_epi32::<18>(_mm256_add_epi32(x14, x13)), _mm256_srli_epi32::<14>(_mm256_add_epi32(x14, x13))));
+                    r1 = (r1 + 2u32);
+                }
+                let z0: __m256i = _mm256_add_epi32(x0, s0);
+                let z1: __m256i = _mm256_add_epi32(x1, s1);
+                let z2: __m256i = _mm256_add_epi32(x2, s2);
+                let z3: __m256i = _mm256_add_epi32(x3, s3);
+                let t: __m256i = _mm256_unpacklo_epi32(z0, z1);
+                let t1: __m256i = _mm256_unpacklo_epi32(z2, z3);
+                let t2: __m256i = _mm256_unpackhi_epi32(z0, z1);
+                let t3: __m256i = _mm256_unpackhi_epi32(z2, z3);
+                let r2: __m256i = _mm256_unpacklo_epi64(t, t1);
+                let r3: __m256i = _mm256_unpackhi_epi64(t, t1);
+                let r4: __m256i = _mm256_unpacklo_epi64(t2, t3);
+                let r5: __m256i = _mm256_unpackhi_epi64(t2, t3);
+                let z4: __m256i = _mm256_add_epi32(x4, s4);
+                let z5: __m256i = _mm256_add_epi32(x5, s5);
+                let z6: __m256i = _mm256_add_epi32(x6, s6);
+                let z7: __m256i = _mm256_add_epi32(x7, s7);
+                let t4: __m256i = _mm256_unpacklo_epi32(z4, z5);
+                let t5: __m256i = _mm256_unpacklo_epi32(z6, z7);
+                let t6: __m256i = _mm256_unpackhi_epi32(z4, z5);
+                let t7: __m256i = _mm256_unpackhi_epi32(z6, z7);
+                let r6: __m256i = _mm256_unpacklo_epi64(t4, t5);
+                let r7: __m256i = _mm256_unpackhi_epi64(t4, t5);
+                let r8: __m256i = _mm256_unpacklo_epi64(t6, t7);
+                let r9: __m256i = _mm256_unpackhi_epi64(t6, t7);
+                _mm256_storeu_si256(o as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p as *const __m256i), _mm256_permute2x128_si256::<0x20>(r2, r6)));
+                _mm256_storeu_si256(o.add(256usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(256usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r2, r6)));
+                _mm256_storeu_si256(o.add(64usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(64usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r3, r7)));
+                _mm256_storeu_si256(o.add(320usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(320usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r3, r7)));
+                _mm256_storeu_si256(o.add(128usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(128usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r4, r8)));
+                _mm256_storeu_si256(o.add(384usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(384usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r4, r8)));
+                _mm256_storeu_si256(o.add(192usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(192usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r5, r9)));
+                _mm256_storeu_si256(o.add(448usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(448usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r5, r9)));
+                let z8: __m256i = _mm256_add_epi32(x8, v8);
+                let z9: __m256i = _mm256_add_epi32(x9, v9);
+                let z10: __m256i = _mm256_add_epi32(x10, s10);
+                let z11: __m256i = _mm256_add_epi32(x11, s11);
+                let t8: __m256i = _mm256_unpacklo_epi32(z8, z9);
+                let t9: __m256i = _mm256_unpacklo_epi32(z10, z11);
+                let t10: __m256i = _mm256_unpackhi_epi32(z8, z9);
+                let t11: __m256i = _mm256_unpackhi_epi32(z10, z11);
+                let r10: __m256i = _mm256_unpacklo_epi64(t8, t9);
+                let r11: __m256i = _mm256_unpackhi_epi64(t8, t9);
+                let r12: __m256i = _mm256_unpacklo_epi64(t10, t11);
+                let r13: __m256i = _mm256_unpackhi_epi64(t10, t11);
+                let z12: __m256i = _mm256_add_epi32(x12, s12);
+                let z13: __m256i = _mm256_add_epi32(x13, s13);
+                let z14: __m256i = _mm256_add_epi32(x14, s14);
+                let z15: __m256i = _mm256_add_epi32(x15, s15);
+                let t12: __m256i = _mm256_unpacklo_epi32(z12, z13);
+                let t13: __m256i = _mm256_unpacklo_epi32(z14, z15);
+                let t14: __m256i = _mm256_unpackhi_epi32(z12, z13);
+                let t15: __m256i = _mm256_unpackhi_epi32(z14, z15);
+                let r14: __m256i = _mm256_unpacklo_epi64(t12, t13);
+                let r15: __m256i = _mm256_unpackhi_epi64(t12, t13);
+                let r16: __m256i = _mm256_unpacklo_epi64(t14, t15);
+                let r17: __m256i = _mm256_unpackhi_epi64(t14, t15);
+                _mm256_storeu_si256(o.add(32usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(32usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r10, r14)));
+                _mm256_storeu_si256(o.add(288usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(288usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r10, r14)));
+                _mm256_storeu_si256(o.add(96usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(96usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r11, r15)));
+                _mm256_storeu_si256(o.add(352usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(352usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r11, r15)));
+                _mm256_storeu_si256(o.add(160usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(160usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r12, r16)));
+                _mm256_storeu_si256(o.add(416usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(416usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r12, r16)));
+                _mm256_storeu_si256(o.add(224usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(224usize) as *const __m256i), _mm256_permute2x128_si256::<0x20>(r13, r17)));
+                _mm256_storeu_si256(o.add(480usize) as *mut __m256i, _mm256_xor_si256(_mm256_loadu_si256(p.add(480usize) as *const __m256i), _mm256_permute2x128_si256::<0x31>(r13, r17)));
+                o = o.add(512usize);
+                p = p.add(512usize);
+                left = (left - 512usize);
+                c8 = c8.wrapping_add(8u32);
+                if ((c8 < 8u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            while (left >= 64usize) {
+                let mut x01: u32 = 1634760805u32;
+                let mut x16: u32 = k0;
+                let mut x21: u32 = k1;
+                let mut x31: u32 = k2;
+                let mut x41: u32 = k3;
+                let mut x51: u32 = 857760878u32;
+                let mut x61: u32 = n6;
+                let mut x71: u32 = n7;
+                let mut x81: u32 = c8;
+                let mut x91: u32 = c9;
+                let mut x101: u32 = 2036477234u32;
+                let mut x111: u32 = k4;
+                let mut x121: u32 = k5;
+                let mut x131: u32 = k6;
+                let mut x141: u32 = k7;
+                let mut x151: u32 = 1797285236u32;
+                let mut r18: u32 = 0u32;
+                while (r18 < rounds) {
+                    x41 = (x41 ^ (x01.wrapping_add(x121)).rotate_left(7));
+                    x81 = (x81 ^ (x41.wrapping_add(x01)).rotate_left(9));
+                    x121 = (x121 ^ (x81.wrapping_add(x41)).rotate_left(13));
+                    x01 = (x01 ^ (x121.wrapping_add(x81)).rotate_left(18));
+                    x91 = (x91 ^ (x51.wrapping_add(x16)).rotate_left(7));
+                    x131 = (x131 ^ (x91.wrapping_add(x51)).rotate_left(9));
+                    x16 = (x16 ^ (x131.wrapping_add(x91)).rotate_left(13));
+                    x51 = (x51 ^ (x16.wrapping_add(x131)).rotate_left(18));
+                    x141 = (x141 ^ (x101.wrapping_add(x61)).rotate_left(7));
+                    x21 = (x21 ^ (x141.wrapping_add(x101)).rotate_left(9));
+                    x61 = (x61 ^ (x21.wrapping_add(x141)).rotate_left(13));
+                    x101 = (x101 ^ (x61.wrapping_add(x21)).rotate_left(18));
+                    x31 = (x31 ^ (x151.wrapping_add(x111)).rotate_left(7));
+                    x71 = (x71 ^ (x31.wrapping_add(x151)).rotate_left(9));
+                    x111 = (x111 ^ (x71.wrapping_add(x31)).rotate_left(13));
+                    x151 = (x151 ^ (x111.wrapping_add(x71)).rotate_left(18));
+                    x16 = (x16 ^ (x01.wrapping_add(x31)).rotate_left(7));
+                    x21 = (x21 ^ (x16.wrapping_add(x01)).rotate_left(9));
+                    x31 = (x31 ^ (x21.wrapping_add(x16)).rotate_left(13));
+                    x01 = (x01 ^ (x31.wrapping_add(x21)).rotate_left(18));
+                    x61 = (x61 ^ (x51.wrapping_add(x41)).rotate_left(7));
+                    x71 = (x71 ^ (x61.wrapping_add(x51)).rotate_left(9));
+                    x41 = (x41 ^ (x71.wrapping_add(x61)).rotate_left(13));
+                    x51 = (x51 ^ (x41.wrapping_add(x71)).rotate_left(18));
+                    x111 = (x111 ^ (x101.wrapping_add(x91)).rotate_left(7));
+                    x81 = (x81 ^ (x111.wrapping_add(x101)).rotate_left(9));
+                    x91 = (x91 ^ (x81.wrapping_add(x111)).rotate_left(13));
+                    x101 = (x101 ^ (x91.wrapping_add(x81)).rotate_left(18));
+                    x121 = (x121 ^ (x151.wrapping_add(x141)).rotate_left(7));
+                    x131 = (x131 ^ (x121.wrapping_add(x151)).rotate_left(9));
+                    x141 = (x141 ^ (x131.wrapping_add(x121)).rotate_left(13));
+                    x151 = (x151 ^ (x141.wrapping_add(x131)).rotate_left(18));
+                    r18 = (r18 + 2u32);
+                }
+                let z01: u32 = x01.wrapping_add(1634760805u32);
+                let z16: u32 = x16.wrapping_add(k0);
+                let z21: u32 = x21.wrapping_add(k1);
+                let z31: u32 = x31.wrapping_add(k2);
+                let z41: u32 = x41.wrapping_add(k3);
+                let z51: u32 = x51.wrapping_add(857760878u32);
+                let z61: u32 = x61.wrapping_add(n6);
+                let z71: u32 = x71.wrapping_add(n7);
+                let z81: u32 = x81.wrapping_add(c8);
+                let z91: u32 = x91.wrapping_add(c9);
+                let z101: u32 = x101.wrapping_add(2036477234u32);
+                let z111: u32 = x111.wrapping_add(k4);
+                let z121: u32 = x121.wrapping_add(k5);
+                let z131: u32 = x131.wrapping_add(k6);
+                let z141: u32 = x141.wrapping_add(k7);
+                let z151: u32 = x151.wrapping_add(1797285236u32);
+                (o as *mut u32).write_unaligned(((p as *const u32).read_unaligned() ^ z01));
+                (o.add(4usize) as *mut u32).write_unaligned(((p.add(4usize) as *const u32).read_unaligned() ^ z16));
+                (o.add(8usize) as *mut u32).write_unaligned(((p.add(8usize) as *const u32).read_unaligned() ^ z21));
+                (o.add(12usize) as *mut u32).write_unaligned(((p.add(12usize) as *const u32).read_unaligned() ^ z31));
+                (o.add(16usize) as *mut u32).write_unaligned(((p.add(16usize) as *const u32).read_unaligned() ^ z41));
+                (o.add(20usize) as *mut u32).write_unaligned(((p.add(20usize) as *const u32).read_unaligned() ^ z51));
+                (o.add(24usize) as *mut u32).write_unaligned(((p.add(24usize) as *const u32).read_unaligned() ^ z61));
+                (o.add(28usize) as *mut u32).write_unaligned(((p.add(28usize) as *const u32).read_unaligned() ^ z71));
+                (o.add(32usize) as *mut u32).write_unaligned(((p.add(32usize) as *const u32).read_unaligned() ^ z81));
+                (o.add(36usize) as *mut u32).write_unaligned(((p.add(36usize) as *const u32).read_unaligned() ^ z91));
+                (o.add(40usize) as *mut u32).write_unaligned(((p.add(40usize) as *const u32).read_unaligned() ^ z101));
+                (o.add(44usize) as *mut u32).write_unaligned(((p.add(44usize) as *const u32).read_unaligned() ^ z111));
+                (o.add(48usize) as *mut u32).write_unaligned(((p.add(48usize) as *const u32).read_unaligned() ^ z121));
+                (o.add(52usize) as *mut u32).write_unaligned(((p.add(52usize) as *const u32).read_unaligned() ^ z131));
+                (o.add(56usize) as *mut u32).write_unaligned(((p.add(56usize) as *const u32).read_unaligned() ^ z141));
+                (o.add(60usize) as *mut u32).write_unaligned(((p.add(60usize) as *const u32).read_unaligned() ^ z151));
+                o = o.add(64usize);
+                p = p.add(64usize);
+                left = (left - 64usize);
+                c8 = c8.wrapping_add(1u32);
+                if ((c8 < 1u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            if (left > 0usize) {
+                let mut x02: u32 = 1634760805u32;
+                let mut x17: u32 = k0;
+                let mut x22: u32 = k1;
+                let mut x32: u32 = k2;
+                let mut x42: u32 = k3;
+                let mut x52: u32 = 857760878u32;
+                let mut x62: u32 = n6;
+                let mut x72: u32 = n7;
+                let mut x82: u32 = c8;
+                let mut x92: u32 = c9;
+                let mut x102: u32 = 2036477234u32;
+                let mut x112: u32 = k4;
+                let mut x122: u32 = k5;
+                let mut x132: u32 = k6;
+                let mut x142: u32 = k7;
+                let mut x152: u32 = 1797285236u32;
+                let mut r19: u32 = 0u32;
+                while (r19 < rounds) {
+                    x42 = (x42 ^ (x02.wrapping_add(x122)).rotate_left(7));
+                    x82 = (x82 ^ (x42.wrapping_add(x02)).rotate_left(9));
+                    x122 = (x122 ^ (x82.wrapping_add(x42)).rotate_left(13));
+                    x02 = (x02 ^ (x122.wrapping_add(x82)).rotate_left(18));
+                    x92 = (x92 ^ (x52.wrapping_add(x17)).rotate_left(7));
+                    x132 = (x132 ^ (x92.wrapping_add(x52)).rotate_left(9));
+                    x17 = (x17 ^ (x132.wrapping_add(x92)).rotate_left(13));
+                    x52 = (x52 ^ (x17.wrapping_add(x132)).rotate_left(18));
+                    x142 = (x142 ^ (x102.wrapping_add(x62)).rotate_left(7));
+                    x22 = (x22 ^ (x142.wrapping_add(x102)).rotate_left(9));
+                    x62 = (x62 ^ (x22.wrapping_add(x142)).rotate_left(13));
+                    x102 = (x102 ^ (x62.wrapping_add(x22)).rotate_left(18));
+                    x32 = (x32 ^ (x152.wrapping_add(x112)).rotate_left(7));
+                    x72 = (x72 ^ (x32.wrapping_add(x152)).rotate_left(9));
+                    x112 = (x112 ^ (x72.wrapping_add(x32)).rotate_left(13));
+                    x152 = (x152 ^ (x112.wrapping_add(x72)).rotate_left(18));
+                    x17 = (x17 ^ (x02.wrapping_add(x32)).rotate_left(7));
+                    x22 = (x22 ^ (x17.wrapping_add(x02)).rotate_left(9));
+                    x32 = (x32 ^ (x22.wrapping_add(x17)).rotate_left(13));
+                    x02 = (x02 ^ (x32.wrapping_add(x22)).rotate_left(18));
+                    x62 = (x62 ^ (x52.wrapping_add(x42)).rotate_left(7));
+                    x72 = (x72 ^ (x62.wrapping_add(x52)).rotate_left(9));
+                    x42 = (x42 ^ (x72.wrapping_add(x62)).rotate_left(13));
+                    x52 = (x52 ^ (x42.wrapping_add(x72)).rotate_left(18));
+                    x112 = (x112 ^ (x102.wrapping_add(x92)).rotate_left(7));
+                    x82 = (x82 ^ (x112.wrapping_add(x102)).rotate_left(9));
+                    x92 = (x92 ^ (x82.wrapping_add(x112)).rotate_left(13));
+                    x102 = (x102 ^ (x92.wrapping_add(x82)).rotate_left(18));
+                    x122 = (x122 ^ (x152.wrapping_add(x142)).rotate_left(7));
+                    x132 = (x132 ^ (x122.wrapping_add(x152)).rotate_left(9));
+                    x142 = (x142 ^ (x132.wrapping_add(x122)).rotate_left(13));
+                    x152 = (x152 ^ (x142.wrapping_add(x132)).rotate_left(18));
+                    r19 = (r19 + 2u32);
+                }
+                let z02: u32 = x02.wrapping_add(1634760805u32);
+                let z17: u32 = x17.wrapping_add(k0);
+                let z22: u32 = x22.wrapping_add(k1);
+                let z32: u32 = x32.wrapping_add(k2);
+                let z42: u32 = x42.wrapping_add(k3);
+                let z52: u32 = x52.wrapping_add(857760878u32);
+                let z62: u32 = x62.wrapping_add(n6);
+                let z72: u32 = x72.wrapping_add(n7);
+                let z82: u32 = x82.wrapping_add(c8);
+                let z92: u32 = x92.wrapping_add(c9);
+                let z102: u32 = x102.wrapping_add(2036477234u32);
+                let z112: u32 = x112.wrapping_add(k4);
+                let z122: u32 = x122.wrapping_add(k5);
+                let z132: u32 = x132.wrapping_add(k6);
+                let z142: u32 = x142.wrapping_add(k7);
+                let z152: u32 = x152.wrapping_add(1797285236u32);
+                if (left > 0usize) {
+                    *(o) = (((*p) ^ ((z02 & 255u32) as u8))) as u8;
+                }
+                if (left > 1usize) {
+                    *(o.add(1usize)) = (((*p.add(1usize)) ^ (((z02 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 2usize) {
+                    *(o.add(2usize)) = (((*p.add(2usize)) ^ (((z02 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 3usize) {
+                    *(o.add(3usize)) = (((*p.add(3usize)) ^ (((z02 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 4usize) {
+                    *(o.add(4usize)) = (((*p.add(4usize)) ^ ((z17 & 255u32) as u8))) as u8;
+                }
+                if (left > 5usize) {
+                    *(o.add(5usize)) = (((*p.add(5usize)) ^ (((z17 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 6usize) {
+                    *(o.add(6usize)) = (((*p.add(6usize)) ^ (((z17 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 7usize) {
+                    *(o.add(7usize)) = (((*p.add(7usize)) ^ (((z17 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 8usize) {
+                    *(o.add(8usize)) = (((*p.add(8usize)) ^ ((z22 & 255u32) as u8))) as u8;
+                }
+                if (left > 9usize) {
+                    *(o.add(9usize)) = (((*p.add(9usize)) ^ (((z22 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 10usize) {
+                    *(o.add(10usize)) = (((*p.add(10usize)) ^ (((z22 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 11usize) {
+                    *(o.add(11usize)) = (((*p.add(11usize)) ^ (((z22 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 12usize) {
+                    *(o.add(12usize)) = (((*p.add(12usize)) ^ ((z32 & 255u32) as u8))) as u8;
+                }
+                if (left > 13usize) {
+                    *(o.add(13usize)) = (((*p.add(13usize)) ^ (((z32 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 14usize) {
+                    *(o.add(14usize)) = (((*p.add(14usize)) ^ (((z32 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 15usize) {
+                    *(o.add(15usize)) = (((*p.add(15usize)) ^ (((z32 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 16usize) {
+                    *(o.add(16usize)) = (((*p.add(16usize)) ^ ((z42 & 255u32) as u8))) as u8;
+                }
+                if (left > 17usize) {
+                    *(o.add(17usize)) = (((*p.add(17usize)) ^ (((z42 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 18usize) {
+                    *(o.add(18usize)) = (((*p.add(18usize)) ^ (((z42 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 19usize) {
+                    *(o.add(19usize)) = (((*p.add(19usize)) ^ (((z42 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 20usize) {
+                    *(o.add(20usize)) = (((*p.add(20usize)) ^ ((z52 & 255u32) as u8))) as u8;
+                }
+                if (left > 21usize) {
+                    *(o.add(21usize)) = (((*p.add(21usize)) ^ (((z52 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 22usize) {
+                    *(o.add(22usize)) = (((*p.add(22usize)) ^ (((z52 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 23usize) {
+                    *(o.add(23usize)) = (((*p.add(23usize)) ^ (((z52 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 24usize) {
+                    *(o.add(24usize)) = (((*p.add(24usize)) ^ ((z62 & 255u32) as u8))) as u8;
+                }
+                if (left > 25usize) {
+                    *(o.add(25usize)) = (((*p.add(25usize)) ^ (((z62 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 26usize) {
+                    *(o.add(26usize)) = (((*p.add(26usize)) ^ (((z62 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 27usize) {
+                    *(o.add(27usize)) = (((*p.add(27usize)) ^ (((z62 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 28usize) {
+                    *(o.add(28usize)) = (((*p.add(28usize)) ^ ((z72 & 255u32) as u8))) as u8;
+                }
+                if (left > 29usize) {
+                    *(o.add(29usize)) = (((*p.add(29usize)) ^ (((z72 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 30usize) {
+                    *(o.add(30usize)) = (((*p.add(30usize)) ^ (((z72 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 31usize) {
+                    *(o.add(31usize)) = (((*p.add(31usize)) ^ (((z72 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 32usize) {
+                    *(o.add(32usize)) = (((*p.add(32usize)) ^ ((z82 & 255u32) as u8))) as u8;
+                }
+                if (left > 33usize) {
+                    *(o.add(33usize)) = (((*p.add(33usize)) ^ (((z82 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 34usize) {
+                    *(o.add(34usize)) = (((*p.add(34usize)) ^ (((z82 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 35usize) {
+                    *(o.add(35usize)) = (((*p.add(35usize)) ^ (((z82 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 36usize) {
+                    *(o.add(36usize)) = (((*p.add(36usize)) ^ ((z92 & 255u32) as u8))) as u8;
+                }
+                if (left > 37usize) {
+                    *(o.add(37usize)) = (((*p.add(37usize)) ^ (((z92 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 38usize) {
+                    *(o.add(38usize)) = (((*p.add(38usize)) ^ (((z92 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 39usize) {
+                    *(o.add(39usize)) = (((*p.add(39usize)) ^ (((z92 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 40usize) {
+                    *(o.add(40usize)) = (((*p.add(40usize)) ^ ((z102 & 255u32) as u8))) as u8;
+                }
+                if (left > 41usize) {
+                    *(o.add(41usize)) = (((*p.add(41usize)) ^ (((z102 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 42usize) {
+                    *(o.add(42usize)) = (((*p.add(42usize)) ^ (((z102 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 43usize) {
+                    *(o.add(43usize)) = (((*p.add(43usize)) ^ (((z102 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 44usize) {
+                    *(o.add(44usize)) = (((*p.add(44usize)) ^ ((z112 & 255u32) as u8))) as u8;
+                }
+                if (left > 45usize) {
+                    *(o.add(45usize)) = (((*p.add(45usize)) ^ (((z112 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 46usize) {
+                    *(o.add(46usize)) = (((*p.add(46usize)) ^ (((z112 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 47usize) {
+                    *(o.add(47usize)) = (((*p.add(47usize)) ^ (((z112 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 48usize) {
+                    *(o.add(48usize)) = (((*p.add(48usize)) ^ ((z122 & 255u32) as u8))) as u8;
+                }
+                if (left > 49usize) {
+                    *(o.add(49usize)) = (((*p.add(49usize)) ^ (((z122 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 50usize) {
+                    *(o.add(50usize)) = (((*p.add(50usize)) ^ (((z122 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 51usize) {
+                    *(o.add(51usize)) = (((*p.add(51usize)) ^ (((z122 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 52usize) {
+                    *(o.add(52usize)) = (((*p.add(52usize)) ^ ((z132 & 255u32) as u8))) as u8;
+                }
+                if (left > 53usize) {
+                    *(o.add(53usize)) = (((*p.add(53usize)) ^ (((z132 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 54usize) {
+                    *(o.add(54usize)) = (((*p.add(54usize)) ^ (((z132 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 55usize) {
+                    *(o.add(55usize)) = (((*p.add(55usize)) ^ (((z132 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 56usize) {
+                    *(o.add(56usize)) = (((*p.add(56usize)) ^ ((z142 & 255u32) as u8))) as u8;
+                }
+                if (left > 57usize) {
+                    *(o.add(57usize)) = (((*p.add(57usize)) ^ (((z142 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 58usize) {
+                    *(o.add(58usize)) = (((*p.add(58usize)) ^ (((z142 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 59usize) {
+                    *(o.add(59usize)) = (((*p.add(59usize)) ^ (((z142 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 60usize) {
+                    *(o.add(60usize)) = (((*p.add(60usize)) ^ ((z152 & 255u32) as u8))) as u8;
+                }
+                if (left > 61usize) {
+                    *(o.add(61usize)) = (((*p.add(61usize)) ^ (((z152 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 62usize) {
+                    *(o.add(62usize)) = (((*p.add(62usize)) ^ (((z152 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 63usize) {
+                    *(o.add(63usize)) = (((*p.add(63usize)) ^ (((z152 >> 24u32) & 255u32) as u8))) as u8;
+                }
+            }
+            return 0usize;
+        }
+    }
+
+    /// Salsa20 core of this CPU
+    #[inline(always)]
+    pub unsafe fn nvol_salsa_core(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, u64, u32) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, msg, len_, key, nonce, counter, mode) }; }
+        unsafe fn resolve(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+            let mut f: F = nvol_salsa_core_sse2;
+            if nvol_cpu_avx2() { f = nvol_salsa_core_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, msg, len_, key, nonce, counter, mode) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, msg, len_, key, nonce, counter, mode) }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, rounds: u32) -> usize {
+        unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, (rounds | 512u32));
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 532u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 12 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa2012_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 524u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 8 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa208_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 520u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR XSalsa20 (libsodium's crypto_stream_xsalsa20: the HSalsa20 subkey of nonce[0..16), then Salsa20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_xsalsa20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 1044u32);
+        }
+    }
+
+    /// out[0..32) = HSalsa20(key[0..32), in16[0..16)): XSalsa20's subkey (libsodium's crypto_core_hsalsa20 with the default constant)
+    #[inline(always)]
+    pub unsafe fn nvol_hsalsa20(out: *mut u8, key: *const u8, in16: *const u8) -> () {
+        unsafe {
+            let k0: u32 = (key as *const u32).read_unaligned();
+            let k1: u32 = (key.add(4usize) as *const u32).read_unaligned();
+            let k2: u32 = (key.add(8usize) as *const u32).read_unaligned();
+            let k3: u32 = (key.add(12usize) as *const u32).read_unaligned();
+            let k4: u32 = (key.add(16usize) as *const u32).read_unaligned();
+            let k5: u32 = (key.add(20usize) as *const u32).read_unaligned();
+            let k6: u32 = (key.add(24usize) as *const u32).read_unaligned();
+            let k7: u32 = (key.add(28usize) as *const u32).read_unaligned();
+            let n0: u32 = (in16 as *const u32).read_unaligned();
+            let n1: u32 = (in16.add(4usize) as *const u32).read_unaligned();
+            let n2: u32 = (in16.add(8usize) as *const u32).read_unaligned();
+            let n3: u32 = (in16.add(12usize) as *const u32).read_unaligned();
+            let mut h0: u32 = 1634760805u32;
+            let mut h1: u32 = k0;
+            let mut h2: u32 = k1;
+            let mut h3: u32 = k2;
+            let mut h4: u32 = k3;
+            let mut h5: u32 = 857760878u32;
+            let mut h6: u32 = n0;
+            let mut h7: u32 = n1;
+            let mut h8: u32 = n2;
+            let mut h9: u32 = n3;
+            let mut h10: u32 = 2036477234u32;
+            let mut h11: u32 = k4;
+            let mut h12: u32 = k5;
+            let mut h13: u32 = k6;
+            let mut h14: u32 = k7;
+            let mut h15: u32 = 1797285236u32;
+            let mut r: u32 = 0u32;
+            while (r < 20u32) {
+                h4 = (h4 ^ (h0.wrapping_add(h12)).rotate_left(7));
+                h8 = (h8 ^ (h4.wrapping_add(h0)).rotate_left(9));
+                h12 = (h12 ^ (h8.wrapping_add(h4)).rotate_left(13));
+                h0 = (h0 ^ (h12.wrapping_add(h8)).rotate_left(18));
+                h9 = (h9 ^ (h5.wrapping_add(h1)).rotate_left(7));
+                h13 = (h13 ^ (h9.wrapping_add(h5)).rotate_left(9));
+                h1 = (h1 ^ (h13.wrapping_add(h9)).rotate_left(13));
+                h5 = (h5 ^ (h1.wrapping_add(h13)).rotate_left(18));
+                h14 = (h14 ^ (h10.wrapping_add(h6)).rotate_left(7));
+                h2 = (h2 ^ (h14.wrapping_add(h10)).rotate_left(9));
+                h6 = (h6 ^ (h2.wrapping_add(h14)).rotate_left(13));
+                h10 = (h10 ^ (h6.wrapping_add(h2)).rotate_left(18));
+                h3 = (h3 ^ (h15.wrapping_add(h11)).rotate_left(7));
+                h7 = (h7 ^ (h3.wrapping_add(h15)).rotate_left(9));
+                h11 = (h11 ^ (h7.wrapping_add(h3)).rotate_left(13));
+                h15 = (h15 ^ (h11.wrapping_add(h7)).rotate_left(18));
+                h1 = (h1 ^ (h0.wrapping_add(h3)).rotate_left(7));
+                h2 = (h2 ^ (h1.wrapping_add(h0)).rotate_left(9));
+                h3 = (h3 ^ (h2.wrapping_add(h1)).rotate_left(13));
+                h0 = (h0 ^ (h3.wrapping_add(h2)).rotate_left(18));
+                h6 = (h6 ^ (h5.wrapping_add(h4)).rotate_left(7));
+                h7 = (h7 ^ (h6.wrapping_add(h5)).rotate_left(9));
+                h4 = (h4 ^ (h7.wrapping_add(h6)).rotate_left(13));
+                h5 = (h5 ^ (h4.wrapping_add(h7)).rotate_left(18));
+                h11 = (h11 ^ (h10.wrapping_add(h9)).rotate_left(7));
+                h8 = (h8 ^ (h11.wrapping_add(h10)).rotate_left(9));
+                h9 = (h9 ^ (h8.wrapping_add(h11)).rotate_left(13));
+                h10 = (h10 ^ (h9.wrapping_add(h8)).rotate_left(18));
+                h12 = (h12 ^ (h15.wrapping_add(h14)).rotate_left(7));
+                h13 = (h13 ^ (h12.wrapping_add(h15)).rotate_left(9));
+                h14 = (h14 ^ (h13.wrapping_add(h12)).rotate_left(13));
+                h15 = (h15 ^ (h14.wrapping_add(h13)).rotate_left(18));
+                r = (r + 2u32);
+            }
+            (out as *mut u32).write_unaligned(h0);
+            (out.add(4usize) as *mut u32).write_unaligned(h5);
+            (out.add(8usize) as *mut u32).write_unaligned(h10);
+            (out.add(12usize) as *mut u32).write_unaligned(h15);
+            (out.add(16usize) as *mut u32).write_unaligned(h6);
+            (out.add(20usize) as *mut u32).write_unaligned(h7);
+            (out.add(24usize) as *mut u32).write_unaligned(h8);
+            (out.add(28usize) as *mut u32).write_unaligned(h9);
+            return;
+        }
+    }
+
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 12] = [
         nvol_teddy_slim_ssse3_1,
         nvol_teddy_slim_ssse3_2,
@@ -32132,6 +33480,750 @@ pub mod raw {
     pub unsafe fn nvol_xchacha20_poly1305_ietf_verify(tag: *const u8, c: *const u8, clen: usize, ad: *const u8, adlen: usize, nonce: *const u8, key: *const u8) -> u32 {
         unsafe {
             return nvol_xchacha20_poly1305_ietf_verify_core(tag, c, clen, ad, adlen, nonce, key);
+        }
+    }
+
+    /// Salsa20 core, 4 blocks at a time
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_salsa_core_neon(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+        unsafe {
+            let mut k0: u32 = (key as *const u32).read_unaligned();
+            let mut k1: u32 = (key.add(4usize) as *const u32).read_unaligned();
+            let mut k2: u32 = (key.add(8usize) as *const u32).read_unaligned();
+            let mut k3: u32 = (key.add(12usize) as *const u32).read_unaligned();
+            let mut k4: u32 = (key.add(16usize) as *const u32).read_unaligned();
+            let mut k5: u32 = (key.add(20usize) as *const u32).read_unaligned();
+            let mut k6: u32 = (key.add(24usize) as *const u32).read_unaligned();
+            let mut k7: u32 = (key.add(28usize) as *const u32).read_unaligned();
+            let mut c8: u32 = ((counter & 4294967295u64) as u32);
+            let mut c9: u32 = ((counter >> 32u64) as u32);
+            let mut n6: u32 = 0u32;
+            let mut n7: u32 = 0u32;
+            let rounds: u32 = (mode & 255u32);
+            if ((mode & 512u32) != 0u32) {
+                n6 = (nonce as *const u32).read_unaligned();
+                n7 = (nonce.add(4usize) as *const u32).read_unaligned();
+            }
+            if ((mode & 1024u32) != 0u32) {
+                let hn0: u32 = (nonce as *const u32).read_unaligned();
+                let hn1: u32 = (nonce.add(4usize) as *const u32).read_unaligned();
+                let hn2: u32 = (nonce.add(8usize) as *const u32).read_unaligned();
+                let hn3: u32 = (nonce.add(12usize) as *const u32).read_unaligned();
+                let mut h0: u32 = 1634760805u32;
+                let mut h1: u32 = k0;
+                let mut h2: u32 = k1;
+                let mut h3: u32 = k2;
+                let mut h4: u32 = k3;
+                let mut h5: u32 = 857760878u32;
+                let mut h6: u32 = hn0;
+                let mut h7: u32 = hn1;
+                let mut h8: u32 = hn2;
+                let mut h9: u32 = hn3;
+                let mut h10: u32 = 2036477234u32;
+                let mut h11: u32 = k4;
+                let mut h12: u32 = k5;
+                let mut h13: u32 = k6;
+                let mut h14: u32 = k7;
+                let mut h15: u32 = 1797285236u32;
+                let mut r: u32 = 0u32;
+                while (r < 20u32) {
+                    h4 = (h4 ^ (h0.wrapping_add(h12)).rotate_left(7));
+                    h8 = (h8 ^ (h4.wrapping_add(h0)).rotate_left(9));
+                    h12 = (h12 ^ (h8.wrapping_add(h4)).rotate_left(13));
+                    h0 = (h0 ^ (h12.wrapping_add(h8)).rotate_left(18));
+                    h9 = (h9 ^ (h5.wrapping_add(h1)).rotate_left(7));
+                    h13 = (h13 ^ (h9.wrapping_add(h5)).rotate_left(9));
+                    h1 = (h1 ^ (h13.wrapping_add(h9)).rotate_left(13));
+                    h5 = (h5 ^ (h1.wrapping_add(h13)).rotate_left(18));
+                    h14 = (h14 ^ (h10.wrapping_add(h6)).rotate_left(7));
+                    h2 = (h2 ^ (h14.wrapping_add(h10)).rotate_left(9));
+                    h6 = (h6 ^ (h2.wrapping_add(h14)).rotate_left(13));
+                    h10 = (h10 ^ (h6.wrapping_add(h2)).rotate_left(18));
+                    h3 = (h3 ^ (h15.wrapping_add(h11)).rotate_left(7));
+                    h7 = (h7 ^ (h3.wrapping_add(h15)).rotate_left(9));
+                    h11 = (h11 ^ (h7.wrapping_add(h3)).rotate_left(13));
+                    h15 = (h15 ^ (h11.wrapping_add(h7)).rotate_left(18));
+                    h1 = (h1 ^ (h0.wrapping_add(h3)).rotate_left(7));
+                    h2 = (h2 ^ (h1.wrapping_add(h0)).rotate_left(9));
+                    h3 = (h3 ^ (h2.wrapping_add(h1)).rotate_left(13));
+                    h0 = (h0 ^ (h3.wrapping_add(h2)).rotate_left(18));
+                    h6 = (h6 ^ (h5.wrapping_add(h4)).rotate_left(7));
+                    h7 = (h7 ^ (h6.wrapping_add(h5)).rotate_left(9));
+                    h4 = (h4 ^ (h7.wrapping_add(h6)).rotate_left(13));
+                    h5 = (h5 ^ (h4.wrapping_add(h7)).rotate_left(18));
+                    h11 = (h11 ^ (h10.wrapping_add(h9)).rotate_left(7));
+                    h8 = (h8 ^ (h11.wrapping_add(h10)).rotate_left(9));
+                    h9 = (h9 ^ (h8.wrapping_add(h11)).rotate_left(13));
+                    h10 = (h10 ^ (h9.wrapping_add(h8)).rotate_left(18));
+                    h12 = (h12 ^ (h15.wrapping_add(h14)).rotate_left(7));
+                    h13 = (h13 ^ (h12.wrapping_add(h15)).rotate_left(9));
+                    h14 = (h14 ^ (h13.wrapping_add(h12)).rotate_left(13));
+                    h15 = (h15 ^ (h14.wrapping_add(h13)).rotate_left(18));
+                    r = (r + 2u32);
+                }
+                k0 = h0;
+                k1 = h5;
+                k2 = h10;
+                k3 = h15;
+                k4 = h6;
+                k5 = h7;
+                k6 = h8;
+                k7 = h9;
+                n6 = (nonce.add(16usize) as *const u32).read_unaligned();
+                n7 = (nonce.add(20usize) as *const u32).read_unaligned();
+            }
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = msg;
+            let mut left: usize = len_;
+            let s0: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(1634760805u32));
+            let s1: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k0));
+            let s2: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k1));
+            let s3: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k2));
+            let s4: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k3));
+            let s5: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(857760878u32));
+            let s6: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(n6));
+            let s7: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(n7));
+            let s10: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(2036477234u32));
+            let s11: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k4));
+            let s12: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k5));
+            let s13: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k6));
+            let s14: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(k7));
+            let s15: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(1797285236u32));
+            let inc: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1u32, 2u32, 3u32].as_ptr()));
+            while ((left >= 256usize) && (c8 <= 4294967292u32)) {
+                let v8: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vdupq_n_u32(c8))), vreinterpretq_u32_u8(inc)));
+                let v9: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(c9));
+                let mut x0: uint8x16_t = s0;
+                let mut x1: uint8x16_t = s1;
+                let mut x2: uint8x16_t = s2;
+                let mut x3: uint8x16_t = s3;
+                let mut x4: uint8x16_t = s4;
+                let mut x5: uint8x16_t = s5;
+                let mut x6: uint8x16_t = s6;
+                let mut x7: uint8x16_t = s7;
+                let mut x8: uint8x16_t = v8;
+                let mut x9: uint8x16_t = v9;
+                let mut x10: uint8x16_t = s10;
+                let mut x11: uint8x16_t = s11;
+                let mut x12: uint8x16_t = s12;
+                let mut x13: uint8x16_t = s13;
+                let mut x14: uint8x16_t = s14;
+                let mut x15: uint8x16_t = s15;
+                let mut r1: u32 = 0u32;
+                while (r1 < rounds) {
+                    x4 = veorq_u8(x4, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x0), vreinterpretq_u32_u8(x12))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x0), vreinterpretq_u32_u8(x12)))))));
+                    x8 = veorq_u8(x8, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x4), vreinterpretq_u32_u8(x0))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x4), vreinterpretq_u32_u8(x0)))))));
+                    x12 = veorq_u8(x12, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x8), vreinterpretq_u32_u8(x4))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x8), vreinterpretq_u32_u8(x4)))))));
+                    x0 = veorq_u8(x0, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x12), vreinterpretq_u32_u8(x8))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x12), vreinterpretq_u32_u8(x8)))))));
+                    x9 = veorq_u8(x9, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x5), vreinterpretq_u32_u8(x1))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x5), vreinterpretq_u32_u8(x1)))))));
+                    x13 = veorq_u8(x13, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x9), vreinterpretq_u32_u8(x5))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x9), vreinterpretq_u32_u8(x5)))))));
+                    x1 = veorq_u8(x1, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x13), vreinterpretq_u32_u8(x9))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x13), vreinterpretq_u32_u8(x9)))))));
+                    x5 = veorq_u8(x5, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x1), vreinterpretq_u32_u8(x13))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x1), vreinterpretq_u32_u8(x13)))))));
+                    x14 = veorq_u8(x14, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x10), vreinterpretq_u32_u8(x6))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x10), vreinterpretq_u32_u8(x6)))))));
+                    x2 = veorq_u8(x2, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x14), vreinterpretq_u32_u8(x10))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x14), vreinterpretq_u32_u8(x10)))))));
+                    x6 = veorq_u8(x6, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x2), vreinterpretq_u32_u8(x14))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x2), vreinterpretq_u32_u8(x14)))))));
+                    x10 = veorq_u8(x10, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x6), vreinterpretq_u32_u8(x2))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x6), vreinterpretq_u32_u8(x2)))))));
+                    x3 = veorq_u8(x3, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x15), vreinterpretq_u32_u8(x11))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x15), vreinterpretq_u32_u8(x11)))))));
+                    x7 = veorq_u8(x7, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x3), vreinterpretq_u32_u8(x15))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x3), vreinterpretq_u32_u8(x15)))))));
+                    x11 = veorq_u8(x11, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x7), vreinterpretq_u32_u8(x3))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x7), vreinterpretq_u32_u8(x3)))))));
+                    x15 = veorq_u8(x15, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x11), vreinterpretq_u32_u8(x7))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x11), vreinterpretq_u32_u8(x7)))))));
+                    x1 = veorq_u8(x1, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x0), vreinterpretq_u32_u8(x3))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x0), vreinterpretq_u32_u8(x3)))))));
+                    x2 = veorq_u8(x2, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x1), vreinterpretq_u32_u8(x0))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x1), vreinterpretq_u32_u8(x0)))))));
+                    x3 = veorq_u8(x3, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x2), vreinterpretq_u32_u8(x1))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x2), vreinterpretq_u32_u8(x1)))))));
+                    x0 = veorq_u8(x0, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x3), vreinterpretq_u32_u8(x2))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x3), vreinterpretq_u32_u8(x2)))))));
+                    x6 = veorq_u8(x6, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x5), vreinterpretq_u32_u8(x4))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x5), vreinterpretq_u32_u8(x4)))))));
+                    x7 = veorq_u8(x7, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x6), vreinterpretq_u32_u8(x5))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x6), vreinterpretq_u32_u8(x5)))))));
+                    x4 = veorq_u8(x4, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x7), vreinterpretq_u32_u8(x6))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x7), vreinterpretq_u32_u8(x6)))))));
+                    x5 = veorq_u8(x5, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x4), vreinterpretq_u32_u8(x7))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x4), vreinterpretq_u32_u8(x7)))))));
+                    x11 = veorq_u8(x11, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x10), vreinterpretq_u32_u8(x9))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x10), vreinterpretq_u32_u8(x9)))))));
+                    x8 = veorq_u8(x8, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x11), vreinterpretq_u32_u8(x10))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x11), vreinterpretq_u32_u8(x10)))))));
+                    x9 = veorq_u8(x9, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x8), vreinterpretq_u32_u8(x11))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x8), vreinterpretq_u32_u8(x11)))))));
+                    x10 = veorq_u8(x10, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x9), vreinterpretq_u32_u8(x8))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x9), vreinterpretq_u32_u8(x8)))))));
+                    x12 = veorq_u8(x12, vreinterpretq_u8_u32(vsriq_n_u32::<25>(vshlq_n_u32::<7>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x15), vreinterpretq_u32_u8(x14))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x15), vreinterpretq_u32_u8(x14)))))));
+                    x13 = veorq_u8(x13, vreinterpretq_u8_u32(vsriq_n_u32::<23>(vshlq_n_u32::<9>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x12), vreinterpretq_u32_u8(x15))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x12), vreinterpretq_u32_u8(x15)))))));
+                    x14 = veorq_u8(x14, vreinterpretq_u8_u32(vsriq_n_u32::<19>(vshlq_n_u32::<13>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x13), vreinterpretq_u32_u8(x12))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x13), vreinterpretq_u32_u8(x12)))))));
+                    x15 = veorq_u8(x15, vreinterpretq_u8_u32(vsriq_n_u32::<14>(vshlq_n_u32::<18>(vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x14), vreinterpretq_u32_u8(x13))))), vreinterpretq_u32_u8(vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x14), vreinterpretq_u32_u8(x13)))))));
+                    r1 = (r1 + 2u32);
+                }
+                let z0: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x0), vreinterpretq_u32_u8(s0)));
+                let z1: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x1), vreinterpretq_u32_u8(s1)));
+                let z2: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x2), vreinterpretq_u32_u8(s2)));
+                let z3: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x3), vreinterpretq_u32_u8(s3)));
+                let t: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z0), vreinterpretq_u32_u8(z1)));
+                let t1: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z2), vreinterpretq_u32_u8(z3)));
+                let t2: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z0), vreinterpretq_u32_u8(z1)));
+                let t3: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z2), vreinterpretq_u32_u8(z3)));
+                let r2: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t1)));
+                let r3: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t1)));
+                let r4: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t2), vreinterpretq_u64_u8(t3)));
+                let r5: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t2), vreinterpretq_u64_u8(t3)));
+                vst1q_u8(o, veorq_u8(vld1q_u8(p), r2));
+                vst1q_u8(o.add(64usize), veorq_u8(vld1q_u8(p.add(64usize)), r3));
+                vst1q_u8(o.add(128usize), veorq_u8(vld1q_u8(p.add(128usize)), r4));
+                vst1q_u8(o.add(192usize), veorq_u8(vld1q_u8(p.add(192usize)), r5));
+                let z4: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x4), vreinterpretq_u32_u8(s4)));
+                let z5: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x5), vreinterpretq_u32_u8(s5)));
+                let z6: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x6), vreinterpretq_u32_u8(s6)));
+                let z7: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x7), vreinterpretq_u32_u8(s7)));
+                let t4: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z4), vreinterpretq_u32_u8(z5)));
+                let t5: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z6), vreinterpretq_u32_u8(z7)));
+                let t6: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z4), vreinterpretq_u32_u8(z5)));
+                let t7: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z6), vreinterpretq_u32_u8(z7)));
+                let r6: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t4), vreinterpretq_u64_u8(t5)));
+                let r7: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t4), vreinterpretq_u64_u8(t5)));
+                let r8: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t6), vreinterpretq_u64_u8(t7)));
+                let r9: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t6), vreinterpretq_u64_u8(t7)));
+                vst1q_u8(o.add(16usize), veorq_u8(vld1q_u8(p.add(16usize)), r6));
+                vst1q_u8(o.add(80usize), veorq_u8(vld1q_u8(p.add(80usize)), r7));
+                vst1q_u8(o.add(144usize), veorq_u8(vld1q_u8(p.add(144usize)), r8));
+                vst1q_u8(o.add(208usize), veorq_u8(vld1q_u8(p.add(208usize)), r9));
+                let z8: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x8), vreinterpretq_u32_u8(v8)));
+                let z9: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x9), vreinterpretq_u32_u8(v9)));
+                let z10: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x10), vreinterpretq_u32_u8(s10)));
+                let z11: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x11), vreinterpretq_u32_u8(s11)));
+                let t8: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z8), vreinterpretq_u32_u8(z9)));
+                let t9: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z10), vreinterpretq_u32_u8(z11)));
+                let t10: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z8), vreinterpretq_u32_u8(z9)));
+                let t11: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z10), vreinterpretq_u32_u8(z11)));
+                let r10: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t8), vreinterpretq_u64_u8(t9)));
+                let r11: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t8), vreinterpretq_u64_u8(t9)));
+                let r12: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t10), vreinterpretq_u64_u8(t11)));
+                let r13: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t10), vreinterpretq_u64_u8(t11)));
+                vst1q_u8(o.add(32usize), veorq_u8(vld1q_u8(p.add(32usize)), r10));
+                vst1q_u8(o.add(96usize), veorq_u8(vld1q_u8(p.add(96usize)), r11));
+                vst1q_u8(o.add(160usize), veorq_u8(vld1q_u8(p.add(160usize)), r12));
+                vst1q_u8(o.add(224usize), veorq_u8(vld1q_u8(p.add(224usize)), r13));
+                let z12: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x12), vreinterpretq_u32_u8(s12)));
+                let z13: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x13), vreinterpretq_u32_u8(s13)));
+                let z14: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x14), vreinterpretq_u32_u8(s14)));
+                let z15: uint8x16_t = vreinterpretq_u8_u32(vaddq_u32(vreinterpretq_u32_u8(x15), vreinterpretq_u32_u8(s15)));
+                let t12: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z12), vreinterpretq_u32_u8(z13)));
+                let t13: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(z14), vreinterpretq_u32_u8(z15)));
+                let t14: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z12), vreinterpretq_u32_u8(z13)));
+                let t15: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(z14), vreinterpretq_u32_u8(z15)));
+                let r14: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t12), vreinterpretq_u64_u8(t13)));
+                let r15: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t12), vreinterpretq_u64_u8(t13)));
+                let r16: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t14), vreinterpretq_u64_u8(t15)));
+                let r17: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t14), vreinterpretq_u64_u8(t15)));
+                vst1q_u8(o.add(48usize), veorq_u8(vld1q_u8(p.add(48usize)), r14));
+                vst1q_u8(o.add(112usize), veorq_u8(vld1q_u8(p.add(112usize)), r15));
+                vst1q_u8(o.add(176usize), veorq_u8(vld1q_u8(p.add(176usize)), r16));
+                vst1q_u8(o.add(240usize), veorq_u8(vld1q_u8(p.add(240usize)), r17));
+                o = o.add(256usize);
+                p = p.add(256usize);
+                left = (left - 256usize);
+                c8 = c8.wrapping_add(4u32);
+                if ((c8 < 4u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            while (left >= 64usize) {
+                let mut x01: u32 = 1634760805u32;
+                let mut x16: u32 = k0;
+                let mut x21: u32 = k1;
+                let mut x31: u32 = k2;
+                let mut x41: u32 = k3;
+                let mut x51: u32 = 857760878u32;
+                let mut x61: u32 = n6;
+                let mut x71: u32 = n7;
+                let mut x81: u32 = c8;
+                let mut x91: u32 = c9;
+                let mut x101: u32 = 2036477234u32;
+                let mut x111: u32 = k4;
+                let mut x121: u32 = k5;
+                let mut x131: u32 = k6;
+                let mut x141: u32 = k7;
+                let mut x151: u32 = 1797285236u32;
+                let mut r18: u32 = 0u32;
+                while (r18 < rounds) {
+                    x41 = (x41 ^ (x01.wrapping_add(x121)).rotate_left(7));
+                    x81 = (x81 ^ (x41.wrapping_add(x01)).rotate_left(9));
+                    x121 = (x121 ^ (x81.wrapping_add(x41)).rotate_left(13));
+                    x01 = (x01 ^ (x121.wrapping_add(x81)).rotate_left(18));
+                    x91 = (x91 ^ (x51.wrapping_add(x16)).rotate_left(7));
+                    x131 = (x131 ^ (x91.wrapping_add(x51)).rotate_left(9));
+                    x16 = (x16 ^ (x131.wrapping_add(x91)).rotate_left(13));
+                    x51 = (x51 ^ (x16.wrapping_add(x131)).rotate_left(18));
+                    x141 = (x141 ^ (x101.wrapping_add(x61)).rotate_left(7));
+                    x21 = (x21 ^ (x141.wrapping_add(x101)).rotate_left(9));
+                    x61 = (x61 ^ (x21.wrapping_add(x141)).rotate_left(13));
+                    x101 = (x101 ^ (x61.wrapping_add(x21)).rotate_left(18));
+                    x31 = (x31 ^ (x151.wrapping_add(x111)).rotate_left(7));
+                    x71 = (x71 ^ (x31.wrapping_add(x151)).rotate_left(9));
+                    x111 = (x111 ^ (x71.wrapping_add(x31)).rotate_left(13));
+                    x151 = (x151 ^ (x111.wrapping_add(x71)).rotate_left(18));
+                    x16 = (x16 ^ (x01.wrapping_add(x31)).rotate_left(7));
+                    x21 = (x21 ^ (x16.wrapping_add(x01)).rotate_left(9));
+                    x31 = (x31 ^ (x21.wrapping_add(x16)).rotate_left(13));
+                    x01 = (x01 ^ (x31.wrapping_add(x21)).rotate_left(18));
+                    x61 = (x61 ^ (x51.wrapping_add(x41)).rotate_left(7));
+                    x71 = (x71 ^ (x61.wrapping_add(x51)).rotate_left(9));
+                    x41 = (x41 ^ (x71.wrapping_add(x61)).rotate_left(13));
+                    x51 = (x51 ^ (x41.wrapping_add(x71)).rotate_left(18));
+                    x111 = (x111 ^ (x101.wrapping_add(x91)).rotate_left(7));
+                    x81 = (x81 ^ (x111.wrapping_add(x101)).rotate_left(9));
+                    x91 = (x91 ^ (x81.wrapping_add(x111)).rotate_left(13));
+                    x101 = (x101 ^ (x91.wrapping_add(x81)).rotate_left(18));
+                    x121 = (x121 ^ (x151.wrapping_add(x141)).rotate_left(7));
+                    x131 = (x131 ^ (x121.wrapping_add(x151)).rotate_left(9));
+                    x141 = (x141 ^ (x131.wrapping_add(x121)).rotate_left(13));
+                    x151 = (x151 ^ (x141.wrapping_add(x131)).rotate_left(18));
+                    r18 = (r18 + 2u32);
+                }
+                let z01: u32 = x01.wrapping_add(1634760805u32);
+                let z16: u32 = x16.wrapping_add(k0);
+                let z21: u32 = x21.wrapping_add(k1);
+                let z31: u32 = x31.wrapping_add(k2);
+                let z41: u32 = x41.wrapping_add(k3);
+                let z51: u32 = x51.wrapping_add(857760878u32);
+                let z61: u32 = x61.wrapping_add(n6);
+                let z71: u32 = x71.wrapping_add(n7);
+                let z81: u32 = x81.wrapping_add(c8);
+                let z91: u32 = x91.wrapping_add(c9);
+                let z101: u32 = x101.wrapping_add(2036477234u32);
+                let z111: u32 = x111.wrapping_add(k4);
+                let z121: u32 = x121.wrapping_add(k5);
+                let z131: u32 = x131.wrapping_add(k6);
+                let z141: u32 = x141.wrapping_add(k7);
+                let z151: u32 = x151.wrapping_add(1797285236u32);
+                (o as *mut u32).write_unaligned(((p as *const u32).read_unaligned() ^ z01));
+                (o.add(4usize) as *mut u32).write_unaligned(((p.add(4usize) as *const u32).read_unaligned() ^ z16));
+                (o.add(8usize) as *mut u32).write_unaligned(((p.add(8usize) as *const u32).read_unaligned() ^ z21));
+                (o.add(12usize) as *mut u32).write_unaligned(((p.add(12usize) as *const u32).read_unaligned() ^ z31));
+                (o.add(16usize) as *mut u32).write_unaligned(((p.add(16usize) as *const u32).read_unaligned() ^ z41));
+                (o.add(20usize) as *mut u32).write_unaligned(((p.add(20usize) as *const u32).read_unaligned() ^ z51));
+                (o.add(24usize) as *mut u32).write_unaligned(((p.add(24usize) as *const u32).read_unaligned() ^ z61));
+                (o.add(28usize) as *mut u32).write_unaligned(((p.add(28usize) as *const u32).read_unaligned() ^ z71));
+                (o.add(32usize) as *mut u32).write_unaligned(((p.add(32usize) as *const u32).read_unaligned() ^ z81));
+                (o.add(36usize) as *mut u32).write_unaligned(((p.add(36usize) as *const u32).read_unaligned() ^ z91));
+                (o.add(40usize) as *mut u32).write_unaligned(((p.add(40usize) as *const u32).read_unaligned() ^ z101));
+                (o.add(44usize) as *mut u32).write_unaligned(((p.add(44usize) as *const u32).read_unaligned() ^ z111));
+                (o.add(48usize) as *mut u32).write_unaligned(((p.add(48usize) as *const u32).read_unaligned() ^ z121));
+                (o.add(52usize) as *mut u32).write_unaligned(((p.add(52usize) as *const u32).read_unaligned() ^ z131));
+                (o.add(56usize) as *mut u32).write_unaligned(((p.add(56usize) as *const u32).read_unaligned() ^ z141));
+                (o.add(60usize) as *mut u32).write_unaligned(((p.add(60usize) as *const u32).read_unaligned() ^ z151));
+                o = o.add(64usize);
+                p = p.add(64usize);
+                left = (left - 64usize);
+                c8 = c8.wrapping_add(1u32);
+                if ((c8 < 1u32) && (1u32 != 0u32)) {
+                    c9 = c9.wrapping_add(1u32);
+                }
+            }
+            if (left > 0usize) {
+                let mut x02: u32 = 1634760805u32;
+                let mut x17: u32 = k0;
+                let mut x22: u32 = k1;
+                let mut x32: u32 = k2;
+                let mut x42: u32 = k3;
+                let mut x52: u32 = 857760878u32;
+                let mut x62: u32 = n6;
+                let mut x72: u32 = n7;
+                let mut x82: u32 = c8;
+                let mut x92: u32 = c9;
+                let mut x102: u32 = 2036477234u32;
+                let mut x112: u32 = k4;
+                let mut x122: u32 = k5;
+                let mut x132: u32 = k6;
+                let mut x142: u32 = k7;
+                let mut x152: u32 = 1797285236u32;
+                let mut r19: u32 = 0u32;
+                while (r19 < rounds) {
+                    x42 = (x42 ^ (x02.wrapping_add(x122)).rotate_left(7));
+                    x82 = (x82 ^ (x42.wrapping_add(x02)).rotate_left(9));
+                    x122 = (x122 ^ (x82.wrapping_add(x42)).rotate_left(13));
+                    x02 = (x02 ^ (x122.wrapping_add(x82)).rotate_left(18));
+                    x92 = (x92 ^ (x52.wrapping_add(x17)).rotate_left(7));
+                    x132 = (x132 ^ (x92.wrapping_add(x52)).rotate_left(9));
+                    x17 = (x17 ^ (x132.wrapping_add(x92)).rotate_left(13));
+                    x52 = (x52 ^ (x17.wrapping_add(x132)).rotate_left(18));
+                    x142 = (x142 ^ (x102.wrapping_add(x62)).rotate_left(7));
+                    x22 = (x22 ^ (x142.wrapping_add(x102)).rotate_left(9));
+                    x62 = (x62 ^ (x22.wrapping_add(x142)).rotate_left(13));
+                    x102 = (x102 ^ (x62.wrapping_add(x22)).rotate_left(18));
+                    x32 = (x32 ^ (x152.wrapping_add(x112)).rotate_left(7));
+                    x72 = (x72 ^ (x32.wrapping_add(x152)).rotate_left(9));
+                    x112 = (x112 ^ (x72.wrapping_add(x32)).rotate_left(13));
+                    x152 = (x152 ^ (x112.wrapping_add(x72)).rotate_left(18));
+                    x17 = (x17 ^ (x02.wrapping_add(x32)).rotate_left(7));
+                    x22 = (x22 ^ (x17.wrapping_add(x02)).rotate_left(9));
+                    x32 = (x32 ^ (x22.wrapping_add(x17)).rotate_left(13));
+                    x02 = (x02 ^ (x32.wrapping_add(x22)).rotate_left(18));
+                    x62 = (x62 ^ (x52.wrapping_add(x42)).rotate_left(7));
+                    x72 = (x72 ^ (x62.wrapping_add(x52)).rotate_left(9));
+                    x42 = (x42 ^ (x72.wrapping_add(x62)).rotate_left(13));
+                    x52 = (x52 ^ (x42.wrapping_add(x72)).rotate_left(18));
+                    x112 = (x112 ^ (x102.wrapping_add(x92)).rotate_left(7));
+                    x82 = (x82 ^ (x112.wrapping_add(x102)).rotate_left(9));
+                    x92 = (x92 ^ (x82.wrapping_add(x112)).rotate_left(13));
+                    x102 = (x102 ^ (x92.wrapping_add(x82)).rotate_left(18));
+                    x122 = (x122 ^ (x152.wrapping_add(x142)).rotate_left(7));
+                    x132 = (x132 ^ (x122.wrapping_add(x152)).rotate_left(9));
+                    x142 = (x142 ^ (x132.wrapping_add(x122)).rotate_left(13));
+                    x152 = (x152 ^ (x142.wrapping_add(x132)).rotate_left(18));
+                    r19 = (r19 + 2u32);
+                }
+                let z02: u32 = x02.wrapping_add(1634760805u32);
+                let z17: u32 = x17.wrapping_add(k0);
+                let z22: u32 = x22.wrapping_add(k1);
+                let z32: u32 = x32.wrapping_add(k2);
+                let z42: u32 = x42.wrapping_add(k3);
+                let z52: u32 = x52.wrapping_add(857760878u32);
+                let z62: u32 = x62.wrapping_add(n6);
+                let z72: u32 = x72.wrapping_add(n7);
+                let z82: u32 = x82.wrapping_add(c8);
+                let z92: u32 = x92.wrapping_add(c9);
+                let z102: u32 = x102.wrapping_add(2036477234u32);
+                let z112: u32 = x112.wrapping_add(k4);
+                let z122: u32 = x122.wrapping_add(k5);
+                let z132: u32 = x132.wrapping_add(k6);
+                let z142: u32 = x142.wrapping_add(k7);
+                let z152: u32 = x152.wrapping_add(1797285236u32);
+                if (left > 0usize) {
+                    *(o) = (((*p) ^ ((z02 & 255u32) as u8))) as u8;
+                }
+                if (left > 1usize) {
+                    *(o.add(1usize)) = (((*p.add(1usize)) ^ (((z02 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 2usize) {
+                    *(o.add(2usize)) = (((*p.add(2usize)) ^ (((z02 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 3usize) {
+                    *(o.add(3usize)) = (((*p.add(3usize)) ^ (((z02 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 4usize) {
+                    *(o.add(4usize)) = (((*p.add(4usize)) ^ ((z17 & 255u32) as u8))) as u8;
+                }
+                if (left > 5usize) {
+                    *(o.add(5usize)) = (((*p.add(5usize)) ^ (((z17 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 6usize) {
+                    *(o.add(6usize)) = (((*p.add(6usize)) ^ (((z17 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 7usize) {
+                    *(o.add(7usize)) = (((*p.add(7usize)) ^ (((z17 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 8usize) {
+                    *(o.add(8usize)) = (((*p.add(8usize)) ^ ((z22 & 255u32) as u8))) as u8;
+                }
+                if (left > 9usize) {
+                    *(o.add(9usize)) = (((*p.add(9usize)) ^ (((z22 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 10usize) {
+                    *(o.add(10usize)) = (((*p.add(10usize)) ^ (((z22 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 11usize) {
+                    *(o.add(11usize)) = (((*p.add(11usize)) ^ (((z22 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 12usize) {
+                    *(o.add(12usize)) = (((*p.add(12usize)) ^ ((z32 & 255u32) as u8))) as u8;
+                }
+                if (left > 13usize) {
+                    *(o.add(13usize)) = (((*p.add(13usize)) ^ (((z32 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 14usize) {
+                    *(o.add(14usize)) = (((*p.add(14usize)) ^ (((z32 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 15usize) {
+                    *(o.add(15usize)) = (((*p.add(15usize)) ^ (((z32 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 16usize) {
+                    *(o.add(16usize)) = (((*p.add(16usize)) ^ ((z42 & 255u32) as u8))) as u8;
+                }
+                if (left > 17usize) {
+                    *(o.add(17usize)) = (((*p.add(17usize)) ^ (((z42 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 18usize) {
+                    *(o.add(18usize)) = (((*p.add(18usize)) ^ (((z42 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 19usize) {
+                    *(o.add(19usize)) = (((*p.add(19usize)) ^ (((z42 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 20usize) {
+                    *(o.add(20usize)) = (((*p.add(20usize)) ^ ((z52 & 255u32) as u8))) as u8;
+                }
+                if (left > 21usize) {
+                    *(o.add(21usize)) = (((*p.add(21usize)) ^ (((z52 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 22usize) {
+                    *(o.add(22usize)) = (((*p.add(22usize)) ^ (((z52 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 23usize) {
+                    *(o.add(23usize)) = (((*p.add(23usize)) ^ (((z52 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 24usize) {
+                    *(o.add(24usize)) = (((*p.add(24usize)) ^ ((z62 & 255u32) as u8))) as u8;
+                }
+                if (left > 25usize) {
+                    *(o.add(25usize)) = (((*p.add(25usize)) ^ (((z62 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 26usize) {
+                    *(o.add(26usize)) = (((*p.add(26usize)) ^ (((z62 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 27usize) {
+                    *(o.add(27usize)) = (((*p.add(27usize)) ^ (((z62 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 28usize) {
+                    *(o.add(28usize)) = (((*p.add(28usize)) ^ ((z72 & 255u32) as u8))) as u8;
+                }
+                if (left > 29usize) {
+                    *(o.add(29usize)) = (((*p.add(29usize)) ^ (((z72 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 30usize) {
+                    *(o.add(30usize)) = (((*p.add(30usize)) ^ (((z72 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 31usize) {
+                    *(o.add(31usize)) = (((*p.add(31usize)) ^ (((z72 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 32usize) {
+                    *(o.add(32usize)) = (((*p.add(32usize)) ^ ((z82 & 255u32) as u8))) as u8;
+                }
+                if (left > 33usize) {
+                    *(o.add(33usize)) = (((*p.add(33usize)) ^ (((z82 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 34usize) {
+                    *(o.add(34usize)) = (((*p.add(34usize)) ^ (((z82 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 35usize) {
+                    *(o.add(35usize)) = (((*p.add(35usize)) ^ (((z82 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 36usize) {
+                    *(o.add(36usize)) = (((*p.add(36usize)) ^ ((z92 & 255u32) as u8))) as u8;
+                }
+                if (left > 37usize) {
+                    *(o.add(37usize)) = (((*p.add(37usize)) ^ (((z92 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 38usize) {
+                    *(o.add(38usize)) = (((*p.add(38usize)) ^ (((z92 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 39usize) {
+                    *(o.add(39usize)) = (((*p.add(39usize)) ^ (((z92 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 40usize) {
+                    *(o.add(40usize)) = (((*p.add(40usize)) ^ ((z102 & 255u32) as u8))) as u8;
+                }
+                if (left > 41usize) {
+                    *(o.add(41usize)) = (((*p.add(41usize)) ^ (((z102 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 42usize) {
+                    *(o.add(42usize)) = (((*p.add(42usize)) ^ (((z102 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 43usize) {
+                    *(o.add(43usize)) = (((*p.add(43usize)) ^ (((z102 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 44usize) {
+                    *(o.add(44usize)) = (((*p.add(44usize)) ^ ((z112 & 255u32) as u8))) as u8;
+                }
+                if (left > 45usize) {
+                    *(o.add(45usize)) = (((*p.add(45usize)) ^ (((z112 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 46usize) {
+                    *(o.add(46usize)) = (((*p.add(46usize)) ^ (((z112 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 47usize) {
+                    *(o.add(47usize)) = (((*p.add(47usize)) ^ (((z112 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 48usize) {
+                    *(o.add(48usize)) = (((*p.add(48usize)) ^ ((z122 & 255u32) as u8))) as u8;
+                }
+                if (left > 49usize) {
+                    *(o.add(49usize)) = (((*p.add(49usize)) ^ (((z122 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 50usize) {
+                    *(o.add(50usize)) = (((*p.add(50usize)) ^ (((z122 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 51usize) {
+                    *(o.add(51usize)) = (((*p.add(51usize)) ^ (((z122 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 52usize) {
+                    *(o.add(52usize)) = (((*p.add(52usize)) ^ ((z132 & 255u32) as u8))) as u8;
+                }
+                if (left > 53usize) {
+                    *(o.add(53usize)) = (((*p.add(53usize)) ^ (((z132 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 54usize) {
+                    *(o.add(54usize)) = (((*p.add(54usize)) ^ (((z132 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 55usize) {
+                    *(o.add(55usize)) = (((*p.add(55usize)) ^ (((z132 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 56usize) {
+                    *(o.add(56usize)) = (((*p.add(56usize)) ^ ((z142 & 255u32) as u8))) as u8;
+                }
+                if (left > 57usize) {
+                    *(o.add(57usize)) = (((*p.add(57usize)) ^ (((z142 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 58usize) {
+                    *(o.add(58usize)) = (((*p.add(58usize)) ^ (((z142 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 59usize) {
+                    *(o.add(59usize)) = (((*p.add(59usize)) ^ (((z142 >> 24u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 60usize) {
+                    *(o.add(60usize)) = (((*p.add(60usize)) ^ ((z152 & 255u32) as u8))) as u8;
+                }
+                if (left > 61usize) {
+                    *(o.add(61usize)) = (((*p.add(61usize)) ^ (((z152 >> 8u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 62usize) {
+                    *(o.add(62usize)) = (((*p.add(62usize)) ^ (((z152 >> 16u32) & 255u32) as u8))) as u8;
+                }
+                if (left > 63usize) {
+                    *(o.add(63usize)) = (((*p.add(63usize)) ^ (((z152 >> 24u32) & 255u32) as u8))) as u8;
+                }
+            }
+            return 0usize;
+        }
+    }
+
+    /// Salsa20 core of this CPU
+    #[inline(always)]
+    pub(crate) unsafe fn nvol_salsa_core(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, mode: u32) -> usize {
+        unsafe {
+            return nvol_salsa_core_neon(out, msg, len_, key, nonce, counter, mode);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64, rounds: u32) -> usize {
+        unsafe {
+            if (((rounds != 8u32) && (rounds != 12u32)) && (rounds != 20u32)) {
+                return 1usize;
+            }
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, (rounds | 512u32));
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 532u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 12 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa2012_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 524u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 8 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_salsa208_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 520u32);
+        }
+    }
+
+    /// out[0..len) = msg[0..len) XOR XSalsa20 (libsodium's crypto_stream_xsalsa20: the HSalsa20 subkey of nonce[0..16), then Salsa20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64.
+    #[inline(always)]
+    pub unsafe fn nvol_xsalsa20_xor(out: *mut u8, msg: *const u8, len_: usize, key: *const u8, nonce: *const u8, counter: u64) -> usize {
+        unsafe {
+            let nblk: u64 = (((len_ >> 6usize) + (((len_ & 63usize) + 63usize) >> 6usize)) as u64);
+            if ((nblk != 0u64) && ((nblk - 1u64) > (18446744073709551615u64 - counter))) {
+                return 1usize;
+            }
+            return nvol_salsa_core(out, msg, len_, key, nonce, counter, 1044u32);
+        }
+    }
+
+    /// out[0..32) = HSalsa20(key[0..32), in16[0..16)): XSalsa20's subkey (libsodium's crypto_core_hsalsa20 with the default constant)
+    #[inline(always)]
+    pub unsafe fn nvol_hsalsa20(out: *mut u8, key: *const u8, in16: *const u8) -> () {
+        unsafe {
+            let k0: u32 = (key as *const u32).read_unaligned();
+            let k1: u32 = (key.add(4usize) as *const u32).read_unaligned();
+            let k2: u32 = (key.add(8usize) as *const u32).read_unaligned();
+            let k3: u32 = (key.add(12usize) as *const u32).read_unaligned();
+            let k4: u32 = (key.add(16usize) as *const u32).read_unaligned();
+            let k5: u32 = (key.add(20usize) as *const u32).read_unaligned();
+            let k6: u32 = (key.add(24usize) as *const u32).read_unaligned();
+            let k7: u32 = (key.add(28usize) as *const u32).read_unaligned();
+            let n0: u32 = (in16 as *const u32).read_unaligned();
+            let n1: u32 = (in16.add(4usize) as *const u32).read_unaligned();
+            let n2: u32 = (in16.add(8usize) as *const u32).read_unaligned();
+            let n3: u32 = (in16.add(12usize) as *const u32).read_unaligned();
+            let mut h0: u32 = 1634760805u32;
+            let mut h1: u32 = k0;
+            let mut h2: u32 = k1;
+            let mut h3: u32 = k2;
+            let mut h4: u32 = k3;
+            let mut h5: u32 = 857760878u32;
+            let mut h6: u32 = n0;
+            let mut h7: u32 = n1;
+            let mut h8: u32 = n2;
+            let mut h9: u32 = n3;
+            let mut h10: u32 = 2036477234u32;
+            let mut h11: u32 = k4;
+            let mut h12: u32 = k5;
+            let mut h13: u32 = k6;
+            let mut h14: u32 = k7;
+            let mut h15: u32 = 1797285236u32;
+            let mut r: u32 = 0u32;
+            while (r < 20u32) {
+                h4 = (h4 ^ (h0.wrapping_add(h12)).rotate_left(7));
+                h8 = (h8 ^ (h4.wrapping_add(h0)).rotate_left(9));
+                h12 = (h12 ^ (h8.wrapping_add(h4)).rotate_left(13));
+                h0 = (h0 ^ (h12.wrapping_add(h8)).rotate_left(18));
+                h9 = (h9 ^ (h5.wrapping_add(h1)).rotate_left(7));
+                h13 = (h13 ^ (h9.wrapping_add(h5)).rotate_left(9));
+                h1 = (h1 ^ (h13.wrapping_add(h9)).rotate_left(13));
+                h5 = (h5 ^ (h1.wrapping_add(h13)).rotate_left(18));
+                h14 = (h14 ^ (h10.wrapping_add(h6)).rotate_left(7));
+                h2 = (h2 ^ (h14.wrapping_add(h10)).rotate_left(9));
+                h6 = (h6 ^ (h2.wrapping_add(h14)).rotate_left(13));
+                h10 = (h10 ^ (h6.wrapping_add(h2)).rotate_left(18));
+                h3 = (h3 ^ (h15.wrapping_add(h11)).rotate_left(7));
+                h7 = (h7 ^ (h3.wrapping_add(h15)).rotate_left(9));
+                h11 = (h11 ^ (h7.wrapping_add(h3)).rotate_left(13));
+                h15 = (h15 ^ (h11.wrapping_add(h7)).rotate_left(18));
+                h1 = (h1 ^ (h0.wrapping_add(h3)).rotate_left(7));
+                h2 = (h2 ^ (h1.wrapping_add(h0)).rotate_left(9));
+                h3 = (h3 ^ (h2.wrapping_add(h1)).rotate_left(13));
+                h0 = (h0 ^ (h3.wrapping_add(h2)).rotate_left(18));
+                h6 = (h6 ^ (h5.wrapping_add(h4)).rotate_left(7));
+                h7 = (h7 ^ (h6.wrapping_add(h5)).rotate_left(9));
+                h4 = (h4 ^ (h7.wrapping_add(h6)).rotate_left(13));
+                h5 = (h5 ^ (h4.wrapping_add(h7)).rotate_left(18));
+                h11 = (h11 ^ (h10.wrapping_add(h9)).rotate_left(7));
+                h8 = (h8 ^ (h11.wrapping_add(h10)).rotate_left(9));
+                h9 = (h9 ^ (h8.wrapping_add(h11)).rotate_left(13));
+                h10 = (h10 ^ (h9.wrapping_add(h8)).rotate_left(18));
+                h12 = (h12 ^ (h15.wrapping_add(h14)).rotate_left(7));
+                h13 = (h13 ^ (h12.wrapping_add(h15)).rotate_left(9));
+                h14 = (h14 ^ (h13.wrapping_add(h12)).rotate_left(13));
+                h15 = (h15 ^ (h14.wrapping_add(h13)).rotate_left(18));
+                r = (r + 2u32);
+            }
+            (out as *mut u32).write_unaligned(h0);
+            (out.add(4usize) as *mut u32).write_unaligned(h5);
+            (out.add(8usize) as *mut u32).write_unaligned(h10);
+            (out.add(12usize) as *mut u32).write_unaligned(h15);
+            (out.add(16usize) as *mut u32).write_unaligned(h6);
+            (out.add(20usize) as *mut u32).write_unaligned(h7);
+            (out.add(24usize) as *mut u32).write_unaligned(h8);
+            (out.add(28usize) as *mut u32).write_unaligned(h9);
+            return;
         }
     }
 
