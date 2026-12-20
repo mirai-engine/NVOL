@@ -253,16 +253,14 @@ MODULE = _module()
 MAINS = [f.name for f in MODULE.functions if f.public]
 
 
+# the assemblers and compiler of test_asm: every syntax of this ABI natively, and A64 (AAPCS64)
+# under QEMU with NVOL_ARCH=aarch64 (harness/asm/run-a64.sh; audit A26)
+tools = test_asm.tools
+
+
 @pytest.fixture(scope="module")
-def fuzzlib(tmp_path_factory):
-    from conftest import _cc
-    import shutil
-    if not shutil.which("nasm"):
-        pytest.skip("no nasm")
-    cc = _cc()
-    if not cc:
-        pytest.skip("no C compiler")
-    return test_asm._build(tmp_path_factory.mktemp("fuzz"), "z", MODULE.functions, cc, MODULE)
+def fuzzlib(tools, tmp_path_factory):
+    return test_asm._build(tmp_path_factory.mktemp("fuzz"), "z", MODULE.functions, tools, MODULE)
 
 
 @pytest.mark.parametrize("name", MAINS)
