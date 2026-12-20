@@ -123,7 +123,7 @@ def check_memmem(mod, cases: int, seed: int) -> int:
     for hay, needle in memmem_cases(rng, cases):
         hb = 0x10000 + rng.randrange(64)
         nb = 0x80000 + rng.randrange(64)
-        mem = Memory(hay, hb)
+        mem = Memory(hay, hb, readonly=True)
         mem.add(needle, nb)
         sb = memmem_state(mod, mem, nb, len(needle))
         for cpu in ({"avx2": True}, {"avx2": False}):
@@ -185,7 +185,7 @@ def check_teddy(mod, cases: int, seed: int) -> int:
         blob = teddy_blob(pats)
         for cpu in cpus:
             hb, bb, sb = 0x10000 + rng.randrange(64), 0x80000, 0xC0000
-            mem = Memory(hay[start:end], hb + start)     # the window only (audit A18)
+            mem = Memory(hay[start:end], hb + start, readonly=True)     # the window only (audit A18)
             mem.add(blob, bb)
             mem.add(bytes(STATE_BYTES), sb)
             it = Interpreter(mod, mem, cpu)
@@ -249,7 +249,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
         want2 = next((p for p in range(start, end - max(i1, i2)) if hay[p + i1] in s1 and hay[p + i2] in s2), None)
         for cpu in cpus:
             hb, s1b, s2b, cb, pb = 0x10000 + rng.randrange(64), 0x80000, 0x90000, 0xC0000, 0xD0000
-            mem = Memory(hay[start:end], hb + start)     # the window only (audit A18)
+            mem = Memory(hay[start:end], hb + start, readonly=True)     # the window only (audit A18)
             mem.add(s1, s1b)
             mem.add(s2, s2b)
             mem.add(bytes(CLASS_BYTES), cb)
@@ -354,7 +354,7 @@ def check(mod, cases: int, seed: int) -> int:
             needles = [] if kind == "ascii" else [rng.choice(b"abc\n\x00\x80\xff") for _ in range(n)]
             base = 0x10000 + rng.randrange(64)
             for cpu in ({"avx2": True}, {"avx2": False}):
-                got = Interpreter(mod, Memory(hay, base), cpu).call(name, needles + [base, L])
+                got = Interpreter(mod, Memory(hay, base, readonly=True), cpu).call(name, needles + [base, L])
                 exp = oracle.expected(name, needles, hay)
                 total += 1
                 if got != exp:

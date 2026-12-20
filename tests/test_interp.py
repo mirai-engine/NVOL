@@ -36,7 +36,7 @@ def test_swar_scalar_kernels(name):
                 hay = bytes(rng.choice(pool) if hits else rng.choice([x for x in pool if x not in needles] or [0])
                             for _ in range(L))
                 base = 0x10000 + off
-                got = Interpreter(mod, Memory(hay, base)).call(name, needles + [base, base + L])
+                got = Interpreter(mod, Memory(hay, base, readonly=True)).call(name, needles + [base, base + L])
                 idx = [i for i, c in enumerate(hay) if c in needles]
                 want = 0 if not idx else base + (idx[-1] if rev else idx[0])
                 assert got == want, (name, L, off, needles, hay.hex(), got, want)

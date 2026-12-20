@@ -62,7 +62,7 @@ def test_long_patterns_interpreter(pats):
     from nvol.kernels.teddy import STATE_BYTES
     mod = build_modules(["teddy"])["x86_64"]
     hay = b"-" * 40 + pats[1] + b"--" + pats[0] + b"-" * 9
-    mem = Memory(hay, 0x10000)
+    mem = Memory(hay, 0x10000, readonly=True)
     mem.add(teddy_blob(pats), 0x80000)
     mem.add(bytes(STATE_BYTES), 0xC0000)
     it = Interpreter(mod, mem, {"avx2": True, "ssse3": True})

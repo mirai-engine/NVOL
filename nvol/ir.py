@@ -59,10 +59,12 @@ class Expr:
         return Bin("add", self, o, self.ty)
 
     def __sub__(self, o):
-        if self.ty is PTR:
-            if isinstance(o, Expr) and o.ty is PTR:
+        # audit A32: an MPTR too (mptr - n was an integer Bin, unchecked, and mptr - mptr was
+        # typed MPTR)
+        if self.ty in (PTR, MPTR):
+            if isinstance(o, Expr) and o.ty in (PTR, MPTR):
                 return PtrDiff(self, o)
-            return PtrSub(self, lift(o, USIZE))
+            return PtrSub(self, lift(o, USIZE), self.ty)
         return Bin("sub", self, lift(o, self.ty), self.ty)
 
     def __radd__(self, o):
@@ -139,8 +141,17 @@ class Var(Expr):
 
 @dataclass(eq=False)
 class Const(Expr):
-    value: Optional[int]      # None == "not found" sentinel (max of ty)
+    value: Optional[int]      # None == "not found" sentinel: SIZE_MAX (USIZE) or NULL (PTR)
     ty: Ty
+
+    def __post_init__(self):
+        # audit A33: the backends print None as SIZE_MAX or NULL only, and a negative value
+        # meant different things to the interpreter (-1) and to C (-1u)
+        if self.value is None:
+            if self.ty not in (USIZE, PTR):
+                raise ValueError(f"Const(None) of {self.ty}: only USIZE (SIZE_MAX) and PTR (NULL)")
+        elif self.value < 0:
+            raise ValueError(f"negative constant {self.value} of {self.ty}: the IR is unsigned")
 
 
 @dataclass(eq=False)

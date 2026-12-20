@@ -27,10 +27,13 @@ class UB(AssertionError):
 
 
 class Memory:
-    """One or more disjoint read-only regions (haystack, needle, finder state)."""
+    """One or more disjoint regions (haystack, needle, finder state). The first is read-only
+    when the caller says so, as the search checks do for the haystack; a kernel with an
+    output (wipe, the ciphers) writes into its first region."""
 
-    def __init__(self, data: bytes, base: int):
+    def __init__(self, data: bytes, base: int, readonly: bool = False):
         self.regions = []
+        self.readonly = {base} if readonly else set()
         self.add(data, base)
 
     def add(self, data: bytes, base: int) -> int:
@@ -39,11 +42,27 @@ class Memory:
         self.regions.append((base, bytearray(data)))
         return base
 
-    def check_ptr(self, p: int) -> int:
+    def region_of(self, p: int) -> int:
+        """The base of the region p points into (one past its end included)."""
         for b, d in self.regions:
             if b <= p <= b + len(d):
-                return p
+                return b
         raise UB(f"pointer {p:#x} outside every region")
+
+    def check_ptr(self, p: int) -> int:
+        self.region_of(p)
+        return p
+
+    def moved(self, p: int, q: int) -> int:
+        """q = p moved by pointer arithmetic: it stays in p's region (audit A31; regions do
+        not touch, so crossing one is not just an out-of-bounds pointer)."""
+        if self.region_of(p) != self.region_of(q):
+            raise UB(f"pointer {p:#x} moved to {q:#x}, into another region")
+        return q
+
+    def same_region(self, p: int, q: int, what: str) -> None:
+        if self.region_of(p) != self.region_of(q):
+            raise UB(f"{what} of pointers {p:#x} and {q:#x} in different regions")
 
     def read(self, p: int, n: int) -> bytes:
         for b, d in self.regions:
@@ -54,6 +73,8 @@ class Memory:
     def write(self, p: int, data: bytes) -> None:
         for b, d in self.regions:
             if b <= p and p + len(data) <= b + len(d):
+                if b in self.readonly:
+                    raise UB(f"write of {len(data)} bytes at {p:#x} into the read-only region {b:#x}")
                 d[p - b:p - b + len(data)] = data
                 return
         raise UB(f"write of {len(data)} bytes at {p:#x} out of bounds")
@@ -163,6 +184,8 @@ class Interpreter:
                 return bool(self._e(e.a, env, ctx)) or bool(self._e(e.b, env, ctx))
             a, b = self._e(e.a, env, ctx), self._e(e.b, env, ctx)
             op = e.op
+            if e.a.ty in (ir.PTR, ir.MPTR) and a and b:
+                self.mem.same_region(a, b, f"comparison ({op})")
             if op == "add":
                 r = a + b
                 if r >> WIDTH[e.ty]:
@@ -206,11 +229,14 @@ class Interpreter:
                 raise UB(f"lossy cast of {v} to {e.ty}")
             return v
         if t is ir.PtrAdd:
-            return self.mem.check_ptr(self._e(e.p, env, ctx) + self._e(e.n, env, ctx))
+            p = self._e(e.p, env, ctx)
+            return self.mem.moved(p, p + self._e(e.n, env, ctx))
         if t is ir.PtrSub:
-            return self.mem.check_ptr(self._e(e.p, env, ctx) - self._e(e.n, env, ctx))
+            p = self._e(e.p, env, ctx)
+            return self.mem.moved(p, p - self._e(e.n, env, ctx))
         if t is ir.PtrDiff:
             a, b = self._e(e.a, env, ctx), self._e(e.b, env, ctx)
+            self.mem.same_region(a, b, "difference")
             if a < b:
                 raise UB("negative pointer difference")
             return a - b
