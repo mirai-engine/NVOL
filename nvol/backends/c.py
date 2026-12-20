@@ -6,6 +6,8 @@ so the library builds with plain `-O2` and dispatches at runtime.
 """
 from __future__ import annotations
 
+import re
+
 from .. import ir
 from . import finder, iters, packed
 from ..isa import lowering
@@ -468,7 +470,14 @@ class CPrinter(Printer):
                 attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} NVOL_INLINE "
         self.line(attrs + self.signature(f) + " {")
         self.depth += 1
+        at = len(self.out)
         self.block(f.body)
+        # a parameter the body never reads (an architecture's stub that returns "unavailable")
+        # is cast to void: -Wunused-parameter under -Werror
+        body = "\n".join(self.out[at:])
+        unused = [p.name for p in f.params if not re.search(rf"\b{re.escape(p.name)}\b", body)]
+        if unused:
+            self.out.insert(at, self.indent_unit * self.depth + " ".join(f"(void){n};" for n in unused))
         self.depth -= 1
         self.line("}")
         self.line()
