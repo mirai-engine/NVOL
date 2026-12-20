@@ -629,7 +629,11 @@ L.nvol_memchr:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memchr, .-nvol_memchr
@@ -1249,7 +1253,11 @@ L.nvol_memrchr:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memrchr, .-nvol_memrchr
@@ -1963,7 +1971,11 @@ L.nvol_memchr2:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memchr2, .-nvol_memchr2
@@ -2681,7 +2693,11 @@ L.nvol_memrchr2:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memrchr2, .-nvol_memrchr2
@@ -3467,7 +3483,11 @@ L.nvol_memchr3:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memchr3, .-nvol_memchr3
@@ -4257,7 +4277,11 @@ L.nvol_memrchr3:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_memrchr3, .-nvol_memrchr3
@@ -5217,7 +5241,11 @@ L.nvol_first_non_ascii:
     cmp x0, #0
     csinv x0, x9, xzr, ne
     ldr x19, [sp, #16]
+.cfi_restore 19
     ldp x29, x30, [sp], #32
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_first_non_ascii, .-nvol_first_non_ascii
@@ -6445,10 +6473,19 @@ L.nvol_memmem_tw_neon:
 .Lnvol_memmem_tw_neon.L3:
     movz w0, #0
 .Lnvol_memmem_tw_neon.L1:
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_tw_neon.L25:
     sub x19, x23, x19
     rbit x20, x24
@@ -6465,28 +6502,64 @@ L.nvol_memmem_tw_neon:
     b .Lnvol_memmem_tw_neon.L21
 .Lnvol_memmem_tw_neon.L33:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_tw_neon.L35:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_tw_neon.L51:
     add x0, x3, x8
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_tw_neon.L58:
     add x0, x3, x8
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_tw_neon.Lrare1:
     ldr q2, [x20, x21]
     cmeq v0.16b, v2.16b, v0.16b
@@ -6615,27 +6688,54 @@ L.nvol_memmem_find_entry_neon:
     cmp x10, x9
     b.hs .Lnvol_memmem_find_entry_neon.L2
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L2:
     cbnz x9, .Lnvol_memmem_find_entry_neon.L4
     mov x0, x3
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L4:
     cmp x9, #1
     b.ne .Lnvol_memmem_find_entry_neon.L6
     ldrb w0, [x1]
     mov x1, x3
     mov x2, x4
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     b L.nvol_memchr_raw
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L6:
     cmp x9, #32
     b.hi .Lnvol_memmem_find_entry_neon.L8
@@ -6651,10 +6751,19 @@ L.nvol_memmem_find_entry_neon:
     cmp x9, x10
     b.ls .Lnvol_memmem_find_entry_neon.L12
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L12:
     ldr x10, [x0, #16]
     ldr x11, [x0, #24]
@@ -6716,10 +6825,19 @@ L.nvol_memmem_find_entry_neon:
     add x3, x3, #1
     b .Lnvol_memmem_find_entry_neon.L16
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L10:
     cmp x9, #2
     b.ne .Lnvol_memmem_find_entry_neon.L35
@@ -6760,10 +6878,19 @@ L.nvol_memmem_find_entry_neon:
     cmp x13, x9
     b.hs .Lnvol_memmem_find_entry_neon.L43
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L43:
     sub x9, x3, x12
     lsl x9, x9, #2
@@ -6783,17 +6910,35 @@ L.nvol_memmem_find_entry_neon:
     clz x9, x9
     lsr x9, x9, #2
     add x0, x12, x9
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L45:
 .Lnvol_memmem_find_entry_neon.L41:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L35:
     ldr x10, [x0]
     ldr x11, [x0, #8]
@@ -6871,10 +7016,19 @@ L.nvol_memmem_find_entry_neon:
     cmp x13, x9
     b.hs .Lnvol_memmem_find_entry_neon.L70
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L70:
     sub x13, x3, x12
     lsl x13, x13, #2
@@ -6933,20 +7087,38 @@ L.nvol_memmem_find_entry_neon:
 .Lnvol_memmem_find_entry_neon.L73:
 .Lnvol_memmem_find_entry_neon.L68:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L8:
     cmp x10, #16
     b.hs .Lnvol_memmem_find_entry_neon.L91
     cmp x9, x10
     b.ls .Lnvol_memmem_find_entry_neon.L93
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L93:
     ldr x10, [x0, #16]
     ldr x11, [x0, #24]
@@ -7009,10 +7181,19 @@ L.nvol_memmem_find_entry_neon:
     add x3, x3, #1
     b .Lnvol_memmem_find_entry_neon.L97
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L91:
     ldr x11, [x0, #40]
     ldr x12, [x0, #48]
@@ -7170,10 +7351,19 @@ L.nvol_memmem_find_entry_neon:
 .Lnvol_memmem_find_entry_neon.L117:
     movz w0, #0
 .Lnvol_memmem_find_entry_neon.L1:
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L24:
     movz w14, #0
     b .Lnvol_memmem_find_entry_neon.L20
@@ -7185,31 +7375,67 @@ L.nvol_memmem_find_entry_neon:
     b .Lnvol_memmem_find_entry_neon.L20
 .Lnvol_memmem_find_entry_neon.L19:
     mov x0, x3
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L34:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L40:
     rbit x9, x13
     clz x9, x9
     lsr x9, x9, #2
     add x0, x3, x9
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L52:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L59:
     movz w14, #0
     b .Lnvol_memmem_find_entry_neon.L55
@@ -7220,16 +7446,34 @@ L.nvol_memmem_find_entry_neon:
     movz w14, #0
     b .Lnvol_memmem_find_entry_neon.L55
 .Lnvol_memmem_find_entry_neon.L54:
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L75:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L82:
     movz w11, #0
     b .Lnvol_memmem_find_entry_neon.L78
@@ -7240,10 +7484,19 @@ L.nvol_memmem_find_entry_neon:
     movz w11, #0
     b .Lnvol_memmem_find_entry_neon.L78
 .Lnvol_memmem_find_entry_neon.L77:
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L105:
     movz w14, #0
     b .Lnvol_memmem_find_entry_neon.L101
@@ -7255,16 +7508,34 @@ L.nvol_memmem_find_entry_neon:
     b .Lnvol_memmem_find_entry_neon.L101
 .Lnvol_memmem_find_entry_neon.L100:
     mov x0, x3
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L115:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L139:
     sub x19, x23, x19
     rbit x20, x24
@@ -7281,28 +7552,64 @@ L.nvol_memmem_find_entry_neon:
     b .Lnvol_memmem_find_entry_neon.L135
 .Lnvol_memmem_find_entry_neon.L147:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L149:
     movz w0, #0
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L165:
     add x0, x3, x8
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.L172:
     add x0, x3, x8
+.cfi_remember_state
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_memmem_find_entry_neon.Lrare1:
     ldrh w15, [x3, x14]
     ldrh w0, [x1, x14]
@@ -8214,8 +8521,12 @@ L.nvol_teddy_slim_neon_1:
     cmn x10, #1
     b.eq .Lnvol_teddy_slim_neon_1.L77
     mov x0, x10
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_1.L77:
     add x9, x9, #8
     umov x10, v0.d[1]
@@ -8289,15 +8600,23 @@ L.nvol_teddy_slim_neon_1:
 .Lnvol_teddy_slim_neon_1.L79:
     cmn x0, #1
     b.eq .Lnvol_teddy_slim_neon_1.L100
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_1.L100:
 .Lnvol_teddy_slim_neon_1.L54:
 .Lnvol_teddy_slim_neon_1.L52:
     movn x0, #0
 .Lnvol_teddy_slim_neon_1.L1:
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_1.L17:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_1.L13
@@ -8343,8 +8662,12 @@ L.nvol_teddy_slim_neon_1:
     b .Lnvol_teddy_slim_neon_1.L6
 .Lnvol_teddy_slim_neon_1.L28:
     mov x0, x12
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_1.L40:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_1.L36
@@ -8390,8 +8713,12 @@ L.nvol_teddy_slim_neon_1:
     b .Lnvol_teddy_slim_neon_1.L29
 .Lnvol_teddy_slim_neon_1.L51:
     mov x0, x11
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_1.L67:
     orr w5, wzr, #1
     b .Lnvol_teddy_slim_neon_1.L63
@@ -8762,8 +9089,12 @@ L.nvol_teddy_slim_neon_2:
     cmn x10, #1
     b.eq .Lnvol_teddy_slim_neon_2.L77
     mov x0, x10
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_2.L77:
     add x9, x9, #8
     umov x10, v1.d[1]
@@ -8837,15 +9168,23 @@ L.nvol_teddy_slim_neon_2:
 .Lnvol_teddy_slim_neon_2.L79:
     cmn x0, #1
     b.eq .Lnvol_teddy_slim_neon_2.L100
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_2.L100:
 .Lnvol_teddy_slim_neon_2.L54:
 .Lnvol_teddy_slim_neon_2.L52:
     movn x0, #0
 .Lnvol_teddy_slim_neon_2.L1:
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_2.L17:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_2.L13
@@ -8891,8 +9230,12 @@ L.nvol_teddy_slim_neon_2:
     b .Lnvol_teddy_slim_neon_2.L6
 .Lnvol_teddy_slim_neon_2.L28:
     mov x0, x12
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_2.L40:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_2.L36
@@ -8938,8 +9281,12 @@ L.nvol_teddy_slim_neon_2:
     b .Lnvol_teddy_slim_neon_2.L29
 .Lnvol_teddy_slim_neon_2.L51:
     mov x0, x11
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_2.L67:
     orr w5, wzr, #1
     b .Lnvol_teddy_slim_neon_2.L63
@@ -9330,8 +9677,12 @@ L.nvol_teddy_slim_neon_3:
     cmn x10, #1
     b.eq .Lnvol_teddy_slim_neon_3.L77
     mov x0, x10
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_3.L77:
     add x9, x9, #8
     umov x10, v2.d[1]
@@ -9405,15 +9756,23 @@ L.nvol_teddy_slim_neon_3:
 .Lnvol_teddy_slim_neon_3.L79:
     cmn x0, #1
     b.eq .Lnvol_teddy_slim_neon_3.L100
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_3.L100:
 .Lnvol_teddy_slim_neon_3.L54:
 .Lnvol_teddy_slim_neon_3.L52:
     movn x0, #0
 .Lnvol_teddy_slim_neon_3.L1:
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_3.L17:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_3.L13
@@ -9459,8 +9818,12 @@ L.nvol_teddy_slim_neon_3:
     b .Lnvol_teddy_slim_neon_3.L6
 .Lnvol_teddy_slim_neon_3.L28:
     mov x0, x12
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_3.L40:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_3.L36
@@ -9506,8 +9869,12 @@ L.nvol_teddy_slim_neon_3:
     b .Lnvol_teddy_slim_neon_3.L29
 .Lnvol_teddy_slim_neon_3.L51:
     mov x0, x11
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_3.L67:
     orr w5, wzr, #1
     b .Lnvol_teddy_slim_neon_3.L63
@@ -9914,8 +10281,12 @@ L.nvol_teddy_slim_neon_4:
     cmn x10, #1
     b.eq .Lnvol_teddy_slim_neon_4.L77
     mov x0, x10
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_4.L77:
     add x9, x9, #8
     umov x10, v3.d[1]
@@ -9989,15 +10360,23 @@ L.nvol_teddy_slim_neon_4:
 .Lnvol_teddy_slim_neon_4.L79:
     cmn x0, #1
     b.eq .Lnvol_teddy_slim_neon_4.L100
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_4.L100:
 .Lnvol_teddy_slim_neon_4.L54:
 .Lnvol_teddy_slim_neon_4.L52:
     movn x0, #0
 .Lnvol_teddy_slim_neon_4.L1:
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_4.L17:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_4.L13
@@ -10043,8 +10422,12 @@ L.nvol_teddy_slim_neon_4:
     b .Lnvol_teddy_slim_neon_4.L6
 .Lnvol_teddy_slim_neon_4.L28:
     mov x0, x12
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_4.L40:
     orr w7, wzr, #1
     b .Lnvol_teddy_slim_neon_4.L36
@@ -10090,8 +10473,12 @@ L.nvol_teddy_slim_neon_4:
     b .Lnvol_teddy_slim_neon_4.L29
 .Lnvol_teddy_slim_neon_4.L51:
     mov x0, x11
+.cfi_remember_state
     ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_teddy_slim_neon_4.L67:
     orr w5, wzr, #1
     b .Lnvol_teddy_slim_neon_4.L63
@@ -11340,11 +11727,22 @@ L.nvol_find_byteset_pair_visit_scalar:
 .Lnvol_find_byteset_pair_visit_scalar.L5:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_scalar.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x29, x30, [sp], #64
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_scalar.L11:
     mov x0, x24
     b .Lnvol_find_byteset_pair_visit_scalar.L1
@@ -15428,11 +15826,21 @@ L.nvol_find_byteset_pair_visit_neon:
 .Lnvol_find_byteset_pair_visit_neon.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #192
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon.L1
@@ -15533,11 +15941,21 @@ L.nvol_find_byteset_pair_visit_neon_k1:
 .Lnvol_find_byteset_pair_visit_neon_k1.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k1.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #96
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k1.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k1.L1
@@ -15660,11 +16078,21 @@ L.nvol_find_byteset_pair_visit_neon_k2:
 .Lnvol_find_byteset_pair_visit_neon_k2.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k2.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #128
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k2.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k2.L1
@@ -15803,11 +16231,21 @@ L.nvol_find_byteset_pair_visit_neon_k3:
 .Lnvol_find_byteset_pair_visit_neon_k3.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k3.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #160
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k3.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k3.L1
@@ -15966,11 +16404,21 @@ L.nvol_find_byteset_pair_visit_neon_k4:
 .Lnvol_find_byteset_pair_visit_neon_k4.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k4.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #192
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k4.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k4.L1
@@ -16145,11 +16593,21 @@ L.nvol_find_byteset_pair_visit_neon_k5:
 .Lnvol_find_byteset_pair_visit_neon_k5.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k5.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #224
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k5.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k5.L1
@@ -16344,11 +16802,21 @@ L.nvol_find_byteset_pair_visit_neon_k6:
 .Lnvol_find_byteset_pair_visit_neon_k6.L8:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_neon_k6.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #48]
+.cfi_restore 23
     ldp x29, x30, [sp], #256
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_neon_k6.L7:
     mov x0, x23
     b .Lnvol_find_byteset_pair_visit_neon_k6.L1
@@ -20181,11 +20649,22 @@ L.nvol_find_byteset_pair_visit_entry_neon:
 .Lnvol_find_byteset_pair_visit_entry_neon.L107:
     movz w0, #0
 .Lnvol_find_byteset_pair_visit_entry_neon.L1:
+.cfi_remember_state
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x29, x30, [sp], #256
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
+.cfi_restore_state
 .Lnvol_find_byteset_pair_visit_entry_neon.L16:
     mov x0, x24
     b .Lnvol_find_byteset_pair_visit_entry_neon.L1
@@ -22988,18 +23467,37 @@ L.nvol_chacha_core_neon:
 .Lnvol_chacha_core_neon.L31:
     movz w0, #0
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
     ldp x27, x28, [sp, #64]
+.cfi_restore 27
+.cfi_restore 28
     ldr d8, [sp, #80]
+.cfi_restore 72
     ldr d9, [sp, #88]
+.cfi_restore 73
     ldr d10, [sp, #96]
+.cfi_restore 74
     ldr d11, [sp, #104]
+.cfi_restore 75
     ldr d12, [sp, #112]
+.cfi_restore 76
     ldr d13, [sp, #120]
+.cfi_restore 77
     ldr d14, [sp, #128]
+.cfi_restore 78
     ldr d15, [sp, #136]
+.cfi_restore 79
     ldp x19, x20, [sp], #320
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_chacha_core_neon, .-nvol_chacha_core_neon
@@ -23514,8 +24012,14 @@ L.nvol_poly1305_blocks_core_scalar:
     str x14, [x0, #40]
     movz w0, #0
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #32]
+.cfi_restore 23
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_poly1305_blocks_core_scalar, .-nvol_poly1305_blocks_core_scalar
@@ -23950,8 +24454,14 @@ L.nvol_poly1305_core_scalar:
     str x9, [x0, #8]
     movz w0, #0
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldr x23, [sp, #32]
+.cfi_restore 23
     ldp x19, x20, [sp], #48
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_poly1305_core_scalar, .-nvol_poly1305_core_scalar
@@ -25345,11 +25855,24 @@ L.nvol_chacha20_poly1305_ietf_encrypt_scalar:
     ldr x16, [sp, #96]
     str x9, [x16, #8]
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
     ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
     ldp x29, x30, [sp], #128
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt_scalar, .-nvol_chacha20_poly1305_ietf_encrypt_scalar
@@ -26459,11 +26982,24 @@ L.nvol_chacha20_poly1305_ietf_decrypt_scalar:
     eor x9, x21, #1
     orr x0, x9, x0
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
     ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
     ldp x29, x30, [sp], #144
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_decrypt_scalar, .-nvol_chacha20_poly1305_ietf_decrypt_scalar
@@ -27522,10 +28058,20 @@ L.nvol_chacha20_poly1305_ietf_verify_scalar:
     lsr x9, x9, #63
     eor x0, x9, #1
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
     ldr x27, [sp, #64]
+.cfi_restore 27
     ldp x19, x20, [sp], #80
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_verify_scalar, .-nvol_chacha20_poly1305_ietf_verify_scalar
@@ -28716,11 +29262,24 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_scalar:
     ldr x16, [sp, #96]
     str x9, [x16, #8]
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
     ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
     ldp x29, x30, [sp], #128
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_encrypt_scalar, .-nvol_xchacha20_poly1305_ietf_encrypt_scalar
@@ -29943,11 +30502,24 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_scalar:
     eor x9, x21, #1
     orr x0, x9, x0
     ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
     ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
     ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
     ldp x29, x30, [sp], #144
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_decrypt_scalar, .-nvol_xchacha20_poly1305_ietf_decrypt_scalar
@@ -31119,10 +31691,20 @@ L.nvol_xchacha20_poly1305_ietf_verify_scalar:
     lsr x9, x9, #63
     eor x0, x9, #1
     ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
     ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
     ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
     ldr x27, [sp, #64]
+.cfi_restore 27
     ldp x19, x20, [sp], #80
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify_scalar, .-nvol_xchacha20_poly1305_ietf_verify_scalar
