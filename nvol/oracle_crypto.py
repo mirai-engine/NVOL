@@ -461,6 +461,22 @@ def _gcm_j0(h: bytes, iv: bytes) -> bytes:
     return ghash(h, iv + _pad16(iv) + bytes(8) + struct.pack(">Q", 8 * len(iv)))
 
 
+# SP 800-38D section 5.2.1.1, in bytes: the plaintext (and so the ciphertext) at most
+# 2^39 - 256 bits, the AAD and the IV at most 2^64 - 1 bits (audit A37: C6's kernels are
+# checked against this oracle, which must refuse what GCM does not define)
+GCM_MAX_TEXT = (1 << 36) - 32
+GCM_MAX_AAD = GCM_MAX_IV = (1 << 61) - 1
+
+
+def _gcm_lengths(iv, aad, text) -> None:
+    if len(text) > GCM_MAX_TEXT:
+        raise ValueError(f"GCM: the text is at most 2^36 - 32 bytes (SP 800-38D 5.2.1.1), not {len(text)}")
+    if len(aad) > GCM_MAX_AAD:
+        raise ValueError(f"GCM: the AAD is at most 2^61 - 1 bytes, not {len(aad)}")
+    if len(iv) > GCM_MAX_IV:
+        raise ValueError(f"GCM: the IV is at most 2^61 - 1 bytes, not {len(iv)}")
+
+
 def _gcm_setup(key: bytes, iv: bytes, tag_len: int):
     if not iv:
         raise ValueError("GCM: the IV must not be empty")
@@ -478,6 +494,7 @@ def _gcm_tag(w, h, j0, aad, ct, tag_len):
 
 def aes_gcm_seal(key: bytes, iv: bytes, aad: bytes, pt: bytes, tag_len: int = 16):
     """Section 7.1, Algorithm 4: (ciphertext, tag)."""
+    _gcm_lengths(iv, aad, pt)
     w, h, j0 = _gcm_setup(key, iv, tag_len)
     ct = _gctr(w, inc_m(j0, 32), pt)
     return ct, _gcm_tag(w, h, j0, aad, ct, tag_len)
@@ -485,6 +502,7 @@ def aes_gcm_seal(key: bytes, iv: bytes, aad: bytes, pt: bytes, tag_len: int = 16
 
 def aes_gcm_open(key: bytes, iv: bytes, aad: bytes, ct: bytes, tag: bytes):
     """Section 7.2, Algorithm 5: the plaintext, or None when the tag does not match."""
+    _gcm_lengths(iv, aad, ct)
     w, h, j0 = _gcm_setup(key, iv, len(tag))
     if _gcm_tag(w, h, j0, aad, ct, len(tag)) != tag:
         return None
