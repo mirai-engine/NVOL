@@ -47,7 +47,9 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "vpunpckhdq", "vpunpcklqdq", "vpunpckhqdq", "vpslld", "vpsrld", "vpsllq", "vpsrlq",
             "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd",
             # AES-NI (nvol/aesni.py): constant time in hardware
-            "aesenc", "aesenclast", "aeskeygenassist", "vaesenc", "vaesenclast", "vaeskeygenassist"}
+            "aesenc", "aesenclast", "aeskeygenassist", "vaesenc", "vaesenclast", "vaeskeygenassist",
+            # and the carry-less multiply (GHASH): fixed latency since Westmere
+            "pclmulqdq", "vpclmulqdq"}
 X86_SETCC = {"sete", "setne"}
 X86_CMOV = {"cmova", "cmovb", "cmovne"}
 X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vmovdqu", "vmovq",

@@ -73,7 +73,8 @@ section below.
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
    - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
    - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
-   - C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
+   - C6: GHASH and AES-GCM done but for the measurement.
+   - C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
@@ -1025,7 +1026,17 @@ mostly new primitives, in the current style (each primitive names its lane width
   unavailable (every AES function returns 2). Tested under QEMU, not measured.
 - **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
   `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
-  stitched CTR + GHASH loop.
+  stitched CTR + GHASH loop. **Done 2026-12-20, but for the measurement** (`nvol/kernels/gcm.py`):
+  `clmul_00/01/10/11` (pclmulqdq) on the `aes` ISA; `nvol_aes{128,256}gcm_init` (a 512-byte state:
+  the round keys, H^1..H^8 byte-reflected and their Karatsuba halves), `_encrypt`, `_decrypt`
+  (the tag checked first, the output masked through barrier64: zeros on a bad tag), `_verify`;
+  96-bit IVs and 16-byte tags only, SP 800-38D's length limits refused. GHASH in Gueron and
+  Kounavis's reflected form (three pclmulqdq a block, Karatsuba), eight blocks a step with one
+  shift and reduction; the encryption is C5's CTR core from IV || 2. Not stitched: CTR, then
+  GHASH over the ciphertext; the stitched loop waits for the measurement against ipsec-mb and
+  libsodium (on an idle i5-7400). Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
+  Wycheproof's 96-bit groups (`tests/test_gcm.py`), test_prims, test_asm, every harness and the
+  three constant-time layers.
 - **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing.
 - **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),

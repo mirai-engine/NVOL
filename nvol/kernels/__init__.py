@@ -1,10 +1,10 @@
 from ..ir import Module
 from ..isa import ARCH_ISAS, ISAS
-from . import aead, aes, ascii, byteset, chacha, count, ct, memchr, memmem, poly1305, salsa, secretbox, teddy
+from . import aead, aes, ascii, byteset, chacha, count, ct, gcm, memchr, memmem, poly1305, salsa, secretbox, teddy
 
-ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead", "salsa", "secretbox", "aes")   # memmem needs memchr; teddy needs memmem
+ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead", "salsa", "secretbox", "aes", "gcm")   # memmem needs memchr; teddy needs memmem
 ARCHS = ("x86_64", "aarch64")
-_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead, "salsa": salsa, "secretbox": secretbox, "aes": aes}
+_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead, "salsa": salsa, "secretbox": secretbox, "aes": aes, "gcm": gcm}
 
 
 def build_module(isa_names=None, kernels=ALL, arch="x86_64") -> Module:

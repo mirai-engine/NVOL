@@ -26282,6 +26282,894 @@ when ODIN_ARCH == .amd64 {
 		return nvol_aes_ctr_xor_aes(out, msg, len_, rk, rounds, intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(ctr))), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(ctr[uint(8):]))))
 	}
 
+	// AES-GCM state: the round keys, then H^1..H^8 and their Karatsuba halves
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_gcm_init_aes :: #force_no_inline proc "contextless" (st: [^]u8, key: [^]u8, nk: u32) -> uint #no_bounds_check {
+		res: uint = uint(0)
+		res = nvol_aes_expand_aes(st, key, nk)
+		rounds: u32 = (nk + u32(6))
+		hz: V16 = V16(0)
+		rk0: V16 = intrinsics.unaligned_load((^V16)(st))
+		hz = intrinsics.simd_bit_xor(hz, rk0)
+		r: u32 = u32(1)
+		for (r < rounds) {
+			rkr: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r) << uint(4)):]))
+			hz = transmute(V16)nvol_aesenc(transmute(U64x2)hz, transmute(U64x2)rkr)
+			r = (r + u32(1))
+		}
+		rkl: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+		hz = transmute(V16)nvol_aesenclast(transmute(U64x2)hz, transmute(U64x2)rkl)
+		bs: V16 = transmute(V16)U64x2{u64(579005069656919567), u64(283686952306183)}
+		hp1: V16 = nvol_pshufb128(hz, bs)
+		hq1: V16 = intrinsics.simd_bit_xor(hp1, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)hp1, transmute(U32x4)hp1, 2, 3, 0, 1))
+		pw: V16 = hp1
+		intrinsics.unaligned_store((^V16)(st[uint(240):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(368):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm, pl), ph)
+		gl: V16 = intrinsics.simd_bit_xor(pl, intrinsics.simd_shuffle(gm, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh: V16 = intrinsics.simd_bit_xor(ph, intrinsics.simd_shuffle(gm, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c7: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl, U32x4(31))
+		c8: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh, U32x4(31))
+		sl: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl, U32x4(1)), intrinsics.simd_shuffle(c7, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh, U32x4(1)), intrinsics.simd_shuffle(c8, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c7, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r7: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(25)))
+		rl: V16 = intrinsics.simd_bit_xor(sl, intrinsics.simd_shuffle(r7, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(7))), intrinsics.simd_shuffle(r7, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh, intrinsics.simd_bit_xor(rl, r2))
+		intrinsics.unaligned_store((^V16)(st[uint(256):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(384):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm1: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm1, pl1), ph1)
+		gl1: V16 = intrinsics.simd_bit_xor(pl1, intrinsics.simd_shuffle(gm1, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh1: V16 = intrinsics.simd_bit_xor(ph1, intrinsics.simd_shuffle(gm1, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c71: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl1, U32x4(31))
+		c81: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh1, U32x4(31))
+		sl1: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl1, U32x4(1)), intrinsics.simd_shuffle(c71, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh1: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh1, U32x4(1)), intrinsics.simd_shuffle(c81, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c71, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r71: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(25)))
+		rl1: V16 = intrinsics.simd_bit_xor(sl1, intrinsics.simd_shuffle(r71, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r21: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(7))), intrinsics.simd_shuffle(r71, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh1, intrinsics.simd_bit_xor(rl1, r21))
+		intrinsics.unaligned_store((^V16)(st[uint(272):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(400):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm2, pl2), ph2)
+		gl2: V16 = intrinsics.simd_bit_xor(pl2, intrinsics.simd_shuffle(gm2, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh2: V16 = intrinsics.simd_bit_xor(ph2, intrinsics.simd_shuffle(gm2, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c72: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl2, U32x4(31))
+		c82: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh2, U32x4(31))
+		sl2: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl2, U32x4(1)), intrinsics.simd_shuffle(c72, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh2: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh2, U32x4(1)), intrinsics.simd_shuffle(c82, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c72, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r72: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(25)))
+		rl2: V16 = intrinsics.simd_bit_xor(sl2, intrinsics.simd_shuffle(r72, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r22: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(7))), intrinsics.simd_shuffle(r72, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh2, intrinsics.simd_bit_xor(rl2, r22))
+		intrinsics.unaligned_store((^V16)(st[uint(288):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(416):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm3: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm3, pl3), ph3)
+		gl3: V16 = intrinsics.simd_bit_xor(pl3, intrinsics.simd_shuffle(gm3, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh3: V16 = intrinsics.simd_bit_xor(ph3, intrinsics.simd_shuffle(gm3, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c73: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl3, U32x4(31))
+		c83: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh3, U32x4(31))
+		sl3: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl3, U32x4(1)), intrinsics.simd_shuffle(c73, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh3: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh3, U32x4(1)), intrinsics.simd_shuffle(c83, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c73, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r73: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(25)))
+		rl3: V16 = intrinsics.simd_bit_xor(sl3, intrinsics.simd_shuffle(r73, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r23: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(7))), intrinsics.simd_shuffle(r73, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh3, intrinsics.simd_bit_xor(rl3, r23))
+		intrinsics.unaligned_store((^V16)(st[uint(304):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(432):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm4: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm4, pl4), ph4)
+		gl4: V16 = intrinsics.simd_bit_xor(pl4, intrinsics.simd_shuffle(gm4, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh4: V16 = intrinsics.simd_bit_xor(ph4, intrinsics.simd_shuffle(gm4, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c74: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl4, U32x4(31))
+		c84: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh4, U32x4(31))
+		sl4: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl4, U32x4(1)), intrinsics.simd_shuffle(c74, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh4: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh4, U32x4(1)), intrinsics.simd_shuffle(c84, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c74, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r74: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(25)))
+		rl4: V16 = intrinsics.simd_bit_xor(sl4, intrinsics.simd_shuffle(r74, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r24: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(7))), intrinsics.simd_shuffle(r74, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh4, intrinsics.simd_bit_xor(rl4, r24))
+		intrinsics.unaligned_store((^V16)(st[uint(320):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(448):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl5: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph5: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm5: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm5: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm5, pl5), ph5)
+		gl5: V16 = intrinsics.simd_bit_xor(pl5, intrinsics.simd_shuffle(gm5, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh5: V16 = intrinsics.simd_bit_xor(ph5, intrinsics.simd_shuffle(gm5, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c75: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl5, U32x4(31))
+		c85: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh5, U32x4(31))
+		sl5: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl5, U32x4(1)), intrinsics.simd_shuffle(c75, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh5: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh5, U32x4(1)), intrinsics.simd_shuffle(c85, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c75, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r75: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(25)))
+		rl5: V16 = intrinsics.simd_bit_xor(sl5, intrinsics.simd_shuffle(r75, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r25: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(7))), intrinsics.simd_shuffle(r75, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh5, intrinsics.simd_bit_xor(rl5, r25))
+		intrinsics.unaligned_store((^V16)(st[uint(336):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(464):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		pl6: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x00)
+		ph6: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)pw, transmute(U64x2)hp1, 0x11)
+		pm6: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)), transmute(U64x2)hq1, 0x00)
+		gm6: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm6, pl6), ph6)
+		gl6: V16 = intrinsics.simd_bit_xor(pl6, intrinsics.simd_shuffle(gm6, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh6: V16 = intrinsics.simd_bit_xor(ph6, intrinsics.simd_shuffle(gm6, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c76: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl6, U32x4(31))
+		c86: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh6, U32x4(31))
+		sl6: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl6, U32x4(1)), intrinsics.simd_shuffle(c76, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh6: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh6, U32x4(1)), intrinsics.simd_shuffle(c86, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c76, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r76: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(25)))
+		rl6: V16 = intrinsics.simd_bit_xor(sl6, intrinsics.simd_shuffle(r76, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r26: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(7))), intrinsics.simd_shuffle(r76, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		pw = intrinsics.simd_bit_xor(sh6, intrinsics.simd_bit_xor(rl6, r26))
+		intrinsics.unaligned_store((^V16)(st[uint(352):]), pw)
+		intrinsics.unaligned_store((^V16)(st[uint(480):]), intrinsics.simd_bit_xor(pw, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)pw, transmute(U32x4)pw, 2, 3, 0, 1)))
+		return res
+	}
+
+	// AES-GCM's tag (GHASH of ad, c and the lengths, xor AES(J0)) stored at tag
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_gcm_tag_aes :: #force_no_inline proc "contextless" (tag: [^]u8, st: [^]u8, iv: [^]u8, ad: [^]u8, adlen: uint, c: [^]u8, clen: uint, rounds: u32) -> u64 #no_bounds_check {
+		bs: V16 = transmute(V16)U64x2{u64(579005069656919567), u64(283686952306183)}
+		acc: V16 = V16(0)
+		gp: [^]u8 = ad
+		gn: uint = adlen
+		for (gn >= uint(128)) {
+			y0: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp)), bs), acc)
+			al: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y0, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x00)
+			ah: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y0, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x11)
+			am: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y0, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y0, transmute(U32x4)y0, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(480):])), 0x00)
+			y1: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(16):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y1, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y1, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y1, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y1, transmute(U32x4)y1, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(464):])), 0x00))
+			y2: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(32):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y2, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y2, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y2, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y2, transmute(U32x4)y2, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(448):])), 0x00))
+			y3: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(48):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y3, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y3, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y3, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y3, transmute(U32x4)y3, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(432):])), 0x00))
+			y4: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(64):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y4, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y4, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y4, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y4, transmute(U32x4)y4, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(416):])), 0x00))
+			y5: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(80):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y5, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y5, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y5, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y5, transmute(U32x4)y5, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(400):])), 0x00))
+			y6: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(96):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y6, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y6, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y6, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y6, transmute(U32x4)y6, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(384):])), 0x00))
+			y7: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(112):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y7, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y7, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y7, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y7, transmute(U32x4)y7, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(368):])), 0x00))
+			gm: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(am, al), ah)
+			gl: V16 = intrinsics.simd_bit_xor(al, intrinsics.simd_shuffle(gm, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh: V16 = intrinsics.simd_bit_xor(ah, intrinsics.simd_shuffle(gm, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c7: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl, U32x4(31))
+			c8: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh, U32x4(31))
+			sl: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl, U32x4(1)), intrinsics.simd_shuffle(c7, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh, U32x4(1)), intrinsics.simd_shuffle(c8, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c7, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r7: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(25)))
+			rl: V16 = intrinsics.simd_bit_xor(sl, intrinsics.simd_shuffle(r7, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(7))), intrinsics.simd_shuffle(r7, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh, intrinsics.simd_bit_xor(rl, r2))
+			gp = gp[uint(128):]
+			gn = (gn - uint(128))
+		}
+		h1: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		k1: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		for (gn >= uint(16)) {
+			y11: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp)), bs), acc)
+			pl: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y11, transmute(U64x2)h1, 0x00)
+			ph: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y11, transmute(U64x2)h1, 0x11)
+			pm: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y11, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y11, transmute(U32x4)y11, 2, 3, 0, 1)), transmute(U64x2)k1, 0x00)
+			gm1: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm, pl), ph)
+			gl1: V16 = intrinsics.simd_bit_xor(pl, intrinsics.simd_shuffle(gm1, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh1: V16 = intrinsics.simd_bit_xor(ph, intrinsics.simd_shuffle(gm1, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c71: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl1, U32x4(31))
+			c81: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh1, U32x4(31))
+			sl1: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl1, U32x4(1)), intrinsics.simd_shuffle(c71, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh1: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh1, U32x4(1)), intrinsics.simd_shuffle(c81, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c71, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r71: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(25)))
+			rl1: V16 = intrinsics.simd_bit_xor(sl1, intrinsics.simd_shuffle(r71, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r21: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(7))), intrinsics.simd_shuffle(r71, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh1, intrinsics.simd_bit_xor(rl1, r21))
+			gp = gp[uint(16):]
+			gn = (gn - uint(16))
+		}
+		if (gn > uint(0)) {
+			w0: u64 = u64(0)
+			w1: u64 = u64(0)
+			if (gn > uint(0)) {
+				w0 = (w0 | u64(gp[0]))
+			}
+			if (gn > uint(1)) {
+				w0 = (w0 | (u64(gp[uint(1):][0]) << u64(8)))
+			}
+			if (gn > uint(2)) {
+				w0 = (w0 | (u64(gp[uint(2):][0]) << u64(16)))
+			}
+			if (gn > uint(3)) {
+				w0 = (w0 | (u64(gp[uint(3):][0]) << u64(24)))
+			}
+			if (gn > uint(4)) {
+				w0 = (w0 | (u64(gp[uint(4):][0]) << u64(32)))
+			}
+			if (gn > uint(5)) {
+				w0 = (w0 | (u64(gp[uint(5):][0]) << u64(40)))
+			}
+			if (gn > uint(6)) {
+				w0 = (w0 | (u64(gp[uint(6):][0]) << u64(48)))
+			}
+			if (gn > uint(7)) {
+				w0 = (w0 | (u64(gp[uint(7):][0]) << u64(56)))
+			}
+			if (gn > uint(8)) {
+				w1 = (w1 | u64(gp[uint(8):][0]))
+			}
+			if (gn > uint(9)) {
+				w1 = (w1 | (u64(gp[uint(9):][0]) << u64(8)))
+			}
+			if (gn > uint(10)) {
+				w1 = (w1 | (u64(gp[uint(10):][0]) << u64(16)))
+			}
+			if (gn > uint(11)) {
+				w1 = (w1 | (u64(gp[uint(11):][0]) << u64(24)))
+			}
+			if (gn > uint(12)) {
+				w1 = (w1 | (u64(gp[uint(12):][0]) << u64(32)))
+			}
+			if (gn > uint(13)) {
+				w1 = (w1 | (u64(gp[uint(13):][0]) << u64(40)))
+			}
+			if (gn > uint(14)) {
+				w1 = (w1 | (u64(gp[uint(14):][0]) << u64(48)))
+			}
+			yp: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(transmute(V16)U64x2{w0, w1}, bs), acc)
+			pl1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp, transmute(U64x2)h1, 0x00)
+			ph1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp, transmute(U64x2)h1, 0x11)
+			pm1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yp, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yp, transmute(U32x4)yp, 2, 3, 0, 1)), transmute(U64x2)k1, 0x00)
+			gm2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm1, pl1), ph1)
+			gl2: V16 = intrinsics.simd_bit_xor(pl1, intrinsics.simd_shuffle(gm2, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh2: V16 = intrinsics.simd_bit_xor(ph1, intrinsics.simd_shuffle(gm2, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c72: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl2, U32x4(31))
+			c82: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh2, U32x4(31))
+			sl2: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl2, U32x4(1)), intrinsics.simd_shuffle(c72, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh2: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh2, U32x4(1)), intrinsics.simd_shuffle(c82, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c72, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r72: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(25)))
+			rl2: V16 = intrinsics.simd_bit_xor(sl2, intrinsics.simd_shuffle(r72, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r22: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(7))), intrinsics.simd_shuffle(r72, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh2, intrinsics.simd_bit_xor(rl2, r22))
+		}
+		gp1: [^]u8 = c
+		gn1: uint = clen
+		for (gn1 >= uint(128)) {
+			y01: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1)), bs), acc)
+			al1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y01, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x00)
+			ah1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y01, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x11)
+			am1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y01, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y01, transmute(U32x4)y01, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(480):])), 0x00)
+			y12: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(16):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y12, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y12, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y12, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y12, transmute(U32x4)y12, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(464):])), 0x00))
+			y21: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(32):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y21, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y21, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y21, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y21, transmute(U32x4)y21, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(448):])), 0x00))
+			y31: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(48):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y31, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y31, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y31, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y31, transmute(U32x4)y31, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(432):])), 0x00))
+			y41: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(64):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y41, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y41, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y41, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y41, transmute(U32x4)y41, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(416):])), 0x00))
+			y51: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(80):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y51, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y51, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y51, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y51, transmute(U32x4)y51, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(400):])), 0x00))
+			y61: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(96):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y61, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y61, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y61, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y61, transmute(U32x4)y61, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(384):])), 0x00))
+			y71: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(112):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y71, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y71, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y71, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y71, transmute(U32x4)y71, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(368):])), 0x00))
+			gm3: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(am1, al1), ah1)
+			gl3: V16 = intrinsics.simd_bit_xor(al1, intrinsics.simd_shuffle(gm3, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh3: V16 = intrinsics.simd_bit_xor(ah1, intrinsics.simd_shuffle(gm3, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c73: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl3, U32x4(31))
+			c83: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh3, U32x4(31))
+			sl3: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl3, U32x4(1)), intrinsics.simd_shuffle(c73, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh3: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh3, U32x4(1)), intrinsics.simd_shuffle(c83, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c73, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r73: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(25)))
+			rl3: V16 = intrinsics.simd_bit_xor(sl3, intrinsics.simd_shuffle(r73, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r23: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(7))), intrinsics.simd_shuffle(r73, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh3, intrinsics.simd_bit_xor(rl3, r23))
+			gp1 = gp1[uint(128):]
+			gn1 = (gn1 - uint(128))
+		}
+		h11: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		k11: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		for (gn1 >= uint(16)) {
+			y13: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1)), bs), acc)
+			pl2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y13, transmute(U64x2)h11, 0x00)
+			ph2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y13, transmute(U64x2)h11, 0x11)
+			pm2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y13, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y13, transmute(U32x4)y13, 2, 3, 0, 1)), transmute(U64x2)k11, 0x00)
+			gm4: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm2, pl2), ph2)
+			gl4: V16 = intrinsics.simd_bit_xor(pl2, intrinsics.simd_shuffle(gm4, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh4: V16 = intrinsics.simd_bit_xor(ph2, intrinsics.simd_shuffle(gm4, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c74: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl4, U32x4(31))
+			c84: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh4, U32x4(31))
+			sl4: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl4, U32x4(1)), intrinsics.simd_shuffle(c74, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh4: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh4, U32x4(1)), intrinsics.simd_shuffle(c84, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c74, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r74: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(25)))
+			rl4: V16 = intrinsics.simd_bit_xor(sl4, intrinsics.simd_shuffle(r74, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r24: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(7))), intrinsics.simd_shuffle(r74, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh4, intrinsics.simd_bit_xor(rl4, r24))
+			gp1 = gp1[uint(16):]
+			gn1 = (gn1 - uint(16))
+		}
+		if (gn1 > uint(0)) {
+			w01: u64 = u64(0)
+			w11: u64 = u64(0)
+			if (gn1 > uint(0)) {
+				w01 = (w01 | u64(gp1[0]))
+			}
+			if (gn1 > uint(1)) {
+				w01 = (w01 | (u64(gp1[uint(1):][0]) << u64(8)))
+			}
+			if (gn1 > uint(2)) {
+				w01 = (w01 | (u64(gp1[uint(2):][0]) << u64(16)))
+			}
+			if (gn1 > uint(3)) {
+				w01 = (w01 | (u64(gp1[uint(3):][0]) << u64(24)))
+			}
+			if (gn1 > uint(4)) {
+				w01 = (w01 | (u64(gp1[uint(4):][0]) << u64(32)))
+			}
+			if (gn1 > uint(5)) {
+				w01 = (w01 | (u64(gp1[uint(5):][0]) << u64(40)))
+			}
+			if (gn1 > uint(6)) {
+				w01 = (w01 | (u64(gp1[uint(6):][0]) << u64(48)))
+			}
+			if (gn1 > uint(7)) {
+				w01 = (w01 | (u64(gp1[uint(7):][0]) << u64(56)))
+			}
+			if (gn1 > uint(8)) {
+				w11 = (w11 | u64(gp1[uint(8):][0]))
+			}
+			if (gn1 > uint(9)) {
+				w11 = (w11 | (u64(gp1[uint(9):][0]) << u64(8)))
+			}
+			if (gn1 > uint(10)) {
+				w11 = (w11 | (u64(gp1[uint(10):][0]) << u64(16)))
+			}
+			if (gn1 > uint(11)) {
+				w11 = (w11 | (u64(gp1[uint(11):][0]) << u64(24)))
+			}
+			if (gn1 > uint(12)) {
+				w11 = (w11 | (u64(gp1[uint(12):][0]) << u64(32)))
+			}
+			if (gn1 > uint(13)) {
+				w11 = (w11 | (u64(gp1[uint(13):][0]) << u64(40)))
+			}
+			if (gn1 > uint(14)) {
+				w11 = (w11 | (u64(gp1[uint(14):][0]) << u64(48)))
+			}
+			yp1: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(transmute(V16)U64x2{w01, w11}, bs), acc)
+			pl3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp1, transmute(U64x2)h11, 0x00)
+			ph3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp1, transmute(U64x2)h11, 0x11)
+			pm3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yp1, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yp1, transmute(U32x4)yp1, 2, 3, 0, 1)), transmute(U64x2)k11, 0x00)
+			gm5: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm3, pl3), ph3)
+			gl5: V16 = intrinsics.simd_bit_xor(pl3, intrinsics.simd_shuffle(gm5, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh5: V16 = intrinsics.simd_bit_xor(ph3, intrinsics.simd_shuffle(gm5, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c75: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl5, U32x4(31))
+			c85: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh5, U32x4(31))
+			sl5: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl5, U32x4(1)), intrinsics.simd_shuffle(c75, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh5: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh5, U32x4(1)), intrinsics.simd_shuffle(c85, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c75, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r75: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(25)))
+			rl5: V16 = intrinsics.simd_bit_xor(sl5, intrinsics.simd_shuffle(r75, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r25: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(7))), intrinsics.simd_shuffle(r75, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh5, intrinsics.simd_bit_xor(rl5, r25))
+		}
+		yl: V16 = intrinsics.simd_bit_xor(acc, transmute(V16)U64x2{(u64(clen) << u64(3)), (u64(adlen) << u64(3))})
+		hl: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		kl: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		pl4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yl, transmute(U64x2)hl, 0x00)
+		ph4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yl, transmute(U64x2)hl, 0x11)
+		pm4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yl, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yl, transmute(U32x4)yl, 2, 3, 0, 1)), transmute(U64x2)kl, 0x00)
+		gm6: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm4, pl4), ph4)
+		gl6: V16 = intrinsics.simd_bit_xor(pl4, intrinsics.simd_shuffle(gm6, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh6: V16 = intrinsics.simd_bit_xor(ph4, intrinsics.simd_shuffle(gm6, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c76: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl6, U32x4(31))
+		c86: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh6, U32x4(31))
+		sl6: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl6, U32x4(1)), intrinsics.simd_shuffle(c76, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh6: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh6, U32x4(1)), intrinsics.simd_shuffle(c86, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c76, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r76: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(25)))
+		rl6: V16 = intrinsics.simd_bit_xor(sl6, intrinsics.simd_shuffle(r76, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r26: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(7))), intrinsics.simd_shuffle(r76, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		acc = intrinsics.simd_bit_xor(sh6, intrinsics.simd_bit_xor(rl6, r26))
+		j0: V16 = transmute(V16)U64x2{intrinsics.unaligned_load((^u64)(iv)), (u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(72057594037927936))}
+		rk0: V16 = intrinsics.unaligned_load((^V16)(st))
+		j0 = intrinsics.simd_bit_xor(j0, rk0)
+		r: u32 = u32(1)
+		for (r < rounds) {
+			rkr: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r) << uint(4)):]))
+			j0 = transmute(V16)nvol_aesenc(transmute(U64x2)j0, transmute(U64x2)rkr)
+			r = (r + u32(1))
+		}
+		rkl: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+		j0 = transmute(V16)nvol_aesenclast(transmute(U64x2)j0, transmute(U64x2)rkl)
+		t: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(acc, bs), j0)
+		intrinsics.unaligned_store((^V16)(tag), t)
+		return u64(0)
+	}
+
+	// AES-GCM's tag (GHASH of ad, c and the lengths, xor AES(J0)) compared with tag: 1 when equal
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_gcm_check_aes :: #force_no_inline proc "contextless" (tag: [^]u8, st: [^]u8, iv: [^]u8, ad: [^]u8, adlen: uint, c: [^]u8, clen: uint, rounds: u32) -> u64 #no_bounds_check {
+		bs: V16 = transmute(V16)U64x2{u64(579005069656919567), u64(283686952306183)}
+		acc: V16 = V16(0)
+		gp: [^]u8 = ad
+		gn: uint = adlen
+		for (gn >= uint(128)) {
+			y0: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp)), bs), acc)
+			al: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y0, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x00)
+			ah: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y0, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x11)
+			am: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y0, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y0, transmute(U32x4)y0, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(480):])), 0x00)
+			y1: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(16):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y1, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y1, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y1, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y1, transmute(U32x4)y1, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(464):])), 0x00))
+			y2: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(32):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y2, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y2, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y2, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y2, transmute(U32x4)y2, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(448):])), 0x00))
+			y3: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(48):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y3, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y3, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y3, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y3, transmute(U32x4)y3, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(432):])), 0x00))
+			y4: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(64):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y4, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y4, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y4, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y4, transmute(U32x4)y4, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(416):])), 0x00))
+			y5: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(80):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y5, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y5, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y5, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y5, transmute(U32x4)y5, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(400):])), 0x00))
+			y6: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(96):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y6, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y6, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y6, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y6, transmute(U32x4)y6, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(384):])), 0x00))
+			y7: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp[uint(112):])), bs)
+			al = intrinsics.simd_bit_xor(al, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y7, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x00))
+			ah = intrinsics.simd_bit_xor(ah, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y7, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x11))
+			am = intrinsics.simd_bit_xor(am, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y7, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y7, transmute(U32x4)y7, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(368):])), 0x00))
+			gm: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(am, al), ah)
+			gl: V16 = intrinsics.simd_bit_xor(al, intrinsics.simd_shuffle(gm, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh: V16 = intrinsics.simd_bit_xor(ah, intrinsics.simd_shuffle(gm, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c7: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl, U32x4(31))
+			c8: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh, U32x4(31))
+			sl: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl, U32x4(1)), intrinsics.simd_shuffle(c7, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh, U32x4(1)), intrinsics.simd_shuffle(c8, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c7, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r7: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl, U32x4(25)))
+			rl: V16 = intrinsics.simd_bit_xor(sl, intrinsics.simd_shuffle(r7, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl, U32x4(7))), intrinsics.simd_shuffle(r7, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh, intrinsics.simd_bit_xor(rl, r2))
+			gp = gp[uint(128):]
+			gn = (gn - uint(128))
+		}
+		h1: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		k1: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		for (gn >= uint(16)) {
+			y11: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp)), bs), acc)
+			pl: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y11, transmute(U64x2)h1, 0x00)
+			ph: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y11, transmute(U64x2)h1, 0x11)
+			pm: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y11, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y11, transmute(U32x4)y11, 2, 3, 0, 1)), transmute(U64x2)k1, 0x00)
+			gm1: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm, pl), ph)
+			gl1: V16 = intrinsics.simd_bit_xor(pl, intrinsics.simd_shuffle(gm1, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh1: V16 = intrinsics.simd_bit_xor(ph, intrinsics.simd_shuffle(gm1, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c71: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl1, U32x4(31))
+			c81: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh1, U32x4(31))
+			sl1: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl1, U32x4(1)), intrinsics.simd_shuffle(c71, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh1: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh1, U32x4(1)), intrinsics.simd_shuffle(c81, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c71, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r71: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl1, U32x4(25)))
+			rl1: V16 = intrinsics.simd_bit_xor(sl1, intrinsics.simd_shuffle(r71, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r21: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl1, U32x4(7))), intrinsics.simd_shuffle(r71, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh1, intrinsics.simd_bit_xor(rl1, r21))
+			gp = gp[uint(16):]
+			gn = (gn - uint(16))
+		}
+		if (gn > uint(0)) {
+			w0: u64 = u64(0)
+			w1: u64 = u64(0)
+			if (gn > uint(0)) {
+				w0 = (w0 | u64(gp[0]))
+			}
+			if (gn > uint(1)) {
+				w0 = (w0 | (u64(gp[uint(1):][0]) << u64(8)))
+			}
+			if (gn > uint(2)) {
+				w0 = (w0 | (u64(gp[uint(2):][0]) << u64(16)))
+			}
+			if (gn > uint(3)) {
+				w0 = (w0 | (u64(gp[uint(3):][0]) << u64(24)))
+			}
+			if (gn > uint(4)) {
+				w0 = (w0 | (u64(gp[uint(4):][0]) << u64(32)))
+			}
+			if (gn > uint(5)) {
+				w0 = (w0 | (u64(gp[uint(5):][0]) << u64(40)))
+			}
+			if (gn > uint(6)) {
+				w0 = (w0 | (u64(gp[uint(6):][0]) << u64(48)))
+			}
+			if (gn > uint(7)) {
+				w0 = (w0 | (u64(gp[uint(7):][0]) << u64(56)))
+			}
+			if (gn > uint(8)) {
+				w1 = (w1 | u64(gp[uint(8):][0]))
+			}
+			if (gn > uint(9)) {
+				w1 = (w1 | (u64(gp[uint(9):][0]) << u64(8)))
+			}
+			if (gn > uint(10)) {
+				w1 = (w1 | (u64(gp[uint(10):][0]) << u64(16)))
+			}
+			if (gn > uint(11)) {
+				w1 = (w1 | (u64(gp[uint(11):][0]) << u64(24)))
+			}
+			if (gn > uint(12)) {
+				w1 = (w1 | (u64(gp[uint(12):][0]) << u64(32)))
+			}
+			if (gn > uint(13)) {
+				w1 = (w1 | (u64(gp[uint(13):][0]) << u64(40)))
+			}
+			if (gn > uint(14)) {
+				w1 = (w1 | (u64(gp[uint(14):][0]) << u64(48)))
+			}
+			yp: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(transmute(V16)U64x2{w0, w1}, bs), acc)
+			pl1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp, transmute(U64x2)h1, 0x00)
+			ph1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp, transmute(U64x2)h1, 0x11)
+			pm1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yp, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yp, transmute(U32x4)yp, 2, 3, 0, 1)), transmute(U64x2)k1, 0x00)
+			gm2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm1, pl1), ph1)
+			gl2: V16 = intrinsics.simd_bit_xor(pl1, intrinsics.simd_shuffle(gm2, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh2: V16 = intrinsics.simd_bit_xor(ph1, intrinsics.simd_shuffle(gm2, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c72: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl2, U32x4(31))
+			c82: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh2, U32x4(31))
+			sl2: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl2, U32x4(1)), intrinsics.simd_shuffle(c72, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh2: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh2, U32x4(1)), intrinsics.simd_shuffle(c82, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c72, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r72: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl2, U32x4(25)))
+			rl2: V16 = intrinsics.simd_bit_xor(sl2, intrinsics.simd_shuffle(r72, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r22: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl2, U32x4(7))), intrinsics.simd_shuffle(r72, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh2, intrinsics.simd_bit_xor(rl2, r22))
+		}
+		gp1: [^]u8 = c
+		gn1: uint = clen
+		for (gn1 >= uint(128)) {
+			y01: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1)), bs), acc)
+			al1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y01, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x00)
+			ah1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y01, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(352):])), 0x11)
+			am1: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y01, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y01, transmute(U32x4)y01, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(480):])), 0x00)
+			y12: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(16):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y12, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y12, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(336):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y12, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y12, transmute(U32x4)y12, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(464):])), 0x00))
+			y21: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(32):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y21, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y21, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(320):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y21, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y21, transmute(U32x4)y21, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(448):])), 0x00))
+			y31: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(48):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y31, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y31, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(304):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y31, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y31, transmute(U32x4)y31, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(432):])), 0x00))
+			y41: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(64):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y41, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y41, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(288):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y41, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y41, transmute(U32x4)y41, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(416):])), 0x00))
+			y51: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(80):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y51, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y51, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(272):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y51, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y51, transmute(U32x4)y51, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(400):])), 0x00))
+			y61: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(96):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y61, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y61, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(256):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y61, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y61, transmute(U32x4)y61, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(384):])), 0x00))
+			y71: V16 = nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1[uint(112):])), bs)
+			al1 = intrinsics.simd_bit_xor(al1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y71, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x00))
+			ah1 = intrinsics.simd_bit_xor(ah1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)y71, transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(240):])), 0x11))
+			am1 = intrinsics.simd_bit_xor(am1, transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y71, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y71, transmute(U32x4)y71, 2, 3, 0, 1)), transmute(U64x2)intrinsics.unaligned_load((^V16)(st[uint(368):])), 0x00))
+			gm3: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(am1, al1), ah1)
+			gl3: V16 = intrinsics.simd_bit_xor(al1, intrinsics.simd_shuffle(gm3, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh3: V16 = intrinsics.simd_bit_xor(ah1, intrinsics.simd_shuffle(gm3, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c73: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl3, U32x4(31))
+			c83: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh3, U32x4(31))
+			sl3: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl3, U32x4(1)), intrinsics.simd_shuffle(c73, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh3: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh3, U32x4(1)), intrinsics.simd_shuffle(c83, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c73, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r73: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl3, U32x4(25)))
+			rl3: V16 = intrinsics.simd_bit_xor(sl3, intrinsics.simd_shuffle(r73, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r23: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl3, U32x4(7))), intrinsics.simd_shuffle(r73, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh3, intrinsics.simd_bit_xor(rl3, r23))
+			gp1 = gp1[uint(128):]
+			gn1 = (gn1 - uint(128))
+		}
+		h11: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		k11: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		for (gn1 >= uint(16)) {
+			y13: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(intrinsics.unaligned_load((^V16)(gp1)), bs), acc)
+			pl2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y13, transmute(U64x2)h11, 0x00)
+			ph2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)y13, transmute(U64x2)h11, 0x11)
+			pm2: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(y13, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)y13, transmute(U32x4)y13, 2, 3, 0, 1)), transmute(U64x2)k11, 0x00)
+			gm4: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm2, pl2), ph2)
+			gl4: V16 = intrinsics.simd_bit_xor(pl2, intrinsics.simd_shuffle(gm4, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh4: V16 = intrinsics.simd_bit_xor(ph2, intrinsics.simd_shuffle(gm4, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c74: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl4, U32x4(31))
+			c84: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh4, U32x4(31))
+			sl4: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl4, U32x4(1)), intrinsics.simd_shuffle(c74, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh4: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh4, U32x4(1)), intrinsics.simd_shuffle(c84, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c74, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r74: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl4, U32x4(25)))
+			rl4: V16 = intrinsics.simd_bit_xor(sl4, intrinsics.simd_shuffle(r74, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r24: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl4, U32x4(7))), intrinsics.simd_shuffle(r74, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh4, intrinsics.simd_bit_xor(rl4, r24))
+			gp1 = gp1[uint(16):]
+			gn1 = (gn1 - uint(16))
+		}
+		if (gn1 > uint(0)) {
+			w01: u64 = u64(0)
+			w11: u64 = u64(0)
+			if (gn1 > uint(0)) {
+				w01 = (w01 | u64(gp1[0]))
+			}
+			if (gn1 > uint(1)) {
+				w01 = (w01 | (u64(gp1[uint(1):][0]) << u64(8)))
+			}
+			if (gn1 > uint(2)) {
+				w01 = (w01 | (u64(gp1[uint(2):][0]) << u64(16)))
+			}
+			if (gn1 > uint(3)) {
+				w01 = (w01 | (u64(gp1[uint(3):][0]) << u64(24)))
+			}
+			if (gn1 > uint(4)) {
+				w01 = (w01 | (u64(gp1[uint(4):][0]) << u64(32)))
+			}
+			if (gn1 > uint(5)) {
+				w01 = (w01 | (u64(gp1[uint(5):][0]) << u64(40)))
+			}
+			if (gn1 > uint(6)) {
+				w01 = (w01 | (u64(gp1[uint(6):][0]) << u64(48)))
+			}
+			if (gn1 > uint(7)) {
+				w01 = (w01 | (u64(gp1[uint(7):][0]) << u64(56)))
+			}
+			if (gn1 > uint(8)) {
+				w11 = (w11 | u64(gp1[uint(8):][0]))
+			}
+			if (gn1 > uint(9)) {
+				w11 = (w11 | (u64(gp1[uint(9):][0]) << u64(8)))
+			}
+			if (gn1 > uint(10)) {
+				w11 = (w11 | (u64(gp1[uint(10):][0]) << u64(16)))
+			}
+			if (gn1 > uint(11)) {
+				w11 = (w11 | (u64(gp1[uint(11):][0]) << u64(24)))
+			}
+			if (gn1 > uint(12)) {
+				w11 = (w11 | (u64(gp1[uint(12):][0]) << u64(32)))
+			}
+			if (gn1 > uint(13)) {
+				w11 = (w11 | (u64(gp1[uint(13):][0]) << u64(40)))
+			}
+			if (gn1 > uint(14)) {
+				w11 = (w11 | (u64(gp1[uint(14):][0]) << u64(48)))
+			}
+			yp1: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(transmute(V16)U64x2{w01, w11}, bs), acc)
+			pl3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp1, transmute(U64x2)h11, 0x00)
+			ph3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yp1, transmute(U64x2)h11, 0x11)
+			pm3: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yp1, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yp1, transmute(U32x4)yp1, 2, 3, 0, 1)), transmute(U64x2)k11, 0x00)
+			gm5: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm3, pl3), ph3)
+			gl5: V16 = intrinsics.simd_bit_xor(pl3, intrinsics.simd_shuffle(gm5, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+			gh5: V16 = intrinsics.simd_bit_xor(ph3, intrinsics.simd_shuffle(gm5, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+			c75: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl5, U32x4(31))
+			c85: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh5, U32x4(31))
+			sl5: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl5, U32x4(1)), intrinsics.simd_shuffle(c75, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+			sh5: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh5, U32x4(1)), intrinsics.simd_shuffle(c85, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c75, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+			r75: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl5, U32x4(25)))
+			rl5: V16 = intrinsics.simd_bit_xor(sl5, intrinsics.simd_shuffle(r75, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+			r25: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl5, U32x4(7))), intrinsics.simd_shuffle(r75, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+			acc = intrinsics.simd_bit_xor(sh5, intrinsics.simd_bit_xor(rl5, r25))
+		}
+		yl: V16 = intrinsics.simd_bit_xor(acc, transmute(V16)U64x2{(u64(clen) << u64(3)), (u64(adlen) << u64(3))})
+		hl: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+		kl: V16 = intrinsics.unaligned_load((^V16)(st[uint(368):]))
+		pl4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yl, transmute(U64x2)hl, 0x00)
+		ph4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)yl, transmute(U64x2)hl, 0x11)
+		pm4: V16 = transmute(V16)nvol_pclmulqdq(transmute(U64x2)intrinsics.simd_bit_xor(yl, transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)yl, transmute(U32x4)yl, 2, 3, 0, 1)), transmute(U64x2)kl, 0x00)
+		gm6: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(pm4, pl4), ph4)
+		gl6: V16 = intrinsics.simd_bit_xor(pl4, intrinsics.simd_shuffle(gm6, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7))
+		gh6: V16 = intrinsics.simd_bit_xor(ph4, intrinsics.simd_shuffle(gm6, V16(0), 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16))
+		c76: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gl6, U32x4(31))
+		c86: V16 = transmute(V16)intrinsics.simd_shr(transmute(U32x4)gh6, U32x4(31))
+		sl6: V16 = intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gl6, U32x4(1)), intrinsics.simd_shuffle(c76, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+		sh6: V16 = intrinsics.simd_bit_or(intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_shl(transmute(U32x4)gh6, U32x4(1)), intrinsics.simd_shuffle(c86, V16(0), 16, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)), intrinsics.simd_shuffle(c76, V16(0), 12, 13, 14, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16))
+		r76: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(31)), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(30))), transmute(V16)intrinsics.simd_shl(transmute(U32x4)sl6, U32x4(25)))
+		rl6: V16 = intrinsics.simd_bit_xor(sl6, intrinsics.simd_shuffle(r76, V16(0), 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 1, 2, 3))
+		r26: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(1)), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(2))), transmute(V16)intrinsics.simd_shr(transmute(U32x4)rl6, U32x4(7))), intrinsics.simd_shuffle(r76, V16(0), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16))
+		acc = intrinsics.simd_bit_xor(sh6, intrinsics.simd_bit_xor(rl6, r26))
+		j0: V16 = transmute(V16)U64x2{intrinsics.unaligned_load((^u64)(iv)), (u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(72057594037927936))}
+		rk0: V16 = intrinsics.unaligned_load((^V16)(st))
+		j0 = intrinsics.simd_bit_xor(j0, rk0)
+		r: u32 = u32(1)
+		for (r < rounds) {
+			rkr: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r) << uint(4)):]))
+			j0 = transmute(V16)nvol_aesenc(transmute(U64x2)j0, transmute(U64x2)rkr)
+			r = (r + u32(1))
+		}
+		rkl: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+		j0 = transmute(V16)nvol_aesenclast(transmute(U64x2)j0, transmute(U64x2)rkl)
+		t: V16 = intrinsics.simd_bit_xor(nvol_pshufb128(acc, bs), j0)
+		d: u64 = ((intrinsics.simd_extract(transmute(U64x2)t, 0) ~ intrinsics.unaligned_load((^u64)(tag))) | (intrinsics.simd_extract(transmute(U64x2)t, 1) ~ intrinsics.unaligned_load((^u64)(tag[uint(8):]))))
+		return (((d | (u64(0) - d)) >> u64(63)) ~ u64(1))
+	}
+
+	// st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_gcm_init_aes(st, key, u32(4))
+		return res
+	}
+
+	// AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((mlen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		cr: uint = uint(0)
+		cr = nvol_aes_ctr_xor_aes(c, m, mlen, st, u32(10), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(iv))), intrinsics.byte_swap((u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(144115188075855872))))
+		tr: u64 = u64(0)
+		tr = nvol_gcm_tag_aes(tag, st, iv, ad, adlen, c, mlen, u32(10))
+		return (uint(tr) | cr)
+	}
+
+	// AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			z: uint = uint(0)
+			for (z < clen) {
+				m[z:][0] = u8(u8(0))
+				z = (z + uint(1))
+			}
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		ok: u64 = u64(0)
+		ok = nvol_gcm_check_aes(tag, st, iv, ad, adlen, c, clen, u32(10))
+		cr: uint = uint(0)
+		cr = nvol_aes_ctr_xor_aes(m, c, clen, st, u32(10), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(iv))), intrinsics.byte_swap((u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(144115188075855872))))
+		keep: u64 = nvol_barrier64((u64(0) - ok))
+		keep8: u64 = (keep & u64(255))
+		i: uint = uint(0)
+		for ((i + uint(8)) <= clen) {
+			intrinsics.unaligned_store((^u64)(m[i:]), (intrinsics.unaligned_load((^u64)(m[i:])) & keep))
+			i = (i + uint(8))
+		}
+		for (i < clen) {
+			m[i:][0] = u8(u8((u64(m[i:][0]) & keep8)))
+			i = (i + uint(1))
+		}
+		return (uint((ok ~ u64(1))) | cr)
+	}
+
+	// AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> u32 #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return u32(0)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return u32(2)
+		}
+		ok: u64 = u64(0)
+		ok = nvol_gcm_check_aes(tag, st, iv, ad, adlen, c, clen, u32(10))
+		return u32(ok)
+	}
+
+	// st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_gcm_init_aes(st, key, u32(8))
+		return res
+	}
+
+	// AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((mlen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		cr: uint = uint(0)
+		cr = nvol_aes_ctr_xor_aes(c, m, mlen, st, u32(14), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(iv))), intrinsics.byte_swap((u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(144115188075855872))))
+		tr: u64 = u64(0)
+		tr = nvol_gcm_tag_aes(tag, st, iv, ad, adlen, c, mlen, u32(14))
+		return (uint(tr) | cr)
+	}
+
+	// AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			z: uint = uint(0)
+			for (z < clen) {
+				m[z:][0] = u8(u8(0))
+				z = (z + uint(1))
+			}
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		ok: u64 = u64(0)
+		ok = nvol_gcm_check_aes(tag, st, iv, ad, adlen, c, clen, u32(14))
+		cr: uint = uint(0)
+		cr = nvol_aes_ctr_xor_aes(m, c, clen, st, u32(14), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(iv))), intrinsics.byte_swap((u64(intrinsics.unaligned_load((^u32)(iv[uint(8):]))) | u64(144115188075855872))))
+		keep: u64 = nvol_barrier64((u64(0) - ok))
+		keep8: u64 = (keep & u64(255))
+		i: uint = uint(0)
+		for ((i + uint(8)) <= clen) {
+			intrinsics.unaligned_store((^u64)(m[i:]), (intrinsics.unaligned_load((^u64)(m[i:])) & keep))
+			i = (i + uint(8))
+		}
+		for (i < clen) {
+			m[i:][0] = u8(u8((u64(m[i:][0]) & keep8)))
+			i = (i + uint(1))
+		}
+		return (uint((ok ~ u64(1))) | cr)
+	}
+
+	// AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> u32 #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return u32(0)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return u32(2)
+		}
+		ok: u64 = u64(0)
+		ok = nvol_gcm_check_aes(tag, st, iv, ad, adlen, c, clen, u32(14))
+		return u32(ok)
+	}
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -37852,6 +38740,74 @@ when ODIN_ARCH == .amd64 {
 			return uint(1)
 		}
 		return uint(2)
+	}
+
+	// st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((mlen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			z: uint = uint(0)
+			for (z < clen) {
+				m[z:][0] = u8(u8(0))
+				z = (z + uint(1))
+			}
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes128gcm_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> u32 #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return u32(0)
+		}
+		return u32(2)
+	}
+
+	// st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((mlen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			z: uint = uint(0)
+			for (z < clen) {
+				m[z:][0] = u8(u8(0))
+				z = (z + uint(1))
+			}
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ.
+	nvol_aes256gcm_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, iv: [^]u8, st: [^]u8) -> u32 #no_bounds_check {
+		if ((clen > uint(68719476704)) || (adlen >= uint(2305843009213693952))) {
+			return u32(0)
+		}
+		return u32(2)
 	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)

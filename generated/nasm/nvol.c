@@ -11732,6 +11732,82 @@ NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, 
     return ((size_t)2u);
 }
 
+/* st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_init(uint8_t *st, const uint8_t *key) {
+    (void)st; (void)key;
+    return ((size_t)2u);
+}
+
+/* AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)c; (void)tag; (void)m; (void)ad; (void)iv; (void)st;
+    if ((mlen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)c; (void)tag; (void)ad; (void)iv; (void)st;
+    if ((clen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        size_t z = ((size_t)0u);
+        while (z < clen) {
+            nvol_store8((m + z), (uint8_t)(0u));
+            z = (z + ((size_t)1u));
+        }
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API uint32_t nvol_aes128gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)tag; (void)c; (void)ad; (void)iv; (void)st;
+    if ((clen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        return 0u;
+    }
+    return 2u;
+}
+
+/* st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_init(uint8_t *st, const uint8_t *key) {
+    (void)st; (void)key;
+    return ((size_t)2u);
+}
+
+/* AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)c; (void)tag; (void)m; (void)ad; (void)iv; (void)st;
+    if ((mlen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)c; (void)tag; (void)ad; (void)iv; (void)st;
+    if ((clen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        size_t z = ((size_t)0u);
+        while (z < clen) {
+            nvol_store8((m + z), (uint8_t)(0u));
+            z = (z + ((size_t)1u));
+        }
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API uint32_t nvol_aes256gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st) {
+    (void)tag; (void)c; (void)ad; (void)iv; (void)st;
+    if ((clen > ((size_t)68719476704u)) || (adlen >= ((size_t)2305843009213693952u))) {
+        return 0u;
+    }
+    return 2u;
+}
+
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {

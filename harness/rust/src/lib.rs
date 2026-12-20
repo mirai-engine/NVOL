@@ -755,6 +755,58 @@ mod tests {
         }
     }) }
 
+    // ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
+    // step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without
+    // AES-NI
+    fn gcm_seal(bits: u32, st: &[u8], c: &mut [u8], tag: &mut [u8; 16], m: &[u8], ad: &[u8], iv: &[u8]) -> usize {
+        unsafe {
+            if bits == 128 { raw::nvol_aes128gcm_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+            else { raw::nvol_aes256gcm_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+        }
+    }
+
+    fn gcm_open(bits: u32, st: &[u8], m: &mut [u8], c: &[u8], tag: &[u8; 16], ad: &[u8], iv: &[u8]) -> usize {
+        unsafe {
+            if bits == 128 { raw::nvol_aes128gcm_decrypt(m.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+            else { raw::nvol_aes256gcm_decrypt(m.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+        }
+    }
+
+    #[test]
+    fn aes_gcm() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
+        let long_m: Vec<u8> = (0..300u32).map(|i| (i * 7 + 3) as u8).collect();
+        let long_iv: Vec<u8> = (0..12u8).collect();
+        for (bits, key, want_c, want_t, long_t) in [(128u32, hx("feffe9928665731c6d6a8f9467308308"), "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "5bc94fbc3221a5db94fae95ae7121a47", "25d0a1498e9e98324da6a3af7c96553a"),
+                                                     (256, hx("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"), "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662", "76fc6ece0f4e1768cddf8853bb2d551b", "e5d440fa9e82567672190651043bc24d")] {
+            let mut st = vec![0u8; 512];
+            let e = unsafe { if bits == 128 { raw::nvol_aes128gcm_init(st.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256gcm_init(st.as_mut_ptr(), key.as_ptr()) } };
+            let (m, ad, iv) = (hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"), hx("feedfacedeadbeeffeedfacedeadbeefabaddad2"), hx("cafebabefacedbaddecaf888"));
+            let (mut c, mut tag) = (vec![0u8; m.len()], [0u8; 16]);
+            let r = gcm_seal(bits, &st, &mut c, &mut tag, &m, &ad, &iv);
+            if avail == 0 {
+                assert_eq!((e, r), (2, 2), "aes-gcm unavailable");
+                assert!(c.iter().all(|&b| b == 0) && st.iter().all(|&b| b == 0), "aes-gcm unavailable wrote");
+                continue;
+            }
+            assert_eq!((e, r, &c[..], &tag[..]), (0, 0, &hx(want_c)[..], &hx(want_t)[..]), "aes-{bits}-gcm known answer");
+            let mut d = vec![0x55u8; m.len()];
+            assert_eq!(gcm_open(bits, &st, &mut d, &c, &tag, &ad, &iv), 0);
+            assert_eq!(d, m, "aes-{bits}-gcm open");
+            tag[5] ^= 4;
+            assert_eq!(gcm_open(bits, &st, &mut d, &c, &tag, &ad, &iv), 1);
+            assert!(d.iter().all(|&b| b == 0), "aes-{bits}-gcm open of a bad tag left plaintext");
+            let lk: Vec<u8> = (0..32u8).collect();
+            unsafe { if bits == 128 { raw::nvol_aes128gcm_init(st.as_mut_ptr(), lk.as_ptr()) }
+                     else { raw::nvol_aes256gcm_init(st.as_mut_ptr(), lk.as_ptr()) } };
+            let mut lc = vec![0u8; 300];
+            let r = gcm_seal(bits, &st, &mut lc, &mut tag, &long_m, &long_ad, &long_iv);
+            assert_eq!((r, &tag[..]), (0, &hx(long_t)[..]), "aes-{bits}-gcm 300 bytes");
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

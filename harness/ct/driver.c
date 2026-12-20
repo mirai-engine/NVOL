@@ -292,6 +292,52 @@ static void aes_cases(void) {
     }
 }
 
+/* AES-GCM (nvol/kernels/gcm.py): the key, the state and the plaintext secret. Each seals,
+ * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). 2 without
+ * AES-NI. */
+static void gcm_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
+    static uint8_t key[32], st[512], iv[12], ad[40], m[1100], c[1100], d[1100], tag[16];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li], a = lens[li] % 40;
+            for (size_t i = 0; i < 32; i++) key[i] = rnd();
+            for (size_t i = 0; i < 12; i++) iv[i] = rnd();
+            for (size_t i = 0; i < a; i++) ad[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            size_t e = bits == 128 ? nvol_aes128gcm_init(st, key) : nvol_aes256gcm_init(st, key);
+            size_t r = bits == 128 ? nvol_aes128gcm_encrypt(c, tag, m, n, ad, a, iv, st)
+                                   : nvol_aes256gcm_encrypt(c, tag, m, n, ad, a, iv, st);
+            nvol_ct_public(c, n);                 /* the ciphertext and its tag are public */
+            nvol_ct_public(tag, 16);
+            for (int bad = 0; bad < 2; bad++) {
+                if (bad) tag[9] ^= 1;
+                uint32_t v = bits == 128 ? nvol_aes128gcm_verify(tag, c, n, ad, a, iv, st)
+                                         : nvol_aes256gcm_verify(tag, c, n, ad, a, iv, st);
+                size_t o = bits == 128 ? nvol_aes128gcm_decrypt(d, c, n, tag, ad, a, iv, st)
+                                       : nvol_aes256gcm_decrypt(d, c, n, tag, ad, a, iv, st);
+                nvol_ct_public(&v, sizeof v);
+                nvol_ct_public(&o, sizeof o);
+                nvol_ct_public(d, n);
+                nvol_ct_public(m, n);
+                int zero = 1;
+                for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+                CHECK(!avail ? (e == 2 && r == 2 && v == 2 && o == 2)
+                             : bad ? (e == 0 && r == 0 && v == 0 && o == 1 && zero)
+                                   : (e == 0 && r == 0 && v == 1 && o == 0 && !memcmp(d, m, n)),
+                      "aes-%d-gcm n=%zu bad=%d avail=%u: %zu %zu %u %zu", bits, n, bad, avail, e, r, v, o);
+                nvol_ct_secret(m, n);
+            }
+            nvol_ct_public(key, 32);
+            nvol_ct_public(st, sizeof st);
+            nvol_ct_public(m, n);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -304,6 +350,7 @@ int main(void) {
         poly1305_cases();
         aead_cases();
         aes_cases();
+        gcm_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -314,6 +361,7 @@ int main(void) {
     aead_cases();
     secretbox_cases();
     aes_cases();
+    gcm_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

@@ -5,6 +5,8 @@
   aes_subword(w)       the S-box on each byte of a u32 (FIPS 197's SubWord; byte order does not
                        matter to it): aeskeygenassist on the word broadcast, lane 0
   vmake64x2(lo, hi)    a 16-byte vector of two u64 lanes (lo at the lower address)
+  clmul_XY(a, b)       pclmulqdq with the immediate 0xXY: the 128-bit carry-less product of
+                       a's u64 lane Y and b's u64 lane X (00, 01, 10, 11), for GHASH
   cpu_aes()            runtime: the CPU has AES-NI, PCLMULQDQ and SSSE3
 
 The state's byte r + 4c is row r, column c, as in FIPS 197 section 3.4 and in the oracle
@@ -50,8 +52,29 @@ def _make64x2(c, lo, hi):
     return tuple((lo & ((1 << 64) - 1)).to_bytes(8, "little") + (hi & ((1 << 64) - 1)).to_bytes(8, "little"))
 
 
+CLMUL = {"clmul_00": 0x00, "clmul_01": 0x01, "clmul_10": 0x10, "clmul_11": 0x11}
+
+
+def _clmul64(x, y):
+    r = 0
+    for i in range(64):
+        if y >> i & 1:
+            r ^= x << i
+    return r
+
+
+def _clmul(imm):
+    def f(c, a, b):
+        assert c.nbytes == 16, "clmul: 16-byte vectors only"
+        i, j = 8 * (imm & 1), 8 * (imm >> 4 & 1)
+        x, y = int.from_bytes(bytes(a[i:i + 8]), "little"), int.from_bytes(bytes(b[j:j + 8]), "little")
+        return tuple(_clmul64(x, y).to_bytes(16, "little"))
+    return f
+
+
 def prim_defs(PrimDef):
-    return [
+    return [PrimDef(n, (VEC, VEC), VEC, f"pclmulqdq {i:#04x}: the carry-less product of a's u64 lane "
+                    f"{i & 1} and b's u64 lane {i >> 4}", _clmul(i)) for n, i in CLMUL.items()] + [
         PrimDef("aes_enc", (VEC, VEC), VEC, "one AES round (aesenc): MixColumns(ShiftRows(SubBytes(s))) ^ rk",
                 _per_block(False)),
         PrimDef("aes_enclast", (VEC, VEC), VEC, "the last AES round (aesenclast): ShiftRows(SubBytes(s)) ^ rk",
@@ -70,6 +93,7 @@ def isa_lowerings():
         "aes_subword": "((uint32_t)_mm_cvtsi128_si32(_mm_aeskeygenassist_si128("
                        "_mm_shuffle_epi32(_mm_cvtsi32_si128((int){0}), 0), 0)))",
         "vmake64x2": "_mm_set_epi64x((long long){1}, (long long){0})",
+        **{n: f"_mm_clmulepi64_si128({{0}}, {{1}}, {i:#04x})" for n, i in CLMUL.items()},
     }
     r = {
         "aes_enc": "_mm_aesenc_si128({0}, {1})",
@@ -77,6 +101,7 @@ def isa_lowerings():
         "aes_subword": "(_mm_cvtsi128_si32(_mm_aeskeygenassist_si128::<0>("
                        "_mm_shuffle_epi32::<0>(_mm_cvtsi32_si128({0} as i32)))) as u32)",
         "vmake64x2": "_mm_set_epi64x({1} as i64, {0} as i64)",
+        **{n: f"_mm_clmulepi64_si128::<{i:#04x}>({{0}}, {{1}})" for n, i in CLMUL.items()},
     }
     return {**{("c", k): v for k, v in c.items()}, **{("rust", k): v for k, v in r.items()}}
 
@@ -91,6 +116,8 @@ def odin_lowerings():
         "aes_subword": "intrinsics.simd_extract(transmute(U32x4)nvol_aeskeygenassist("
                        "transmute(U64x2)U32x4({0}), 0), 0)",
         "vmake64x2": "transmute(V16)U64x2{{{0}, {1}}}",
+        **{n: f"transmute(V16)nvol_pclmulqdq(transmute(U64x2){{0}}, transmute(U64x2){{1}}, {i:#04x})"
+           for n, i in CLMUL.items()},
     }
 
 

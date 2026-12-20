@@ -205,6 +205,48 @@ main :: proc() {
 			nvol_ct_public(&c[0], N)
 		}
 	}
+	// AES-GCM: driver.c's cases (seal, verify and open back; a changed tag refused with zeros;
+	// 2 without AES-NI)
+	for bits in ([]int{128, 256}) {
+		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
+			a := n % 40
+			gst: [512]u8
+			giv: [12]u8
+			gad: [40]u8
+			gtag: [16]u8
+			for i in 0 ..< 32 { key[i] = rnd() }
+			for i in 0 ..< 12 { giv[i] = rnd() }
+			for i in 0 ..< a { gad[i] = rnd() }
+			for i in 0 ..< n { m[i] = rnd() }
+			N, A := uint(n), uint(a)
+			nvol_ct_secret(&key[0], 32)
+			nvol_ct_secret(&m[0], N)
+			e := nvol.nvol_aes128gcm_init(&gst[0], &key[0]) if bits == 128 else nvol.nvol_aes256gcm_init(&gst[0], &key[0])
+			seal := nvol.nvol_aes128gcm_encrypt if bits == 128 else nvol.nvol_aes256gcm_encrypt
+			open := nvol.nvol_aes128gcm_decrypt if bits == 128 else nvol.nvol_aes256gcm_decrypt
+			ver := nvol.nvol_aes128gcm_verify if bits == 128 else nvol.nvol_aes256gcm_verify
+			r := seal(&c[0], &gtag[0], &m[0], N, &gad[0], A, &giv[0], &gst[0])
+			nvol_ct_public(&c[0], N)
+			nvol_ct_public(&gtag[0], 16)
+			for bad in 0 ..< 2 {
+				if bad == 1 { gtag[9] ~= 1 }
+				v := ver(&gtag[0], &c[0], N, &gad[0], A, &giv[0], &gst[0])
+				o := open(&d[0], &c[0], N, &gtag[0], &gad[0], A, &giv[0], &gst[0])
+				nvol_ct_public(&v, 4)
+				nvol_ct_public(&o, size_of(o))
+				nvol_ct_public(&d[0], N)
+				nvol_ct_public(&m[0], N)
+				zero := true
+				for i in 0 ..< n { zero &&= d[i] == 0 }
+				ok := avail == 0 ? (e == 2 && r == 2 && v == 2 && o == 2) : bad == 1 ? (e == 0 && r == 0 && v == 0 && o == 1 && zero) : (e == 0 && r == 0 && v == 1 && o == 0 && string(d[:n]) == string(m[:n]))
+				if !ok { failures += 1; fmt.eprintln("FAIL aes-gcm", bits, "n=", n, "bad=", bad, e, r, v, o) }
+				nvol_ct_secret(&m[0], N)
+			}
+			nvol_ct_public(&key[0], 32)
+			nvol_ct_public(&gst[0], 512)
+			nvol_ct_public(&m[0], N)
+		}
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

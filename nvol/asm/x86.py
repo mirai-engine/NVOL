@@ -11,6 +11,7 @@ from .lower import (CC, NEG, Lower, Unsupported, _bit_test, _cmp_width, _const_v
 from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
+from .. import aesni as _aesni
 from .. import lanes as _lanes
 
 # element-wise vector operations: one instruction each (legacy name; VEX adds "v")
@@ -624,6 +625,9 @@ class X86Lower(Lower):
             a = self.gen(e.args[0])
             b = self.gen(e.args[1])
             return self.vop(VBIN[n], a, b)
+        if n in _aesni.CLMUL:              # pclmulqdq a, b, imm (nvol/aesni.py)
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            return self.vop("pclmulqdq", a, b, imm=_aesni.CLMUL[n], w=128)
         if n in ("bmask64x2", "bmask64x4"):
             # one pmovmskb per vector, each shifted to its byte offset in the block and OR'd
             step = 64 // len(e.args)

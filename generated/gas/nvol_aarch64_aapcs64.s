@@ -36488,6 +36488,189 @@ L.nvol_aes_ctr_xor:
 .cfi_endproc
 .size nvol_aes_ctr_xor, .-nvol_aes_ctr_xor
 
+    nop
+    nop
+    nop
+.globl nvol_aes128gcm_init
+.type nvol_aes128gcm_init, %function
+nvol_aes128gcm_init:
+L.nvol_aes128gcm_init:
+.cfi_startproc
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aes128gcm_init, .-nvol_aes128gcm_init
+
+    nop
+    nop
+.globl nvol_aes128gcm_encrypt
+.type nvol_aes128gcm_encrypt, %function
+nvol_aes128gcm_encrypt:
+L.nvol_aes128gcm_encrypt:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x3, x9
+    b.hi .Lnvol_aes128gcm_encrypt.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x5, x9
+    b.lo .Lnvol_aes128gcm_encrypt.L2
+.Lnvol_aes128gcm_encrypt.L4:
+    orr w0, wzr, #1
+    ret
+.Lnvol_aes128gcm_encrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aes128gcm_encrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aes128gcm_encrypt, .-nvol_aes128gcm_encrypt
+
+    nop
+    nop
+.globl nvol_aes128gcm_decrypt
+.type nvol_aes128gcm_decrypt, %function
+nvol_aes128gcm_decrypt:
+L.nvol_aes128gcm_decrypt:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x2, x9
+    b.hi .Lnvol_aes128gcm_decrypt.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x5, x9
+    b.lo .Lnvol_aes128gcm_decrypt.L2
+.Lnvol_aes128gcm_decrypt.L4:
+    movz w9, #0
+    cmp x9, x2
+    b.hs .Lnvol_aes128gcm_decrypt.L6
+    nop
+.Lnvol_aes128gcm_decrypt.L5:
+    strb wzr, [x0, x9]
+    add x9, x9, #1
+    cmp x9, x2
+    b.lo .Lnvol_aes128gcm_decrypt.L5
+.Lnvol_aes128gcm_decrypt.L6:
+    orr w0, wzr, #1
+    ret
+.Lnvol_aes128gcm_decrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aes128gcm_decrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aes128gcm_decrypt, .-nvol_aes128gcm_decrypt
+
+    nop
+    nop
+.globl nvol_aes128gcm_verify
+.type nvol_aes128gcm_verify, %function
+nvol_aes128gcm_verify:
+L.nvol_aes128gcm_verify:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x2, x9
+    b.hi .Lnvol_aes128gcm_verify.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x4, x9
+    b.lo .Lnvol_aes128gcm_verify.L2
+.Lnvol_aes128gcm_verify.L4:
+    movz w0, #0
+    ret
+.Lnvol_aes128gcm_verify.L2:
+    orr w0, wzr, #2
+.Lnvol_aes128gcm_verify.L1:
+    ret
+.cfi_endproc
+.size nvol_aes128gcm_verify, .-nvol_aes128gcm_verify
+
+    nop
+    nop
+.globl nvol_aes256gcm_init
+.type nvol_aes256gcm_init, %function
+nvol_aes256gcm_init:
+L.nvol_aes256gcm_init:
+.cfi_startproc
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aes256gcm_init, .-nvol_aes256gcm_init
+
+    nop
+    nop
+.globl nvol_aes256gcm_encrypt
+.type nvol_aes256gcm_encrypt, %function
+nvol_aes256gcm_encrypt:
+L.nvol_aes256gcm_encrypt:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x3, x9
+    b.hi .Lnvol_aes256gcm_encrypt.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x5, x9
+    b.lo .Lnvol_aes256gcm_encrypt.L2
+.Lnvol_aes256gcm_encrypt.L4:
+    orr w0, wzr, #1
+    ret
+.Lnvol_aes256gcm_encrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aes256gcm_encrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aes256gcm_encrypt, .-nvol_aes256gcm_encrypt
+
+    nop
+    nop
+.globl nvol_aes256gcm_decrypt
+.type nvol_aes256gcm_decrypt, %function
+nvol_aes256gcm_decrypt:
+L.nvol_aes256gcm_decrypt:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x2, x9
+    b.hi .Lnvol_aes256gcm_decrypt.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x5, x9
+    b.lo .Lnvol_aes256gcm_decrypt.L2
+.Lnvol_aes256gcm_decrypt.L4:
+    movz w9, #0
+    cmp x9, x2
+    b.hs .Lnvol_aes256gcm_decrypt.L6
+    nop
+.Lnvol_aes256gcm_decrypt.L5:
+    strb wzr, [x0, x9]
+    add x9, x9, #1
+    cmp x9, x2
+    b.lo .Lnvol_aes256gcm_decrypt.L5
+.Lnvol_aes256gcm_decrypt.L6:
+    orr w0, wzr, #1
+    ret
+.Lnvol_aes256gcm_decrypt.L2:
+    orr w0, wzr, #2
+.Lnvol_aes256gcm_decrypt.L1:
+    ret
+.cfi_endproc
+.size nvol_aes256gcm_decrypt, .-nvol_aes256gcm_decrypt
+
+    nop
+    nop
+.globl nvol_aes256gcm_verify
+.type nvol_aes256gcm_verify, %function
+nvol_aes256gcm_verify:
+L.nvol_aes256gcm_verify:
+.cfi_startproc
+    orr x9, xzr, #68719476704
+    cmp x2, x9
+    b.hi .Lnvol_aes256gcm_verify.L4
+    orr x9, xzr, #2305843009213693952
+    cmp x4, x9
+    b.lo .Lnvol_aes256gcm_verify.L2
+.Lnvol_aes256gcm_verify.L4:
+    movz w0, #0
+    ret
+.Lnvol_aes256gcm_verify.L2:
+    orr w0, wzr, #2
+.Lnvol_aes256gcm_verify.L1:
+    ret
+.cfi_endproc
+.size nvol_aes256gcm_verify, .-nvol_aes256gcm_verify
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy

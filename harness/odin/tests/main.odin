@@ -559,6 +559,7 @@ main :: proc() {
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -572,6 +573,7 @@ main :: proc() {
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -656,6 +658,54 @@ aes_tests :: proc() {
 				check(string(ks[16 * j:16 * j + n]) == string(one[:n]), "aes key stream block", j)
 			}
 		}
+	}
+}
+
+// ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
+// step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without AES-NI
+gcm_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"}
+	WANT_C := [2]string{"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}
+	WANT_T := [2]string{"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"}
+	LONG_T := [2]string{"25d0a1498e9e98324da6a3af7c96553a", "e5d440fa9e82567672190651043bc24d"}
+	for ki in 0..<2 {
+		key: [32]u8
+		st: [512]u8
+		m, c, d, wc: [60]u8
+		ad: [20]u8
+		iv: [12]u8
+		tag, wt: [16]u8
+		hx(KEYS[ki], key[:])
+		hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", m[:])
+		hx("feedfacedeadbeeffeedfacedeadbeefabaddad2", ad[:])
+		hx("cafebabefacedbaddecaf888", iv[:])
+		hx(WANT_C[ki], wc[:])
+		hx(WANT_T[ki], wt[:])
+		e := nvol.nvol_aes128gcm_init(&st[0], &key[0]) if ki == 0 else nvol.nvol_aes256gcm_init(&st[0], &key[0])
+		seal := nvol.nvol_aes128gcm_encrypt if ki == 0 else nvol.nvol_aes256gcm_encrypt
+		open := nvol.nvol_aes128gcm_decrypt if ki == 0 else nvol.nvol_aes256gcm_decrypt
+		r := seal(&c[0], &tag[0], &m[0], 60, &ad[0], 20, &iv[0], &st[0])
+		if avail == 0 {
+			check(e == 2 && r == 2, "aes-gcm unavailable", ki)
+			for b in c { check(b == 0, "aes-gcm unavailable wrote", ki) }
+			continue
+		}
+		check(e == 0 && r == 0 && c == wc && tag == wt, "aes-gcm known answer", ki)
+		for &b in d { b = 0x55 }
+		check(open(&d[0], &c[0], 60, &tag[0], &ad[0], 20, &iv[0], &st[0]) == 0 && d == m, "aes-gcm open", ki)
+		tag[5] ~= 4
+		check(open(&d[0], &c[0], 60, &tag[0], &ad[0], 20, &iv[0], &st[0]) == 1, "aes-gcm open bad", ki)
+		for b in d { check(b == 0, "aes-gcm open bad left plaintext", ki) }
+		lm, lc: [300]u8
+		la: [20]u8
+		for i in 0..<300 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<20 { la[i] = u8(i * 5 + 1) }
+		for i in 0..<12 { iv[i] = u8(i) }
+		for i in 0..<32 { key[i] = u8(i) }
+		if ki == 0 { _ = nvol.nvol_aes128gcm_init(&st[0], &key[0]) } else { _ = nvol.nvol_aes256gcm_init(&st[0], &key[0]) }
+		hx(LONG_T[ki], wt[:])
+		check(seal(&lc[0], &tag[0], &lm[0], 300, &la[0], 20, &iv[0], &st[0]) == 0 && tag == wt, "aes-gcm 300 bytes", ki)
 	}
 }
 

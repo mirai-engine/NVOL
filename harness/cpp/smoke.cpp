@@ -284,6 +284,45 @@ static void aes() {
     }
 }
 
+// AES-GCM through the C++ header: the GCM paper's test cases 4 and 16, a 300-byte text across
+// the 8-block GHASH step (tag from the oracle), the round trip and a changed tag
+static void aes_gcm() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"};
+    const char *wc[2] = {"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}, *wt[2] = {"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"};
+    const char *lt[2] = {"25d0a1498e9e98324da6a3af7c96553a", "e5d440fa9e82567672190651043bc24d"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto key = hx(keys[ki]), m = hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"), ad = hx("feedfacedeadbeeffeedfacedeadbeefabaddad2"), iv = hx("cafebabefacedbaddecaf888");
+        std::vector<std::uint8_t> st(512, 0), c(m.size(), 0), d(m.size(), 0x55);
+        std::uint8_t tag[16] = {};
+        auto init = ki ? nvol_aes256gcm_init : nvol_aes128gcm_init;
+        auto seal = ki ? nvol_aes256gcm_encrypt : nvol_aes128gcm_encrypt;
+        auto open = ki ? nvol_aes256gcm_decrypt : nvol_aes128gcm_decrypt;
+        std::size_t e = init(st.data(), key.data());
+        std::size_t r = seal(c.data(), tag, m.data(), m.size(), ad.data(), ad.size(), iv.data(), st.data());
+        if (!avail) {
+            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+            continue;
+        }
+        auto want_c = hx(wc[ki]), want_t = hx(wt[ki]);
+        assert(e == 0 && r == 0 && c == want_c && std::equal(tag, tag + 16, want_t.begin()));
+        assert(open(d.data(), c.data(), c.size(), tag, ad.data(), ad.size(), iv.data(), st.data()) == 0 && d == m);
+        tag[5] ^= 4;
+        assert(open(d.data(), c.data(), c.size(), tag, ad.data(), ad.size(), iv.data(), st.data()) == 1);
+        assert(std::all_of(d.begin(), d.end(), [](std::uint8_t b) { return b == 0; }));
+        std::vector<std::uint8_t> lm(300), lc(300), la(20), liv(12), lk(32);
+        for (int i = 0; i < 300; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 20; i++) la[i] = std::uint8_t(i * 5 + 1);
+        for (int i = 0; i < 12; i++) liv[i] = std::uint8_t(i);
+        for (int i = 0; i < 32; i++) lk[i] = std::uint8_t(i);
+        init(st.data(), lk.data());
+        auto want_l = hx(lt[ki]);
+        assert(seal(lc.data(), tag, lm.data(), 300, la.data(), 20, liv.data(), st.data()) == 0);
+        assert(std::equal(tag, tag + 16, want_l.begin()));
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -371,6 +410,7 @@ static void all() {
     poly1305();
     aead();
     aes();
+    aes_gcm();
     secretbox();
     byteset();
 }

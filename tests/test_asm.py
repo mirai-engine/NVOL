@@ -453,7 +453,7 @@ def _gen(rng, name, maxlen):
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
           "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox",
-          "nvol_aes")
+          "nvol_aes", "nvol_gcm")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
@@ -513,9 +513,17 @@ def _crypto(rng, c, name, maxlen):
                 tag = _bytes(rng, 16, list(range(256)))
                 if name.startswith("nvol_secretbox") and rng.random() < 0.5:
                     tag = oc.secretbox_seal(key, nonce, data)[1]
+                elif "gcm" in name and rng.random() < 0.5:
+                    w, h, j0 = oc._gcm_setup(_gcm_key(name, key), nonce[:12], 16)
+                    tag = oc._gcm_tag(w, h, j0, ad, data, 16)
                 elif rng.random() < 0.5:
                     tag = _tag_of("xchacha" in name, key, nonce, ad, data)
                 args.append(_ptr(c.region(tag), 0))
+        elif k == "st" and "gcm" in name:
+            st = _bytes(rng, 512, list(range(256))) if p.ty is ir.MPTR else _gcm_state(_gcm_key(name, key))
+            args.append(_ptr(c.region(st), 0))
+        elif k == "iv":
+            args.append(_ptr(c.region(nonce[:12]), 0))
         elif k == "st":
             args.append(_ptr(c.region(_poly_state(rng, key)), 0))
         elif k == "counter":
@@ -525,7 +533,7 @@ def _crypto(rng, c, name, maxlen):
         elif k == "mode":
             args.append(rng.choice(_SALSA_MODES if name.startswith("nvol_salsa") else _MODES))
         elif k == "rounds":
-            args.append(rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
+            args.append(14 if name.startswith("nvol_gcm") else rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
                         else rng.choice([8, 12, 20, 20, 20, 0, 7]))
         elif k == "rk":         # AES round keys: expanded from the key half the time
             if p.ty is ir.MPTR:
@@ -551,6 +559,26 @@ def _crypto(rng, c, name, maxlen):
     if not c.regions:           # nvol_aes_available: no buffer, but _run maps the first region
         c.region(bytes(16))
     return c, args
+
+
+def _gcm_key(name, key):
+    """The key a GCM function is given: AES-128 for nvol_aes128gcm_*, else AES-256 (the cores
+    run with rounds 14)."""
+    return key[:16] if "128" in name else key
+
+
+def _gcm_state(key):
+    """nvol_aes*gcm_init's state, from the oracle: the round keys, H^1..H^8 byte-reversed, and
+    their Karatsuba halves (lo ^ hi, then hi ^ lo)."""
+    w = oc.key_expansion(key)
+    h = int.from_bytes(oc.cipher(bytes(16), w), "big")
+    hp, t, kk = h, b"", b""
+    for _ in range(8):
+        r = hp.to_bytes(16, "big")[::-1]
+        t += r
+        kk += bytes(a ^ b for a, b in zip(r, r[8:] + r[:8]))
+        hp = oc.gf128_mul(hp, h)
+    return b"".join(x.to_bytes(4, "big") for x in w).ljust(240, b"\0") + t + kk + bytes(16)
 
 
 def _tag_of(x, key, nonce, ad, ct):

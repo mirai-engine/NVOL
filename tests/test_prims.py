@@ -44,7 +44,7 @@ STORES = {"ssse3": ["store32"], "avx2": []}
 # IR helpers of nvol.isa, not primitives: t_<isa>_prefix_xor (the shift/xor steps without PCLMUL)
 HELPERS = {"ssse3": ["prefix_xor"], "avx2": []}
 # AES-NI (nvol/aesni.py): two vectors to one, a u32 to a u32, two u64 to a vector
-AES_VEC = ["aes_enc", "aes_enclast"]
+AES_VEC = ["aes_enc", "aes_enclast", "clmul_00", "clmul_01", "clmul_10", "clmul_11"]
 
 
 def _lane_names(isa):
