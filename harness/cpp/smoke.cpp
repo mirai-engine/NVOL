@@ -392,6 +392,33 @@ static void aegis() {
     }
 }
 
+// BLAKE3 through the C++ header: test_vectors.json's lengths 0, 1025 and 31744 in the three
+// modes (the first 32 bytes), whole and fed 100 bytes at a time
+static void blake3() {
+    using namespace nvol::raw;
+    struct V { std::size_t n; const char *h, *k, *d; };
+    const V vs[] = {
+        {0, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d"},
+        {1025, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb"},
+        {31744, "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e"}};
+    const std::string key = "whats the Elvish word for friend", ctx = "BLAKE3 2019-12-27 16:29:52 test vectors context";
+    for (const V &v : vs) {
+        std::vector<std::uint8_t> data(v.n);
+        for (std::size_t i = 0; i < v.n; i++) data[i] = std::uint8_t(i % 251);
+        for (int mode = 0; mode < 3; mode++) {
+            for (std::size_t step : {v.n, std::size_t(100)}) {
+                std::vector<std::uint8_t> st(2176), out(32);
+                if (mode == 0) nvol_blake3_init(st.data());
+                else if (mode == 1) nvol_blake3_init_keyed(st.data(), reinterpret_cast<const std::uint8_t *>(key.data()));
+                else nvol_blake3_init_derive_key(st.data(), reinterpret_cast<const std::uint8_t *>(ctx.data()), ctx.size());
+                for (std::size_t at = 0; at < v.n; at += step) nvol_blake3_update(st.data(), data.data() + at, std::min(step, v.n - at));
+                nvol_blake3_finalize(st.data(), out.data(), 32);
+                assert(out == hx(mode == 0 ? v.h : mode == 1 ? v.k : v.d));
+            }
+        }
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -482,6 +509,7 @@ static void all() {
     aes_gcm();
     aes_xts();
     aegis();
+    blake3();
     secretbox();
     byteset();
 }

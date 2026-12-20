@@ -182,6 +182,16 @@ NVOL_API size_t nvol_aegis128l_decrypt(uint8_t *m, const uint8_t *c, size_t clen
 NVOL_API size_t nvol_aegis256_encrypt(uint8_t *c, uint8_t *tag, uint32_t taglen, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 /* AEGIS256: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI. */
 NVOL_API size_t nvol_aegis256_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, uint32_t taglen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* st[0..2176) = a BLAKE3 hasher in the hash mode. Returns 0. */
+NVOL_API uint32_t nvol_blake3_init(uint8_t *st);
+/* st[0..2176) = a BLAKE3 hasher in the keyed_hash mode, key[0..32). Returns 0. */
+NVOL_API uint32_t nvol_blake3_init_keyed(uint8_t *st, const uint8_t *key);
+/* Hashes inp[0..len) into the BLAKE3 hasher st (any lengths, any number of calls). Returns 0. */
+NVOL_API uint32_t nvol_blake3_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE3 output of everything hashed into st (the root's extendable output, from its first byte). The state is consumed: init it again before reuse. Returns 0. */
+NVOL_API uint32_t nvol_blake3_finalize(uint8_t *st, uint8_t *out, size_t outlen);
+/* st[0..2176) = a BLAKE3 hasher in the derive_key mode: the context string ctx[0..ctxlen) is hashed first (its 32-byte hash is the key); the key material then goes through nvol_blake3_update. Returns 0. */
+NVOL_API uint32_t nvol_blake3_init_derive_key(uint8_t *st, const uint8_t *ctx, size_t ctxlen);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

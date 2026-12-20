@@ -897,6 +897,38 @@ mod tests {
         }
     }) }
 
+    // ---- BLAKE3: test_vectors.json's lengths 0, 1025 and 31744 in the three modes (the first 32
+    // bytes), whole and fed 100 bytes at a time
+    fn blake3(mode: u32, data: &[u8], step: usize) -> [u8; 32] {
+        let mut st = vec![0u8; 2176];
+        let (key, ctx) = (b"whats the Elvish word for friend", b"BLAKE3 2019-12-27 16:29:52 test vectors context");
+        unsafe {
+            match mode {
+                0 => raw::nvol_blake3_init(st.as_mut_ptr()),
+                1 => raw::nvol_blake3_init_keyed(st.as_mut_ptr(), key.as_ptr()),
+                _ => raw::nvol_blake3_init_derive_key(st.as_mut_ptr(), ctx.as_ptr(), ctx.len()),
+            };
+            for piece in data.chunks(step.max(1)) { raw::nvol_blake3_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+            let mut out = [0u8; 32];
+            raw::nvol_blake3_finalize(st.as_mut_ptr(), out.as_mut_ptr(), 32);
+            out
+        }
+    }
+
+    #[test]
+    fn blake3_vectors() { paths(|| {
+        for (n, h, k, d) in [(0usize, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d"),
+            (1025usize, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb"),
+            (31744usize, "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e")] {
+            let data: Vec<u8> = (0..n).map(|i| (i % 251) as u8).collect();
+            for step in [n, 100] {
+                assert_eq!(&blake3(0, &data, step)[..], &hx(h)[..], "blake3 n={n} step={step}");
+                assert_eq!(&blake3(1, &data, step)[..], &hx(k)[..], "blake3 keyed n={n} step={step}");
+                assert_eq!(&blake3(2, &data, step)[..], &hx(d)[..], "blake3 derive_key n={n} step={step}");
+            }
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

@@ -562,6 +562,7 @@ main :: proc() {
 			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+			blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -578,6 +579,7 @@ main :: proc() {
 		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
 		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 		aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+		blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -801,6 +803,38 @@ aegis_tests :: proc() {
 		for i in 0..<32 { key[i] = u8(i * 11 + 5); nonce[i] = u8(i) }
 		hx(LONG[ai], lw[:])
 		check(seal(&lc[0], &lt[0], 32, &lm[0], 150, &la[0], 20, &nonce[0], &key[0]) == 0 && lt == lw, "aegis 150 bytes", ai)
+	}
+}
+
+// ---- BLAKE3: test_vectors.json's lengths 0, 1025 and 31744 in the three modes (the first 32
+// bytes), whole and fed 100 bytes at a time
+blake3_tests :: proc() {
+	NS := [3]int{0, 1025, 31744}
+	WANT := [3][3]string{{"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47"}, {"92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419"}, {"2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e"}}
+	kb: [32]u8
+	cb: [64]u8
+	copy(kb[:], "whats the Elvish word for friend")
+	ctxlen := copy(cb[:], "BLAKE3 2019-12-27 16:29:52 test vectors context")
+	data: [31744]u8
+	for i in 0..<len(data) { data[i] = u8(i % 251) }
+	st: [2176]u8
+	for n, vi in NS {
+		for mode in 0..<3 {
+			for step in ([]int{n, 100}) {
+				switch mode {
+				case 0: _ = nvol.nvol_blake3_init(&st[0])
+				case 1: _ = nvol.nvol_blake3_init_keyed(&st[0], &kb[0])
+				case: _ = nvol.nvol_blake3_init_derive_key(&st[0], &cb[0], uint(ctxlen))
+				}
+				for at := 0; at < n; at += max(step, 1) {
+					_ = nvol.nvol_blake3_update(&st[0], &data[at], uint(min(max(step, 1), n - at)))
+				}
+				out, want: [32]u8
+				_ = nvol.nvol_blake3_finalize(&st[0], &out[0], 32)
+				hx(WANT[mode][vi], want[:])
+				check(out == want, "blake3", n, mode, step)
+			}
+		}
 	}
 }
 

@@ -404,6 +404,32 @@ static void aegis_cases(void) {
     }
 }
 
+/* BLAKE3 (nvol/kernels/blake3.py): the key and the data secret. keyed_hash whole and fed in
+ * pieces of 100 bytes gives the same 64 bytes. */
+static void blake3_cases(void) {
+    static const size_t lens[] = {0, 1, 64, 65, 1024, 1025, 4097, 9 * 1024 + 5};
+    static uint8_t key[32], m[9 * 1024 + 8], st[2176], a[64], b[64];
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        nvol_blake3_init_keyed(st, key);
+        nvol_blake3_update(st, m, n);
+        nvol_blake3_finalize(st, a, 64);
+        nvol_blake3_init_keyed(st, key);
+        for (size_t at = 0; at < n; at += 100) nvol_blake3_update(st, m + at, n - at < 100 ? n - at : 100);
+        nvol_blake3_finalize(st, b, 64);
+        nvol_ct_public(a, 64);
+        nvol_ct_public(b, 64);
+        CHECK(!memcmp(a, b, 64), "blake3 n=%zu: whole and split differ", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+        nvol_ct_public(st, sizeof st);
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -419,6 +445,7 @@ int main(void) {
         gcm_cases();
         xts_cases();
         aegis_cases();
+        blake3_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -432,6 +459,7 @@ int main(void) {
     gcm_cases();
     xts_cases();
     aegis_cases();
+    blake3_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

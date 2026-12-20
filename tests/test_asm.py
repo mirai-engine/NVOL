@@ -446,6 +446,8 @@ def _gen(rng, name, maxlen):
         if "copy" in name:
             args.append(_ptr(c.region(bytes(len(hay))), 0))
         return c, args
+    if name.startswith("nvol_blake3"):
+        return _blake3(rng, c, name)
     if name.startswith(CRYPTO):
         return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
@@ -456,6 +458,71 @@ CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_
           "nvol_aes", "nvol_gcm", "nvol_xts", "nvol_aegis")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
+
+
+def _blake3_state(rng):
+    """A BLAKE3 hasher as init and update leave it (the interpreter's): a random mode and
+    up to 12 chunks already hashed, so that the buffer, the counters and the stack vary."""
+    from nvol.kernels.blake3 import STATE
+    ST, IN, K = 0x100000, 0x200000, 0x300000
+    n = rng.choice([0, 1, 63, 64, 65, 1024, 1025, 3000, 12 * 1024 + 7])
+    mem = Memory(bytes(STATE), ST)
+    mem.add(_bytes(rng, max(n, 1), list(range(256))), IN)
+    mem.add(_bytes(rng, 32, list(range(256))), K)
+    it = Interpreter(MOD, mem, {})
+    mode = rng.randrange(3)
+    if mode == 0:
+        it.call("nvol_blake3_init", [ST])
+    elif mode == 1:
+        it.call("nvol_blake3_init_keyed", [ST, K])
+    else:
+        it.call("nvol_blake3_init_derive_key", [ST, K, 20])
+    it.call("nvol_blake3_update", [ST, IN, n])
+    return mem.region(ST)
+
+
+def _blake3(rng, c, name):
+    """(Case, args) for the BLAKE3 family, by parameter name."""
+    f = MOD.fn(name)
+    nchunks = rng.choice([0, 1, 3, 4, 5, 8, 9])
+    n = rng.choice([0, 1, 63, 64, 65, 1023, 1024, 1025, 2049, rng.randrange(0, 5000)])
+    outlen = rng.choice([0, 1, 32, 64, 65, 131])
+    args = []
+    for p in f.params:
+        k = p.name
+        if k == "st":
+            args.append(_ptr(c.region(_blake3_state(rng)), 0))
+        elif k == "out":
+            size = {"nvol_blake3_compress": 32, "nvol_blake3_compress_xof": 64}.get(name, outlen)
+            size = 32 * nchunks if "many" in name else size
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k == "inp":
+            size = 1024 * nchunks if "many" in name else n
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k in ("cv", "key"):
+            args.append(_ptr(c.region(_bytes(rng, 32, list(range(256)))), 0))
+        elif k == "block":
+            args.append(_ptr(c.region(_bytes(rng, 64, list(range(256)))), 0))
+        elif k == "ctx":
+            args.append(_ptr(c.region(_bytes(rng, 40, list(range(256)))), 0))
+        elif k == "ctxlen":
+            args.append(rng.randrange(41))
+        elif k == "blen":
+            args.append(rng.randrange(65))
+        elif k == "flags":
+            args.append(rng.randrange(128))
+        elif k in ("counter", "total", "index"):
+            args.append(rng.choice([0, 1, 7, rng.randrange(1 << 32), (1 << 32) - rng.randrange(1, 9),
+                                    rng.randrange(1 << 64)]))
+        elif k == "n":
+            args.append(nchunks)
+        elif k == "len_":
+            args.append(n)
+        elif k == "outlen":
+            args.append(outlen)
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    return c, args
 
 
 def _poly_state(rng, key):
@@ -651,7 +718,7 @@ VECTOR = [f.name for f in MOD.functions if f.isa and _tested(f)]
 
 
 def _cases(lib, name, maxlen, cases=CASES):
-    if name.startswith(CRYPTO):
+    if name.startswith(CRYPTO) or name.startswith("nvol_blake3"):
         cases = 24          # up to 700 bytes each: slow under the interpreter
     rng = random.Random(zlib.crc32(name.encode()))
     ran = 0

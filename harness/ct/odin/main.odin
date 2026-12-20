@@ -310,6 +310,29 @@ main :: proc() {
 			nvol_ct_public(&m[0], N)
 		}
 	}
+	// BLAKE3: driver.c's cases (keyed_hash of secret data, whole against fed 100 bytes at a time)
+	for n in ([]int{0, 1, 64, 65, 1024, 1025}) {
+		bkey: [32]u8
+		bst: [2176]u8
+		ba, bb: [64]u8
+		for i in 0 ..< 32 { bkey[i] = rnd() }
+		for i in 0 ..< n { m[i] = rnd() }
+		N := uint(n)
+		nvol_ct_secret(&bkey[0], 32)
+		nvol_ct_secret(&m[0], N)
+		_ = nvol.nvol_blake3_init_keyed(&bst[0], &bkey[0])
+		_ = nvol.nvol_blake3_update(&bst[0], &m[0], N)
+		_ = nvol.nvol_blake3_finalize(&bst[0], &ba[0], 64)
+		_ = nvol.nvol_blake3_init_keyed(&bst[0], &bkey[0])
+		for at := 0; at < n; at += 100 { _ = nvol.nvol_blake3_update(&bst[0], &m[at], uint(min(100, n - at))) }
+		_ = nvol.nvol_blake3_finalize(&bst[0], &bb[0], 64)
+		nvol_ct_public(&ba[0], 64)
+		nvol_ct_public(&bb[0], 64)
+		if ba != bb { failures += 1; fmt.eprintln("FAIL blake3 n=", n, ": whole and split differ") }
+		nvol_ct_public(&bkey[0], 32)
+		nvol_ct_public(&m[0], N)
+		nvol_ct_public(&bst[0], 2176)
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

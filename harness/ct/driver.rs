@@ -316,6 +316,29 @@ fn main() {
             }
         }
     }
+    // BLAKE3: driver.c's cases (keyed_hash of secret data, whole against fed 100 bytes at a time)
+    for &n in &[0usize, 1, 64, 65, 1024, 1025, 4097, 9 * 1024 + 5] {
+        let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+        let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+        let (mut st, mut a, mut b) = (vec![0u8; 2176], [0u8; 64], [0u8; 64]);
+        unsafe {
+            nvol_ct_secret(key.as_ptr(), 32);
+            nvol_ct_secret(m.as_ptr(), n);
+            nvol_blake3_init_keyed(st.as_mut_ptr(), key.as_ptr());
+            nvol_blake3_update(st.as_mut_ptr(), m.as_ptr(), n);
+            nvol_blake3_finalize(st.as_mut_ptr(), a.as_mut_ptr(), 64);
+            nvol_blake3_init_keyed(st.as_mut_ptr(), key.as_ptr());
+            let mut at = 0;
+            while at < n { let k = (n - at).min(100); nvol_blake3_update(st.as_mut_ptr(), m.as_ptr().add(at), k); at += k; }
+            nvol_blake3_finalize(st.as_mut_ptr(), b.as_mut_ptr(), 64);
+            nvol_ct_public(a.as_ptr(), 64);
+            nvol_ct_public(b.as_ptr(), 64);
+            if a != b { failures += 1; eprintln!("FAIL blake3 n={n}: whole and split differ"); }
+            nvol_ct_public(key.as_ptr(), 32);
+            nvol_ct_public(m.as_ptr(), n);
+            nvol_ct_public(st.as_ptr(), 2176);
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

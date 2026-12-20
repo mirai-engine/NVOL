@@ -76,8 +76,8 @@ section below.
    - C6: GHASH and AES-GCM done but for the measurement.
    - C7: AES-XTS done but for the measurement.
    - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
-   - C9 BLAKE3;
-     C9b BLAKE2b/2s; C10 parity, docs and close.
+   - C9: BLAKE3 done but for the measurement.
+   - C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
    merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
@@ -1057,7 +1057,16 @@ mostly new primitives, in the current style (each primitive names its lane width
   (`tests/test_aegis.py`), test_asm, every harness and the three constant-time layers. Open:
   the measurement against libsodium's AES-NI AEGIS (an idle i5-7400); the ARMv8 form with C5b.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
-  the chunk and tree glue, keyed, `derive_key` and XOF.
+  the chunk and tree glue, keyed, `derive_key` and XOF. **Done 2026-12-20, but for the
+  measurement** (`nvol/kernels/blake3.py`): the compressions (the schedule folded into the
+  unrolled rounds), `nvol_blake3_many` (SSE2 and SSSE3 4-way, since SSE4.1's blends are not
+  needed by this layout; AVX2 8-way; NEON 4-way; an ifunc), the hasher (`init`, `init_keyed`,
+  `init_derive_key`, `update`, `finalize` with any output length) with the reference's lazy
+  merge. Tested against test_vectors.json and the oracle (`tests/test_blake3.py`), test_asm,
+  every harness and the constant-time layers (the hasher itself is not marked: its control
+  flow depends only on lengths). Open: the measurement against the BLAKE3 crate's C/asm (an
+  idle i5-7400), and parent nodes through hash_many (the reference compresses whole subtrees
+  wide; NVOL merges parents one at a time) if the measurement asks for it.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
   (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
