@@ -88,7 +88,8 @@ changed_steps() {
     files+=$'\n'$(git ls-files --others --exclude-standard) || return 1
     for f in $(echo "$files" | sort -u); do
         case $f in
-            nvol/*)                              out+=" check pytest c-clang c-msvc asm-a64 ct" ;;
+            # odin, odin-a64: tests/odin_prims.py prints its functions with nvol's Odin backend
+            nvol/*)                              out+=" check pytest c-clang c-msvc asm-a64 ct odin odin-a64" ;;
             generated/c/*)                       out+=" pytest c-clang c-msvc cpp-a64 asm-a64 ct" ;;
             generated/cpp/*)                     out+=" pytest cpp cpp-a64 ct" ;;
             generated/rust/*)                    out+=" pytest rust rust-a64 ct" ;;
@@ -97,6 +98,8 @@ changed_steps() {
             generated/gas/nvol.c|generated/gas/nvol.h)  out+=" pytest asm asm-sysv asm-a64 ct" ;;
             generated/gas/*aarch64*)             out+=" pytest asm-a64" ;;
             generated/nasm/*|generated/masm/*|generated/gas/*)  out+=" asm asm-sysv pytest ct" ;;
+            tests/odin_prims.py|tests/test_prims.py)
+                                                 out+=" pytest c-clang c-msvc asm-sysv asm-a64 ct odin odin-a64" ;;
             tests/*)                             out+=" pytest c-clang c-msvc asm-sysv asm-a64 ct" ;;
             harness/rust/*|harness/run-aarch64.sh)  out+=" rust rust-a64" ;;
             harness/odin/*)                      out+=" odin odin-a64" ;;
@@ -266,11 +269,16 @@ c_msvc() {
 }
 # -o:speed and -o:none: at -o:none Odin inlines nothing, so a value crossing a #force_inline
 # proc is really passed (audit A3, A15: a downstream -debug build is -o:none)
+# then the Odin lowerings, primitive by primitive, against the interpreter (tests/odin_prims.py,
+# audit A16), at the same two levels
 odin_native() {
-    local o
+    local o P
+    P=$(mktemp -d) && "$PY" "$ROOT/tests/odin_prims.py" "$P" || return 1
+    P=$(cygpath -m "$P" 2>/dev/null || echo "$P")
     for o in speed none; do
         echo "--- odin -o:$o"
         odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:$o || return 1
+        (cd "$P" && odin run main -collection:prims="$P" -o:$o) || return 1
     done
 }
 odin_a64() { need_qemu && bash "$ROOT/harness/odin/run-aarch64.sh"; }

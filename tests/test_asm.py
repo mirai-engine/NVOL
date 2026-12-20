@@ -86,25 +86,7 @@ def test_every_function_tested():
     assert not missing, missing
 
 
-# the NEON primitives (NEON is the baseline of aarch64: every one runs)
-NEON_VEC = ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshuffle", "shin1", "shin2",
-            "shin3", "sad0", "vadd64", "vnib_hi", "msb_lanes"]
-NEON_SCALAR = ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1", "hsum64"]
-
-
-def _neon_prims():
-    mod = ir.Module("prims")
-    mod.functions += [test_prims._fn_vec("neon", n) for n in NEON_VEC]
-    mod.functions += [test_prims._fn_scalar("neon", n) for n in NEON_SCALAR]
-    mod.functions.append(test_prims._fn_block("neon", "bmask64x4"))
-    mod.functions.append(test_prims._fn_u64("neon", "popcnt64"))
-    mod.functions.append(test_prims._fn_store32("neon"))
-    mod.functions.append(test_prims._fn_prefix_xor("neon"))
-    mod.functions += test_prims._lane_functions("neon")
-    return mod
-
-
-PRIMS = _neon_prims() if A64 else test_prims._module()
+PRIMS = test_prims.neon_module() if A64 else test_prims._module()
 
 
 # every syntax of this ABI: an assembler missing is a skip in `tools` (a failure under

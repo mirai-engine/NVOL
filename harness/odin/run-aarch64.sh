@@ -16,11 +16,19 @@ CB=$(command ls "$T"/aarch64-unknown-linux-musl/lib/libcompiler_builtins-*.rlib 
     -build-mode:obj -o:speed -out:"$OUT/tests.o"
 "$LLD" -flavor gnu -static -o "$OUT/tests" "$SC/crt1.o" "$SC/crti.o" "$SC/crtbegin.o" "$OUT/tests.o" \
     --start-group "$SC/libc.a" "$CB" --end-group "$SC/crtend.o" "$SC/crtn.o"
+# the Odin lowerings, primitive by primitive, against the interpreter (tests/odin_prims.py, audit A16)
+"${PY:-python3}" "$ROOT/tests/odin_prims.py" "$OUT/prims"
+P=$(cygpath -m "$OUT/prims" 2>/dev/null || echo "$OUT/prims")
+"$ODIN" build "$P/main" -collection:prims="$P" -target:linux_arm64 -build-mode:obj -o:speed -out:"$OUT/prims.o"
+"$LLD" -flavor gnu -static -o "$OUT/prims-a64" "$SC/crt1.o" "$SC/crti.o" "$SC/crtbegin.o" "$OUT/prims.o" \
+    --start-group "$SC/libc.a" "$CB" --end-group "$SC/crtend.o" "$SC/crtn.o"
 QEMU=${QEMU:-qemu-aarch64}
-if [[ "$QEMU" == wsl* ]]; then
-    win=$(cygpath -w "$OUT/tests" 2>/dev/null || echo "$OUT/tests")
-    path=$(echo "$win" | sed -E 's#^([A-Za-z]):#/mnt/\L\1#; s#\\#/#g')
-    MSYS_NO_PATHCONV=1 $QEMU "$path"
-else
-    $QEMU "$OUT/tests"
-fi
+for t in tests prims-a64; do
+    if [[ "$QEMU" == wsl* ]]; then
+        win=$(cygpath -w "$OUT/$t" 2>/dev/null || echo "$OUT/$t")
+        path=$(echo "$win" | sed -E 's#^([A-Za-z]):#/mnt/\L\1#; s#\\#/#g')
+        MSYS_NO_PATHCONV=1 $QEMU "$path"
+    else
+        $QEMU "$OUT/$t"
+    fi
+done

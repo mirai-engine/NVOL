@@ -33,7 +33,7 @@ if [ $# -eq 0 ]; then
     $NVOL_A64_CC -fuse-ld=lld -O2 -fPIC -Wall -Wextra -Werror -std=c99 -shared -DNVOL_TESTING \
         -o "$W/libnvol_a64.so" generated/gas/nvol.c "$W/kernels.o"
     qemu-aarch64 -L "$R" "$R/usr/bin/python3" harness/asm/smoke.py "$W/libnvol_a64.so"
-    set -- tests/test_asm.py tests/test_differential.py tests/test_byteset.py \
+    set -- tests/test_asm.py tests/test_prims.py tests/test_differential.py tests/test_byteset.py \
         tests/test_memmem.py tests/test_teddy.py tests/test_chacha.py tests/test_poly1305.py \
         tests/test_aead.py tests/test_ct.py
 fi

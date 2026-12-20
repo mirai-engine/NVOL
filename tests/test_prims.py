@@ -1,5 +1,7 @@
 """Per-primitive lowering tests (PENDING 2.3): each vector primitive's C lowering
-against its reference semantics in nvol.primitives, on random vectors.
+against its reference semantics in nvol.primitives, on random vectors: the x86 ISAs natively,
+NEON under QEMU (NVOL_ARCH=aarch64, harness/asm/run-a64.sh; audit A16). The Odin lowerings of
+the same functions: tests/odin_prims.py, in verify's odin and odin-a64 steps.
 
 For every (isa, prim) a tiny IR function loads its operands from `in`, applies
 the primitive and stores the result to `out`; it runs both in the interpreter
@@ -12,7 +14,7 @@ import sys
 
 import pytest
 
-from conftest import _cc
+from conftest import A64, A64_CC, _cc
 from nvol import ir
 from nvol.backends import c as c_backend
 from nvol.interp import Interpreter, Memory
@@ -248,6 +250,38 @@ def _module():
     return mod
 
 
+# the NEON primitives (NEON is the baseline of aarch64: every one runs)
+NEON_VEC = ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshuffle", "shin1", "shin2",
+            "shin3", "sad0", "vadd64", "vnib_hi", "msb_lanes"]
+NEON_SCALAR = ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1", "hsum64"]
+
+
+def neon_module():
+    mod = ir.Module("prims")
+    mod.functions += [_fn_vec("neon", n) for n in NEON_VEC]
+    mod.functions += [_fn_scalar("neon", n) for n in NEON_SCALAR]
+    mod.functions.append(_fn_block("neon", "bmask64x4"))
+    mod.functions.append(_fn_u64("neon", "popcnt64"))
+    mod.functions.append(_fn_store32("neon"))
+    mod.functions.append(_fn_prefix_xor("neon"))
+    mod.functions += _lane_functions("neon")
+    return mod
+
+
+# u32 -> usize on NEON too (first/last_offset need a nonzero input): not in neon_module, whose
+# assembly cases (test_asm) draw no nonzero inputs
+NEON_U32 = ["first_offset", "last_offset", "popcnt"]
+
+
+def a64_module():
+    """What test_prims compiles under NVOL_ARCH=aarch64: the NEON functions and the u32 ones."""
+    mod = neon_module()
+    mod.functions += [_fn_u32("neon", n) for n in NEON_U32]
+    mod.arch = "aarch64"
+    return mod
+
+
+
 # prims_cpu_has("avx2"): the compiler's own CPU check, built into the test library
 CPU_C = """#include <string.h>
 #ifdef _WIN32
@@ -263,23 +297,26 @@ int prims_cpu_has(const char *isa) {
     return 0;
 }
 """
+CPU_C_A64 = """#include <string.h>
+int prims_cpu_has(const char *isa) { return !strcmp(isa, "neon"); }    /* the aarch64 baseline */
+"""
 
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
-    mod = _module()
+    mod = a64_module() if A64 else _module()
     d = tmp_path_factory.mktemp("prims")
     for name, text in c_backend.generate(mod, "c").items():
         (d / name).write_text(text, encoding="utf-8")
     # what this CPU runs, asked of the compiler's own check (the test runs the lowerings
     # natively, so an ISA the CPU lacks is skipped, not failed)
-    (d / "cpu.c").write_text(CPU_C, encoding="utf-8")
-    cc = _cc()
-    if not cc:
+    (d / "cpu.c").write_text(CPU_C_A64 if A64 else CPU_C, encoding="utf-8")
+    cc = A64_CC + ["-fuse-ld=lld"] if A64 else [_cc()]
+    if not cc[0]:
         pytest.skip("no C compiler")
     lib = d / ("prims.dll" if sys.platform == "win32" else "libprims.so")
-    cmd = [cc, "-O1", "-std=c99", "-shared", "-DNVOL_BUILD_DLL", "-o", str(lib), str(d / "nvol.c"), str(d / "cpu.c")]
-    cmd.insert(1, "-static" if sys.platform == "win32" else "-fPIC")
+    cmd = cc + ["-O1", "-std=c99", "-shared", "-DNVOL_BUILD_DLL", "-o", str(lib), str(d / "nvol.c"), str(d / "cpu.c")]
+    cmd.insert(len(cc), "-static" if sys.platform == "win32" else "-fPIC")
     subprocess.run(cmd, check=True)
     lib = ctypes.CDLL(str(lib))
     lib.prims_cpu_has.argtypes = [ctypes.c_char_p]
@@ -339,20 +376,23 @@ def test_two_operand_lowerings(built, isa):
             assert bytes(out) == mem.region(0x9000), (isa, name, src.hex(), bytes(out).hex())
 
 
-@pytest.mark.parametrize("isa", ["ssse3", "avx2"])
+@pytest.mark.parametrize("isa", ["neon"] if A64 else ["ssse3", "avx2"])
 def test_lowerings_match_reference(built, isa):
     mod, lib = built
     _skip_unless(lib, isa)
     rng = random.Random(11)
     V = ISAS[isa].bytes
-    names = VEC_TO_VEC[isa] + VEC_TO_SCALAR[isa] + BLOCK[isa] + U64_TO_SCALAR[isa] + U32_TO_SCALAR[isa] + STORES[isa] + HELPERS[isa] + (["load_half_bcast"] if isa == "avx2" else [])
+    if isa == "neon":
+        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "store32", "prefix_xor"] + NEON_U32
+    else:
+        names = VEC_TO_VEC[isa] + VEC_TO_SCALAR[isa] + BLOCK[isa] + U64_TO_SCALAR[isa] + U32_TO_SCALAR[isa] + STORES[isa] + HELPERS[isa] + (["load_half_bcast"] if isa == "avx2" else [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)
         cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
         cfn.restype = None
         for _ in range(300):
-            n = 64 if name in BLOCK[isa] else 2 * V
+            n = 64 if name.startswith("bmask64") else 2 * V
             src = _masks(rng, n) if name in MASK_ONLY else _vectors(rng, n)
             if name in ("is_zero",) and rng.random() < 0.3:
                 src = bytes(2 * V)
@@ -416,7 +456,7 @@ def _placed(src, off):
     return buf, a + off
 
 
-@pytest.mark.parametrize("isa", ["sse2", "ssse3", "avx2"])
+@pytest.mark.parametrize("isa", ["neon"] if A64 else ["sse2", "ssse3", "avx2"])
 def test_lane_lowerings(built, isa):
     """Phase C's lane primitives (nvol/lanes.py), every immediate of every family, against
     their reference: 12 random operands each (the families share one template per immediate)."""
@@ -468,3 +508,9 @@ def test_lane_reference():
         assert r("unpacklo32", a, b)[:16] == a[0:4] + b[0:4] + a[4:8] + b[4:8]
     assert lanes.rotl32_bytes(8)[:4] == [3, 0, 1, 2]
     assert lanes.rotr64_bytes(16)[:8] == [2, 3, 4, 5, 6, 7, 0, 1]
+
+
+# x86 only: under NVOL_ARCH=aarch64 these are not collected at all (a skip fails verify's
+# strict-skip check, and an empty parametrization is a skip)
+if A64:
+    del test_two_operand_lowerings, test_cpu_avx2_pclmul
