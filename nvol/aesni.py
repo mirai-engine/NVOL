@@ -2,6 +2,10 @@
 
   aes_enc(s, rk)       x86 aesenc: MixColumns(ShiftRows(SubBytes(s))) XOR rk, one 16-byte block
   aes_enclast(s, rk)   x86 aesenclast: ShiftRows(SubBytes(s)) XOR rk (the last round)
+  aes_dec(s, rk)       x86 aesdec: InvMixColumns(InvSubBytes(InvShiftRows(s))) XOR rk, one
+                       round of the equivalent inverse cipher (FIPS 197 5.3.5)
+  aes_declast(s, rk)   x86 aesdeclast: InvSubBytes(InvShiftRows(s)) XOR rk
+  aes_imc(k)           x86 aesimc: InvMixColumns(k), a round key of the inverse cipher
   aes_subword(w)       the S-box on each byte of a u32 (FIPS 197's SubWord; byte order does not
                        matter to it): aeskeygenassist on the word broadcast, lane 0
   vmake64x2(lo, hi)    a 16-byte vector of two u64 lanes (lo at the lower address)
@@ -33,6 +37,27 @@ def _rounds(s, rk, last):
     if not last:
         t = _mix_columns(t, MIX)
     return tuple(x ^ k for x, k in zip(t, rk))
+
+
+def _inv_rounds(s, rk, last):
+    from .oracle_crypto import INV_MIX, INV_SBOX, _mix_columns, _shift_rows
+    t = [INV_SBOX[b] for b in _shift_rows(s, inv=True)]
+    if not last:
+        t = _mix_columns(t, INV_MIX)
+    return tuple(x ^ k for x, k in zip(t, rk))
+
+
+def _inv_block(last):
+    def f(c, s, rk):
+        assert c.nbytes == 16, "aes_dec/aes_declast: 16-byte vectors only"
+        return _inv_rounds(list(s), list(rk), last)
+    return f
+
+
+def _imc(c, k):
+    from .oracle_crypto import INV_MIX, _mix_columns
+    assert c.nbytes == 16, "aes_imc: 16-byte vectors only"
+    return tuple(_mix_columns(list(k), INV_MIX))
 
 
 def _per_block(last):
@@ -79,6 +104,11 @@ def prim_defs(PrimDef):
                 _per_block(False)),
         PrimDef("aes_enclast", (VEC, VEC), VEC, "the last AES round (aesenclast): ShiftRows(SubBytes(s)) ^ rk",
                 _per_block(True)),
+        PrimDef("aes_dec", (VEC, VEC), VEC, "one AES inverse round (aesdec): "
+                "InvMixColumns(InvSubBytes(InvShiftRows(s))) ^ rk", _inv_block(False)),
+        PrimDef("aes_declast", (VEC, VEC), VEC, "the last inverse round (aesdeclast): "
+                "InvSubBytes(InvShiftRows(s)) ^ rk", _inv_block(True)),
+        PrimDef("aes_imc", (VEC,), VEC, "InvMixColumns of a round key (aesimc)", _imc),
         PrimDef("aes_subword", (U32,), U32, "the AES S-box on each byte of w (SubWord)", _subword),
         PrimDef("vmake64x2", (U64, U64), VEC, "a 16-byte vector: u64 lane 0 = lo, lane 1 = hi", _make64x2),
         PrimDef("cpu_aes", (), BOOL, "runtime: CPU supports AES-NI, PCLMULQDQ and SSSE3", lambda c: c.cpu.get("aes", True)),
@@ -90,6 +120,9 @@ def isa_lowerings():
     c = {
         "aes_enc": "_mm_aesenc_si128({0}, {1})",
         "aes_enclast": "_mm_aesenclast_si128({0}, {1})",
+        "aes_dec": "_mm_aesdec_si128({0}, {1})",
+        "aes_declast": "_mm_aesdeclast_si128({0}, {1})",
+        "aes_imc": "_mm_aesimc_si128({0})",
         "aes_subword": "((uint32_t)_mm_cvtsi128_si32(_mm_aeskeygenassist_si128("
                        "_mm_shuffle_epi32(_mm_cvtsi32_si128((int){0}), 0), 0)))",
         "vmake64x2": "_mm_set_epi64x((long long){1}, (long long){0})",
@@ -98,6 +131,9 @@ def isa_lowerings():
     r = {
         "aes_enc": "_mm_aesenc_si128({0}, {1})",
         "aes_enclast": "_mm_aesenclast_si128({0}, {1})",
+        "aes_dec": "_mm_aesdec_si128({0}, {1})",
+        "aes_declast": "_mm_aesdeclast_si128({0}, {1})",
+        "aes_imc": "_mm_aesimc_si128({0})",
         "aes_subword": "(_mm_cvtsi128_si32(_mm_aeskeygenassist_si128::<0>("
                        "_mm_shuffle_epi32::<0>(_mm_cvtsi32_si128({0} as i32)))) as u32)",
         "vmake64x2": "_mm_set_epi64x({1} as i64, {0} as i64)",
@@ -113,6 +149,9 @@ def odin_lowerings():
     return {
         "aes_enc": "transmute(V16)nvol_aesenc(transmute(U64x2){0}, transmute(U64x2){1})",
         "aes_enclast": "transmute(V16)nvol_aesenclast(transmute(U64x2){0}, transmute(U64x2){1})",
+        "aes_dec": "transmute(V16)nvol_aesdec(transmute(U64x2){0}, transmute(U64x2){1})",
+        "aes_declast": "transmute(V16)nvol_aesdeclast(transmute(U64x2){0}, transmute(U64x2){1})",
+        "aes_imc": "transmute(V16)nvol_aesimc(transmute(U64x2){0})",
         "aes_subword": "intrinsics.simd_extract(transmute(U32x4)nvol_aeskeygenassist("
                        "transmute(U64x2)U32x4({0}), 0), 0)",
         "vmake64x2": "transmute(V16)U64x2{{{0}, {1}}}",
@@ -121,7 +160,10 @@ def odin_lowerings():
     }
 
 
-ODIN_FOREIGN = """		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc :: proc(a, b: U64x2) -> U64x2 ---
+ODIN_FOREIGN = """		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesdeclast")  nvol_aesdeclast :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesimc")      nvol_aesimc :: proc(a: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc :: proc(a, b: U64x2) -> U64x2 ---
 		@(link_name = "llvm.x86.aesni.aesenclast")  nvol_aesenclast :: proc(a, b: U64x2) -> U64x2 ---
 		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist :: proc(a: U64x2, imm: i8) -> U64x2 ---
 """

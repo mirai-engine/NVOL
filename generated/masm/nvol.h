@@ -162,6 +162,18 @@ NVOL_API size_t nvol_aes256gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *
 NVOL_API size_t nvol_aes256gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
 /* AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
 NVOL_API uint32_t nvol_aes256gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_init(uint8_t *st, const uint8_t *key);
+/* XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_init(uint8_t *st, const uint8_t *key);
+/* XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

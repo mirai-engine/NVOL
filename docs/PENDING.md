@@ -74,7 +74,8 @@ section below.
    - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
    - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
    - C6: GHASH and AES-GCM done but for the measurement.
-   - C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
+   - C7: AES-XTS done but for the measurement.
+   - C8 AEGIS-128L/256; C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
@@ -1037,7 +1038,16 @@ mostly new primitives, in the current style (each primitive names its lane width
   libsodium (on an idle i5-7400). Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
   Wycheproof's 96-bit groups (`tests/test_gcm.py`), test_prims, test_asm, every harness and the
   three constant-time layers.
-- **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing.
+- **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing. **Done
+  2026-12-20, but for the measurement** (`nvol/kernels/xts.py`): `aes_dec`, `aes_declast`,
+  `aes_imc`; `nvol_aes{128,256}xts_init` (a 768-byte state: key 1's encryption and decryption
+  round keys, key 2's), `_encrypt`, `_decrypt` (one data unit, 16 bytes to 2^24; in place
+  allowed). The tweak doubled in two u64 with a mask (no branch on the secret tweak); eight
+  blocks a step; stealing through the output buffer. The key halves' difference is the
+  caller's to check. Tested against the oracle, every tail length, CAVP's XTSGen and
+  Wycheproof's vectors (`tests/test_xts.py`), test_prims, test_asm, every harness and the
+  three constant-time layers. Open: the measurement against ipsec-mb (an idle i5-7400); the
+  tweak doubling in vectors (ipsec-mb's) if the measurement asks for it.
 - **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
   the chunk and tree glue, keyed, `derive_key` and XOF.

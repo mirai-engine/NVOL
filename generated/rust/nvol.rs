@@ -28162,6 +28162,486 @@ pub mod raw {
         }
     }
 
+    /// AES-XTS state: key 1's encryption and decryption round keys, key 2's
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_xts_init_aes(st: *mut u8, key: *const u8, nk: u32) -> usize {
+        unsafe {
+            let mut res: usize = 0usize;
+            res = nvol_aes_expand_aes(st, key, nk);
+            res = nvol_aes_expand_aes(st.add(480usize), key.add(((nk as usize) << 2usize)), nk);
+            let nr: usize = ((nk + 6u32) as usize);
+            _mm_storeu_si128(st.add(240usize) as *mut __m128i, _mm_loadu_si128(st.add((nr << 4usize)) as *const __m128i));
+            let mut i: usize = 1usize;
+            while (i < nr) {
+                _mm_storeu_si128(st.add(240usize).add((i << 4usize)) as *mut __m128i, _mm_aesimc_si128(_mm_loadu_si128(st.add(((nr - i) << 4usize)) as *const __m128i)));
+                i = (i + 1usize);
+            }
+            _mm_storeu_si128(st.add(240usize).add((nr << 4usize)) as *mut __m128i, _mm_loadu_si128(st as *const __m128i));
+            return res;
+        }
+    }
+
+    /// AES-XTS encryption of one data unit, 8 blocks a step
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_xts_encrypt_aes(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8, rounds: u32) -> usize {
+        unsafe {
+            let mut t: __m128i = _mm_loadu_si128(tweak as *const __m128i);
+            let rk0: __m128i = _mm_loadu_si128(st.add(480usize) as *const __m128i);
+            t = _mm_xor_si128(t, rk0);
+            let mut r: u32 = 1u32;
+            while (r < rounds) {
+                let rkr: __m128i = _mm_loadu_si128(st.add(480usize).add(((r as usize) << 4usize)) as *const __m128i);
+                t = _mm_aesenc_si128(t, rkr);
+                r = (r + 1u32);
+            }
+            let rkl: __m128i = _mm_loadu_si128(st.add(480usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+            t = _mm_aesenclast_si128(t, rkl);
+            let mut tlo: u64 = (_mm_cvtsi128_si64(t) as u64);
+            let mut thi: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(t, t)) as u64);
+            let tail: usize = (len_ & 15usize);
+            let whole: usize = ((len_ - tail) - 0usize);
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = whole;
+            while (left >= 128usize) {
+                let tw0: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top) & 135u64));
+                let mut x0: __m128i = _mm_loadu_si128(p as *const __m128i);
+                let tw1: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top1: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top1) & 135u64));
+                let mut x1: __m128i = _mm_loadu_si128(p.add(16usize) as *const __m128i);
+                let tw2: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top2: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top2) & 135u64));
+                let mut x2: __m128i = _mm_loadu_si128(p.add(32usize) as *const __m128i);
+                let tw3: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top3: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top3) & 135u64));
+                let mut x3: __m128i = _mm_loadu_si128(p.add(48usize) as *const __m128i);
+                let tw4: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top4: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top4) & 135u64));
+                let mut x4: __m128i = _mm_loadu_si128(p.add(64usize) as *const __m128i);
+                let tw5: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top5: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top5) & 135u64));
+                let mut x5: __m128i = _mm_loadu_si128(p.add(80usize) as *const __m128i);
+                let tw6: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top6: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top6) & 135u64));
+                let mut x6: __m128i = _mm_loadu_si128(p.add(96usize) as *const __m128i);
+                let tw7: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top7: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top7) & 135u64));
+                let mut x7: __m128i = _mm_loadu_si128(p.add(112usize) as *const __m128i);
+                x0 = _mm_xor_si128(x0, tw0);
+                x1 = _mm_xor_si128(x1, tw1);
+                x2 = _mm_xor_si128(x2, tw2);
+                x3 = _mm_xor_si128(x3, tw3);
+                x4 = _mm_xor_si128(x4, tw4);
+                x5 = _mm_xor_si128(x5, tw5);
+                x6 = _mm_xor_si128(x6, tw6);
+                x7 = _mm_xor_si128(x7, tw7);
+                let rk01: __m128i = _mm_loadu_si128(st as *const __m128i);
+                x0 = _mm_xor_si128(x0, rk01);
+                x1 = _mm_xor_si128(x1, rk01);
+                x2 = _mm_xor_si128(x2, rk01);
+                x3 = _mm_xor_si128(x3, rk01);
+                x4 = _mm_xor_si128(x4, rk01);
+                x5 = _mm_xor_si128(x5, rk01);
+                x6 = _mm_xor_si128(x6, rk01);
+                x7 = _mm_xor_si128(x7, rk01);
+                let mut r1: u32 = 1u32;
+                while (r1 < rounds) {
+                    let rkr1: __m128i = _mm_loadu_si128(st.add(((r1 as usize) << 4usize)) as *const __m128i);
+                    x0 = _mm_aesenc_si128(x0, rkr1);
+                    x1 = _mm_aesenc_si128(x1, rkr1);
+                    x2 = _mm_aesenc_si128(x2, rkr1);
+                    x3 = _mm_aesenc_si128(x3, rkr1);
+                    x4 = _mm_aesenc_si128(x4, rkr1);
+                    x5 = _mm_aesenc_si128(x5, rkr1);
+                    x6 = _mm_aesenc_si128(x6, rkr1);
+                    x7 = _mm_aesenc_si128(x7, rkr1);
+                    r1 = (r1 + 1u32);
+                }
+                let rkl1: __m128i = _mm_loadu_si128(st.add(((rounds as usize) << 4usize)) as *const __m128i);
+                x0 = _mm_aesenclast_si128(x0, rkl1);
+                x1 = _mm_aesenclast_si128(x1, rkl1);
+                x2 = _mm_aesenclast_si128(x2, rkl1);
+                x3 = _mm_aesenclast_si128(x3, rkl1);
+                x4 = _mm_aesenclast_si128(x4, rkl1);
+                x5 = _mm_aesenclast_si128(x5, rkl1);
+                x6 = _mm_aesenclast_si128(x6, rkl1);
+                x7 = _mm_aesenclast_si128(x7, rkl1);
+                x0 = _mm_xor_si128(x0, tw0);
+                x1 = _mm_xor_si128(x1, tw1);
+                x2 = _mm_xor_si128(x2, tw2);
+                x3 = _mm_xor_si128(x3, tw3);
+                x4 = _mm_xor_si128(x4, tw4);
+                x5 = _mm_xor_si128(x5, tw5);
+                x6 = _mm_xor_si128(x6, tw6);
+                x7 = _mm_xor_si128(x7, tw7);
+                _mm_storeu_si128(o as *mut __m128i, x0);
+                _mm_storeu_si128(o.add(16usize) as *mut __m128i, x1);
+                _mm_storeu_si128(o.add(32usize) as *mut __m128i, x2);
+                _mm_storeu_si128(o.add(48usize) as *mut __m128i, x3);
+                _mm_storeu_si128(o.add(64usize) as *mut __m128i, x4);
+                _mm_storeu_si128(o.add(80usize) as *mut __m128i, x5);
+                _mm_storeu_si128(o.add(96usize) as *mut __m128i, x6);
+                _mm_storeu_si128(o.add(112usize) as *mut __m128i, x7);
+                o = o.add(128usize);
+                p = p.add(128usize);
+                left = (left - 128usize);
+            }
+            while (left >= 16usize) {
+                let tw: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top8: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top8) & 135u64));
+                let mut y: __m128i = _mm_loadu_si128(p as *const __m128i);
+                y = _mm_xor_si128(y, tw);
+                let rk02: __m128i = _mm_loadu_si128(st as *const __m128i);
+                y = _mm_xor_si128(y, rk02);
+                let mut r2: u32 = 1u32;
+                while (r2 < rounds) {
+                    let rkr2: __m128i = _mm_loadu_si128(st.add(((r2 as usize) << 4usize)) as *const __m128i);
+                    y = _mm_aesenc_si128(y, rkr2);
+                    r2 = (r2 + 1u32);
+                }
+                let rkl2: __m128i = _mm_loadu_si128(st.add(((rounds as usize) << 4usize)) as *const __m128i);
+                y = _mm_aesenclast_si128(y, rkl2);
+                y = _mm_xor_si128(y, tw);
+                _mm_storeu_si128(o as *mut __m128i, y);
+                o = o.add(16usize);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            if (tail != 0usize) {
+                let last: *mut u8 = o.sub(16usize);
+                let src: *const u8 = p;
+                let t2: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let mut i: usize = 0usize;
+                while (i < tail) {
+                    let v: u8 = (*src.add(i));
+                    *(last.add(16usize).add(i)) = ((*last.add(i))) as u8;
+                    *(last.add(i)) = (v) as u8;
+                    i = (i + 1usize);
+                }
+                let mut w: __m128i = _mm_loadu_si128(last as *const __m128i);
+                w = _mm_xor_si128(w, t2);
+                let rk03: __m128i = _mm_loadu_si128(st as *const __m128i);
+                w = _mm_xor_si128(w, rk03);
+                let mut r3: u32 = 1u32;
+                while (r3 < rounds) {
+                    let rkr3: __m128i = _mm_loadu_si128(st.add(((r3 as usize) << 4usize)) as *const __m128i);
+                    w = _mm_aesenc_si128(w, rkr3);
+                    r3 = (r3 + 1u32);
+                }
+                let rkl3: __m128i = _mm_loadu_si128(st.add(((rounds as usize) << 4usize)) as *const __m128i);
+                w = _mm_aesenclast_si128(w, rkl3);
+                w = _mm_xor_si128(w, t2);
+                _mm_storeu_si128(last as *mut __m128i, w);
+            }
+            return 0usize;
+        }
+    }
+
+    /// AES-XTS decryption of one data unit, 8 blocks a step
+    #[target_feature(enable = "aes,pclmulqdq,ssse3")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_xts_decrypt_aes(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8, rounds: u32) -> usize {
+        unsafe {
+            let mut t: __m128i = _mm_loadu_si128(tweak as *const __m128i);
+            let rk0: __m128i = _mm_loadu_si128(st.add(480usize) as *const __m128i);
+            t = _mm_xor_si128(t, rk0);
+            let mut r: u32 = 1u32;
+            while (r < rounds) {
+                let rkr: __m128i = _mm_loadu_si128(st.add(480usize).add(((r as usize) << 4usize)) as *const __m128i);
+                t = _mm_aesenc_si128(t, rkr);
+                r = (r + 1u32);
+            }
+            let rkl: __m128i = _mm_loadu_si128(st.add(480usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+            t = _mm_aesenclast_si128(t, rkl);
+            let mut tlo: u64 = (_mm_cvtsi128_si64(t) as u64);
+            let mut thi: u64 = (_mm_cvtsi128_si64(_mm_unpackhi_epi64(t, t)) as u64);
+            let tail: usize = (len_ & 15usize);
+            let whole: usize = ((len_ - tail) - (((tail != 0usize) as usize) << 4usize));
+            let mut o: *mut u8 = out;
+            let mut p: *const u8 = inp;
+            let mut left: usize = whole;
+            while (left >= 128usize) {
+                let tw0: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top) & 135u64));
+                let mut x0: __m128i = _mm_loadu_si128(p as *const __m128i);
+                let tw1: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top1: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top1) & 135u64));
+                let mut x1: __m128i = _mm_loadu_si128(p.add(16usize) as *const __m128i);
+                let tw2: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top2: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top2) & 135u64));
+                let mut x2: __m128i = _mm_loadu_si128(p.add(32usize) as *const __m128i);
+                let tw3: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top3: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top3) & 135u64));
+                let mut x3: __m128i = _mm_loadu_si128(p.add(48usize) as *const __m128i);
+                let tw4: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top4: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top4) & 135u64));
+                let mut x4: __m128i = _mm_loadu_si128(p.add(64usize) as *const __m128i);
+                let tw5: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top5: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top5) & 135u64));
+                let mut x5: __m128i = _mm_loadu_si128(p.add(80usize) as *const __m128i);
+                let tw6: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top6: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top6) & 135u64));
+                let mut x6: __m128i = _mm_loadu_si128(p.add(96usize) as *const __m128i);
+                let tw7: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top7: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top7) & 135u64));
+                let mut x7: __m128i = _mm_loadu_si128(p.add(112usize) as *const __m128i);
+                x0 = _mm_xor_si128(x0, tw0);
+                x1 = _mm_xor_si128(x1, tw1);
+                x2 = _mm_xor_si128(x2, tw2);
+                x3 = _mm_xor_si128(x3, tw3);
+                x4 = _mm_xor_si128(x4, tw4);
+                x5 = _mm_xor_si128(x5, tw5);
+                x6 = _mm_xor_si128(x6, tw6);
+                x7 = _mm_xor_si128(x7, tw7);
+                let dk0: __m128i = _mm_loadu_si128(st.add(240usize) as *const __m128i);
+                x0 = _mm_xor_si128(x0, dk0);
+                x1 = _mm_xor_si128(x1, dk0);
+                x2 = _mm_xor_si128(x2, dk0);
+                x3 = _mm_xor_si128(x3, dk0);
+                x4 = _mm_xor_si128(x4, dk0);
+                x5 = _mm_xor_si128(x5, dk0);
+                x6 = _mm_xor_si128(x6, dk0);
+                x7 = _mm_xor_si128(x7, dk0);
+                let mut r1: u32 = 1u32;
+                while (r1 < rounds) {
+                    let dkr: __m128i = _mm_loadu_si128(st.add(240usize).add(((r1 as usize) << 4usize)) as *const __m128i);
+                    x0 = _mm_aesdec_si128(x0, dkr);
+                    x1 = _mm_aesdec_si128(x1, dkr);
+                    x2 = _mm_aesdec_si128(x2, dkr);
+                    x3 = _mm_aesdec_si128(x3, dkr);
+                    x4 = _mm_aesdec_si128(x4, dkr);
+                    x5 = _mm_aesdec_si128(x5, dkr);
+                    x6 = _mm_aesdec_si128(x6, dkr);
+                    x7 = _mm_aesdec_si128(x7, dkr);
+                    r1 = (r1 + 1u32);
+                }
+                let dkl: __m128i = _mm_loadu_si128(st.add(240usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+                x0 = _mm_aesdeclast_si128(x0, dkl);
+                x1 = _mm_aesdeclast_si128(x1, dkl);
+                x2 = _mm_aesdeclast_si128(x2, dkl);
+                x3 = _mm_aesdeclast_si128(x3, dkl);
+                x4 = _mm_aesdeclast_si128(x4, dkl);
+                x5 = _mm_aesdeclast_si128(x5, dkl);
+                x6 = _mm_aesdeclast_si128(x6, dkl);
+                x7 = _mm_aesdeclast_si128(x7, dkl);
+                x0 = _mm_xor_si128(x0, tw0);
+                x1 = _mm_xor_si128(x1, tw1);
+                x2 = _mm_xor_si128(x2, tw2);
+                x3 = _mm_xor_si128(x3, tw3);
+                x4 = _mm_xor_si128(x4, tw4);
+                x5 = _mm_xor_si128(x5, tw5);
+                x6 = _mm_xor_si128(x6, tw6);
+                x7 = _mm_xor_si128(x7, tw7);
+                _mm_storeu_si128(o as *mut __m128i, x0);
+                _mm_storeu_si128(o.add(16usize) as *mut __m128i, x1);
+                _mm_storeu_si128(o.add(32usize) as *mut __m128i, x2);
+                _mm_storeu_si128(o.add(48usize) as *mut __m128i, x3);
+                _mm_storeu_si128(o.add(64usize) as *mut __m128i, x4);
+                _mm_storeu_si128(o.add(80usize) as *mut __m128i, x5);
+                _mm_storeu_si128(o.add(96usize) as *mut __m128i, x6);
+                _mm_storeu_si128(o.add(112usize) as *mut __m128i, x7);
+                o = o.add(128usize);
+                p = p.add(128usize);
+                left = (left - 128usize);
+            }
+            while (left >= 16usize) {
+                let tw: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top8: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top8) & 135u64));
+                let mut y: __m128i = _mm_loadu_si128(p as *const __m128i);
+                y = _mm_xor_si128(y, tw);
+                let dk01: __m128i = _mm_loadu_si128(st.add(240usize) as *const __m128i);
+                y = _mm_xor_si128(y, dk01);
+                let mut r2: u32 = 1u32;
+                while (r2 < rounds) {
+                    let dkr1: __m128i = _mm_loadu_si128(st.add(240usize).add(((r2 as usize) << 4usize)) as *const __m128i);
+                    y = _mm_aesdec_si128(y, dkr1);
+                    r2 = (r2 + 1u32);
+                }
+                let dkl1: __m128i = _mm_loadu_si128(st.add(240usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+                y = _mm_aesdeclast_si128(y, dkl1);
+                y = _mm_xor_si128(y, tw);
+                _mm_storeu_si128(o as *mut __m128i, y);
+                o = o.add(16usize);
+                p = p.add(16usize);
+                left = (left - 16usize);
+            }
+            if (tail != 0usize) {
+                let t1: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let top9: u64 = (thi >> 63u64);
+                thi = ((thi << 1u64) | (tlo >> 63u64));
+                tlo = ((tlo << 1u64) ^ (0u64.wrapping_sub(top9) & 135u64));
+                let t2: __m128i = _mm_set_epi64x(thi as i64, tlo as i64);
+                let mut z: __m128i = _mm_loadu_si128(p as *const __m128i);
+                z = _mm_xor_si128(z, t2);
+                let dk02: __m128i = _mm_loadu_si128(st.add(240usize) as *const __m128i);
+                z = _mm_xor_si128(z, dk02);
+                let mut r3: u32 = 1u32;
+                while (r3 < rounds) {
+                    let dkr2: __m128i = _mm_loadu_si128(st.add(240usize).add(((r3 as usize) << 4usize)) as *const __m128i);
+                    z = _mm_aesdec_si128(z, dkr2);
+                    r3 = (r3 + 1u32);
+                }
+                let dkl2: __m128i = _mm_loadu_si128(st.add(240usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+                z = _mm_aesdeclast_si128(z, dkl2);
+                z = _mm_xor_si128(z, t2);
+                _mm_storeu_si128(o as *mut __m128i, z);
+                let last: *mut u8 = o;
+                let src: *const u8 = p.add(16usize);
+                let mut i: usize = 0usize;
+                while (i < tail) {
+                    let v: u8 = (*src.add(i));
+                    *(last.add(16usize).add(i)) = ((*last.add(i))) as u8;
+                    *(last.add(i)) = (v) as u8;
+                    i = (i + 1usize);
+                }
+                let mut w: __m128i = _mm_loadu_si128(last as *const __m128i);
+                w = _mm_xor_si128(w, t1);
+                let dk03: __m128i = _mm_loadu_si128(st.add(240usize) as *const __m128i);
+                w = _mm_xor_si128(w, dk03);
+                let mut r4: u32 = 1u32;
+                while (r4 < rounds) {
+                    let dkr3: __m128i = _mm_loadu_si128(st.add(240usize).add(((r4 as usize) << 4usize)) as *const __m128i);
+                    w = _mm_aesdec_si128(w, dkr3);
+                    r4 = (r4 + 1u32);
+                }
+                let dkl3: __m128i = _mm_loadu_si128(st.add(240usize).add(((rounds as usize) << 4usize)) as *const __m128i);
+                w = _mm_aesdeclast_si128(w, dkl3);
+                w = _mm_xor_si128(w, t1);
+                _mm_storeu_si128(last as *mut __m128i, w);
+            }
+            return 0usize;
+        }
+    }
+
+    /// st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_init(st: *mut u8, key: *const u8) -> usize {
+        unsafe {
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_init_aes(st, key, 4u32);
+            return res;
+        }
+    }
+
+    /// XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_encrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_encrypt_aes(out, inp, len_, tweak, st, 10u32);
+            return res;
+        }
+    }
+
+    /// XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_decrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_decrypt_aes(out, inp, len_, tweak, st, 10u32);
+            return res;
+        }
+    }
+
+    /// st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_init(st: *mut u8, key: *const u8) -> usize {
+        unsafe {
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_init_aes(st, key, 8u32);
+            return res;
+        }
+    }
+
+    /// XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_encrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_encrypt_aes(out, inp, len_, tweak, st, 14u32);
+            return res;
+        }
+    }
+
+    /// XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_decrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            if ((nvol_cpu_aes() as u32) == 0u32) {
+                return 2usize;
+            }
+            let mut res: usize = 0usize;
+            res = nvol_xts_decrypt_aes(out, inp, len_, tweak, st, 14u32);
+            return res;
+        }
+    }
+
     pub(crate) static NVOL_FNTBL_TEDDY: [unsafe fn(*const u8, *const u8, *const u8, *const u8) -> usize; 12] = [
         nvol_teddy_slim_ssse3_1,
         nvol_teddy_slim_ssse3_2,
@@ -40244,6 +40724,66 @@ pub mod raw {
                 return 0u32;
             }
             return 2u32;
+        }
+    }
+
+    /// st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_init(st: *mut u8, key: *const u8) -> usize {
+        unsafe {
+            return 2usize;
+        }
+    }
+
+    /// XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_encrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            return 2usize;
+        }
+    }
+
+    /// XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes128xts_decrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            return 2usize;
+        }
+    }
+
+    /// st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_init(st: *mut u8, key: *const u8) -> usize {
+        unsafe {
+            return 2usize;
+        }
+    }
+
+    /// XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_encrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            return 2usize;
+        }
+    }
+
+    /// XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+    #[inline(always)]
+    pub unsafe fn nvol_aes256xts_decrypt(out: *mut u8, inp: *const u8, len_: usize, tweak: *const u8, st: *const u8) -> usize {
+        unsafe {
+            if ((len_ < 16usize) || (len_ > 16777216usize)) {
+                return 1usize;
+            }
+            return 2usize;
         }
     }
 

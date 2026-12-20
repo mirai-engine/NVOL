@@ -560,6 +560,7 @@ main :: proc() {
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -574,6 +575,7 @@ main :: proc() {
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -706,6 +708,48 @@ gcm_tests :: proc() {
 		if ki == 0 { _ = nvol.nvol_aes128gcm_init(&st[0], &key[0]) } else { _ = nvol.nvol_aes256gcm_init(&st[0], &key[0]) }
 		hx(LONG_T[ki], wt[:])
 		check(seal(&lc[0], &tag[0], &lm[0], 300, &la[0], 20, &iv[0], &st[0]) == 0 && tag == wt, "aes-gcm 300 bytes", ki)
+	}
+}
+
+// ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the 8-block
+// step and ciphertext stealing (the oracle's), each back again; 2 without AES-NI
+xts_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}
+	TWS := [2]string{"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"}
+	PTS := [2]string{"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}
+	CTS := [2]string{"778ae8b43cb98d5a825081d5be471c63", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db"}
+	LONG := [2]string{"1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1"}
+	for ki in 0..<2 {
+		key: [64]u8
+		st: [768]u8
+		tw: [16]u8
+		m, c, d, want: [32]u8
+		n := 16 if ki == 0 else 32
+		hx(KEYS[ki], key[:])
+		hx(TWS[ki], tw[:])
+		hx(PTS[ki], m[:])
+		hx(CTS[ki], want[:])
+		init := nvol.nvol_aes128xts_init if ki == 0 else nvol.nvol_aes256xts_init
+		enc := nvol.nvol_aes128xts_encrypt if ki == 0 else nvol.nvol_aes256xts_encrypt
+		dec := nvol.nvol_aes128xts_decrypt if ki == 0 else nvol.nvol_aes256xts_decrypt
+		e := init(&st[0], &key[0])
+		r := enc(&c[0], &m[0], uint(n), &tw[0], &st[0])
+		if avail == 0 {
+			check(e == 2 && r == 2, "aes-xts unavailable", ki)
+			for b in c { check(b == 0, "aes-xts unavailable wrote", ki) }
+			continue
+		}
+		check(e == 0 && r == 0 && string(c[:n]) == string(want[:n]), "aes-xts known answer", ki)
+		check(dec(&d[0], &c[0], uint(n), &tw[0], &st[0]) == 0 && string(d[:n]) == string(m[:n]), "aes-xts decrypt", ki)
+		lm, lc, ld, lw: [150]u8
+		for i in 0..<150 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<64 { key[i] = u8(i * 11 + 5) }
+		for i in 0..<16 { tw[i] = u8(i) }
+		_ = init(&st[0], &key[0])
+		hx(LONG[ki], lw[:])
+		check(enc(&lc[0], &lm[0], 150, &tw[0], &st[0]) == 0 && lc == lw, "aes-xts 150 bytes", ki)
+		check(dec(&ld[0], &lc[0], 150, &tw[0], &st[0]) == 0 && ld == lm, "aes-xts 150 bytes back", ki)
 	}
 }
 

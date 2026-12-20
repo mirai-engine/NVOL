@@ -338,6 +338,34 @@ static void gcm_cases(void) {
     }
 }
 
+/* AES-XTS (nvol/kernels/xts.py): the key, the state and the data secret. Each length (with
+ * ciphertext stealing) is encrypted and decrypted back; 2 without AES-NI. */
+static void xts_cases(void) {
+    static const size_t lens[] = {16, 17, 31, 32, 127, 128, 129, 150, 300, 1031};
+    static uint8_t key[64], st[768], tw[16], m[1100], c[1100], d[1100];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < 64; i++) key[i] = rnd();
+            for (size_t i = 0; i < 16; i++) tw[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 64);
+            nvol_ct_secret(m, n);
+            size_t e = bits == 128 ? nvol_aes128xts_init(st, key) : nvol_aes256xts_init(st, key);
+            size_t r1 = bits == 128 ? nvol_aes128xts_encrypt(c, m, n, tw, st) : nvol_aes256xts_encrypt(c, m, n, tw, st);
+            size_t r2 = bits == 128 ? nvol_aes128xts_decrypt(d, c, n, tw, st) : nvol_aes256xts_decrypt(d, c, n, tw, st);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+                  "aes-%d-xts n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
+            nvol_ct_public(key, 64);
+            nvol_ct_public(st, sizeof st);
+            nvol_ct_public(c, n);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -351,6 +379,7 @@ int main(void) {
         aead_cases();
         aes_cases();
         gcm_cases();
+        xts_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -362,6 +391,7 @@ int main(void) {
     secretbox_cases();
     aes_cases();
     gcm_cases();
+    xts_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

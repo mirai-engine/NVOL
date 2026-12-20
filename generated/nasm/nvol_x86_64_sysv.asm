@@ -112996,6 +112996,1047 @@ L.nvol_aes256gcm_verify:
     pop rbx
     ret
 
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0x90
+global nvol_xts_init_aes:function hidden 180
+nvol_xts_init_aes:
+L.nvol_xts_init_aes:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 8
+    mov rbx, rdi
+    mov rbp, rsi
+    mov r12d, edx
+    xor r13d, r13d
+    mov rdx, r12
+    call L.nvol_aes_expand_aes
+    mov r13, rax
+    lea rdi, [rbx + 480]
+    mov rax, r12
+    shl rax, 2
+    lea rsi, [rbp + rax]
+    mov rdx, r12
+    call L.nvol_aes_expand_aes
+    mov r13, rax
+    lea rax, [r12 + 6]
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm0, [rbx + rcx]
+    movdqu [rbx + 240], xmm0
+    mov ecx, 1
+    cmp rcx, rax
+    jae strict short L.nvol_xts_init_aes + 149
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L2:
+    mov rdx, rcx
+    shl rdx, 4
+    mov rsi, rax
+    sub rsi, rcx
+    shl rsi, 4
+    movdqu xmm0, [rbx + rsi]
+    aesimc xmm0, xmm0
+    movdqu [rbx + rdx + 240], xmm0
+    add rcx, 1
+    cmp rcx, rax
+    jb strict short L.nvol_xts_init_aes + 104
+; .L3:
+    shl rax, 4
+    movdqu xmm0, [rbx]
+    movdqu [rbx + rax + 240], xmm0
+    mov rax, r13
+    add rsp, 8
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
+global nvol_xts_encrypt_aes:function hidden 1298
+nvol_xts_encrypt_aes:
+L.nvol_xts_encrypt_aes:
+    push rbx
+    sub rsp, 64
+    mov r9d, r9d
+    movdqu xmm0, [rcx]
+    movdqu xmm1, [r8 + 480]
+    pxor xmm0, xmm1
+    mov eax, 1
+    cmp eax, r9d
+    jae strict short L.nvol_xts_encrypt_aes + 71
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L2:
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm1, [r8 + rcx + 480]
+    aesenc xmm0, xmm1
+    add rax, 1
+    cmp eax, r9d
+    jb strict short L.nvol_xts_encrypt_aes + 40
+; .L3:
+    mov rax, r9
+    shl rax, 4
+    movdqu xmm1, [r8 + rax + 480]
+    aesenclast xmm0, xmm1
+    movq rax, xmm0
+    movdqa xmm1, xmm0
+    punpckhqdq xmm1, xmm0
+    movq rcx, xmm1
+    mov r10, rdx
+    and r10, 15
+    sub rdx, r10
+    lea rdx, [rdx]
+    cmp rdx, 128
+    jb strict near L.nvol_xts_encrypt_aes + 981
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L4:
+    movq xmm0, rax
+    movq xmm1, rcx
+    movdqa xmm15, xmm0
+    punpcklqdq xmm15, xmm1
+    movdqu [rsp], xmm15
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm1, [rsi]
+    movq xmm2, rax
+    movq xmm3, rcx
+    movdqa xmm15, xmm2
+    punpcklqdq xmm15, xmm3
+    movdqu [rsp + 32], xmm15
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm3, [rsi + 16]
+    movq xmm4, rax
+    movq xmm5, rcx
+    punpcklqdq xmm4, xmm5
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm5, [rsi + 32]
+    movq xmm6, rax
+    movq xmm7, rcx
+    punpcklqdq xmm6, xmm7
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm7, [rsi + 48]
+    movq xmm8, rax
+    movq xmm9, rcx
+    punpcklqdq xmm8, xmm9
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm9, [rsi + 64]
+    movq xmm10, rax
+    movq xmm11, rcx
+    punpcklqdq xmm10, xmm11
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm11, [rsi + 80]
+    movq xmm12, rax
+    movq xmm13, rcx
+    punpcklqdq xmm12, xmm13
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm13, [rsi + 96]
+    movq xmm14, rax
+    movq xmm0, rcx
+    punpcklqdq xmm14, xmm0
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm0, [rsi + 112]
+    movdqu xmm15, [rsp]
+    pxor xmm1, xmm15
+    movdqu xmm15, [rsp + 32]
+    pxor xmm3, xmm15
+    pxor xmm5, xmm4
+    pxor xmm7, xmm6
+    pxor xmm9, xmm8
+    pxor xmm11, xmm10
+    pxor xmm13, xmm12
+    pxor xmm0, xmm14
+    movdqu xmm2, [r8]
+    pxor xmm1, xmm2
+    pxor xmm3, xmm2
+    pxor xmm5, xmm2
+    pxor xmm7, xmm2
+    pxor xmm9, xmm2
+    pxor xmm11, xmm2
+    pxor xmm13, xmm2
+    pxor xmm0, xmm2
+    mov r11d, 1
+    cmp r11d, r9d
+    jae strict short L.nvol_xts_encrypt_aes + 801
+    db 0xf, 0x1f, 0x0
+; .L6:
+    mov rbx, r11
+    shl rbx, 4
+    movdqu xmm2, [r8 + rbx]
+    aesenc xmm1, xmm2
+    aesenc xmm3, xmm2
+    aesenc xmm5, xmm2
+    aesenc xmm7, xmm2
+    aesenc xmm9, xmm2
+    aesenc xmm11, xmm2
+    aesenc xmm13, xmm2
+    aesenc xmm0, xmm2
+    add r11, 1
+    cmp r11d, r9d
+    jb strict short L.nvol_xts_encrypt_aes + 736
+; .L7:
+    mov r11, r9
+    shl r11, 4
+    movdqu xmm2, [r8 + r11]
+    aesenclast xmm1, xmm2
+    aesenclast xmm3, xmm2
+    aesenclast xmm5, xmm2
+    aesenclast xmm7, xmm2
+    aesenclast xmm9, xmm2
+    aesenclast xmm11, xmm2
+    aesenclast xmm13, xmm2
+    aesenclast xmm0, xmm2
+    movdqu xmm15, [rsp]
+    pxor xmm1, xmm15
+    movdqu xmm15, [rsp + 32]
+    pxor xmm3, xmm15
+    pxor xmm5, xmm4
+    pxor xmm7, xmm6
+    pxor xmm9, xmm8
+    pxor xmm11, xmm10
+    pxor xmm13, xmm12
+    pxor xmm0, xmm14
+    movdqu [rdi], xmm1
+    movdqu [rdi + 16], xmm3
+    movdqu [rdi + 32], xmm5
+    movdqu [rdi + 48], xmm7
+    movdqu [rdi + 64], xmm9
+    movdqu [rdi + 80], xmm11
+    movdqu [rdi + 96], xmm13
+    movdqu [rdi + 112], xmm0
+    lea rdi, [rdi + 128]
+    lea rsi, [rsi + 128]
+    add rdx, -128
+    cmp rdx, 128
+    jae strict near L.nvol_xts_encrypt_aes + 144
+; .L5:
+    cmp rdx, 16
+    jb strict near L.nvol_xts_encrypt_aes + 1147
+    db 0x90
+; .L8:
+    movq xmm0, rax
+    movq xmm1, rcx
+    punpcklqdq xmm0, xmm1
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm1, [rsi]
+    pxor xmm1, xmm0
+    movdqu xmm2, [r8]
+    pxor xmm1, xmm2
+    mov r11d, 1
+    cmp r11d, r9d
+    jae strict short L.nvol_xts_encrypt_aes + 1099
+; .L10:
+    mov rbx, r11
+    shl rbx, 4
+    movdqu xmm2, [r8 + rbx]
+    aesenc xmm1, xmm2
+    add r11, 1
+    cmp r11d, r9d
+    jb strict short L.nvol_xts_encrypt_aes + 1072
+; .L11:
+    mov r11, r9
+    shl r11, 4
+    movdqu xmm2, [r8 + r11]
+    aesenclast xmm1, xmm2
+    pxor xmm1, xmm0
+    movdqu [rdi], xmm1
+    lea rdi, [rdi + 16]
+    lea rsi, [rsi + 16]
+    add rdx, -16
+    cmp rdx, 16
+    jae strict near L.nvol_xts_encrypt_aes + 992
+; .L9:
+    test r10, r10
+    je strict near L.nvol_xts_encrypt_aes + 1290
+    lea rdx, [rdi - 16]
+    movq xmm0, rax
+    movq xmm1, rcx
+    punpcklqdq xmm0, xmm1
+    xor eax, eax
+    cmp rax, r10
+    jae strict short L.nvol_xts_encrypt_aes + 1209
+    db 0xf, 0x1f, 0x0
+; .L14:
+    movzx ecx, byte [rsi + rax]
+    movzx edi, byte [rdx + rax]
+    mov byte [rdx + rax + 16], dil
+    mov byte [rdx + rax], cl
+    add rax, 1
+    cmp rax, r10
+    jb strict short L.nvol_xts_encrypt_aes + 1184
+; .L15:
+    movdqu xmm1, [rdx]
+    pxor xmm1, xmm0
+    movdqu xmm2, [r8]
+    pxor xmm1, xmm2
+    mov eax, 1
+    cmp eax, r9d
+    jae strict short L.nvol_xts_encrypt_aes + 1267
+    db 0xf, 0x1f, 0x40, 0x0
+; .L16:
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm2, [r8 + rcx]
+    aesenc xmm1, xmm2
+    add rax, 1
+    cmp eax, r9d
+    jb strict short L.nvol_xts_encrypt_aes + 1240
+; .L17:
+    shl r9, 4
+    movdqu xmm2, [r8 + r9]
+    aesenclast xmm1, xmm2
+    pxor xmm1, xmm0
+    movdqu [rdx], xmm1
+; .L12:
+    xor eax, eax
+    add rsp, 64
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+global nvol_xts_decrypt_aes:function hidden 1522
+nvol_xts_decrypt_aes:
+L.nvol_xts_decrypt_aes:
+    push rbx
+    sub rsp, 64
+    mov r9d, r9d
+    movdqu xmm0, [rcx]
+    movdqu xmm1, [r8 + 480]
+    pxor xmm0, xmm1
+    mov eax, 1
+    cmp eax, r9d
+    jae strict short L.nvol_xts_decrypt_aes + 71
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L2:
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm1, [r8 + rcx + 480]
+    aesenc xmm0, xmm1
+    add rax, 1
+    cmp eax, r9d
+    jb strict short L.nvol_xts_decrypt_aes + 40
+; .L3:
+    mov rax, r9
+    shl rax, 4
+    movdqu xmm1, [r8 + rax + 480]
+    aesenclast xmm0, xmm1
+    movq rax, xmm0
+    movdqa xmm1, xmm0
+    punpckhqdq xmm1, xmm0
+    movq rcx, xmm1
+    mov r10, rdx
+    and r10, 15
+    sub rdx, r10
+    cmp r10, 0
+    setne r11b
+    movzx r11d, r11b
+    shl r11, 4
+    sub rdx, r11
+    cmp rdx, 128
+    jb strict near L.nvol_xts_decrypt_aes + 1013
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L4:
+    movq xmm0, rax
+    movq xmm1, rcx
+    movdqa xmm15, xmm0
+    punpcklqdq xmm15, xmm1
+    movdqu [rsp], xmm15
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm1, [rsi]
+    movq xmm2, rax
+    movq xmm3, rcx
+    movdqa xmm15, xmm2
+    punpcklqdq xmm15, xmm3
+    movdqu [rsp + 32], xmm15
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm3, [rsi + 16]
+    movq xmm4, rax
+    movq xmm5, rcx
+    punpcklqdq xmm4, xmm5
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm5, [rsi + 32]
+    movq xmm6, rax
+    movq xmm7, rcx
+    punpcklqdq xmm6, xmm7
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm7, [rsi + 48]
+    movq xmm8, rax
+    movq xmm9, rcx
+    punpcklqdq xmm8, xmm9
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm9, [rsi + 64]
+    movq xmm10, rax
+    movq xmm11, rcx
+    punpcklqdq xmm10, xmm11
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm11, [rsi + 80]
+    movq xmm12, rax
+    movq xmm13, rcx
+    punpcklqdq xmm12, xmm13
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm13, [rsi + 96]
+    movq xmm14, rax
+    movq xmm0, rcx
+    punpcklqdq xmm14, xmm0
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm0, [rsi + 112]
+    movdqu xmm15, [rsp]
+    pxor xmm1, xmm15
+    movdqu xmm15, [rsp + 32]
+    pxor xmm3, xmm15
+    pxor xmm5, xmm4
+    pxor xmm7, xmm6
+    pxor xmm9, xmm8
+    pxor xmm11, xmm10
+    pxor xmm13, xmm12
+    pxor xmm0, xmm14
+    movdqu xmm2, [r8 + 240]
+    pxor xmm1, xmm2
+    pxor xmm3, xmm2
+    pxor xmm5, xmm2
+    pxor xmm7, xmm2
+    pxor xmm9, xmm2
+    pxor xmm11, xmm2
+    pxor xmm13, xmm2
+    pxor xmm0, xmm2
+    mov r11d, 1
+    cmp r11d, r9d
+    jae strict short L.nvol_xts_decrypt_aes + 829
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L6:
+    mov rbx, r11
+    shl rbx, 4
+    movdqu xmm2, [r8 + rbx + 240]
+    aesdec xmm1, xmm2
+    aesdec xmm3, xmm2
+    aesdec xmm5, xmm2
+    aesdec xmm7, xmm2
+    aesdec xmm9, xmm2
+    aesdec xmm11, xmm2
+    aesdec xmm13, xmm2
+    aesdec xmm0, xmm2
+    add r11, 1
+    cmp r11d, r9d
+    jb strict short L.nvol_xts_decrypt_aes + 760
+; .L7:
+    mov r11, r9
+    shl r11, 4
+    movdqu xmm2, [r8 + r11 + 240]
+    aesdeclast xmm1, xmm2
+    aesdeclast xmm3, xmm2
+    aesdeclast xmm5, xmm2
+    aesdeclast xmm7, xmm2
+    aesdeclast xmm9, xmm2
+    aesdeclast xmm11, xmm2
+    aesdeclast xmm13, xmm2
+    aesdeclast xmm0, xmm2
+    movdqu xmm15, [rsp]
+    pxor xmm1, xmm15
+    movdqu xmm15, [rsp + 32]
+    pxor xmm3, xmm15
+    pxor xmm5, xmm4
+    pxor xmm7, xmm6
+    pxor xmm9, xmm8
+    pxor xmm11, xmm10
+    pxor xmm13, xmm12
+    pxor xmm0, xmm14
+    movdqu [rdi], xmm1
+    movdqu [rdi + 16], xmm3
+    movdqu [rdi + 32], xmm5
+    movdqu [rdi + 48], xmm7
+    movdqu [rdi + 64], xmm9
+    movdqu [rdi + 80], xmm11
+    movdqu [rdi + 96], xmm13
+    movdqu [rdi + 112], xmm0
+    lea rdi, [rdi + 128]
+    lea rsi, [rsi + 128]
+    add rdx, -128
+    cmp rdx, 128
+    jae strict near L.nvol_xts_decrypt_aes + 160
+; .L5:
+    cmp rdx, 16
+    jb strict near L.nvol_xts_decrypt_aes + 1195
+    db 0x90
+; .L8:
+    movq xmm0, rax
+    movq xmm1, rcx
+    punpcklqdq xmm0, xmm1
+    mov r11, rcx
+    shr r11, 63
+    shl rcx, 1
+    mov rbx, rax
+    shr rbx, 63
+    or rcx, rbx
+    shl rax, 1
+    xor ebx, ebx
+    sub rbx, r11
+    and rbx, 135
+    xor rax, rbx
+    movdqu xmm1, [rsi]
+    pxor xmm1, xmm0
+    movdqu xmm2, [r8 + 240]
+    pxor xmm1, xmm2
+    mov r11d, 1
+    cmp r11d, r9d
+    jae strict short L.nvol_xts_decrypt_aes + 1143
+    db 0xf, 0x1f, 0x40, 0x0
+; .L10:
+    mov rbx, r11
+    shl rbx, 4
+    movdqu xmm2, [r8 + rbx + 240]
+    aesdec xmm1, xmm2
+    add r11, 1
+    cmp r11d, r9d
+    jb strict short L.nvol_xts_decrypt_aes + 1112
+; .L11:
+    mov r11, r9
+    shl r11, 4
+    movdqu xmm2, [r8 + r11 + 240]
+    aesdeclast xmm1, xmm2
+    pxor xmm1, xmm0
+    movdqu [rdi], xmm1
+    lea rdi, [rdi + 16]
+    lea rsi, [rsi + 16]
+    add rdx, -16
+    cmp rdx, 16
+    jae strict near L.nvol_xts_decrypt_aes + 1024
+; .L9:
+    test r10, r10
+    je strict near L.nvol_xts_decrypt_aes + 1514
+    movq xmm0, rax
+    movq xmm1, rcx
+    punpcklqdq xmm0, xmm1
+    mov rdx, rcx
+    shr rdx, 63
+    shl rcx, 1
+    mov r11, rax
+    shr r11, 63
+    or rcx, r11
+    shl rax, 1
+    xor r11d, r11d
+    sub r11, rdx
+    and r11, 135
+    xor rax, r11
+    movq xmm1, rax
+    movq xmm2, rcx
+    punpcklqdq xmm1, xmm2
+    movdqu xmm2, [rsi]
+    pxor xmm2, xmm1
+    movdqu xmm3, [r8 + 240]
+    pxor xmm2, xmm3
+    mov eax, 1
+    cmp eax, r9d
+    jae strict short L.nvol_xts_decrypt_aes + 1343
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+; .L14:
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm3, [r8 + rcx + 240]
+    aesdec xmm2, xmm3
+    add rax, 1
+    cmp eax, r9d
+    jb strict short L.nvol_xts_decrypt_aes + 1312
+; .L15:
+    mov rax, r9
+    shl rax, 4
+    movdqu xmm3, [r8 + rax + 240]
+    aesdeclast xmm2, xmm3
+    pxor xmm2, xmm1
+    movdqu [rdi], xmm2
+    lea rax, [rsi + 16]
+    xor ecx, ecx
+    cmp rcx, r10
+    jae strict short L.nvol_xts_decrypt_aes + 1417
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L16:
+    movzx edx, byte [rax + rcx]
+    movzx esi, byte [rdi + rcx]
+    mov byte [rdi + rcx + 16], sil
+    mov byte [rdi + rcx], dl
+    add rcx, 1
+    cmp rcx, r10
+    jb strict short L.nvol_xts_decrypt_aes + 1392
+; .L17:
+    movdqu xmm1, [rdi]
+    pxor xmm1, xmm0
+    movdqu xmm2, [r8 + 240]
+    pxor xmm1, xmm2
+    mov eax, 1
+    cmp eax, r9d
+    jae strict short L.nvol_xts_decrypt_aes + 1487
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L18:
+    mov rcx, rax
+    shl rcx, 4
+    movdqu xmm2, [r8 + rcx + 240]
+    aesdec xmm1, xmm2
+    add rax, 1
+    cmp eax, r9d
+    jb strict short L.nvol_xts_decrypt_aes + 1456
+; .L19:
+    shl r9, 4
+    movdqu xmm2, [r8 + r9 + 240]
+    aesdeclast xmm1, xmm2
+    pxor xmm1, xmm0
+    movdqu [rdi], xmm1
+; .L12:
+    xor eax, eax
+    add rsp, 64
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aes128xts_init:function 64
+nvol_aes128xts_init:
+L.nvol_aes128xts_init:
+    push rbx
+    push rbp
+    push r12
+    mov rbx, rdi
+    mov rbp, rsi
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes128xts_init + 37
+    mov eax, 2
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+; .L2:
+    xor r12d, r12d
+    mov edx, 4
+    mov rdi, rbx
+    mov rsi, rbp
+    call L.nvol_xts_init_aes
+    mov r12, rax
+; .L1:
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+global nvol_aes128xts_encrypt:function 122
+nvol_aes128xts_encrypt:
+L.nvol_aes128xts_encrypt:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 8
+    mov rbx, rdi
+    mov rbp, rsi
+    mov r12, rdx
+    mov r13, rcx
+    mov r14, r8
+    cmp r12, 16
+    jb strict short L.nvol_aes128xts_encrypt + 44
+    cmp r12, 16777216
+    jbe strict short L.nvol_aes128xts_encrypt + 51
+; .L4:
+    mov eax, 1
+    jmp strict short L.nvol_aes128xts_encrypt + 107
+; .L2:
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes128xts_encrypt + 75
+    mov eax, 2
+    jmp strict short L.nvol_aes128xts_encrypt + 107
+; .L5:
+    xor r15d, r15d
+    mov r9d, 10
+    mov rdi, rbx
+    mov rsi, rbp
+    mov rdx, r12
+    mov rcx, r13
+    mov r8, r14
+    call L.nvol_xts_encrypt_aes
+    mov r15, rax
+; .L1:
+    add rsp, 8
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aes128xts_decrypt:function 122
+nvol_aes128xts_decrypt:
+L.nvol_aes128xts_decrypt:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 8
+    mov rbx, rdi
+    mov rbp, rsi
+    mov r12, rdx
+    mov r13, rcx
+    mov r14, r8
+    cmp r12, 16
+    jb strict short L.nvol_aes128xts_decrypt + 44
+    cmp r12, 16777216
+    jbe strict short L.nvol_aes128xts_decrypt + 51
+; .L4:
+    mov eax, 1
+    jmp strict short L.nvol_aes128xts_decrypt + 107
+; .L2:
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes128xts_decrypt + 75
+    mov eax, 2
+    jmp strict short L.nvol_aes128xts_decrypt + 107
+; .L5:
+    xor r15d, r15d
+    mov r9d, 10
+    mov rdi, rbx
+    mov rsi, rbp
+    mov rdx, r12
+    mov rcx, r13
+    mov r8, r14
+    call L.nvol_xts_decrypt_aes
+    mov r15, rax
+; .L1:
+    add rsp, 8
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aes256xts_init:function 64
+nvol_aes256xts_init:
+L.nvol_aes256xts_init:
+    push rbx
+    push rbp
+    push r12
+    mov rbx, rdi
+    mov rbp, rsi
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes256xts_init + 37
+    mov eax, 2
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+; .L2:
+    xor r12d, r12d
+    mov edx, 8
+    mov rdi, rbx
+    mov rsi, rbp
+    call L.nvol_xts_init_aes
+    mov r12, rax
+; .L1:
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+global nvol_aes256xts_encrypt:function 122
+nvol_aes256xts_encrypt:
+L.nvol_aes256xts_encrypt:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 8
+    mov rbx, rdi
+    mov rbp, rsi
+    mov r12, rdx
+    mov r13, rcx
+    mov r14, r8
+    cmp r12, 16
+    jb strict short L.nvol_aes256xts_encrypt + 44
+    cmp r12, 16777216
+    jbe strict short L.nvol_aes256xts_encrypt + 51
+; .L4:
+    mov eax, 1
+    jmp strict short L.nvol_aes256xts_encrypt + 107
+; .L2:
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes256xts_encrypt + 75
+    mov eax, 2
+    jmp strict short L.nvol_aes256xts_encrypt + 107
+; .L5:
+    xor r15d, r15d
+    mov r9d, 14
+    mov rdi, rbx
+    mov rsi, rbp
+    mov rdx, r12
+    mov rcx, r13
+    mov r8, r14
+    call L.nvol_xts_encrypt_aes
+    mov r15, rax
+; .L1:
+    add rsp, 8
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+global nvol_aes256xts_decrypt:function 122
+nvol_aes256xts_decrypt:
+L.nvol_aes256xts_decrypt:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 8
+    mov rbx, rdi
+    mov rbp, rsi
+    mov r12, rdx
+    mov r13, rcx
+    mov r14, r8
+    cmp r12, 16
+    jb strict short L.nvol_aes256xts_decrypt + 44
+    cmp r12, 16777216
+    jbe strict short L.nvol_aes256xts_decrypt + 51
+; .L4:
+    mov eax, 1
+    jmp strict short L.nvol_aes256xts_decrypt + 107
+; .L2:
+    call nvol_cpu_aes wrt ..plt
+    test eax, eax
+    setne al
+    movzx eax, al
+    test eax, eax
+    jne strict short L.nvol_aes256xts_decrypt + 75
+    mov eax, 2
+    jmp strict short L.nvol_aes256xts_decrypt + 107
+; .L5:
+    xor r15d, r15d
+    mov r9d, 14
+    mov rdi, rbx
+    mov rsi, rbp
+    mov rdx, r12
+    mov rcx, r13
+    mov r8, r14
+    call L.nvol_xts_decrypt_aes
+    mov r15, rax
+; .L1:
+    add rsp, 8
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
 align 8
 nvol_fntbl_teddy:
     dd L.nvol_teddy_slim_ssse3_1 - nvol_fntbl_teddy
@@ -114729,8 +115770,53 @@ nvol_cie:
     dd L.nvol_aes256gcm_decrypt - $
     dd 382
     db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 176, 1, 3, 101, 1, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
-    dd 76
+    dd 72
     dd $ - nvol_cie
     dd L.nvol_aes256gcm_verify - $
     dd 163
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 144, 1, 2, 138, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0, 0, 0, 0, 0, 0
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 144, 1, 2, 138, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0, 0
+    dd 52
+    dd $ - nvol_cie
+    dd L.nvol_xts_init_aes - $
+    dd 180
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 68, 14, 48, 2, 163, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8
+    dd 32
+    dd $ - nvol_cie
+    dd L.nvol_xts_encrypt_aes - $
+    dd 1298
+    db 0, 65, 14, 16, 131, 2, 68, 14, 80, 3, 11, 5, 14, 16, 65, 14, 8, 0, 0, 0
+    dd 32
+    dd $ - nvol_cie
+    dd L.nvol_xts_decrypt_aes - $
+    dd 1522
+    db 0, 65, 14, 16, 131, 2, 68, 14, 80, 3, 235, 5, 14, 16, 65, 14, 8, 0, 0, 0
+    dd 52
+    dd $ - nvol_cie
+    dd L.nvol_aes128xts_init - $
+    dd 64
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 92, 10, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 88, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 68
+    dd $ - nvol_cie
+    dd L.nvol_aes128xts_encrypt - $
+    dd 122
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 64, 2, 97, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8
+    dd 68
+    dd $ - nvol_cie
+    dd L.nvol_aes128xts_decrypt - $
+    dd 122
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 64, 2, 97, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8
+    dd 52
+    dd $ - nvol_cie
+    dd L.nvol_aes256xts_init - $
+    dd 64
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 92, 10, 66, 14, 24, 65, 14, 16, 65, 14, 8, 65, 11, 88, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 68
+    dd $ - nvol_cie
+    dd L.nvol_aes256xts_encrypt - $
+    dd 122
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 64, 2, 97, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8
+    dd 72
+    dd $ - nvol_cie
+    dd L.nvol_aes256xts_decrypt - $
+    dd 122
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 68, 14, 64, 2, 97, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0, 0, 0

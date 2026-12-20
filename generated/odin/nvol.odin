@@ -40,6 +40,9 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesdeclast")  nvol_aesdeclast :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesimc")      nvol_aesimc :: proc(a: U64x2) -> U64x2 ---
 		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc :: proc(a, b: U64x2) -> U64x2 ---
 		@(link_name = "llvm.x86.aesni.aesenclast")  nvol_aesenclast :: proc(a, b: U64x2) -> U64x2 ---
 		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist :: proc(a: U64x2, imm: i8) -> U64x2 ---
@@ -27170,6 +27173,459 @@ when ODIN_ARCH == .amd64 {
 		return u32(ok)
 	}
 
+	// AES-XTS state: key 1's encryption and decryption round keys, key 2's
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_xts_init_aes :: #force_no_inline proc "contextless" (st: [^]u8, key: [^]u8, nk: u32) -> uint #no_bounds_check {
+		res: uint = uint(0)
+		res = nvol_aes_expand_aes(st, key, nk)
+		res = nvol_aes_expand_aes(st[uint(480):], key[(uint(nk) << uint(2)):], nk)
+		nr: uint = uint((nk + u32(6)))
+		intrinsics.unaligned_store((^V16)(st[uint(240):]), intrinsics.unaligned_load((^V16)(st[(nr << uint(4)):])))
+		i: uint = uint(1)
+		for (i < nr) {
+			intrinsics.unaligned_store((^V16)(st[uint(240):][(i << uint(4)):]), transmute(V16)nvol_aesimc(transmute(U64x2)intrinsics.unaligned_load((^V16)(st[((nr - i) << uint(4)):]))))
+			i = (i + uint(1))
+		}
+		intrinsics.unaligned_store((^V16)(st[uint(240):][(nr << uint(4)):]), intrinsics.unaligned_load((^V16)(st)))
+		return res
+	}
+
+	// AES-XTS encryption of one data unit, 8 blocks a step
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_xts_encrypt_aes :: #force_no_inline proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8, rounds: u32) -> uint #no_bounds_check {
+		t: V16 = intrinsics.unaligned_load((^V16)(tweak))
+		rk0: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):]))
+		t = intrinsics.simd_bit_xor(t, rk0)
+		r: u32 = u32(1)
+		for (r < rounds) {
+			rkr: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):][(uint(r) << uint(4)):]))
+			t = transmute(V16)nvol_aesenc(transmute(U64x2)t, transmute(U64x2)rkr)
+			r = (r + u32(1))
+		}
+		rkl: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):][(uint(rounds) << uint(4)):]))
+		t = transmute(V16)nvol_aesenclast(transmute(U64x2)t, transmute(U64x2)rkl)
+		tlo: u64 = intrinsics.simd_extract(transmute(U64x2)t, 0)
+		thi: u64 = intrinsics.simd_extract(transmute(U64x2)t, 1)
+		tail: uint = (len_ & uint(15))
+		whole: uint = ((len_ - tail) - uint(0))
+		o: [^]u8 = out
+		p: [^]u8 = inp
+		left: uint = whole
+		for (left >= uint(128)) {
+			tw0: V16 = transmute(V16)U64x2{tlo, thi}
+			top: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top) & u64(135)))
+			x0: V16 = intrinsics.unaligned_load((^V16)(p))
+			tw1: V16 = transmute(V16)U64x2{tlo, thi}
+			top1: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top1) & u64(135)))
+			x1: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			tw2: V16 = transmute(V16)U64x2{tlo, thi}
+			top2: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top2) & u64(135)))
+			x2: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			tw3: V16 = transmute(V16)U64x2{tlo, thi}
+			top3: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top3) & u64(135)))
+			x3: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			tw4: V16 = transmute(V16)U64x2{tlo, thi}
+			top4: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top4) & u64(135)))
+			x4: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			tw5: V16 = transmute(V16)U64x2{tlo, thi}
+			top5: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top5) & u64(135)))
+			x5: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			tw6: V16 = transmute(V16)U64x2{tlo, thi}
+			top6: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top6) & u64(135)))
+			x6: V16 = intrinsics.unaligned_load((^V16)(p[uint(96):]))
+			tw7: V16 = transmute(V16)U64x2{tlo, thi}
+			top7: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top7) & u64(135)))
+			x7: V16 = intrinsics.unaligned_load((^V16)(p[uint(112):]))
+			x0 = intrinsics.simd_bit_xor(x0, tw0)
+			x1 = intrinsics.simd_bit_xor(x1, tw1)
+			x2 = intrinsics.simd_bit_xor(x2, tw2)
+			x3 = intrinsics.simd_bit_xor(x3, tw3)
+			x4 = intrinsics.simd_bit_xor(x4, tw4)
+			x5 = intrinsics.simd_bit_xor(x5, tw5)
+			x6 = intrinsics.simd_bit_xor(x6, tw6)
+			x7 = intrinsics.simd_bit_xor(x7, tw7)
+			rk01: V16 = intrinsics.unaligned_load((^V16)(st))
+			x0 = intrinsics.simd_bit_xor(x0, rk01)
+			x1 = intrinsics.simd_bit_xor(x1, rk01)
+			x2 = intrinsics.simd_bit_xor(x2, rk01)
+			x3 = intrinsics.simd_bit_xor(x3, rk01)
+			x4 = intrinsics.simd_bit_xor(x4, rk01)
+			x5 = intrinsics.simd_bit_xor(x5, rk01)
+			x6 = intrinsics.simd_bit_xor(x6, rk01)
+			x7 = intrinsics.simd_bit_xor(x7, rk01)
+			r1: u32 = u32(1)
+			for (r1 < rounds) {
+				rkr1: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r1) << uint(4)):]))
+				x0 = transmute(V16)nvol_aesenc(transmute(U64x2)x0, transmute(U64x2)rkr1)
+				x1 = transmute(V16)nvol_aesenc(transmute(U64x2)x1, transmute(U64x2)rkr1)
+				x2 = transmute(V16)nvol_aesenc(transmute(U64x2)x2, transmute(U64x2)rkr1)
+				x3 = transmute(V16)nvol_aesenc(transmute(U64x2)x3, transmute(U64x2)rkr1)
+				x4 = transmute(V16)nvol_aesenc(transmute(U64x2)x4, transmute(U64x2)rkr1)
+				x5 = transmute(V16)nvol_aesenc(transmute(U64x2)x5, transmute(U64x2)rkr1)
+				x6 = transmute(V16)nvol_aesenc(transmute(U64x2)x6, transmute(U64x2)rkr1)
+				x7 = transmute(V16)nvol_aesenc(transmute(U64x2)x7, transmute(U64x2)rkr1)
+				r1 = (r1 + u32(1))
+			}
+			rkl1: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+			x0 = transmute(V16)nvol_aesenclast(transmute(U64x2)x0, transmute(U64x2)rkl1)
+			x1 = transmute(V16)nvol_aesenclast(transmute(U64x2)x1, transmute(U64x2)rkl1)
+			x2 = transmute(V16)nvol_aesenclast(transmute(U64x2)x2, transmute(U64x2)rkl1)
+			x3 = transmute(V16)nvol_aesenclast(transmute(U64x2)x3, transmute(U64x2)rkl1)
+			x4 = transmute(V16)nvol_aesenclast(transmute(U64x2)x4, transmute(U64x2)rkl1)
+			x5 = transmute(V16)nvol_aesenclast(transmute(U64x2)x5, transmute(U64x2)rkl1)
+			x6 = transmute(V16)nvol_aesenclast(transmute(U64x2)x6, transmute(U64x2)rkl1)
+			x7 = transmute(V16)nvol_aesenclast(transmute(U64x2)x7, transmute(U64x2)rkl1)
+			x0 = intrinsics.simd_bit_xor(x0, tw0)
+			x1 = intrinsics.simd_bit_xor(x1, tw1)
+			x2 = intrinsics.simd_bit_xor(x2, tw2)
+			x3 = intrinsics.simd_bit_xor(x3, tw3)
+			x4 = intrinsics.simd_bit_xor(x4, tw4)
+			x5 = intrinsics.simd_bit_xor(x5, tw5)
+			x6 = intrinsics.simd_bit_xor(x6, tw6)
+			x7 = intrinsics.simd_bit_xor(x7, tw7)
+			intrinsics.unaligned_store((^V16)(o), x0)
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), x1)
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), x2)
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), x3)
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), x4)
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), x5)
+			intrinsics.unaligned_store((^V16)(o[uint(96):]), x6)
+			intrinsics.unaligned_store((^V16)(o[uint(112):]), x7)
+			o = o[uint(128):]
+			p = p[uint(128):]
+			left = (left - uint(128))
+		}
+		for (left >= uint(16)) {
+			tw: V16 = transmute(V16)U64x2{tlo, thi}
+			top8: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top8) & u64(135)))
+			y: V16 = intrinsics.unaligned_load((^V16)(p))
+			y = intrinsics.simd_bit_xor(y, tw)
+			rk02: V16 = intrinsics.unaligned_load((^V16)(st))
+			y = intrinsics.simd_bit_xor(y, rk02)
+			r2: u32 = u32(1)
+			for (r2 < rounds) {
+				rkr2: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r2) << uint(4)):]))
+				y = transmute(V16)nvol_aesenc(transmute(U64x2)y, transmute(U64x2)rkr2)
+				r2 = (r2 + u32(1))
+			}
+			rkl2: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+			y = transmute(V16)nvol_aesenclast(transmute(U64x2)y, transmute(U64x2)rkl2)
+			y = intrinsics.simd_bit_xor(y, tw)
+			intrinsics.unaligned_store((^V16)(o), y)
+			o = o[uint(16):]
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		if (tail != uint(0)) {
+			last: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(uint(16))))
+			src: [^]u8 = p
+			t2: V16 = transmute(V16)U64x2{tlo, thi}
+			i: uint = uint(0)
+			for (i < tail) {
+				v: u8 = src[i:][0]
+				last[uint(16):][i:][0] = u8(last[i:][0])
+				last[i:][0] = u8(v)
+				i = (i + uint(1))
+			}
+			w: V16 = intrinsics.unaligned_load((^V16)(last))
+			w = intrinsics.simd_bit_xor(w, t2)
+			rk03: V16 = intrinsics.unaligned_load((^V16)(st))
+			w = intrinsics.simd_bit_xor(w, rk03)
+			r3: u32 = u32(1)
+			for (r3 < rounds) {
+				rkr3: V16 = intrinsics.unaligned_load((^V16)(st[(uint(r3) << uint(4)):]))
+				w = transmute(V16)nvol_aesenc(transmute(U64x2)w, transmute(U64x2)rkr3)
+				r3 = (r3 + u32(1))
+			}
+			rkl3: V16 = intrinsics.unaligned_load((^V16)(st[(uint(rounds) << uint(4)):]))
+			w = transmute(V16)nvol_aesenclast(transmute(U64x2)w, transmute(U64x2)rkl3)
+			w = intrinsics.simd_bit_xor(w, t2)
+			intrinsics.unaligned_store((^V16)(last), w)
+		}
+		return uint(0)
+	}
+
+	// AES-XTS decryption of one data unit, 8 blocks a step
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_xts_decrypt_aes :: #force_no_inline proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8, rounds: u32) -> uint #no_bounds_check {
+		t: V16 = intrinsics.unaligned_load((^V16)(tweak))
+		rk0: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):]))
+		t = intrinsics.simd_bit_xor(t, rk0)
+		r: u32 = u32(1)
+		for (r < rounds) {
+			rkr: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):][(uint(r) << uint(4)):]))
+			t = transmute(V16)nvol_aesenc(transmute(U64x2)t, transmute(U64x2)rkr)
+			r = (r + u32(1))
+		}
+		rkl: V16 = intrinsics.unaligned_load((^V16)(st[uint(480):][(uint(rounds) << uint(4)):]))
+		t = transmute(V16)nvol_aesenclast(transmute(U64x2)t, transmute(U64x2)rkl)
+		tlo: u64 = intrinsics.simd_extract(transmute(U64x2)t, 0)
+		thi: u64 = intrinsics.simd_extract(transmute(U64x2)t, 1)
+		tail: uint = (len_ & uint(15))
+		whole: uint = ((len_ - tail) - (uint((tail != uint(0))) << uint(4)))
+		o: [^]u8 = out
+		p: [^]u8 = inp
+		left: uint = whole
+		for (left >= uint(128)) {
+			tw0: V16 = transmute(V16)U64x2{tlo, thi}
+			top: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top) & u64(135)))
+			x0: V16 = intrinsics.unaligned_load((^V16)(p))
+			tw1: V16 = transmute(V16)U64x2{tlo, thi}
+			top1: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top1) & u64(135)))
+			x1: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			tw2: V16 = transmute(V16)U64x2{tlo, thi}
+			top2: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top2) & u64(135)))
+			x2: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			tw3: V16 = transmute(V16)U64x2{tlo, thi}
+			top3: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top3) & u64(135)))
+			x3: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			tw4: V16 = transmute(V16)U64x2{tlo, thi}
+			top4: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top4) & u64(135)))
+			x4: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			tw5: V16 = transmute(V16)U64x2{tlo, thi}
+			top5: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top5) & u64(135)))
+			x5: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			tw6: V16 = transmute(V16)U64x2{tlo, thi}
+			top6: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top6) & u64(135)))
+			x6: V16 = intrinsics.unaligned_load((^V16)(p[uint(96):]))
+			tw7: V16 = transmute(V16)U64x2{tlo, thi}
+			top7: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top7) & u64(135)))
+			x7: V16 = intrinsics.unaligned_load((^V16)(p[uint(112):]))
+			x0 = intrinsics.simd_bit_xor(x0, tw0)
+			x1 = intrinsics.simd_bit_xor(x1, tw1)
+			x2 = intrinsics.simd_bit_xor(x2, tw2)
+			x3 = intrinsics.simd_bit_xor(x3, tw3)
+			x4 = intrinsics.simd_bit_xor(x4, tw4)
+			x5 = intrinsics.simd_bit_xor(x5, tw5)
+			x6 = intrinsics.simd_bit_xor(x6, tw6)
+			x7 = intrinsics.simd_bit_xor(x7, tw7)
+			dk0: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+			x0 = intrinsics.simd_bit_xor(x0, dk0)
+			x1 = intrinsics.simd_bit_xor(x1, dk0)
+			x2 = intrinsics.simd_bit_xor(x2, dk0)
+			x3 = intrinsics.simd_bit_xor(x3, dk0)
+			x4 = intrinsics.simd_bit_xor(x4, dk0)
+			x5 = intrinsics.simd_bit_xor(x5, dk0)
+			x6 = intrinsics.simd_bit_xor(x6, dk0)
+			x7 = intrinsics.simd_bit_xor(x7, dk0)
+			r1: u32 = u32(1)
+			for (r1 < rounds) {
+				dkr: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(r1) << uint(4)):]))
+				x0 = transmute(V16)nvol_aesdec(transmute(U64x2)x0, transmute(U64x2)dkr)
+				x1 = transmute(V16)nvol_aesdec(transmute(U64x2)x1, transmute(U64x2)dkr)
+				x2 = transmute(V16)nvol_aesdec(transmute(U64x2)x2, transmute(U64x2)dkr)
+				x3 = transmute(V16)nvol_aesdec(transmute(U64x2)x3, transmute(U64x2)dkr)
+				x4 = transmute(V16)nvol_aesdec(transmute(U64x2)x4, transmute(U64x2)dkr)
+				x5 = transmute(V16)nvol_aesdec(transmute(U64x2)x5, transmute(U64x2)dkr)
+				x6 = transmute(V16)nvol_aesdec(transmute(U64x2)x6, transmute(U64x2)dkr)
+				x7 = transmute(V16)nvol_aesdec(transmute(U64x2)x7, transmute(U64x2)dkr)
+				r1 = (r1 + u32(1))
+			}
+			dkl: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(rounds) << uint(4)):]))
+			x0 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x0, transmute(U64x2)dkl)
+			x1 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x1, transmute(U64x2)dkl)
+			x2 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x2, transmute(U64x2)dkl)
+			x3 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x3, transmute(U64x2)dkl)
+			x4 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x4, transmute(U64x2)dkl)
+			x5 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x5, transmute(U64x2)dkl)
+			x6 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x6, transmute(U64x2)dkl)
+			x7 = transmute(V16)nvol_aesdeclast(transmute(U64x2)x7, transmute(U64x2)dkl)
+			x0 = intrinsics.simd_bit_xor(x0, tw0)
+			x1 = intrinsics.simd_bit_xor(x1, tw1)
+			x2 = intrinsics.simd_bit_xor(x2, tw2)
+			x3 = intrinsics.simd_bit_xor(x3, tw3)
+			x4 = intrinsics.simd_bit_xor(x4, tw4)
+			x5 = intrinsics.simd_bit_xor(x5, tw5)
+			x6 = intrinsics.simd_bit_xor(x6, tw6)
+			x7 = intrinsics.simd_bit_xor(x7, tw7)
+			intrinsics.unaligned_store((^V16)(o), x0)
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), x1)
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), x2)
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), x3)
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), x4)
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), x5)
+			intrinsics.unaligned_store((^V16)(o[uint(96):]), x6)
+			intrinsics.unaligned_store((^V16)(o[uint(112):]), x7)
+			o = o[uint(128):]
+			p = p[uint(128):]
+			left = (left - uint(128))
+		}
+		for (left >= uint(16)) {
+			tw: V16 = transmute(V16)U64x2{tlo, thi}
+			top8: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top8) & u64(135)))
+			y: V16 = intrinsics.unaligned_load((^V16)(p))
+			y = intrinsics.simd_bit_xor(y, tw)
+			dk01: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+			y = intrinsics.simd_bit_xor(y, dk01)
+			r2: u32 = u32(1)
+			for (r2 < rounds) {
+				dkr1: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(r2) << uint(4)):]))
+				y = transmute(V16)nvol_aesdec(transmute(U64x2)y, transmute(U64x2)dkr1)
+				r2 = (r2 + u32(1))
+			}
+			dkl1: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(rounds) << uint(4)):]))
+			y = transmute(V16)nvol_aesdeclast(transmute(U64x2)y, transmute(U64x2)dkl1)
+			y = intrinsics.simd_bit_xor(y, tw)
+			intrinsics.unaligned_store((^V16)(o), y)
+			o = o[uint(16):]
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		if (tail != uint(0)) {
+			t1: V16 = transmute(V16)U64x2{tlo, thi}
+			top9: u64 = (thi >> u64(63))
+			thi = ((thi << u64(1)) | (tlo >> u64(63)))
+			tlo = ((tlo << u64(1)) ~ ((u64(0) - top9) & u64(135)))
+			t2: V16 = transmute(V16)U64x2{tlo, thi}
+			z: V16 = intrinsics.unaligned_load((^V16)(p))
+			z = intrinsics.simd_bit_xor(z, t2)
+			dk02: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+			z = intrinsics.simd_bit_xor(z, dk02)
+			r3: u32 = u32(1)
+			for (r3 < rounds) {
+				dkr2: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(r3) << uint(4)):]))
+				z = transmute(V16)nvol_aesdec(transmute(U64x2)z, transmute(U64x2)dkr2)
+				r3 = (r3 + u32(1))
+			}
+			dkl2: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(rounds) << uint(4)):]))
+			z = transmute(V16)nvol_aesdeclast(transmute(U64x2)z, transmute(U64x2)dkl2)
+			z = intrinsics.simd_bit_xor(z, t2)
+			intrinsics.unaligned_store((^V16)(o), z)
+			last: [^]u8 = o
+			src: [^]u8 = p[uint(16):]
+			i: uint = uint(0)
+			for (i < tail) {
+				v: u8 = src[i:][0]
+				last[uint(16):][i:][0] = u8(last[i:][0])
+				last[i:][0] = u8(v)
+				i = (i + uint(1))
+			}
+			w: V16 = intrinsics.unaligned_load((^V16)(last))
+			w = intrinsics.simd_bit_xor(w, t1)
+			dk03: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):]))
+			w = intrinsics.simd_bit_xor(w, dk03)
+			r4: u32 = u32(1)
+			for (r4 < rounds) {
+				dkr3: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(r4) << uint(4)):]))
+				w = transmute(V16)nvol_aesdec(transmute(U64x2)w, transmute(U64x2)dkr3)
+				r4 = (r4 + u32(1))
+			}
+			dkl3: V16 = intrinsics.unaligned_load((^V16)(st[uint(240):][(uint(rounds) << uint(4)):]))
+			w = transmute(V16)nvol_aesdeclast(transmute(U64x2)w, transmute(U64x2)dkl3)
+			w = intrinsics.simd_bit_xor(w, t1)
+			intrinsics.unaligned_store((^V16)(last), w)
+		}
+		return uint(0)
+	}
+
+	// st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_init_aes(st, key, u32(4))
+		return res
+	}
+
+	// XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_encrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_encrypt_aes(out, inp, len_, tweak, st, u32(10))
+		return res
+	}
+
+	// XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_decrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_decrypt_aes(out, inp, len_, tweak, st, u32(10))
+		return res
+	}
+
+	// st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_init_aes(st, key, u32(8))
+		return res
+	}
+
+	// XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_encrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_encrypt_aes(out, inp, len_, tweak, st, u32(14))
+		return res
+	}
+
+	// XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_decrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		res: uint = uint(0)
+		res = nvol_xts_decrypt_aes(out, inp, len_, tweak, st, u32(14))
+		return res
+	}
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -38808,6 +39264,48 @@ when ODIN_ARCH == .amd64 {
 			return u32(0)
 		}
 		return u32(2)
+	}
+
+	// st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_encrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128xts_decrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_init :: proc "contextless" (st: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_encrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		return uint(2)
+	}
+
+	// XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256xts_decrypt :: proc "contextless" (out: [^]u8, inp: [^]u8, len_: uint, tweak: [^]u8, st: [^]u8) -> uint #no_bounds_check {
+		if ((len_ < uint(16)) || (len_ > uint(16777216))) {
+			return uint(1)
+		}
+		return uint(2)
 	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)

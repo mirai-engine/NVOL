@@ -19,7 +19,7 @@ VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxo
         "vmin8": "pminub", "vadd64": "paddq", "vshuffle": "pshufb", "unpacklo8": "punpcklbw",
         "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
         "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq",
-        "aes_enc": "aesenc", "aes_enclast": "aesenclast"}
+        "aes_enc": "aesenc", "aes_enclast": "aesenclast", "aes_dec": "aesdec", "aes_declast": "aesdeclast"}
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
@@ -29,7 +29,8 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # vector operations whose last source may be a memory operand (VEX: any alignment; legacy SSE:
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
-         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast"}
+         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
+         "aesdeclast"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 
@@ -492,6 +493,11 @@ class X86Lower(Lower):
             d = self.new()
             self.mov(d, a, w)
             self.emit("rol" if m.group(1) == "l" else "ror", [Reg(d, w), Imm(k)], defs=[d], uses=[d])
+            return d
+        if n == "aes_imc":                  # aesimc x, y (a two-operand op of one source)
+            a = self.gen(e.args[0])
+            d = self.new("v")
+            self.emit(self._v("aesimc"), [Reg(d, 128), Reg(a, 128)], defs=[d], uses=[a])
             return d
         if n == "aes_subword":              # movd, pshufd 0, aeskeygenassist 0, movd: SubWord
             a = self.gen(e.args[0])

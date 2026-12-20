@@ -48,6 +48,7 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd",
             # AES-NI (nvol/aesni.py): constant time in hardware
             "aesenc", "aesenclast", "aeskeygenassist", "vaesenc", "vaesenclast", "vaeskeygenassist",
+            "aesdec", "aesdeclast", "aesimc", "vaesdec", "vaesdeclast", "vaesimc",
             # and the carry-less multiply (GHASH): fixed latency since Westmere
             "pclmulqdq", "vpclmulqdq"}
 X86_SETCC = {"sete", "setne"}

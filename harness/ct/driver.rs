@@ -251,6 +251,35 @@ fn main() {
             }
         }
     }
+    // AES-XTS: driver.c's cases (each length encrypted and decrypted back; 2 without AES-NI)
+    for &bits in &[128u32, 256] {
+        for &n in &[16usize, 17, 31, 32, 127, 128, 129, 150, 300, 1031] {
+            let key: Vec<u8> = (0..64).map(|_| rnd()).collect();
+            let tw: Vec<u8> = (0..16).map(|_| rnd()).collect();
+            let m: Vec<u8> = (0..n).map(|_| rnd()).collect();
+            let (mut st, mut c, mut d) = (vec![0u8; 768], vec![0u8; n], vec![0u8; n]);
+            unsafe {
+                nvol_ct_secret(key.as_ptr(), 64);
+                nvol_ct_secret(m.as_ptr(), n);
+                let (e, r1, r2) = if bits == 128 {
+                    (nvol_aes128xts_init(st.as_mut_ptr(), key.as_ptr()),
+                     nvol_aes128xts_encrypt(c.as_mut_ptr(), m.as_ptr(), n, tw.as_ptr(), st.as_ptr()),
+                     nvol_aes128xts_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tw.as_ptr(), st.as_ptr()))
+                } else {
+                    (nvol_aes256xts_init(st.as_mut_ptr(), key.as_ptr()),
+                     nvol_aes256xts_encrypt(c.as_mut_ptr(), m.as_ptr(), n, tw.as_ptr(), st.as_ptr()),
+                     nvol_aes256xts_decrypt(d.as_mut_ptr(), c.as_ptr(), n, tw.as_ptr(), st.as_ptr()))
+                };
+                nvol_ct_public(d.as_ptr(), n);
+                nvol_ct_public(m.as_ptr(), n);
+                let ok = if avail != 0 { (e, r1, r2) == (0, 0, 0) && d == m } else { (e, r1, r2) == (2, 2, 2) };
+                if !ok { failures += 1; eprintln!("FAIL aes-{bits}-xts n={n} avail={avail}: {e} {r1} {r2}"); }
+                nvol_ct_public(key.as_ptr(), 64);
+                nvol_ct_public(st.as_ptr(), 768);
+                nvol_ct_public(c.as_ptr(), n);
+            }
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

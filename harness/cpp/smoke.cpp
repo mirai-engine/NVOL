@@ -323,6 +323,38 @@ static void aes_gcm() {
     }
 }
 
+// AES-XTS through the C++ header: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes
+// through the 8-block step and ciphertext stealing (the oracle's), each back again
+static void aes_xts() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}, *tws[2] = {"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"};
+    const char *pts[2] = {"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}, *cts[2] = {"778ae8b43cb98d5a825081d5be471c63", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db"};
+    const char *longs[2] = {"1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto init = ki ? nvol_aes256xts_init : nvol_aes128xts_init;
+        auto enc = ki ? nvol_aes256xts_encrypt : nvol_aes128xts_encrypt;
+        auto dec = ki ? nvol_aes256xts_decrypt : nvol_aes128xts_decrypt;
+        auto key = hx(keys[ki]), tw = hx(tws[ki]), m = hx(pts[ki]), want = hx(cts[ki]);
+        std::vector<std::uint8_t> st(768, 0), c(m.size(), 0), d(m.size(), 0);
+        std::size_t e = init(st.data(), key.data());
+        std::size_t r = enc(c.data(), m.data(), m.size(), tw.data(), st.data());
+        if (!avail) {
+            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+            continue;
+        }
+        assert(e == 0 && r == 0 && c == want);
+        assert(dec(d.data(), c.data(), c.size(), tw.data(), st.data()) == 0 && d == m);
+        std::vector<std::uint8_t> lm(150), lc(150), ld(150), lk(64), lt(16);
+        for (int i = 0; i < 150; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 64; i++) lk[i] = std::uint8_t(i * 11 + 5);
+        for (int i = 0; i < 16; i++) lt[i] = std::uint8_t(i);
+        init(st.data(), lk.data());
+        assert(enc(lc.data(), lm.data(), 150, lt.data(), st.data()) == 0 && lc == hx(longs[ki]));
+        assert(dec(ld.data(), lc.data(), 150, lt.data(), st.data()) == 0 && ld == lm);
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -411,6 +443,7 @@ static void all() {
     aead();
     aes();
     aes_gcm();
+    aes_xts();
     secretbox();
     byteset();
 }

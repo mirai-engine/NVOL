@@ -247,6 +247,33 @@ main :: proc() {
 			nvol_ct_public(&m[0], N)
 		}
 	}
+	// AES-XTS: driver.c's cases (each length encrypted and decrypted back; 2 without AES-NI)
+	for bits in ([]int{128, 256}) {
+		for n in ([]int{16, 17, 31, 32, 127, 128, 129, 150, 300, 1031}) {
+			xkey: [64]u8
+			xst: [768]u8
+			xtw: [16]u8
+			for i in 0 ..< 64 { xkey[i] = rnd() }
+			for i in 0 ..< 16 { xtw[i] = rnd() }
+			for i in 0 ..< n { m[i] = rnd() }
+			N := uint(n)
+			nvol_ct_secret(&xkey[0], 64)
+			nvol_ct_secret(&m[0], N)
+			init := nvol.nvol_aes128xts_init if bits == 128 else nvol.nvol_aes256xts_init
+			enc := nvol.nvol_aes128xts_encrypt if bits == 128 else nvol.nvol_aes256xts_encrypt
+			dec := nvol.nvol_aes128xts_decrypt if bits == 128 else nvol.nvol_aes256xts_decrypt
+			e := init(&xst[0], &xkey[0])
+			r1 := enc(&c[0], &m[0], N, &xtw[0], &xst[0])
+			r2 := dec(&d[0], &c[0], N, &xtw[0], &xst[0])
+			nvol_ct_public(&d[0], N)
+			nvol_ct_public(&m[0], N)
+			ok := avail != 0 ? (e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])) : (e == 2 && r1 == 2 && r2 == 2)
+			if !ok { failures += 1; fmt.eprintln("FAIL aes-xts", bits, "n=", n, "avail=", avail, e, r1, r2) }
+			nvol_ct_public(&xkey[0], 64)
+			nvol_ct_public(&xst[0], 768)
+			nvol_ct_public(&c[0], N)
+		}
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

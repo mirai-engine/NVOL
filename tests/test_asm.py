@@ -453,7 +453,7 @@ def _gen(rng, name, maxlen):
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
           "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox",
-          "nvol_aes", "nvol_gcm")
+          "nvol_aes", "nvol_gcm", "nvol_xts")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
@@ -477,6 +477,8 @@ def _crypto(rng, c, name, maxlen):
     n = rng.choice([0, 1, 15, 16, 17, 63, 64, 65, 127, 128, 200, 255, 256, 257, 320, 511, 512, 513,
                     rng.randrange(0, 700)])
     n = min(n, max(maxlen, 8) * 64)
+    if name.startswith("nvol_xts_"):        # the cores: a whole block at least (the API checks)
+        n = max(n, 16)
     if name == "nvol_poly1305_finish":     # the last partial block
         n = rng.randrange(16)
     ad = _bytes(rng, rng.randrange(0, 40), list(range(256)))
@@ -502,6 +504,8 @@ def _crypto(rng, c, name, maxlen):
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k == "ad":
             args.append(_ptr(c.region(ad), 0))
+        elif k == "key" and "xts" in name:   # key 1 || key 2: the reversed key as key 2 (AES-256)
+            args.append(_ptr(c.region(key + key[::-1]), 0))
         elif k in ("key", "seed"):
             args.append(_ptr(c.region(key), 0))
         elif k in ("nonce", "in16"):
@@ -522,6 +526,13 @@ def _crypto(rng, c, name, maxlen):
         elif k == "st" and "gcm" in name:
             st = _bytes(rng, 512, list(range(256))) if p.ty is ir.MPTR else _gcm_state(_gcm_key(name, key))
             args.append(_ptr(c.region(st), 0))
+        elif k == "st" and "xts" in name:
+            st = _bytes(rng, 768, list(range(256))) if p.ty is ir.MPTR else _xts_state(name, key)
+            args.append(_ptr(c.region(st), 0))
+        elif k == "tweak":
+            args.append(_ptr(c.region(nonce[:16]), 0))
+        elif k == "inp":
+            args.append(_ptr(c.region(data), 0))
         elif k == "iv":
             args.append(_ptr(c.region(nonce[:12]), 0))
         elif k == "st":
@@ -533,7 +544,7 @@ def _crypto(rng, c, name, maxlen):
         elif k == "mode":
             args.append(rng.choice(_SALSA_MODES if name.startswith("nvol_salsa") else _MODES))
         elif k == "rounds":
-            args.append(14 if name.startswith("nvol_gcm") else rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
+            args.append(14 if name.startswith(("nvol_gcm", "nvol_xts")) else rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
                         else rng.choice([8, 12, 20, 20, 20, 0, 7]))
         elif k == "rk":         # AES round keys: expanded from the key half the time
             if p.ty is ir.MPTR:
@@ -579,6 +590,21 @@ def _gcm_state(key):
         kk += bytes(a ^ b for a, b in zip(r, r[8:] + r[:8]))
         hp = oc.gf128_mul(hp, h)
     return b"".join(x.to_bytes(4, "big") for x in w).ljust(240, b"\0") + t + kk + bytes(16)
+
+
+def _xts_state(name, key):
+    """nvol_aes*xts_init's state, from the oracle: key 1's encryption round keys, its
+    decryption round keys (aesimc of the middle ones, reversed), key 2's. The cores run with
+    rounds 14: XTS-AES-256, key 2 the reversed key."""
+    from nvol.oracle_crypto import INV_MIX, _mix_columns
+    k1, k2 = (key[:16], key[16:32]) if "128" in name else (key, key[::-1])
+    rk = lambda k: [b"".join(w.to_bytes(4, "big") for w in oc.key_expansion(k)[4 * i:4 * i + 4])
+                    for i in range(len(k) // 4 + 7)]
+    e1, e2 = rk(k1), rk(k2)
+    nr = len(e1) - 1
+    d1 = [e1[nr]] + [bytes(_mix_columns(list(e1[nr - i]), INV_MIX)) for i in range(1, nr)] + [e1[0]]
+    return (b"".join(e1).ljust(240, b"\0") + b"".join(d1).ljust(240, b"\0")
+            + b"".join(e2).ljust(240, b"\0") + bytes(48))
 
 
 def _tag_of(x, key, nonce, ad, ct):

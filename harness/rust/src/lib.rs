@@ -807,6 +807,52 @@ mod tests {
         }
     }) }
 
+    // ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the
+    // 8-block step and ciphertext stealing (the oracle's), each back again in place; 2 without
+    // AES-NI
+    fn xts(bits: u32, dec: bool, out: &mut [u8], inp: &[u8], tw: &[u8], st: &[u8]) -> usize {
+        unsafe {
+            match (bits, dec) {
+                (128, false) => raw::nvol_aes128xts_encrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (128, true) => raw::nvol_aes128xts_decrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (_, false) => raw::nvol_aes256xts_encrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (_, true) => raw::nvol_aes256xts_decrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+            }
+        }
+    }
+
+    #[test]
+    fn aes_xts() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
+        let long_tw: Vec<u8> = (0..16u8).collect();
+        for (bits, key, tw, m, want, long_c) in [(128u32, "a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "4faef7117cda59c66e4b92013e768ad5", "ebabce95b14d3c8d6fb350390790311c", "778ae8b43cb98d5a825081d5be471c63", "1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8"),
+                                                (256, "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08", "adf8d92627464ad2f0428e84a9f87564", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1")] {
+            let mut st = vec![0u8; 768];
+            let key = hx(key);
+            let e = unsafe { if bits == 128 { raw::nvol_aes128xts_init(st.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256xts_init(st.as_mut_ptr(), key.as_ptr()) } };
+            let (tw, m) = (hx(tw), hx(m));
+            let mut c = vec![0u8; m.len()];
+            let r = xts(bits, false, &mut c, &m, &tw, &st);
+            if avail == 0 {
+                assert_eq!((e, r), (2, 2), "aes-xts unavailable");
+                assert!(c.iter().all(|&b| b == 0), "aes-xts unavailable wrote");
+                continue;
+            }
+            assert_eq!((e, r, &c[..]), (0, 0, &hx(want)[..]), "aes-{bits}-xts known answer");
+            let mut d = vec![0u8; m.len()];
+            assert_eq!((xts(bits, true, &mut d, &c, &tw, &st), &d[..]), (0, &m[..]), "aes-{bits}-xts decrypt");
+            let lk: Vec<u8> = (0..bits / 4).map(|i| (i * 11 + 5) as u8).collect();
+            unsafe { if bits == 128 { raw::nvol_aes128xts_init(st.as_mut_ptr(), lk.as_ptr()) }
+                     else { raw::nvol_aes256xts_init(st.as_mut_ptr(), lk.as_ptr()) } };
+            let mut lc = vec![0u8; 150];
+            assert_eq!((xts(bits, false, &mut lc, &long_m, &long_tw, &st), &lc[..]), (0, &hx(long_c)[..]), "aes-{bits}-xts 150 bytes");
+            let mut ld = vec![0u8; 150];
+            assert_eq!((xts(bits, true, &mut ld, &lc, &long_tw, &st), &ld[..]), (0, &long_m[..]), "aes-{bits}-xts 150 bytes back");
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

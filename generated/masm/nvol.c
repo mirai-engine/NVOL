@@ -11808,6 +11808,54 @@ NVOL_API uint32_t nvol_aes256gcm_verify(const uint8_t *tag, const uint8_t *c, si
     return 2u;
 }
 
+/* st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_init(uint8_t *st, const uint8_t *key) {
+    (void)st; (void)key;
+    return ((size_t)2u);
+}
+
+/* XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st) {
+    (void)out; (void)inp; (void)tweak; (void)st;
+    if ((len_ < ((size_t)16u)) || (len_ > ((size_t)16777216u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st) {
+    (void)out; (void)inp; (void)tweak; (void)st;
+    if ((len_ < ((size_t)16u)) || (len_ > ((size_t)16777216u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_init(uint8_t *st, const uint8_t *key) {
+    (void)st; (void)key;
+    return ((size_t)2u);
+}
+
+/* XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st) {
+    (void)out; (void)inp; (void)tweak; (void)st;
+    if ((len_ < ((size_t)16u)) || (len_ > ((size_t)16777216u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
+/* XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st) {
+    (void)out; (void)inp; (void)tweak; (void)st;
+    if ((len_ < ((size_t)16u)) || (len_ > ((size_t)16777216u))) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
