@@ -5,7 +5,7 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-10, during the audit's fixes ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
+Last review: 2026-12-20, during the audit's fixes (A24, A16 and A26 closed; heavy verifies now run on the VPS) ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
 on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
 wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
@@ -66,8 +66,7 @@ machine. A borderline row is repeated three times and the noise is recorded.
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **The audit (A1-A45), in progress.** A24, A16's and A26's rests, the latent A27-A38, the
-   docs A40 and A42-A45. A41 won't be done. Then the verify's length (verify-1 to verify-4).
+1. **The audit (A1-A45), in progress.** The latent A27-A38, the docs A40 and A42-A45. A41 won't be done. Then the verify's length (verify-1 to verify-4).
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
@@ -1011,16 +1010,17 @@ each checked against the code; the order of the fixes is its section 6, the stat
 its section 7. **In progress.**
 - **Done (2026-12-03 to 12-10):** A1-A15, A17-A23, A25, A39, and the x86 part of A16 and A26.
   Each on its own `fix/` branch with a red check, merged to `main` (`4bd4555` to `5f2bb95`).
+- **Done (2026-12-19 to 12-20):** A24 (`0c51367`), A16's rest (`fde64cc`) and A26's rest
+  (`1b2f682`). On the way, `test_lane_lowerings[avx2]` crashed under GCC 16.2.1: a miscompile
+  of `permute2x128(a, b, 0x32)` into an aligned load, recorded as T17 in `docs/TOOLCHAINS.md`
+  and avoided in `nvol/lanes.py` (`7130c2c`).
 - **Open, in this order:**
-  1. A24: the harnesses' asymmetric coverage. The patch is written, not applied.
-  2. A16's rest (Odin and NEON per-primitive tests, `msb_lanes`) and A26's rest (the asm fuzz
-     on aarch64).
-  3. The latent items A27-A38: effectful calls dropped by `prune_unused_lets`, C's u8 `shl`,
+  1. The latent items A27-A38: effectful calls dropped by `prune_unused_lets`, C's u8 `shl`,
      signed `hsum64`, `last_offset64`'s contract, the interpreter's region ties, `mptr - n`,
      `Const(None)` and negative constants, unchecked contracts and an unbounded `While`, the
      Win64 `jmp rax` after an epilogue, `vzeroupper`'s defs, the GCM oracle's limit, the A64
      epilogue CFI.
-  4. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
+  2. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
      README), A44 (TOOLCHAINS and the inventory), A45 (links to unmerged branches).
 - **Won't do:** A41 (the maintainer, 2026-12-10). The compared projects get no
   THIRD_PARTY_NOTICES entry: NVOL measures itself against them and owes them nothing. The
