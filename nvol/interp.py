@@ -58,6 +58,10 @@ class Memory:
                 return
         raise UB(f"write of {len(data)} bytes at {p:#x} out of bounds")
 
+    def size(self) -> int:
+        """The bytes of every region together."""
+        return sum(len(d) for _, d in self.regions)
+
     def region(self, base: int) -> bytes:
         return bytes(next(d for b, d in self.regions if b == base))
 
@@ -106,7 +110,15 @@ class Interpreter:
             if isinstance(s, (ir.Let, ir.Assign)):
                 env[s.var.name] = self._e(s.value, env, ctx)
             elif isinstance(s, ir.While):
+                # audit A34: a loop that never ends is a kernel bug, reported instead of hanging
+                # the interpreter. No kernel loop runs more often than the bytes it can see
+                # (a haystack walk, a byte at a time at worst) plus a fixed count (a 256-entry
+                # table, rounds, the bits of a mask)
+                bound, n = self.mem.size() + 4096, 0
                 while self._e(s.cond, env, ctx):
+                    n += 1
+                    if n > bound:
+                        raise UB(f"While ran {bound} iterations: no step bound reached")
                     self._block(s.body, env, ctx)
             elif isinstance(s, ir.If):
                 if self._e(s.cond, env, ctx):

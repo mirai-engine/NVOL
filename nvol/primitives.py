@@ -195,6 +195,22 @@ def _unpack(hi):
     return f
 
 
+def _wide(c, name):
+    """A 256-bit-only primitive's contract (audit A34): on 128 bits the reference computed
+    something (16 bytes twice, an empty half) the lowerings cannot."""
+    assert c.nbytes == 32, f"{name}: 256-bit vectors only, not {c.nbytes * 8}-bit"
+
+
+def _load_half_bcast(c, p):
+    _wide(c, "load_half_bcast")
+    return tuple(c.mem.read(p, 16)) * 2
+
+
+def _swap_halves(c, a):
+    _wide(c, "swap_halves")
+    return tuple(list(a[16:]) + list(a[:16]))
+
+
 def _lane64(k):
     def f(c, a):
         assert 8 * k + 8 <= len(a), f"lane64_{k} out of range for {len(a)}-byte vector"
@@ -242,9 +258,9 @@ _DEFS += [
     PrimDef("lane64_2", (VEC,), U64, "u64 lane 2 (256-bit only)", _lane64(2)),
     PrimDef("lane64_3", (VEC,), U64, "u64 lane 3 (256-bit only)", _lane64(3)),
     PrimDef("load_half_bcast", (PTR,), VEC, "load 16 bytes into both 128-bit lanes (256-bit only)",
-            lambda c, p: tuple(c.mem.read(p, 16)) * 2, pre="[p, p+16) readable"),
+            _load_half_bcast, pre="[p, p+16) readable"),
     PrimDef("swap_halves", (VEC,), VEC, "swap the two 128-bit lanes (256-bit only)",
-            lambda c, a: tuple(list(a[16:]) + list(a[:16]))),
+            _swap_halves),
     PrimDef("unpacklo8", (VEC, VEC), VEC, "per 128-bit lane interleave of the low 8 bytes (a0 b0 a1 b1 ..)",
             _unpack(False)),
     PrimDef("unpackhi8", (VEC, VEC), VEC, "per 128-bit lane interleave of the high 8 bytes", _unpack(True)),
