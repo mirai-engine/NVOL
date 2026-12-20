@@ -14,6 +14,11 @@ identical results and equal or better performance. This is the base for
 [grepper](https://github.com/5hif7y/grepper), the 1:1 port of ripgrep to Odin.
 See [docs/RIPGREP_SIMD_INVENTORY.md](docs/RIPGREP_SIMD_INVENTORY.md).
 
+Second goal (phase C, in progress): SIMD cryptography equal to or better than the best of
+libsodium, intel-ipsec-mb and BLAKE3, constant time checked in three layers. The ChaCha20
+family, Poly1305 and the two AEADs are done; AES, GHASH/GCM, XTS, AEGIS and BLAKE2/3 follow
+([inventory](docs/CRYPTO_SIMD_INVENTORY.md), [API and constant time](docs/CRYPTO_API.md)).
+
 ## Usage
 
 Before each commit, run the full verification (generator; C with GCC, Clang and MSVC; C++,
@@ -52,7 +57,9 @@ wsl -d Alpine -- sh harness/cpp/setup-aarch64-sysroot.sh          # once: aarch6
 Requirements: Python ≥ 3.9 (no dependencies to generate), `pytest` + GCC/Clang
 for the tests, stable Rust and Odin for their harnesses; for aarch64, QEMU (WSL works) and Clang;
 for the assembly, NASM and `ml64` (MSVC, which the `asm` step also uses; in WSL:
-`apk add nasm gcc g++ musl-dev python3 py3-pytest`).
+`apk add nasm gcc g++ musl-dev python3 py3-pytest`). The `ct` step needs a second WSL
+distribution, `archlinux` (`CT_DISTRO`), with valgrind, gcc, g++, clang, nasm, binutils,
+rustc and odin.
 
 ## Operations
 
@@ -73,6 +80,10 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | **Full ripgrep** built on NVOL (memchr + aho-corasick patched) | ripgrep 15 (`178cc02`) | ✅ same test suite, identical output, equal performance within noise |
 | **ugrep** built on NVOL (`memchr`, counting, literals and byte sets; `nvol.hpp`) | ugrep 7.8.5 | ✅ same suite, identical output; literals −14…−26 %, large sets −35 % end to end; no query slower beyond noise |
 | **rapidjson** built on NVOL (whitespace skipping and end-of-string search; `nvol.hpp`) | rapidjson `297637b` | ✅ 2067 identical results (535 files, fuzz included) across the 5 builds; `Parse` and `ParseInsitu` up to −25 %, writing up to −22 %; equal to or better than SSE2 and SSE4.2 (NVOL built the same way) in every operation, measured with counters on an idle machine |
+| ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20: scalar, SSE2, SSSE3, AVX2, NEON | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, the xchacha draft) and constant time in three layers; Clang, Odin and C++ at or above the best reference at every size; NVOL's assembly ~5 % under at 16 KiB-1 MiB and 5-7 % at 64 B, GCC 3-8 % at 16 KiB-1 MiB ([C3x](docs/PENDING.md)) |
+| Poly1305 (scalar radix 2^64, AVX2 radix 2^26) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
+| ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
+| `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
 | All of the above on NEON (aarch64) | `memchr` / `aho-corasick` on aarch64 | ✅ tested (QEMU); performance not measured on ARM hardware |
 
 ## Performance (i5-7400, AVX2, GB/s; details in [docs/benchmarks](docs/benchmarks/))
@@ -100,9 +111,10 @@ each primitive in Python) executes the same tree, and the backends print it. Det
 nvol/primitives.py  semantics + contract of each primitive
 nvol/isa.py         lowering primitive → intrinsic (SSE2, SSSE3, SSE4.2, AVX2, NEON) per language
 nvol/ir.py          IR + Builder
-nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc)
+nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc), chacha.py, poly1305.py, aead.py, ct.py
 nvol/interp.py      reference interpreter (detects UB)
-nvol/oracle.py      executable specification of each API
+nvol/oracle.py      executable specification of each API (oracle_crypto.py: the ciphers, from their RFCs)
+nvol/ctcheck.py     constant time, first layer (the IR); nvol/asm/ctcheck.py is the second (the assembly)
 nvol/backends/      c.py (C and C++), rust.py, python.py, odin.py, iters.py (memchr_iter), finder.py (memmem), packed.py (Teddy)
 nvol/asm/           lower.py (IR → instructions, with inlining; shared by the targets), x86.py (x86-64 instruction selection, spill code, frame), a64.py (A64 and NEON selection, AAPCS64 frame, branch ranges), regalloc.py (intervals with holes, spill splitting, jump cleanup), abi.py (Win64, System V, AAPCS64), encode.py (x86 lengths, jump sizes), nasm.py, masm.py, gas.py (AT&T), gas_a64.py (aarch64), samebytes.py (every syntax and assembler gives the same code)
 generated/          current generator output
@@ -114,6 +126,7 @@ harness/rust        parity tests + benchmark vs memchr
 harness/cpp         smoke test of the C++ header (native and aarch64 under QEMU)
 harness/asm         smoke of generated/{nasm,masm,gas} (gcc and MSVC on Win64; System V in WSL with the whole asm pytest; aarch64 under QEMU: run-a64.sh), counters, a64_static.py
 harness/odin        tests, benchmarks and counters of the Odin backend
+harness/ct          constant time, third layer: every backend's ct functions under valgrind memcheck
 harness/ripgrep-e2e patches to memchr/aho-corasick to build ripgrep on NVOL
 harness/ugrep-e2e   patch to ugrep (C++) on nvol.hpp; build, bench and set microbench in WSL
 harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, SSE4.2, NVOL, NVOL with -msse4.2), fuzz check, bench and counters in WSL
@@ -143,6 +156,9 @@ harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, S
    ([report](docs/benchmarks/2026-11-22-cycle-gaps.md)).
 10. simdjson: block-to-mask kernels (64-bit masks, `prefix_xor`, UTF-8, digits), Phase 6 of
     [PENDING](docs/PENDING.md).
+11. SIMD cryptography (phase C): ~~constant time in three layers~~ · ~~ChaCha20, HChaCha20,
+    XChaCha20~~ · ~~Poly1305~~ · ~~ChaCha20-Poly1305, XChaCha20-Poly1305~~ · Salsa20 and
+    `secretbox` · AES-NI and AES-CTR · GHASH and AES-GCM · AES-XTS · AEGIS · BLAKE3 · BLAKE2.
 
 ## License
 
