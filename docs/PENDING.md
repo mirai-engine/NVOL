@@ -66,9 +66,8 @@ machine. A borderline row is repeated three times and the noise is recorded.
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **The audit (A1-A45), in progress.** Of the latent A27-A38, A28-A30 are on `main`; A27,
-   A31-A33, A34, A35-A36 and A37-A38 are each on their `fix/` branch, red-checked, in their
-   verify. Then the docs A40 and A42-A45. A41 won't be done. Then the verify's length
+1. **The audit (A1-A45), in progress.** The docs A40 and A42-A45 (the latent A27-A38 are
+   done). A41 won't be done. Then the verify's length
    (verify-1 to verify-4).
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
@@ -1017,13 +1016,13 @@ its section 7. **In progress.**
   (`1b2f682`). On the way, `test_lane_lowerings[avx2]` crashed under GCC 16.2.1: a miscompile
   of `permute2x128(a, b, 0x32)` into an aligned load, recorded as T17 in `docs/TOOLCHAINS.md`
   and avoided in `nvol/lanes.py` (`7130c2c`). A28-A30 (`2d76393`): C's u8 `shl`, the signed
-  `hsum64`, `last_offset64`'s contract.
+  `hsum64`, `last_offset64`'s contract. The rest of the latent items: A27 (`3ebcf8c`), A31-A33
+  (`cfcdab4`), A34 (`17260dd`), A35-A36 (`7b7d388`), A37 (`74049fd`), A38 (`432d67a`). On the
+  way, A27's check caught the asm fuzz generating unread call results (the calls had never
+  run), and A31's first version made every first region read-only, which the ciphers and
+  `wipe` write into.
 - **Open, in this order:**
-  1. The latent items left: effectful calls dropped by `prune_unused_lets`, the interpreter's region ties, `mptr - n`,
-     `Const(None)` and negative constants, unchecked contracts and an unbounded `While`, the
-     Win64 `jmp rax` after an epilogue, `vzeroupper`'s defs, the GCM oracle's limit, the A64
-     epilogue CFI.
-  2. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
+  1. The docs: A40 (valgrind and cmov), A42 (DESIGN and README facts), A43 (crypto in the
      README), A44 (TOOLCHAINS and the inventory), A45 (links to unmerged branches).
 - **Won't do:** A41 (the maintainer, 2026-12-10). The compared projects get no
   THIRD_PARTY_NOTICES entry: NVOL measures itself against them and owes them nothing. The
