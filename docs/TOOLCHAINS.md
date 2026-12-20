@@ -30,6 +30,7 @@ there and is not a documented decision; the last column says which, and why.
 | T14 | NASM | 3.01 | every label goes into the ELF symbol table (`.L36` becomes `L.fn.L36`; `equ` and `..@` too), and perf charges samples to them | jump targets written as `L.fn + offset` from encode's lengths | no: by design (`elf_deflabel` keeps every label but NASM's `..` specials, and lets `..@` through on purpose; dropping them would change what debuggers and profilers show) |
 | T15 | Odin | dev-2026-10 | `os.open` on Linux fills `File.name` with readlink of `/proc/self/fd/N` on every open (`core/os/file_linux.odin`, `_new_file` -> `_get_full_path`), and allocates the `File`: one syscall per file a caller may never read (grepper: 8,904 on `/usr/include`, costly on WSL) | grepper opens the files it searches with `open(2)` itself (grepper 5243715) | no: local note, sent only when grepper and NVOL are finished; it may be by design (the name is part of `File`) |
 | T16 | Odin | dev-2026-10 | `sync.cond_signal` (`core/sync/primitives_atomic.odin`) adds to the condition's state and makes a futex syscall on every call, with or without waiters | grepper counts its waiters and signals only when one waits (grepper a66f938: ~6,700 futex calls on `/usr/include` down to 1,517) | no: local note, as T15 |
+| T17 | GCC | 16.2.1 20260810 (Arch) | `_mm256_permute2x128_si256(a, b, 0x32)` of two `_mm256_loadu_si256` (the result is `b`) is folded into an *aligned* `vmovaps` load of `b`'s pointer, at `-O1`, `-O2` and `-O3`: a pointer not 32-byte aligned faults. `0x10` (the result is `a`) is not affected; Clang 23 is not | the C and Rust lowerings of `vperm128_10` and `vperm128_32` are the operand itself, with no permute (`nvol/lanes.py`). No library kernel used either immediate; `test_prims` crashed on it (`test_lane_lowerings[avx2]`, when the test's buffer landed off 32 bytes) | no: local note (case below), sent when grepper and NVOL are finished |
 
 ## Details
 
@@ -132,3 +133,27 @@ done
 
 NVOL keeps deciding the sizes itself: the printers must give the same bytes as `encode`'s
 lengths (jump targets are offsets from those lengths, T14), whatever the assembler would pick.
+
+### T17. GCC 16.2: an unaligned load folded into `vmovaps`
+
+Found on 2026-12-19 by `test_prims.py::test_lane_lowerings[avx2]`, which segfaulted under
+pytest-xdist on the Linux verify host (the test's source buffer is a Python `bytes`, so its
+alignment changes from run to run). The minimal case (`gcc -O1 -mavx2`; `-O2`, `-O3` alike):
+
+```c
+#include <immintrin.h>
+#include <stdint.h>
+__attribute__((noinline)) void f32(const uint8_t *p, uint8_t *out) {
+    __m256i a = _mm256_loadu_si256((const __m256i *)p);
+    __m256i b = _mm256_loadu_si256((const __m256i *)(p + 32));
+    _mm256_storeu_si256((__m256i *)out, _mm256_permute2x128_si256(a, b, 0x32));
+}
+/* f32(buf + 1, out) faults: gcc emits
+       vmovdqu (%rdi),%ymm0
+       vmovaps 0x20(%rdi),%ymm0      <- aligned, from an unaligned load
+       vmovdqu %ymm0,(%rsi)                                                    */
+```
+
+The same function with `0x10` loads `a` with `vmovdqu` and runs. Clang 23.1.7 compiles both
+correctly. Not yet checked: other GCC versions (the Windows MinGW GCC of the local verify ran
+the test without a fault, by alignment or by version).

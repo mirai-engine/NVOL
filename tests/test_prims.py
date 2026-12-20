@@ -407,6 +407,15 @@ def test_prefix_xor_reference():
     assert prefix_xor(b, ISAS["avx2"], b.param("x", ir.U64)).name == "prefix_xor64"
 
 
+def _placed(src, off):
+    """src copied `off` bytes past a 64-byte boundary: the alignment is a test input, not
+    wherever Python put the bytes (docs/TOOLCHAINS.md T17 faulted only off 32 bytes)."""
+    buf = (ctypes.c_uint8 * (len(src) + 128))()
+    a = (ctypes.addressof(buf) + 63) & ~63
+    ctypes.memmove(a + off, src, len(src))
+    return buf, a + off
+
+
 @pytest.mark.parametrize("isa", ["sse2", "ssse3", "avx2"])
 def test_lane_lowerings(built, isa):
     """Phase C's lane primitives (nvol/lanes.py), every immediate of every family, against
@@ -420,12 +429,13 @@ def test_lane_lowerings(built, isa):
     assert len(fs) > 500, len(fs)
     for f in fs:
         cfn = getattr(lib, f.name)
-        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
         cfn.restype = None
-        for _ in range(12):
+        for k in range(12):
             src = bytes(rng.getrandbits(8) for _ in range(2 * V)) if rng.random() < 0.7 else _vectors(rng, 2 * V)
             out = (ctypes.c_uint8 * V)()
-            cfn(src, ctypes.addressof(out))
+            keep, at = _placed(src, (0, 1, 16, 31)[k % 4])
+            cfn(at, ctypes.addressof(out))
             mem = Memory(src, 0x1000)
             mem.add(bytes(V), 0x9000)
             Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
