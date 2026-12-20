@@ -6,6 +6,19 @@
 #   bash harness/verify.sh --changed [REV]    # only the steps the changed files reach (below)
 #   SKIP="rust-a64 odin-a64" bash harness/verify.sh
 #   PYTEST_K="teddy" bash harness/verify.sh --changed   # -k for every pytest step
+#   bash harness/verify.sh --plan [REV]       # print the steps and scope --changed would use
+#   bash harness/verify.sh --plan-files F...  # the same for a list of files (tests/test_verify_plan.py)
+#   PARALLEL=1 bash harness/verify.sh         # the Linux/WSL steps beside the native ones
+#
+# Scope (verify-1): when every changed file is a kernel (nvol/kernels/<k>.py), a test file
+# (tests/test_<x>.py), generated/ regenerated from such a kernel, or docs, --changed also sets
+# PYTEST_K to the suites they reach (kernel_terms below), so the long steps (pytest, c-clang,
+# c-msvc, asm-sysv, asm-a64) run those suites only; anything shared keeps the whole suites.
+# NVOL_SCOPE=0 or an explicit PYTEST_K turns it off. A scoped run is for intermediate
+# commits: the full run (no --changed) is the one that closes an item and precedes a merge
+# to main (verify-4).
+# Logs (verify-3): every run keeps its step logs and verify.out in
+# harness/logs/<date>-<commit>/ (untracked; the last 30 runs; NVOL_LOGS moves them).
 #
 # --changed takes the files that differ from REV (default HEAD: the uncommitted changes,
 # untracked files included; e.g. `--changed HEAD~1` checks the last commit) and maps them to
@@ -79,14 +92,21 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 STEPS="check pytest c-clang c-msvc cpp cpp-a64 rust rust-a64 odin odin-a64 asm asm-sysv asm-a64 ct"
 
-# the files that differ from $1 (tracked changes and untracked files) -> the steps they reach
-changed_steps() {
+# the files that differ from $1 (tracked changes and untracked files)
+changed_files() {
     # --no-renames: a move (git mv nvol/x.py archive/) lists its source too, not only the
     # destination that reaches no step; a git error (a bad revision) fails (audit A11)
-    local rev=$1 f out="" files
+    local rev=$1 files
     files=$(git diff --name-only --no-renames "$rev" --) || return 1
     files+=$'\n'$(git ls-files --others --exclude-standard) || return 1
-    for f in $(echo "$files" | sort -u); do
+    echo "$files" | sort -u
+}
+
+# files (one per line, on stdin) -> the steps they reach
+changed_steps() {
+    local f out=""
+    while read -r f; do
+        [ -n "$f" ] || continue
         case $f in
             # odin, odin-a64: tests/odin_prims.py prints its functions with nvol's Odin backend
             nvol/*)                              out+=" check pytest c-clang c-msvc asm-a64 ct odin odin-a64" ;;
@@ -118,15 +138,80 @@ changed_steps() {
     echo "$out"
 }
 
+# verify-1: the pytest -k of the suites a kernel's change reaches (the steps that honour
+# PYTEST_K: pytest, c-clang, c-msvc, asm-sysv, asm-a64). pytest's -k matches file and test
+# names, test_asm's ids carry each function's name, and test_generated_sync always runs.
+kernel_terms() {
+    case $1 in
+        memchr)   echo "memchr or differential" ;;
+        count)    echo "count or differential" ;;
+        ascii)    echo "ascii or differential" ;;
+        memmem|rank) echo "memmem" ;;
+        teddy)    echo "teddy" ;;
+        byteset)  echo "byteset" ;;
+        chacha)   echo "chacha or aead or test_ct" ;;
+        poly1305) echo "poly1305 or aead or test_ct" ;;
+        aead)     echo "aead or test_ct" ;;
+        ct)       echo "test_ct" ;;
+        *)        return 1 ;;          # dispatch.py, __init__.py, a new file: shared
+    esac
+}
+
+# files (stdin) -> a -k expression, or nothing when any file is shared (the IR, the backends,
+# the asm, the interpreter, the harness, conftest, test_prims): then every suite runs whole.
+# generated/ scopes only with a kernel change, which is what regenerated it.
+kernel_scope() {
+    local f k t terms="" full=0 kern=0 gen=0
+    while read -r f; do
+        [ -n "$f" ] || continue
+        case $f in
+            nvol/kernels/*.py)
+                k=${f#nvol/kernels/}; k=${k%.py}
+                if t=$(kernel_terms "$k"); then terms+=" or $t"; kern=1; else full=1; fi ;;
+            tests/test_prims.py|tests/test_generated_sync.py) full=1 ;;
+            tests/test_*.py)             k=${f#tests/}; terms+=" or ${k%.py}" ;;
+            generated/*)                 gen=1 ;;
+            docs/*|*.md|archive/*)       ;;
+            *)                           full=1 ;;
+        esac
+    done
+    [ $full = 0 ] && [ -n "$terms" ] || return 0
+    [ $gen = 1 ] && [ $kern = 0 ] && return 0
+    echo "(${terms# or }) or generated_sync"
+}
+
+in_order() { local s; for s in $STEPS; do [[ " $1 " == *" $s "* ]] && printf ' %s' "$s"; done; }
+
 SELECTED=""
-if [ $# -gt 0 ] && [ "$1" = --changed ]; then
-    REV=${2:-HEAD}
-    SELECTED=$(changed_steps "$REV") || { echo "--changed $REV: git diff failed (not a revision?)"; exit 2; }
-    if [ -z "${SELECTED// /}" ]; then
-        echo "--changed $REV: no file reaches a step; nothing to verify"
+SCOPE=""
+if [ $# -gt 0 ] && { [ "$1" = --changed ] || [ "$1" = --plan ] || [ "$1" = --plan-files ]; }; then
+    MODE=$1
+    if [ "$MODE" = --plan-files ]; then
+        shift; FILES=$(printf '%s\n' "$@" | sort -u); WHAT="--plan-files"
+    else
+        REV=${2:-HEAD}; WHAT="$MODE $REV"
+        FILES=$(changed_files "$REV") || { echo "$WHAT: git diff failed (not a revision?)"; exit 2; }
+    fi
+    SELECTED=$(echo "$FILES" | changed_steps)
+    # verify-1: a change local to kernels or test files narrows the pytest steps, unless
+    # PYTEST_K is given or NVOL_SCOPE=0 (verify-4: the full run still closes an item)
+    if [ -z "${PYTEST_K:-}" ] && [ "${NVOL_SCOPE:-1}" != 0 ]; then
+        SCOPE=$(echo "$FILES" | kernel_scope)
+    fi
+    if [ "$MODE" != --changed ]; then
+        echo "steps:$(in_order "$SELECTED")"
+        echo "scope: ${SCOPE:-none (the whole suites)}"
         exit 0
     fi
-    echo "--changed $REV: steps$(for s in $STEPS; do [[ " $SELECTED " == *" $s "* ]] && printf ' %s' "$s"; done)"
+    if [ -z "${SELECTED// /}" ]; then
+        echo "$WHAT: no file reaches a step; nothing to verify"
+        exit 0
+    fi
+    echo "$WHAT: steps$(in_order "$SELECTED")"
+    if [ -n "$SCOPE" ]; then
+        PYTEST_K=$SCOPE
+        echo "$WHAT: scope PYTEST_K=\"$SCOPE\" (the change is local to kernels or test files)"
+    fi
 elif [ $# -gt 0 ]; then
     for s in "$@"; do
         [[ " $STEPS " == *" $s "* ]] || { echo "unknown step: $s (steps: $STEPS)"; exit 2; }
@@ -135,7 +220,12 @@ elif [ $# -gt 0 ]; then
 fi
 SELECTED=" $SELECTED "
 
-LOG="$(mktemp -d)"
+# verify-3: each run's logs stay in harness/logs/<date>-<commit>/ (untracked; the last 30 runs)
+LOG_ROOT=${NVOL_LOGS:-$ROOT/harness/logs}
+LOG="$LOG_ROOT/$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo norev)"
+mkdir -p "$LOG" || { echo "cannot create $LOG"; exit 2; }
+ls -1dt "$LOG_ROOT"/*/ 2>/dev/null | tail -n +31 | while read -r d; do rm -rf "$d"; done
+say() { echo "$*"; echo "$*" >> "$LOG/verify.out"; }
 SKIP=" ${SKIP:-} "
 CXX=${CXX:-g++}
 PY=${PY:-python}
@@ -153,34 +243,31 @@ if [ -z "${QEMU:-}" ]; then
 fi
 export QEMU
 
-failed=()
-skipped=()
-passed=()
-
 # step NAME REQUIRED_TOOL COMMAND...
 step() {
     local name=$1 tool=$2; shift 2
     if [ -n "${SELECTED// /}" ] && [[ "$SELECTED" != *" $name "* ]]; then
-        echo "=== $name: not selected"
+        say "=== $name: not selected"
         return
     fi
     if [[ "$SKIP" == *" $name "* ]]; then
-        echo "=== $name: skipped (SKIP)"
+        say "=== $name: skipped (SKIP)"
         return
     fi
     if [ -n "$tool" ] && ! command -v "$tool" >/dev/null 2>&1; then
-        echo "=== $name: SKIPPED ($tool not found)"
-        skipped+=("$name")
+        say "=== $name: SKIPPED ($tool not found)"
+        echo skipped > "$LOG/$name.status"
         return
     fi
-    local t0=$SECONDS
+    local t0=$SECONDS rc
     if "$@" >"$LOG/$name.log" 2>&1; then
-        echo "=== $name: ok ($((SECONDS - t0)) s)"
-        passed+=("$name")
+        say "=== $name: ok ($((SECONDS - t0)) s)"
+        echo ok > "$LOG/$name.status"
     else
-        echo "=== $name: FAILED (exit $?, $((SECONDS - t0)) s)"
-        tail -n 30 "$LOG/$name.log" | sed 's/^/    /'
-        failed+=("$name")
+        rc=$?
+        say "=== $name: FAILED (exit $rc, $((SECONDS - t0)) s)"
+        tail -n 30 "$LOG/$name.log" | sed 's/^/    /' | tee -a "$LOG/verify.out"
+        echo failed > "$LOG/$name.status"
     fi
 }
 
@@ -306,32 +393,62 @@ pytest_native() {
     fi
 }
 
-step check    "$PY"   "$PY" -m nvol check
-step pytest   "$PY"   pytest_native
-step c-clang  ""      c_clang
-step c-msvc   "$PY"   c_msvc
-step cpp      "$CXX"  cpp_header
-step cpp-a64  ""     cpp_a64
-step rust     cargo   rust_native
-step rust-a64 cargo   rust_a64
-step odin     odin    odin_native
-step odin-a64 odin    odin_a64
-step asm      nasm    asm_win
-step asm-sysv ""      asm_sysv
-step asm-a64  ""      asm_a64
-step ct       ""      ct_valgrind
+run_step() {
+    case $1 in
+        check)    step check    "$PY"   "$PY" -m nvol check ;;
+        pytest)   step pytest   "$PY"   pytest_native ;;
+        c-clang)  step c-clang  ""      c_clang ;;
+        c-msvc)   step c-msvc   "$PY"   c_msvc ;;
+        cpp)      step cpp      "$CXX"  cpp_header ;;
+        cpp-a64)  step cpp-a64  ""      cpp_a64 ;;
+        rust)     step rust     cargo   rust_native ;;
+        rust-a64) step rust-a64 cargo   rust_a64 ;;
+        odin)     step odin     odin    odin_native ;;
+        odin-a64) step odin-a64 odin    odin_a64 ;;
+        asm)      step asm      nasm    asm_win ;;
+        asm-sysv) step asm-sysv ""      asm_sysv ;;
+        asm-a64)  step asm-a64  ""      asm_a64 ;;
+        ct)       step ct       ""      ct_valgrind ;;
+    esac
+}
 
-echo
-echo "passed:  ${passed[*]:-none}"
-[ ${#skipped[@]} -gt 0 ] && echo "skipped: ${skipped[*]} (not requested: counts as a failure)"
-[ ${#failed[@]} -gt 0 ] && echo "FAILED:  ${failed[*]}  (logs in $LOG)"
-if [ -n "${SELECTED// /}" ]; then
-    echo "(a selection: only the steps above ran; the full run is still the one that closes an item)"
+# verify-2: PARALLEL=1 runs the steps that work in Linux (WSL from Windows: their own
+# processes, no shared files) in the background, beside the native ones. Opt-in: on a Linux
+# host both groups share the same CPUs.
+LINUX_GROUP=" c-clang cpp-a64 asm-sysv asm-a64 ct "
+if [ "${PARALLEL:-0}" = 1 ]; then
+    t0=$SECONDS
+    ( for s in $STEPS; do [[ "$LINUX_GROUP" == *" $s "* ]] && run_step "$s"; done ) > "$LOG/linux-group.out" 2>&1 &
+    group=$!
+    for s in $STEPS; do [[ "$LINUX_GROUP" == *" $s "* ]] || run_step "$s"; done
+    wait $group
+    echo "--- in parallel:$LINUX_GROUP"
+    cat "$LOG/linux-group.out"
+    say "(both groups: $((SECONDS - t0)) s)"
+else
+    for s in $STEPS; do run_step "$s"; done
 fi
+
+passed=() skipped=() failed=()
+for s in $STEPS; do
+    case $(cat "$LOG/$s.status" 2>/dev/null) in
+        ok) passed+=("$s") ;;
+        skipped) skipped+=("$s") ;;
+        failed) failed+=("$s") ;;
+    esac
+done
+say ""
+say "passed:  ${passed[*]:-none}"
+[ ${#skipped[@]} -gt 0 ] && say "skipped: ${skipped[*]} (not requested: counts as a failure)"
+[ ${#failed[@]} -gt 0 ] && say "FAILED:  ${failed[*]}"
+if [ -n "${SELECTED// /}" ]; then
+    say "(a selection: only the steps above ran; the full run is still the one that closes an item)"
+fi
+[ -n "$SCOPE" ] && say "(scoped: PYTEST_K=\"$SCOPE\"; the full run is still the one that closes an item)"
+say "logs: $LOG"
 if [ ${#failed[@]} -eq 0 ] && [ ${#skipped[@]} -eq 0 ]; then
-    echo "overall: OK"
-    rm -rf "$LOG"
+    say "overall: OK"
     exit 0
 fi
-echo "overall: FAIL"
+say "overall: FAIL"
 exit 1

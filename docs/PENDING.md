@@ -66,8 +66,8 @@ machine. A borderline row is repeated three times and the noise is recorded.
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **The verify's length** (verify-1 to verify-4). The audit (A1-A45) is closed; A41 won't
-   be done.
+1. **Done 2026-12-20:** the audit (A1-A45; A41 won't be done) and the verify's length
+   (verify-1 to verify-4, below).
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
@@ -1058,7 +1058,10 @@ A16-A26) took 3967 s:
 - **The steps run one after another.** The Windows steps (pytest, c-msvc, c-clang) and the WSL
   ones (asm-sysv, asm-a64, ct) share no state.
 
-**Proposals** (verify-1 to verify-4; none started):
+**Proposals** (verify-1 to verify-4; **done 2026-12-20** in `harness/verify.sh`: the scope and
+`--plan`/`--plan-files`, `PARALLEL=1`, `harness/logs/`, the full run as the gate; the selection
+is tested by `tests/test_verify_plan.py`. `PARALLEL=1` on `check asm ct`: 188 s against 353 s
+one after another):
 - **verify-1. Scope by kernel.** A change only to `nvol/kernels/<k>.py`, `tests/test_<k>.py` or
   `generated/*` text belonging to `<k>` derives a pytest `-k` and a test list for asm-a64 and
   asm-sysv from a map kernel → tests (poly1305 → poly1305, aead, ct; memmem → memmem,
