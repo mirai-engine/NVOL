@@ -289,6 +289,27 @@ L.nvol_xchacha20_poly1305_ietf_verify_core_ptr:
 nvol_salsa_core_ptr:
 L.nvol_salsa_core_ptr:
     .quad L.nvol_salsa_core_resolve
+.p2align 3
+.globl nvol_secretbox_detached_core_ptr
+.type nvol_secretbox_detached_core_ptr, @object
+.hidden nvol_secretbox_detached_core_ptr
+nvol_secretbox_detached_core_ptr:
+L.nvol_secretbox_detached_core_ptr:
+    .quad L.nvol_secretbox_detached_core_resolve
+.p2align 3
+.globl nvol_secretbox_open_detached_core_ptr
+.type nvol_secretbox_open_detached_core_ptr, @object
+.hidden nvol_secretbox_open_detached_core_ptr
+nvol_secretbox_open_detached_core_ptr:
+L.nvol_secretbox_open_detached_core_ptr:
+    .quad L.nvol_secretbox_open_detached_core_resolve
+.p2align 3
+.globl nvol_secretbox_verify_core_ptr
+.type nvol_secretbox_verify_core_ptr, @object
+.hidden nvol_secretbox_verify_core_ptr
+nvol_secretbox_verify_core_ptr:
+L.nvol_secretbox_verify_core_ptr:
+    .quad L.nvol_secretbox_verify_core_resolve
 .section .note.GNU-stack,"",@progbits
 .text
 .p2align 6
@@ -101385,6 +101406,12673 @@ L.nvol_hsalsa20:
     ret
 .cfi_endproc
 .size nvol_hsalsa20, .-nvol_hsalsa20
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
+.globl nvol_secretbox_detached_scalar
+.type nvol_secretbox_detached_scalar, @function
+.hidden nvol_secretbox_detached_scalar
+nvol_secretbox_detached_scalar:
+L.nvol_secretbox_detached_scalar:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $696, %rsp
+.cfi_def_cfa_offset 752
+    mov %rdi, 8(%rsp)
+    mov %rsi, 40(%rsp)
+    mov %rdx, 72(%rsp)
+    mov %rcx, 104(%rsp)
+    mov %r8, 136(%rsp)
+    mov %r8, %rbp
+    mov %r9, 168(%rsp)
+    mov %r9, %rdx
+    mov (%rdx), %eax
+    mov 4(%rdx), %ecx
+    mov 8(%rdx), %esi
+    mov 12(%rdx), %edi
+    mov 16(%rdx), %r11d
+    mov %r11, 200(%rsp)
+    mov 20(%rdx), %r11d
+    mov %r11, 232(%rsp)
+    mov 24(%rdx), %r11d
+    mov %r11, 264(%rsp)
+    mov 28(%rdx), %r11d
+    mov %r11, 296(%rsp)
+    mov (%rbp), %r8d
+    mov 4(%rbp), %r9d
+    mov 8(%rbp), %edx
+    mov 12(%rbp), %ebx
+    mov $1634760805, %r11d
+    mov %r11, 328(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 360(%rsp)
+    mov %r8, 392(%rsp)
+    mov %r9, 424(%rsp)
+    mov %rdx, 456(%rsp)
+    mov %rbx, 488(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r14
+    mov 232(%rsp), %r15
+    mov 264(%rsp), %rbx
+    mov 296(%rsp), %rdx
+    mov $1797285236, %r11d
+    mov %r11, 200(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_detached_scalar.L3
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_secretbox_detached_scalar.L2:
+    mov 328(%rsp), %r8
+    add %r15d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rdi
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %rdi, %r8
+    mov 328(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 456(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 456(%rsp)
+    mov %r11, %r8
+    add %edi, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r15
+    mov 328(%rsp), %r11
+    mov %r11, 328(%rsp)
+    mov %r15, %r8
+    mov 456(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 328(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 328(%rsp)
+    mov 488(%rsp), %r11
+    mov 360(%rsp), %r8
+    add %eax, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r11
+    mov %r11, 488(%rsp)
+    mov %r11, %r8
+    mov 360(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rbx
+    mov %rbx, %r8
+    mov 488(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rax
+    mov 360(%rsp), %r11
+    mov %rax, %r8
+    add %ebx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r8
+    mov 392(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rdx
+    mov %rdx, %r8
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rcx
+    mov 392(%rsp), %r11
+    mov %rcx, %r8
+    add %edx, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r11
+    mov %r11, 392(%rsp)
+    mov 520(%rsp), %r11
+    mov 392(%rsp), %r8
+    add %ecx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r8
+    add %r14d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rsi
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov %rsi, %r8
+    mov 200(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 424(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r8
+    add %esi, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r14
+    mov 200(%rsp), %r11
+    mov %r11, 200(%rsp)
+    mov %r14, %r8
+    mov 424(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 200(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 200(%rsp)
+    mov 328(%rsp), %r8
+    add %esi, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rax
+    mov %rax, %r8
+    mov 328(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rcx
+    mov %rcx, %r8
+    add %eax, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rsi
+    mov 328(%rsp), %r11
+    mov %rsi, %r8
+    add %ecx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 328(%rsp)
+    mov 392(%rsp), %r11
+    mov 360(%rsp), %r8
+    add %edi, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r11
+    mov %r11, 392(%rsp)
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov 392(%rsp), %r8
+    mov 360(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 424(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r8
+    mov 392(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rdi
+    mov 360(%rsp), %r11
+    mov %r11, 360(%rsp)
+    mov %rdi, %r8
+    mov 424(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 360(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r8
+    mov 488(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r14
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r14, %r8
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 456(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 456(%rsp)
+    mov 488(%rsp), %r11
+    mov 456(%rsp), %r8
+    add %r14d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r11
+    mov %r11, 488(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 520(%rsp)
+    mov 488(%rsp), %r8
+    mov 456(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 520(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r8
+    add %edx, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r15
+    mov %r15, %r8
+    mov 200(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rbx
+    mov %rbx, %r8
+    add %r15d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rdx
+    mov 200(%rsp), %r11
+    mov %rdx, %r8
+    add %ebx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 200(%rsp)
+    mov 232(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_detached_scalar.L2
+.Lnvol_secretbox_detached_scalar.L3:
+    mov 16(%rbp), %r11d
+    mov %r11, 232(%rsp)
+    mov 20(%rbp), %r11d
+    mov %r11, 264(%rsp)
+    mov $1634760805, %edx
+    mov 328(%rsp), %rsi
+    mov 360(%rsp), %rdi
+    mov 520(%rsp), %r8
+    mov 200(%rsp), %rbx
+    mov $857760878, %r14d
+    mov 232(%rsp), %r15
+    mov %r11, %rcx
+    xor %eax, %eax
+    xor %r12d, %r12d
+    mov $2036477234, %ebp
+    mov 392(%rsp), %r13
+    mov 424(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 456(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 488(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov $1797285236, %r11d
+    mov %r11, 616(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_detached_scalar.L5
+    .byte 15, 31, 0
+.Lnvol_secretbox_detached_scalar.L4:
+    mov %rdx, %r9
+    mov 296(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rax
+    mov 296(%rsp), %r11
+    mov %rax, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 296(%rsp)
+    mov %r11, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rdx
+    mov %r14, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r12
+    mov 552(%rsp), %r11
+    mov %r12, %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %r11
+    mov %r11, 552(%rsp)
+    mov %r11, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r14
+    mov 584(%rsp), %r11
+    mov %rbp, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 584(%rsp)
+    mov %r11, %r9
+    add %ebp, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rdi
+    mov %rdi, %r9
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    add %edi, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rbp
+    mov 616(%rsp), %r9
+    add %r13d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r8
+    mov %r8, %r9
+    mov 616(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %r8d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r13
+    mov 616(%rsp), %r11
+    mov %r13, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 616(%rsp)
+    mov %rdx, %r9
+    add %r8d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rdi
+    mov %rdi, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r8
+    mov %r8, %r9
+    add %edi, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rdx
+    mov %r14, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r14
+    mov %rbp, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r13
+    mov %r13, %r9
+    add %ebp, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rax
+    mov %rax, %r9
+    add %r13d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r12
+    mov %r12, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rbp
+    mov 296(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 616(%rsp), %r9
+    mov 584(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    mov 296(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 296(%rsp), %r9
+    mov 616(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 552(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 552(%rsp)
+    mov 584(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov 552(%rsp), %r9
+    mov 296(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    mov 584(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 584(%rsp)
+    mov 616(%rsp), %r11
+    mov %r11, 616(%rsp)
+    mov 584(%rsp), %r9
+    mov 552(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 616(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 616(%rsp)
+    mov 648(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_detached_scalar.L4
+.Lnvol_secretbox_detached_scalar.L5:
+    add $1634760805, %edx
+    mov 328(%rsp), %r11
+    add %r11d, %esi
+    mov 360(%rsp), %r11
+    add %r11d, %edi
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov 200(%rsp), %r11
+    add %r11d, %ebx
+    add $857760878, %r14d
+    mov 232(%rsp), %r11
+    add %r11d, %r15d
+    mov 264(%rsp), %r11
+    add %r11d, %ecx
+    add $0, %eax
+    add $0, %r12d
+    add $2036477234, %ebp
+    mov 392(%rsp), %r11
+    add %r11d, %r13d
+    mov 296(%rsp), %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov 552(%rsp), %r11
+    mov 456(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 200(%rsp)
+    mov 584(%rsp), %r11
+    mov 488(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 232(%rsp)
+    mov 616(%rsp), %r11
+    add $1797285236, %r11d
+    mov %r11, 264(%rsp)
+    shl $32, %rsi
+    or %rsi, %rdx
+    shl $32, %r8
+    or %r8, %rdi
+    movabsq $17575274610687, %rsi
+    mov %rdx, %r11
+    and %rsi, %r11
+    mov %r11, 296(%rsp)
+    shr $44, %rdx
+    mov %rdi, %rsi
+    shl $20, %rsi
+    or %rsi, %rdx
+    mov %rdx, 328(%rsp)
+    movabsq $17592181915647, %rdx
+    mov 328(%rsp), %r11
+    and %rdx, %r11
+    mov %r11, 328(%rsp)
+    shr $24, %rdi
+    movabsq $68719475727, %rdx
+    mov %rdi, %r11
+    and %rdx, %r11
+    mov %r11, 360(%rsp)
+    shl $32, %r14
+    mov %rbx, %r11
+    or %r14, %r11
+    mov %r11, 392(%rsp)
+    shl $32, %rcx
+    mov %r15, %r11
+    or %rcx, %r11
+    mov %r11, 424(%rsp)
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jb .Lnvol_secretbox_detached_scalar.L6
+    mov 8(%rsp), %rdx
+    mov 72(%rsp), %rsi
+    mov (%rsi), %ecx
+    xor %rax, %rcx
+    mov %ecx, (%rdx)
+    mov 4(%rsi), %eax
+    xor %r12, %rax
+    mov %eax, 4(%rdx)
+    mov 8(%rsi), %eax
+    xor %rbp, %rax
+    mov %eax, 8(%rdx)
+    mov 12(%rsi), %eax
+    xor %r13, %rax
+    mov %eax, 12(%rdx)
+    mov 16(%rsi), %eax
+    xor %r9, %rax
+    mov %eax, 16(%rdx)
+    mov 20(%rsi), %eax
+    mov 200(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 20(%rdx)
+    mov 24(%rsi), %eax
+    mov 232(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 24(%rdx)
+    mov 28(%rsi), %eax
+    mov 264(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 28(%rdx)
+    {disp32} jmp .Lnvol_secretbox_detached_scalar.L7
+.Lnvol_secretbox_detached_scalar.L6:
+    mov 8(%rsp), %rsi
+    mov 72(%rsp), %rdi
+    mov 104(%rsp), %r8
+    mov 200(%rsp), %rbx
+    mov 232(%rsp), %r14
+    mov 264(%rsp), %r15
+    cmp $0, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L8
+    movzbl (%rdi), %ecx
+    mov %rax, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, (%rsi)
+.Lnvol_secretbox_detached_scalar.L8:
+    cmp $1, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L10
+    movzbl 1(%rdi), %ecx
+    mov %rax, %rdx
+    shr $8, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, 1(%rsi)
+.Lnvol_secretbox_detached_scalar.L10:
+    cmp $2, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L12
+    movzbl 2(%rdi), %ecx
+    mov %rax, %rdx
+    shr $16, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, 2(%rsi)
+.Lnvol_secretbox_detached_scalar.L12:
+    cmp $3, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L14
+    movzbl 3(%rdi), %ecx
+    shr $24, %rax
+    and $255, %eax
+    xor %rax, %rcx
+    mov %cl, 3(%rsi)
+.Lnvol_secretbox_detached_scalar.L14:
+    cmp $4, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L16
+    movzbl 4(%rdi), %eax
+    mov %r12, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 4(%rsi)
+.Lnvol_secretbox_detached_scalar.L16:
+    cmp $5, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L18
+    movzbl 5(%rdi), %eax
+    mov %r12, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 5(%rsi)
+.Lnvol_secretbox_detached_scalar.L18:
+    cmp $6, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L20
+    movzbl 6(%rdi), %eax
+    mov %r12, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 6(%rsi)
+.Lnvol_secretbox_detached_scalar.L20:
+    cmp $7, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L22
+    movzbl 7(%rdi), %eax
+    mov %r12, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 7(%rsi)
+.Lnvol_secretbox_detached_scalar.L22:
+    cmp $8, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L24
+    movzbl 8(%rdi), %eax
+    mov %rbp, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 8(%rsi)
+.Lnvol_secretbox_detached_scalar.L24:
+    cmp $9, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L26
+    movzbl 9(%rdi), %eax
+    mov %rbp, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 9(%rsi)
+.Lnvol_secretbox_detached_scalar.L26:
+    cmp $10, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L28
+    movzbl 10(%rdi), %eax
+    mov %rbp, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 10(%rsi)
+.Lnvol_secretbox_detached_scalar.L28:
+    cmp $11, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L30
+    movzbl 11(%rdi), %eax
+    mov %rbp, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 11(%rsi)
+.Lnvol_secretbox_detached_scalar.L30:
+    cmp $12, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L32
+    movzbl 12(%rdi), %eax
+    mov %r13, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 12(%rsi)
+.Lnvol_secretbox_detached_scalar.L32:
+    cmp $13, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L34
+    movzbl 13(%rdi), %eax
+    mov %r13, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 13(%rsi)
+.Lnvol_secretbox_detached_scalar.L34:
+    cmp $14, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L36
+    movzbl 14(%rdi), %eax
+    mov %r13, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 14(%rsi)
+.Lnvol_secretbox_detached_scalar.L36:
+    cmp $15, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L38
+    movzbl 15(%rdi), %eax
+    mov %r13, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 15(%rsi)
+.Lnvol_secretbox_detached_scalar.L38:
+    cmp $16, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L40
+    movzbl 16(%rdi), %eax
+    mov %r9, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 16(%rsi)
+.Lnvol_secretbox_detached_scalar.L40:
+    cmp $17, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L42
+    movzbl 17(%rdi), %eax
+    mov %r9, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 17(%rsi)
+.Lnvol_secretbox_detached_scalar.L42:
+    cmp $18, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L44
+    movzbl 18(%rdi), %eax
+    mov %r9, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 18(%rsi)
+.Lnvol_secretbox_detached_scalar.L44:
+    cmp $19, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L46
+    movzbl 19(%rdi), %eax
+    mov %r9, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 19(%rsi)
+.Lnvol_secretbox_detached_scalar.L46:
+    cmp $20, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L48
+    movzbl 20(%rdi), %eax
+    mov %rbx, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 20(%rsi)
+.Lnvol_secretbox_detached_scalar.L48:
+    cmp $21, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L50
+    movzbl 21(%rdi), %eax
+    mov %rbx, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 21(%rsi)
+.Lnvol_secretbox_detached_scalar.L50:
+    cmp $22, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L52
+    movzbl 22(%rdi), %eax
+    mov %rbx, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 22(%rsi)
+.Lnvol_secretbox_detached_scalar.L52:
+    cmp $23, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L54
+    movzbl 23(%rdi), %eax
+    mov %rbx, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 23(%rsi)
+.Lnvol_secretbox_detached_scalar.L54:
+    cmp $24, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L56
+    movzbl 24(%rdi), %eax
+    mov %r14, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 24(%rsi)
+.Lnvol_secretbox_detached_scalar.L56:
+    cmp $25, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L58
+    movzbl 25(%rdi), %eax
+    mov %r14, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 25(%rsi)
+.Lnvol_secretbox_detached_scalar.L58:
+    cmp $26, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L60
+    movzbl 26(%rdi), %eax
+    mov %r14, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 26(%rsi)
+.Lnvol_secretbox_detached_scalar.L60:
+    cmp $27, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L62
+    movzbl 27(%rdi), %eax
+    mov %r14, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 27(%rsi)
+.Lnvol_secretbox_detached_scalar.L62:
+    cmp $28, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L64
+    movzbl 28(%rdi), %eax
+    mov %r15, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 28(%rsi)
+.Lnvol_secretbox_detached_scalar.L64:
+    cmp $29, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L66
+    movzbl 29(%rdi), %eax
+    mov %r15, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 29(%rsi)
+.Lnvol_secretbox_detached_scalar.L66:
+    cmp $30, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L68
+    movzbl 30(%rdi), %eax
+    mov %r15, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 30(%rsi)
+.Lnvol_secretbox_detached_scalar.L68:
+    cmp $31, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L70
+    movzbl 31(%rdi), %eax
+    mov %r15, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 31(%rsi)
+.Lnvol_secretbox_detached_scalar.L70:
+.Lnvol_secretbox_detached_scalar.L7:
+    xor %r11d, %r11d
+    mov %r11, 200(%rsp)
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_secretbox_detached_scalar.L72
+    mov 8(%rsp), %r11
+    lea 32(%r11), %rdi
+    mov 72(%rsp), %r11
+    lea 32(%r11), %rsi
+    mov 104(%rsp), %r11
+    lea -32(%r11), %rdx
+    mov $1, %r9d
+    mov $1044, %eax
+    mov 168(%rsp), %rcx
+    mov 136(%rsp), %r8
+    mov %rax, (%rsp)
+    call *L.nvol_salsa_core_ptr(%rip)
+    mov %rax, 200(%rsp)
+.Lnvol_secretbox_detached_scalar.L72:
+    mov 328(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 72(%rsp)
+    mov 360(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 136(%rsp)
+    xor %edi, %edi
+    xor %r8d, %r8d
+    xor %r9d, %r9d
+    mov 8(%rsp), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    mov %r11, 104(%rsp)
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_detached_scalar.L75
+    .byte 15, 31, 68, 0, 0
+.Lnvol_secretbox_detached_scalar.L74:
+    mov 8(%rsp), %r11
+    mov (%r11), %rax
+    mov 8(%rsp), %r11
+    mov 8(%r11), %rdx
+    mov %rax, %r14
+    movabsq $17592186044415, %r15
+    and %r15, %r14
+    add %r14, %rdi
+    shr $44, %rax
+    mov %rdx, %r14
+    shl $20, %r14
+    or %r14, %rax
+    movabsq $17592186044415, %r14
+    and %r14, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r9
+    mov %rdi, %r14
+    mov 296(%rsp), %r11
+    imul %r11, %r14
+    mov %rdi, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov %r8, %rbp
+    mov 136(%rsp), %r11
+    imul %r11, %rbp
+    mov %r8, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %r14, %rax
+    add %rbp, %rax
+    add %rdx, %r15
+    mov %r14, %rdx
+    and %rbp, %rdx
+    mov %r14, %rbx
+    or %rbp, %rbx
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %r14
+    mov %r9, %rbx
+    mov 72(%rsp), %r11
+    imul %r11, %rbx
+    mov %r9, %rax
+    mov 72(%rsp), %r11
+    mul %r11
+    mov %r14, %rax
+    add %rbx, %rax
+    add %rdx, %r15
+    mov %r14, %rdx
+    and %rbx, %rdx
+    mov %r14, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %r14
+    mov %rdi, %rbx
+    mov 328(%rsp), %r11
+    imul %r11, %rbx
+    mov %rdi, %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov %r8, %rcx
+    mov 296(%rsp), %r11
+    imul %r11, %rcx
+    mov %r8, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r9, %rcx
+    mov 136(%rsp), %r11
+    imul %r11, %rcx
+    mov %r9, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rdi, %rcx
+    mov 360(%rsp), %r11
+    imul %r11, %rcx
+    mov %rdi, %rax
+    mov 360(%rsp), %r11
+    mul %r11
+    mov %rdx, %rsi
+    mov %r8, %r13
+    mov 328(%rsp), %r11
+    imul %r11, %r13
+    mov %r8, %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %r13, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %r13, %rdx
+    mov %rcx, %r12
+    or %r13, %r12
+    mov %rax, %r13
+    not %r13
+    and %r13, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r9, %r12
+    mov 296(%rsp), %r11
+    imul %r11, %r12
+    mov %r9, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %r12, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %r12, %rdx
+    mov %rcx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r14, %rax
+    shr $44, %rax
+    shl $20, %r15
+    or %r15, %rax
+    mov %r14, %rdi
+    movabsq $17592186044415, %rdx
+    and %rdx, %rdi
+    mov %rbx, %rdx
+    add %rax, %rdx
+    mov %rbx, %r12
+    and %rax, %r12
+    mov %rbx, %r13
+    or %rax, %r13
+    mov %rdx, %r14
+    not %r14
+    and %r14, %r13
+    or %r13, %r12
+    shr $63, %r12
+    add %r12, %rbp
+    mov %rdx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    mov %rbx, %r8
+    movabsq $17592186044415, %rdx
+    and %rdx, %r8
+    mov %rcx, %rdx
+    add %rax, %rdx
+    mov %rcx, %rbx
+    and %rax, %rbx
+    mov %rcx, %rbp
+    or %rax, %rbp
+    mov %rdx, %r12
+    not %r12
+    and %r12, %rbp
+    or %rbp, %rbx
+    shr $63, %rbx
+    add %rbx, %rsi
+    mov %rdx, %rcx
+    mov %rcx, %rax
+    shr $42, %rax
+    shl $22, %rsi
+    or %rsi, %rax
+    mov %rcx, %r9
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov 8(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 104(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_detached_scalar.L74
+.Lnvol_secretbox_detached_scalar.L75:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_detached_scalar.L76
+    mov 296(%rsp), %r13
+    mov 328(%rsp), %r15
+    mov 360(%rsp), %r14
+    mov 72(%rsp), %r12
+    mov 136(%rsp), %rbp
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_detached_scalar.L79
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_detached_scalar.L78:
+    mov 8(%rsp), %r11
+    movzbl (%r11,%rsi), %ebx
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_detached_scalar.L80
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rbx
+    or %rbx, %rax
+    {disp8} jmp .Lnvol_secretbox_detached_scalar.L81
+.Lnvol_secretbox_detached_scalar.L80:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rbx
+    or %rbx, %rdx
+.Lnvol_secretbox_detached_scalar.L81:
+    lea 1(%rsi), %rsi
+    mov 104(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_detached_scalar.L78
+.Lnvol_secretbox_detached_scalar.L79:
+    mov 104(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_detached_scalar.L82
+    mov $1, %esi
+    mov 104(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_detached_scalar.L83
+.Lnvol_secretbox_detached_scalar.L82:
+    mov $1, %esi
+    mov 104(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_detached_scalar.L83:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %rdi
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r9
+    mov %rdi, %rcx
+    imul %r13, %rcx
+    mov %rdi, %rax
+    mul %r13
+    mov %rdx, %rsi
+    mov %r8, %rbx
+    imul %rbp, %rbx
+    mov %r8, %rax
+    mul %rbp
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r9, %rbx
+    imul %r12, %rbx
+    mov %r9, %rax
+    mul %r12
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rdi, %rbx
+    imul %r15, %rbx
+    mov %rdi, %rax
+    mul %r15
+    mov %rdx, %rbp
+    mov %r8, %r12
+    imul %r13, %r12
+    mov %r8, %rax
+    mul %r13
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r9, %r12
+    mov 136(%rsp), %r11
+    imul %r11, %r12
+    mov %r9, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rdi, %r12
+    imul %r14, %r12
+    mov %rdi, %rax
+    mul %r14
+    mov %rdx, %r13
+    mov %r8, %r14
+    imul %r15, %r14
+    mov %r8, %rax
+    mul %r15
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %r9, %r14
+    mov 296(%rsp), %r11
+    imul %r11, %r14
+    mov %r9, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %r14
+    not %r14
+    and %r14, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    mov %rbx, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %r12, %rcx
+    add %rax, %rcx
+    mov %r12, %rdx
+    and %rax, %rdx
+    mov %r12, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbx
+    not %rbx
+    and %rbx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $42, %rax
+    shl $22, %r13
+    or %r13, %rax
+    mov %r12, %r9
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+.Lnvol_secretbox_detached_scalar.L76:
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %rdi, %rax
+    add $5, %rax
+    mov %r8, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %r9, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rbx
+    not %rbx
+    and %rbx, %rdi
+    movabsq $17592186044415, %rbp
+    and %rbp, %rax
+    and %rsi, %rax
+    or %rax, %rdi
+    and %rbx, %r8
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r8
+    and %rbx, %r9
+    and %rsi, %rdx
+    or %rdx, %r9
+    mov %r8, %rax
+    shl $44, %rax
+    or %rax, %rdi
+    shr $20, %r8
+    shl $24, %r9
+    or %r9, %r8
+    mov %rdi, %rax
+    mov 392(%rsp), %r11
+    add %r11, %rax
+    mov 424(%rsp), %r11
+    add %r11, %r8
+    mov %rdi, %rcx
+    mov 392(%rsp), %r11
+    and %r11, %rcx
+    mov 392(%rsp), %r11
+    or %r11, %rdi
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %rdi
+    or %rdi, %rcx
+    shr $63, %rcx
+    add %rcx, %r8
+    mov 40(%rsp), %r11
+    mov %rax, (%r11)
+    mov 40(%rsp), %r11
+    mov %r8, 8(%r11)
+    mov 200(%rsp), %rax
+    add $696, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_detached_scalar, .-nvol_secretbox_detached_scalar
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
+.globl nvol_secretbox_detached_avx2
+.type nvol_secretbox_detached_avx2, @function
+.hidden nvol_secretbox_detached_avx2
+nvol_secretbox_detached_avx2:
+L.nvol_secretbox_detached_avx2:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $1016, %rsp
+.cfi_def_cfa_offset 1072
+    mov %rdi, 8(%rsp)
+    mov %rsi, 40(%rsp)
+    mov %rdx, 72(%rsp)
+    mov %rcx, 104(%rsp)
+    mov %r8, 136(%rsp)
+    mov %r8, %rbp
+    mov %r9, 168(%rsp)
+    mov %r9, %rdx
+    mov (%rdx), %eax
+    mov 4(%rdx), %ecx
+    mov 8(%rdx), %esi
+    mov 12(%rdx), %edi
+    mov 16(%rdx), %r11d
+    mov %r11, 200(%rsp)
+    mov 20(%rdx), %r11d
+    mov %r11, 232(%rsp)
+    mov 24(%rdx), %r11d
+    mov %r11, 264(%rsp)
+    mov 28(%rdx), %r11d
+    mov %r11, 296(%rsp)
+    mov (%rbp), %r8d
+    mov 4(%rbp), %r9d
+    mov 8(%rbp), %edx
+    mov 12(%rbp), %ebx
+    mov $1634760805, %r11d
+    mov %r11, 328(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 360(%rsp)
+    mov %r8, 392(%rsp)
+    mov %r9, 424(%rsp)
+    mov %rdx, 456(%rsp)
+    mov %rbx, 488(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r14
+    mov 232(%rsp), %r15
+    mov 264(%rsp), %rbx
+    mov 296(%rsp), %rdx
+    mov $1797285236, %r11d
+    mov %r11, 200(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_detached_avx2.L3
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_secretbox_detached_avx2.L2:
+    mov 328(%rsp), %r8
+    add %r15d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rdi
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %rdi, %r8
+    mov 328(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 456(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 456(%rsp)
+    mov %r11, %r8
+    add %edi, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r15
+    mov 328(%rsp), %r11
+    mov %r11, 328(%rsp)
+    mov %r15, %r8
+    mov 456(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 328(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 328(%rsp)
+    mov 488(%rsp), %r11
+    mov 360(%rsp), %r8
+    add %eax, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r11
+    mov %r11, 488(%rsp)
+    mov %r11, %r8
+    mov 360(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rbx
+    mov %rbx, %r8
+    mov 488(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rax
+    mov 360(%rsp), %r11
+    mov %rax, %r8
+    add %ebx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r8
+    mov 392(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rdx
+    mov %rdx, %r8
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rcx
+    mov 392(%rsp), %r11
+    mov %rcx, %r8
+    add %edx, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r11
+    mov %r11, 392(%rsp)
+    mov 520(%rsp), %r11
+    mov 392(%rsp), %r8
+    add %ecx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r8
+    add %r14d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rsi
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov %rsi, %r8
+    mov 200(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 424(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r8
+    add %esi, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r14
+    mov 200(%rsp), %r11
+    mov %r11, 200(%rsp)
+    mov %r14, %r8
+    mov 424(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 200(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 200(%rsp)
+    mov 328(%rsp), %r8
+    add %esi, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %rax
+    mov %rax, %r8
+    mov 328(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rcx
+    mov %rcx, %r8
+    add %eax, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rsi
+    mov 328(%rsp), %r11
+    mov %rsi, %r8
+    add %ecx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 328(%rsp)
+    mov 392(%rsp), %r11
+    mov 360(%rsp), %r8
+    add %edi, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r11
+    mov %r11, 392(%rsp)
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov 392(%rsp), %r8
+    mov 360(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 424(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r8
+    mov 392(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rdi
+    mov 360(%rsp), %r11
+    mov %r11, 360(%rsp)
+    mov %rdi, %r8
+    mov 424(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 360(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r8
+    mov 488(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r14
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r14, %r8
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    mov 456(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 456(%rsp)
+    mov 488(%rsp), %r11
+    mov 456(%rsp), %r8
+    add %r14d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %r11
+    mov %r11, 488(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 520(%rsp)
+    mov 488(%rsp), %r8
+    mov 456(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    mov 520(%rsp), %r11
+    xor %r8, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r8
+    add %edx, %r8d
+    mov %r8d, %r8d
+    rol $7, %r8d
+    xor %r8, %r15
+    mov %r15, %r8
+    mov 200(%rsp), %r11
+    add %r11d, %r8d
+    mov %r8d, %r8d
+    rol $9, %r8d
+    xor %r8, %rbx
+    mov %rbx, %r8
+    add %r15d, %r8d
+    mov %r8d, %r8d
+    rol $13, %r8d
+    xor %r8, %rdx
+    mov 200(%rsp), %r11
+    mov %rdx, %r8
+    add %ebx, %r8d
+    mov %r8d, %r8d
+    rol $18, %r8d
+    xor %r8, %r11
+    mov %r11, 200(%rsp)
+    mov 232(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_detached_avx2.L2
+.Lnvol_secretbox_detached_avx2.L3:
+    mov 16(%rbp), %r11d
+    mov %r11, 232(%rsp)
+    mov 20(%rbp), %r11d
+    mov %r11, 264(%rsp)
+    mov $1634760805, %edx
+    mov 328(%rsp), %rsi
+    mov 360(%rsp), %rdi
+    mov 520(%rsp), %r8
+    mov 200(%rsp), %rbx
+    mov $857760878, %r14d
+    mov 232(%rsp), %r15
+    mov %r11, %rcx
+    xor %eax, %eax
+    xor %r12d, %r12d
+    mov $2036477234, %ebp
+    mov 392(%rsp), %r13
+    mov 424(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 456(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 488(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov $1797285236, %r11d
+    mov %r11, 616(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_detached_avx2.L5
+    .byte 15, 31, 0
+.Lnvol_secretbox_detached_avx2.L4:
+    mov %rdx, %r9
+    mov 296(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rax
+    mov 296(%rsp), %r11
+    mov %rax, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 296(%rsp)
+    mov %r11, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rdx
+    mov %r14, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r12
+    mov 552(%rsp), %r11
+    mov %r12, %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %r11
+    mov %r11, 552(%rsp)
+    mov %r11, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r14
+    mov 584(%rsp), %r11
+    mov %rbp, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 584(%rsp)
+    mov %r11, %r9
+    add %ebp, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rdi
+    mov %rdi, %r9
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    add %edi, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rbp
+    mov 616(%rsp), %r9
+    add %r13d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r8
+    mov %r8, %r9
+    mov 616(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %r8d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r13
+    mov 616(%rsp), %r11
+    mov %r13, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 616(%rsp)
+    mov %rdx, %r9
+    add %r8d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rdi
+    mov %rdi, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r8
+    mov %r8, %r9
+    add %edi, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rdx
+    mov %r14, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r14
+    mov %rbp, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r13
+    mov %r13, %r9
+    add %ebp, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rax
+    mov %rax, %r9
+    add %r13d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r12
+    mov %r12, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %rbp
+    mov 296(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 616(%rsp), %r9
+    mov 584(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    mov 296(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 296(%rsp), %r9
+    mov 616(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 552(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 552(%rsp)
+    mov 584(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov 552(%rsp), %r9
+    mov 296(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    mov 584(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 584(%rsp)
+    mov 616(%rsp), %r11
+    mov %r11, 616(%rsp)
+    mov 584(%rsp), %r9
+    mov 552(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 616(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 616(%rsp)
+    mov 648(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_detached_avx2.L4
+.Lnvol_secretbox_detached_avx2.L5:
+    add $1634760805, %edx
+    mov 328(%rsp), %r11
+    add %r11d, %esi
+    mov 360(%rsp), %r11
+    add %r11d, %edi
+    mov 520(%rsp), %r11
+    add %r11d, %r8d
+    mov 200(%rsp), %r11
+    add %r11d, %ebx
+    add $857760878, %r14d
+    mov 232(%rsp), %r11
+    add %r11d, %r15d
+    mov 264(%rsp), %r11
+    add %r11d, %ecx
+    add $0, %eax
+    add $0, %r12d
+    add $2036477234, %ebp
+    mov 392(%rsp), %r11
+    add %r11d, %r13d
+    mov 296(%rsp), %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov 552(%rsp), %r11
+    mov 456(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 200(%rsp)
+    mov 584(%rsp), %r11
+    mov 488(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 232(%rsp)
+    mov 616(%rsp), %r11
+    add $1797285236, %r11d
+    mov %r11, 264(%rsp)
+    shl $32, %rsi
+    or %rsi, %rdx
+    shl $32, %r8
+    or %r8, %rdi
+    movabsq $17575274610687, %rsi
+    mov %rdx, %r11
+    and %rsi, %r11
+    mov %r11, 296(%rsp)
+    shr $44, %rdx
+    mov %rdi, %rsi
+    shl $20, %rsi
+    or %rsi, %rdx
+    mov %rdx, 328(%rsp)
+    movabsq $17592181915647, %rdx
+    mov 328(%rsp), %r11
+    and %rdx, %r11
+    mov %r11, 328(%rsp)
+    shr $24, %rdi
+    movabsq $68719475727, %rdx
+    mov %rdi, %r11
+    and %rdx, %r11
+    mov %r11, 360(%rsp)
+    shl $32, %r14
+    mov %rbx, %r11
+    or %r14, %r11
+    mov %r11, 392(%rsp)
+    shl $32, %rcx
+    mov %r15, %r11
+    or %rcx, %r11
+    mov %r11, 424(%rsp)
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jb .Lnvol_secretbox_detached_avx2.L6
+    mov 8(%rsp), %rdx
+    mov 72(%rsp), %rsi
+    mov (%rsi), %ecx
+    xor %rax, %rcx
+    mov %ecx, (%rdx)
+    mov 4(%rsi), %eax
+    xor %r12, %rax
+    mov %eax, 4(%rdx)
+    mov 8(%rsi), %eax
+    xor %rbp, %rax
+    mov %eax, 8(%rdx)
+    mov 12(%rsi), %eax
+    xor %r13, %rax
+    mov %eax, 12(%rdx)
+    mov 16(%rsi), %eax
+    xor %r9, %rax
+    mov %eax, 16(%rdx)
+    mov 20(%rsi), %eax
+    mov 200(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 20(%rdx)
+    mov 24(%rsi), %eax
+    mov 232(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 24(%rdx)
+    mov 28(%rsi), %eax
+    mov 264(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 28(%rdx)
+    {disp32} jmp .Lnvol_secretbox_detached_avx2.L7
+.Lnvol_secretbox_detached_avx2.L6:
+    mov 8(%rsp), %rsi
+    mov 72(%rsp), %rdi
+    mov 104(%rsp), %r8
+    mov 200(%rsp), %rbx
+    mov 232(%rsp), %r14
+    mov 264(%rsp), %r15
+    cmp $0, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L8
+    movzbl (%rdi), %ecx
+    mov %rax, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, (%rsi)
+.Lnvol_secretbox_detached_avx2.L8:
+    cmp $1, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L10
+    movzbl 1(%rdi), %ecx
+    mov %rax, %rdx
+    shr $8, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, 1(%rsi)
+.Lnvol_secretbox_detached_avx2.L10:
+    cmp $2, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L12
+    movzbl 2(%rdi), %ecx
+    mov %rax, %rdx
+    shr $16, %rdx
+    and $255, %edx
+    xor %rdx, %rcx
+    mov %cl, 2(%rsi)
+.Lnvol_secretbox_detached_avx2.L12:
+    cmp $3, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L14
+    movzbl 3(%rdi), %ecx
+    shr $24, %rax
+    and $255, %eax
+    xor %rax, %rcx
+    mov %cl, 3(%rsi)
+.Lnvol_secretbox_detached_avx2.L14:
+    cmp $4, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L16
+    movzbl 4(%rdi), %eax
+    mov %r12, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 4(%rsi)
+.Lnvol_secretbox_detached_avx2.L16:
+    cmp $5, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L18
+    movzbl 5(%rdi), %eax
+    mov %r12, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 5(%rsi)
+.Lnvol_secretbox_detached_avx2.L18:
+    cmp $6, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L20
+    movzbl 6(%rdi), %eax
+    mov %r12, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 6(%rsi)
+.Lnvol_secretbox_detached_avx2.L20:
+    cmp $7, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L22
+    movzbl 7(%rdi), %eax
+    mov %r12, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 7(%rsi)
+.Lnvol_secretbox_detached_avx2.L22:
+    cmp $8, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L24
+    movzbl 8(%rdi), %eax
+    mov %rbp, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 8(%rsi)
+.Lnvol_secretbox_detached_avx2.L24:
+    cmp $9, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L26
+    movzbl 9(%rdi), %eax
+    mov %rbp, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 9(%rsi)
+.Lnvol_secretbox_detached_avx2.L26:
+    cmp $10, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L28
+    movzbl 10(%rdi), %eax
+    mov %rbp, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 10(%rsi)
+.Lnvol_secretbox_detached_avx2.L28:
+    cmp $11, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L30
+    movzbl 11(%rdi), %eax
+    mov %rbp, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 11(%rsi)
+.Lnvol_secretbox_detached_avx2.L30:
+    cmp $12, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L32
+    movzbl 12(%rdi), %eax
+    mov %r13, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 12(%rsi)
+.Lnvol_secretbox_detached_avx2.L32:
+    cmp $13, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L34
+    movzbl 13(%rdi), %eax
+    mov %r13, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 13(%rsi)
+.Lnvol_secretbox_detached_avx2.L34:
+    cmp $14, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L36
+    movzbl 14(%rdi), %eax
+    mov %r13, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 14(%rsi)
+.Lnvol_secretbox_detached_avx2.L36:
+    cmp $15, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L38
+    movzbl 15(%rdi), %eax
+    mov %r13, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 15(%rsi)
+.Lnvol_secretbox_detached_avx2.L38:
+    cmp $16, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L40
+    movzbl 16(%rdi), %eax
+    mov %r9, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 16(%rsi)
+.Lnvol_secretbox_detached_avx2.L40:
+    cmp $17, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L42
+    movzbl 17(%rdi), %eax
+    mov %r9, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 17(%rsi)
+.Lnvol_secretbox_detached_avx2.L42:
+    cmp $18, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L44
+    movzbl 18(%rdi), %eax
+    mov %r9, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 18(%rsi)
+.Lnvol_secretbox_detached_avx2.L44:
+    cmp $19, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L46
+    movzbl 19(%rdi), %eax
+    mov %r9, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 19(%rsi)
+.Lnvol_secretbox_detached_avx2.L46:
+    cmp $20, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L48
+    movzbl 20(%rdi), %eax
+    mov %rbx, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 20(%rsi)
+.Lnvol_secretbox_detached_avx2.L48:
+    cmp $21, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L50
+    movzbl 21(%rdi), %eax
+    mov %rbx, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 21(%rsi)
+.Lnvol_secretbox_detached_avx2.L50:
+    cmp $22, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L52
+    movzbl 22(%rdi), %eax
+    mov %rbx, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 22(%rsi)
+.Lnvol_secretbox_detached_avx2.L52:
+    cmp $23, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L54
+    movzbl 23(%rdi), %eax
+    mov %rbx, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 23(%rsi)
+.Lnvol_secretbox_detached_avx2.L54:
+    cmp $24, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L56
+    movzbl 24(%rdi), %eax
+    mov %r14, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 24(%rsi)
+.Lnvol_secretbox_detached_avx2.L56:
+    cmp $25, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L58
+    movzbl 25(%rdi), %eax
+    mov %r14, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 25(%rsi)
+.Lnvol_secretbox_detached_avx2.L58:
+    cmp $26, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L60
+    movzbl 26(%rdi), %eax
+    mov %r14, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 26(%rsi)
+.Lnvol_secretbox_detached_avx2.L60:
+    cmp $27, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L62
+    movzbl 27(%rdi), %eax
+    mov %r14, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 27(%rsi)
+.Lnvol_secretbox_detached_avx2.L62:
+    cmp $28, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L64
+    movzbl 28(%rdi), %eax
+    mov %r15, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 28(%rsi)
+.Lnvol_secretbox_detached_avx2.L64:
+    cmp $29, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L66
+    movzbl 29(%rdi), %eax
+    mov %r15, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 29(%rsi)
+.Lnvol_secretbox_detached_avx2.L66:
+    cmp $30, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L68
+    movzbl 30(%rdi), %eax
+    mov %r15, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 30(%rsi)
+.Lnvol_secretbox_detached_avx2.L68:
+    cmp $31, %r8
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L70
+    movzbl 31(%rdi), %eax
+    mov %r15, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 31(%rsi)
+.Lnvol_secretbox_detached_avx2.L70:
+.Lnvol_secretbox_detached_avx2.L7:
+    xor %r11d, %r11d
+    mov %r11, 200(%rsp)
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_secretbox_detached_avx2.L72
+    mov 8(%rsp), %r11
+    lea 32(%r11), %rdi
+    mov 72(%rsp), %r11
+    lea 32(%r11), %rsi
+    mov 104(%rsp), %r11
+    lea -32(%r11), %rdx
+    mov $1, %r9d
+    mov $1044, %eax
+    mov 168(%rsp), %rcx
+    mov 136(%rsp), %r8
+    mov %rax, (%rsp)
+    vzeroupper
+    call *L.nvol_salsa_core_ptr(%rip)
+    mov %rax, 200(%rsp)
+.Lnvol_secretbox_detached_avx2.L72:
+    mov 328(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 72(%rsp)
+    mov 360(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 136(%rsp)
+    xor %edi, %edi
+    xor %r8d, %r8d
+    xor %r9d, %r9d
+    mov 8(%rsp), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    mov %r11, 104(%rsp)
+    cmp $256, %r11
+    {disp32} jb .Lnvol_secretbox_detached_avx2.L74
+    mov 296(%rsp), %rsi
+    mov 328(%rsp), %r12
+    mov 72(%rsp), %r13
+    mov 136(%rsp), %r14
+    mov %rsi, 168(%rsp)
+    mov 360(%rsp), %r11
+    mov %r11, 264(%rsp)
+    mov %rsi, %rbx
+    imul %rsi, %rbx
+    mov %rsi, %rax
+    mul %rsi
+    mov %rdx, %rbp
+    mov %r12, %rcx
+    imul %r14, %rcx
+    mov %r12, %rax
+    mul %r14
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %r15
+    or %rcx, %r15
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r11, %rcx
+    imul %r13, %rcx
+    mov %r11, %rax
+    mul %r13
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %r15
+    or %rcx, %r15
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rsi, %rcx
+    imul %r12, %rcx
+    mov %rsi, %rax
+    mul %r12
+    mov %rdx, %r15
+    mov %r12, %r14
+    imul %rsi, %r14
+    mov %r12, %rax
+    mul %rsi
+    mov %rcx, %rax
+    add %r14, %rax
+    add %rdx, %r15
+    mov %rcx, %rdx
+    and %r14, %rdx
+    mov %rcx, %rsi
+    or %r14, %rsi
+    mov %rax, %r14
+    not %r14
+    and %r14, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rcx
+    mov %r11, %rsi
+    mov 136(%rsp), %r11
+    imul %r11, %rsi
+    mov 264(%rsp), %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rsi, %rax
+    add %rdx, %r15
+    mov %rcx, %rdx
+    and %rsi, %rdx
+    mov %rcx, %r14
+    or %rsi, %r14
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rcx
+    mov 168(%rsp), %rsi
+    mov 360(%rsp), %r11
+    imul %r11, %rsi
+    mov 168(%rsp), %rax
+    mov 360(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov %r12, %r13
+    imul %r12, %r13
+    mov %r12, %rax
+    mul %r12
+    mov %rsi, %rax
+    add %r13, %rax
+    add %rdx, %r14
+    mov %rsi, %rdx
+    and %r13, %rdx
+    mov %rsi, %r12
+    or %r13, %r12
+    mov %rax, %r13
+    not %r13
+    and %r13, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rsi
+    mov 264(%rsp), %r12
+    mov 296(%rsp), %r11
+    imul %r11, %r12
+    mov 264(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %r12, %rax
+    add %rdx, %r14
+    mov %rsi, %rdx
+    and %r12, %rdx
+    mov %rsi, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rsi
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    movabsq $17592186044415, %rdx
+    mov %rbx, %r11
+    and %rdx, %r11
+    mov %r11, 168(%rsp)
+    mov %rcx, %rdx
+    add %rax, %rdx
+    mov %rcx, %rbx
+    and %rax, %rbx
+    mov %rcx, %rbp
+    or %rax, %rbp
+    mov %rdx, %r12
+    not %r12
+    and %r12, %rbp
+    or %rbp, %rbx
+    shr $63, %rbx
+    add %rbx, %r15
+    mov %rdx, %rcx
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %r15
+    or %r15, %rax
+    mov %rcx, 232(%rsp)
+    movabsq $17592186044415, %rcx
+    mov 232(%rsp), %r11
+    and %rcx, %r11
+    mov %r11, 232(%rsp)
+    mov %rsi, %rcx
+    add %rax, %rcx
+    mov %rsi, %rdx
+    and %rax, %rdx
+    mov %rsi, %rbx
+    or %rax, %rbx
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %rsi
+    mov %rsi, %rax
+    shr $42, %rax
+    shl $22, %r14
+    or %r14, %rax
+    movabsq $4398046511103, %rcx
+    mov %rsi, %r11
+    and %rcx, %r11
+    mov %r11, 264(%rsp)
+    mov 168(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 168(%rsp)
+    mov 232(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 232(%rsp)
+    mov 168(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov 232(%rsp), %r11
+    mov %r11, 488(%rsp)
+    mov 264(%rsp), %r11
+    mov %r11, 520(%rsp)
+    mov 456(%rsp), %rbp
+    mov 296(%rsp), %r11
+    imul %r11, %rbp
+    mov 456(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rdx, %r12
+    mov 488(%rsp), %r13
+    mov 136(%rsp), %r11
+    imul %r11, %r13
+    mov 488(%rsp), %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov 520(%rsp), %r13
+    mov 72(%rsp), %r11
+    imul %r11, %r13
+    mov 520(%rsp), %rax
+    mov 72(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov 456(%rsp), %r13
+    mov 328(%rsp), %r11
+    imul %r11, %r13
+    mov 456(%rsp), %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov 488(%rsp), %r15
+    mov 296(%rsp), %r11
+    imul %r11, %r15
+    mov 488(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %r15, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %r15, %rdx
+    mov %r13, %rbx
+    or %r15, %rbx
+    mov %rax, %r15
+    not %r15
+    and %r15, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 520(%rsp), %rbx
+    mov 136(%rsp), %r11
+    imul %r11, %rbx
+    mov 520(%rsp), %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %rbx, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %rbx, %rdx
+    mov %r13, %r15
+    or %rbx, %r15
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 456(%rsp), %rbx
+    mov 360(%rsp), %r11
+    imul %r11, %rbx
+    mov 456(%rsp), %rax
+    mov 360(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov 488(%rsp), %rsi
+    mov 328(%rsp), %r11
+    imul %r11, %rsi
+    mov 488(%rsp), %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rsi, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %rsi, %rdx
+    mov %rbx, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov 520(%rsp), %rcx
+    mov 296(%rsp), %r11
+    imul %r11, %rcx
+    mov 520(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov %rbp, %rax
+    shr $44, %rax
+    shl $20, %r12
+    or %r12, %rax
+    movabsq $17592186044415, %rcx
+    mov %rbp, %r11
+    and %rcx, %r11
+    mov %r11, 456(%rsp)
+    mov %r13, %rcx
+    add %rax, %rcx
+    mov %r13, %rdx
+    and %rax, %rdx
+    mov %r13, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
+    or %r14, %rax
+    movabsq $17592186044415, %rcx
+    mov %r13, %r11
+    and %rcx, %r11
+    mov %r11, 488(%rsp)
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
+    movabsq $4398046511103, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 520(%rsp)
+    mov 456(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 456(%rsp)
+    mov 488(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 488(%rsp)
+    mov 456(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 488(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 616(%rsp)
+    mov 552(%rsp), %rbp
+    mov 296(%rsp), %r11
+    imul %r11, %rbp
+    mov 552(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rdx, %r12
+    mov 584(%rsp), %r13
+    mov 136(%rsp), %r11
+    imul %r11, %r13
+    mov 584(%rsp), %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov 616(%rsp), %r13
+    mov 72(%rsp), %r11
+    imul %r11, %r13
+    mov 616(%rsp), %rax
+    mov 72(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov 552(%rsp), %r13
+    mov 328(%rsp), %r11
+    imul %r11, %r13
+    mov 552(%rsp), %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov 584(%rsp), %r15
+    mov 296(%rsp), %r11
+    imul %r11, %r15
+    mov 584(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %r15, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %r15, %rdx
+    mov %r13, %rbx
+    or %r15, %rbx
+    mov %rax, %r15
+    not %r15
+    and %r15, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 616(%rsp), %rbx
+    mov 136(%rsp), %r11
+    imul %r11, %rbx
+    mov 616(%rsp), %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %rbx, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %rbx, %rdx
+    mov %r13, %r15
+    or %rbx, %r15
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 552(%rsp), %rbx
+    mov 360(%rsp), %r11
+    imul %r11, %rbx
+    mov 552(%rsp), %rax
+    mov 360(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov 584(%rsp), %rsi
+    mov 328(%rsp), %r11
+    imul %r11, %rsi
+    mov 584(%rsp), %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rsi, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %rsi, %rdx
+    mov %rbx, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov 616(%rsp), %rcx
+    mov 296(%rsp), %r11
+    imul %r11, %rcx
+    mov 616(%rsp), %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rcx, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %rcx, %rdx
+    mov %rbx, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov %rbp, %rax
+    shr $44, %rax
+    shl $20, %r12
+    or %r12, %rax
+    movabsq $17592186044415, %rcx
+    mov %rbp, %r11
+    and %rcx, %r11
+    mov %r11, 552(%rsp)
+    mov %r13, %rcx
+    add %rax, %rcx
+    mov %r13, %rdx
+    and %rax, %rdx
+    mov %r13, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
+    or %r14, %rax
+    movabsq $17592186044415, %rcx
+    mov %r13, %r11
+    and %rcx, %r11
+    mov %r11, 584(%rsp)
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
+    movabsq $4398046511103, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 616(%rsp)
+    mov 552(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 552(%rsp)
+    mov 584(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 584(%rsp)
+    mov 328(%rsp), %rax
+    shr $34, %rax
+    mov 360(%rsp), %rcx
+    shl $10, %rcx
+    add %rcx, %rax
+    mov 296(%rsp), %r11
+    and $67108863, %r11
+    mov %r11, 648(%rsp)
+    mov 296(%rsp), %rdx
+    shr $26, %rdx
+    mov 328(%rsp), %rsi
+    shl $18, %rsi
+    or %rsi, %rdx
+    mov %rdx, %r11
+    and $67108863, %r11
+    mov %r11, 680(%rsp)
+    mov 328(%rsp), %rsi
+    shr $8, %rsi
+    mov %rsi, %r11
+    and $67108863, %r11
+    mov %r11, 712(%rsp)
+    mov %rax, %r11
+    and $67108863, %r11
+    mov %r11, 744(%rsp)
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 776(%rsp)
+    mov 232(%rsp), %rbp
+    shr $34, %rbp
+    mov 264(%rsp), %r12
+    shl $10, %r12
+    add %r12, %rbp
+    mov 168(%rsp), %r12
+    and $67108863, %r12
+    mov 168(%rsp), %r13
+    shr $26, %r13
+    mov 232(%rsp), %r14
+    shl $18, %r14
+    or %r14, %r13
+    mov %r13, %r11
+    and $67108863, %r11
+    mov %r11, 168(%rsp)
+    mov 232(%rsp), %r14
+    shr $8, %r14
+    mov %r14, %r11
+    and $67108863, %r11
+    mov %r11, 232(%rsp)
+    mov %rbp, %r11
+    and $67108863, %r11
+    mov %r11, 264(%rsp)
+    mov %rbp, %r11
+    shr $26, %r11
+    mov %r11, 808(%rsp)
+    mov 488(%rsp), %rax
+    shr $34, %rax
+    mov 520(%rsp), %rbx
+    shl $10, %rbx
+    add %rbx, %rax
+    mov 456(%rsp), %rbx
+    and $67108863, %rbx
+    mov 456(%rsp), %rsi
+    shr $26, %rsi
+    mov 488(%rsp), %rdx
+    shl $18, %rdx
+    or %rdx, %rsi
+    and $67108863, %rsi
+    mov 488(%rsp), %rdx
+    shr $8, %rdx
+    and $67108863, %rdx
+    mov %rax, %rbp
+    and $67108863, %rbp
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 456(%rsp)
+    mov 584(%rsp), %rcx
+    shr $34, %rcx
+    mov 616(%rsp), %r15
+    shl $10, %r15
+    add %r15, %rcx
+    mov 552(%rsp), %r15
+    and $67108863, %r15
+    mov 552(%rsp), %r14
+    shr $26, %r14
+    mov 584(%rsp), %rax
+    shl $18, %rax
+    or %rax, %r14
+    and $67108863, %r14
+    mov 584(%rsp), %rax
+    shr $8, %rax
+    and $67108863, %rax
+    mov %rcx, %r13
+    and $67108863, %r13
+    shr $26, %rcx
+    vmovd %r15d, %xmm0
+    vpbroadcastd %xmm0, %ymm0
+    vmovd %r14d, %xmm1
+    vpbroadcastd %xmm1, %ymm1
+    vmovd %eax, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 488(%rsp)
+    vmovd %r13d, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 520(%rsp)
+    vmovd %ecx, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 552(%rsp)
+    vmovd %r15d, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vmovd %r12d, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpunpcklqdq %ymm6, %ymm5, %ymm5
+    vmovd %ebx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 648(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vperm2i128 $32, %ymm6, %ymm5, %ymm15
+    vmovdqu %ymm15, 584(%rsp)
+    vmovd %r14d, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 168(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vmovd %esi, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 680(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vperm2i128 $32, %ymm7, %ymm6, %ymm15
+    vmovdqu %ymm15, 168(%rsp)
+    vmovdqa %ymm15, %ymm2
+    vmovd %eax, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 232(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vmovd %edx, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 712(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vperm2i128 $32, %ymm8, %ymm7, %ymm15
+    vmovdqu %ymm15, 232(%rsp)
+    vmovdqa %ymm15, %ymm3
+    vmovd %r13d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 264(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vmovd %ebp, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 744(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    vperm2i128 $32, %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 264(%rsp)
+    vmovdqa %ymm15, %ymm4
+    vmovd %ecx, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 808(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    mov 456(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    mov 776(%rsp), %r11
+    vmovd %r11d, %xmm11
+    vpbroadcastd %xmm11, %ymm11
+    vpunpcklqdq %ymm11, %ymm10, %ymm10
+    vperm2i128 $32, %ymm10, %ymm9, %ymm15
+    vmovdqu %ymm15, 456(%rsp)
+    vmovdqa %ymm15, %ymm5
+    vpsllq $2, %ymm1, %ymm10
+    vpaddq %ymm10, %ymm1, %ymm15
+    vmovdqu %ymm15, 616(%rsp)
+    vmovdqu 488(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm11
+    vmovdqu 488(%rsp), %ymm15
+    vpaddq %ymm11, %ymm15, %ymm14
+    vmovdqu %ymm14, 648(%rsp)
+    vmovdqu 520(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm12
+    vmovdqu 520(%rsp), %ymm15
+    vpaddq %ymm12, %ymm15, %ymm12
+    vmovdqu 552(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm13
+    vmovdqu 552(%rsp), %ymm15
+    vpaddq %ymm13, %ymm15, %ymm13
+    vpsllq $2, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm2, %ymm15
+    vmovdqu %ymm15, 680(%rsp)
+    vpsllq $2, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm3, %ymm15
+    vmovdqu %ymm15, 712(%rsp)
+    vpsllq $2, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 744(%rsp)
+    vpsllq $2, %ymm5, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm15
+    vmovdqu %ymm15, 776(%rsp)
+    vmovdqa NVOL_K26(%rip), %ymm7
+    vmovdqa NVOL_K27(%rip), %ymm9
+    mov $1, %eax
+    shl $24, %eax
+    vmovd %eax, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm7, %ymm5, %ymm15
+    vmovdqu %ymm15, 808(%rsp)
+    mov %r8, %rax
+    shr $34, %rax
+    shl $10, %r9
+    add %r9, %rax
+    mov %rdi, %rcx
+    and $67108863, %rcx
+    shr $26, %rdi
+    mov %r8, %rdx
+    shl $18, %rdx
+    or %rdx, %rdi
+    and $67108863, %rdi
+    shr $8, %r8
+    and $67108863, %r8
+    mov %rax, %rdx
+    and $67108863, %rdx
+    shr $26, %rax
+    vmovd %ecx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpand %ymm9, %ymm6, %ymm15
+    vmovdqu %ymm15, 840(%rsp)
+    vmovd %edi, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpand %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 872(%rsp)
+    vmovd %r8d, %xmm4
+    vpbroadcastd %xmm4, %ymm4
+    vpand %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 904(%rsp)
+    vmovd %edx, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm9, %ymm5, %ymm15
+    vmovdqu %ymm15, 936(%rsp)
+    vmovd %eax, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpand %ymm9, %ymm10, %ymm15
+    vmovdqu %ymm15, 968(%rsp)
+    mov 104(%rsp), %r11
+    cmp $128, %r11
+    {disp32} jb .Lnvol_secretbox_detached_avx2.L77
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_detached_avx2.L76:
+    mov 8(%rsp), %r11
+    vmovdqu (%r11), %ymm10
+    mov 8(%rsp), %r11
+    vmovdqu 32(%r11), %ymm3
+    vpunpcklqdq %ymm3, %ymm10, %ymm8
+    vpunpckhqdq %ymm3, %ymm10, %ymm3
+    vmovdqu 840(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm10
+    vmovdqu 872(%rsp), %ymm15
+    vpaddq %ymm10, %ymm15, %ymm10
+    vpsrlq $26, %ymm10, %ymm4
+    vmovdqu 904(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 936(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm9
+    vmovdqu 968(%rsp), %ymm15
+    vpaddq %ymm9, %ymm15, %ymm9
+    vpsrlq $26, %ymm9, %ymm11
+    vmovdqu 840(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm2
+    vpsllq $2, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vpsrlq $26, %ymm2, %ymm6
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm8, %ymm11
+    vpaddq %ymm11, %ymm2, %ymm2
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm6, %ymm10, %ymm6
+    vpsrlq $26, %ymm8, %ymm10
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm10, %ymm6, %ymm6
+    vpand %ymm7, %ymm4, %ymm4
+    vpsrlq $52, %ymm8, %ymm8
+    vpsllq $12, %ymm3, %ymm10
+    vpor %ymm10, %ymm8, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm4, %ymm4
+    vpand %ymm7, %ymm5, %ymm5
+    vpsrlq $14, %ymm3, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm5
+    vpand %ymm7, %ymm9, %ymm8
+    vpsrlq $40, %ymm3, %ymm3
+    vmovdqu 808(%rsp), %ymm15
+    vpor %ymm15, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm8, %ymm3
+    vpmuludq %ymm0, %ymm2, %ymm8
+    vpmuludq %ymm13, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 648(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 616(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 840(%rsp)
+    vpmuludq %ymm1, %ymm2, %ymm8
+    vpmuludq %ymm0, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 648(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 872(%rsp)
+    vmovdqu 488(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vpmuludq %ymm1, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 904(%rsp)
+    vmovdqu 520(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vmovdqu 488(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm1, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 936(%rsp)
+    vmovdqu 552(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vmovdqu 520(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vmovdqu 488(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm1, %ymm5, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm0, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm2, %ymm15
+    vmovdqu %ymm15, 968(%rsp)
+    mov 8(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 104(%rsp)
+    cmp $128, %r11
+    {disp32} jae .Lnvol_secretbox_detached_avx2.L76
+.Lnvol_secretbox_detached_avx2.L77:
+    mov 8(%rsp), %r11
+    vmovdqu (%r11), %ymm0
+    mov 8(%rsp), %r11
+    vmovdqu 32(%r11), %ymm1
+    vpunpcklqdq %ymm1, %ymm0, %ymm2
+    vpunpckhqdq %ymm1, %ymm0, %ymm0
+    vmovdqu 840(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm1
+    vmovdqu 872(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm3
+    vmovdqu 904(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 936(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 968(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm6
+    vmovdqu 840(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm8
+    vpsllq $2, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm8, %ymm6
+    vpsrlq $26, %ymm6, %ymm8
+    vpand %ymm7, %ymm6, %ymm6
+    vpand %ymm7, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpand %ymm7, %ymm1, %ymm1
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpsrlq $26, %ymm2, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpand %ymm7, %ymm3, %ymm3
+    vpsrlq $52, %ymm2, %ymm2
+    vpsllq $12, %ymm0, %ymm8
+    vpor %ymm8, %ymm2, %ymm2
+    vpand %ymm7, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm3, %ymm2
+    vpand %ymm7, %ymm4, %ymm3
+    vpsrlq $14, %ymm0, %ymm4
+    vpand %ymm7, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm3, %ymm3
+    vpand %ymm7, %ymm5, %ymm4
+    vpsrlq $40, %ymm0, %ymm0
+    vmovdqu 808(%rsp), %ymm15
+    vpor %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm4, %ymm0
+    vmovdqu 584(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 712(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 680(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 840(%rsp)
+    vmovdqu 168(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 584(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 712(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 872(%rsp)
+    vmovdqu 232(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 168(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 584(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 904(%rsp)
+    vmovdqu 264(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 232(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 168(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 584(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 936(%rsp)
+    vmovdqu 456(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 264(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm1
+    vpaddq %ymm1, %ymm4, %ymm1
+    vmovdqu 232(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 168(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 584(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm1, %ymm15
+    vmovdqu %ymm15, 968(%rsp)
+    mov 8(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 104(%rsp)
+    vmovdqu 840(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm0
+    vmovdqu 872(%rsp), %ymm15
+    vpaddq %ymm0, %ymm15, %ymm0
+    vpsrlq $26, %ymm0, %ymm1
+    vmovdqu 904(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm2
+    vmovdqu 936(%rsp), %ymm15
+    vpaddq %ymm2, %ymm15, %ymm2
+    vpsrlq $26, %ymm2, %ymm3
+    vmovdqu 968(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 840(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm5
+    vpsllq $2, %ymm4, %ymm6
+    vpaddq %ymm6, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm5, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vpand %ymm7, %ymm4, %ymm4
+    vpand %ymm7, %ymm0, %ymm0
+    vpaddq %ymm5, %ymm0, %ymm0
+    vpand %ymm7, %ymm1, %ymm1
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm3, %ymm3
+    vmovq %xmm4, %rax
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm5
+    vmovq %xmm5, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm4
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vmovq %xmm0, %rcx
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm4
+    vmovq %xmm4, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm0
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vmovq %xmm1, %rdx
+    vpextrq $1, %xmm1, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vmovq %xmm0, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vpextrq $1, %xmm0, %rsi
+    add %rsi, %rdx
+    vmovq %xmm2, %rsi
+    vpextrq $1, %xmm2, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vmovq %xmm0, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vpextrq $1, %xmm0, %rdi
+    add %rdi, %rsi
+    vmovq %xmm3, %rdi
+    vpextrq $1, %xmm3, %r8
+    add %r8, %rdi
+    vextracti128 $1, %ymm3, %xmm0
+    vmovq %xmm0, %r8
+    add %r8, %rdi
+    mov %rdi, %r9
+    vextracti128 $1, %ymm3, %xmm0
+    vpextrq $1, %xmm0, %rdi
+    add %rdi, %r9
+    mov %rax, %rdi
+    shr $26, %rdi
+    and $67108863, %rax
+    add %rdi, %rcx
+    mov %rcx, %rdi
+    shr $26, %rdi
+    and $67108863, %rcx
+    add %rdi, %rdx
+    mov %rdx, %rdi
+    shr $26, %rdi
+    and $67108863, %rdx
+    add %rdi, %rsi
+    mov %rsi, %rdi
+    shr $26, %rdi
+    and $67108863, %rsi
+    add %rdi, %r9
+    mov %r9, %rdi
+    shr $26, %rdi
+    and $67108863, %r9
+    mov %rdi, %r8
+    mov $5, %ebx
+    imul %rbx, %r8
+    add %r8, %rax
+    mov %rax, %rdi
+    shr $26, %rdi
+    and $67108863, %rax
+    add %rdi, %rcx
+    shl $26, %rcx
+    lea (%rax,%rcx), %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $8, %rdx
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rax, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    shr $44, %rax
+    shl $16, %r9
+    lea (%rax,%r9), %r9
+.Lnvol_secretbox_detached_avx2.L74:
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_detached_avx2.L79
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_secretbox_detached_avx2.L78:
+    mov 8(%rsp), %r11
+    mov (%r11), %rax
+    mov 8(%rsp), %r11
+    mov 8(%r11), %rcx
+    mov %rax, %rdx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rdx
+    add %rdx, %rdi
+    shr $44, %rax
+    mov %rcx, %rdx
+    shl $20, %rdx
+    or %rdx, %rax
+    movabsq $17592186044415, %rdx
+    and %rdx, %rax
+    add %rax, %r8
+    shr $24, %rcx
+    movabsq $4398046511103, %rax
+    and %rax, %rcx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rcx
+    add %rcx, %r9
+    mov %rdi, %rcx
+    mov 296(%rsp), %r11
+    imul %r11, %rcx
+    mov %rdi, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rdx, %rsi
+    mov %r8, %rbx
+    mov 136(%rsp), %r11
+    imul %r11, %rbx
+    mov %r8, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r9, %rbx
+    mov 72(%rsp), %r11
+    imul %r11, %rbx
+    mov %r9, %rax
+    mov 72(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rdi, %rbx
+    mov 328(%rsp), %r11
+    imul %r11, %rbx
+    mov %rdi, %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov %r8, %r12
+    mov 296(%rsp), %r11
+    imul %r11, %r12
+    mov %r8, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r9, %r12
+    mov 136(%rsp), %r11
+    imul %r11, %r12
+    mov %r9, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rdi, %r12
+    mov 360(%rsp), %r11
+    imul %r11, %r12
+    mov %rdi, %rax
+    mov 360(%rsp), %r11
+    mul %r11
+    mov %rdx, %r13
+    mov %r8, %r14
+    mov 328(%rsp), %r11
+    imul %r11, %r14
+    mov %r8, %rax
+    mov 328(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %r9, %r14
+    mov 296(%rsp), %r11
+    imul %r11, %r14
+    mov %r9, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %r14
+    not %r14
+    and %r14, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    mov %rbx, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %r12, %rcx
+    add %rax, %rcx
+    mov %r12, %rdx
+    and %rax, %rdx
+    mov %r12, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbx
+    not %rbx
+    and %rbx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $42, %rax
+    shl $22, %r13
+    or %r13, %rax
+    mov %r12, %r9
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov 8(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 8(%rsp)
+    mov 104(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 104(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_detached_avx2.L78
+.Lnvol_secretbox_detached_avx2.L79:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_detached_avx2.L80
+    mov 296(%rsp), %r13
+    mov 328(%rsp), %r15
+    mov 360(%rsp), %r14
+    mov 72(%rsp), %r12
+    mov 136(%rsp), %rbp
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_detached_avx2.L83
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_detached_avx2.L82:
+    mov 8(%rsp), %r11
+    movzbl (%r11,%rsi), %ebx
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_detached_avx2.L84
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rbx
+    or %rbx, %rax
+    {disp8} jmp .Lnvol_secretbox_detached_avx2.L85
+.Lnvol_secretbox_detached_avx2.L84:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rbx
+    or %rbx, %rdx
+.Lnvol_secretbox_detached_avx2.L85:
+    lea 1(%rsi), %rsi
+    mov 104(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_detached_avx2.L82
+.Lnvol_secretbox_detached_avx2.L83:
+    mov 104(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_detached_avx2.L86
+    mov $1, %esi
+    mov 104(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_detached_avx2.L87
+.Lnvol_secretbox_detached_avx2.L86:
+    mov $1, %esi
+    mov 104(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_detached_avx2.L87:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %rdi
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r9
+    mov %rdi, %rcx
+    imul %r13, %rcx
+    mov %rdi, %rax
+    mul %r13
+    mov %rdx, %rsi
+    mov %r8, %rbx
+    imul %rbp, %rbx
+    mov %r8, %rax
+    mul %rbp
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r9, %rbx
+    imul %r12, %rbx
+    mov %r9, %rax
+    mul %r12
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rdi, %rbx
+    imul %r15, %rbx
+    mov %rdi, %rax
+    mul %r15
+    mov %rdx, %rbp
+    mov %r8, %r12
+    imul %r13, %r12
+    mov %r8, %rax
+    mul %r13
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r9, %r12
+    mov 136(%rsp), %r11
+    imul %r11, %r12
+    mov %r9, %rax
+    mov 136(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rdi, %r12
+    imul %r14, %r12
+    mov %rdi, %rax
+    mul %r14
+    mov %rdx, %r13
+    mov %r8, %r14
+    imul %r15, %r14
+    mov %r8, %rax
+    mul %r15
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %r9, %r14
+    mov 296(%rsp), %r11
+    imul %r11, %r14
+    mov %r9, %rax
+    mov 296(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %r15
+    or %r14, %r15
+    mov %rax, %r14
+    not %r14
+    and %r14, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %r14
+    not %r14
+    and %r14, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    mov %rbx, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %r12, %rcx
+    add %rax, %rcx
+    mov %r12, %rdx
+    and %rax, %rdx
+    mov %r12, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbx
+    not %rbx
+    and %rbx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $42, %rax
+    shl $22, %r13
+    or %r13, %rax
+    mov %r12, %r9
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+.Lnvol_secretbox_detached_avx2.L80:
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r9
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %r9
+    mov %rdi, %rax
+    add $5, %rax
+    mov %r8, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %r9, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rbx
+    not %rbx
+    and %rbx, %rdi
+    movabsq $17592186044415, %rbp
+    and %rbp, %rax
+    and %rsi, %rax
+    or %rax, %rdi
+    and %rbx, %r8
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r8
+    and %rbx, %r9
+    and %rsi, %rdx
+    or %rdx, %r9
+    mov %r8, %rax
+    shl $44, %rax
+    or %rax, %rdi
+    shr $20, %r8
+    shl $24, %r9
+    or %r9, %r8
+    mov %rdi, %rax
+    mov 392(%rsp), %r11
+    add %r11, %rax
+    mov 424(%rsp), %r11
+    add %r11, %r8
+    mov %rdi, %rcx
+    mov 392(%rsp), %r11
+    and %r11, %rcx
+    mov 392(%rsp), %r11
+    or %r11, %rdi
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %rdi
+    or %rdi, %rcx
+    shr $63, %rcx
+    add %rcx, %r8
+    mov 40(%rsp), %r11
+    mov %rax, (%r11)
+    mov 40(%rsp), %r11
+    mov %r8, 8(%r11)
+    mov 200(%rsp), %rax
+    vzeroupper
+    add $1016, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_detached_avx2, .-nvol_secretbox_detached_avx2
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_secretbox_detached_core
+.type nvol_secretbox_detached_core, @function
+nvol_secretbox_detached_core:
+L.nvol_secretbox_detached_core:
+.cfi_startproc
+    jmp *L.nvol_secretbox_detached_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_detached_core, .-nvol_secretbox_detached_core
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_secretbox_detached_core_resolve
+.type nvol_secretbox_detached_core_resolve, @function
+.hidden nvol_secretbox_detached_core_resolve
+nvol_secretbox_detached_core_resolve:
+L.nvol_secretbox_detached_core_resolve:
+.cfi_startproc
+    push %rdi
+.cfi_def_cfa_offset 16
+.cfi_offset %rdi, -16
+    push %rsi
+.cfi_def_cfa_offset 24
+.cfi_offset %rsi, -24
+    push %rdx
+.cfi_def_cfa_offset 32
+.cfi_offset %rdx, -32
+    push %rcx
+.cfi_def_cfa_offset 40
+.cfi_offset %rcx, -40
+    push %r8
+.cfi_def_cfa_offset 48
+.cfi_offset %r8, -48
+    push %r9
+.cfi_def_cfa_offset 56
+.cfi_offset %r9, -56
+    sub $8, %rsp
+.cfi_def_cfa_offset 64
+    call nvol_cpu_avx2@PLT
+    test %eax, %eax
+    {disp8} jne .Lnvol_secretbox_detached_core_resolve.T0
+    lea L.nvol_secretbox_detached_scalar(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_detached_core_resolve.done
+.Lnvol_secretbox_detached_core_resolve.T0:
+    lea L.nvol_secretbox_detached_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_detached_core_resolve.done
+.Lnvol_secretbox_detached_core_resolve.done:
+    mov %rax, L.nvol_secretbox_detached_core_ptr(%rip)
+    add $8, %rsp
+.cfi_def_cfa_offset 56
+    pop %r9
+.cfi_def_cfa_offset 48
+    pop %r8
+.cfi_def_cfa_offset 40
+    pop %rcx
+.cfi_def_cfa_offset 32
+    pop %rdx
+.cfi_def_cfa_offset 24
+    pop %rsi
+.cfi_def_cfa_offset 16
+    pop %rdi
+.cfi_def_cfa_offset 8
+    jmp *L.nvol_secretbox_detached_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_detached_core_resolve, .-nvol_secretbox_detached_core_resolve
+
+.globl nvol_secretbox_detached
+.type nvol_secretbox_detached, @function
+nvol_secretbox_detached:
+L.nvol_secretbox_detached:
+.cfi_startproc
+    jmp *L.nvol_secretbox_detached_core_ptr(%rip)
+    ret
+.cfi_endproc
+.size nvol_secretbox_detached, .-nvol_secretbox_detached
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
+.globl nvol_secretbox_open_detached_scalar
+.type nvol_secretbox_open_detached_scalar, @function
+.hidden nvol_secretbox_open_detached_scalar
+nvol_secretbox_open_detached_scalar:
+L.nvol_secretbox_open_detached_scalar:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $760, %rsp
+.cfi_def_cfa_offset 816
+    mov %rdi, 8(%rsp)
+    mov %rsi, 40(%rsp)
+    mov %rdx, 72(%rsp)
+    mov %rcx, 104(%rsp)
+    mov %r8, 136(%rsp)
+    mov %r9, 168(%rsp)
+    mov %r9, %rsi
+    mov (%rsi), %eax
+    mov 4(%rsi), %ecx
+    mov 8(%rsi), %edx
+    mov 12(%rsi), %r12d
+    mov 16(%rsi), %r11d
+    mov %r11, 200(%rsp)
+    mov 20(%rsi), %r11d
+    mov %r11, 232(%rsp)
+    mov 24(%rsi), %r11d
+    mov %r11, 264(%rsp)
+    mov 28(%rsi), %r11d
+    mov %r11, 296(%rsp)
+    mov (%r8), %r9d
+    mov 4(%r8), %edi
+    mov 8(%r8), %esi
+    mov 12(%r8), %ebx
+    mov $1634760805, %r11d
+    mov %r11, 328(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 360(%rsp)
+    mov %r9, 392(%rsp)
+    mov %rdi, 424(%rsp)
+    mov %rsi, 456(%rsp)
+    mov %rbx, 488(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r14
+    mov 232(%rsp), %r15
+    mov 264(%rsp), %rbx
+    mov 296(%rsp), %rsi
+    mov $1797285236, %r11d
+    mov %r11, 200(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_open_detached_scalar.L3
+.Lnvol_secretbox_open_detached_scalar.L2:
+    mov 328(%rsp), %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r12
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r12, %r9
+    mov 328(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 456(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 456(%rsp)
+    mov %r11, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r15
+    mov 328(%rsp), %r11
+    mov %r11, 328(%rsp)
+    mov %r15, %r9
+    mov 456(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 328(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 328(%rsp)
+    mov 488(%rsp), %r11
+    mov 360(%rsp), %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 488(%rsp)
+    mov %r11, %r9
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    mov 488(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rax
+    mov 360(%rsp), %r11
+    mov %rax, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r9
+    mov 392(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    mov 520(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov 392(%rsp), %r11
+    mov %rcx, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 392(%rsp)
+    mov 520(%rsp), %r11
+    mov 392(%rsp), %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rdx
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov %rdx, %r9
+    mov 200(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 424(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r14
+    mov 200(%rsp), %r11
+    mov %r11, 200(%rsp)
+    mov %r14, %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 200(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 200(%rsp)
+    mov 328(%rsp), %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rax
+    mov %rax, %r9
+    mov 328(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rdx
+    mov 328(%rsp), %r11
+    mov %rdx, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 328(%rsp)
+    mov 392(%rsp), %r11
+    mov 360(%rsp), %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 392(%rsp)
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov 392(%rsp), %r9
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 424(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r9
+    mov 392(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r12
+    mov 360(%rsp), %r11
+    mov %r11, 360(%rsp)
+    mov %r12, %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 360(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r9
+    mov 488(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r14
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r14, %r9
+    mov 520(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 456(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 456(%rsp)
+    mov 488(%rsp), %r11
+    mov 456(%rsp), %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 488(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 520(%rsp)
+    mov 488(%rsp), %r9
+    mov 456(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 520(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    mov 200(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rsi
+    mov 200(%rsp), %r11
+    mov %rsi, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 200(%rsp)
+    mov 232(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_open_detached_scalar.L2
+.Lnvol_secretbox_open_detached_scalar.L3:
+    mov 16(%r8), %r11d
+    mov %r11, 232(%rsp)
+    mov 20(%r8), %r11d
+    mov %r11, 264(%rsp)
+    mov $1634760805, %edx
+    mov 328(%rsp), %rsi
+    mov 360(%rsp), %r9
+    mov 520(%rsp), %rbx
+    mov 200(%rsp), %r12
+    mov $857760878, %r14d
+    mov 232(%rsp), %r15
+    mov %r11, %rcx
+    xor %eax, %eax
+    xor %ebp, %ebp
+    mov $2036477234, %r8d
+    mov 392(%rsp), %r13
+    mov 424(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 456(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 488(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov $1797285236, %r11d
+    mov %r11, 616(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_open_detached_scalar.L5
+    .byte 15, 31, 0
+.Lnvol_secretbox_open_detached_scalar.L4:
+    mov %rdx, %rdi
+    mov 296(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r12
+    mov %r12, %rdi
+    add %edx, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rax
+    mov 296(%rsp), %r11
+    mov %rax, %rdi
+    add %r12d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r11
+    mov %r11, 296(%rsp)
+    mov %r11, %rdi
+    add %eax, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %rdx
+    mov %r14, %rdi
+    add %esi, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rbp
+    mov 552(%rsp), %r11
+    mov %rbp, %rdi
+    add %r14d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r11
+    mov %r11, 552(%rsp)
+    mov %r11, %rdi
+    add %ebp, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rsi
+    mov %rsi, %rdi
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r14
+    mov 584(%rsp), %r11
+    mov %r8, %rdi
+    add %r15d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r11
+    mov %r11, 584(%rsp)
+    mov %r11, %rdi
+    add %r8d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r9
+    mov %r9, %rdi
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r15
+    mov %r15, %rdi
+    add %r9d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r8
+    mov 616(%rsp), %rdi
+    add %r13d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rbx
+    mov %rbx, %rdi
+    mov 616(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rcx
+    mov %rcx, %rdi
+    add %ebx, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r13
+    mov 616(%rsp), %r11
+    mov %r13, %rdi
+    add %ecx, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r11
+    mov %r11, 616(%rsp)
+    mov %rdx, %rdi
+    add %ebx, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rsi
+    mov %rsi, %rdi
+    add %edx, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r9
+    mov %r9, %rdi
+    add %esi, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rbx
+    mov %rbx, %rdi
+    add %r9d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %rdx
+    mov %r14, %rdi
+    add %r12d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r15
+    mov %r15, %rdi
+    add %r14d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rcx
+    mov %rcx, %rdi
+    add %r15d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r12
+    mov %r12, %rdi
+    add %ecx, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r14
+    mov %r8, %rdi
+    add %ebp, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r13
+    mov %r13, %rdi
+    add %r8d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rax
+    mov %rax, %rdi
+    add %r13d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rbp
+    mov %rbp, %rdi
+    add %eax, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r8
+    mov 296(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 616(%rsp), %rdi
+    mov 584(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 296(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 296(%rsp), %rdi
+    mov 616(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    mov 552(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 552(%rsp)
+    mov 584(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov 552(%rsp), %rdi
+    mov 296(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    mov 584(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 584(%rsp)
+    mov 616(%rsp), %r11
+    mov %r11, 616(%rsp)
+    mov 584(%rsp), %rdi
+    mov 552(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    mov 616(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 616(%rsp)
+    mov 648(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_open_detached_scalar.L4
+.Lnvol_secretbox_open_detached_scalar.L5:
+    add $1634760805, %edx
+    mov 328(%rsp), %r11
+    add %r11d, %esi
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov 520(%rsp), %r11
+    add %r11d, %ebx
+    mov 200(%rsp), %r11
+    add %r11d, %r12d
+    add $857760878, %r14d
+    mov 232(%rsp), %r11
+    add %r11d, %r15d
+    mov 264(%rsp), %r11
+    add %r11d, %ecx
+    mov %rax, %r11
+    add $0, %r11d
+    mov %r11, 200(%rsp)
+    mov %rbp, %r11
+    add $0, %r11d
+    mov %r11, 232(%rsp)
+    mov %r8, %r11
+    add $2036477234, %r11d
+    mov %r11, 264(%rsp)
+    mov %r13, %r11
+    mov 392(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 328(%rsp)
+    mov 296(%rsp), %r11
+    mov 424(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov 456(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 360(%rsp)
+    mov 584(%rsp), %r11
+    mov 488(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 392(%rsp)
+    mov 616(%rsp), %r11
+    add $1797285236, %r11d
+    mov %r11, 424(%rsp)
+    shl $32, %rsi
+    or %rsi, %rdx
+    shl $32, %rbx
+    or %rbx, %r9
+    movabsq $17575274610687, %rax
+    mov %rdx, %r11
+    and %rax, %r11
+    mov %r11, 456(%rsp)
+    shr $44, %rdx
+    mov %r9, %rax
+    shl $20, %rax
+    or %rax, %rdx
+    movabsq $17592181915647, %rax
+    mov %rdx, %r11
+    and %rax, %r11
+    mov %r11, 488(%rsp)
+    shr $24, %r9
+    movabsq $68719475727, %rax
+    mov %r9, %r11
+    and %rax, %r11
+    mov %r11, 520(%rsp)
+    shl $32, %r14
+    mov %r12, %r11
+    or %r14, %r11
+    mov %r11, 552(%rsp)
+    shl $32, %rcx
+    mov %r15, %r11
+    or %rcx, %r11
+    mov %r11, 584(%rsp)
+    mov 488(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 616(%rsp)
+    mov 520(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 648(%rsp)
+    xor %r15d, %r15d
+    xor %r8d, %r8d
+    xor %ebp, %ebp
+    mov 40(%rsp), %r11
+    mov %r11, 680(%rsp)
+    mov 104(%rsp), %r11
+    mov %r11, 712(%rsp)
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_scalar.L7
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_secretbox_open_detached_scalar.L6:
+    mov 680(%rsp), %r11
+    mov (%r11), %rax
+    mov 680(%rsp), %r11
+    mov 8(%r11), %rdx
+    mov %rax, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %r12, %r15
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %rbp
+    mov %r15, %rcx
+    mov 456(%rsp), %r11
+    imul %r11, %rcx
+    mov %r15, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdx, %r12
+    mov %r8, %r9
+    mov 648(%rsp), %r11
+    imul %r11, %r9
+    mov %r8, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %r9, %rax
+    add %rdx, %r12
+    mov %rcx, %rdx
+    and %r9, %rdx
+    mov %rcx, %r14
+    or %r9, %r14
+    mov %rax, %r9
+    not %r9
+    and %r9, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rcx
+    mov %rbp, %r9
+    mov 616(%rsp), %r11
+    imul %r11, %r9
+    mov %rbp, %rax
+    mov 616(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %r9, %rax
+    add %rdx, %r12
+    mov %rcx, %rdx
+    and %r9, %rdx
+    mov %rcx, %r14
+    or %r9, %r14
+    mov %rax, %r9
+    not %r9
+    and %r9, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rcx
+    mov %r15, %r9
+    mov 488(%rsp), %r11
+    imul %r11, %r9
+    mov %r15, %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov %r8, %r13
+    mov 456(%rsp), %r11
+    imul %r11, %r13
+    mov %r8, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %r13, %rax
+    add %rdx, %r14
+    mov %r9, %rdx
+    and %r13, %rdx
+    mov %r9, %rsi
+    or %r13, %rsi
+    mov %rax, %r13
+    not %r13
+    and %r13, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r9
+    mov %rbp, %rsi
+    mov 648(%rsp), %r11
+    imul %r11, %rsi
+    mov %rbp, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rsi, %rax
+    add %rdx, %r14
+    mov %r9, %rdx
+    and %rsi, %rdx
+    mov %r9, %r13
+    or %rsi, %r13
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r9
+    mov %r15, %rsi
+    mov 520(%rsp), %r11
+    imul %r11, %rsi
+    mov %r15, %rax
+    mov 520(%rsp), %r11
+    mul %r11
+    mov %rdx, %r13
+    mov %r8, %rdi
+    mov 488(%rsp), %r11
+    imul %r11, %rdi
+    mov %r8, %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %rdi, %rax
+    add %rdx, %r13
+    mov %rsi, %rdx
+    and %rdi, %rdx
+    mov %rsi, %rbx
+    or %rdi, %rbx
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %rsi
+    mov %rbp, %rdi
+    mov 456(%rsp), %r11
+    imul %r11, %rdi
+    mov %rbp, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %rdi, %rax
+    add %rdx, %r13
+    mov %rsi, %rdx
+    and %rdi, %rdx
+    mov %rsi, %rbx
+    or %rdi, %rbx
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %rsi
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %r12
+    or %r12, %rax
+    mov %rcx, %r15
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %r9, %rcx
+    add %rax, %rcx
+    mov %r9, %rdx
+    and %rax, %rdx
+    mov %r9, %rdi
+    or %rax, %rdi
+    mov %rcx, %rbx
+    not %rbx
+    and %rbx, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %r9
+    mov %r9, %rax
+    shr $44, %rax
+    shl $20, %r14
+    or %r14, %rax
+    mov %r9, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rsi, %rcx
+    add %rax, %rcx
+    mov %rsi, %rdx
+    and %rax, %rdx
+    mov %rsi, %rdi
+    or %rax, %rdi
+    mov %rcx, %r9
+    not %r9
+    and %r9, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %rsi
+    mov %rsi, %rax
+    shr $42, %rax
+    shl $22, %r13
+    or %r13, %rax
+    mov %rsi, %rbp
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov 680(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 680(%rsp)
+    mov 712(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 712(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_open_detached_scalar.L6
+.Lnvol_secretbox_open_detached_scalar.L7:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_open_detached_scalar.L8
+    mov 456(%rsp), %r12
+    mov 488(%rsp), %r14
+    mov 520(%rsp), %r13
+    mov 616(%rsp), %rbx
+    mov 648(%rsp), %r9
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_scalar.L11
+    .byte 144
+.Lnvol_secretbox_open_detached_scalar.L10:
+    mov 680(%rsp), %r11
+    movzbl (%r11,%rsi), %edi
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_scalar.L12
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_scalar.L13
+.Lnvol_secretbox_open_detached_scalar.L12:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rdx
+.Lnvol_secretbox_open_detached_scalar.L13:
+    lea 1(%rsi), %rsi
+    mov 712(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_open_detached_scalar.L10
+.Lnvol_secretbox_open_detached_scalar.L11:
+    mov 712(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_open_detached_scalar.L14
+    mov $1, %esi
+    mov 712(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_scalar.L15
+.Lnvol_secretbox_open_detached_scalar.L14:
+    mov $1, %esi
+    mov 712(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_open_detached_scalar.L15:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %r15
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %rbp
+    mov %r15, %rcx
+    imul %r12, %rcx
+    mov %r15, %rax
+    mul %r12
+    mov %rdx, %rsi
+    mov %r8, %rdi
+    imul %r9, %rdi
+    mov %r8, %rax
+    mul %r9
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rbp, %rdi
+    imul %rbx, %rdi
+    mov %rbp, %rax
+    mul %rbx
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r15, %rdi
+    imul %r14, %rdi
+    mov %r15, %rax
+    mul %r14
+    mov %rdx, %r9
+    mov %r8, %rbx
+    imul %r12, %rbx
+    mov %r8, %rax
+    mul %r12
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %rbp, %rbx
+    mov 648(%rsp), %r11
+    imul %r11, %rbx
+    mov %rbp, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %r15, %rbx
+    imul %r13, %rbx
+    mov %r15, %rax
+    mul %r13
+    mov %rdx, %r12
+    mov %r8, %r13
+    imul %r14, %r13
+    mov %r8, %rax
+    mul %r14
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rbp, %r13
+    mov 456(%rsp), %r11
+    imul %r11, %r13
+    mov %rbp, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r15
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r13
+    not %r13
+    and %r13, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    mov %rdi, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r12
+    or %r12, %rax
+    mov %rbx, %rbp
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+.Lnvol_secretbox_open_detached_scalar.L8:
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %rbp, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %rbp, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %r15, %rax
+    add $5, %rax
+    mov %r8, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %rbp, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rdi
+    not %rdi
+    and %rdi, %r15
+    movabsq $17592186044415, %r9
+    and %r9, %rax
+    and %rsi, %rax
+    or %rax, %r15
+    and %rdi, %r8
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r8
+    and %rdi, %rbp
+    and %rsi, %rdx
+    or %rdx, %rbp
+    mov %r8, %rax
+    shl $44, %rax
+    or %rax, %r15
+    shr $20, %r8
+    shl $24, %rbp
+    or %rbp, %r8
+    mov %r15, %rax
+    mov 552(%rsp), %r11
+    add %r11, %rax
+    mov 584(%rsp), %r11
+    add %r11, %r8
+    mov %r15, %rcx
+    mov 552(%rsp), %r11
+    and %r11, %rcx
+    mov 552(%rsp), %r11
+    or %r11, %r15
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %r15
+    or %r15, %rcx
+    shr $63, %rcx
+    add %rcx, %r8
+    mov 72(%rsp), %r11
+    mov (%r11), %rcx
+    xor %rcx, %rax
+    mov 72(%rsp), %r11
+    mov 8(%r11), %rcx
+    xor %rcx, %r8
+    or %r8, %rax
+    mov %rax, %rcx
+    xor %edx, %edx
+    sub %rax, %rdx
+    or %rdx, %rcx
+    shr $63, %rcx
+    mov %rcx, %rbx
+    xor $1, %rbx
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_scalar.L16
+    mov 8(%rsp), %rcx
+    mov 40(%rsp), %rdx
+    mov (%rdx), %eax
+    mov 200(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, (%rcx)
+    mov 4(%rdx), %eax
+    mov 232(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 4(%rcx)
+    mov 8(%rdx), %eax
+    mov 264(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 8(%rcx)
+    mov 12(%rdx), %eax
+    mov 328(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 12(%rcx)
+    mov 16(%rdx), %eax
+    mov 296(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 16(%rcx)
+    mov 20(%rdx), %eax
+    mov 360(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 20(%rcx)
+    mov 24(%rdx), %eax
+    mov 392(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 24(%rcx)
+    mov 28(%rdx), %eax
+    mov 424(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 28(%rcx)
+    {disp32} jmp .Lnvol_secretbox_open_detached_scalar.L17
+.Lnvol_secretbox_open_detached_scalar.L16:
+    mov 8(%rsp), %rdx
+    mov 40(%rsp), %rsi
+    mov 104(%rsp), %rdi
+    mov 200(%rsp), %r8
+    mov 232(%rsp), %r9
+    mov 264(%rsp), %rbp
+    mov 328(%rsp), %r12
+    mov 296(%rsp), %r13
+    mov 360(%rsp), %r14
+    mov 392(%rsp), %r15
+    cmp $0, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L18
+    movzbl (%rsi), %eax
+    mov %r8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, (%rdx)
+.Lnvol_secretbox_open_detached_scalar.L18:
+    cmp $1, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L20
+    movzbl 1(%rsi), %eax
+    mov %r8, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 1(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L20:
+    cmp $2, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L22
+    movzbl 2(%rsi), %eax
+    mov %r8, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 2(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L22:
+    cmp $3, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L24
+    movzbl 3(%rsi), %eax
+    mov %r8, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 3(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L24:
+    cmp $4, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L26
+    movzbl 4(%rsi), %eax
+    mov %r9, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 4(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L26:
+    cmp $5, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L28
+    movzbl 5(%rsi), %eax
+    mov %r9, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 5(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L28:
+    cmp $6, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L30
+    movzbl 6(%rsi), %eax
+    mov %r9, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 6(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L30:
+    cmp $7, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L32
+    movzbl 7(%rsi), %eax
+    mov %r9, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 7(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L32:
+    cmp $8, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L34
+    movzbl 8(%rsi), %eax
+    mov %rbp, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 8(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L34:
+    cmp $9, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L36
+    movzbl 9(%rsi), %eax
+    mov %rbp, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 9(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L36:
+    cmp $10, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L38
+    movzbl 10(%rsi), %eax
+    mov %rbp, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 10(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L38:
+    cmp $11, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L40
+    movzbl 11(%rsi), %eax
+    mov %rbp, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 11(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L40:
+    cmp $12, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L42
+    movzbl 12(%rsi), %eax
+    mov %r12, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 12(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L42:
+    cmp $13, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L44
+    movzbl 13(%rsi), %eax
+    mov %r12, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 13(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L44:
+    cmp $14, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L46
+    movzbl 14(%rsi), %eax
+    mov %r12, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 14(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L46:
+    cmp $15, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L48
+    movzbl 15(%rsi), %eax
+    mov %r12, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 15(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L48:
+    cmp $16, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L50
+    movzbl 16(%rsi), %eax
+    mov %r13, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 16(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L50:
+    cmp $17, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L52
+    movzbl 17(%rsi), %eax
+    mov %r13, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 17(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L52:
+    cmp $18, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L54
+    movzbl 18(%rsi), %eax
+    mov %r13, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 18(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L54:
+    cmp $19, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L56
+    movzbl 19(%rsi), %eax
+    mov %r13, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 19(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L56:
+    cmp $20, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L58
+    movzbl 20(%rsi), %eax
+    mov %r14, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 20(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L58:
+    cmp $21, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L60
+    movzbl 21(%rsi), %eax
+    mov %r14, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 21(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L60:
+    cmp $22, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L62
+    movzbl 22(%rsi), %eax
+    mov %r14, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 22(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L62:
+    cmp $23, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L64
+    movzbl 23(%rsi), %eax
+    mov %r14, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 23(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L64:
+    cmp $24, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L66
+    movzbl 24(%rsi), %eax
+    mov %r15, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 24(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L66:
+    cmp $25, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L68
+    movzbl 25(%rsi), %eax
+    mov %r15, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 25(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L68:
+    cmp $26, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L70
+    movzbl 26(%rsi), %eax
+    mov %r15, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 26(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L70:
+    cmp $27, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L72
+    movzbl 27(%rsi), %eax
+    mov %r15, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 27(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L72:
+    cmp $28, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L74
+    movzbl 28(%rsi), %eax
+    mov 424(%rsp), %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 28(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L74:
+    cmp $29, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L76
+    movzbl 29(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 29(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L76:
+    cmp $30, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L78
+    movzbl 30(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 30(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L78:
+    cmp $31, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L80
+    movzbl 31(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 31(%rdx)
+.Lnvol_secretbox_open_detached_scalar.L80:
+.Lnvol_secretbox_open_detached_scalar.L17:
+    xor %eax, %eax
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L82
+    mov 8(%rsp), %r11
+    lea 32(%r11), %rdi
+    mov 40(%rsp), %r11
+    lea 32(%r11), %rsi
+    mov 104(%rsp), %r11
+    lea -32(%r11), %rdx
+    mov $1, %r9d
+    mov $1044, %eax
+    mov 168(%rsp), %rcx
+    mov 136(%rsp), %r8
+    mov %rax, (%rsp)
+    call *L.nvol_salsa_core_ptr(%rip)
+.Lnvol_secretbox_open_detached_scalar.L82:
+    xor %ecx, %ecx
+    sub %rbx, %rcx
+    mov %rcx, %rdx
+    and $255, %rdx
+    xor %esi, %esi
+    lea 8(%rsi), %rdi
+    mov 104(%rsp), %r11
+    cmp %r11, %rdi
+    {disp8} ja .Lnvol_secretbox_open_detached_scalar.L85
+    mov 8(%rsp), %r8
+    mov 104(%rsp), %r9
+    .byte 15, 31, 68, 0, 0
+.Lnvol_secretbox_open_detached_scalar.L84:
+    mov (%r8,%rsi), %rdi
+    and %rcx, %rdi
+    mov %rdi, (%r8,%rsi)
+    lea 8(%rsi), %rsi
+    lea 8(%rsi), %rdi
+    cmp %r9, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_scalar.L84
+.Lnvol_secretbox_open_detached_scalar.L85:
+    mov 104(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_scalar.L87
+    mov 8(%rsp), %rdi
+    mov 104(%rsp), %r8
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_open_detached_scalar.L86:
+    movzbl (%rdi,%rsi), %ecx
+    and %rdx, %rcx
+    mov %cl, (%rdi,%rsi)
+    add $1, %rsi
+    cmp %r8, %rsi
+    {disp8} jb .Lnvol_secretbox_open_detached_scalar.L86
+.Lnvol_secretbox_open_detached_scalar.L87:
+    xor $1, %rbx
+    or %rax, %rbx
+    mov %rbx, %rax
+    add $760, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_open_detached_scalar, .-nvol_secretbox_open_detached_scalar
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_secretbox_open_detached_avx2
+.type nvol_secretbox_open_detached_avx2, @function
+.hidden nvol_secretbox_open_detached_avx2
+nvol_secretbox_open_detached_avx2:
+L.nvol_secretbox_open_detached_avx2:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $1400, %rsp
+.cfi_def_cfa_offset 1456
+    mov %rdi, 8(%rsp)
+    mov %rsi, 40(%rsp)
+    mov %rdx, 72(%rsp)
+    mov %rcx, 104(%rsp)
+    mov %r8, 136(%rsp)
+    mov %r9, 168(%rsp)
+    mov %r9, %rsi
+    mov (%rsi), %eax
+    mov 4(%rsi), %ecx
+    mov 8(%rsi), %edx
+    mov 12(%rsi), %r12d
+    mov 16(%rsi), %r11d
+    mov %r11, 200(%rsp)
+    mov 20(%rsi), %r11d
+    mov %r11, 232(%rsp)
+    mov 24(%rsi), %r11d
+    mov %r11, 264(%rsp)
+    mov 28(%rsi), %r11d
+    mov %r11, 296(%rsp)
+    mov (%r8), %r9d
+    mov 4(%r8), %edi
+    mov 8(%r8), %esi
+    mov 12(%r8), %ebx
+    mov $1634760805, %r11d
+    mov %r11, 328(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 360(%rsp)
+    mov %r9, 392(%rsp)
+    mov %rdi, 424(%rsp)
+    mov %rsi, 456(%rsp)
+    mov %rbx, 488(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r14
+    mov 232(%rsp), %r15
+    mov 264(%rsp), %rbx
+    mov 296(%rsp), %rsi
+    mov $1797285236, %r11d
+    mov %r11, 200(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_open_detached_avx2.L3
+.Lnvol_secretbox_open_detached_avx2.L2:
+    mov 328(%rsp), %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r12
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r12, %r9
+    mov 328(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 456(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 456(%rsp)
+    mov %r11, %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r15
+    mov 328(%rsp), %r11
+    mov %r11, 328(%rsp)
+    mov %r15, %r9
+    mov 456(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 328(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 328(%rsp)
+    mov 488(%rsp), %r11
+    mov 360(%rsp), %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 488(%rsp)
+    mov %r11, %r9
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    mov 488(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rax
+    mov 360(%rsp), %r11
+    mov %rax, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r9
+    mov 392(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rsi
+    mov %rsi, %r9
+    mov 520(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov 392(%rsp), %r11
+    mov %rcx, %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 392(%rsp)
+    mov 520(%rsp), %r11
+    mov 392(%rsp), %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rdx
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov %rdx, %r9
+    mov 200(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 424(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r14
+    mov 200(%rsp), %r11
+    mov %r11, 200(%rsp)
+    mov %r14, %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 200(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 200(%rsp)
+    mov 328(%rsp), %r9
+    add %edx, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %rax
+    mov %rax, %r9
+    mov 328(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rcx
+    mov %rcx, %r9
+    add %eax, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rdx
+    mov 328(%rsp), %r11
+    mov %rdx, %r9
+    add %ecx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 328(%rsp)
+    mov 392(%rsp), %r11
+    mov 360(%rsp), %r9
+    add %r12d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r11
+    mov %r11, 392(%rsp)
+    mov 424(%rsp), %r11
+    mov %r11, 424(%rsp)
+    mov 392(%rsp), %r9
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 424(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 424(%rsp)
+    mov %r11, %r9
+    mov 392(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r12
+    mov 360(%rsp), %r11
+    mov %r11, 360(%rsp)
+    mov %r12, %r9
+    mov 424(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 360(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 360(%rsp)
+    mov 520(%rsp), %r9
+    mov 488(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r14
+    mov 456(%rsp), %r11
+    mov %r11, 456(%rsp)
+    mov %r14, %r9
+    mov 520(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    mov 456(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 456(%rsp)
+    mov 488(%rsp), %r11
+    mov 456(%rsp), %r9
+    add %r14d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %r11
+    mov %r11, 488(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 520(%rsp)
+    mov 488(%rsp), %r9
+    mov 456(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    mov 520(%rsp), %r11
+    xor %r9, %r11
+    mov %r11, 520(%rsp)
+    mov 200(%rsp), %r9
+    add %esi, %r9d
+    mov %r9d, %r9d
+    rol $7, %r9d
+    xor %r9, %r15
+    mov %r15, %r9
+    mov 200(%rsp), %r11
+    add %r11d, %r9d
+    mov %r9d, %r9d
+    rol $9, %r9d
+    xor %r9, %rbx
+    mov %rbx, %r9
+    add %r15d, %r9d
+    mov %r9d, %r9d
+    rol $13, %r9d
+    xor %r9, %rsi
+    mov 200(%rsp), %r11
+    mov %rsi, %r9
+    add %ebx, %r9d
+    mov %r9d, %r9d
+    rol $18, %r9d
+    xor %r9, %r11
+    mov %r11, 200(%rsp)
+    mov 232(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 232(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L2
+.Lnvol_secretbox_open_detached_avx2.L3:
+    mov 16(%r8), %r11d
+    mov %r11, 232(%rsp)
+    mov 20(%r8), %r11d
+    mov %r11, 264(%rsp)
+    mov $1634760805, %edx
+    mov 328(%rsp), %rsi
+    mov 360(%rsp), %r9
+    mov 520(%rsp), %rbx
+    mov 200(%rsp), %r12
+    mov $857760878, %r14d
+    mov 232(%rsp), %r15
+    mov %r11, %rcx
+    xor %eax, %eax
+    xor %ebp, %ebp
+    mov $2036477234, %r8d
+    mov 392(%rsp), %r13
+    mov 424(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 456(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 488(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov $1797285236, %r11d
+    mov %r11, 616(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_open_detached_avx2.L5
+    .byte 15, 31, 0
+.Lnvol_secretbox_open_detached_avx2.L4:
+    mov %rdx, %rdi
+    mov 296(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r12
+    mov %r12, %rdi
+    add %edx, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rax
+    mov 296(%rsp), %r11
+    mov %rax, %rdi
+    add %r12d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r11
+    mov %r11, 296(%rsp)
+    mov %r11, %rdi
+    add %eax, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %rdx
+    mov %r14, %rdi
+    add %esi, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rbp
+    mov 552(%rsp), %r11
+    mov %rbp, %rdi
+    add %r14d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r11
+    mov %r11, 552(%rsp)
+    mov %r11, %rdi
+    add %ebp, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rsi
+    mov %rsi, %rdi
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r14
+    mov 584(%rsp), %r11
+    mov %r8, %rdi
+    add %r15d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r11
+    mov %r11, 584(%rsp)
+    mov %r11, %rdi
+    add %r8d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r9
+    mov %r9, %rdi
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r15
+    mov %r15, %rdi
+    add %r9d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r8
+    mov 616(%rsp), %rdi
+    add %r13d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rbx
+    mov %rbx, %rdi
+    mov 616(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rcx
+    mov %rcx, %rdi
+    add %ebx, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r13
+    mov 616(%rsp), %r11
+    mov %r13, %rdi
+    add %ecx, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r11
+    mov %r11, 616(%rsp)
+    mov %rdx, %rdi
+    add %ebx, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %rsi
+    mov %rsi, %rdi
+    add %edx, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %r9
+    mov %r9, %rdi
+    add %esi, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rbx
+    mov %rbx, %rdi
+    add %r9d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %rdx
+    mov %r14, %rdi
+    add %r12d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r15
+    mov %r15, %rdi
+    add %r14d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rcx
+    mov %rcx, %rdi
+    add %r15d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %r12
+    mov %r12, %rdi
+    add %ecx, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r14
+    mov %r8, %rdi
+    add %ebp, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    xor %rdi, %r13
+    mov %r13, %rdi
+    add %r8d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    xor %rdi, %rax
+    mov %rax, %rdi
+    add %r13d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    xor %rdi, %rbp
+    mov %rbp, %rdi
+    add %eax, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    xor %rdi, %r8
+    mov 296(%rsp), %r11
+    mov %r11, 296(%rsp)
+    mov 616(%rsp), %rdi
+    mov 584(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $7, %edi
+    mov 296(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov %r11, 552(%rsp)
+    mov 296(%rsp), %rdi
+    mov 616(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $9, %edi
+    mov 552(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 552(%rsp)
+    mov 584(%rsp), %r11
+    mov %r11, 584(%rsp)
+    mov 552(%rsp), %rdi
+    mov 296(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $13, %edi
+    mov 584(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 584(%rsp)
+    mov 616(%rsp), %r11
+    mov %r11, 616(%rsp)
+    mov 584(%rsp), %rdi
+    mov 552(%rsp), %r11
+    add %r11d, %edi
+    mov %edi, %edi
+    rol $18, %edi
+    mov 616(%rsp), %r11
+    xor %rdi, %r11
+    mov %r11, 616(%rsp)
+    mov 648(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 648(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L4
+.Lnvol_secretbox_open_detached_avx2.L5:
+    add $1634760805, %edx
+    mov 328(%rsp), %r11
+    add %r11d, %esi
+    mov 360(%rsp), %r11
+    add %r11d, %r9d
+    mov 520(%rsp), %r11
+    add %r11d, %ebx
+    mov 200(%rsp), %r11
+    add %r11d, %r12d
+    add $857760878, %r14d
+    mov 232(%rsp), %r11
+    add %r11d, %r15d
+    mov 264(%rsp), %r11
+    add %r11d, %ecx
+    mov %rax, %r11
+    add $0, %r11d
+    mov %r11, 200(%rsp)
+    mov %rbp, %r11
+    add $0, %r11d
+    mov %r11, 232(%rsp)
+    mov %r8, %r11
+    add $2036477234, %r11d
+    mov %r11, 264(%rsp)
+    mov %r13, %r11
+    mov 392(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 328(%rsp)
+    mov 296(%rsp), %r11
+    mov 424(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 296(%rsp)
+    mov 552(%rsp), %r11
+    mov 456(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 360(%rsp)
+    mov 584(%rsp), %r11
+    mov 488(%rsp), %r10
+    add %r10d, %r11d
+    mov %r11, 392(%rsp)
+    mov 616(%rsp), %r11
+    add $1797285236, %r11d
+    mov %r11, 424(%rsp)
+    shl $32, %rsi
+    or %rsi, %rdx
+    shl $32, %rbx
+    or %rbx, %r9
+    movabsq $17575274610687, %rax
+    mov %rdx, %r11
+    and %rax, %r11
+    mov %r11, 456(%rsp)
+    shr $44, %rdx
+    mov %r9, %rax
+    shl $20, %rax
+    or %rax, %rdx
+    movabsq $17592181915647, %rax
+    mov %rdx, %r11
+    and %rax, %r11
+    mov %r11, 488(%rsp)
+    shr $24, %r9
+    movabsq $68719475727, %rax
+    mov %r9, %r11
+    and %rax, %r11
+    mov %r11, 520(%rsp)
+    shl $32, %r14
+    mov %r12, %r11
+    or %r14, %r11
+    mov %r11, 552(%rsp)
+    shl $32, %rcx
+    mov %r15, %r11
+    or %rcx, %r11
+    mov %r11, 584(%rsp)
+    mov 488(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 616(%rsp)
+    mov 520(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 648(%rsp)
+    xor %r15d, %r15d
+    xor %r8d, %r8d
+    xor %ebp, %ebp
+    mov 40(%rsp), %r11
+    mov %r11, 680(%rsp)
+    mov 104(%rsp), %r11
+    mov %r11, 712(%rsp)
+    cmp $256, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L6
+    mov 456(%rsp), %rsi
+    mov 488(%rsp), %rdi
+    mov 616(%rsp), %rbx
+    mov 648(%rsp), %r12
+    mov %rdi, 776(%rsp)
+    mov 520(%rsp), %r11
+    mov %r11, 808(%rsp)
+    mov %rsi, %r9
+    imul %rsi, %r9
+    mov %rsi, %rax
+    mul %rsi
+    mov %rdx, %rcx
+    mov %rdi, %r13
+    imul %r12, %r13
+    mov %rdi, %rax
+    mul %r12
+    mov %r9, %rax
+    add %r13, %rax
+    add %rdx, %rcx
+    mov %r9, %rdx
+    and %r13, %rdx
+    mov %r9, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %rcx
+    mov %rax, %r9
+    mov %r11, %r13
+    imul %rbx, %r13
+    mov %r11, %rax
+    mul %rbx
+    mov %r9, %rax
+    add %r13, %rax
+    add %rdx, %rcx
+    mov %r9, %rdx
+    and %r13, %rdx
+    mov %r9, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %rcx
+    mov %rax, %r9
+    mov %rsi, %r13
+    imul %rdi, %r13
+    mov %rsi, %rax
+    mul %rdi
+    mov %rdx, %r14
+    mov %rdi, %r12
+    imul %rsi, %r12
+    mov %rdi, %rax
+    mul %rsi
+    mov %r13, %rax
+    add %r12, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %r12, %rdx
+    mov %r13, %rbx
+    or %r12, %rbx
+    mov %rax, %r12
+    not %r12
+    and %r12, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov %r11, %rbx
+    mov 648(%rsp), %r11
+    imul %r11, %rbx
+    mov 808(%rsp), %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %rbx, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %rbx, %rdx
+    mov %r13, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov %rsi, %rbx
+    mov 520(%rsp), %r11
+    imul %r11, %rbx
+    mov %rsi, %rax
+    mov 520(%rsp), %r11
+    mul %r11
+    mov %rdx, %r12
+    mov 488(%rsp), %r11
+    imul %r11, %rdi
+    mov 776(%rsp), %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rdi, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %rdi, %rdx
+    mov %rbx, %rsi
+    or %rdi, %rsi
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov 808(%rsp), %rsi
+    mov 456(%rsp), %r11
+    imul %r11, %rsi
+    mov 808(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rsi, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %rsi, %rdx
+    mov %rbx, %rdi
+    or %rsi, %rdi
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %r9, %rax
+    shr $44, %rax
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    mov %r9, %r11
+    and %rcx, %r11
+    mov %r11, 744(%rsp)
+    mov %r13, %rcx
+    add %rax, %rcx
+    mov %r13, %rdx
+    and %rax, %rdx
+    mov %r13, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
+    or %r14, %rax
+    movabsq $17592186044415, %rcx
+    mov %r13, %r11
+    and %rcx, %r11
+    mov %r11, 776(%rsp)
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r12
+    or %r12, %rax
+    movabsq $4398046511103, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 808(%rsp)
+    mov 744(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 744(%rsp)
+    mov 776(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 776(%rsp)
+    mov 744(%rsp), %r11
+    mov %r11, 840(%rsp)
+    mov 776(%rsp), %r11
+    mov %r11, 872(%rsp)
+    mov 808(%rsp), %r11
+    mov %r11, 904(%rsp)
+    mov 840(%rsp), %r9
+    mov 456(%rsp), %r11
+    imul %r11, %r9
+    mov 840(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbx
+    mov 872(%rsp), %r12
+    mov 648(%rsp), %r11
+    imul %r11, %r12
+    mov 872(%rsp), %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %r12, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %r12, %rdx
+    mov %r9, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov 904(%rsp), %r12
+    mov 616(%rsp), %r11
+    imul %r11, %r12
+    mov 904(%rsp), %rax
+    mov 616(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %r12, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %r12, %rdx
+    mov %r9, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov 840(%rsp), %r12
+    mov 488(%rsp), %r11
+    imul %r11, %r12
+    mov 840(%rsp), %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdx, %r13
+    mov 872(%rsp), %r14
+    mov 456(%rsp), %r11
+    imul %r11, %r14
+    mov 872(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %rdi
+    or %r14, %rdi
+    mov %rax, %r14
+    not %r14
+    and %r14, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov 904(%rsp), %rdi
+    mov 648(%rsp), %r11
+    imul %r11, %rdi
+    mov 904(%rsp), %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %rdi, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %rdi, %rdx
+    mov %r12, %r14
+    or %rdi, %r14
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov 840(%rsp), %rdi
+    mov 520(%rsp), %r11
+    imul %r11, %rdi
+    mov 840(%rsp), %rax
+    mov 520(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov 872(%rsp), %rsi
+    mov 488(%rsp), %r11
+    imul %r11, %rsi
+    mov 872(%rsp), %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rsi, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rsi, %rdx
+    mov %rdi, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov 904(%rsp), %rcx
+    mov 456(%rsp), %r11
+    imul %r11, %rcx
+    mov 904(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rcx, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rcx, %rdx
+    mov %rdi, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov %r9, %rax
+    shr $44, %rax
+    shl $20, %rbx
+    or %rbx, %rax
+    movabsq $17592186044415, %rcx
+    mov %r9, %r11
+    and %rcx, %r11
+    mov %r11, 840(%rsp)
+    mov %r12, %rcx
+    add %rax, %rcx
+    mov %r12, %rdx
+    and %rax, %rdx
+    mov %r12, %rsi
+    or %rax, %rsi
+    mov %rcx, %r9
+    not %r9
+    and %r9, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    shl $20, %r13
+    or %r13, %rax
+    movabsq $17592186044415, %rcx
+    mov %r12, %r11
+    and %rcx, %r11
+    mov %r11, 872(%rsp)
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r9
+    not %r9
+    and %r9, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $42, %rax
+    shl $22, %r14
+    or %r14, %rax
+    movabsq $4398046511103, %rcx
+    mov %rdi, %r11
+    and %rcx, %r11
+    mov %r11, 904(%rsp)
+    mov 840(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 840(%rsp)
+    mov 872(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 872(%rsp)
+    mov 840(%rsp), %r11
+    mov %r11, 936(%rsp)
+    mov 872(%rsp), %r11
+    mov %r11, 968(%rsp)
+    mov 904(%rsp), %r11
+    mov %r11, 1000(%rsp)
+    mov 936(%rsp), %r9
+    mov 456(%rsp), %r11
+    imul %r11, %r9
+    mov 936(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbx
+    mov 968(%rsp), %r12
+    mov 648(%rsp), %r11
+    imul %r11, %r12
+    mov 968(%rsp), %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %r12, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %r12, %rdx
+    mov %r9, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov 1000(%rsp), %r12
+    mov 616(%rsp), %r11
+    imul %r11, %r12
+    mov 1000(%rsp), %rax
+    mov 616(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %r12, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %r12, %rdx
+    mov %r9, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov 936(%rsp), %r12
+    mov 488(%rsp), %r11
+    imul %r11, %r12
+    mov 936(%rsp), %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdx, %r13
+    mov 968(%rsp), %r14
+    mov 456(%rsp), %r11
+    imul %r11, %r14
+    mov 968(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %r14, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %r14, %rdx
+    mov %r12, %rdi
+    or %r14, %rdi
+    mov %rax, %r14
+    not %r14
+    and %r14, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov 1000(%rsp), %rdi
+    mov 648(%rsp), %r11
+    imul %r11, %rdi
+    mov 1000(%rsp), %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
+    add %rdi, %rax
+    add %rdx, %r13
+    mov %r12, %rdx
+    and %rdi, %rdx
+    mov %r12, %r14
+    or %rdi, %r14
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rax, %r12
+    mov 936(%rsp), %rdi
+    mov 520(%rsp), %r11
+    imul %r11, %rdi
+    mov 936(%rsp), %rax
+    mov 520(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov 968(%rsp), %rsi
+    mov 488(%rsp), %r11
+    imul %r11, %rsi
+    mov 968(%rsp), %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rsi, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rsi, %rdx
+    mov %rdi, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov 1000(%rsp), %rcx
+    mov 456(%rsp), %r11
+    imul %r11, %rcx
+    mov 1000(%rsp), %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rcx, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rcx, %rdx
+    mov %rdi, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov %r9, %rax
+    shr $44, %rax
+    shl $20, %rbx
+    or %rbx, %rax
+    movabsq $17592186044415, %rcx
+    mov %r9, %r11
+    and %rcx, %r11
+    mov %r11, 936(%rsp)
+    mov %r12, %rcx
+    add %rax, %rcx
+    mov %r12, %rdx
+    and %rax, %rdx
+    mov %r12, %rsi
+    or %rax, %rsi
+    mov %rcx, %r9
+    not %r9
+    and %r9, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r13
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    shl $20, %r13
+    or %r13, %rax
+    movabsq $17592186044415, %rcx
+    mov %r12, %r11
+    and %rcx, %r11
+    mov %r11, 968(%rsp)
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r9
+    not %r9
+    and %r9, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $42, %rax
+    shl $22, %r14
+    or %r14, %rax
+    movabsq $4398046511103, %rcx
+    mov %rdi, %r11
+    and %rcx, %r11
+    mov %r11, 1000(%rsp)
+    mov 936(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 936(%rsp)
+    mov 968(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 968(%rsp)
+    mov 488(%rsp), %rax
+    shr $34, %rax
+    mov 520(%rsp), %rcx
+    shl $10, %rcx
+    add %rcx, %rax
+    mov 456(%rsp), %r11
+    and $67108863, %r11
+    mov %r11, 1032(%rsp)
+    mov 456(%rsp), %rdx
+    shr $26, %rdx
+    mov 488(%rsp), %rsi
+    shl $18, %rsi
+    or %rsi, %rdx
+    mov %rdx, %r11
+    and $67108863, %r11
+    mov %r11, 1064(%rsp)
+    mov 488(%rsp), %rsi
+    shr $8, %rsi
+    mov %rsi, %r11
+    and $67108863, %r11
+    mov %r11, 1096(%rsp)
+    mov %rax, %r11
+    and $67108863, %r11
+    mov %r11, 1128(%rsp)
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 1160(%rsp)
+    mov 776(%rsp), %r9
+    shr $34, %r9
+    mov 808(%rsp), %rbx
+    shl $10, %rbx
+    add %rbx, %r9
+    mov 744(%rsp), %rbx
+    and $67108863, %rbx
+    mov 744(%rsp), %r12
+    shr $26, %r12
+    mov 776(%rsp), %r13
+    shl $18, %r13
+    or %r13, %r12
+    mov %r12, %r11
+    and $67108863, %r11
+    mov %r11, 744(%rsp)
+    mov 776(%rsp), %r13
+    shr $8, %r13
+    mov %r13, %r11
+    and $67108863, %r11
+    mov %r11, 776(%rsp)
+    mov %r9, %r11
+    and $67108863, %r11
+    mov %r11, 808(%rsp)
+    mov %r9, %r11
+    shr $26, %r11
+    mov %r11, 1192(%rsp)
+    mov 872(%rsp), %rax
+    shr $34, %rax
+    mov 904(%rsp), %rdi
+    shl $10, %rdi
+    add %rdi, %rax
+    mov 840(%rsp), %rdi
+    and $67108863, %rdi
+    mov 840(%rsp), %rsi
+    shr $26, %rsi
+    mov 872(%rsp), %rdx
+    shl $18, %rdx
+    or %rdx, %rsi
+    and $67108863, %rsi
+    mov 872(%rsp), %rdx
+    shr $8, %rdx
+    and $67108863, %rdx
+    mov %rax, %r9
+    and $67108863, %r9
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 840(%rsp)
+    mov 968(%rsp), %rcx
+    shr $34, %rcx
+    mov 1000(%rsp), %r14
+    shl $10, %r14
+    add %r14, %rcx
+    mov 936(%rsp), %r14
+    and $67108863, %r14
+    mov 936(%rsp), %r13
+    shr $26, %r13
+    mov 968(%rsp), %rax
+    shl $18, %rax
+    or %rax, %r13
+    and $67108863, %r13
+    mov 968(%rsp), %rax
+    shr $8, %rax
+    and $67108863, %rax
+    mov %rcx, %r12
+    and $67108863, %r12
+    shr $26, %rcx
+    vmovd %r14d, %xmm0
+    vpbroadcastd %xmm0, %ymm0
+    vmovd %r13d, %xmm1
+    vpbroadcastd %xmm1, %ymm1
+    vmovd %eax, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 872(%rsp)
+    vmovd %r12d, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 904(%rsp)
+    vmovd %ecx, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 936(%rsp)
+    vmovd %r14d, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vmovd %ebx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpunpcklqdq %ymm6, %ymm5, %ymm5
+    vmovd %edi, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 1032(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vperm2i128 $32, %ymm6, %ymm5, %ymm15
+    vmovdqu %ymm15, 968(%rsp)
+    vmovd %r13d, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 744(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vmovd %esi, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 1064(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vperm2i128 $32, %ymm7, %ymm6, %ymm15
+    vmovdqu %ymm15, 744(%rsp)
+    vmovdqa %ymm15, %ymm2
+    vmovd %eax, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 776(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vmovd %edx, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 1096(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vperm2i128 $32, %ymm8, %ymm7, %ymm15
+    vmovdqu %ymm15, 776(%rsp)
+    vmovdqa %ymm15, %ymm3
+    vmovd %r12d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 808(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vmovd %r9d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 1128(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    vperm2i128 $32, %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 808(%rsp)
+    vmovdqa %ymm15, %ymm4
+    vmovd %ecx, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 1192(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    mov 840(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    mov 1160(%rsp), %r11
+    vmovd %r11d, %xmm11
+    vpbroadcastd %xmm11, %ymm11
+    vpunpcklqdq %ymm11, %ymm10, %ymm10
+    vperm2i128 $32, %ymm10, %ymm9, %ymm15
+    vmovdqu %ymm15, 840(%rsp)
+    vmovdqa %ymm15, %ymm5
+    vpsllq $2, %ymm1, %ymm10
+    vpaddq %ymm10, %ymm1, %ymm15
+    vmovdqu %ymm15, 1000(%rsp)
+    vmovdqu 872(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm11
+    vmovdqu 872(%rsp), %ymm15
+    vpaddq %ymm11, %ymm15, %ymm14
+    vmovdqu %ymm14, 1032(%rsp)
+    vmovdqu 904(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm12
+    vmovdqu 904(%rsp), %ymm15
+    vpaddq %ymm12, %ymm15, %ymm12
+    vmovdqu 936(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm13
+    vmovdqu 936(%rsp), %ymm15
+    vpaddq %ymm13, %ymm15, %ymm13
+    vpsllq $2, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm2, %ymm15
+    vmovdqu %ymm15, 1064(%rsp)
+    vpsllq $2, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm3, %ymm15
+    vmovdqu %ymm15, 1096(%rsp)
+    vpsllq $2, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 1128(%rsp)
+    vpsllq $2, %ymm5, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm15
+    vmovdqu %ymm15, 1160(%rsp)
+    vmovdqa NVOL_K26(%rip), %ymm7
+    vmovdqa NVOL_K27(%rip), %ymm9
+    mov $1, %eax
+    shl $24, %eax
+    vmovd %eax, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm7, %ymm5, %ymm15
+    vmovdqu %ymm15, 1192(%rsp)
+    mov %r8, %rax
+    shr $34, %rax
+    shl $10, %rbp
+    add %rbp, %rax
+    mov %r15, %rcx
+    and $67108863, %rcx
+    shr $26, %r15
+    mov %r8, %rdx
+    shl $18, %rdx
+    or %rdx, %r15
+    and $67108863, %r15
+    shr $8, %r8
+    and $67108863, %r8
+    mov %rax, %rdx
+    and $67108863, %rdx
+    shr $26, %rax
+    vmovd %ecx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpand %ymm9, %ymm6, %ymm15
+    vmovdqu %ymm15, 1224(%rsp)
+    vmovd %r15d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpand %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1256(%rsp)
+    vmovd %r8d, %xmm4
+    vpbroadcastd %xmm4, %ymm4
+    vpand %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 1288(%rsp)
+    vmovd %edx, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm9, %ymm5, %ymm15
+    vmovdqu %ymm15, 1320(%rsp)
+    vmovd %eax, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpand %ymm9, %ymm10, %ymm15
+    vmovdqu %ymm15, 1352(%rsp)
+    mov 712(%rsp), %r11
+    cmp $128, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L9
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_secretbox_open_detached_avx2.L8:
+    mov 680(%rsp), %r11
+    vmovdqu (%r11), %ymm10
+    mov 680(%rsp), %r11
+    vmovdqu 32(%r11), %ymm3
+    vpunpcklqdq %ymm3, %ymm10, %ymm8
+    vpunpckhqdq %ymm3, %ymm10, %ymm3
+    vmovdqu 1224(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm10
+    vmovdqu 1256(%rsp), %ymm15
+    vpaddq %ymm10, %ymm15, %ymm10
+    vpsrlq $26, %ymm10, %ymm4
+    vmovdqu 1288(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 1320(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm9
+    vmovdqu 1352(%rsp), %ymm15
+    vpaddq %ymm9, %ymm15, %ymm9
+    vpsrlq $26, %ymm9, %ymm11
+    vmovdqu 1224(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm2
+    vpsllq $2, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vpsrlq $26, %ymm2, %ymm6
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm8, %ymm11
+    vpaddq %ymm11, %ymm2, %ymm2
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm6, %ymm10, %ymm6
+    vpsrlq $26, %ymm8, %ymm10
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm10, %ymm6, %ymm6
+    vpand %ymm7, %ymm4, %ymm4
+    vpsrlq $52, %ymm8, %ymm8
+    vpsllq $12, %ymm3, %ymm10
+    vpor %ymm10, %ymm8, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm4, %ymm4
+    vpand %ymm7, %ymm5, %ymm5
+    vpsrlq $14, %ymm3, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm5
+    vpand %ymm7, %ymm9, %ymm8
+    vpsrlq $40, %ymm3, %ymm3
+    vmovdqu 1192(%rsp), %ymm15
+    vpor %ymm15, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm8, %ymm3
+    vpmuludq %ymm0, %ymm2, %ymm8
+    vpmuludq %ymm13, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 1032(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 1000(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1224(%rsp)
+    vpmuludq %ymm1, %ymm2, %ymm8
+    vpmuludq %ymm0, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 1032(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1256(%rsp)
+    vmovdqu 872(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vpmuludq %ymm1, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1288(%rsp)
+    vmovdqu 904(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vmovdqu 872(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm1, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 1320(%rsp)
+    vmovdqu 936(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vmovdqu 904(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vmovdqu 872(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm1, %ymm5, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm0, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm2, %ymm15
+    vmovdqu %ymm15, 1352(%rsp)
+    mov 680(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 680(%rsp)
+    mov 712(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 712(%rsp)
+    cmp $128, %r11
+    {disp32} jae .Lnvol_secretbox_open_detached_avx2.L8
+.Lnvol_secretbox_open_detached_avx2.L9:
+    mov 680(%rsp), %r11
+    vmovdqu (%r11), %ymm0
+    mov 680(%rsp), %r11
+    vmovdqu 32(%r11), %ymm1
+    vpunpcklqdq %ymm1, %ymm0, %ymm2
+    vpunpckhqdq %ymm1, %ymm0, %ymm0
+    vmovdqu 1224(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm1
+    vmovdqu 1256(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm3
+    vmovdqu 1288(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 1320(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 1352(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm6
+    vmovdqu 1224(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm8
+    vpsllq $2, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm8, %ymm6
+    vpsrlq $26, %ymm6, %ymm8
+    vpand %ymm7, %ymm6, %ymm6
+    vpand %ymm7, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpand %ymm7, %ymm1, %ymm1
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpsrlq $26, %ymm2, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpand %ymm7, %ymm3, %ymm3
+    vpsrlq $52, %ymm2, %ymm2
+    vpsllq $12, %ymm0, %ymm8
+    vpor %ymm8, %ymm2, %ymm2
+    vpand %ymm7, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm3, %ymm2
+    vpand %ymm7, %ymm4, %ymm3
+    vpsrlq $14, %ymm0, %ymm4
+    vpand %ymm7, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm3, %ymm3
+    vpand %ymm7, %ymm5, %ymm4
+    vpsrlq $40, %ymm0, %ymm0
+    vmovdqu 1192(%rsp), %ymm15
+    vpor %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm4, %ymm0
+    vmovdqu 968(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 1160(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1128(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1096(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1064(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 1224(%rsp)
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 968(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1160(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1128(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1096(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 1256(%rsp)
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 968(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1160(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1128(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 1288(%rsp)
+    vmovdqu 808(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 968(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 1160(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 1320(%rsp)
+    vmovdqu 840(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 808(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm1
+    vpaddq %ymm1, %ymm4, %ymm1
+    vmovdqu 776(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 744(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 968(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm1, %ymm15
+    vmovdqu %ymm15, 1352(%rsp)
+    mov 680(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 680(%rsp)
+    mov 712(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 712(%rsp)
+    vmovdqu 1224(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm0
+    vmovdqu 1256(%rsp), %ymm15
+    vpaddq %ymm0, %ymm15, %ymm0
+    vpsrlq $26, %ymm0, %ymm1
+    vmovdqu 1288(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm2
+    vmovdqu 1320(%rsp), %ymm15
+    vpaddq %ymm2, %ymm15, %ymm2
+    vpsrlq $26, %ymm2, %ymm3
+    vmovdqu 1352(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 1224(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm5
+    vpsllq $2, %ymm4, %ymm6
+    vpaddq %ymm6, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm5, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vpand %ymm7, %ymm4, %ymm4
+    vpand %ymm7, %ymm0, %ymm0
+    vpaddq %ymm5, %ymm0, %ymm0
+    vpand %ymm7, %ymm1, %ymm1
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm3, %ymm3
+    vmovq %xmm4, %rax
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm5
+    vmovq %xmm5, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm4
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vmovq %xmm0, %rcx
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm4
+    vmovq %xmm4, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm0
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vmovq %xmm1, %rdx
+    vpextrq $1, %xmm1, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vmovq %xmm0, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vpextrq $1, %xmm0, %rsi
+    add %rsi, %rdx
+    vmovq %xmm2, %rsi
+    vpextrq $1, %xmm2, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vmovq %xmm0, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vpextrq $1, %xmm0, %rdi
+    add %rdi, %rsi
+    vmovq %xmm3, %rdi
+    vpextrq $1, %xmm3, %r8
+    add %r8, %rdi
+    vextracti128 $1, %ymm3, %xmm0
+    vmovq %xmm0, %r8
+    add %r8, %rdi
+    vextracti128 $1, %ymm3, %xmm0
+    vpextrq $1, %xmm0, %r8
+    add %r8, %rdi
+    mov %rax, %r8
+    shr $26, %r8
+    and $67108863, %rax
+    add %r8, %rcx
+    mov %rcx, %r8
+    shr $26, %r8
+    and $67108863, %rcx
+    add %r8, %rdx
+    mov %rdx, %r8
+    shr $26, %r8
+    and $67108863, %rdx
+    add %r8, %rsi
+    mov %rsi, %r8
+    shr $26, %r8
+    and $67108863, %rsi
+    add %r8, %rdi
+    mov %rdi, %r8
+    shr $26, %r8
+    and $67108863, %rdi
+    mov %r8, %r9
+    mov $5, %ebx
+    imul %rbx, %r9
+    add %r9, %rax
+    mov %rax, %r8
+    shr $26, %r8
+    and $67108863, %rax
+    add %r8, %rcx
+    shl $26, %rcx
+    lea (%rax,%rcx), %r15
+    mov %r15, %rax
+    shr $44, %rax
+    shl $8, %rdx
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %rax, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    shr $44, %rax
+    shl $16, %rdi
+    lea (%rax,%rdi), %rbp
+.Lnvol_secretbox_open_detached_avx2.L6:
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L11
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_secretbox_open_detached_avx2.L10:
+    mov 680(%rsp), %r11
+    mov (%r11), %rax
+    mov 680(%rsp), %r11
+    mov 8(%r11), %rcx
+    mov %rax, %rdx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rdx
+    add %rdx, %r15
+    shr $44, %rax
+    mov %rcx, %rdx
+    shl $20, %rdx
+    or %rdx, %rax
+    movabsq $17592186044415, %rdx
+    and %rdx, %rax
+    add %rax, %r8
+    shr $24, %rcx
+    movabsq $4398046511103, %rax
+    and %rax, %rcx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rcx
+    add %rcx, %rbp
+    mov %r15, %rcx
+    mov 456(%rsp), %r11
+    imul %r11, %rcx
+    mov %r15, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdx, %rsi
+    mov %r8, %rdi
+    mov 648(%rsp), %r11
+    imul %r11, %rdi
+    mov %r8, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rbp, %rdi
+    mov 616(%rsp), %r11
+    imul %r11, %rdi
+    mov %rbp, %rax
+    mov 616(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r15, %rdi
+    mov 488(%rsp), %r11
+    imul %r11, %rdi
+    mov %r15, %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rdx, %r9
+    mov %r8, %rbx
+    mov 456(%rsp), %r11
+    imul %r11, %rbx
+    mov %r8, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %rbp, %rbx
+    mov 648(%rsp), %r11
+    imul %r11, %rbx
+    mov %rbp, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %r15, %rbx
+    mov 520(%rsp), %r11
+    imul %r11, %rbx
+    mov %r15, %rax
+    mov 520(%rsp), %r11
+    mul %r11
+    mov %rdx, %r12
+    mov %r8, %r13
+    mov 488(%rsp), %r11
+    imul %r11, %r13
+    mov %r8, %rax
+    mov 488(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rbp, %r13
+    mov 456(%rsp), %r11
+    imul %r11, %r13
+    mov %rbp, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r15
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r13
+    not %r13
+    and %r13, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    mov %rdi, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r12
+    or %r12, %rax
+    mov %rbx, %rbp
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov 680(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 680(%rsp)
+    mov 712(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 712(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_open_detached_avx2.L10
+.Lnvol_secretbox_open_detached_avx2.L11:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_open_detached_avx2.L12
+    mov 456(%rsp), %r12
+    mov 488(%rsp), %r14
+    mov 520(%rsp), %r13
+    mov 616(%rsp), %rbx
+    mov 648(%rsp), %r9
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_avx2.L15
+    .byte 144
+.Lnvol_secretbox_open_detached_avx2.L14:
+    mov 680(%rsp), %r11
+    movzbl (%r11,%rsi), %edi
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_avx2.L16
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_avx2.L17
+.Lnvol_secretbox_open_detached_avx2.L16:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rdx
+.Lnvol_secretbox_open_detached_avx2.L17:
+    lea 1(%rsi), %rsi
+    mov 712(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_open_detached_avx2.L14
+.Lnvol_secretbox_open_detached_avx2.L15:
+    mov 712(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_open_detached_avx2.L18
+    mov $1, %esi
+    mov 712(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_avx2.L19
+.Lnvol_secretbox_open_detached_avx2.L18:
+    mov $1, %esi
+    mov 712(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_open_detached_avx2.L19:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %r15
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r8
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %rbp
+    mov %r15, %rcx
+    imul %r12, %rcx
+    mov %r15, %rax
+    mul %r12
+    mov %rdx, %rsi
+    mov %r8, %rdi
+    imul %r9, %rdi
+    mov %r8, %rax
+    mul %r9
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %rbp, %rdi
+    imul %rbx, %rdi
+    mov %rbp, %rax
+    mul %rbx
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r9
+    or %rdi, %r9
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r15, %rdi
+    imul %r14, %rdi
+    mov %r15, %rax
+    mul %r14
+    mov %rdx, %r9
+    mov %r8, %rbx
+    imul %r12, %rbx
+    mov %r8, %rax
+    mul %r12
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %rbp, %rbx
+    mov 648(%rsp), %r11
+    imul %r11, %rbx
+    mov %rbp, %rax
+    mov 648(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %r12
+    or %rbx, %r12
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r12
+    or %r12, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rdi
+    mov %r15, %rbx
+    imul %r13, %rbx
+    mov %r15, %rax
+    mul %r13
+    mov %rdx, %r12
+    mov %r8, %r13
+    imul %r14, %r13
+    mov %r8, %rax
+    mul %r14
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rbp, %r13
+    mov 456(%rsp), %r11
+    imul %r11, %r13
+    mov %rbp, %rax
+    mov 456(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbx, %rdx
+    and %r13, %rdx
+    mov %rbx, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbx
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r15
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r13
+    not %r13
+    and %r13, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    mov %rdi, %r8
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r12
+    or %r12, %rax
+    mov %rbx, %rbp
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+.Lnvol_secretbox_open_detached_avx2.L12:
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %rbp, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %rbp, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %rbp
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r15
+    mov %r15, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r15
+    add %rax, %r8
+    mov %r8, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r8
+    add %rax, %rbp
+    mov %r15, %rax
+    add $5, %rax
+    mov %r8, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %rbp, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rdi
+    not %rdi
+    and %rdi, %r15
+    movabsq $17592186044415, %r9
+    and %r9, %rax
+    and %rsi, %rax
+    or %rax, %r15
+    and %rdi, %r8
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r8
+    and %rdi, %rbp
+    and %rsi, %rdx
+    or %rdx, %rbp
+    mov %r8, %rax
+    shl $44, %rax
+    or %rax, %r15
+    shr $20, %r8
+    shl $24, %rbp
+    or %rbp, %r8
+    mov %r15, %rax
+    mov 552(%rsp), %r11
+    add %r11, %rax
+    mov 584(%rsp), %r11
+    add %r11, %r8
+    mov %r15, %rcx
+    mov 552(%rsp), %r11
+    and %r11, %rcx
+    mov 552(%rsp), %r11
+    or %r11, %r15
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %r15
+    or %r15, %rcx
+    shr $63, %rcx
+    add %rcx, %r8
+    mov 72(%rsp), %r11
+    mov (%r11), %rcx
+    xor %rcx, %rax
+    mov 72(%rsp), %r11
+    mov 8(%r11), %rcx
+    xor %rcx, %r8
+    or %r8, %rax
+    mov %rax, %rcx
+    xor %edx, %edx
+    sub %rax, %rdx
+    or %rdx, %rcx
+    shr $63, %rcx
+    mov %rcx, %rbx
+    xor $1, %rbx
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp32} jb .Lnvol_secretbox_open_detached_avx2.L20
+    mov 8(%rsp), %rcx
+    mov 40(%rsp), %rdx
+    mov (%rdx), %eax
+    mov 200(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, (%rcx)
+    mov 4(%rdx), %eax
+    mov 232(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 4(%rcx)
+    mov 8(%rdx), %eax
+    mov 264(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 8(%rcx)
+    mov 12(%rdx), %eax
+    mov 328(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 12(%rcx)
+    mov 16(%rdx), %eax
+    mov 296(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 16(%rcx)
+    mov 20(%rdx), %eax
+    mov 360(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 20(%rcx)
+    mov 24(%rdx), %eax
+    mov 392(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 24(%rcx)
+    mov 28(%rdx), %eax
+    mov 424(%rsp), %r11
+    xor %r11, %rax
+    mov %eax, 28(%rcx)
+    {disp32} jmp .Lnvol_secretbox_open_detached_avx2.L21
+.Lnvol_secretbox_open_detached_avx2.L20:
+    mov 8(%rsp), %rdx
+    mov 40(%rsp), %rsi
+    mov 104(%rsp), %rdi
+    mov 200(%rsp), %r8
+    mov 232(%rsp), %r9
+    mov 264(%rsp), %rbp
+    mov 328(%rsp), %r12
+    mov 296(%rsp), %r13
+    mov 360(%rsp), %r14
+    mov 392(%rsp), %r15
+    cmp $0, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L22
+    movzbl (%rsi), %eax
+    mov %r8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, (%rdx)
+.Lnvol_secretbox_open_detached_avx2.L22:
+    cmp $1, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L24
+    movzbl 1(%rsi), %eax
+    mov %r8, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 1(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L24:
+    cmp $2, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L26
+    movzbl 2(%rsi), %eax
+    mov %r8, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 2(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L26:
+    cmp $3, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L28
+    movzbl 3(%rsi), %eax
+    mov %r8, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 3(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L28:
+    cmp $4, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L30
+    movzbl 4(%rsi), %eax
+    mov %r9, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 4(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L30:
+    cmp $5, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L32
+    movzbl 5(%rsi), %eax
+    mov %r9, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 5(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L32:
+    cmp $6, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L34
+    movzbl 6(%rsi), %eax
+    mov %r9, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 6(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L34:
+    cmp $7, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L36
+    movzbl 7(%rsi), %eax
+    mov %r9, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 7(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L36:
+    cmp $8, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L38
+    movzbl 8(%rsi), %eax
+    mov %rbp, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 8(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L38:
+    cmp $9, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L40
+    movzbl 9(%rsi), %eax
+    mov %rbp, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 9(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L40:
+    cmp $10, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L42
+    movzbl 10(%rsi), %eax
+    mov %rbp, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 10(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L42:
+    cmp $11, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L44
+    movzbl 11(%rsi), %eax
+    mov %rbp, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 11(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L44:
+    cmp $12, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L46
+    movzbl 12(%rsi), %eax
+    mov %r12, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 12(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L46:
+    cmp $13, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L48
+    movzbl 13(%rsi), %eax
+    mov %r12, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 13(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L48:
+    cmp $14, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L50
+    movzbl 14(%rsi), %eax
+    mov %r12, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 14(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L50:
+    cmp $15, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L52
+    movzbl 15(%rsi), %eax
+    mov %r12, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 15(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L52:
+    cmp $16, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L54
+    movzbl 16(%rsi), %eax
+    mov %r13, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 16(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L54:
+    cmp $17, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L56
+    movzbl 17(%rsi), %eax
+    mov %r13, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 17(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L56:
+    cmp $18, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L58
+    movzbl 18(%rsi), %eax
+    mov %r13, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 18(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L58:
+    cmp $19, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L60
+    movzbl 19(%rsi), %eax
+    mov %r13, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 19(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L60:
+    cmp $20, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L62
+    movzbl 20(%rsi), %eax
+    mov %r14, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 20(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L62:
+    cmp $21, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L64
+    movzbl 21(%rsi), %eax
+    mov %r14, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 21(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L64:
+    cmp $22, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L66
+    movzbl 22(%rsi), %eax
+    mov %r14, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 22(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L66:
+    cmp $23, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L68
+    movzbl 23(%rsi), %eax
+    mov %r14, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 23(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L68:
+    cmp $24, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L70
+    movzbl 24(%rsi), %eax
+    mov %r15, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 24(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L70:
+    cmp $25, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L72
+    movzbl 25(%rsi), %eax
+    mov %r15, %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 25(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L72:
+    cmp $26, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L74
+    movzbl 26(%rsi), %eax
+    mov %r15, %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 26(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L74:
+    cmp $27, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L76
+    movzbl 27(%rsi), %eax
+    mov %r15, %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 27(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L76:
+    cmp $28, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L78
+    movzbl 28(%rsi), %eax
+    mov 424(%rsp), %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 28(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L78:
+    cmp $29, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L80
+    movzbl 29(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $8, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 29(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L80:
+    cmp $30, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L82
+    movzbl 30(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $16, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 30(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L82:
+    cmp $31, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L84
+    movzbl 31(%rsi), %eax
+    mov 424(%rsp), %rcx
+    shr $24, %rcx
+    and $255, %ecx
+    xor %rcx, %rax
+    mov %al, 31(%rdx)
+.Lnvol_secretbox_open_detached_avx2.L84:
+.Lnvol_secretbox_open_detached_avx2.L21:
+    xor %eax, %eax
+    mov 104(%rsp), %r11
+    cmp $32, %r11
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L86
+    mov 8(%rsp), %r11
+    lea 32(%r11), %rdi
+    mov 40(%rsp), %r11
+    lea 32(%r11), %rsi
+    mov 104(%rsp), %r11
+    lea -32(%r11), %rdx
+    mov $1, %r9d
+    mov $1044, %eax
+    mov 168(%rsp), %rcx
+    mov 136(%rsp), %r8
+    mov %rax, (%rsp)
+    vzeroupper
+    call *L.nvol_salsa_core_ptr(%rip)
+.Lnvol_secretbox_open_detached_avx2.L86:
+    xor %ecx, %ecx
+    sub %rbx, %rcx
+    mov %rcx, %rdx
+    and $255, %rdx
+    xor %esi, %esi
+    lea 8(%rsi), %rdi
+    mov 104(%rsp), %r11
+    cmp %r11, %rdi
+    {disp8} ja .Lnvol_secretbox_open_detached_avx2.L89
+    mov 8(%rsp), %r8
+    mov 104(%rsp), %r9
+    .byte 102, 144
+.Lnvol_secretbox_open_detached_avx2.L88:
+    mov (%r8,%rsi), %rdi
+    and %rcx, %rdi
+    mov %rdi, (%r8,%rsi)
+    lea 8(%rsi), %rsi
+    lea 8(%rsi), %rdi
+    cmp %r9, %rdi
+    {disp8} jbe .Lnvol_secretbox_open_detached_avx2.L88
+.Lnvol_secretbox_open_detached_avx2.L89:
+    mov 104(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_open_detached_avx2.L91
+    mov 8(%rsp), %rdi
+    mov 104(%rsp), %r8
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_open_detached_avx2.L90:
+    movzbl (%rdi,%rsi), %ecx
+    and %rdx, %rcx
+    mov %cl, (%rdi,%rsi)
+    add $1, %rsi
+    cmp %r8, %rsi
+    {disp8} jb .Lnvol_secretbox_open_detached_avx2.L90
+.Lnvol_secretbox_open_detached_avx2.L91:
+    xor $1, %rbx
+    or %rax, %rbx
+    mov %rbx, %rax
+    vzeroupper
+    add $1400, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_open_detached_avx2, .-nvol_secretbox_open_detached_avx2
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.globl nvol_secretbox_open_detached_core
+.type nvol_secretbox_open_detached_core, @function
+nvol_secretbox_open_detached_core:
+L.nvol_secretbox_open_detached_core:
+.cfi_startproc
+    jmp *L.nvol_secretbox_open_detached_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_open_detached_core, .-nvol_secretbox_open_detached_core
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_secretbox_open_detached_core_resolve
+.type nvol_secretbox_open_detached_core_resolve, @function
+.hidden nvol_secretbox_open_detached_core_resolve
+nvol_secretbox_open_detached_core_resolve:
+L.nvol_secretbox_open_detached_core_resolve:
+.cfi_startproc
+    push %rdi
+.cfi_def_cfa_offset 16
+.cfi_offset %rdi, -16
+    push %rsi
+.cfi_def_cfa_offset 24
+.cfi_offset %rsi, -24
+    push %rdx
+.cfi_def_cfa_offset 32
+.cfi_offset %rdx, -32
+    push %rcx
+.cfi_def_cfa_offset 40
+.cfi_offset %rcx, -40
+    push %r8
+.cfi_def_cfa_offset 48
+.cfi_offset %r8, -48
+    push %r9
+.cfi_def_cfa_offset 56
+.cfi_offset %r9, -56
+    sub $8, %rsp
+.cfi_def_cfa_offset 64
+    call nvol_cpu_avx2@PLT
+    test %eax, %eax
+    {disp8} jne .Lnvol_secretbox_open_detached_core_resolve.T0
+    lea L.nvol_secretbox_open_detached_scalar(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_core_resolve.done
+.Lnvol_secretbox_open_detached_core_resolve.T0:
+    lea L.nvol_secretbox_open_detached_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_open_detached_core_resolve.done
+.Lnvol_secretbox_open_detached_core_resolve.done:
+    mov %rax, L.nvol_secretbox_open_detached_core_ptr(%rip)
+    add $8, %rsp
+.cfi_def_cfa_offset 56
+    pop %r9
+.cfi_def_cfa_offset 48
+    pop %r8
+.cfi_def_cfa_offset 40
+    pop %rcx
+.cfi_def_cfa_offset 32
+    pop %rdx
+.cfi_def_cfa_offset 24
+    pop %rsi
+.cfi_def_cfa_offset 16
+    pop %rdi
+.cfi_def_cfa_offset 8
+    jmp *L.nvol_secretbox_open_detached_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_open_detached_core_resolve, .-nvol_secretbox_open_detached_core_resolve
+
+.globl nvol_secretbox_open_detached
+.type nvol_secretbox_open_detached, @function
+nvol_secretbox_open_detached:
+L.nvol_secretbox_open_detached:
+.cfi_startproc
+    jmp *L.nvol_secretbox_open_detached_core_ptr(%rip)
+    ret
+.cfi_endproc
+.size nvol_secretbox_open_detached, .-nvol_secretbox_open_detached
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
+.globl nvol_secretbox_verify_scalar
+.type nvol_secretbox_verify_scalar, @function
+.hidden nvol_secretbox_verify_scalar
+nvol_secretbox_verify_scalar:
+L.nvol_secretbox_verify_scalar:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $488, %rsp
+.cfi_def_cfa_offset 544
+    mov %rdi, (%rsp)
+    mov %rsi, 32(%rsp)
+    mov %rdx, 64(%rsp)
+    mov %rcx, 96(%rsp)
+    mov (%r8), %eax
+    mov 4(%r8), %r9d
+    mov 8(%r8), %ebx
+    mov 12(%r8), %ebp
+    mov 16(%r8), %r11d
+    mov %r11, 128(%rsp)
+    mov 20(%r8), %r11d
+    mov %r11, 160(%rsp)
+    mov 24(%r8), %r11d
+    mov %r11, 192(%rsp)
+    mov 28(%r8), %r11d
+    mov %r11, 224(%rsp)
+    mov (%rcx), %r15d
+    mov 4(%rcx), %edi
+    mov 8(%rcx), %edx
+    mov 12(%rcx), %esi
+    mov $1634760805, %r11d
+    mov %r11, 256(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 288(%rsp)
+    mov %rdx, 320(%rsp)
+    mov %rsi, 352(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r13
+    mov 160(%rsp), %r14
+    mov 192(%rsp), %rcx
+    mov 224(%rsp), %r8
+    mov $1797285236, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 160(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_verify_scalar.L3
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_verify_scalar.L2:
+    mov 256(%rsp), %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbp
+    mov 320(%rsp), %r11
+    mov %r11, 320(%rsp)
+    mov %rbp, %r12
+    mov 256(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 320(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 320(%rsp)
+    mov %r11, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r14
+    mov 256(%rsp), %r11
+    mov %r11, 256(%rsp)
+    mov %r14, %r12
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 256(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 256(%rsp)
+    mov 352(%rsp), %r11
+    mov 288(%rsp), %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r11
+    mov %r11, 352(%rsp)
+    mov %r11, %r12
+    mov 288(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    mov 352(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rax
+    mov 288(%rsp), %r11
+    mov %rax, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 288(%rsp)
+    mov 384(%rsp), %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r8
+    mov %r8, %r12
+    mov 384(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r15
+    mov 384(%rsp), %r11
+    mov %r15, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbx
+    mov %rbx, %r12
+    mov 128(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r13
+    mov 128(%rsp), %r11
+    mov %r13, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 128(%rsp)
+    mov 256(%rsp), %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    mov 256(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbx
+    mov 256(%rsp), %r11
+    mov %rbx, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 256(%rsp)
+    mov 288(%rsp), %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    mov 288(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbp
+    mov 288(%rsp), %r11
+    mov %rbp, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 288(%rsp)
+    mov 384(%rsp), %r12
+    mov 352(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r13
+    mov 320(%rsp), %r11
+    mov %r11, 320(%rsp)
+    mov %r13, %r12
+    mov 384(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 320(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 320(%rsp)
+    mov 352(%rsp), %r11
+    mov 320(%rsp), %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r11
+    mov %r11, 352(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 384(%rsp)
+    mov 352(%rsp), %r12
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 384(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    mov 128(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r8
+    mov 128(%rsp), %r11
+    mov %r8, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 128(%rsp)
+    mov 160(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 160(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_verify_scalar.L2
+.Lnvol_secretbox_verify_scalar.L3:
+    mov 96(%rsp), %r11
+    mov 16(%r11), %r10d
+    mov %r10, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 20(%r11), %r10d
+    mov %r10, 96(%rsp)
+    mov $1634760805, %r8d
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %rbx
+    mov 384(%rsp), %rbp
+    mov 128(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 224(%rsp)
+    mov 160(%rsp), %r11
+    mov %r11, 416(%rsp)
+    mov %r10, %r11
+    mov %r11, 448(%rsp)
+    xor %eax, %eax
+    xor %ecx, %ecx
+    mov $2036477234, %edx
+    mov 320(%rsp), %rsi
+    mov 352(%rsp), %r14
+    mov $1797285236, %r13d
+    xor %r11d, %r11d
+    mov %r11, 320(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_verify_scalar.L5
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_secretbox_verify_scalar.L4:
+    mov 192(%rsp), %r11
+    mov %r8, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r11
+    mov %r11, 192(%rsp)
+    mov %r11, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r8
+    mov 224(%rsp), %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    mov 224(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rsi
+    mov %rsi, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r9
+    mov 224(%rsp), %r11
+    mov %r9, %r12
+    add %esi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 224(%rsp)
+    mov %rdx, %r12
+    mov 416(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    add %edx, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rbx
+    mov 416(%rsp), %r11
+    mov %rbx, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r11
+    mov %r11, 416(%rsp)
+    mov %r11, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %rdx
+    mov %r13, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbp
+    mov 448(%rsp), %r11
+    mov %rbp, %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r11
+    mov %r11, 448(%rsp)
+    mov %r11, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r13
+    mov %r8, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rbx
+    mov %rbx, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbp
+    mov %rbp, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r8
+    mov 416(%rsp), %r11
+    mov %r11, 416(%rsp)
+    mov 224(%rsp), %r12
+    mov 192(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    mov 416(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 416(%rsp)
+    mov 448(%rsp), %r11
+    mov %r11, 448(%rsp)
+    mov 416(%rsp), %r12
+    mov 224(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 448(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 448(%rsp)
+    mov 192(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov 448(%rsp), %r12
+    mov 416(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    mov 192(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 192(%rsp)
+    mov 224(%rsp), %r11
+    mov %r11, 224(%rsp)
+    mov 192(%rsp), %r12
+    mov 448(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 224(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 224(%rsp)
+    mov %rdx, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    add %edx, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %rdx
+    mov %r13, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rsi
+    mov %rsi, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    add %esi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r13
+    mov 320(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 320(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_verify_scalar.L4
+.Lnvol_secretbox_verify_scalar.L5:
+    add $1634760805, %r8d
+    mov 256(%rsp), %r11
+    add %r11d, %r9d
+    mov 288(%rsp), %r11
+    add %r11d, %ebx
+    mov 384(%rsp), %r11
+    add %r11d, %ebp
+    mov 192(%rsp), %rax
+    mov 128(%rsp), %r11
+    add %r11d, %eax
+    mov 224(%rsp), %rcx
+    add $857760878, %ecx
+    mov 416(%rsp), %rdx
+    mov 160(%rsp), %r11
+    add %r11d, %edx
+    mov 448(%rsp), %rsi
+    mov 96(%rsp), %r11
+    add %r11d, %esi
+    shl $32, %r9
+    or %r9, %r8
+    shl $32, %rbp
+    or %rbp, %rbx
+    movabsq $17575274610687, %r9
+    mov %r8, %r11
+    and %r9, %r11
+    mov %r11, 96(%rsp)
+    shr $44, %r8
+    mov %rbx, %r9
+    shl $20, %r9
+    or %r9, %r8
+    movabsq $17592181915647, %r9
+    mov %r8, %r11
+    and %r9, %r11
+    mov %r11, 128(%rsp)
+    shr $24, %rbx
+    movabsq $68719475727, %r9
+    mov %rbx, %r11
+    and %r9, %r11
+    mov %r11, 160(%rsp)
+    shl $32, %rcx
+    mov %rax, %r11
+    or %rcx, %r11
+    mov %r11, 192(%rsp)
+    shl $32, %rsi
+    mov %rdx, %r11
+    or %rsi, %r11
+    mov %r11, 224(%rsp)
+    mov 128(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 256(%rsp)
+    mov 160(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 288(%rsp)
+    xor %r12d, %r12d
+    xor %r13d, %r13d
+    xor %r14d, %r14d
+    mov 32(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    mov %r11, 64(%rsp)
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_verify_scalar.L7
+    .byte 15, 31, 0
+.Lnvol_secretbox_verify_scalar.L6:
+    mov 32(%rsp), %r11
+    mov (%r11), %rax
+    mov 32(%rsp), %r11
+    mov 8(%r11), %rdx
+    mov %rax, %r9
+    movabsq $17592186044415, %rcx
+    and %rcx, %r9
+    add %r9, %r12
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r13
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r14
+    mov %r12, %rcx
+    mov 96(%rsp), %r11
+    imul %r11, %rcx
+    mov %r12, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdx, %r9
+    mov %r13, %rbx
+    mov 288(%rsp), %r11
+    imul %r11, %rbx
+    mov %r13, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %rcx, %rdx
+    and %rbx, %rdx
+    mov %rcx, %rsi
+    or %rbx, %rsi
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rcx
+    mov %r14, %rsi
+    mov 256(%rsp), %r11
+    imul %r11, %rsi
+    mov %r14, %rax
+    mov 256(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rsi, %rax
+    add %rdx, %r9
+    mov %rcx, %rdx
+    and %rsi, %rdx
+    mov %rcx, %rbx
+    or %rsi, %rbx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rcx
+    mov %r12, %rsi
+    mov 128(%rsp), %r11
+    imul %r11, %rsi
+    mov %r12, %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbx
+    mov %r13, %rbp
+    mov 96(%rsp), %r11
+    imul %r11, %rbp
+    mov %r13, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %rsi, %rdx
+    and %rbp, %rdx
+    mov %rsi, %rdi
+    or %rbp, %rdi
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %rsi
+    mov %r14, %rdi
+    mov 288(%rsp), %r11
+    imul %r11, %rdi
+    mov %r14, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %rdi, %rax
+    add %rdx, %rbx
+    mov %rsi, %rdx
+    and %rdi, %rdx
+    mov %rsi, %rbp
+    or %rdi, %rbp
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %rsi
+    mov %r12, %rdi
+    mov 160(%rsp), %r11
+    imul %r11, %rdi
+    mov %r12, %rax
+    mov 160(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov %r13, %r15
+    mov 128(%rsp), %r11
+    imul %r11, %r15
+    mov %r13, %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r15, %rax
+    add %rdx, %rbp
+    mov %rdi, %rdx
+    and %r15, %rdx
+    mov %rdi, %r8
+    or %r15, %r8
+    mov %rax, %r15
+    not %r15
+    and %r15, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rdi
+    mov %r14, %r8
+    mov 96(%rsp), %r11
+    imul %r11, %r8
+    mov %r14, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r8, %rax
+    add %rdx, %rbp
+    mov %rdi, %rdx
+    and %r8, %rdx
+    mov %rdi, %r15
+    or %r8, %r15
+    mov %rax, %r8
+    not %r8
+    and %r8, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rdi
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    mov %rcx, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rsi, %rcx
+    add %rax, %rcx
+    mov %rsi, %rdx
+    and %rax, %rdx
+    mov %rsi, %r8
+    or %rax, %r8
+    mov %rcx, %r9
+    not %r9
+    and %r9, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rcx, %rsi
+    mov %rsi, %rax
+    shr $44, %rax
+    shl $20, %rbx
+    or %rbx, %rax
+    mov %rsi, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
+    mov %rdi, %r14
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov 32(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 64(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_verify_scalar.L6
+.Lnvol_secretbox_verify_scalar.L7:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_verify_scalar.L8
+    mov 96(%rsp), %rbx
+    mov 128(%rsp), %r15
+    mov 160(%rsp), %rbp
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %r8
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_verify_scalar.L11
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_secretbox_verify_scalar.L10:
+    mov 32(%rsp), %r11
+    movzbl (%r11,%rsi), %edi
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_verify_scalar.L12
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rax
+    {disp8} jmp .Lnvol_secretbox_verify_scalar.L13
+.Lnvol_secretbox_verify_scalar.L12:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rdx
+.Lnvol_secretbox_verify_scalar.L13:
+    lea 1(%rsi), %rsi
+    mov 64(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_verify_scalar.L10
+.Lnvol_secretbox_verify_scalar.L11:
+    mov 64(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_verify_scalar.L14
+    mov $1, %esi
+    mov 64(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_verify_scalar.L15
+.Lnvol_secretbox_verify_scalar.L14:
+    mov $1, %esi
+    mov 64(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_verify_scalar.L15:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %r12
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r13
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r14
+    mov %r12, %rcx
+    imul %rbx, %rcx
+    mov %r12, %rax
+    mul %rbx
+    mov %rdx, %rsi
+    mov %r13, %rdi
+    imul %r8, %rdi
+    mov %r13, %rax
+    mul %r8
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r14, %rdi
+    imul %r9, %rdi
+    mov %r14, %rax
+    mul %r9
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r12, %rdi
+    imul %r15, %rdi
+    mov %r12, %rax
+    mul %r15
+    mov %rdx, %r8
+    mov %r13, %r9
+    imul %rbx, %r9
+    mov %r13, %rax
+    mul %rbx
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r14, %r9
+    mov 288(%rsp), %r11
+    imul %r11, %r9
+    mov %r14, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r12, %r9
+    imul %rbp, %r9
+    mov %r12, %rax
+    mul %rbp
+    mov %rdx, %rbx
+    mov %r13, %rbp
+    imul %r15, %rbp
+    mov %r13, %rax
+    mul %r15
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %r14, %rbp
+    mov 96(%rsp), %r11
+    imul %r11, %rbp
+    mov %r14, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    mov %r9, %rcx
+    add %rax, %rcx
+    mov %r9, %rdx
+    and %rax, %rdx
+    mov %r9, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rcx, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    shl $22, %rbx
+    or %rbx, %rax
+    mov %r9, %r14
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+.Lnvol_secretbox_verify_scalar.L8:
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r14, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r14, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r12, %rax
+    add $5, %rax
+    mov %r13, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %r14, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rdi
+    not %rdi
+    and %rdi, %r12
+    movabsq $17592186044415, %r8
+    and %r8, %rax
+    and %rsi, %rax
+    or %rax, %r12
+    and %rdi, %r13
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r13
+    and %rdi, %r14
+    and %rsi, %rdx
+    or %rdx, %r14
+    mov %r13, %rax
+    shl $44, %rax
+    or %rax, %r12
+    shr $20, %r13
+    shl $24, %r14
+    or %r14, %r13
+    mov %r12, %rax
+    mov 192(%rsp), %r11
+    add %r11, %rax
+    mov 224(%rsp), %r11
+    add %r11, %r13
+    mov %r12, %rcx
+    mov 192(%rsp), %r11
+    and %r11, %rcx
+    mov 192(%rsp), %r11
+    or %r11, %r12
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %r12
+    or %r12, %rcx
+    shr $63, %rcx
+    add %rcx, %r13
+    mov (%rsp), %r11
+    mov (%r11), %rcx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov 8(%r11), %rcx
+    xor %rcx, %r13
+    or %r13, %rax
+    mov %rax, %rcx
+    xor %edx, %edx
+    sub %rax, %rdx
+    or %rdx, %rcx
+    shr $63, %rcx
+    xor $1, %rcx
+    mov %rcx, %rax
+    add $488, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_verify_scalar, .-nvol_secretbox_verify_scalar
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_secretbox_verify_avx2
+.type nvol_secretbox_verify_avx2, @function
+.hidden nvol_secretbox_verify_avx2
+nvol_secretbox_verify_avx2:
+L.nvol_secretbox_verify_avx2:
+.cfi_startproc
+    push %rbx
+.cfi_def_cfa_offset 16
+.cfi_offset %rbx, -16
+    push %rbp
+.cfi_def_cfa_offset 24
+.cfi_offset %rbp, -24
+    push %r12
+.cfi_def_cfa_offset 32
+.cfi_offset %r12, -32
+    push %r13
+.cfi_def_cfa_offset 40
+.cfi_offset %r13, -40
+    push %r14
+.cfi_def_cfa_offset 48
+.cfi_offset %r14, -48
+    push %r15
+.cfi_def_cfa_offset 56
+.cfi_offset %r15, -56
+    sub $968, %rsp
+.cfi_def_cfa_offset 1024
+    mov %rdi, (%rsp)
+    mov %rsi, 32(%rsp)
+    mov %rdx, 64(%rsp)
+    mov %rcx, 96(%rsp)
+    mov (%r8), %eax
+    mov 4(%r8), %r9d
+    mov 8(%r8), %ebx
+    mov 12(%r8), %ebp
+    mov 16(%r8), %r11d
+    mov %r11, 128(%rsp)
+    mov 20(%r8), %r11d
+    mov %r11, 160(%rsp)
+    mov 24(%r8), %r11d
+    mov %r11, 192(%rsp)
+    mov 28(%r8), %r11d
+    mov %r11, 224(%rsp)
+    mov (%rcx), %r15d
+    mov 4(%rcx), %edi
+    mov 8(%rcx), %edx
+    mov 12(%rcx), %esi
+    mov $1634760805, %r11d
+    mov %r11, 256(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 288(%rsp)
+    mov %rdx, 320(%rsp)
+    mov %rsi, 352(%rsp)
+    mov $2036477234, %r11d
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r13
+    mov 160(%rsp), %r14
+    mov 192(%rsp), %rcx
+    mov 224(%rsp), %r8
+    mov $1797285236, %r11d
+    mov %r11, 128(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 160(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_verify_avx2.L3
+    .byte 15, 31, 64, 0
+.Lnvol_secretbox_verify_avx2.L2:
+    mov 256(%rsp), %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbp
+    mov 320(%rsp), %r11
+    mov %r11, 320(%rsp)
+    mov %rbp, %r12
+    mov 256(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 320(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 320(%rsp)
+    mov %r11, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r14
+    mov 256(%rsp), %r11
+    mov %r11, 256(%rsp)
+    mov %r14, %r12
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 256(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 256(%rsp)
+    mov 352(%rsp), %r11
+    mov 288(%rsp), %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r11
+    mov %r11, 352(%rsp)
+    mov %r11, %r12
+    mov 288(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    mov 352(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rax
+    mov 288(%rsp), %r11
+    mov %rax, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 288(%rsp)
+    mov 384(%rsp), %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r8
+    mov %r8, %r12
+    mov 384(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r15
+    mov 384(%rsp), %r11
+    mov %r15, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbx
+    mov %rbx, %r12
+    mov 128(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r13
+    mov 128(%rsp), %r11
+    mov %r13, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 128(%rsp)
+    mov 256(%rsp), %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    mov 256(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbx
+    mov 256(%rsp), %r11
+    mov %rbx, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 256(%rsp)
+    mov 288(%rsp), %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    mov 288(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbp
+    mov 288(%rsp), %r11
+    mov %rbp, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 288(%rsp)
+    mov 384(%rsp), %r12
+    mov 352(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r13
+    mov 320(%rsp), %r11
+    mov %r11, 320(%rsp)
+    mov %r13, %r12
+    mov 384(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 320(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 320(%rsp)
+    mov 352(%rsp), %r11
+    mov 320(%rsp), %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r11
+    mov %r11, 352(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 384(%rsp)
+    mov 352(%rsp), %r12
+    mov 320(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 384(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 384(%rsp)
+    mov 128(%rsp), %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    mov 128(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r8
+    mov 128(%rsp), %r11
+    mov %r8, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 128(%rsp)
+    mov 160(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 160(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_verify_avx2.L2
+.Lnvol_secretbox_verify_avx2.L3:
+    mov 96(%rsp), %r11
+    mov 16(%r11), %r10d
+    mov %r10, 160(%rsp)
+    mov 96(%rsp), %r11
+    mov 20(%r11), %r10d
+    mov %r10, 96(%rsp)
+    mov $1634760805, %r8d
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %rbx
+    mov 384(%rsp), %rbp
+    mov 128(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov $857760878, %r11d
+    mov %r11, 224(%rsp)
+    mov 160(%rsp), %r11
+    mov %r11, 416(%rsp)
+    mov %r10, %r11
+    mov %r11, 448(%rsp)
+    xor %eax, %eax
+    xor %ecx, %ecx
+    mov $2036477234, %edx
+    mov 320(%rsp), %rsi
+    mov 352(%rsp), %r14
+    mov $1797285236, %r13d
+    xor %r11d, %r11d
+    mov %r11, 320(%rsp)
+    cmp $20, %r11d
+    {disp32} jae .Lnvol_secretbox_verify_avx2.L5
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_secretbox_verify_avx2.L4:
+    mov 192(%rsp), %r11
+    mov %r8, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r11
+    mov %r11, 192(%rsp)
+    mov %r11, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r8
+    mov 224(%rsp), %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    mov 224(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rsi
+    mov %rsi, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r9
+    mov 224(%rsp), %r11
+    mov %r9, %r12
+    add %esi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r11
+    mov %r11, 224(%rsp)
+    mov %rdx, %r12
+    mov 416(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    add %edx, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rbx
+    mov 416(%rsp), %r11
+    mov %rbx, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r11
+    mov %r11, 416(%rsp)
+    mov %r11, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %rdx
+    mov %r13, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rbp
+    mov 448(%rsp), %r11
+    mov %rbp, %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %r11
+    mov %r11, 448(%rsp)
+    mov %r11, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r13
+    mov %r8, %r12
+    add %ebp, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r9
+    mov %r9, %r12
+    add %r8d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rbx
+    mov %rbx, %r12
+    add %r9d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rbp
+    mov %rbp, %r12
+    add %ebx, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r8
+    mov 416(%rsp), %r11
+    mov %r11, 416(%rsp)
+    mov 224(%rsp), %r12
+    mov 192(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    mov 416(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 416(%rsp)
+    mov 448(%rsp), %r11
+    mov %r11, 448(%rsp)
+    mov 416(%rsp), %r12
+    mov 224(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    mov 448(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 448(%rsp)
+    mov 192(%rsp), %r11
+    mov %r11, 192(%rsp)
+    mov 448(%rsp), %r12
+    mov 416(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    mov 192(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 192(%rsp)
+    mov 224(%rsp), %r11
+    mov %r11, 224(%rsp)
+    mov 192(%rsp), %r12
+    mov 448(%rsp), %r11
+    add %r11d, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    mov 224(%rsp), %r11
+    xor %r12, %r11
+    mov %r11, 224(%rsp)
+    mov %rdx, %r12
+    add %ecx, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %r15
+    mov %r15, %r12
+    add %edx, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rax
+    mov %rax, %r12
+    add %r15d, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %rcx
+    mov %rcx, %r12
+    add %eax, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %rdx
+    mov %r13, %r12
+    add %r14d, %r12d
+    mov %r12d, %r12d
+    rol $7, %r12d
+    xor %r12, %rdi
+    mov %rdi, %r12
+    add %r13d, %r12d
+    mov %r12d, %r12d
+    rol $9, %r12d
+    xor %r12, %rsi
+    mov %rsi, %r12
+    add %edi, %r12d
+    mov %r12d, %r12d
+    rol $13, %r12d
+    xor %r12, %r14
+    mov %r14, %r12
+    add %esi, %r12d
+    mov %r12d, %r12d
+    rol $18, %r12d
+    xor %r12, %r13
+    mov 320(%rsp), %r11
+    lea 2(%r11), %r11
+    mov %r11, 320(%rsp)
+    cmp $20, %r11d
+    {disp32} jb .Lnvol_secretbox_verify_avx2.L4
+.Lnvol_secretbox_verify_avx2.L5:
+    add $1634760805, %r8d
+    mov 256(%rsp), %r11
+    add %r11d, %r9d
+    mov 288(%rsp), %r11
+    add %r11d, %ebx
+    mov 384(%rsp), %r11
+    add %r11d, %ebp
+    mov 192(%rsp), %rax
+    mov 128(%rsp), %r11
+    add %r11d, %eax
+    mov 224(%rsp), %rcx
+    add $857760878, %ecx
+    mov 416(%rsp), %rdx
+    mov 160(%rsp), %r11
+    add %r11d, %edx
+    mov 448(%rsp), %rsi
+    mov 96(%rsp), %r11
+    add %r11d, %esi
+    shl $32, %r9
+    or %r9, %r8
+    shl $32, %rbp
+    or %rbp, %rbx
+    movabsq $17575274610687, %r9
+    mov %r8, %r11
+    and %r9, %r11
+    mov %r11, 96(%rsp)
+    shr $44, %r8
+    mov %rbx, %r9
+    shl $20, %r9
+    or %r9, %r8
+    movabsq $17592181915647, %r9
+    mov %r8, %r11
+    and %r9, %r11
+    mov %r11, 128(%rsp)
+    shr $24, %rbx
+    movabsq $68719475727, %r9
+    mov %rbx, %r11
+    and %r9, %r11
+    mov %r11, 160(%rsp)
+    shl $32, %rcx
+    mov %rax, %r11
+    or %rcx, %r11
+    mov %r11, 192(%rsp)
+    shl $32, %rsi
+    mov %rdx, %r11
+    or %rsi, %r11
+    mov %r11, 224(%rsp)
+    mov 128(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 256(%rsp)
+    mov 160(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 288(%rsp)
+    xor %r12d, %r12d
+    xor %r13d, %r13d
+    xor %r14d, %r14d
+    mov 32(%rsp), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    mov %r11, 64(%rsp)
+    cmp $256, %r11
+    {disp32} jb .Lnvol_secretbox_verify_avx2.L6
+    mov 96(%rsp), %rdi
+    mov 128(%rsp), %r8
+    mov 160(%rsp), %r15
+    mov 256(%rsp), %rbp
+    mov 288(%rsp), %rsi
+    mov %r8, 352(%rsp)
+    mov %r15, 384(%rsp)
+    mov %rdi, %rbx
+    imul %rdi, %rbx
+    mov %rdi, %rax
+    mul %rdi
+    mov %rdx, %rcx
+    mov %r8, %r9
+    imul %rsi, %r9
+    mov %r8, %rax
+    mul %rsi
+    mov %rbx, %rax
+    add %r9, %rax
+    add %rdx, %rcx
+    mov %rbx, %rdx
+    and %r9, %rdx
+    mov %rbx, %rsi
+    or %r9, %rsi
+    mov %rax, %r9
+    not %r9
+    and %r9, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rcx
+    mov %rax, %rbx
+    mov %r15, %rsi
+    imul %rbp, %rsi
+    mov %r15, %rax
+    mul %rbp
+    mov %rbx, %rax
+    add %rsi, %rax
+    add %rdx, %rcx
+    mov %rbx, %rdx
+    and %rsi, %rdx
+    mov %rbx, %r9
+    or %rsi, %r9
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %rcx
+    mov %rax, %rbx
+    mov %rdi, %rsi
+    imul %r8, %rsi
+    mov %rdi, %rax
+    mul %r8
+    mov %rdx, %r9
+    mov %r8, %rbp
+    imul %rdi, %rbp
+    mov %r8, %rax
+    mul %rdi
+    mov %rsi, %rax
+    add %rbp, %rax
+    add %rdx, %r9
+    mov %rsi, %rdx
+    and %rbp, %rdx
+    mov %rsi, %r8
+    or %rbp, %r8
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rsi
+    mov %r15, %r8
+    mov 288(%rsp), %r11
+    imul %r11, %r8
+    mov %r15, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rsi, %rax
+    add %r8, %rax
+    add %rdx, %r9
+    mov %rsi, %rdx
+    and %r8, %rdx
+    mov %rsi, %rbp
+    or %r8, %rbp
+    mov %rax, %r8
+    not %r8
+    and %r8, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %rsi
+    mov %rdi, %r8
+    imul %r15, %r8
+    mov %rdi, %rax
+    mul %r15
+    mov %rdx, %rbp
+    mov 352(%rsp), %r15
+    mov 128(%rsp), %r11
+    imul %r11, %r15
+    mov 352(%rsp), %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %r15, %rax
+    add %rdx, %rbp
+    mov %r8, %rdx
+    and %r15, %rdx
+    mov %r8, %rdi
+    or %r15, %rdi
+    mov %rax, %r15
+    not %r15
+    and %r15, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %r8
+    mov 384(%rsp), %rdi
+    mov 96(%rsp), %r11
+    imul %r11, %rdi
+    mov 384(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %rdi, %rax
+    add %rdx, %rbp
+    mov %r8, %rdx
+    and %rdi, %rdx
+    mov %r8, %r15
+    or %rdi, %r15
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %r8
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 320(%rsp)
+    mov %rsi, %rcx
+    add %rax, %rcx
+    mov %rsi, %rdx
+    and %rax, %rdx
+    mov %rsi, %rdi
+    or %rax, %rdi
+    mov %rcx, %rbx
+    not %rbx
+    and %rbx, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rcx, %rsi
+    mov %rsi, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    movabsq $17592186044415, %rcx
+    mov %rsi, %r11
+    and %rcx, %r11
+    mov %r11, 352(%rsp)
+    mov %r8, %rcx
+    add %rax, %rcx
+    mov %r8, %rdx
+    and %rax, %rdx
+    mov %r8, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %r8
+    mov %r8, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
+    movabsq $4398046511103, %rcx
+    mov %r8, %r11
+    and %rcx, %r11
+    mov %r11, 384(%rsp)
+    mov 320(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 320(%rsp)
+    mov 352(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 352(%rsp)
+    mov 320(%rsp), %r11
+    mov %r11, 416(%rsp)
+    mov 352(%rsp), %r11
+    mov %r11, 448(%rsp)
+    mov 384(%rsp), %r11
+    mov %r11, 480(%rsp)
+    mov 416(%rsp), %r8
+    mov 96(%rsp), %r11
+    imul %r11, %r8
+    mov 416(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdx, %r9
+    mov 448(%rsp), %rbx
+    mov 288(%rsp), %r11
+    imul %r11, %rbx
+    mov 448(%rsp), %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %r8, %rdx
+    and %rbx, %rdx
+    mov %r8, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %r8
+    mov 480(%rsp), %rbx
+    mov 256(%rsp), %r11
+    imul %r11, %rbx
+    mov 480(%rsp), %rax
+    mov 256(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %r8, %rdx
+    and %rbx, %rdx
+    mov %r8, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %r8
+    mov 416(%rsp), %rbx
+    mov 128(%rsp), %r11
+    imul %r11, %rbx
+    mov 416(%rsp), %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov 448(%rsp), %r15
+    mov 96(%rsp), %r11
+    imul %r11, %r15
+    mov 448(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r15, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r15, %rdx
+    mov %rbx, %rdi
+    or %r15, %rdi
+    mov %rax, %r15
+    not %r15
+    and %r15, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 480(%rsp), %rdi
+    mov 288(%rsp), %r11
+    imul %r11, %rdi
+    mov 480(%rsp), %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rdi, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rdi, %rdx
+    mov %rbx, %r15
+    or %rdi, %r15
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 416(%rsp), %rdi
+    mov 160(%rsp), %r11
+    imul %r11, %rdi
+    mov 416(%rsp), %rax
+    mov 160(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov 448(%rsp), %rsi
+    mov 128(%rsp), %r11
+    imul %r11, %rsi
+    mov 448(%rsp), %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rsi, %rax
+    add %rdx, %r15
+    mov %rdi, %rdx
+    and %rsi, %rdx
+    mov %rdi, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rdi
+    mov 480(%rsp), %rcx
+    mov 96(%rsp), %r11
+    imul %r11, %rcx
+    mov 480(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rcx, %rax
+    add %rdx, %r15
+    mov %rdi, %rdx
+    and %rcx, %rdx
+    mov %rdi, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rdi
+    mov %r8, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    movabsq $17592186044415, %rcx
+    mov %r8, %r11
+    and %rcx, %r11
+    mov %r11, 416(%rsp)
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    movabsq $17592186044415, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 448(%rsp)
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
+    movabsq $4398046511103, %rcx
+    mov %rdi, %r11
+    and %rcx, %r11
+    mov %r11, 480(%rsp)
+    mov 416(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 416(%rsp)
+    mov 448(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 448(%rsp)
+    mov 416(%rsp), %r11
+    mov %r11, 512(%rsp)
+    mov 448(%rsp), %r11
+    mov %r11, 544(%rsp)
+    mov 480(%rsp), %r11
+    mov %r11, 576(%rsp)
+    mov 512(%rsp), %r8
+    mov 96(%rsp), %r11
+    imul %r11, %r8
+    mov 512(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdx, %r9
+    mov 544(%rsp), %rbx
+    mov 288(%rsp), %r11
+    imul %r11, %rbx
+    mov 544(%rsp), %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %r8, %rdx
+    and %rbx, %rdx
+    mov %r8, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %r8
+    mov 576(%rsp), %rbx
+    mov 256(%rsp), %r11
+    imul %r11, %rbx
+    mov 576(%rsp), %rax
+    mov 256(%rsp), %r11
+    mul %r11
+    mov %r8, %rax
+    add %rbx, %rax
+    add %rdx, %r9
+    mov %r8, %rdx
+    and %rbx, %rdx
+    mov %r8, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r9
+    mov %rax, %r8
+    mov 512(%rsp), %rbx
+    mov 128(%rsp), %r11
+    imul %r11, %rbx
+    mov 512(%rsp), %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov 544(%rsp), %r15
+    mov 96(%rsp), %r11
+    imul %r11, %r15
+    mov 544(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r15, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r15, %rdx
+    mov %rbx, %rdi
+    or %r15, %rdi
+    mov %rax, %r15
+    not %r15
+    and %r15, %rdi
+    or %rdi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 576(%rsp), %rdi
+    mov 288(%rsp), %r11
+    imul %r11, %rdi
+    mov 576(%rsp), %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %rdi, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %rdi, %rdx
+    mov %rbx, %r15
+    or %rdi, %r15
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 512(%rsp), %rdi
+    mov 160(%rsp), %r11
+    imul %r11, %rdi
+    mov 512(%rsp), %rax
+    mov 160(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov 544(%rsp), %rsi
+    mov 128(%rsp), %r11
+    imul %r11, %rsi
+    mov 544(%rsp), %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rsi, %rax
+    add %rdx, %r15
+    mov %rdi, %rdx
+    and %rsi, %rdx
+    mov %rdi, %rcx
+    or %rsi, %rcx
+    mov %rax, %rsi
+    not %rsi
+    and %rsi, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rdi
+    mov 576(%rsp), %rcx
+    mov 96(%rsp), %r11
+    imul %r11, %rcx
+    mov 576(%rsp), %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rcx, %rax
+    add %rdx, %r15
+    mov %rdi, %rdx
+    and %rcx, %rdx
+    mov %rdi, %rsi
+    or %rcx, %rsi
+    mov %rax, %rcx
+    not %rcx
+    and %rcx, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rdi
+    mov %r8, %rax
+    shr $44, %rax
+    shl $20, %r9
+    or %r9, %rax
+    movabsq $17592186044415, %rcx
+    mov %r8, %r11
+    and %rcx, %r11
+    mov %r11, 512(%rsp)
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $44, %rax
+    shl $20, %rbp
+    or %rbp, %rax
+    movabsq $17592186044415, %rcx
+    mov %rbx, %r11
+    and %rcx, %r11
+    mov %r11, 544(%rsp)
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
+    movabsq $4398046511103, %rcx
+    mov %rdi, %r11
+    and %rcx, %r11
+    mov %r11, 576(%rsp)
+    mov 512(%rsp), %r11
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r11
+    mov %r11, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r11
+    mov %r11, 512(%rsp)
+    mov 544(%rsp), %r11
+    add %rax, %r11
+    mov %r11, 544(%rsp)
+    mov 128(%rsp), %rax
+    shr $34, %rax
+    mov 160(%rsp), %rcx
+    shl $10, %rcx
+    add %rcx, %rax
+    mov 96(%rsp), %r11
+    and $67108863, %r11
+    mov %r11, 608(%rsp)
+    mov 96(%rsp), %rdx
+    shr $26, %rdx
+    mov 128(%rsp), %rsi
+    shl $18, %rsi
+    or %rsi, %rdx
+    mov %rdx, %r11
+    and $67108863, %r11
+    mov %r11, 640(%rsp)
+    mov 128(%rsp), %rsi
+    shr $8, %rsi
+    mov %rsi, %r11
+    and $67108863, %r11
+    mov %r11, 672(%rsp)
+    mov %rax, %r11
+    and $67108863, %r11
+    mov %r11, 704(%rsp)
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 736(%rsp)
+    mov 352(%rsp), %r8
+    shr $34, %r8
+    mov 384(%rsp), %r9
+    shl $10, %r9
+    add %r9, %r8
+    mov 320(%rsp), %r9
+    and $67108863, %r9
+    mov 320(%rsp), %rbx
+    shr $26, %rbx
+    mov 352(%rsp), %rbp
+    shl $18, %rbp
+    or %rbp, %rbx
+    mov %rbx, %r11
+    and $67108863, %r11
+    mov %r11, 320(%rsp)
+    mov 352(%rsp), %rbp
+    shr $8, %rbp
+    mov %rbp, %r11
+    and $67108863, %r11
+    mov %r11, 352(%rsp)
+    mov %r8, %r11
+    and $67108863, %r11
+    mov %r11, 384(%rsp)
+    mov %r8, %r11
+    shr $26, %r11
+    mov %r11, 768(%rsp)
+    mov 448(%rsp), %rax
+    shr $34, %rax
+    mov 480(%rsp), %rdi
+    shl $10, %rdi
+    add %rdi, %rax
+    mov 416(%rsp), %rdi
+    and $67108863, %rdi
+    mov 416(%rsp), %rsi
+    shr $26, %rsi
+    mov 448(%rsp), %rdx
+    shl $18, %rdx
+    or %rdx, %rsi
+    and $67108863, %rsi
+    mov 448(%rsp), %rdx
+    shr $8, %rdx
+    and $67108863, %rdx
+    mov %rax, %r8
+    and $67108863, %r8
+    mov %rax, %r11
+    shr $26, %r11
+    mov %r11, 416(%rsp)
+    mov 544(%rsp), %rcx
+    shr $34, %rcx
+    mov 576(%rsp), %r15
+    shl $10, %r15
+    add %r15, %rcx
+    mov 512(%rsp), %r15
+    and $67108863, %r15
+    mov 512(%rsp), %rbp
+    shr $26, %rbp
+    mov 544(%rsp), %rax
+    shl $18, %rax
+    or %rax, %rbp
+    and $67108863, %rbp
+    mov 544(%rsp), %rax
+    shr $8, %rax
+    and $67108863, %rax
+    mov %rcx, %rbx
+    and $67108863, %rbx
+    shr $26, %rcx
+    vmovd %r15d, %xmm0
+    vpbroadcastd %xmm0, %ymm0
+    vmovd %ebp, %xmm1
+    vpbroadcastd %xmm1, %ymm1
+    vmovd %eax, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 448(%rsp)
+    vmovd %ebx, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 480(%rsp)
+    vmovd %ecx, %xmm15
+    vpbroadcastd %xmm15, %ymm15
+    vmovdqu %ymm15, 512(%rsp)
+    vmovd %r15d, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vmovd %r9d, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpunpcklqdq %ymm6, %ymm5, %ymm5
+    vmovd %edi, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 608(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vperm2i128 $32, %ymm6, %ymm5, %ymm15
+    vmovdqu %ymm15, 544(%rsp)
+    vmovd %ebp, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    mov 320(%rsp), %r11
+    vmovd %r11d, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    vpunpcklqdq %ymm7, %ymm6, %ymm6
+    vmovd %esi, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 640(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vperm2i128 $32, %ymm7, %ymm6, %ymm15
+    vmovdqu %ymm15, 320(%rsp)
+    vmovdqa %ymm15, %ymm2
+    vmovd %eax, %xmm7
+    vpbroadcastd %xmm7, %ymm7
+    mov 352(%rsp), %r11
+    vmovd %r11d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpunpcklqdq %ymm8, %ymm7, %ymm7
+    vmovd %edx, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 672(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vperm2i128 $32, %ymm8, %ymm7, %ymm15
+    vmovdqu %ymm15, 352(%rsp)
+    vmovdqa %ymm15, %ymm3
+    vmovd %ebx, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    mov 384(%rsp), %r11
+    vmovd %r11d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    vpunpcklqdq %ymm9, %ymm8, %ymm8
+    vmovd %r8d, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 704(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    vperm2i128 $32, %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 384(%rsp)
+    vmovdqa %ymm15, %ymm4
+    vmovd %ecx, %xmm9
+    vpbroadcastd %xmm9, %ymm9
+    mov 768(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpunpcklqdq %ymm10, %ymm9, %ymm9
+    mov 416(%rsp), %r11
+    vmovd %r11d, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    mov 736(%rsp), %r11
+    vmovd %r11d, %xmm11
+    vpbroadcastd %xmm11, %ymm11
+    vpunpcklqdq %ymm11, %ymm10, %ymm10
+    vperm2i128 $32, %ymm10, %ymm9, %ymm15
+    vmovdqu %ymm15, 416(%rsp)
+    vmovdqa %ymm15, %ymm5
+    vpsllq $2, %ymm1, %ymm10
+    vpaddq %ymm10, %ymm1, %ymm15
+    vmovdqu %ymm15, 576(%rsp)
+    vmovdqu 448(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm11
+    vmovdqu 448(%rsp), %ymm15
+    vpaddq %ymm11, %ymm15, %ymm14
+    vmovdqu %ymm14, 608(%rsp)
+    vmovdqu 480(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm12
+    vmovdqu 480(%rsp), %ymm15
+    vpaddq %ymm12, %ymm15, %ymm12
+    vmovdqu 512(%rsp), %ymm15
+    vpsllq $2, %ymm15, %ymm13
+    vmovdqu 512(%rsp), %ymm15
+    vpaddq %ymm13, %ymm15, %ymm13
+    vpsllq $2, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm2, %ymm15
+    vmovdqu %ymm15, 640(%rsp)
+    vpsllq $2, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm3, %ymm15
+    vmovdqu %ymm15, 672(%rsp)
+    vpsllq $2, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 704(%rsp)
+    vpsllq $2, %ymm5, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm15
+    vmovdqu %ymm15, 736(%rsp)
+    vmovdqa NVOL_K26(%rip), %ymm7
+    vmovdqa NVOL_K27(%rip), %ymm9
+    mov $1, %eax
+    shl $24, %eax
+    vmovd %eax, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm7, %ymm5, %ymm15
+    vmovdqu %ymm15, 768(%rsp)
+    mov %r13, %rax
+    shr $34, %rax
+    shl $10, %r14
+    add %r14, %rax
+    mov %r12, %rcx
+    and $67108863, %rcx
+    shr $26, %r12
+    mov %r13, %rdx
+    shl $18, %rdx
+    or %rdx, %r12
+    and $67108863, %r12
+    shr $8, %r13
+    and $67108863, %r13
+    mov %rax, %rdx
+    and $67108863, %rdx
+    shr $26, %rax
+    vmovd %ecx, %xmm6
+    vpbroadcastd %xmm6, %ymm6
+    vpand %ymm9, %ymm6, %ymm15
+    vmovdqu %ymm15, 800(%rsp)
+    vmovd %r12d, %xmm8
+    vpbroadcastd %xmm8, %ymm8
+    vpand %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 832(%rsp)
+    vmovd %r13d, %xmm4
+    vpbroadcastd %xmm4, %ymm4
+    vpand %ymm9, %ymm4, %ymm15
+    vmovdqu %ymm15, 864(%rsp)
+    vmovd %edx, %xmm5
+    vpbroadcastd %xmm5, %ymm5
+    vpand %ymm9, %ymm5, %ymm15
+    vmovdqu %ymm15, 896(%rsp)
+    vmovd %eax, %xmm10
+    vpbroadcastd %xmm10, %ymm10
+    vpand %ymm9, %ymm10, %ymm15
+    vmovdqu %ymm15, 928(%rsp)
+    mov 64(%rsp), %r11
+    cmp $128, %r11
+    {disp32} jb .Lnvol_secretbox_verify_avx2.L9
+    .byte 15, 31, 68, 0, 0
+.Lnvol_secretbox_verify_avx2.L8:
+    mov 32(%rsp), %r11
+    vmovdqu (%r11), %ymm10
+    mov 32(%rsp), %r11
+    vmovdqu 32(%r11), %ymm3
+    vpunpcklqdq %ymm3, %ymm10, %ymm8
+    vpunpckhqdq %ymm3, %ymm10, %ymm3
+    vmovdqu 800(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm10
+    vmovdqu 832(%rsp), %ymm15
+    vpaddq %ymm10, %ymm15, %ymm10
+    vpsrlq $26, %ymm10, %ymm4
+    vmovdqu 864(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 896(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm9
+    vmovdqu 928(%rsp), %ymm15
+    vpaddq %ymm9, %ymm15, %ymm9
+    vpsrlq $26, %ymm9, %ymm11
+    vmovdqu 800(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm2
+    vpsllq $2, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm11, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vpsrlq $26, %ymm2, %ymm6
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm8, %ymm11
+    vpaddq %ymm11, %ymm2, %ymm2
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm6, %ymm10, %ymm6
+    vpsrlq $26, %ymm8, %ymm10
+    vpand %ymm7, %ymm10, %ymm10
+    vpaddq %ymm10, %ymm6, %ymm6
+    vpand %ymm7, %ymm4, %ymm4
+    vpsrlq $52, %ymm8, %ymm8
+    vpsllq $12, %ymm3, %ymm10
+    vpor %ymm10, %ymm8, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm4, %ymm4
+    vpand %ymm7, %ymm5, %ymm5
+    vpsrlq $14, %ymm3, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm5, %ymm5
+    vpand %ymm7, %ymm9, %ymm8
+    vpsrlq $40, %ymm3, %ymm3
+    vmovdqu 768(%rsp), %ymm15
+    vpor %ymm15, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm8, %ymm3
+    vpmuludq %ymm0, %ymm2, %ymm8
+    vpmuludq %ymm13, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 608(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 576(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 800(%rsp)
+    vpmuludq %ymm1, %ymm2, %ymm8
+    vpmuludq %ymm0, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vmovdqu 608(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 832(%rsp)
+    vmovdqu 448(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vpmuludq %ymm1, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm12, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 864(%rsp)
+    vmovdqu 480(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm8
+    vmovdqu 448(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm1, %ymm4, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm0, %ymm5, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm8
+    vpmuludq %ymm13, %ymm3, %ymm9
+    vpaddq %ymm9, %ymm8, %ymm15
+    vmovdqu %ymm15, 896(%rsp)
+    vmovdqu 512(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vmovdqu 480(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm2, %ymm2
+    vmovdqu 448(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm1, %ymm5, %ymm4
+    vpaddq %ymm4, %ymm2, %ymm2
+    vpmuludq %ymm0, %ymm3, %ymm3
+    vpaddq %ymm3, %ymm2, %ymm15
+    vmovdqu %ymm15, 928(%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    cmp $128, %r11
+    {disp32} jae .Lnvol_secretbox_verify_avx2.L8
+.Lnvol_secretbox_verify_avx2.L9:
+    mov 32(%rsp), %r11
+    vmovdqu (%r11), %ymm0
+    mov 32(%rsp), %r11
+    vmovdqu 32(%r11), %ymm1
+    vpunpcklqdq %ymm1, %ymm0, %ymm2
+    vpunpckhqdq %ymm1, %ymm0, %ymm0
+    vmovdqu 800(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm1
+    vmovdqu 832(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm3
+    vmovdqu 864(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 896(%rsp), %ymm15
+    vpaddq %ymm4, %ymm15, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vmovdqu 928(%rsp), %ymm15
+    vpaddq %ymm5, %ymm15, %ymm5
+    vpsrlq $26, %ymm5, %ymm6
+    vmovdqu 800(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm8
+    vpsllq $2, %ymm6, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpaddq %ymm6, %ymm8, %ymm6
+    vpsrlq $26, %ymm6, %ymm8
+    vpand %ymm7, %ymm6, %ymm6
+    vpand %ymm7, %ymm2, %ymm9
+    vpaddq %ymm9, %ymm6, %ymm6
+    vpand %ymm7, %ymm1, %ymm1
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpsrlq $26, %ymm2, %ymm8
+    vpand %ymm7, %ymm8, %ymm8
+    vpaddq %ymm8, %ymm1, %ymm1
+    vpand %ymm7, %ymm3, %ymm3
+    vpsrlq $52, %ymm2, %ymm2
+    vpsllq $12, %ymm0, %ymm8
+    vpor %ymm8, %ymm2, %ymm2
+    vpand %ymm7, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm3, %ymm2
+    vpand %ymm7, %ymm4, %ymm3
+    vpsrlq $14, %ymm0, %ymm4
+    vpand %ymm7, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm3, %ymm3
+    vpand %ymm7, %ymm5, %ymm4
+    vpsrlq $40, %ymm0, %ymm0
+    vmovdqu 768(%rsp), %ymm15
+    vpor %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm4, %ymm0
+    vmovdqu 544(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 736(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 704(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 672(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 640(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 800(%rsp)
+    vmovdqu 320(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 544(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 736(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 704(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 672(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 832(%rsp)
+    vmovdqu 352(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 320(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 544(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 736(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 704(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 864(%rsp)
+    vmovdqu 384(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 352(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 320(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 544(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm4
+    vmovdqu 736(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm5
+    vpaddq %ymm5, %ymm4, %ymm15
+    vmovdqu %ymm15, 896(%rsp)
+    vmovdqu 416(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm6, %ymm4
+    vmovdqu 384(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm1, %ymm1
+    vpaddq %ymm1, %ymm4, %ymm1
+    vmovdqu 352(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm2, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 320(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm3, %ymm2
+    vpaddq %ymm2, %ymm1, %ymm1
+    vmovdqu 544(%rsp), %ymm15
+    vpmuludq %ymm15, %ymm0, %ymm0
+    vpaddq %ymm0, %ymm1, %ymm15
+    vmovdqu %ymm15, 928(%rsp)
+    mov 32(%rsp), %r11
+    lea 64(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -64(%r11), %r11
+    mov %r11, 64(%rsp)
+    vmovdqu 800(%rsp), %ymm15
+    vpsrlq $26, %ymm15, %ymm0
+    vmovdqu 832(%rsp), %ymm15
+    vpaddq %ymm0, %ymm15, %ymm0
+    vpsrlq $26, %ymm0, %ymm1
+    vmovdqu 864(%rsp), %ymm15
+    vpaddq %ymm1, %ymm15, %ymm1
+    vpsrlq $26, %ymm1, %ymm2
+    vmovdqu 896(%rsp), %ymm15
+    vpaddq %ymm2, %ymm15, %ymm2
+    vpsrlq $26, %ymm2, %ymm3
+    vmovdqu 928(%rsp), %ymm15
+    vpaddq %ymm3, %ymm15, %ymm3
+    vpsrlq $26, %ymm3, %ymm4
+    vmovdqu 800(%rsp), %ymm15
+    vpand %ymm7, %ymm15, %ymm5
+    vpsllq $2, %ymm4, %ymm6
+    vpaddq %ymm6, %ymm4, %ymm4
+    vpaddq %ymm4, %ymm5, %ymm4
+    vpsrlq $26, %ymm4, %ymm5
+    vpand %ymm7, %ymm4, %ymm4
+    vpand %ymm7, %ymm0, %ymm0
+    vpaddq %ymm5, %ymm0, %ymm0
+    vpand %ymm7, %ymm1, %ymm1
+    vpand %ymm7, %ymm2, %ymm2
+    vpand %ymm7, %ymm3, %ymm3
+    vmovq %xmm4, %rax
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm5
+    vmovq %xmm5, %rcx
+    add %rcx, %rax
+    vextracti128 $1, %ymm4, %xmm4
+    vpextrq $1, %xmm4, %rcx
+    add %rcx, %rax
+    vmovq %xmm0, %rcx
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm4
+    vmovq %xmm4, %rdx
+    add %rdx, %rcx
+    vextracti128 $1, %ymm0, %xmm0
+    vpextrq $1, %xmm0, %rdx
+    add %rdx, %rcx
+    vmovq %xmm1, %rdx
+    vpextrq $1, %xmm1, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vmovq %xmm0, %rsi
+    add %rsi, %rdx
+    vextracti128 $1, %ymm1, %xmm0
+    vpextrq $1, %xmm0, %rsi
+    add %rsi, %rdx
+    vmovq %xmm2, %rsi
+    vpextrq $1, %xmm2, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vmovq %xmm0, %rdi
+    add %rdi, %rsi
+    vextracti128 $1, %ymm2, %xmm0
+    vpextrq $1, %xmm0, %rdi
+    add %rdi, %rsi
+    vmovq %xmm3, %rdi
+    vpextrq $1, %xmm3, %r8
+    add %r8, %rdi
+    vextracti128 $1, %ymm3, %xmm0
+    vmovq %xmm0, %r8
+    add %r8, %rdi
+    vextracti128 $1, %ymm3, %xmm0
+    vpextrq $1, %xmm0, %r8
+    add %r8, %rdi
+    mov %rax, %r8
+    shr $26, %r8
+    and $67108863, %rax
+    add %r8, %rcx
+    mov %rcx, %r8
+    shr $26, %r8
+    and $67108863, %rcx
+    add %r8, %rdx
+    mov %rdx, %r8
+    shr $26, %r8
+    and $67108863, %rdx
+    add %r8, %rsi
+    mov %rsi, %r8
+    shr $26, %r8
+    and $67108863, %rsi
+    add %r8, %rdi
+    mov %rdi, %r8
+    shr $26, %r8
+    and $67108863, %rdi
+    mov %r8, %r9
+    mov $5, %ebx
+    imul %rbx, %r9
+    add %r9, %rax
+    mov %rax, %r8
+    shr $26, %r8
+    and $67108863, %rax
+    add %r8, %rcx
+    shl $26, %rcx
+    lea (%rax,%rcx), %r12
+    mov %r12, %rax
+    shr $44, %rax
+    shl $8, %rdx
+    lea (%rax,%rdx), %rax
+    shl $34, %rsi
+    lea (%rax,%rsi), %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rax, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    shr $44, %rax
+    shl $16, %rdi
+    lea (%rax,%rdi), %r14
+.Lnvol_secretbox_verify_avx2.L6:
+    cmp $16, %r11
+    {disp32} jb .Lnvol_secretbox_verify_avx2.L11
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_secretbox_verify_avx2.L10:
+    mov 32(%rsp), %r11
+    mov (%r11), %rax
+    mov 32(%rsp), %r11
+    mov 8(%r11), %rcx
+    mov %rax, %rdx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rdx
+    add %rdx, %r12
+    shr $44, %rax
+    mov %rcx, %rdx
+    shl $20, %rdx
+    or %rdx, %rax
+    movabsq $17592186044415, %rdx
+    and %rdx, %rax
+    add %rax, %r13
+    shr $24, %rcx
+    movabsq $4398046511103, %rax
+    and %rax, %rcx
+    mov $1, %eax
+    shl $40, %rax
+    or %rax, %rcx
+    add %rcx, %r14
+    mov %r12, %rcx
+    mov 96(%rsp), %r11
+    imul %r11, %rcx
+    mov %r12, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdx, %rsi
+    mov %r13, %rdi
+    mov 288(%rsp), %r11
+    imul %r11, %rdi
+    mov %r13, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r14, %rdi
+    mov 256(%rsp), %r11
+    imul %r11, %rdi
+    mov %r14, %rax
+    mov 256(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r12, %rdi
+    mov 128(%rsp), %r11
+    imul %r11, %rdi
+    mov %r12, %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %rdx, %r8
+    mov %r13, %r9
+    mov 96(%rsp), %r11
+    imul %r11, %r9
+    mov %r13, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r14, %r9
+    mov 288(%rsp), %r11
+    imul %r11, %r9
+    mov %r14, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r12, %r9
+    mov 160(%rsp), %r11
+    imul %r11, %r9
+    mov %r12, %rax
+    mov 160(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbx
+    mov %r13, %rbp
+    mov 128(%rsp), %r11
+    imul %r11, %rbp
+    mov %r13, %rax
+    mov 128(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %r14, %rbp
+    mov 96(%rsp), %r11
+    imul %r11, %rbp
+    mov %r14, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    mov %r9, %rcx
+    add %rax, %rcx
+    mov %r9, %rdx
+    and %rax, %rdx
+    mov %r9, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rcx, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    shl $22, %rbx
+    or %rbx, %rax
+    mov %r9, %r14
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov 32(%rsp), %r11
+    lea 16(%r11), %r11
+    mov %r11, 32(%rsp)
+    mov 64(%rsp), %r11
+    lea -16(%r11), %r11
+    mov %r11, 64(%rsp)
+    cmp $16, %r11
+    {disp32} jae .Lnvol_secretbox_verify_avx2.L10
+.Lnvol_secretbox_verify_avx2.L11:
+    cmp $0, %r11
+    {disp32} jbe .Lnvol_secretbox_verify_avx2.L12
+    mov 96(%rsp), %rbx
+    mov 128(%rsp), %r15
+    mov 160(%rsp), %rbp
+    mov 256(%rsp), %r9
+    mov 288(%rsp), %r8
+    xor %eax, %eax
+    xor %edx, %edx
+    xor %esi, %esi
+    cmp %r11, %rsi
+    {disp8} jae .Lnvol_secretbox_verify_avx2.L15
+.Lnvol_secretbox_verify_avx2.L14:
+    mov 32(%rsp), %r11
+    movzbl (%r11,%rsi), %edi
+    cmp $8, %rsi
+    {disp8} jae .Lnvol_secretbox_verify_avx2.L16
+    mov %rsi, %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rax
+    {disp8} jmp .Lnvol_secretbox_verify_avx2.L17
+.Lnvol_secretbox_verify_avx2.L16:
+    lea -8(%rsi), %rcx
+    shl $3, %rcx
+    shl %cl, %rdi
+    or %rdi, %rdx
+.Lnvol_secretbox_verify_avx2.L17:
+    lea 1(%rsi), %rsi
+    mov 64(%rsp), %r11
+    cmp %r11, %rsi
+    {disp8} jb .Lnvol_secretbox_verify_avx2.L14
+.Lnvol_secretbox_verify_avx2.L15:
+    mov 64(%rsp), %r11
+    cmp $8, %r11
+    {disp8} jae .Lnvol_secretbox_verify_avx2.L18
+    mov $1, %esi
+    mov 64(%rsp), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rax
+    {disp8} jmp .Lnvol_secretbox_verify_avx2.L19
+.Lnvol_secretbox_verify_avx2.L18:
+    mov $1, %esi
+    mov 64(%rsp), %r11
+    lea -8(%r11), %rcx
+    shl $3, %rcx
+    shl %cl, %rsi
+    or %rsi, %rdx
+.Lnvol_secretbox_verify_avx2.L19:
+    mov %rax, %rcx
+    movabsq $17592186044415, %rsi
+    and %rsi, %rcx
+    add %rcx, %r12
+    shr $44, %rax
+    mov %rdx, %rcx
+    shl $20, %rcx
+    or %rcx, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %rax
+    add %rax, %r13
+    shr $24, %rdx
+    movabsq $4398046511103, %rax
+    and %rax, %rdx
+    xor %eax, %eax
+    shl $40, %rax
+    or %rax, %rdx
+    add %rdx, %r14
+    mov %r12, %rcx
+    imul %rbx, %rcx
+    mov %r12, %rax
+    mul %rbx
+    mov %rdx, %rsi
+    mov %r13, %rdi
+    imul %r8, %rdi
+    mov %r13, %rax
+    mul %r8
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r14, %rdi
+    imul %r9, %rdi
+    mov %r14, %rax
+    mul %r9
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov %r12, %rdi
+    imul %r15, %rdi
+    mov %r12, %rax
+    mul %r15
+    mov %rdx, %r8
+    mov %r13, %r9
+    imul %rbx, %r9
+    mov %r13, %rax
+    mul %rbx
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r14, %r9
+    mov 288(%rsp), %r11
+    imul %r11, %r9
+    mov %r14, %rax
+    mov 288(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %r9, %rdx
+    mov %rdi, %rbx
+    or %r9, %rbx
+    mov %rax, %r9
+    not %r9
+    and %r9, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
+    mov %r12, %r9
+    imul %rbp, %r9
+    mov %r12, %rax
+    mul %rbp
+    mov %rdx, %rbx
+    mov %r13, %rbp
+    imul %r15, %rbp
+    mov %r13, %rax
+    mul %r15
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %r14, %rbp
+    mov 96(%rsp), %r11
+    imul %r11, %rbp
+    mov %r14, %rax
+    mov 96(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rbp, %rax
+    add %rdx, %rbx
+    mov %r9, %rdx
+    and %rbp, %rdx
+    mov %r9, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %r9
+    mov %rcx, %rax
+    shr $44, %rax
+    shl $20, %rsi
+    or %rsi, %rax
+    mov %rcx, %r12
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    mov %rdi, %rcx
+    add %rax, %rcx
+    mov %rdi, %rdx
+    and %rax, %rdx
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r13
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    mov %r9, %rcx
+    add %rax, %rcx
+    mov %r9, %rdx
+    and %rax, %rdx
+    mov %r9, %rsi
+    or %rax, %rsi
+    mov %rcx, %rdi
+    not %rdi
+    and %rdi, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rcx, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    shl $22, %rbx
+    or %rbx, %rax
+    mov %r9, %r14
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+.Lnvol_secretbox_verify_avx2.L12:
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r14, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r14, %rax
+    shr $42, %rax
+    movabsq $4398046511103, %rcx
+    and %rcx, %r14
+    mov %rax, %rcx
+    mov $5, %edx
+    imul %rdx, %rcx
+    add %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r12
+    add %rax, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r13
+    add %rax, %r14
+    mov %r12, %rax
+    add $5, %rax
+    mov %r13, %rcx
+    mov %rax, %rdx
+    shr $44, %rdx
+    add %rdx, %rcx
+    mov %r14, %rdx
+    mov %rcx, %rsi
+    shr $44, %rsi
+    add %rsi, %rdx
+    movabsq $4398046511104, %rsi
+    sub %rsi, %rdx
+    mov %rdx, %rsi
+    shr $63, %rsi
+    sub $1, %rsi
+    mov %rsi, %rdi
+    not %rdi
+    and %rdi, %r12
+    movabsq $17592186044415, %r8
+    and %r8, %rax
+    and %rsi, %rax
+    or %rax, %r12
+    and %rdi, %r13
+    movabsq $17592186044415, %rax
+    and %rax, %rcx
+    and %rsi, %rcx
+    or %rcx, %r13
+    and %rdi, %r14
+    and %rsi, %rdx
+    or %rdx, %r14
+    mov %r13, %rax
+    shl $44, %rax
+    or %rax, %r12
+    shr $20, %r13
+    shl $24, %r14
+    or %r14, %r13
+    mov %r12, %rax
+    mov 192(%rsp), %r11
+    add %r11, %rax
+    mov 224(%rsp), %r11
+    add %r11, %r13
+    mov %r12, %rcx
+    mov 192(%rsp), %r11
+    and %r11, %rcx
+    mov 192(%rsp), %r11
+    or %r11, %r12
+    mov %rax, %rdx
+    not %rdx
+    and %rdx, %r12
+    or %r12, %rcx
+    shr $63, %rcx
+    add %rcx, %r13
+    mov (%rsp), %r11
+    mov (%r11), %rcx
+    xor %rcx, %rax
+    mov (%rsp), %r11
+    mov 8(%r11), %rcx
+    xor %rcx, %r13
+    or %r13, %rax
+    mov %rax, %rcx
+    xor %edx, %edx
+    sub %rax, %rdx
+    or %rdx, %rcx
+    shr $63, %rcx
+    xor $1, %rcx
+    mov %rcx, %rax
+    vzeroupper
+    add $968, %rsp
+.cfi_def_cfa_offset 56
+    pop %r15
+.cfi_def_cfa_offset 48
+    pop %r14
+.cfi_def_cfa_offset 40
+    pop %r13
+.cfi_def_cfa_offset 32
+    pop %r12
+.cfi_def_cfa_offset 24
+    pop %rbp
+.cfi_def_cfa_offset 16
+    pop %rbx
+.cfi_def_cfa_offset 8
+    ret
+.cfi_endproc
+.size nvol_secretbox_verify_avx2, .-nvol_secretbox_verify_avx2
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_secretbox_verify_core
+.type nvol_secretbox_verify_core, @function
+nvol_secretbox_verify_core:
+L.nvol_secretbox_verify_core:
+.cfi_startproc
+    jmp *L.nvol_secretbox_verify_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_verify_core, .-nvol_secretbox_verify_core
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_secretbox_verify_core_resolve
+.type nvol_secretbox_verify_core_resolve, @function
+.hidden nvol_secretbox_verify_core_resolve
+nvol_secretbox_verify_core_resolve:
+L.nvol_secretbox_verify_core_resolve:
+.cfi_startproc
+    push %rdi
+.cfi_def_cfa_offset 16
+.cfi_offset %rdi, -16
+    push %rsi
+.cfi_def_cfa_offset 24
+.cfi_offset %rsi, -24
+    push %rdx
+.cfi_def_cfa_offset 32
+.cfi_offset %rdx, -32
+    push %rcx
+.cfi_def_cfa_offset 40
+.cfi_offset %rcx, -40
+    push %r8
+.cfi_def_cfa_offset 48
+.cfi_offset %r8, -48
+    push %r9
+.cfi_def_cfa_offset 56
+.cfi_offset %r9, -56
+    sub $8, %rsp
+.cfi_def_cfa_offset 64
+    call nvol_cpu_avx2@PLT
+    test %eax, %eax
+    {disp8} jne .Lnvol_secretbox_verify_core_resolve.T0
+    lea L.nvol_secretbox_verify_scalar(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_verify_core_resolve.done
+.Lnvol_secretbox_verify_core_resolve.T0:
+    lea L.nvol_secretbox_verify_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_secretbox_verify_core_resolve.done
+.Lnvol_secretbox_verify_core_resolve.done:
+    mov %rax, L.nvol_secretbox_verify_core_ptr(%rip)
+    add $8, %rsp
+.cfi_def_cfa_offset 56
+    pop %r9
+.cfi_def_cfa_offset 48
+    pop %r8
+.cfi_def_cfa_offset 40
+    pop %rcx
+.cfi_def_cfa_offset 32
+    pop %rdx
+.cfi_def_cfa_offset 24
+    pop %rsi
+.cfi_def_cfa_offset 16
+    pop %rdi
+.cfi_def_cfa_offset 8
+    jmp *L.nvol_secretbox_verify_core_ptr(%rip)
+.cfi_endproc
+.size nvol_secretbox_verify_core_resolve, .-nvol_secretbox_verify_core_resolve
+
+.globl nvol_secretbox_verify
+.type nvol_secretbox_verify, @function
+nvol_secretbox_verify:
+L.nvol_secretbox_verify:
+.cfi_startproc
+    jmp *L.nvol_secretbox_verify_core_ptr(%rip)
+    ret
+.cfi_endproc
+.size nvol_secretbox_verify, .-nvol_secretbox_verify
 
 .p2align 3
 nvol_fntbl_teddy:

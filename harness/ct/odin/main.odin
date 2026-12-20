@@ -150,6 +150,36 @@ main :: proc() {
 		nvol_ct_public(&ssub[0], 32)
 		nvol_ct_public(&m[0], N)
 	}
+	// XSalsa20-Poly1305: driver.c's cases (seal, verify and open back; a changed tag refused
+	// with zeros)
+	for n in ([]int{0, 1, 31, 32, 33, 255, 300, 1031}) {
+		for i in 0 ..< 32 { key[i] = rnd() }
+		for i in 0 ..< 24 { nonce[i] = rnd() }
+		for i in 0 ..< n { m[i] = rnd() }
+		N := uint(n)
+		stag: [16]u8
+		nvol_ct_secret(&key[0], 32)
+		nvol_ct_secret(&m[0], N)
+		nvol.nvol_secretbox_detached(raw_data(c[:]), raw_data(stag[:]), raw_data(m[:]), N, raw_data(nonce[:]), raw_data(key[:]))
+		nvol_ct_public(&c[0], N)
+		nvol_ct_public(&stag[0], 16)
+		for bad in 0 ..< 2 {
+			if bad == 1 { stag[9] ~= 1 }
+			v := nvol.nvol_secretbox_verify(raw_data(stag[:]), raw_data(c[:]), N, raw_data(nonce[:]), raw_data(key[:]))
+			r := nvol.nvol_secretbox_open_detached(raw_data(d[:]), raw_data(c[:]), raw_data(stag[:]), N, raw_data(nonce[:]), raw_data(key[:]))
+			nvol_ct_public(&v, 4)
+			nvol_ct_public(&r, 4)
+			nvol_ct_public(&d[0], N)
+			nvol_ct_public(&m[0], N)
+			zero := true
+			for i in 0 ..< n { zero &&= d[i] == 0 }
+			ok := bad == 1 ? (v == 0 && r == 1 && zero) : (v == 1 && r == 0 && string(d[:n]) == string(m[:n]))
+			if !ok { failures += 1; fmt.eprintln("FAIL secretbox n=", n, "bad=", bad, "v=", v, "r=", r) }
+			nvol_ct_secret(&m[0], N)
+		}
+		nvol_ct_public(&key[0], 32)
+		nvol_ct_public(&m[0], N)
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {
