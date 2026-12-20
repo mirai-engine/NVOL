@@ -1,5 +1,6 @@
 // C++ smoke test for the generated header-only nvol.hpp
 #include "../../generated/cpp/nvol.hpp"
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <string>
@@ -63,6 +64,22 @@ static void chacha() {
 }
 
 // Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
+// HChaCha20 (draft-irtf-cfrg-xchacha 2.2): 20 rounds, no final addition, words 0-3 and 12-15
+static void ref_hchacha(std::uint32_t out[8], const std::uint8_t *key, const std::uint8_t *n16) {
+    std::uint32_t x[16] = {0x61707865, 0x3320646E, 0x79622D32, 0x6B206574};
+    for (int i = 0; i < 8; i++) x[4 + i] = word(key + 4 * i);
+    for (int i = 0; i < 4; i++) x[12 + i] = word(n16 + 4 * i);
+    auto qr = [&](int a, int b, int c, int d) {
+        x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 16); x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 12);
+        x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 8); x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 7);
+    };
+    for (int r = 0; r < 20; r += 2) {
+        qr(0, 4, 8, 12); qr(1, 5, 9, 13); qr(2, 6, 10, 14); qr(3, 7, 11, 15);
+        qr(0, 5, 10, 15); qr(1, 6, 11, 12); qr(2, 7, 8, 13); qr(3, 4, 9, 14);
+    }
+    for (int i = 0; i < 4; i++) { out[i] = x[i]; out[4 + i] = x[12 + i]; }
+}
+
 static void ref_poly1305(std::uint8_t tag[16], const std::uint8_t *key, const std::uint8_t *m, std::size_t n) {
     const std::uint64_t M = 0x3ffffff;
     auto w = [](const std::uint8_t *b) { return std::uint64_t(word(b)); };
@@ -127,8 +144,9 @@ static void poly1305() {
     }
 }
 
-// ChaCha20-Poly1305 (RFC 8439 2.8) against the references above; XChaCha20-Poly1305 by its round
-// trip; for both, a changed tag is refused with the output zeroed
+// ChaCha20-Poly1305 (RFC 8439 2.8) and XChaCha20-Poly1305 (its HChaCha20 subkey, then the same
+// with nonce 0 || nonce[16..24)) against the references above; a changed tag is refused with
+// the output zeroed
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -143,12 +161,16 @@ static void aead() {
             for (std::size_t i = 0; i < n; i++) m[i] = rnd();
             if (x) nvol_xchacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
             else nvol_chacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
-            if (!x) {
-                std::uint32_t k[8];
-                for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+            {
+                std::uint32_t k[8], w13, w14, w15;
+                if (x) { ref_hchacha(k, key, nonce); w13 = 0; w14 = word(nonce + 16); w15 = word(nonce + 20); }
+                else {
+                    for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+                    w13 = word(nonce); w14 = word(nonce + 4); w15 = word(nonce + 8);
+                }
                 std::vector<std::uint8_t> mm(m.begin(), m.begin() + n), z(32, 0);
-                auto want = ref_xor(mm, k, 1, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
-                auto otk = ref_xor(z, k, 0, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
+                auto want = ref_xor(mm, k, 1, w13, w14, w15, false, 20);
+                auto otk = ref_xor(z, k, 0, w13, w14, w15, false, 20);
                 for (std::size_t i = 0; i < n; i++) assert(c[i] == want[i]);
                 std::vector<std::uint8_t> mac(ad);
                 mac.resize((mac.size() + 15) / 16 * 16, 0);
@@ -174,10 +196,53 @@ static void aead() {
     }
 }
 
-int main() {
+// byte sets against a plain search (audit A24: the header's byteset was never run)
+static void byteset() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x9E3779B97F4A7C15u;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    auto in = [](const std::uint8_t *s, std::size_t n, std::uint8_t b) {
+        for (std::size_t i = 0; i < n; i++) if (s[i] == b) return true;
+        return false;
+    };
+    for (int round = 0; round < 400; round++) {
+        std::uint8_t s1[5], s2[3];
+        for (auto &b : s1) b = rnd() & 0x3F;
+        for (auto &b : s2) b = rnd() & 0x3F;
+        std::size_t len = rnd() + (round % 7) * 50, i1 = rnd() % 4, i2 = rnd() % 4;
+        std::vector<std::uint8_t> hay(len + 64);
+        for (auto &b : hay) b = 0x40 | (rnd() & 0x3F);
+        for (int k = 0; k < round % 4; k++) if (len) hay[rnd() % len] = s1[rnd() % 5];
+        for (int k = 0; k < round % 3; k++) if (len) hay[rnd() % len] = s2[rnd() % 3];
+        std::uint8_t cls[NVOL_BYTESET_CLASS_BYTES], pst[NVOL_BYTESET_PAIR_BYTES];
+        nvol_byteset_init(s1, 5, cls);
+        nvol_byteset_pair_init(s1, 5, s2, 3, i1, i2, pst);
+        const std::uint8_t *a = hay.data(), *e = a + len;
+        std::size_t w1 = len, w2 = len;
+        for (std::size_t i = 0; i < len; i++) if (in(s1, 5, hay[i])) { w1 = i; break; }
+        for (std::size_t p = 0; p + std::max(i1, i2) < len; p++)
+            if (in(s1, 5, hay[p + i1]) && in(s2, 3, hay[p + i2])) { w2 = p; break; }
+        const std::uint8_t *r1 = nvol_find_byteset_raw(cls, a, e), *r2 = nvol_find_byteset_pair_raw(pst, a, e);
+        assert((r1 ? std::size_t(r1 - a) : len) == w1);
+        assert((r2 ? std::size_t(r2 - a) : len) == w2);
+    }
+}
+
+static void all() {
     chacha();
     poly1305();
     aead();
+    byteset();
+}
+
+int main() {
+#if defined(NVOL_TESTING) && (defined(__x86_64__) || defined(_M_X64))
+    // every x86 path through the header's test hook: SSE2, SSSE3, AVX2, SSE4.2 (audit A24)
+    for (int hook : {3, 0, 1, 2}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
+    nvol::raw::nvol_test_set_avx2(-1);
+#else
+    all();
+#endif
     std::string s(10000, 'a'); s[7777] = 'z'; s[9000] = '\n';
     std::span<const std::uint8_t> h(reinterpret_cast<const std::uint8_t*>(s.data()), s.size());
     assert(nvol::memchr('z', h) == 7777u);

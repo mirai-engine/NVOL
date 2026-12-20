@@ -186,7 +186,7 @@ cpp_header() {
 int main() { return 0; }'
     echo "$tu" | "$CXX" -x c++ -std=c++17 -Wall -Wextra -Werror -I"$ROOT/generated/cpp" -fsyntax-only - &&
     echo "$tu" | "$CXX" -x c++ -std=c++20 -Wall -Wextra -Werror -I"$ROOT/generated/cpp" -fsyntax-only - &&
-    "$CXX" -std=c++20 -O2 -Wall -Wextra -Werror "$ROOT/harness/cpp/smoke.cpp" -o "$LOG/smoke.exe" &&
+    "$CXX" -std=c++20 -O2 -Wall -Wextra -Werror -DNVOL_TESTING "$ROOT/harness/cpp/smoke.cpp" -o "$LOG/smoke.exe" &&
     "$LOG/smoke.exe" &&
     cpp_two_units
 }
@@ -221,7 +221,8 @@ linux_sh() {
 }
 cpp_a64() { need_qemu && linux_sh "$ROOT/harness/cpp/run-aarch64.sh"; }
 
-rust_native() { (cd "$ROOT/harness/rust" && cargo test --release); }
+# --cfg nvol_testing: the test hook, so every x86 path runs (audit A24)
+rust_native() { (cd "$ROOT/harness/rust" && RUSTFLAGS="${RUSTFLAGS:-} --cfg nvol_testing" cargo test --release); }
 
 need_qemu() {
     if [ -z "${QEMU:-}" ]; then echo "no qemu-aarch64 and no WSL (set QEMU)"; return 1; fi

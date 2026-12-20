@@ -6,6 +6,7 @@
 // SSE2 core; the other families need SSSE3 there).
 package tests
 
+import "base:intrinsics"
 import "core:fmt"
 import "core:os"
 import nvol "nvol:odin"
@@ -272,6 +273,26 @@ byteset_tests :: proc() {
 		check(pos(nvol.nvol_find_byteset_pair_raw(&pst[0], a, e), a) == w2, "byteset pair", s1[:], s2[:], i1, i2, ln)
 		check(pos(nvol.nvol_find_not_byteset_raw(&cls[0], na, ne), na) == wn, "byteset not", s1[:], ln, off)
 
+		// pair_mask (ugrep's entry point) and the visitor kernel, Odin's ^Visitor (audit A24)
+		mout: [16]u8
+		mb := nvol.nvol_find_byteset_pair_mask_raw(&pst[0], a, e, &mout[0])
+		if w2 < 0 {
+			check(mb == nil, "byteset pair_mask none", s1[:], s2[:], ln)
+		} else {
+			m := intrinsics.unaligned_load((^u64)(&mout[0]))
+			low := int(intrinsics.count_trailing_zeros(m))
+			when ODIN_ARCH == .arm64 { low /= 4 }
+			check(mb != nil && m != 0 && pos(mb, a) + low == w2, "byteset pair_mask", s1[:], s2[:], i1, i2, ln)
+		}
+		vis := Vis_Count{a = a}
+		v := nvol.Visitor{visit = vis_count, ctx = &vis}
+		vr := nvol.nvol_find_byteset_pair_visit_raw(&pst[0], a, e, &v)
+		wcount, wsum := 0, 0
+		for p in 0..<max(ln - max(i1, i2), 0) {
+			if has(s1[:], hay[p + i1]) && has(s2[:], hay[p + i2]) { wcount += 1; wsum += p }
+		}
+		check(vr == nil && vis.n == wcount && vis.sum == wsum, "byteset visit", s1[:], s2[:], i1, i2, ln, vis.n, wcount)
+
 		// copy-until: exact prefix, return at the first member (or end), guard bytes untouched
 		doff := below(&rng, 32)
 		for &b in dst { b = 0xAB }
@@ -283,6 +304,21 @@ byteset_tests :: proc() {
 		for i in doff + ln..<len(dst) { if dst[i] != 0xAB { ok = false } }
 		check(ok, "byteset copy_until", s1[:], ln, off, doff)
 	}
+}
+
+// the visitor's candidates, counted and summed (position from the haystack start)
+Vis_Count :: struct { a: [^]u8, n, sum: int }
+vis_count :: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool {
+	v := (^Vis_Count)(ctx)
+	m := mask
+	for m != 0 {
+		i := int(intrinsics.count_trailing_zeros(m))
+		when ODIN_ARCH == .arm64 { i /= 4 }
+		v.n += 1
+		v.sum += int(uintptr(chunk) - uintptr(v.a)) + i
+		m &= m - 1
+	}
+	return false
 }
 
 // ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout

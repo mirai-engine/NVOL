@@ -29,6 +29,39 @@ pub fn ab(fa: &mut dyn FnMut() -> usize, fb: &mut dyn FnMut() -> usize, bytes: u
 mod tests {
     use super::nvol::{self, raw};
 
+    /// Runs `f` once per x86 path this CPU can take, forced through the generated module's test
+    /// hook (built with `--cfg nvol_testing`, as verify's rust step does): SSE2 alone, SSE2/SSSE3,
+    /// SSE4.2 without AVX2, AVX2; then back to autodetect. Without the hook, or off x86, once.
+    /// The hook is global, so a lock keeps two tests from forcing paths at the same time (audit A24).
+    fn paths(mut f: impl FnMut()) {
+        #[cfg(all(nvol_testing, target_arch = "x86_64"))]
+        {
+            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let mut hooks = vec![3];
+            if std::is_x86_feature_detected!("ssse3") { hooks.push(0); }
+            if std::is_x86_feature_detected!("sse4.2") { hooks.push(2); }
+            if std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("pclmulqdq") { hooks.push(1); }
+            for h in hooks {
+                eprintln!("test hook: {h}");
+                raw::nvol_test_set_avx2(h);
+                f();
+            }
+            raw::nvol_test_set_avx2(-1);
+        }
+        #[cfg(not(all(nvol_testing, target_arch = "x86_64")))]
+        f();
+    }
+
+    /// Teddy needs SSSE3 on x86 (NEON on aarch64): false while the hook forces SSE2 alone,
+    /// where NVOL builds no searcher and aho-corasick (asking the real CPU) still does.
+    fn teddy_cpu() -> bool {
+        #[cfg(target_arch = "x86_64")]
+        { raw::NVOL_TEST_HOOK.load(std::sync::atomic::Ordering::Relaxed) != 3 && std::is_x86_feature_detected!("ssse3") }
+        #[cfg(not(target_arch = "x86_64"))]
+        { true }
+    }
+
     struct Rng(u64);
     impl Rng {
         fn next(&mut self) -> u64 {
@@ -50,7 +83,7 @@ mod tests {
     /// length 0..300 at every alignment 0..63, with the match at the edges,
     /// middle, nowhere, plus poison just outside the window.
     #[test]
-    fn positional_exhaustive() {
+    fn positional_exhaustive() { paths(|| {
         #[cfg(target_arch = "x86_64")]
         let avx2 = std::is_x86_feature_detected!("avx2");
         let mut rng = Rng(0x9E3779B97F4A7C15);
@@ -116,10 +149,10 @@ mod tests {
                 }
             }
         }
-    }
+    }) }
 
     #[test]
-    fn count_saturation_boundaries() {
+    fn count_saturation_boundaries() { paths(|| {
         // every byte matches: stresses the u8 lane accumulators (63-iteration fold)
         for len in [0usize, 1, 127, 128, 129, 8063, 8064, 8065, 16128, 16129, 100_000, 1 << 20] {
             let h = vec![b'\n'; len];
@@ -130,10 +163,10 @@ mod tests {
             #[cfg(target_arch = "aarch64")]
             if len >= 16 { unsafe { assert_eq!(raw::nvol_count_sad_neon(b'\n', h.as_ptr(), h.as_ptr().add(len)), len); } }
         }
-    }
+    }) }
 
     #[test]
-    fn random_vs_memchr_crate() {
+    fn random_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(42);
         for _ in 0..3000 {
             let len = rng.below(5000);
@@ -146,10 +179,10 @@ mod tests {
             assert_eq!(nvol::memrchr3(a, b, c, &h), memchr::memrchr3(a, b, c, &h));
             assert_eq!(nvol::count(a, &h), memchr::memchr_iter(a, &h).count());
         }
-    }
+    }) }
 
     #[test]
-    fn iterators_vs_memchr_crate() {
+    fn iterators_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(77);
         for _ in 0..2000 {
             let len = rng.below(3000);
@@ -167,10 +200,10 @@ mod tests {
             let mut it2 = memchr::memchr_iter(b'\n', &h); it2.next();
             assert_eq!(it.count(), it2.count());
         }
-    }
+    }) }
 
     #[test]
-    fn memmem_vs_memchr_crate() {
+    fn memmem_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(4242);
         let alphas: [&[u8]; 4] = [b"ab", b"abc", b"a", b"the quick brown fox"];
         for _ in 0..40000 {
@@ -189,10 +222,10 @@ mod tests {
             let b: Vec<usize> = memchr::memmem::find_iter(&h, &n).collect();
             assert_eq!(a, b);
         }
-    }
+    }) }
 
     #[test]
-    fn teddy_vs_aho_corasick() {
+    fn teddy_vs_aho_corasick() { paths(|| {
         use aho_corasick::packed::{Config, MatchKind};
         let mut rng = Rng(9001);
         let alphas: [&[u8]; 4] = [b"ab", b"abcd", b"the quick brown fox", b"aA01"];
@@ -210,7 +243,7 @@ mod tests {
             }).collect();
             let theirs = Config::new().match_kind(MatchKind::LeftmostFirst).builder().extend(&pats).build();
             let ours = nvol::packed::Searcher::new(&pats);
-            assert_eq!(ours.is_some(), theirs.is_some(), "buildable npat={npat} lens={lo}..{hi}");
+            assert_eq!(ours.is_some(), theirs.is_some() && teddy_cpu(), "buildable npat={npat} lens={lo}..{hi}");
             let (Some(a), Some(b)) = (ours, theirs) else { continue };
             built += 1;
             let start = if rng.below(4) == 0 { rng.below(hl + 1) } else { 0 };
@@ -222,14 +255,14 @@ mod tests {
             let ys: Vec<_> = b.find_iter(&h).map(|m| (m.pattern().as_usize(), m.start(), m.end())).collect();
             assert_eq!(xs, ys);
         }
-        assert!(built > 10000, "only {built} searchers built");
-    }
+        assert!(built > 10000 || !teddy_cpu(), "only {built} searchers built");
+    }) }
 
     /// Byte-set search (one set, and a pair of sets at two offsets) against a
     /// naive scan: random sets with high bytes and duplicates, every length up
     /// to 200 at several alignments. Runs natively and under QEMU (NEON).
     #[test]
-    fn byteset_vs_naive() {
+    fn byteset_vs_naive() { paths(|| {
         let mut rng = Rng(0x5DEECE66D);
         let pool = [0x00u8, 0x0A, 0x41, 0x5A, 0x61, 0x7A, 0x7F, 0x80, 0x8F, 0x9A, 0xC3, 0xF0, 0xFF];
         let mut checked = 0usize;
@@ -289,8 +322,23 @@ mod tests {
             let ix = |p: *const u8| if p.is_null() { None } else { Some(p as usize - hay.as_ptr() as usize) };
             let nx = |p: *const u8| if p.is_null() { None } else { Some(p as usize - nhay.as_ptr() as usize) };
             assert_eq!((ix(g1), ix(g2), nx(gn)), (w1, w2, wn), "s1={s1:?} s2={s2:?} i=({i1},{i2}) len={len} off={off}");
-            // every x86 entry this CPU can run, called directly: the dispatcher above only
-            // reaches the best one (Rust has no test hook to force the others)
+            // pair_mask (ugrep's entry point): the first chunk with candidates, its lowest
+            // candidate the pair answer (audit A24)
+            let mut out = [0u64; 2];
+            let mb = unsafe {
+                raw::nvol_find_byteset_pair_mask_raw(pst.as_ptr(), hay.as_ptr(), hay.as_ptr().add(len),
+                                                     out.as_mut_ptr() as *mut u8)
+            };
+            match w2 {
+                None => assert!(mb.is_null(), "pair_mask found one: s1={s1:?} s2={s2:?} len={len}"),
+                Some(w) => {
+                    let bit = out[0].trailing_zeros() as usize;
+                    let low = if cfg!(target_arch = "aarch64") { bit / 4 } else { bit };
+                    assert!(!mb.is_null() && out[0] != 0, "pair_mask none: s1={s1:?} s2={s2:?} len={len}");
+                    assert_eq!(ix(mb).unwrap() + low, w, "pair_mask s1={s1:?} s2={s2:?} len={len} off={off}");
+                }
+            }
+            // every x86 entry this CPU can run, called directly (also the ones no hook value selects)
             #[cfg(target_arch = "x86_64")]
             unsafe {
                 let (a, e) = (hay.as_ptr(), hay.as_ptr().add(len));
@@ -357,7 +405,7 @@ mod tests {
             checked += 1;
         }
         assert_eq!(checked, 3000);
-    }
+    }) }
 
     // ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
     const SIGMA: [u32; 4] = [0x61707865, 0x3320646E, 0x79622D32, 0x6B206574];
@@ -404,9 +452,9 @@ mod tests {
     }
 
     /// ChaCha20/12/8 in both layouts, XChaCha20, HChaCha20 and the deterministic stream against
-    /// the reference above (the CPU's own path: the Rust has no test hook), and RFC 8439 A.1 #1.
+    /// the reference above (on every x86 path, through paths()), and RFC 8439 A.1 #1.
     #[test]
-    fn chacha() {
+    fn chacha() { paths(|| {
         let mut rng = Rng(0x2545F4914F6CDD1D);
         for n in [0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049] {
             for r in [8u32, 12, 20] {
@@ -459,7 +507,7 @@ mod tests {
         let mut ks = [0u8; 64];
         unsafe { raw::nvol_chacha20_ietf_xor(ks.as_mut_ptr(), z.as_ptr(), 64, zk.as_ptr(), zn.as_ptr(), 0) };
         assert_eq!(ks[..8], [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90], "RFC 8439 A.1 #1");
-    }
+    }) }
 
     // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic) ----
     fn ref_poly1305(key: &[u8], msg: &[u8]) -> [u8; 16] {
@@ -523,7 +571,7 @@ mod tests {
     /// nvol_poly1305 and the incremental form (init, blocks in uneven pieces, finish) against the
     /// reference, with random and all-ones keys and messages, and RFC 8439 2.5.2.
     #[test]
-    fn poly1305() {
+    fn poly1305() { paths(|| {
         let mut rng = Rng(0x9E3779B97F4A7C15);
         for n in [0usize, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255, 256, 257, 1023, 1031] {
             for edge in [false, true] {
@@ -553,7 +601,7 @@ mod tests {
         unsafe { raw::nvol_poly1305(tag.as_mut_ptr(), msg.as_ptr(), msg.len(), key.as_ptr()) };
         assert_eq!(tag, [0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9],
                    "RFC 8439 2.5.2");
-    }
+    }) }
 
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
@@ -577,7 +625,7 @@ mod tests {
     /// encrypt, verify and decrypt of both AEADs against the reference; a changed tag is refused
     /// with the output zeroed.
     #[test]
-    fn aead() {
+    fn aead() { paths(|| {
         let mut rng = Rng(0x2545F4914F6CDD1D);
         for n in [0usize, 1, 15, 16, 17, 64, 255, 256, 257, 513, 1031] {
             for x in [false, true] {
@@ -610,5 +658,5 @@ mod tests {
                 }
             }
         }
-    }
+    }) }
 }
