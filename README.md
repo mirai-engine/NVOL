@@ -39,7 +39,7 @@ aarch64-linux-gnu-as -o k.o generated/gas/nvol_aarch64_aapcs64.s && aarch64-linu
 wsl -d Alpine -- sh harness/asm/run-a64.sh   # aarch64 asm: GNU as = Clang bytes, smoke, test_asm + native suites under QEMU
 cd harness/rust && cargo test --release      # generated Rust vs naive and vs the memchr crate
 cd harness/rust && cargo run --release --bin bench
-odin run harness/odin/tests -collection:nvol=generated -o:speed   # Odin: AVX2, base (SSE2/SSSE3) and SSE4.2
+odin run harness/odin/tests -collection:nvol=generated -o:speed   # Odin: AVX2, base (SSE2/SSSE3), SSE4.2 and SSE2 alone
 ODIN=odin QEMU="wsl -d Alpine -- qemu-aarch64" bash harness/odin/run-aarch64.sh
 cargo build --release --manifest-path harness/rust-ffi/Cargo.toml   # Odin vs Rust in the same process:
 odin run harness/odin/xbench -collection:nvol=generated -o:speed

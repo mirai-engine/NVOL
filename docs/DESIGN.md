@@ -53,7 +53,7 @@ architectures, and **prove with tests** that they all meet the same contract.
 | Level | What it compares | Where |
 |---|---|---|
 | 1. Algorithm | interpreted IR vs oracle, with UB checking (out-of-range pointers, misaligned loads, underflow) | `tests/test_interp.py`, `python -m nvol check` |
-| 2. Backend | compiled generated code vs oracle or naive search: lengths 0..260 × 64 alignments × match positions, through the three x86 paths forced with the test hook (base, AVX2, SSE4.2 without AVX2) and on aarch64 under QEMU (emulated: correctness only) | `tests/` (C via Python: `test_differential`, `test_byteset`, `test_memmem`, `test_teddy`; each lowering in `test_prims`), `harness/rust`, `harness/odin/tests`, `harness/cpp/smoke.cpp` |
+| 2. Backend | compiled generated code vs oracle or naive search: lengths 0..260 × alignments (all 64 below 70 bytes, every 7th from there) × match positions, through the four x86 paths forced with the test hook (SSE2 alone, SSE2/SSSE3, SSE4.2 without AVX2, AVX2) and on aarch64 under QEMU (emulated: correctness only). The C++ smoke and the Rust harness (built with `--cfg nvol_testing`) force the same four paths | `tests/` (C via Python: `test_differential`, `test_byteset`, `test_memmem`, `test_teddy`; each lowering in `test_prims`), `harness/rust`, `harness/odin/tests`, `harness/cpp/smoke.cpp` |
 | 3. Parity | generated code vs the `memchr`/`aho-corasick` crates (results and performance), and real programs built on NVOL (ripgrep, ugrep, rapidjson) | `harness/rust` (`cargo test`, `cargo run --bin bench`), `harness/*-e2e` |
 
 `harness/verify.sh` runs levels 1 and 2 in full (plus the build of the C++ header and of the
@@ -122,8 +122,9 @@ Adding a language = writing a printer (~150 lines) + the lowering table.
   entry when the CPU has SSE4.2 (`nvol_cpu_sse42`) and, inline, by code compiled with SSE4.2.
 - Dispatch (`ifunc`) with several conditions: the first one that holds wins (AVX2, then
   SSE4.2, then the base), the same in the interpreter and in the four backends. The test
-  hook `nvol_test_set_avx2` accepts 0 (base: neither AVX2 nor SSE4.2), 1 (AVX2) and 2 (SSE4.2
-  without AVX2).
+  hook `nvol_test_set_avx2` accepts -1 (autodetect), 0 (base: SSE2/SSSE3, neither AVX2 nor
+  SSE4.2), 1 (AVX2), 2 (SSE4.2 without AVX2) and 3 (SSE2 alone, no SSSE3: ChaCha's SSE2
+  core).
 - `StoreVec` (unaligned vector store) and `nvol_copy_until_byteset`: copies to `dst`
   while it searches and returns the first member or `end`, in a single pass (the string copy loop
   of a JSON parser or writer). It writes whole vectors: `dst` needs room for
@@ -168,7 +169,7 @@ Adding a language = writing a printer (~150 lines) + the lowering table.
 
 | Language | Output | Notes |
 |---|---|---|
-| C99 | `nvol.h` + `nvol.c` | GCC/Clang (`target("avx2")`); branches for MSVC (cpuid+xgetbv): the C++ header compiles with `cl /W4 /WX`, the C and the tests with MSVC are untested (PENDING 2.4) |
+| C99 | `nvol.h` + `nvol.c` | GCC/Clang (`target("avx2")`); branches for MSVC (cpuid+xgetbv): the C++ header compiles with `cl /W4 /WX`; the C library is built by `cl /W4 /WX` and runs the native suite in verify's `c-msvc` step |
 | C++17/20 | header-only `nvol.hpp` | `nvol::raw` layer from C++17 (inlineable: ugrep calls the `_entry_avx2` entries); `std::span` / `std::optional` from C++20; everything `inline` with external linkage (a single definition across translation units) |
 | Rust | `nvol.rs` (module) | `#[target_feature]`, safe wrappers over `&[u8]` |
 | Python | `nvol_ops.py` | ctypes binding over the C lib; no copies for `bytes` and writable buffers (a read-only buffer that is not `bytes` is copied once); `ByteSet` class |
