@@ -98,7 +98,49 @@ NVOL generates no nonces, keys or random numbers. The caller provides them.
     ChaCha20-Poly1305's 2^38 - 64 bytes), past 2^64 in the original and XChaCha20 layouts;
   - a ChaCha round count other than 8, 12 or 20;
   - a deterministic random output over 2^38 bytes;
-  - more CTR blocks than its counter field holds;
-  - an empty GCM IV;
+  - AES rounds other than 10 and 14 (`nvol_aes_ctr_xor`);
+  - GCM text past 2^36 - 32 bytes or associated data past 2^61 bytes (the IV is always 96
+    bits: the API takes 12 bytes);
   - an XTS data unit shorter than one block or longer than 2^20 blocks;
-  - equal XTS key halves.
+  - an AEGIS tag length other than 16 or 32;
+  - a BLAKE2 digest or key length out of range.
+- **Not checked:** equal XTS key halves (FIPS 140-3 IG C.I) are the caller's to refuse:
+  comparing the secret halves would branch on them. An AES-CTR counter wraps at 2^128 blocks
+  (no size_t reaches it).
+- **Without AES-NI** (or PCLMULQDQ or SSSE3), and on aarch64 until PENDING C5b, every AES,
+  GCM, XTS and AEGIS function returns 2 and writes nothing (`nvol_aes_available` says which),
+  as libsodium's `crypto_aead_aes256gcm_is_available` reports.
+
+
+## 5. Using the API from Odin and C
+
+The generated files are self-contained: `generated/c/nvol.h` with `nvol.c` (or the assembly in
+`generated/nasm`, `masm`, `gas` with its `nvol.c` glue), `generated/cpp/nvol.hpp`,
+`generated/rust/nvol.rs`, `generated/odin/nvol.odin`. Every function takes byte pointers and
+lengths; the states (`nvol_aes*gcm_init`'s 512 bytes, XTS's 768, BLAKE3's 2176, BLAKE2's 256,
+Poly1305's 64) are the caller's memory, aligned to 1. A minimal AES-256-GCM seal in Odin:
+
+```odin
+import nvol "nvol:odin"
+
+st: [512]u8
+if nvol.nvol_aes_available() == 0 { /* fall back: ChaCha20-Poly1305 */ }
+_ = nvol.nvol_aes256gcm_init(&st[0], &key[0])
+r := nvol.nvol_aes256gcm_encrypt(&c[0], &tag[0], &m[0], uint(len(m)), &ad[0], uint(len(ad)), &iv[0], &st[0])
+```
+
+and in C:
+
+```c
+#include "nvol.h"
+uint8_t st[512];
+nvol_aes256gcm_init(st, key);
+size_t r = nvol_aes256gcm_encrypt(c, tag, m, mlen, ad, adlen, iv, st);   /* 0, 1 or 2 */
+```
+
+The return values follow one rule: 0 success, 1 refused (a bad tag, a length out of range; for
+decryption the output is all zeros), 2 unavailable on this CPU; a verify returns 1 for a match.
+Wipe keys and states with `nvol_wipe` when done. Odin's `core:crypto` ChaCha20 with AVX2 breaks
+under `-debug` and `-o:none` (odin-lang/Odin#7780, `docs/AUDIT_ODIN_CHACHA20.md`); NVOL's Odin
+output is tested at `-o:speed` and `-o:none` (a `-debug` build is `-o:none`; `harness/verify.sh`
+odin step), so it can stand in for it.

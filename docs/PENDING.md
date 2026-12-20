@@ -79,7 +79,8 @@ section below.
    - C9: BLAKE3 done but for the measurement.
    - C9b: BLAKE2b and BLAKE2s done in scalar, but for the measurement; their vector row forms
      are open.
-   - C10 parity, docs and close.
+   - C10: GLOSSARY section 8 and the integration note done; open the parity of each language
+     against the asm and the measurements of every phase C family (an idle i5-7400).
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
    merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
@@ -1078,7 +1079,12 @@ mostly new primitives, in the current style (each primitive names its lane width
   message words gathered per round), which need a vpermq primitive and vmake64x2 outside the
   `aes` ISA; then the measurement against libsodium.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
-  benchmark report per family, and an integration note for the Odin and C APIs.
+  benchmark report per family, and an integration note for the Odin and C APIs. **GLOSSARY
+  section 8 and the integration note (`docs/CRYPTO_API.md` section 5) done 2026-12-20**, with
+  CRYPTO_API's list of refused limits made to match the kernels (equal XTS key halves are the
+  caller's to refuse). Open, together on an idle i5-7400: the measurements of every phase C
+  family against libsodium, ipsec-mb and BLAKE3 (counters, best of 15), a report per family
+  in `docs/benchmarks/`, and the parity rows (`harness/parity`).
 
 Every kernel: each forced path, `test_asm` (three syntaxes and A64 under QEMU), the Rust and
 Odin harnesses, differential tests against the three references built in WSL, the three
