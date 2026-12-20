@@ -30,7 +30,10 @@ Three checks, each with its own seeded secret branch as a red check:
 
 The IR and assembly checks are static. They do not track memory beyond the stack's spill
 slots, so a pointer a `ct` function reads secrets through must itself be named secret.
-valgrind sees the program the compiler actually produced, but only on the inputs it runs.
+valgrind sees the program the compiler actually produced, but only on the inputs it runs, and
+it does not report a conditional move: memcheck makes the result undefined and reports only a
+branch or an address that uses it later (checked with valgrind 3.25.1, audit A40). A conditional
+move on a secret is therefore refused by the first two layers only.
 
 valgrind runs on x86-64 only: it does not run under QEMU's user mode, so the A64 code has the
 first two layers.

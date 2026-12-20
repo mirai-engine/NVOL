@@ -11,9 +11,11 @@ computed from it (mov, lea, add, sub), is secret. The code must not
 
   * jump on flags computed from a secret (jcc), or test a secret register (cbz, cbnz, tbz,
     tbnz);
-  * select on such flags (cmov, csel, csinv): valgrind reports a conditional move on an
-    undefined value, and the third layer must agree with this one (setcc and cset, which only
-    copy a flag into a register, are allowed);
+  * select on such flags (cmov, csel, csinv), as docs/CRYPTO_API.md forbids. valgrind does
+    not catch this one: memcheck carries the undefinedness through a conditional move and
+    reports only a later branch or address, and the drivers mark results defined before they
+    check them (audit A40). setcc and cset, which only copy a flag into a register, are
+    allowed;
   * address memory with a secret base or index register;
   * call a function with a secret argument unless the callee is a `ct` function that takes
     that parameter as secret.

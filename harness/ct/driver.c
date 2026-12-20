@@ -1,6 +1,7 @@
 /* The ct functions of the generated C (or, with -DNVOL_CT_CPP, the C++ header) under valgrind:
  * every input a function takes as secret is marked undefined (poison.c), so memcheck reports a
- * branch, a conditional move or an address computed from it; the results are then checked. */
+ * branch or an address computed from it (a conditional move is not reported: its result just
+ * becomes undefined); the results are then checked. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

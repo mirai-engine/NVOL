@@ -1,8 +1,9 @@
 #!/bin/sh
 # Constant time, third layer (docs/CRYPTO_API.md): the ct functions of every generated x86-64
 # backend, compiled, run under valgrind memcheck with their secret inputs marked undefined
-# (poison.c, ctgrind's method). memcheck reports any branch, conditional move or memory address
-# computed from a secret; a build passes when valgrind reports nothing and the driver's checks
+# (poison.c, ctgrind's method). memcheck reports any branch or memory address computed from a
+# secret (not a conditional move: it carries the undefinedness into its result, and the
+# assembly layer is the one that refuses it); a build passes when valgrind reports nothing and the driver's checks
 # pass. Linux only (from Windows through WSL, see harness/verify.sh's ct step).
 #
 # Builds: the C with GCC and Clang at -O2 and -O3 -march=native (with the test hook, so the
