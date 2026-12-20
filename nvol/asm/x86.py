@@ -227,6 +227,12 @@ class X86Lower(Lower):
             return d
         raise Unsupported(f"{self.f.name}: {t.__name__}")
 
+    def vzeroupper(self) -> None:
+        """vzeroupper zeroes the upper half of every vector register: it clobbers them all, so
+        no 256-bit value can be allocated across it (audit A36; until now only the call, ret or
+        tail call that always follows it kept one from being live there)."""
+        self.emit("vzeroupper", [], clobbers=[PHYS[v] for v in VECS])
+
     def tail_call(self, e) -> bool:
         """`return f(...)` with f out of line, of the same return type, and every argument in a
         register: the epilogue and a jump to f, which returns to our caller (what GCC does at
@@ -249,7 +255,7 @@ class X86Lower(Lower):
             self.emit("movsxd", [Reg(RAX, 64), Mem(base, i, scale=4, w=32)], defs=[RAX], uses=[base, i])
             self.emit("add", [Reg(RAX, 64), Reg(base, 64)], defs=[RAX], uses=[RAX, base])
             if self.vex:
-                self.emit("vzeroupper", [])
+                self.vzeroupper()
             self.emit("tailcall", [Reg(RAX, 64)], uses=uses + [RAX])
             return True
         if not isinstance(e, ir.Call) or not self.mod:
@@ -264,7 +270,7 @@ class X86Lower(Lower):
             self.mov(r, v)
             uses.append(r)
         if self.vex:
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         t = _target(g)
         self.emit("tailcall", [t], uses=uses)
         self.code[-1].hint = "near" if isinstance(t, Lab) else None
@@ -287,7 +293,7 @@ class X86Lower(Lower):
                 m = Mem(RSP, disp=self.abi.shadow + 8 * (i - n), w=64)
                 self.emit("mov", [m, Reg(v, 64)], uses=[v])
         if self.vex:
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         clob = self.abi.caller_saved()
         if self.vex:
             clob = [r for r in clob if r.cls == "g"] + [PHYS[v] for v in VECS]
@@ -881,7 +887,7 @@ class X86Lower(Lower):
         self.block(f.body)
         self.place(self.ret_label)
         if self.vex:     # leave the upper halves clean: no AVX-SSE transition in the caller
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         self.emit("ret", [], uses=[RAX] if f.ret is not ir.VOID else [])
         return _fold_loads(self.code, self.vex)
 
@@ -1201,6 +1207,13 @@ def _frame(code: list, abi: ABI, nslots: int) -> list:
         pro.append(Ins(mv, [Mem(_RSP, disp=vsave_off + 16 * k, w=0), Reg(r, 128)], hint="savexmm"))
     if pro:
         pro.append(Ins("endprolog", []))
+        # audit A35: Win64 version-1 unwind info allows an epilogue to end only in ret or a jmp
+        # to a label or through memory; `jmp rax` after one leaves it undescribed. A tail call
+        # through a function table is only possible from a frameless function
+        if abi.name == "win64" and any(i.op == "tailcall" and isinstance(i.args[0], Reg)
+                                       for i in body):
+            raise NotImplementedError("a Win64 tail call through a register after an epilogue: "
+                                      "the unwind info cannot describe it")
     epi = []
     for k, r in enumerate(vsaved):
         epi.append(Ins(mv, [Reg(r, 128), Mem(_RSP, disp=vsave_off + 16 * k, w=0)]))
