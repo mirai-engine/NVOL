@@ -61,12 +61,15 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-10)
+### Pending at a glance (regenerated 2026-12-20)
 
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **The audit (A1-A45), in progress.** The latent A27-A38, the docs A40 and A42-A45. A41 won't be done. Then the verify's length (verify-1 to verify-4).
+1. **The audit (A1-A45), in progress.** Of the latent A27-A38, A28-A30 are on `main`; A27,
+   A31-A33, A34, A35-A36 and A37-A38 are each on their `fix/` branch, red-checked, in their
+   verify. Then the docs A40 and A42-A45. A41 won't be done. Then the verify's length
+   (verify-1 to verify-4).
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: `feat/salsa20` (Salsa20, HSalsa20, XSalsa20).
@@ -1013,10 +1016,10 @@ its section 7. **In progress.**
 - **Done (2026-12-19 to 12-20):** A24 (`0c51367`), A16's rest (`fde64cc`) and A26's rest
   (`1b2f682`). On the way, `test_lane_lowerings[avx2]` crashed under GCC 16.2.1: a miscompile
   of `permute2x128(a, b, 0x32)` into an aligned load, recorded as T17 in `docs/TOOLCHAINS.md`
-  and avoided in `nvol/lanes.py` (`7130c2c`).
+  and avoided in `nvol/lanes.py` (`7130c2c`). A28-A30 (`2d76393`): C's u8 `shl`, the signed
+  `hsum64`, `last_offset64`'s contract.
 - **Open, in this order:**
-  1. The latent items A27-A38: effectful calls dropped by `prune_unused_lets`, C's u8 `shl`,
-     signed `hsum64`, `last_offset64`'s contract, the interpreter's region ties, `mptr - n`,
+  1. The latent items left: effectful calls dropped by `prune_unused_lets`, the interpreter's region ties, `mptr - n`,
      `Const(None)` and negative constants, unchecked contracts and an unbounded `While`, the
      Win64 `jmp rax` after an epilogue, `vzeroupper`'s defs, the GCM oracle's limit, the A64
      epilogue CFI.
