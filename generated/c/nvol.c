@@ -1604,7 +1604,7 @@ NVOL_INLINE size_t nvol_count_sad_sse2(uint8_t n1, const uint8_t *start, const u
         const uint32_t shift1 = ((uint32_t)((((size_t)16u) - rem1)));
         count = (count + ((size_t)nvol_popcnt32((mask1 >> shift1))));
     }
-    return (count + ((size_t)(_mm_cvtsi128_si64(acc64) + _mm_cvtsi128_si64(_mm_unpackhi_epi64(acc64, acc64)))));
+    return (count + ((size_t)((uint64_t)_mm_cvtsi128_si64(acc64) + (uint64_t)_mm_cvtsi128_si64(_mm_unpackhi_epi64(acc64, acc64)))));
 }
 
 /* SAD-accumulated count; requires len >= 32 */
@@ -1653,7 +1653,7 @@ NVOL_TARGET_AVX2 NVOL_INLINE size_t nvol_count_sad_avx2(uint8_t n1, const uint8_
         const uint32_t shift1 = ((uint32_t)((((size_t)32u) - rem1)));
         count = (count + ((size_t)nvol_popcnt32((mask1 >> shift1))));
     }
-    return (count + ((size_t)(_mm256_extract_epi64(acc64, 0) + _mm256_extract_epi64(acc64, 1) + _mm256_extract_epi64(acc64, 2) + _mm256_extract_epi64(acc64, 3))));
+    return (count + ((size_t)((uint64_t)_mm256_extract_epi64(acc64, 0) + (uint64_t)_mm256_extract_epi64(acc64, 1) + (uint64_t)_mm256_extract_epi64(acc64, 2) + (uint64_t)_mm256_extract_epi64(acc64, 3))));
 }
 
 /* nvol_count: avx2 entry point */
@@ -2723,7 +2723,7 @@ NVOL_API void nvol_teddy_init(const uint8_t *blob, uint8_t *out) {
             const size_t lon = ((size_t)((byte & 15u)));
             const size_t hin = ((size_t)((byte >> 4u)));
             uint8_t *const mbase = ((out + ((size_t)64u)) + (mi << ((size_t)6u)));
-            const uint8_t bit = (1u << ((uint8_t)((bucket & ((size_t)7u)))));
+            const uint8_t bit = ((uint8_t)(1u << ((uint8_t)((bucket & ((size_t)7u))))));
             if (fat) {
                 if (bucket < ((size_t)8u)) {
                     nvol_store8((mbase + lon), (uint8_t)(((*((mbase + lon))) | bit)));
@@ -3680,7 +3680,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
     }
     size_t k = ((size_t)0u);
     while (k < ((size_t)16u)) {
-        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)((1u << ((uint8_t)((k & ((size_t)7u)))))));
+        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k & ((size_t)7u))))))));
         k = (k + ((size_t)1u));
     }
     while (k > ((size_t)0u)) {
@@ -3699,7 +3699,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         if (hi >= 8u) {
             row = ((out + ((size_t)16u)) + lo);
         }
-        const uint8_t bit = (1u << (hi & 7u));
+        const uint8_t bit = ((uint8_t)(1u << (hi & 7u)));
         const uint8_t old = (*(row));
         if ((old & bit) == 0u) {
             if (distinct_ < ((size_t)6u)) {
@@ -3727,13 +3727,13 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         pad = (pad + ((size_t)1u));
     }
     size_t t = ((size_t)0u);
-    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & (1u << ((((uint8_t)(t)) >> 4u) & 7u))) != 0u)) {
+    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t)) >> 4u) & 7u)))) != 0u)) {
         t = (t + ((size_t)1u));
     }
     size_t extra = ((size_t)0u);
     size_t c = t;
     while (c < ((size_t)256u)) {
-        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & (1u << ((((uint8_t)(c)) >> 4u) & 7u))) != 0u) {
+        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c)) >> 4u) & 7u)))) != 0u) {
             if (extra < ((size_t)3u)) {
                 nvol_store8(((out + ((size_t)82u)) + extra), (uint8_t)(((uint8_t)(c))));
             }
@@ -3745,7 +3745,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         size_t j = ((size_t)0u);
         size_t m = ((size_t)1u);
         while (m < ((size_t)256u)) {
-            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & (1u << ((((uint8_t)(m)) >> 4u) & 7u))) != 0u) {
+            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8(((out + ((size_t)96u)) + j), (uint8_t)(((uint8_t)(m))));
                 j = (j + ((size_t)1u));
             }
@@ -3777,7 +3777,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
     }
     size_t k = ((size_t)0u);
     while (k < ((size_t)16u)) {
-        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)((1u << ((uint8_t)((k & ((size_t)7u)))))));
+        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k & ((size_t)7u))))))));
         k = (k + ((size_t)1u));
     }
     while (k > ((size_t)0u)) {
@@ -3796,7 +3796,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         if (hi >= 8u) {
             row = ((out + ((size_t)16u)) + lo);
         }
-        const uint8_t bit = (1u << (hi & 7u));
+        const uint8_t bit = ((uint8_t)(1u << (hi & 7u)));
         const uint8_t old = (*(row));
         if ((old & bit) == 0u) {
             if (distinct_ < ((size_t)6u)) {
@@ -3824,13 +3824,13 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         pad = (pad + ((size_t)1u));
     }
     size_t t = ((size_t)0u);
-    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & (1u << ((((uint8_t)(t)) >> 4u) & 7u))) != 0u)) {
+    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t)) >> 4u) & 7u)))) != 0u)) {
         t = (t + ((size_t)1u));
     }
     size_t extra = ((size_t)0u);
     size_t c = t;
     while (c < ((size_t)256u)) {
-        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & (1u << ((((uint8_t)(c)) >> 4u) & 7u))) != 0u) {
+        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c)) >> 4u) & 7u)))) != 0u) {
             if (extra < ((size_t)3u)) {
                 nvol_store8(((out + ((size_t)82u)) + extra), (uint8_t)(((uint8_t)(c))));
             }
@@ -3842,7 +3842,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         size_t j = ((size_t)0u);
         size_t m = ((size_t)1u);
         while (m < ((size_t)256u)) {
-            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & (1u << ((((uint8_t)(m)) >> 4u) & 7u))) != 0u) {
+            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8(((out + ((size_t)96u)) + j), (uint8_t)(((uint8_t)(m))));
                 j = (j + ((size_t)1u));
             }
@@ -3870,7 +3870,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
     }
     size_t k1 = ((size_t)0u);
     while (k1 < ((size_t)16u)) {
-        nvol_store8((((out + ((size_t)112u)) + ((size_t)32u)) + k1), (uint8_t)((1u << ((uint8_t)((k1 & ((size_t)7u)))))));
+        nvol_store8((((out + ((size_t)112u)) + ((size_t)32u)) + k1), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k1 & ((size_t)7u))))))));
         k1 = (k1 + ((size_t)1u));
     }
     while (k1 > ((size_t)0u)) {
@@ -3889,7 +3889,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         if (hi1 >= 8u) {
             row1 = (((out + ((size_t)112u)) + ((size_t)16u)) + lo1);
         }
-        const uint8_t bit1 = (1u << (hi1 & 7u));
+        const uint8_t bit1 = ((uint8_t)(1u << (hi1 & 7u)));
         const uint8_t old1 = (*(row1));
         if ((old1 & bit1) == 0u) {
             if (distinct_1 < ((size_t)6u)) {
@@ -3917,13 +3917,13 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         pad1 = (pad1 + ((size_t)1u));
     }
     size_t t1 = ((size_t)0u);
-    while ((t1 < ((size_t)256u)) && (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(t1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t1)) & 15u)))))) & (1u << ((((uint8_t)(t1)) >> 4u) & 7u))) != 0u)) {
+    while ((t1 < ((size_t)256u)) && (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(t1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t1)) >> 4u) & 7u)))) != 0u)) {
         t1 = (t1 + ((size_t)1u));
     }
     size_t extra1 = ((size_t)0u);
     size_t c1 = t1;
     while (c1 < ((size_t)256u)) {
-        if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(c1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c1)) & 15u)))))) & (1u << ((((uint8_t)(c1)) >> 4u) & 7u))) != 0u) {
+        if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(c1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c1)) >> 4u) & 7u)))) != 0u) {
             if (extra1 < ((size_t)3u)) {
                 nvol_store8((((out + ((size_t)112u)) + ((size_t)82u)) + extra1), (uint8_t)(((uint8_t)(c1))));
             }
@@ -3935,7 +3935,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         size_t j1 = ((size_t)0u);
         size_t m1 = ((size_t)1u);
         while (m1 < ((size_t)256u)) {
-            if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(m1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m1)) & 15u)))))) & (1u << ((((uint8_t)(m1)) >> 4u) & 7u))) != 0u) {
+            if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(m1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m1)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8((((out + ((size_t)112u)) + ((size_t)96u)) + j1), (uint8_t)(((uint8_t)(m1))));
                 j1 = (j1 + ((size_t)1u));
             }
@@ -3979,7 +3979,7 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_scalar(const uint8_t *cls, const u
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) != 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) != 0u) {
             return p;
         }
         p = (p + ((size_t)1u));
@@ -3992,7 +3992,7 @@ NVOL_INLINE const uint8_t * nvol_find_not_byteset_scalar(const uint8_t *cls, con
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) == 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) == 0u) {
             return p;
         }
         p = (p + ((size_t)1u));
@@ -4005,7 +4005,7 @@ NVOL_INLINE const uint8_t * nvol_copy_until_byteset_scalar(const uint8_t *cls, c
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) != 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) != 0u) {
             return p;
         }
         nvol_store8((dst + ((size_t)(p - start))), (uint8_t)(c));
@@ -4025,8 +4025,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_scalar(const uint8_t *st, con
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 return p;
             }
         }
@@ -4046,8 +4046,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_mask_scalar(const uint8_t *st
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 nvol_store64(out, UINT64_C(1));
                 nvol_store64((out + ((size_t)8u)), UINT64_C(1));
                 return p;
@@ -4069,8 +4069,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_visit_scalar(const uint8_t *s
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 if (visit->fn(visit->ctx, p, UINT64_C(1)) != 0) {
                     return p;
                 }
@@ -22915,7 +22915,7 @@ NVOL_API void nvol_teddy_init(const uint8_t *blob, uint8_t *out) {
             const size_t lon = ((size_t)((byte & 15u)));
             const size_t hin = ((size_t)((byte >> 4u)));
             uint8_t *const mbase = ((out + ((size_t)64u)) + (mi << ((size_t)6u)));
-            const uint8_t bit = (1u << ((uint8_t)((bucket & ((size_t)7u)))));
+            const uint8_t bit = ((uint8_t)(1u << ((uint8_t)((bucket & ((size_t)7u))))));
             if (fat) {
                 if (bucket < ((size_t)8u)) {
                     nvol_store8((mbase + lon), (uint8_t)(((*((mbase + lon))) | bit)));
@@ -23234,7 +23234,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
     }
     size_t k = ((size_t)0u);
     while (k < ((size_t)16u)) {
-        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)((1u << ((uint8_t)((k & ((size_t)7u)))))));
+        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k & ((size_t)7u))))))));
         k = (k + ((size_t)1u));
     }
     while (k > ((size_t)0u)) {
@@ -23253,7 +23253,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         if (hi >= 8u) {
             row = ((out + ((size_t)16u)) + lo);
         }
-        const uint8_t bit = (1u << (hi & 7u));
+        const uint8_t bit = ((uint8_t)(1u << (hi & 7u)));
         const uint8_t old = (*(row));
         if ((old & bit) == 0u) {
             if (distinct_ < ((size_t)6u)) {
@@ -23281,13 +23281,13 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         pad = (pad + ((size_t)1u));
     }
     size_t t = ((size_t)0u);
-    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & (1u << ((((uint8_t)(t)) >> 4u) & 7u))) != 0u)) {
+    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t)) >> 4u) & 7u)))) != 0u)) {
         t = (t + ((size_t)1u));
     }
     size_t extra = ((size_t)0u);
     size_t c = t;
     while (c < ((size_t)256u)) {
-        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & (1u << ((((uint8_t)(c)) >> 4u) & 7u))) != 0u) {
+        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c)) >> 4u) & 7u)))) != 0u) {
             if (extra < ((size_t)3u)) {
                 nvol_store8(((out + ((size_t)82u)) + extra), (uint8_t)(((uint8_t)(c))));
             }
@@ -23299,7 +23299,7 @@ NVOL_API void nvol_byteset_init(const uint8_t *set, size_t n, uint8_t *out) {
         size_t j = ((size_t)0u);
         size_t m = ((size_t)1u);
         while (m < ((size_t)256u)) {
-            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & (1u << ((((uint8_t)(m)) >> 4u) & 7u))) != 0u) {
+            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8(((out + ((size_t)96u)) + j), (uint8_t)(((uint8_t)(m))));
                 j = (j + ((size_t)1u));
             }
@@ -23331,7 +23331,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
     }
     size_t k = ((size_t)0u);
     while (k < ((size_t)16u)) {
-        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)((1u << ((uint8_t)((k & ((size_t)7u)))))));
+        nvol_store8(((out + ((size_t)32u)) + k), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k & ((size_t)7u))))))));
         k = (k + ((size_t)1u));
     }
     while (k > ((size_t)0u)) {
@@ -23350,7 +23350,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         if (hi >= 8u) {
             row = ((out + ((size_t)16u)) + lo);
         }
-        const uint8_t bit = (1u << (hi & 7u));
+        const uint8_t bit = ((uint8_t)(1u << (hi & 7u)));
         const uint8_t old = (*(row));
         if ((old & bit) == 0u) {
             if (distinct_ < ((size_t)6u)) {
@@ -23378,13 +23378,13 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         pad = (pad + ((size_t)1u));
     }
     size_t t = ((size_t)0u);
-    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & (1u << ((((uint8_t)(t)) >> 4u) & 7u))) != 0u)) {
+    while ((t < ((size_t)256u)) && (((*(((out + (((size_t)((((uint8_t)(t)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t)) >> 4u) & 7u)))) != 0u)) {
         t = (t + ((size_t)1u));
     }
     size_t extra = ((size_t)0u);
     size_t c = t;
     while (c < ((size_t)256u)) {
-        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & (1u << ((((uint8_t)(c)) >> 4u) & 7u))) != 0u) {
+        if (((*(((out + (((size_t)((((uint8_t)(c)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c)) >> 4u) & 7u)))) != 0u) {
             if (extra < ((size_t)3u)) {
                 nvol_store8(((out + ((size_t)82u)) + extra), (uint8_t)(((uint8_t)(c))));
             }
@@ -23396,7 +23396,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         size_t j = ((size_t)0u);
         size_t m = ((size_t)1u);
         while (m < ((size_t)256u)) {
-            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & (1u << ((((uint8_t)(m)) >> 4u) & 7u))) != 0u) {
+            if (((*(((out + (((size_t)((((uint8_t)(m)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8(((out + ((size_t)96u)) + j), (uint8_t)(((uint8_t)(m))));
                 j = (j + ((size_t)1u));
             }
@@ -23424,7 +23424,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
     }
     size_t k1 = ((size_t)0u);
     while (k1 < ((size_t)16u)) {
-        nvol_store8((((out + ((size_t)112u)) + ((size_t)32u)) + k1), (uint8_t)((1u << ((uint8_t)((k1 & ((size_t)7u)))))));
+        nvol_store8((((out + ((size_t)112u)) + ((size_t)32u)) + k1), (uint8_t)(((uint8_t)(1u << ((uint8_t)((k1 & ((size_t)7u))))))));
         k1 = (k1 + ((size_t)1u));
     }
     while (k1 > ((size_t)0u)) {
@@ -23443,7 +23443,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         if (hi1 >= 8u) {
             row1 = (((out + ((size_t)112u)) + ((size_t)16u)) + lo1);
         }
-        const uint8_t bit1 = (1u << (hi1 & 7u));
+        const uint8_t bit1 = ((uint8_t)(1u << (hi1 & 7u)));
         const uint8_t old1 = (*(row1));
         if ((old1 & bit1) == 0u) {
             if (distinct_1 < ((size_t)6u)) {
@@ -23471,13 +23471,13 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         pad1 = (pad1 + ((size_t)1u));
     }
     size_t t1 = ((size_t)0u);
-    while ((t1 < ((size_t)256u)) && (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(t1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t1)) & 15u)))))) & (1u << ((((uint8_t)(t1)) >> 4u) & 7u))) != 0u)) {
+    while ((t1 < ((size_t)256u)) && (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(t1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(t1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(t1)) >> 4u) & 7u)))) != 0u)) {
         t1 = (t1 + ((size_t)1u));
     }
     size_t extra1 = ((size_t)0u);
     size_t c1 = t1;
     while (c1 < ((size_t)256u)) {
-        if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(c1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c1)) & 15u)))))) & (1u << ((((uint8_t)(c1)) >> 4u) & 7u))) != 0u) {
+        if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(c1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(c1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(c1)) >> 4u) & 7u)))) != 0u) {
             if (extra1 < ((size_t)3u)) {
                 nvol_store8((((out + ((size_t)112u)) + ((size_t)82u)) + extra1), (uint8_t)(((uint8_t)(c1))));
             }
@@ -23489,7 +23489,7 @@ NVOL_API void nvol_byteset_pair_init(const uint8_t *set1, size_t n1, const uint8
         size_t j1 = ((size_t)0u);
         size_t m1 = ((size_t)1u);
         while (m1 < ((size_t)256u)) {
-            if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(m1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m1)) & 15u)))))) & (1u << ((((uint8_t)(m1)) >> 4u) & 7u))) != 0u) {
+            if (((*((((out + ((size_t)112u)) + (((size_t)((((uint8_t)(m1)) >> 7u))) << ((size_t)4u))) + ((size_t)((((uint8_t)(m1)) & 15u)))))) & ((uint8_t)(1u << ((((uint8_t)(m1)) >> 4u) & 7u)))) != 0u) {
                 nvol_store8((((out + ((size_t)112u)) + ((size_t)96u)) + j1), (uint8_t)(((uint8_t)(m1))));
                 j1 = (j1 + ((size_t)1u));
             }
@@ -23533,7 +23533,7 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_scalar(const uint8_t *cls, const u
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) != 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) != 0u) {
             return p;
         }
         p = (p + ((size_t)1u));
@@ -23546,7 +23546,7 @@ NVOL_INLINE const uint8_t * nvol_find_not_byteset_scalar(const uint8_t *cls, con
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) == 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) == 0u) {
             return p;
         }
         p = (p + ((size_t)1u));
@@ -23559,7 +23559,7 @@ NVOL_INLINE const uint8_t * nvol_copy_until_byteset_scalar(const uint8_t *cls, c
     const uint8_t *p = start;
     while (p < end) {
         const uint8_t c = (*(p));
-        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & (1u << ((c >> 4u) & 7u))) != 0u) {
+        if (((*(((cls + (((size_t)((c >> 7u))) << ((size_t)4u))) + ((size_t)((c & 15u)))))) & ((uint8_t)(1u << ((c >> 4u) & 7u)))) != 0u) {
             return p;
         }
         nvol_store8((dst + ((size_t)(p - start))), (uint8_t)(c));
@@ -23579,8 +23579,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_scalar(const uint8_t *st, con
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 return p;
             }
         }
@@ -23600,8 +23600,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_mask_scalar(const uint8_t *st
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 nvol_store64(out, UINT64_C(8));
                 nvol_store64((out + ((size_t)8u)), UINT64_C(1));
                 return p;
@@ -23623,8 +23623,8 @@ NVOL_INLINE const uint8_t * nvol_find_byteset_pair_visit_scalar(const uint8_t *s
     const uint8_t *const last = (end - span);
     const uint8_t *p = start;
     while (p <= last) {
-        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & (1u << (((*((p + i1))) >> 4u) & 7u))) != 0u) {
-            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & (1u << (((*((p + i2))) >> 4u) & 7u))) != 0u) {
+        if (((*(((st + (((size_t)(((*((p + i1))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i1))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i1))) >> 4u) & 7u)))) != 0u) {
+            if (((*((((st + ((size_t)112u)) + (((size_t)(((*((p + i2))) >> 7u))) << ((size_t)4u))) + ((size_t)(((*((p + i2))) & 15u)))))) & ((uint8_t)(1u << (((*((p + i2))) >> 4u) & 7u)))) != 0u) {
                 if (visit->fn(visit->ctx, p, UINT64_C(8)) != 0) {
                     return p;
                 }

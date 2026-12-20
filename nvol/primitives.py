@@ -9,6 +9,7 @@ Contracts (`pre`) are checked by the interpreter; a backend may assume them.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -279,4 +280,18 @@ _DEFS += [
 # phase C's lane primitives: u32/u64 lanes, shifts, rotations, shuffles, constants (nvol/lanes.py)
 _DEFS += __import__("nvol.lanes", fromlist=["prim_defs"]).prim_defs(PrimDef)
 
-PRIMS = {p.name: p for p in _DEFS}
+def _enforced(p: PrimDef) -> PrimDef:
+    """p with its precondition checked where the reference can check it: a reference that
+    returned a value outside its contract (last_offset64 gave -1 at mask 0, audit A30) let a
+    kernel that breaks the contract pass the interpreter while C is UB."""
+    if p.pre != "mask != 0":
+        return p
+    ref = p.ref
+
+    def checked(c, m, _ref=ref, _name=p.name):
+        assert m != 0, f"{_name}: mask must be non-zero"
+        return _ref(c, m)
+    return dataclasses.replace(p, ref=checked)
+
+
+PRIMS = {p.name: _enforced(p) for p in _DEFS}

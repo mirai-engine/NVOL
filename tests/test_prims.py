@@ -305,6 +305,7 @@ int prims_cpu_has(const char *isa) { return !strcmp(isa, "neon"); }    /* the aa
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     mod = a64_module() if A64 else _module()
+    mod.functions.append(_fn_shl8())
     d = tmp_path_factory.mktemp("prims")
     for name, text in c_backend.generate(mod, "c").items():
         (d / name).write_text(text, encoding="utf-8")
@@ -315,12 +316,53 @@ def built(tmp_path_factory):
     if not cc[0]:
         pytest.skip("no C compiler")
     lib = d / ("prims.dll" if sys.platform == "win32" else "libprims.so")
-    cmd = cc + ["-O1", "-std=c99", "-shared", "-DNVOL_BUILD_DLL", "-o", str(lib), str(d / "nvol.c"), str(d / "cpu.c")]
+    # undefined behaviour traps (no runtime needed): a lowering that overflows a signed type
+    # (hsum64 added signed long long, audit A29) crashes the test instead of passing by luck
+    cmd = cc + ["-O1", "-std=c99", "-fsanitize=undefined", "-fsanitize-trap=undefined", "-shared", "-DNVOL_BUILD_DLL", "-o", str(lib), str(d / "nvol.c"), str(d / "cpu.c")]
     cmd.insert(len(cc), "-static" if sys.platform == "win32" else "-fPIC")
     subprocess.run(cmd, check=True)
     lib = ctypes.CDLL(str(lib))
     lib.prims_cpu_has.argtypes = [ctypes.c_char_p]
     return mod, lib
+
+
+def _fn_shl8():
+    """out = u64(x << n) for a u8 x (src[0]) and n = src[1] & 7."""
+    b = ir.Builder("t_shl8", ir.VOID, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    x = b.let("x", src.load8())
+    n = b.let("n", (src + 1).load8() & 7)
+    b.store64(out, (x << n).cast(ir.U64))
+    return b.build()
+
+
+def test_u8_shl(built):
+    """Audit A28: C promoted a u8 shift to int and kept the bits the IR drops (0xFF << 4:
+    IR 0xF0, C 0xFF0)."""
+    mod, lib = built
+    f = lib.t_shl8
+    f.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+    f.restype = None
+    for x in (0x01, 0x0F, 0x80, 0xFF):
+        for n in range(8):
+            out = (ctypes.c_uint8 * 8)()
+            f(bytes([x, n]), ctypes.addressof(out))
+            mem = Memory(bytes([x, n]), 0x1000)
+            mem.add(bytes(8), 0x9000)
+            Interpreter(mod, mem).call("t_shl8", [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (x, n, bytes(out).hex())
+
+
+def test_mask_preconditions_enforced():
+    """Audit A30: every primitive whose contract is `mask != 0` refuses 0 in its reference
+    (last_offset64 returned -1, so the interpreter passed what C runs as UB)."""
+    class C:
+        nbytes = 16
+    names = [p.name for p in PRIMS.values() if p.pre == "mask != 0"]
+    assert "last_offset64" in names and len(names) >= 4, names
+    for name in names:
+        with pytest.raises(AssertionError, match="non-zero"):
+            PRIMS[name].ref(C, 0)
 
 
 def _skip_unless(lib, isa):

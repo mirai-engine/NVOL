@@ -321,6 +321,10 @@ class CPrinter(Printer):
 
     def visit(self, cb, at, mask): return f"({cb}->fn({cb}->ctx, {at}, {mask}) != 0)"
     def e(self, x) -> str:
+        # a u8 shift left is cut back to its byte: C promotes the operand to int and keeps
+        # the bits the IR drops ((x << 4) with x = 0xFF: IR 0xF0, C 0xFF0; audit A28)
+        if type(x) is ir.Bin and x.op == "shl" and x.ty is ir.U8:
+            return f"((uint8_t)({self.e(x.a)} << {self.e(x.b)}))"
         # an aligned pointer from the address bits (Printer.aligned): Clang otherwise keeps
         # two induction variables in the loop that walks it (docs/PARITY.md, P5)
         if type(x) in (ir.PtrAdd, ir.PtrSub):
