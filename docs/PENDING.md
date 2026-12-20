@@ -637,6 +637,10 @@ The detail is in "Done".
 
 ### Phase 6. simdjson (1.17)
 
+The phase's files (`tests/test_json.py`, the kernels, the JSON benchmark reports) are on the
+`feat/json-*` and `feat/utf8-validation` branches until they are merged; paths below that are
+missing on `main` live there.
+
 simdjson processes the input in 64-byte blocks, with guaranteed padding, and turns them into
 64-bit masks ([inventory](SIMDJSON_SIMD_INVENTORY.md)). NVOL today searches for "the first
 one": no simdjson routine can be replaced with what it generates. A new family is needed, from
@@ -703,7 +707,7 @@ Two consequences for the design:
     two blocks per iteration as `step<128>`; an audit of the citm gap added the escape-scanner
     shortcut, the per-block mask order and IR branch hints. Against simdjson's own stage 1:
     −6.7 % cycles on citm_catalog, −16.4 % on twitter, with simdjson also validating UTF-8
-    ([report](benchmarks/2026-11-23-json-stage1-wsl.md)); the like-for-like verdict comes
+    (report `docs/benchmarks/2026-11-23-json-stage1-wsl.md`, on `feat/json-stage1` and the branches built on it); the like-for-like verdict comes
     after 36. Open: the C library's scalar path is not reached by `tests/test_json.py`, because
     the test hook cannot hide SSSE3 (`nvol check` and `test_asm` call it directly); the SSSE3,
     NEON, Rust, Odin and asm builds are not measured.)* They go out as one kernel that runs the whole stage 1 loop, with the scanners as
@@ -733,14 +737,14 @@ Two consequences for the design:
       into the same loop: the same cycles in its haswell and fallback targets, −3.3 % in
       westmere, where its 16-byte load splits a cache line once in eight numbers and NVOL's
       8-byte load never does;
-      [benchmark](benchmarks/2026-11-24-json-numbers-wsl.md))*;
+      benchmark `docs/benchmarks/2026-11-24-json-numbers-wsl.md`, on `feat/json-numbers`)*;
     - **`feat/json-stage2-strings`:** `copy_and_find` (copy 32 bytes and give the masks of `\`
       and `"`), a variant of `nvol_copy_until_byteset`, and the block's `is_ascii` *(done on the
       branch, 2026-11-24: `nvol_json_copy_and_find` (AVX2, SSE2, NEON), at parity with
       simdjson's haswell and westmere routines once `bmask64x4`'s C lowering took simdjson's
       casts; the block's `is_ascii` is only called by the UTF-8 checker, which is item 36's
       ASCII path, so it needs no kernel of its own;
-      [benchmark](benchmarks/2026-11-24-json-strings-wsl.md))*.
+      benchmark `docs/benchmarks/2026-11-24-json-strings-wsl.md`, on `feat/json-stage2-strings`)*.
 37b. **`feat/json-stage1-sse`: the rest of stage 1**, found while measuring 37. The SSE stage 1
     had never been compared with simdjson's westmere. Against it (best of 15, cycles per pass):
     twitter 807k against 610k (+32 %), citm_catalog 1705k against 1432k (+19 %), with 6x the
@@ -1221,7 +1225,7 @@ arithmetic) are the first step of that group.
 | 2.3 | P1 | **Primitive lowering: Rust and the scalar ones are missing** | `tests/test_prims.py` already tests each vector primitive × {SSSE3, AVX2} in **C** against `PrimDef.ref` (300 random vectors each). The same is missing for the **Rust** backend and for the scalar primitives (`first_offset`, `popcnt`, `load16u/32u/64`). |
 | ~~2.4~~ | — | ~~**MSVC path half tested**~~ (closed 2026-11-22: the native C suite runs with `cl /W4 /WX`, step `c-msvc`) | The C prelude has branches for MSVC (`_BitScanForward`, `__cpuidex`, `_xgetbv`). Tested: the C++ header compiles with `cl /std:c++20 /W4 /WX` in two linked units and runs (item 6; it used to give C4141, repeated `inline`); the C in `asm_kernels` mode compiles with `cl /W4 /WX`, links with the NASM object through `link.exe` and passes the smoke test (the `asm` step of `verify.sh`, item 10). The full C (the kernels with MSVC intrinsics) under the pytest suite is missing (item 21). |
 | ~~2.5~~ | — | ~~**C suite not run with Clang**~~ (closed 2026-11-22: the whole suite runs with Clang, step `c-clang`) | The generated C already compiles with Clang 21 (AArch64, and x86 linked from Odin), but `pytest` only runs with GCC 13.2. The compiler in `tests/` still needs to be parameterized and the suite run with Clang. |
-| 2.6 | P1 | **CPU cache and ifunc pointers without atomics in C** | `nvol_cpu_avx2_cache` and the `*_ptr` variables are plain variables written from several threads (a benign race on x86, but UB under C11). Use `_Atomic`/`stdatomic.h` in C11 or `InterlockedExchangePointer` in MSVC; keep the C99 version as an option. Rust already uses `AtomicPtr`. |
+| 2.6 | P1 | **CPU cache and ifunc pointers without atomics in C** | `nvol_cpu_avx2_cache` and the `*_ptr` variables are plain variables written from several threads (a benign race on x86, but UB under C11). Use `_Atomic`/`stdatomic.h` in C11 or `InterlockedExchangePointer` in MSVC; keep the C99 version as an option. Rust already uses `AtomicPtr`. The Odin package has the same plain globals (`nvol_cpu_bits`, the `*_ptr` procedures), to be made `intrinsics.atomic_*` loads and stores. |
 | 2.7 | P1 | **Rust requires `std`** | `is_x86_feature_detected!` comes from `std`. For `no_std`, detection must use `core::arch::x86_64::__cpuid` (as memchr does) behind a cfg. |
 | 2.8 | P1 | **No CI** | GitHub Actions is missing: `python -m nvol check`, `pytest`, the harness's `cargo test`, the C++ smoke test, and checking that `generated/` is up to date with the generator (empty diff). |
 | 2.9 | P2 | **Formal verification of primitives** | Design plan: prove lowering ↔ `ref` equivalence with bitvectors/SMT (z3) for the pure primitives. |
