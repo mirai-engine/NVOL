@@ -114,6 +114,47 @@ fn main() {
         nvol_ct_public(c.as_ptr(), 64);
     }
     if c[..8] != [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90] { failures += 1; eprintln!("FAIL chacha20 RFC 8439 A.1 #1"); }
+    // Salsa20: driver.c's cases (round trips with the key and the message secret, XSalsa20
+    // against Salsa20 under HSalsa20's subkey)
+    for &n in &[0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031] {
+        let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+        let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
+        let m: Vec<u8> = (0..n).map(|_| rnd()).collect();
+        let (mut c, mut d) = (vec![0u8; n + 1], vec![0u8; n + 1]);
+        unsafe {
+            nvol_ct_secret(key.as_ptr(), 32);
+            nvol_ct_secret(m.as_ptr(), n);
+            for f in 0..6 {
+                for pass in 0..2 {
+                    let (src, dst) = if pass == 0 { (m.as_ptr(), c.as_mut_ptr()) } else { (c.as_ptr(), d.as_mut_ptr()) };
+                    let (k, nn) = (key.as_ptr(), nonce.as_ptr());
+                    match f {
+                        0 => { nvol_salsa_xor(dst, src, n, k, nn, 0xFFFF_FFFE, 8); }
+                        1 => { nvol_salsa_xor(dst, src, n, k, nn, 9, 12); }
+                        2 => { nvol_salsa20_xor(dst, src, n, k, nn, 0xFFFF_FFFE); }
+                        3 => { nvol_salsa2012_xor(dst, src, n, k, nn, 0); }
+                        4 => { nvol_salsa208_xor(dst, src, n, k, nn, 1); }
+                        _ => { nvol_xsalsa20_xor(dst, src, n, k, nn, 0xFFFF_FFFE); }
+                    }
+                }
+                nvol_ct_public(d.as_ptr(), n);
+                nvol_ct_public(m.as_ptr(), n);
+                if d[..n] != m[..] { failures += 1; eprintln!("FAIL salsa function {f} n={n}"); }
+                nvol_ct_secret(m.as_ptr(), n);
+            }
+            let mut sub = [0u8; 32];
+            let z = vec![0u8; n + 1];
+            nvol_hsalsa20(sub.as_mut_ptr(), key.as_ptr(), nonce.as_ptr());
+            nvol_salsa20_xor(c.as_mut_ptr(), z.as_ptr(), n, sub.as_ptr(), nonce[16..].as_ptr(), 0);
+            nvol_xsalsa20_xor(d.as_mut_ptr(), z.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), 0);
+            nvol_ct_public(c.as_ptr(), n);
+            nvol_ct_public(d.as_ptr(), n);
+            if c[..n] != d[..n] { failures += 1; eprintln!("FAIL xsalsa20 n={n}"); }
+            nvol_ct_public(key.as_ptr(), 32);
+            nvol_ct_public(sub.as_ptr(), 32);
+            nvol_ct_public(m.as_ptr(), n);
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

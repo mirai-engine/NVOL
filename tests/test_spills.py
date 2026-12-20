@@ -1,4 +1,4 @@
-"""The register allocator's cost on ChaCha's rounds loops: the spill memory operations (stack
+"""The register allocator's cost on ChaCha's and Salsa20's rounds loops: the spill memory operations (stack
 loads and stores) in each core's innermost vector loop, on both x86-64 ABIs, at most a bound.
 The bound is what the allocator reaches today; a change that spills more there fails here
 before it shows in a benchmark (the asm at half the C's speed was this count: docs/PENDING.md
@@ -13,12 +13,16 @@ BOUND = {
     "nvol_chacha_core_sse2": 16,
     "nvol_chacha_core_ssse3": 16,
     "nvol_chacha_core_avx2": 16,
+    # Salsa20's quarter round keeps a sum and a rotation live beside the 16 state vectors
+    # (measured 2026-12-20; the allocator's spill choice is PENDING C3x)
+    "nvol_salsa_core_sse2": 23,
+    "nvol_salsa_core_avx2": 23,
 }
 
 
 @pytest.fixture(scope="module")
 def mod():
-    return build_modules(["chacha"])["x86_64"]
+    return build_modules(["chacha", "salsa"])["x86_64"]
 
 
 def rounds_loop(code):

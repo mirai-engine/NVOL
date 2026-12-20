@@ -409,6 +409,71 @@ chacha_tests :: proc() {
 	check(string(ks[:8]) == string(a11[:]), "chacha20 RFC 8439 A.1 #1")
 }
 
+// ---- Salsa20: a plain reference from the Salsa20 specification (sections 3-10) and NaCl's
+// HSalsa20
+ref_salsa_rounds :: proc(s: [16]u32, rounds: int) -> (x: [16]u32) {
+	x = s
+	qr :: proc(x: ^[16]u32, a, b, c, d: int) {
+		x[b] ~= rotl(x[a] + x[d], 7)
+		x[c] ~= rotl(x[b] + x[a], 9)
+		x[d] ~= rotl(x[c] + x[b], 13)
+		x[a] ~= rotl(x[d] + x[c], 18)
+	}
+	for _ in 0..<rounds / 2 {
+		qr(&x, 0, 4, 8, 12); qr(&x, 5, 9, 13, 1); qr(&x, 10, 14, 2, 6); qr(&x, 15, 3, 7, 11)
+		qr(&x, 0, 1, 2, 3); qr(&x, 5, 6, 7, 4); qr(&x, 10, 11, 8, 9); qr(&x, 15, 12, 13, 14)
+	}
+	return
+}
+ref_salsa_state :: proc(k: [8]u32, n0, n1, n2, n3: u32) -> [16]u32 {
+	return {SIGMA[0], k[0], k[1], k[2], k[3], SIGMA[1], n0, n1, n2, n3, SIGMA[2], k[4], k[5], k[6], k[7], SIGMA[3]}
+}
+// out = msg XOR the Salsa20 stream of key words k, nonce words n0, n1 and the 64-bit counter c
+ref_salsa_xor :: proc(out, msg: []u8, k: [8]u32, n0, n1: u32, c: u64, rounds: int) {
+	c := c
+	for at := 0; at < len(msg); at += 64 {
+		s := ref_salsa_state(k, n0, n1, u32(c), u32(c >> 32))
+		x := ref_salsa_rounds(s, rounds)
+		for j in 0..<min(64, len(msg) - at) {
+			out[at + j] = msg[at + j] ~ u8((x[j / 4] + s[j / 4]) >> (8 * u32(j % 4)))
+		}
+		c += 1
+	}
+}
+ref_hsalsa :: proc(k: [8]u32, n: []u8) -> (sub: [8]u32) {
+	x := ref_salsa_rounds(ref_salsa_state(k, word(n, 0), word(n, 1), word(n, 2), word(n, 3)), 20)
+	return {x[0], x[5], x[10], x[15], x[6], x[7], x[8], x[9]}
+}
+
+salsa_tests :: proc() {
+	rng := Rng{0x9E3779B97F4A7C15}
+	key, nonce: [32]u8
+	msg, want, got: [2100]u8
+	keyw :: proc(key: []u8) -> (k: [8]u32) { for i in 0..<8 { k[i] = word(key, i) }; return }
+	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049}) {
+		for r in ([]int{8, 12, 20}) {
+			for &b in key { b = u8(next(&rng)) }
+			for &b in nonce { b = u8(next(&rng)) }
+			for i in 0..<n { msg[i] = u8(next(&rng)) }
+			k := keyw(key[:])
+			c64 := u64(1) << 32 - u64(1 + next(&rng) % 9)     // crosses 2^32: the carry
+			ref_salsa_xor(want[:n], msg[:n], k, word(nonce[:], 0), word(nonce[:], 1), c64, r)
+			nvol.nvol_salsa_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64, u32(r))
+			check(string(got[:n]) == string(want[:n]), "salsa_xor", n, r)
+			if r != 20 { continue }
+			nvol.nvol_salsa20_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64)
+			check(string(got[:n]) == string(want[:n]), "salsa20_xor", n)
+			sub := ref_hsalsa(k, nonce[:16])
+			ref_salsa_xor(want[:n], msg[:n], sub, word(nonce[:], 4), word(nonce[:], 5), c64, 20)
+			nvol.nvol_xsalsa20_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64)
+			check(string(got[:n]) == string(want[:n]), "xsalsa20_xor", n)
+			hs: [32]u8
+			nvol.nvol_hsalsa20(&hs[0], &key[0], &nonce[0])
+			for i in 0..<8 { check(word(hs[:], i) == sub[i], "hsalsa20", i) }
+		}
+	}
+}
+
 // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
 ref_poly1305 :: proc(key, msg: []u8) -> (tag: [16]u8) {
 	M :: u64(0x3ffffff)
@@ -488,8 +553,9 @@ main :: proc() {
 	for r in 0..<rounds {
 		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) }
 		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
-		if r == 3 {                             // SSE2 alone: only ChaCha has a core for it (Teddy needs SSSE3)
+		if r == 3 {                             // SSE2 alone: only ChaCha and Salsa20 have a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 			continue
@@ -500,6 +566,7 @@ main :: proc() {
 		teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0)
 		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
 		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+		salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 	}

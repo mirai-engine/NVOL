@@ -31734,6 +31734,1743 @@ L.nvol_xchacha20_poly1305_ietf_verify:
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify, .-nvol_xchacha20_poly1305_ietf_verify
 
+    nop
+    nop
+.globl nvol_salsa_core_neon
+.type nvol_salsa_core_neon, %function
+.hidden nvol_salsa_core_neon
+nvol_salsa_core_neon:
+L.nvol_salsa_core_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-320]!
+.cfi_def_cfa_offset 320
+.cfi_offset 19, -320
+.cfi_offset 20, -312
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -304
+.cfi_offset 22, -296
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -288
+.cfi_offset 24, -280
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -272
+.cfi_offset 26, -264
+    stp x27, x28, [sp, #64]
+.cfi_offset 27, -256
+.cfi_offset 28, -248
+    str d8, [sp, #80]
+.cfi_offset 72, -240
+    str d9, [sp, #88]
+.cfi_offset 73, -232
+    str d10, [sp, #96]
+.cfi_offset 74, -224
+    str d11, [sp, #104]
+.cfi_offset 75, -216
+    str d12, [sp, #112]
+.cfi_offset 76, -208
+    str d13, [sp, #120]
+.cfi_offset 77, -200
+    str d14, [sp, #128]
+.cfi_offset 78, -192
+    str d15, [sp, #136]
+.cfi_offset 79, -184
+    mov w6, w6
+    ldr w16, [x3]
+    str x16, [sp, #144]
+    ldr w16, [x3, #4]
+    str x16, [sp, #160]
+    ldr w16, [x3, #8]
+    str x16, [sp, #176]
+    ldr w12, [x3, #12]
+    ldr w16, [x3, #16]
+    str x16, [sp, #192]
+    ldr w16, [x3, #20]
+    str x16, [sp, #208]
+    ldr w16, [x3, #24]
+    str x16, [sp, #224]
+    ldr w16, [x3, #28]
+    str x16, [sp, #240]
+    and x7, x5, #4294967295
+    lsr x5, x5, #32
+    movz w8, #0
+    movz w17, #0
+    and x19, x6, #255
+    and x20, x6, #512
+    cbz x20, .Lnvol_salsa_core_neon.L2
+    ldr w8, [x4]
+    ldr w17, [x4, #4]
+.Lnvol_salsa_core_neon.L2:
+    and x6, x6, #1024
+    cbz x6, .Lnvol_salsa_core_neon.L4
+    ldr w6, [x4]
+    ldr w8, [x4, #4]
+    ldr w17, [x4, #8]
+    ldr w20, [x4, #12]
+    movz w21, #30821
+    movk w21, #24944, lsl #16
+    ldr x9, [sp, #144]
+    ldr x10, [sp, #160]
+    ldr x11, [sp, #176]
+    movz w22, #25710
+    movk w22, #13088, lsl #16
+    movz w23, #11570
+    movk w23, #31074, lsl #16
+    ldr x13, [sp, #192]
+    ldr x14, [sp, #208]
+    ldr x15, [sp, #224]
+    mov x3, x16
+    movz w24, #25972
+    movk w24, #27424, lsl #16
+    movz w25, #0
+    cmp x25, #20
+    b.hs .Lnvol_salsa_core_neon.L7
+    nop
+    nop
+.Lnvol_salsa_core_neon.L6:
+    add w26, w21, w14
+    ror w26, w26, #25
+    eor x12, x12, x26
+    add w26, w12, w21
+    ror w26, w26, #23
+    eor x17, x17, x26
+    add w26, w17, w12
+    ror w26, w26, #19
+    eor x14, x14, x26
+    add w26, w14, w17
+    ror w26, w26, #14
+    eor x21, x21, x26
+    add w26, w22, w9
+    ror w26, w26, #25
+    eor x20, x20, x26
+    add w26, w20, w22
+    ror w26, w26, #23
+    eor x15, x15, x26
+    add w26, w15, w20
+    ror w26, w26, #19
+    eor x9, x9, x26
+    add w26, w9, w15
+    ror w26, w26, #14
+    eor x22, x22, x26
+    add w26, w23, w6
+    ror w26, w26, #25
+    eor x3, x3, x26
+    add w26, w3, w23
+    ror w26, w26, #23
+    eor x10, x10, x26
+    add w26, w10, w3
+    ror w26, w26, #19
+    eor x6, x6, x26
+    add w26, w6, w10
+    ror w26, w26, #14
+    eor x23, x23, x26
+    add w26, w24, w13
+    ror w26, w26, #25
+    eor x11, x11, x26
+    add w26, w11, w24
+    ror w26, w26, #23
+    eor x8, x8, x26
+    add w26, w8, w11
+    ror w26, w26, #19
+    eor x13, x13, x26
+    add w26, w13, w8
+    ror w26, w26, #14
+    eor x24, x24, x26
+    add w26, w21, w11
+    ror w26, w26, #25
+    eor x9, x9, x26
+    add w26, w9, w21
+    ror w26, w26, #23
+    eor x10, x10, x26
+    add w26, w10, w9
+    ror w26, w26, #19
+    eor x11, x11, x26
+    add w26, w11, w10
+    ror w26, w26, #14
+    eor x21, x21, x26
+    add w26, w22, w12
+    ror w26, w26, #25
+    eor x6, x6, x26
+    add w26, w6, w22
+    ror w26, w26, #23
+    eor x8, x8, x26
+    add w26, w8, w6
+    ror w26, w26, #19
+    eor x12, x12, x26
+    add w26, w12, w8
+    ror w26, w26, #14
+    eor x22, x22, x26
+    add w26, w23, w20
+    ror w26, w26, #25
+    eor x13, x13, x26
+    add w26, w13, w23
+    ror w26, w26, #23
+    eor x17, x17, x26
+    add w26, w17, w13
+    ror w26, w26, #19
+    eor x20, x20, x26
+    add w26, w20, w17
+    ror w26, w26, #14
+    eor x23, x23, x26
+    add w26, w24, w3
+    ror w26, w26, #25
+    eor x14, x14, x26
+    add w26, w14, w24
+    ror w26, w26, #23
+    eor x15, x15, x26
+    add w26, w15, w14
+    ror w26, w26, #19
+    eor x3, x3, x26
+    add w26, w3, w15
+    ror w26, w26, #14
+    eor x24, x24, x26
+    add x25, x25, #2
+    cmp x25, #20
+    b.lo .Lnvol_salsa_core_neon.L6
+.Lnvol_salsa_core_neon.L7:
+    str x21, [sp, #144]
+    str x22, [sp, #160]
+    str x23, [sp, #176]
+    mov x12, x24
+    str x6, [sp, #192]
+    str x8, [sp, #208]
+    str x17, [sp, #224]
+    str x20, [sp, #240]
+    ldr w8, [x4, #16]
+    ldr w17, [x4, #20]
+.Lnvol_salsa_core_neon.L4:
+    movz w4, #30821
+    movk w4, #24944, lsl #16
+    dup v31.4s, w4
+    str q31, [sp, #256]
+    ldr x16, [sp, #144]
+    dup v31.4s, w16
+    str q31, [sp, #272]
+    ldr x16, [sp, #160]
+    dup v31.4s, w16
+    str q31, [sp, #288]
+    ldr x16, [sp, #176]
+    dup v3.4s, w16
+    dup v4.4s, w12
+    movz w4, #25710
+    movk w4, #13088, lsl #16
+    dup v5.4s, w4
+    dup v6.4s, w8
+    dup v7.4s, w17
+    movz w4, #11570
+    movk w4, #31074, lsl #16
+    dup v16.4s, w4
+    ldr x16, [sp, #192]
+    dup v17.4s, w16
+    ldr x16, [sp, #208]
+    dup v18.4s, w16
+    ldr x16, [sp, #224]
+    dup v19.4s, w16
+    ldr x16, [sp, #240]
+    dup v20.4s, w16
+    movz w4, #25972
+    movk w4, #27424, lsl #16
+    dup v21.4s, w4
+    orr x4, xzr, #4294967296
+    fmov d31, x4
+    str q31, [sp, #304]
+    movz x4, #2
+    movk x4, #3, lsl #32
+    ldr q31, [sp, #304]
+    mov v31.d[1], x4
+    str q31, [sp, #304]
+    cmp x2, #256
+    b.lo .Lnvol_salsa_core_neon.L9
+    orr w4, wzr, #4294967292
+    cmp x7, x4
+    b.hi .Lnvol_salsa_core_neon.L9
+    nop
+    nop
+.Lnvol_salsa_core_neon.L8:
+    dup v23.4s, w7
+    ldr q31, [sp, #304]
+    add v23.4s, v23.4s, v31.4s
+    dup v24.4s, w5
+    ldr q25, [sp, #256]
+    ldr q26, [sp, #272]
+    ldr q27, [sp, #288]
+    mov v28.16b, v3.16b
+    mov v29.16b, v4.16b
+    mov v30.16b, v5.16b
+    mov v8.16b, v6.16b
+    mov v9.16b, v7.16b
+    mov v10.16b, v23.16b
+    mov v11.16b, v24.16b
+    mov v12.16b, v16.16b
+    mov v13.16b, v17.16b
+    mov v14.16b, v18.16b
+    mov v15.16b, v19.16b
+    mov v22.16b, v20.16b
+    mov v0.16b, v21.16b
+    movz w4, #0
+    cmp x4, x19
+    b.hs .Lnvol_salsa_core_neon.L11
+    nop
+.Lnvol_salsa_core_neon.L10:
+    add v1.4s, v25.4s, v14.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v29.16b, v29.16b, v2.16b
+    add v1.4s, v29.4s, v25.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v10.16b, v10.16b, v2.16b
+    add v1.4s, v10.4s, v29.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v14.16b, v14.16b, v2.16b
+    add v1.4s, v14.4s, v10.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v25.16b, v25.16b, v2.16b
+    add v1.4s, v30.4s, v26.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v11.16b, v11.16b, v2.16b
+    add v1.4s, v11.4s, v30.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v15.16b, v15.16b, v2.16b
+    add v1.4s, v15.4s, v11.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v26.16b, v26.16b, v2.16b
+    add v1.4s, v26.4s, v15.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v30.16b, v30.16b, v2.16b
+    add v1.4s, v12.4s, v8.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v22.16b, v22.16b, v2.16b
+    add v1.4s, v22.4s, v12.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v27.16b, v27.16b, v2.16b
+    add v1.4s, v27.4s, v22.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v8.16b, v8.16b, v2.16b
+    add v1.4s, v8.4s, v27.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v12.16b, v12.16b, v2.16b
+    add v1.4s, v0.4s, v13.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v28.16b, v28.16b, v2.16b
+    add v1.4s, v28.4s, v0.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v9.16b, v9.16b, v2.16b
+    add v1.4s, v9.4s, v28.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v13.16b, v13.16b, v2.16b
+    add v1.4s, v13.4s, v9.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v0.16b, v0.16b, v2.16b
+    add v1.4s, v25.4s, v28.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v26.16b, v26.16b, v2.16b
+    add v1.4s, v26.4s, v25.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v27.16b, v27.16b, v2.16b
+    add v1.4s, v27.4s, v26.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v28.16b, v28.16b, v2.16b
+    add v1.4s, v28.4s, v27.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v25.16b, v25.16b, v2.16b
+    add v1.4s, v30.4s, v29.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v8.16b, v8.16b, v2.16b
+    add v1.4s, v8.4s, v30.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v9.16b, v9.16b, v2.16b
+    add v1.4s, v9.4s, v8.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v29.16b, v29.16b, v2.16b
+    add v1.4s, v29.4s, v9.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v30.16b, v30.16b, v2.16b
+    add v1.4s, v12.4s, v11.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v13.16b, v13.16b, v2.16b
+    add v1.4s, v13.4s, v12.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v10.16b, v10.16b, v2.16b
+    add v1.4s, v10.4s, v13.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v11.16b, v11.16b, v2.16b
+    add v1.4s, v11.4s, v10.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v12.16b, v12.16b, v2.16b
+    add v1.4s, v0.4s, v22.4s
+    shl v2.4s, v1.4s, #7
+    sri v2.4s, v1.4s, #25
+    eor v14.16b, v14.16b, v2.16b
+    add v1.4s, v14.4s, v0.4s
+    shl v2.4s, v1.4s, #9
+    sri v2.4s, v1.4s, #23
+    eor v15.16b, v15.16b, v2.16b
+    add v1.4s, v15.4s, v14.4s
+    shl v2.4s, v1.4s, #13
+    sri v2.4s, v1.4s, #19
+    eor v22.16b, v22.16b, v2.16b
+    add v1.4s, v22.4s, v15.4s
+    shl v2.4s, v1.4s, #18
+    sri v2.4s, v1.4s, #14
+    eor v0.16b, v0.16b, v2.16b
+    add x4, x4, #2
+    cmp x4, x19
+    b.lo .Lnvol_salsa_core_neon.L10
+.Lnvol_salsa_core_neon.L11:
+    ldr q31, [sp, #256]
+    add v1.4s, v25.4s, v31.4s
+    ldr q31, [sp, #272]
+    add v2.4s, v26.4s, v31.4s
+    ldr q31, [sp, #288]
+    add v25.4s, v27.4s, v31.4s
+    add v26.4s, v28.4s, v3.4s
+    zip1 v27.4s, v1.4s, v2.4s
+    zip1 v28.4s, v25.4s, v26.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v2.4s, v25.4s, v26.4s
+    zip1 v25.2d, v27.2d, v28.2d
+    zip2 v26.2d, v27.2d, v28.2d
+    zip1 v27.2d, v1.2d, v2.2d
+    zip2 v1.2d, v1.2d, v2.2d
+    ldr q2, [x1]
+    eor v2.16b, v2.16b, v25.16b
+    str q2, [x0]
+    ldr q2, [x1, #64]
+    eor v2.16b, v2.16b, v26.16b
+    str q2, [x0, #64]
+    ldr q2, [x1, #128]
+    eor v2.16b, v2.16b, v27.16b
+    str q2, [x0, #128]
+    ldr q2, [x1, #192]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #192]
+    add v1.4s, v29.4s, v4.4s
+    add v2.4s, v30.4s, v5.4s
+    add v25.4s, v8.4s, v6.4s
+    add v26.4s, v9.4s, v7.4s
+    zip1 v27.4s, v1.4s, v2.4s
+    zip1 v28.4s, v25.4s, v26.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v2.4s, v25.4s, v26.4s
+    zip1 v25.2d, v27.2d, v28.2d
+    zip2 v26.2d, v27.2d, v28.2d
+    zip1 v27.2d, v1.2d, v2.2d
+    zip2 v1.2d, v1.2d, v2.2d
+    ldr q2, [x1, #16]
+    eor v2.16b, v2.16b, v25.16b
+    str q2, [x0, #16]
+    ldr q2, [x1, #80]
+    eor v2.16b, v2.16b, v26.16b
+    str q2, [x0, #80]
+    ldr q2, [x1, #144]
+    eor v2.16b, v2.16b, v27.16b
+    str q2, [x0, #144]
+    ldr q2, [x1, #208]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #208]
+    add v1.4s, v10.4s, v23.4s
+    add v2.4s, v11.4s, v24.4s
+    add v23.4s, v12.4s, v16.4s
+    add v24.4s, v13.4s, v17.4s
+    zip1 v25.4s, v1.4s, v2.4s
+    zip1 v26.4s, v23.4s, v24.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v2.4s, v23.4s, v24.4s
+    zip1 v23.2d, v25.2d, v26.2d
+    zip2 v24.2d, v25.2d, v26.2d
+    zip1 v25.2d, v1.2d, v2.2d
+    zip2 v1.2d, v1.2d, v2.2d
+    ldr q2, [x1, #32]
+    eor v2.16b, v2.16b, v23.16b
+    str q2, [x0, #32]
+    ldr q2, [x1, #96]
+    eor v2.16b, v2.16b, v24.16b
+    str q2, [x0, #96]
+    ldr q2, [x1, #160]
+    eor v2.16b, v2.16b, v25.16b
+    str q2, [x0, #160]
+    ldr q2, [x1, #224]
+    eor v1.16b, v2.16b, v1.16b
+    str q1, [x0, #224]
+    add v1.4s, v14.4s, v18.4s
+    add v2.4s, v15.4s, v19.4s
+    add v22.4s, v22.4s, v20.4s
+    add v0.4s, v0.4s, v21.4s
+    zip1 v23.4s, v1.4s, v2.4s
+    zip1 v24.4s, v22.4s, v0.4s
+    zip2 v1.4s, v1.4s, v2.4s
+    zip2 v0.4s, v22.4s, v0.4s
+    zip1 v2.2d, v23.2d, v24.2d
+    zip2 v22.2d, v23.2d, v24.2d
+    zip1 v23.2d, v1.2d, v0.2d
+    zip2 v0.2d, v1.2d, v0.2d
+    ldr q1, [x1, #48]
+    eor v1.16b, v1.16b, v2.16b
+    str q1, [x0, #48]
+    ldr q1, [x1, #112]
+    eor v1.16b, v1.16b, v22.16b
+    str q1, [x0, #112]
+    ldr q1, [x1, #176]
+    eor v1.16b, v1.16b, v23.16b
+    str q1, [x0, #176]
+    ldr q1, [x1, #240]
+    eor v0.16b, v1.16b, v0.16b
+    str q0, [x0, #240]
+    add x0, x0, #256
+    add x1, x1, #256
+    sub x2, x2, #256
+    add w7, w7, #4
+    cmp x7, #4
+    b.hs .Lnvol_salsa_core_neon.L12
+    orr w4, wzr, #1
+    cbz x4, .Lnvol_salsa_core_neon.L12
+    add w5, w5, #1
+.Lnvol_salsa_core_neon.L12:
+    cmp x2, #256
+    b.lo .Lnvol_salsa_core_neon.L14
+    orr w4, wzr, #4294967292
+    cmp x7, x4
+    b.ls .Lnvol_salsa_core_neon.L8
+.Lnvol_salsa_core_neon.L14:
+.Lnvol_salsa_core_neon.L9:
+    cmp x2, #64
+    b.lo .Lnvol_salsa_core_neon.L16
+    nop
+    nop
+.Lnvol_salsa_core_neon.L15:
+    movz w4, #30821
+    movk w4, #24944, lsl #16
+    ldr x6, [sp, #144]
+    ldr x20, [sp, #160]
+    ldr x21, [sp, #176]
+    mov x22, x12
+    movz w23, #25710
+    movk w23, #13088, lsl #16
+    mov x24, x8
+    mov x25, x17
+    mov x26, x7
+    mov x27, x5
+    movz w28, #11570
+    movk w28, #31074, lsl #16
+    ldr x13, [sp, #192]
+    ldr x14, [sp, #208]
+    ldr x15, [sp, #224]
+    ldr x3, [sp, #240]
+    movz w9, #25972
+    movk w9, #27424, lsl #16
+    movz w10, #0
+    cmp x10, x19
+    b.hs .Lnvol_salsa_core_neon.L18
+    nop
+.Lnvol_salsa_core_neon.L17:
+    add w11, w4, w14
+    ror w11, w11, #25
+    eor x22, x22, x11
+    add w11, w22, w4
+    ror w11, w11, #23
+    eor x26, x26, x11
+    add w11, w26, w22
+    ror w11, w11, #19
+    eor x14, x14, x11
+    add w11, w14, w26
+    ror w11, w11, #14
+    eor x4, x4, x11
+    add w11, w23, w6
+    ror w11, w11, #25
+    eor x27, x27, x11
+    add w11, w27, w23
+    ror w11, w11, #23
+    eor x15, x15, x11
+    add w11, w15, w27
+    ror w11, w11, #19
+    eor x6, x6, x11
+    add w11, w6, w15
+    ror w11, w11, #14
+    eor x23, x23, x11
+    add w11, w28, w24
+    ror w11, w11, #25
+    eor x3, x3, x11
+    add w11, w3, w28
+    ror w11, w11, #23
+    eor x20, x20, x11
+    add w11, w20, w3
+    ror w11, w11, #19
+    eor x24, x24, x11
+    add w11, w24, w20
+    ror w11, w11, #14
+    eor x28, x28, x11
+    add w11, w9, w13
+    ror w11, w11, #25
+    eor x21, x21, x11
+    add w11, w21, w9
+    ror w11, w11, #23
+    eor x25, x25, x11
+    add w11, w25, w21
+    ror w11, w11, #19
+    eor x13, x13, x11
+    add w11, w13, w25
+    ror w11, w11, #14
+    eor x9, x9, x11
+    add w11, w4, w21
+    ror w11, w11, #25
+    eor x6, x6, x11
+    add w11, w6, w4
+    ror w11, w11, #23
+    eor x20, x20, x11
+    add w11, w20, w6
+    ror w11, w11, #19
+    eor x21, x21, x11
+    add w11, w21, w20
+    ror w11, w11, #14
+    eor x4, x4, x11
+    add w11, w23, w22
+    ror w11, w11, #25
+    eor x24, x24, x11
+    add w11, w24, w23
+    ror w11, w11, #23
+    eor x25, x25, x11
+    add w11, w25, w24
+    ror w11, w11, #19
+    eor x22, x22, x11
+    add w11, w22, w25
+    ror w11, w11, #14
+    eor x23, x23, x11
+    add w11, w28, w27
+    ror w11, w11, #25
+    eor x13, x13, x11
+    add w11, w13, w28
+    ror w11, w11, #23
+    eor x26, x26, x11
+    add w11, w26, w13
+    ror w11, w11, #19
+    eor x27, x27, x11
+    add w11, w27, w26
+    ror w11, w11, #14
+    eor x28, x28, x11
+    add w11, w9, w3
+    ror w11, w11, #25
+    eor x14, x14, x11
+    add w11, w14, w9
+    ror w11, w11, #23
+    eor x15, x15, x11
+    add w11, w15, w14
+    ror w11, w11, #19
+    eor x3, x3, x11
+    add w11, w3, w15
+    ror w11, w11, #14
+    eor x9, x9, x11
+    add x10, x10, #2
+    cmp x10, x19
+    b.lo .Lnvol_salsa_core_neon.L17
+.Lnvol_salsa_core_neon.L18:
+    movz w10, #30821
+    movk w10, #24944, lsl #16
+    add w10, w4, w10
+    ldr x16, [sp, #144]
+    add w11, w6, w16
+    ldr x16, [sp, #160]
+    add w4, w20, w16
+    ldr x16, [sp, #176]
+    add w6, w21, w16
+    add w20, w22, w12
+    movz w21, #25710
+    movk w21, #13088, lsl #16
+    add w21, w23, w21
+    add w22, w24, w8
+    add w23, w25, w17
+    add w24, w26, w7
+    add w25, w27, w5
+    movz w26, #11570
+    movk w26, #31074, lsl #16
+    add w26, w28, w26
+    ldr x16, [sp, #192]
+    add w13, w13, w16
+    ldr x16, [sp, #208]
+    add w14, w14, w16
+    ldr x16, [sp, #224]
+    add w15, w15, w16
+    ldr x16, [sp, #240]
+    add w3, w3, w16
+    movz w27, #25972
+    movk w27, #27424, lsl #16
+    add w9, w9, w27
+    ldr w27, [x1]
+    eor x10, x27, x10
+    str w10, [x0]
+    ldr w10, [x1, #4]
+    eor x10, x10, x11
+    str w10, [x0, #4]
+    ldr w10, [x1, #8]
+    eor x10, x10, x4
+    str w10, [x0, #8]
+    ldr w10, [x1, #12]
+    eor x10, x10, x6
+    str w10, [x0, #12]
+    ldr w10, [x1, #16]
+    eor x10, x10, x20
+    str w10, [x0, #16]
+    ldr w10, [x1, #20]
+    eor x10, x10, x21
+    str w10, [x0, #20]
+    ldr w10, [x1, #24]
+    eor x10, x10, x22
+    str w10, [x0, #24]
+    ldr w10, [x1, #28]
+    eor x10, x10, x23
+    str w10, [x0, #28]
+    ldr w10, [x1, #32]
+    eor x10, x10, x24
+    str w10, [x0, #32]
+    ldr w10, [x1, #36]
+    eor x10, x10, x25
+    str w10, [x0, #36]
+    ldr w10, [x1, #40]
+    eor x10, x10, x26
+    str w10, [x0, #40]
+    ldr w10, [x1, #44]
+    eor x10, x10, x13
+    str w10, [x0, #44]
+    ldr w10, [x1, #48]
+    eor x10, x10, x14
+    str w10, [x0, #48]
+    ldr w10, [x1, #52]
+    eor x10, x10, x15
+    str w10, [x0, #52]
+    ldr w10, [x1, #56]
+    eor x10, x10, x3
+    str w10, [x0, #56]
+    ldr w10, [x1, #60]
+    eor x9, x10, x9
+    str w9, [x0, #60]
+    add x0, x0, #64
+    add x1, x1, #64
+    sub x2, x2, #64
+    add w7, w7, #1
+    cmp x7, #1
+    b.hs .Lnvol_salsa_core_neon.L19
+    orr w9, wzr, #1
+    cbz x9, .Lnvol_salsa_core_neon.L19
+    add w5, w5, #1
+.Lnvol_salsa_core_neon.L19:
+    cmp x2, #64
+    b.hs .Lnvol_salsa_core_neon.L15
+.Lnvol_salsa_core_neon.L16:
+    cmp x2, #0
+    b.ls .Lnvol_salsa_core_neon.L21
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    ldr x10, [sp, #144]
+    ldr x11, [sp, #160]
+    ldr x13, [sp, #176]
+    mov x14, x12
+    movz w15, #25710
+    movk w15, #13088, lsl #16
+    mov x3, x8
+    mov x4, x17
+    mov x6, x7
+    mov x20, x5
+    movz w21, #11570
+    movk w21, #31074, lsl #16
+    ldr x22, [sp, #192]
+    ldr x23, [sp, #208]
+    ldr x24, [sp, #224]
+    ldr x25, [sp, #240]
+    movz w26, #25972
+    movk w26, #27424, lsl #16
+    movz w27, #0
+    cmp x27, x19
+    b.hs .Lnvol_salsa_core_neon.L24
+    nop
+    nop
+.Lnvol_salsa_core_neon.L23:
+    add w28, w9, w23
+    ror w28, w28, #25
+    eor x14, x14, x28
+    add w28, w14, w9
+    ror w28, w28, #23
+    eor x6, x6, x28
+    add w28, w6, w14
+    ror w28, w28, #19
+    eor x23, x23, x28
+    add w28, w23, w6
+    ror w28, w28, #14
+    eor x9, x9, x28
+    add w28, w15, w10
+    ror w28, w28, #25
+    eor x20, x20, x28
+    add w28, w20, w15
+    ror w28, w28, #23
+    eor x24, x24, x28
+    add w28, w24, w20
+    ror w28, w28, #19
+    eor x10, x10, x28
+    add w28, w10, w24
+    ror w28, w28, #14
+    eor x15, x15, x28
+    add w28, w21, w3
+    ror w28, w28, #25
+    eor x25, x25, x28
+    add w28, w25, w21
+    ror w28, w28, #23
+    eor x11, x11, x28
+    add w28, w11, w25
+    ror w28, w28, #19
+    eor x3, x3, x28
+    add w28, w3, w11
+    ror w28, w28, #14
+    eor x21, x21, x28
+    add w28, w26, w22
+    ror w28, w28, #25
+    eor x13, x13, x28
+    add w28, w13, w26
+    ror w28, w28, #23
+    eor x4, x4, x28
+    add w28, w4, w13
+    ror w28, w28, #19
+    eor x22, x22, x28
+    add w28, w22, w4
+    ror w28, w28, #14
+    eor x26, x26, x28
+    add w28, w9, w13
+    ror w28, w28, #25
+    eor x10, x10, x28
+    add w28, w10, w9
+    ror w28, w28, #23
+    eor x11, x11, x28
+    add w28, w11, w10
+    ror w28, w28, #19
+    eor x13, x13, x28
+    add w28, w13, w11
+    ror w28, w28, #14
+    eor x9, x9, x28
+    add w28, w15, w14
+    ror w28, w28, #25
+    eor x3, x3, x28
+    add w28, w3, w15
+    ror w28, w28, #23
+    eor x4, x4, x28
+    add w28, w4, w3
+    ror w28, w28, #19
+    eor x14, x14, x28
+    add w28, w14, w4
+    ror w28, w28, #14
+    eor x15, x15, x28
+    add w28, w21, w20
+    ror w28, w28, #25
+    eor x22, x22, x28
+    add w28, w22, w21
+    ror w28, w28, #23
+    eor x6, x6, x28
+    add w28, w6, w22
+    ror w28, w28, #19
+    eor x20, x20, x28
+    add w28, w20, w6
+    ror w28, w28, #14
+    eor x21, x21, x28
+    add w28, w26, w25
+    ror w28, w28, #25
+    eor x23, x23, x28
+    add w28, w23, w26
+    ror w28, w28, #23
+    eor x24, x24, x28
+    add w28, w24, w23
+    ror w28, w28, #19
+    eor x25, x25, x28
+    add w28, w25, w24
+    ror w28, w28, #14
+    eor x26, x26, x28
+    add x27, x27, #2
+    cmp x27, x19
+    b.lo .Lnvol_salsa_core_neon.L23
+.Lnvol_salsa_core_neon.L24:
+    movz w19, #30821
+    movk w19, #24944, lsl #16
+    add w9, w9, w19
+    ldr x16, [sp, #144]
+    add w10, w10, w16
+    ldr x16, [sp, #160]
+    add w11, w11, w16
+    ldr x16, [sp, #176]
+    add w13, w13, w16
+    add w12, w14, w12
+    movz w14, #25710
+    movk w14, #13088, lsl #16
+    add w14, w15, w14
+    add w15, w3, w8
+    add w3, w4, w17
+    add w4, w6, w7
+    add w5, w20, w5
+    movz w6, #11570
+    movk w6, #31074, lsl #16
+    add w6, w21, w6
+    ldr x16, [sp, #192]
+    add w7, w22, w16
+    ldr x16, [sp, #208]
+    add w8, w23, w16
+    ldr x16, [sp, #224]
+    add w17, w24, w16
+    ldr x16, [sp, #240]
+    add w19, w25, w16
+    movz w20, #25972
+    movk w20, #27424, lsl #16
+    add w20, w26, w20
+    cmp x2, #0
+    b.ls .Lnvol_salsa_core_neon.L25
+    ldrb w21, [x1]
+    and x22, x9, #255
+    eor x21, x21, x22
+    strb w21, [x0]
+.Lnvol_salsa_core_neon.L25:
+    cmp x2, #1
+    b.ls .Lnvol_salsa_core_neon.L27
+    ldrb w21, [x1, #1]
+    lsr x22, x9, #8
+    and x22, x22, #255
+    eor x21, x21, x22
+    strb w21, [x0, #1]
+.Lnvol_salsa_core_neon.L27:
+    cmp x2, #2
+    b.ls .Lnvol_salsa_core_neon.L29
+    ldrb w21, [x1, #2]
+    lsr x22, x9, #16
+    and x22, x22, #255
+    eor x21, x21, x22
+    strb w21, [x0, #2]
+.Lnvol_salsa_core_neon.L29:
+    cmp x2, #3
+    b.ls .Lnvol_salsa_core_neon.L31
+    ldrb w21, [x1, #3]
+    lsr x9, x9, #24
+    and x9, x9, #255
+    eor x9, x21, x9
+    strb w9, [x0, #3]
+.Lnvol_salsa_core_neon.L31:
+    cmp x2, #4
+    b.ls .Lnvol_salsa_core_neon.L33
+    ldrb w9, [x1, #4]
+    and x21, x10, #255
+    eor x9, x9, x21
+    strb w9, [x0, #4]
+.Lnvol_salsa_core_neon.L33:
+    cmp x2, #5
+    b.ls .Lnvol_salsa_core_neon.L35
+    ldrb w9, [x1, #5]
+    lsr x21, x10, #8
+    and x21, x21, #255
+    eor x9, x9, x21
+    strb w9, [x0, #5]
+.Lnvol_salsa_core_neon.L35:
+    cmp x2, #6
+    b.ls .Lnvol_salsa_core_neon.L37
+    ldrb w9, [x1, #6]
+    lsr x21, x10, #16
+    and x21, x21, #255
+    eor x9, x9, x21
+    strb w9, [x0, #6]
+.Lnvol_salsa_core_neon.L37:
+    cmp x2, #7
+    b.ls .Lnvol_salsa_core_neon.L39
+    ldrb w9, [x1, #7]
+    lsr x10, x10, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #7]
+.Lnvol_salsa_core_neon.L39:
+    cmp x2, #8
+    b.ls .Lnvol_salsa_core_neon.L41
+    ldrb w9, [x1, #8]
+    and x10, x11, #255
+    eor x9, x9, x10
+    strb w9, [x0, #8]
+.Lnvol_salsa_core_neon.L41:
+    cmp x2, #9
+    b.ls .Lnvol_salsa_core_neon.L43
+    ldrb w9, [x1, #9]
+    lsr x10, x11, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #9]
+.Lnvol_salsa_core_neon.L43:
+    cmp x2, #10
+    b.ls .Lnvol_salsa_core_neon.L45
+    ldrb w9, [x1, #10]
+    lsr x10, x11, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #10]
+.Lnvol_salsa_core_neon.L45:
+    cmp x2, #11
+    b.ls .Lnvol_salsa_core_neon.L47
+    ldrb w9, [x1, #11]
+    lsr x10, x11, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #11]
+.Lnvol_salsa_core_neon.L47:
+    cmp x2, #12
+    b.ls .Lnvol_salsa_core_neon.L49
+    ldrb w9, [x1, #12]
+    and x10, x13, #255
+    eor x9, x9, x10
+    strb w9, [x0, #12]
+.Lnvol_salsa_core_neon.L49:
+    cmp x2, #13
+    b.ls .Lnvol_salsa_core_neon.L51
+    ldrb w9, [x1, #13]
+    lsr x10, x13, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #13]
+.Lnvol_salsa_core_neon.L51:
+    cmp x2, #14
+    b.ls .Lnvol_salsa_core_neon.L53
+    ldrb w9, [x1, #14]
+    lsr x10, x13, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #14]
+.Lnvol_salsa_core_neon.L53:
+    cmp x2, #15
+    b.ls .Lnvol_salsa_core_neon.L55
+    ldrb w9, [x1, #15]
+    lsr x10, x13, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #15]
+.Lnvol_salsa_core_neon.L55:
+    cmp x2, #16
+    b.ls .Lnvol_salsa_core_neon.L57
+    ldrb w9, [x1, #16]
+    and x10, x12, #255
+    eor x9, x9, x10
+    strb w9, [x0, #16]
+.Lnvol_salsa_core_neon.L57:
+    cmp x2, #17
+    b.ls .Lnvol_salsa_core_neon.L59
+    ldrb w9, [x1, #17]
+    lsr x10, x12, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #17]
+.Lnvol_salsa_core_neon.L59:
+    cmp x2, #18
+    b.ls .Lnvol_salsa_core_neon.L61
+    ldrb w9, [x1, #18]
+    lsr x10, x12, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #18]
+.Lnvol_salsa_core_neon.L61:
+    cmp x2, #19
+    b.ls .Lnvol_salsa_core_neon.L63
+    ldrb w9, [x1, #19]
+    lsr x10, x12, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #19]
+.Lnvol_salsa_core_neon.L63:
+    cmp x2, #20
+    b.ls .Lnvol_salsa_core_neon.L65
+    ldrb w9, [x1, #20]
+    and x10, x14, #255
+    eor x9, x9, x10
+    strb w9, [x0, #20]
+.Lnvol_salsa_core_neon.L65:
+    cmp x2, #21
+    b.ls .Lnvol_salsa_core_neon.L67
+    ldrb w9, [x1, #21]
+    lsr x10, x14, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #21]
+.Lnvol_salsa_core_neon.L67:
+    cmp x2, #22
+    b.ls .Lnvol_salsa_core_neon.L69
+    ldrb w9, [x1, #22]
+    lsr x10, x14, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #22]
+.Lnvol_salsa_core_neon.L69:
+    cmp x2, #23
+    b.ls .Lnvol_salsa_core_neon.L71
+    ldrb w9, [x1, #23]
+    lsr x10, x14, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #23]
+.Lnvol_salsa_core_neon.L71:
+    cmp x2, #24
+    b.ls .Lnvol_salsa_core_neon.L73
+    ldrb w9, [x1, #24]
+    and x10, x15, #255
+    eor x9, x9, x10
+    strb w9, [x0, #24]
+.Lnvol_salsa_core_neon.L73:
+    cmp x2, #25
+    b.ls .Lnvol_salsa_core_neon.L75
+    ldrb w9, [x1, #25]
+    lsr x10, x15, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #25]
+.Lnvol_salsa_core_neon.L75:
+    cmp x2, #26
+    b.ls .Lnvol_salsa_core_neon.L77
+    ldrb w9, [x1, #26]
+    lsr x10, x15, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #26]
+.Lnvol_salsa_core_neon.L77:
+    cmp x2, #27
+    b.ls .Lnvol_salsa_core_neon.L79
+    ldrb w9, [x1, #27]
+    lsr x10, x15, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #27]
+.Lnvol_salsa_core_neon.L79:
+    cmp x2, #28
+    b.ls .Lnvol_salsa_core_neon.L81
+    ldrb w9, [x1, #28]
+    and x10, x3, #255
+    eor x9, x9, x10
+    strb w9, [x0, #28]
+.Lnvol_salsa_core_neon.L81:
+    cmp x2, #29
+    b.ls .Lnvol_salsa_core_neon.L83
+    ldrb w9, [x1, #29]
+    lsr x10, x3, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #29]
+.Lnvol_salsa_core_neon.L83:
+    cmp x2, #30
+    b.ls .Lnvol_salsa_core_neon.L85
+    ldrb w9, [x1, #30]
+    lsr x10, x3, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #30]
+.Lnvol_salsa_core_neon.L85:
+    cmp x2, #31
+    b.ls .Lnvol_salsa_core_neon.L87
+    ldrb w9, [x1, #31]
+    lsr x10, x3, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #31]
+.Lnvol_salsa_core_neon.L87:
+    cmp x2, #32
+    b.ls .Lnvol_salsa_core_neon.L89
+    ldrb w9, [x1, #32]
+    and x10, x4, #255
+    eor x9, x9, x10
+    strb w9, [x0, #32]
+.Lnvol_salsa_core_neon.L89:
+    cmp x2, #33
+    b.ls .Lnvol_salsa_core_neon.L91
+    ldrb w9, [x1, #33]
+    lsr x10, x4, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #33]
+.Lnvol_salsa_core_neon.L91:
+    cmp x2, #34
+    b.ls .Lnvol_salsa_core_neon.L93
+    ldrb w9, [x1, #34]
+    lsr x10, x4, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #34]
+.Lnvol_salsa_core_neon.L93:
+    cmp x2, #35
+    b.ls .Lnvol_salsa_core_neon.L95
+    ldrb w9, [x1, #35]
+    lsr x10, x4, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #35]
+.Lnvol_salsa_core_neon.L95:
+    cmp x2, #36
+    b.ls .Lnvol_salsa_core_neon.L97
+    ldrb w9, [x1, #36]
+    and x10, x5, #255
+    eor x9, x9, x10
+    strb w9, [x0, #36]
+.Lnvol_salsa_core_neon.L97:
+    cmp x2, #37
+    b.ls .Lnvol_salsa_core_neon.L99
+    ldrb w9, [x1, #37]
+    lsr x10, x5, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #37]
+.Lnvol_salsa_core_neon.L99:
+    cmp x2, #38
+    b.ls .Lnvol_salsa_core_neon.L101
+    ldrb w9, [x1, #38]
+    lsr x10, x5, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #38]
+.Lnvol_salsa_core_neon.L101:
+    cmp x2, #39
+    b.ls .Lnvol_salsa_core_neon.L103
+    ldrb w9, [x1, #39]
+    lsr x10, x5, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #39]
+.Lnvol_salsa_core_neon.L103:
+    cmp x2, #40
+    b.ls .Lnvol_salsa_core_neon.L105
+    ldrb w9, [x1, #40]
+    and x10, x6, #255
+    eor x9, x9, x10
+    strb w9, [x0, #40]
+.Lnvol_salsa_core_neon.L105:
+    cmp x2, #41
+    b.ls .Lnvol_salsa_core_neon.L107
+    ldrb w9, [x1, #41]
+    lsr x10, x6, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #41]
+.Lnvol_salsa_core_neon.L107:
+    cmp x2, #42
+    b.ls .Lnvol_salsa_core_neon.L109
+    ldrb w9, [x1, #42]
+    lsr x10, x6, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #42]
+.Lnvol_salsa_core_neon.L109:
+    cmp x2, #43
+    b.ls .Lnvol_salsa_core_neon.L111
+    ldrb w9, [x1, #43]
+    lsr x10, x6, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #43]
+.Lnvol_salsa_core_neon.L111:
+    cmp x2, #44
+    b.ls .Lnvol_salsa_core_neon.L113
+    ldrb w9, [x1, #44]
+    and x10, x7, #255
+    eor x9, x9, x10
+    strb w9, [x0, #44]
+.Lnvol_salsa_core_neon.L113:
+    cmp x2, #45
+    b.ls .Lnvol_salsa_core_neon.L115
+    ldrb w9, [x1, #45]
+    lsr x10, x7, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #45]
+.Lnvol_salsa_core_neon.L115:
+    cmp x2, #46
+    b.ls .Lnvol_salsa_core_neon.L117
+    ldrb w9, [x1, #46]
+    lsr x10, x7, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #46]
+.Lnvol_salsa_core_neon.L117:
+    cmp x2, #47
+    b.ls .Lnvol_salsa_core_neon.L119
+    ldrb w9, [x1, #47]
+    lsr x10, x7, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #47]
+.Lnvol_salsa_core_neon.L119:
+    cmp x2, #48
+    b.ls .Lnvol_salsa_core_neon.L121
+    ldrb w9, [x1, #48]
+    and x10, x8, #255
+    eor x9, x9, x10
+    strb w9, [x0, #48]
+.Lnvol_salsa_core_neon.L121:
+    cmp x2, #49
+    b.ls .Lnvol_salsa_core_neon.L123
+    ldrb w9, [x1, #49]
+    lsr x10, x8, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #49]
+.Lnvol_salsa_core_neon.L123:
+    cmp x2, #50
+    b.ls .Lnvol_salsa_core_neon.L125
+    ldrb w9, [x1, #50]
+    lsr x10, x8, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #50]
+.Lnvol_salsa_core_neon.L125:
+    cmp x2, #51
+    b.ls .Lnvol_salsa_core_neon.L127
+    ldrb w9, [x1, #51]
+    lsr x10, x8, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #51]
+.Lnvol_salsa_core_neon.L127:
+    cmp x2, #52
+    b.ls .Lnvol_salsa_core_neon.L129
+    ldrb w9, [x1, #52]
+    and x10, x17, #255
+    eor x9, x9, x10
+    strb w9, [x0, #52]
+.Lnvol_salsa_core_neon.L129:
+    cmp x2, #53
+    b.ls .Lnvol_salsa_core_neon.L131
+    ldrb w9, [x1, #53]
+    lsr x10, x17, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #53]
+.Lnvol_salsa_core_neon.L131:
+    cmp x2, #54
+    b.ls .Lnvol_salsa_core_neon.L133
+    ldrb w9, [x1, #54]
+    lsr x10, x17, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #54]
+.Lnvol_salsa_core_neon.L133:
+    cmp x2, #55
+    b.ls .Lnvol_salsa_core_neon.L135
+    ldrb w9, [x1, #55]
+    lsr x10, x17, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #55]
+.Lnvol_salsa_core_neon.L135:
+    cmp x2, #56
+    b.ls .Lnvol_salsa_core_neon.L137
+    ldrb w9, [x1, #56]
+    and x10, x19, #255
+    eor x9, x9, x10
+    strb w9, [x0, #56]
+.Lnvol_salsa_core_neon.L137:
+    cmp x2, #57
+    b.ls .Lnvol_salsa_core_neon.L139
+    ldrb w9, [x1, #57]
+    lsr x10, x19, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #57]
+.Lnvol_salsa_core_neon.L139:
+    cmp x2, #58
+    b.ls .Lnvol_salsa_core_neon.L141
+    ldrb w9, [x1, #58]
+    lsr x10, x19, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #58]
+.Lnvol_salsa_core_neon.L141:
+    cmp x2, #59
+    b.ls .Lnvol_salsa_core_neon.L143
+    ldrb w9, [x1, #59]
+    lsr x10, x19, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #59]
+.Lnvol_salsa_core_neon.L143:
+    cmp x2, #60
+    b.ls .Lnvol_salsa_core_neon.L145
+    ldrb w9, [x1, #60]
+    and x10, x20, #255
+    eor x9, x9, x10
+    strb w9, [x0, #60]
+.Lnvol_salsa_core_neon.L145:
+    cmp x2, #61
+    b.ls .Lnvol_salsa_core_neon.L147
+    ldrb w9, [x1, #61]
+    lsr x10, x20, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #61]
+.Lnvol_salsa_core_neon.L147:
+    cmp x2, #62
+    b.ls .Lnvol_salsa_core_neon.L149
+    ldrb w9, [x1, #62]
+    lsr x10, x20, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #62]
+.Lnvol_salsa_core_neon.L149:
+    cmp x2, #63
+    b.ls .Lnvol_salsa_core_neon.L151
+    ldrb w9, [x1, #63]
+    lsr x10, x20, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x0, #63]
+.Lnvol_salsa_core_neon.L151:
+.Lnvol_salsa_core_neon.L21:
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #64]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #80]
+.cfi_restore 72
+    ldr d9, [sp, #88]
+.cfi_restore 73
+    ldr d10, [sp, #96]
+.cfi_restore 74
+    ldr d11, [sp, #104]
+.cfi_restore 75
+    ldr d12, [sp, #112]
+.cfi_restore 76
+    ldr d13, [sp, #120]
+.cfi_restore 77
+    ldr d14, [sp, #128]
+.cfi_restore 78
+    ldr d15, [sp, #136]
+.cfi_restore 79
+    ldp x19, x20, [sp], #320
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_salsa_core_neon, .-nvol_salsa_core_neon
+
+    nop
+    nop
+    nop
+.globl nvol_salsa_core
+.type nvol_salsa_core, %function
+.hidden nvol_salsa_core
+nvol_salsa_core:
+L.nvol_salsa_core:
+.cfi_startproc
+    b L.nvol_salsa_core_neon
+    ret
+.cfi_endproc
+.size nvol_salsa_core, .-nvol_salsa_core
+
+    nop
+    nop
+.globl nvol_salsa_xor
+.type nvol_salsa_xor, %function
+nvol_salsa_xor:
+L.nvol_salsa_xor:
+.cfi_startproc
+    mov w6, w6
+    cmp x6, #8
+    b.eq .Lnvol_salsa_xor.L2
+    cmp x6, #12
+    b.eq .Lnvol_salsa_xor.L2
+    cmp x6, #20
+    b.eq .Lnvol_salsa_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_salsa_xor.L2:
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_salsa_xor.L4
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_salsa_xor.L4
+    orr w0, wzr, #1
+    ret
+.Lnvol_salsa_xor.L4:
+    orr x6, x6, #512
+    b L.nvol_salsa_core_neon
+.cfi_endproc
+.size nvol_salsa_xor, .-nvol_salsa_xor
+
+.globl nvol_salsa20_xor
+.type nvol_salsa20_xor, %function
+nvol_salsa20_xor:
+L.nvol_salsa20_xor:
+.cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_salsa20_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_salsa20_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_salsa20_xor.L2:
+    movz w6, #532
+    b L.nvol_salsa_core_neon
+.cfi_endproc
+.size nvol_salsa20_xor, .-nvol_salsa20_xor
+
+    nop
+.globl nvol_salsa2012_xor
+.type nvol_salsa2012_xor, %function
+nvol_salsa2012_xor:
+L.nvol_salsa2012_xor:
+.cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_salsa2012_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_salsa2012_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_salsa2012_xor.L2:
+    movz w6, #524
+    b L.nvol_salsa_core_neon
+.cfi_endproc
+.size nvol_salsa2012_xor, .-nvol_salsa2012_xor
+
+    nop
+.globl nvol_salsa208_xor
+.type nvol_salsa208_xor, %function
+nvol_salsa208_xor:
+L.nvol_salsa208_xor:
+.cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_salsa208_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_salsa208_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_salsa208_xor.L2:
+    movz w6, #520
+    b L.nvol_salsa_core_neon
+.cfi_endproc
+.size nvol_salsa208_xor, .-nvol_salsa208_xor
+
+    nop
+.globl nvol_xsalsa20_xor
+.type nvol_xsalsa20_xor, %function
+nvol_xsalsa20_xor:
+L.nvol_xsalsa20_xor:
+.cfi_startproc
+    lsr x9, x2, #6
+    and x10, x2, #63
+    add x10, x10, #63
+    lsr x10, x10, #6
+    add x9, x9, x10
+    cbz x9, .Lnvol_xsalsa20_xor.L2
+    sub x9, x9, #1
+    movn x10, #0
+    sub x10, x10, x5
+    cmp x9, x10
+    b.ls .Lnvol_xsalsa20_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_xsalsa20_xor.L2:
+    movz w6, #1044
+    b L.nvol_salsa_core_neon
+.cfi_endproc
+.size nvol_xsalsa20_xor, .-nvol_xsalsa20_xor
+
+    nop
+.globl nvol_hsalsa20
+.type nvol_hsalsa20, %function
+nvol_hsalsa20:
+L.nvol_hsalsa20:
+.cfi_startproc
+    str x19, [sp, #-16]!
+.cfi_def_cfa_offset 16
+.cfi_offset 19, -16
+    ldr w9, [x1]
+    ldr w10, [x1, #4]
+    ldr w11, [x1, #8]
+    ldr w12, [x1, #12]
+    ldr w13, [x1, #16]
+    ldr w14, [x1, #20]
+    ldr w15, [x1, #24]
+    ldr w1, [x1, #28]
+    ldr w3, [x2]
+    ldr w4, [x2, #4]
+    ldr w5, [x2, #8]
+    ldr w2, [x2, #12]
+    movz w6, #30821
+    movk w6, #24944, lsl #16
+    movz w7, #25710
+    movk w7, #13088, lsl #16
+    movz w8, #11570
+    movk w8, #31074, lsl #16
+    movz w16, #25972
+    movk w16, #27424, lsl #16
+    movz w17, #0
+    cmp x17, #20
+    b.hs .Lnvol_hsalsa20.L3
+.Lnvol_hsalsa20.L2:
+    add w19, w6, w14
+    ror w19, w19, #25
+    eor x12, x12, x19
+    add w19, w12, w6
+    ror w19, w19, #23
+    eor x5, x5, x19
+    add w19, w5, w12
+    ror w19, w19, #19
+    eor x14, x14, x19
+    add w19, w14, w5
+    ror w19, w19, #14
+    eor x6, x6, x19
+    add w19, w7, w9
+    ror w19, w19, #25
+    eor x2, x2, x19
+    add w19, w2, w7
+    ror w19, w19, #23
+    eor x15, x15, x19
+    add w19, w15, w2
+    ror w19, w19, #19
+    eor x9, x9, x19
+    add w19, w9, w15
+    ror w19, w19, #14
+    eor x7, x7, x19
+    add w19, w8, w3
+    ror w19, w19, #25
+    eor x1, x1, x19
+    add w19, w1, w8
+    ror w19, w19, #23
+    eor x10, x10, x19
+    add w19, w10, w1
+    ror w19, w19, #19
+    eor x3, x3, x19
+    add w19, w3, w10
+    ror w19, w19, #14
+    eor x8, x8, x19
+    add w19, w16, w13
+    ror w19, w19, #25
+    eor x11, x11, x19
+    add w19, w11, w16
+    ror w19, w19, #23
+    eor x4, x4, x19
+    add w19, w4, w11
+    ror w19, w19, #19
+    eor x13, x13, x19
+    add w19, w13, w4
+    ror w19, w19, #14
+    eor x16, x16, x19
+    add w19, w6, w11
+    ror w19, w19, #25
+    eor x9, x9, x19
+    add w19, w9, w6
+    ror w19, w19, #23
+    eor x10, x10, x19
+    add w19, w10, w9
+    ror w19, w19, #19
+    eor x11, x11, x19
+    add w19, w11, w10
+    ror w19, w19, #14
+    eor x6, x6, x19
+    add w19, w7, w12
+    ror w19, w19, #25
+    eor x3, x3, x19
+    add w19, w3, w7
+    ror w19, w19, #23
+    eor x4, x4, x19
+    add w19, w4, w3
+    ror w19, w19, #19
+    eor x12, x12, x19
+    add w19, w12, w4
+    ror w19, w19, #14
+    eor x7, x7, x19
+    add w19, w8, w2
+    ror w19, w19, #25
+    eor x13, x13, x19
+    add w19, w13, w8
+    ror w19, w19, #23
+    eor x5, x5, x19
+    add w19, w5, w13
+    ror w19, w19, #19
+    eor x2, x2, x19
+    add w19, w2, w5
+    ror w19, w19, #14
+    eor x8, x8, x19
+    add w19, w16, w1
+    ror w19, w19, #25
+    eor x14, x14, x19
+    add w19, w14, w16
+    ror w19, w19, #23
+    eor x15, x15, x19
+    add w19, w15, w14
+    ror w19, w19, #19
+    eor x1, x1, x19
+    add w19, w1, w15
+    ror w19, w19, #14
+    eor x16, x16, x19
+    add x17, x17, #2
+    cmp x17, #20
+    b.lo .Lnvol_hsalsa20.L2
+.Lnvol_hsalsa20.L3:
+    str w6, [x0]
+    str w7, [x0, #4]
+    str w8, [x0, #8]
+    str w16, [x0, #12]
+    str w3, [x0, #16]
+    str w4, [x0, #20]
+    str w5, [x0, #24]
+    str w2, [x0, #28]
+    ldr x19, [sp], #16
+.cfi_restore 19
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_hsalsa20, .-nvol_hsalsa20
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy
