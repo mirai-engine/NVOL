@@ -210,6 +210,39 @@ static void poly1305() {
 // ChaCha20-Poly1305 (RFC 8439 2.8) and XChaCha20-Poly1305 (its HChaCha20 subkey, then the same
 // with nonce 0 || nonce[16..24)) against the references above; a changed tag is refused with
 // the output zeroed
+// XSalsa20-Poly1305 (NaCl's secretbox) through the C++ header against the Salsa20 and
+// Poly1305 references: seal, verify, open, and a changed tag refused with zeros
+static void secretbox() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x0123456789ABCDEFu;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049}) {
+        std::uint8_t key[32], nonce[24], tag[16], wtag[16];
+        for (auto &b : key) b = rnd();
+        for (auto &b : nonce) b = rnd();
+        std::vector<std::uint8_t> m(n), pad(32 + n, 0), c(n + 1), d(n + 1, 0xAA);
+        for (std::size_t i = 0; i < n; i++) pad[32 + i] = m[i] = rnd();
+        std::uint32_t k[8], s[16], x[16], sub[8];
+        for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+        ref_salsa_state(s, k, word(nonce), word(nonce + 4), word(nonce + 8), word(nonce + 12));
+        ref_salsa_block(x, s, 20);
+        const int at[8] = {0, 5, 10, 15, 6, 7, 8, 9};
+        for (int i = 0; i < 8; i++) sub[i] = x[at[i]];
+        // the stream of 32 zero bytes then m: its first 32 bytes are the Poly1305 key
+        auto st = ref_salsa_xor(pad, sub, word(nonce + 16), word(nonce + 20), 0, 20);
+        ref_poly1305(wtag, st.data(), st.data() + 32, n);
+        nvol_secretbox_detached(c.data(), tag, m.data(), n, nonce, key);
+        assert(std::equal(c.begin(), c.begin() + n, st.begin() + 32) && std::equal(tag, tag + 16, wtag));
+        assert(nvol_secretbox_verify(tag, c.data(), n, nonce, key) == 1);
+        assert(nvol_secretbox_open_detached(d.data(), c.data(), tag, n, nonce, key) == 0);
+        assert(std::equal(d.begin(), d.begin() + n, m.begin()));
+        tag[3] ^= 0x10;
+        assert(nvol_secretbox_verify(tag, c.data(), n, nonce, key) == 0);
+        assert(nvol_secretbox_open_detached(d.data(), c.data(), tag, n, nonce, key) == 1);
+        assert(std::all_of(d.begin(), d.begin() + n, [](std::uint8_t b) { return b == 0; }));
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -296,6 +329,7 @@ static void all() {
     salsa();
     poly1305();
     aead();
+    secretbox();
     byteset();
 }
 

@@ -448,7 +448,7 @@ def _gen(rng, name, maxlen):
 
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
-          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa")
+          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
@@ -506,7 +506,9 @@ def _crypto(rng, c, name, maxlen):
                 args.append(_ptr(c.region(bytes(16)), 0))
             else:
                 tag = _bytes(rng, 16, list(range(256)))
-                if rng.random() < 0.5:
+                if name.startswith("nvol_secretbox") and rng.random() < 0.5:
+                    tag = oc.secretbox_seal(key, nonce, data)[1]
+                elif rng.random() < 0.5:
                     tag = _tag_of("xchacha" in name, key, nonce, ad, data)
                 args.append(_ptr(c.region(tag), 0))
         elif k == "st":

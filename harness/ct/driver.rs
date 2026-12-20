@@ -155,6 +155,36 @@ fn main() {
             nvol_ct_public(m.as_ptr(), n);
         }
     }
+    // XSalsa20-Poly1305: driver.c's cases (seal, verify and open back; a changed tag refused
+    // with zeros)
+    for &n in &[0usize, 1, 31, 32, 33, 255, 300, 1031] {
+        let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
+        let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
+        let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
+        let (mut c, mut d, mut tag) = (vec![0u8; n + 1], vec![0u8; n + 1], [0u8; 16]);
+        unsafe {
+            nvol_ct_secret(key.as_ptr(), 32);
+            nvol_ct_secret(m.as_ptr(), n);
+            nvol_secretbox_detached(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, nonce.as_ptr(), key.as_ptr());
+            nvol_ct_public(c.as_ptr(), n);
+            nvol_ct_public(tag.as_ptr(), 16);
+            for bad in 0..2 {
+                if bad == 1 { tag[9] ^= 1; }
+                let v = nvol_secretbox_verify(tag.as_ptr(), c.as_ptr(), n, nonce.as_ptr(), key.as_ptr());
+                let r = nvol_secretbox_open_detached(d.as_mut_ptr(), c.as_ptr(), tag.as_ptr(), n, nonce.as_ptr(), key.as_ptr());
+                nvol_ct_public(&v as *const u32 as *const u8, 4);
+                nvol_ct_public(&r as *const u32 as *const u8, 4);
+                nvol_ct_public(d.as_ptr(), n);
+                nvol_ct_public(m.as_ptr(), n);
+                let ok = if bad == 1 { v == 0 && r == 1 && d[..n].iter().all(|&b| b == 0) }
+                         else { v == 1 && r == 0 && d[..n] == m[..n] };
+                if !ok { failures += 1; eprintln!("FAIL secretbox n={n} bad={bad}: v={v} r={r}"); }
+                nvol_ct_secret(m.as_ptr(), n);
+            }
+            nvol_ct_public(key.as_ptr(), 32);
+            nvol_ct_public(m.as_ptr(), n);
+        }
+    }
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {

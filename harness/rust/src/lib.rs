@@ -681,6 +681,41 @@ mod tests {
                    "RFC 8439 2.5.2");
     }) }
 
+    // ---- XSalsa20-Poly1305 (NaCl's secretbox) from the Salsa20 and Poly1305 references above
+    /// c = m XOR XSalsa20 from byte 32; tag = Poly1305 of c under the stream's first 32 bytes
+    fn ref_secretbox(key: &[u8], nonce: &[u8], m: &[u8]) -> (Vec<u8>, [u8; 16]) {
+        let k: [u32; 8] = core::array::from_fn(|i| word(key, i));
+        let sub = ref_hsalsa(&k, &nonce[..16]);
+        let mut pad = vec![0u8; 32];
+        pad.extend_from_slice(m);
+        // the stream of 32 zero bytes then m: its first 32 bytes are the Poly1305 key
+        let s = ref_salsa_xor(&pad, &sub, word(nonce, 4), word(nonce, 5), 0, 20);
+        (s[32..].to_vec(), ref_poly1305(&s[..32], &s[32..]))
+    }
+
+    /// seal, verify and open against the reference (on every x86 path, through paths()); a
+    /// changed tag is refused with zeros.
+    #[test]
+    fn secretbox() { paths(|| {
+        let mut rng = Rng(0x0123456789ABCDEF);
+        for n in [0usize, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049] {
+            let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+            let nonce: Vec<u8> = (0..24).map(|_| rng.next() as u8).collect();
+            let m: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+            let (want, wtag) = ref_secretbox(&key, &nonce, &m);
+            let (mut c, mut d, mut tag) = (vec![0u8; n + 1], vec![0xAAu8; n + 1], [0u8; 16]);
+            unsafe { raw::nvol_secretbox_detached(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) };
+            assert_eq!((&c[..n], tag), (&want[..], wtag), "secretbox_detached n={n}");
+            assert_eq!(unsafe { raw::nvol_secretbox_verify(tag.as_ptr(), c.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 1);
+            assert_eq!(unsafe { raw::nvol_secretbox_open_detached(d.as_mut_ptr(), c.as_ptr(), tag.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 0);
+            assert_eq!(d[..n], m[..], "secretbox_open_detached n={n}");
+            tag[3] ^= 0x10;
+            assert_eq!(unsafe { raw::nvol_secretbox_verify(tag.as_ptr(), c.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 0);
+            assert_eq!(unsafe { raw::nvol_secretbox_open_detached(d.as_mut_ptr(), c.as_ptr(), tag.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 1);
+            assert!(d[..n].iter().all(|&b| b == 0), "secretbox open of a bad tag left plaintext n={n}");
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

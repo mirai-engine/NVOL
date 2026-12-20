@@ -229,6 +229,40 @@ static void aead_cases(void) {
     }
 }
 
+/* XSalsa20-Poly1305 (nvol/kernels/secretbox.py): the key and the plaintext secret. Each seals,
+ * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). */
+static void secretbox_cases(void) {
+    static const size_t lens[] = {0, 1, 31, 32, 33, 255, 300, 1031};
+    static uint8_t key[32], nonce[24], m[1100], c[1100], d[1100], tag[16];
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < 24; i++) nonce[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        nvol_secretbox_detached(c, tag, m, n, nonce, key);
+        nvol_ct_public(c, n);                 /* the ciphertext and its tag are public */
+        nvol_ct_public(tag, 16);
+        for (int bad = 0; bad < 2; bad++) {
+            if (bad) tag[9] ^= 1;
+            uint32_t v = nvol_secretbox_verify(tag, c, n, nonce, key);
+            uint32_t r = nvol_secretbox_open_detached(d, c, tag, n, nonce, key);
+            nvol_ct_public(&v, sizeof v);
+            nvol_ct_public(&r, sizeof r);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            int zero = 1;
+            for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+            CHECK(bad ? (v == 0 && r == 1 && zero) : (v == 1 && r == 0 && !memcmp(d, m, n)),
+                  "secretbox n=%zu bad=%d: v=%u r=%u", n, bad, v, r);
+            nvol_ct_secret(m, n);
+        }
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -240,6 +274,7 @@ int main(void) {
         salsa_cases();
         poly1305_cases();
         aead_cases();
+        secretbox_cases();
     }
     nvol_test_set_avx2(-1);
 #else
@@ -247,6 +282,7 @@ int main(void) {
     salsa_cases();
     poly1305_cases();
     aead_cases();
+    secretbox_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

@@ -558,6 +558,7 @@ main :: proc() {
 			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
@@ -569,10 +570,42 @@ main :: proc() {
 		salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }
 	fmt.println("all Odin tests passed")
+}
+
+// ---- XSalsa20-Poly1305 (NaCl's secretbox) from the Salsa20 and Poly1305 references above
+secretbox_tests :: proc() {
+	rng := Rng{0x0123456789ABCDEF}
+	key, nonce: [32]u8
+	m, pad, s, c, d: [2100]u8
+	keyw :: proc(key: []u8) -> (k: [8]u32) { for i in 0..<8 { k[i] = word(key, i) }; return }
+	for n in ([]int{0, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049}) {
+		for &b in key { b = u8(next(&rng)) }
+		for &b in nonce { b = u8(next(&rng)) }
+		for i in 0..<n { m[i] = u8(next(&rng)) }
+		sub := ref_hsalsa(keyw(key[:]), nonce[:16])
+		for i in 0..<32 { pad[i] = 0 }
+		for i in 0..<n { pad[32 + i] = m[i] }
+		ref_salsa_xor(s[:32 + n], pad[:32 + n], sub, word(nonce[:], 4), word(nonce[:], 5), 0, 20)
+		otk: [32]u8
+		zero32: [32]u8
+		ref_salsa_xor(otk[:], zero32[:], sub, word(nonce[:], 4), word(nonce[:], 5), 0, 20)
+		wtag := ref_poly1305(otk[:], s[32:32 + n])
+		tag: [16]u8
+		nvol.nvol_secretbox_detached(&c[0], &tag[0], &m[0], uint(n), &nonce[0], &key[0])
+		check(string(c[:n]) == string(s[32:32 + n]) && tag == wtag, "secretbox_detached", n)
+		check(nvol.nvol_secretbox_verify(&tag[0], &c[0], uint(n), &nonce[0], &key[0]) == 1, "secretbox_verify", n)
+		check(nvol.nvol_secretbox_open_detached(&d[0], &c[0], &tag[0], uint(n), &nonce[0], &key[0]) == 0, "secretbox_open", n)
+		check(string(d[:n]) == string(m[:n]), "secretbox_open plaintext", n)
+		tag[3] ~= 0x10
+		check(nvol.nvol_secretbox_verify(&tag[0], &c[0], uint(n), &nonce[0], &key[0]) == 0, "secretbox_verify bad", n)
+		check(nvol.nvol_secretbox_open_detached(&d[0], &c[0], &tag[0], uint(n), &nonce[0], &key[0]) == 1, "secretbox_open bad", n)
+		for i in 0..<n { check(d[i] == 0, "secretbox_open bad left plaintext", n) }
+	}
 }
 
 // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20

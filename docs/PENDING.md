@@ -71,7 +71,7 @@ section below.
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
-   - C4b: NEON Poly1305 and `secretbox` (XSalsa20-Poly1305, after C3b).
+   - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
    - C5 AES-NI and AES-CTR; C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
@@ -997,7 +997,14 @@ mostly new primitives, in the current style (each primitive names its lane width
   ipsec-mb's is the candidate), and the asm for XChaCha20-Poly1305 at 64 B and 1 KiB and GNU as
   at 1 KiB for ChaCha20-Poly1305 (1235 against 1239): HChaCha20's spills, C3x.
 - **C4b. NEON Poly1305 and `secretbox`:** Poly1305 radix 2^26 2-way on NEON (as libsodium's has
-  none, against OpenSSL's); XSalsa20-Poly1305 after C3b.
+  none, against OpenSSL's); XSalsa20-Poly1305 after C3b. **`secretbox` done 2026-12-20, but for
+  the measurement** (`nvol/kernels/secretbox.py`): `nvol_secretbox_detached`,
+  `nvol_secretbox_open_detached` (1 and zeros on a bad tag, where libsodium returns -1),
+  `nvol_secretbox_verify`; block 0 of the XSalsa20 stream in registers (the Poly1305 key, then
+  the first 32 bytes), the Salsa20 core from block 1, plain Poly1305 over the ciphertext (AVX2
+  steps where the CPU has AVX2), the open's output masked as the ChaCha AEADs'. Tested against
+  the oracle and NaCl's vector (`tests/test_secretbox.py`), test_asm, every harness and the
+  three constant-time layers. Open: NEON Poly1305, and the measurement against libsodium.
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
   libsodium's; a bitsliced fallback is a later item.

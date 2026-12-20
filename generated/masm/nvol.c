@@ -236,6 +236,15 @@ uint32_t nvol_xchacha20_poly1305_ietf_verify_core_resolve(const uint8_t *tag, co
 typedef size_t (*nvol_salsa_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
 extern nvol_salsa_core_fn_t nvol_salsa_core_ptr;
 size_t nvol_salsa_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
+typedef size_t (*nvol_secretbox_detached_core_fn_t)(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_detached_core_fn_t nvol_secretbox_detached_core_ptr;
+size_t nvol_secretbox_detached_core_resolve(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_secretbox_open_detached_core_fn_t)(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_open_detached_core_fn_t nvol_secretbox_open_detached_core_ptr;
+uint32_t nvol_secretbox_open_detached_core_resolve(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_secretbox_verify_core_fn_t)(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_verify_core_fn_t nvol_secretbox_verify_core_ptr;
+uint32_t nvol_secretbox_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
@@ -270,6 +279,9 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve;
     nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve;
     nvol_salsa_core_ptr = nvol_salsa_core_resolve;
+    nvol_secretbox_detached_core_ptr = nvol_secretbox_detached_core_resolve;
+    nvol_secretbox_open_detached_core_ptr = nvol_secretbox_open_detached_core_resolve;
+    nvol_secretbox_verify_core_ptr = nvol_secretbox_verify_core_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)
@@ -10453,6 +10465,1230 @@ NVOL_API void nvol_hsalsa20(uint8_t *out, const uint8_t *key, const uint8_t *in1
     nvol_store32((out + ((size_t)24u)), h8);
     nvol_store32((out + ((size_t)28u)), h9);
     return;
+}
+
+/* XSalsa20-Poly1305 detached */
+NVOL_NOINLINE static size_t nvol_secretbox_detached_scalar(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key) {
+    const uint32_t k0 = nvol_load32u(key);
+    const uint32_t k1 = nvol_load32u((key + ((size_t)4u)));
+    const uint32_t k2 = nvol_load32u((key + ((size_t)8u)));
+    const uint32_t k3 = nvol_load32u((key + ((size_t)12u)));
+    const uint32_t k4 = nvol_load32u((key + ((size_t)16u)));
+    const uint32_t k5 = nvol_load32u((key + ((size_t)20u)));
+    const uint32_t k6 = nvol_load32u((key + ((size_t)24u)));
+    const uint32_t k7 = nvol_load32u((key + ((size_t)28u)));
+    const uint32_t hn0 = nvol_load32u(nonce);
+    const uint32_t hn1 = nvol_load32u((nonce + ((size_t)4u)));
+    const uint32_t hn2 = nvol_load32u((nonce + ((size_t)8u)));
+    const uint32_t hn3 = nvol_load32u((nonce + ((size_t)12u)));
+    uint32_t h0 = 1634760805u;
+    uint32_t h1 = k0;
+    uint32_t h2 = k1;
+    uint32_t h3 = k2;
+    uint32_t h4 = k3;
+    uint32_t h5 = 857760878u;
+    uint32_t h6 = hn0;
+    uint32_t h7 = hn1;
+    uint32_t h8 = hn2;
+    uint32_t h9 = hn3;
+    uint32_t h10 = 2036477234u;
+    uint32_t h11 = k4;
+    uint32_t h12 = k5;
+    uint32_t h13 = k6;
+    uint32_t h14 = k7;
+    uint32_t h15 = 1797285236u;
+    uint32_t r = 0u;
+    while (r < 20u) {
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h0 + h12))) << 7) | ((((uint32_t)(h0 + h12))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h4 + h0))) << 9) | ((((uint32_t)(h4 + h0))) >> 23))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h8 + h4))) << 13) | ((((uint32_t)(h8 + h4))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h12 + h8))) << 18) | ((((uint32_t)(h12 + h8))) >> 14))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h5 + h1))) << 7) | ((((uint32_t)(h5 + h1))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h9 + h5))) << 9) | ((((uint32_t)(h9 + h5))) >> 23))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h13 + h9))) << 13) | ((((uint32_t)(h13 + h9))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h1 + h13))) << 18) | ((((uint32_t)(h1 + h13))) >> 14))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h10 + h6))) << 7) | ((((uint32_t)(h10 + h6))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h14 + h10))) << 9) | ((((uint32_t)(h14 + h10))) >> 23))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h2 + h14))) << 13) | ((((uint32_t)(h2 + h14))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h6 + h2))) << 18) | ((((uint32_t)(h6 + h2))) >> 14))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h15 + h11))) << 7) | ((((uint32_t)(h15 + h11))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h3 + h15))) << 9) | ((((uint32_t)(h3 + h15))) >> 23))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h7 + h3))) << 13) | ((((uint32_t)(h7 + h3))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h11 + h7))) << 18) | ((((uint32_t)(h11 + h7))) >> 14))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h0 + h3))) << 7) | ((((uint32_t)(h0 + h3))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h1 + h0))) << 9) | ((((uint32_t)(h1 + h0))) >> 23))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h2 + h1))) << 13) | ((((uint32_t)(h2 + h1))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h3 + h2))) << 18) | ((((uint32_t)(h3 + h2))) >> 14))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h5 + h4))) << 7) | ((((uint32_t)(h5 + h4))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h6 + h5))) << 9) | ((((uint32_t)(h6 + h5))) >> 23))));
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h7 + h6))) << 13) | ((((uint32_t)(h7 + h6))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h4 + h7))) << 18) | ((((uint32_t)(h4 + h7))) >> 14))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h10 + h9))) << 7) | ((((uint32_t)(h10 + h9))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h11 + h10))) << 9) | ((((uint32_t)(h11 + h10))) >> 23))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h8 + h11))) << 13) | ((((uint32_t)(h8 + h11))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h9 + h8))) << 18) | ((((uint32_t)(h9 + h8))) >> 14))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h15 + h14))) << 7) | ((((uint32_t)(h15 + h14))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h12 + h15))) << 9) | ((((uint32_t)(h12 + h15))) >> 23))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h13 + h12))) << 13) | ((((uint32_t)(h13 + h12))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h14 + h13))) << 18) | ((((uint32_t)(h14 + h13))) >> 14))));
+        r = (r + 2u);
+    }
+    const uint32_t n6 = nvol_load32u((nonce + ((size_t)16u)));
+    const uint32_t n7 = nvol_load32u((nonce + ((size_t)20u)));
+    uint32_t x0 = 1634760805u;
+    uint32_t x1 = h0;
+    uint32_t x2 = h5;
+    uint32_t x3 = h10;
+    uint32_t x4 = h15;
+    uint32_t x5 = 857760878u;
+    uint32_t x6 = n6;
+    uint32_t x7 = n7;
+    uint32_t x8 = 0u;
+    uint32_t x9 = 0u;
+    uint32_t x10 = 2036477234u;
+    uint32_t x11 = h6;
+    uint32_t x12 = h7;
+    uint32_t x13 = h8;
+    uint32_t x14 = h9;
+    uint32_t x15 = 1797285236u;
+    uint32_t r1 = 0u;
+    while (r1 < 20u) {
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x0 + x12))) << 7) | ((((uint32_t)(x0 + x12))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x4 + x0))) << 9) | ((((uint32_t)(x4 + x0))) >> 23))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x8 + x4))) << 13) | ((((uint32_t)(x8 + x4))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x12 + x8))) << 18) | ((((uint32_t)(x12 + x8))) >> 14))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x5 + x1))) << 7) | ((((uint32_t)(x5 + x1))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x9 + x5))) << 9) | ((((uint32_t)(x9 + x5))) >> 23))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x13 + x9))) << 13) | ((((uint32_t)(x13 + x9))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x1 + x13))) << 18) | ((((uint32_t)(x1 + x13))) >> 14))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x10 + x6))) << 7) | ((((uint32_t)(x10 + x6))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x14 + x10))) << 9) | ((((uint32_t)(x14 + x10))) >> 23))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x2 + x14))) << 13) | ((((uint32_t)(x2 + x14))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x6 + x2))) << 18) | ((((uint32_t)(x6 + x2))) >> 14))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x15 + x11))) << 7) | ((((uint32_t)(x15 + x11))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x3 + x15))) << 9) | ((((uint32_t)(x3 + x15))) >> 23))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x7 + x3))) << 13) | ((((uint32_t)(x7 + x3))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x11 + x7))) << 18) | ((((uint32_t)(x11 + x7))) >> 14))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x0 + x3))) << 7) | ((((uint32_t)(x0 + x3))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x1 + x0))) << 9) | ((((uint32_t)(x1 + x0))) >> 23))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x2 + x1))) << 13) | ((((uint32_t)(x2 + x1))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x3 + x2))) << 18) | ((((uint32_t)(x3 + x2))) >> 14))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x5 + x4))) << 7) | ((((uint32_t)(x5 + x4))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x6 + x5))) << 9) | ((((uint32_t)(x6 + x5))) >> 23))));
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x7 + x6))) << 13) | ((((uint32_t)(x7 + x6))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x4 + x7))) << 18) | ((((uint32_t)(x4 + x7))) >> 14))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x10 + x9))) << 7) | ((((uint32_t)(x10 + x9))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x11 + x10))) << 9) | ((((uint32_t)(x11 + x10))) >> 23))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x8 + x11))) << 13) | ((((uint32_t)(x8 + x11))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x9 + x8))) << 18) | ((((uint32_t)(x9 + x8))) >> 14))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x15 + x14))) << 7) | ((((uint32_t)(x15 + x14))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x12 + x15))) << 9) | ((((uint32_t)(x12 + x15))) >> 23))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x13 + x12))) << 13) | ((((uint32_t)(x13 + x12))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x14 + x13))) << 18) | ((((uint32_t)(x14 + x13))) >> 14))));
+        r1 = (r1 + 2u);
+    }
+    const uint32_t z0 = ((uint32_t)(x0 + 1634760805u));
+    const uint32_t z1 = ((uint32_t)(x1 + h0));
+    const uint32_t z2 = ((uint32_t)(x2 + h5));
+    const uint32_t z3 = ((uint32_t)(x3 + h10));
+    const uint32_t z4 = ((uint32_t)(x4 + h15));
+    const uint32_t z5 = ((uint32_t)(x5 + 857760878u));
+    const uint32_t z6 = ((uint32_t)(x6 + n6));
+    const uint32_t z7 = ((uint32_t)(x7 + n7));
+    const uint32_t z8 = ((uint32_t)(x8 + 0u));
+    const uint32_t z9 = ((uint32_t)(x9 + 0u));
+    const uint32_t z10 = ((uint32_t)(x10 + 2036477234u));
+    const uint32_t z11 = ((uint32_t)(x11 + h6));
+    const uint32_t z12 = ((uint32_t)(x12 + h7));
+    const uint32_t z13 = ((uint32_t)(x13 + h8));
+    const uint32_t z14 = ((uint32_t)(x14 + h9));
+    const uint32_t z15 = ((uint32_t)(x15 + 1797285236u));
+    const uint64_t ot0 = (((uint64_t)(z0)) | (((uint64_t)(z1)) << UINT64_C(32)));
+    const uint64_t ot1 = (((uint64_t)(z2)) | (((uint64_t)(z3)) << UINT64_C(32)));
+    const uint64_t r0 = (ot0 & UINT64_C(17575274610687));
+    const uint64_t r11 = (((ot0 >> UINT64_C(44)) | (ot1 << UINT64_C(20))) & UINT64_C(17592181915647));
+    const uint64_t r2 = ((ot1 >> UINT64_C(24)) & UINT64_C(68719475727));
+    const uint64_t ot2 = (((uint64_t)(z4)) | (((uint64_t)(z5)) << UINT64_C(32)));
+    const uint64_t ot3 = (((uint64_t)(z6)) | (((uint64_t)(z7)) << UINT64_C(32)));
+    if (mlen >= ((size_t)32u)) {
+        nvol_store32(c, (nvol_load32u(m) ^ z8));
+        nvol_store32((c + ((size_t)4u)), (nvol_load32u((m + ((size_t)4u))) ^ z9));
+        nvol_store32((c + ((size_t)8u)), (nvol_load32u((m + ((size_t)8u))) ^ z10));
+        nvol_store32((c + ((size_t)12u)), (nvol_load32u((m + ((size_t)12u))) ^ z11));
+        nvol_store32((c + ((size_t)16u)), (nvol_load32u((m + ((size_t)16u))) ^ z12));
+        nvol_store32((c + ((size_t)20u)), (nvol_load32u((m + ((size_t)20u))) ^ z13));
+        nvol_store32((c + ((size_t)24u)), (nvol_load32u((m + ((size_t)24u))) ^ z14));
+        nvol_store32((c + ((size_t)28u)), (nvol_load32u((m + ((size_t)28u))) ^ z15));
+    } else {
+        if (mlen > ((size_t)0u)) {
+            nvol_store8(c, (uint8_t)(((*(m)) ^ ((uint8_t)((z8 & 255u))))));
+        }
+        if (mlen > ((size_t)1u)) {
+            nvol_store8((c + ((size_t)1u)), (uint8_t)(((*((m + ((size_t)1u)))) ^ ((uint8_t)(((z8 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)2u)) {
+            nvol_store8((c + ((size_t)2u)), (uint8_t)(((*((m + ((size_t)2u)))) ^ ((uint8_t)(((z8 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)3u)) {
+            nvol_store8((c + ((size_t)3u)), (uint8_t)(((*((m + ((size_t)3u)))) ^ ((uint8_t)(((z8 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)4u)) {
+            nvol_store8((c + ((size_t)4u)), (uint8_t)(((*((m + ((size_t)4u)))) ^ ((uint8_t)((z9 & 255u))))));
+        }
+        if (mlen > ((size_t)5u)) {
+            nvol_store8((c + ((size_t)5u)), (uint8_t)(((*((m + ((size_t)5u)))) ^ ((uint8_t)(((z9 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)6u)) {
+            nvol_store8((c + ((size_t)6u)), (uint8_t)(((*((m + ((size_t)6u)))) ^ ((uint8_t)(((z9 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)7u)) {
+            nvol_store8((c + ((size_t)7u)), (uint8_t)(((*((m + ((size_t)7u)))) ^ ((uint8_t)(((z9 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)8u)) {
+            nvol_store8((c + ((size_t)8u)), (uint8_t)(((*((m + ((size_t)8u)))) ^ ((uint8_t)((z10 & 255u))))));
+        }
+        if (mlen > ((size_t)9u)) {
+            nvol_store8((c + ((size_t)9u)), (uint8_t)(((*((m + ((size_t)9u)))) ^ ((uint8_t)(((z10 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)10u)) {
+            nvol_store8((c + ((size_t)10u)), (uint8_t)(((*((m + ((size_t)10u)))) ^ ((uint8_t)(((z10 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)11u)) {
+            nvol_store8((c + ((size_t)11u)), (uint8_t)(((*((m + ((size_t)11u)))) ^ ((uint8_t)(((z10 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)12u)) {
+            nvol_store8((c + ((size_t)12u)), (uint8_t)(((*((m + ((size_t)12u)))) ^ ((uint8_t)((z11 & 255u))))));
+        }
+        if (mlen > ((size_t)13u)) {
+            nvol_store8((c + ((size_t)13u)), (uint8_t)(((*((m + ((size_t)13u)))) ^ ((uint8_t)(((z11 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)14u)) {
+            nvol_store8((c + ((size_t)14u)), (uint8_t)(((*((m + ((size_t)14u)))) ^ ((uint8_t)(((z11 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)15u)) {
+            nvol_store8((c + ((size_t)15u)), (uint8_t)(((*((m + ((size_t)15u)))) ^ ((uint8_t)(((z11 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)16u)) {
+            nvol_store8((c + ((size_t)16u)), (uint8_t)(((*((m + ((size_t)16u)))) ^ ((uint8_t)((z12 & 255u))))));
+        }
+        if (mlen > ((size_t)17u)) {
+            nvol_store8((c + ((size_t)17u)), (uint8_t)(((*((m + ((size_t)17u)))) ^ ((uint8_t)(((z12 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)18u)) {
+            nvol_store8((c + ((size_t)18u)), (uint8_t)(((*((m + ((size_t)18u)))) ^ ((uint8_t)(((z12 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)19u)) {
+            nvol_store8((c + ((size_t)19u)), (uint8_t)(((*((m + ((size_t)19u)))) ^ ((uint8_t)(((z12 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)20u)) {
+            nvol_store8((c + ((size_t)20u)), (uint8_t)(((*((m + ((size_t)20u)))) ^ ((uint8_t)((z13 & 255u))))));
+        }
+        if (mlen > ((size_t)21u)) {
+            nvol_store8((c + ((size_t)21u)), (uint8_t)(((*((m + ((size_t)21u)))) ^ ((uint8_t)(((z13 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)22u)) {
+            nvol_store8((c + ((size_t)22u)), (uint8_t)(((*((m + ((size_t)22u)))) ^ ((uint8_t)(((z13 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)23u)) {
+            nvol_store8((c + ((size_t)23u)), (uint8_t)(((*((m + ((size_t)23u)))) ^ ((uint8_t)(((z13 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)24u)) {
+            nvol_store8((c + ((size_t)24u)), (uint8_t)(((*((m + ((size_t)24u)))) ^ ((uint8_t)((z14 & 255u))))));
+        }
+        if (mlen > ((size_t)25u)) {
+            nvol_store8((c + ((size_t)25u)), (uint8_t)(((*((m + ((size_t)25u)))) ^ ((uint8_t)(((z14 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)26u)) {
+            nvol_store8((c + ((size_t)26u)), (uint8_t)(((*((m + ((size_t)26u)))) ^ ((uint8_t)(((z14 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)27u)) {
+            nvol_store8((c + ((size_t)27u)), (uint8_t)(((*((m + ((size_t)27u)))) ^ ((uint8_t)(((z14 >> 24u) & 255u))))));
+        }
+        if (mlen > ((size_t)28u)) {
+            nvol_store8((c + ((size_t)28u)), (uint8_t)(((*((m + ((size_t)28u)))) ^ ((uint8_t)((z15 & 255u))))));
+        }
+        if (mlen > ((size_t)29u)) {
+            nvol_store8((c + ((size_t)29u)), (uint8_t)(((*((m + ((size_t)29u)))) ^ ((uint8_t)(((z15 >> 8u) & 255u))))));
+        }
+        if (mlen > ((size_t)30u)) {
+            nvol_store8((c + ((size_t)30u)), (uint8_t)(((*((m + ((size_t)30u)))) ^ ((uint8_t)(((z15 >> 16u) & 255u))))));
+        }
+        if (mlen > ((size_t)31u)) {
+            nvol_store8((c + ((size_t)31u)), (uint8_t)(((*((m + ((size_t)31u)))) ^ ((uint8_t)(((z15 >> 24u) & 255u))))));
+        }
+    }
+    size_t res = ((size_t)0u);
+    if (mlen > ((size_t)32u)) {
+        res = nvol_salsa_core((c + ((size_t)32u)), (m + ((size_t)32u)), (mlen - ((size_t)32u)), key, nonce, UINT64_C(1), 1044u);
+    }
+    const uint64_t s1 = ((uint64_t)(r11 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    uint64_t h01 = UINT64_C(0);
+    uint64_t h16 = UINT64_C(0);
+    uint64_t h21 = UINT64_C(0);
+    uint8_t *p = c;
+    size_t left = mlen;
+    while (left >= ((size_t)16u)) {
+        const uint64_t t0 = nvol_load64(p);
+        const uint64_t t1 = nvol_load64((p + ((size_t)8u)));
+        h01 = ((uint64_t)(h01 + (t0 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(1) << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h01 * r0));
+        uint64_t d0h = nvol_mulhi64(h01, r0);
+        const uint64_t pl = ((uint64_t)(h16 * s2));
+        const uint64_t ph = nvol_mulhi64(h16, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h21 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h21, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h01 * r11));
+        uint64_t d1h = nvol_mulhi64(h01, r11);
+        const uint64_t pl2 = ((uint64_t)(h16 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h16, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h21 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h21, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h01 * r2));
+        uint64_t d2h = nvol_mulhi64(h01, r2);
+        const uint64_t pl4 = ((uint64_t)(h16 * r11));
+        const uint64_t ph4 = nvol_mulhi64(h16, r11);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h21 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h21, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c1 = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h01 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c1));
+        d1h = ((uint64_t)(d1h + (((d1l & c1) | ((d1l | c1) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c1 = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h16 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c1));
+        d2h = ((uint64_t)(d2h + (((d2l & c1) | ((d2l | c1) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c1 = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h21 = (d2l & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c1 * UINT64_C(5)))));
+        c1 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c1));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)0u)) {
+        uint64_t t01 = UINT64_C(0);
+        uint64_t t11 = UINT64_C(0);
+        size_t i = ((size_t)0u);
+        while (i < left) {
+            const uint64_t by = ((uint64_t)((*((p + i)))));
+            if (i < ((size_t)8u)) {
+                t01 = (t01 | (by << (((uint64_t)(i)) << UINT64_C(3))));
+            } else {
+                t11 = (t11 | (by << ((((uint64_t)(i)) - UINT64_C(8)) << UINT64_C(3))));
+            }
+            i = (i + ((size_t)1u));
+        }
+        if (left < ((size_t)8u)) {
+            t01 = (t01 | (UINT64_C(1) << (((uint64_t)(left)) << UINT64_C(3))));
+        } else {
+            t11 = (t11 | (UINT64_C(1) << ((((uint64_t)(left)) - UINT64_C(8)) << UINT64_C(3))));
+        }
+        h01 = ((uint64_t)(h01 + (t01 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t01 >> UINT64_C(44)) | (t11 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t11 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(0) << UINT64_C(40)))));
+        uint64_t d0l1 = ((uint64_t)(h01 * r0));
+        uint64_t d0h1 = nvol_mulhi64(h01, r0);
+        const uint64_t pl6 = ((uint64_t)(h16 * s2));
+        const uint64_t ph6 = nvol_mulhi64(h16, s2);
+        const uint64_t sl8 = ((uint64_t)(d0l1 + pl6));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph6)) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl8;
+        const uint64_t pl7 = ((uint64_t)(h21 * s1));
+        const uint64_t ph7 = nvol_mulhi64(h21, s1);
+        const uint64_t sl9 = ((uint64_t)(d0l1 + pl7));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph7)) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl9;
+        uint64_t d1l1 = ((uint64_t)(h01 * r11));
+        uint64_t d1h1 = nvol_mulhi64(h01, r11);
+        const uint64_t pl8 = ((uint64_t)(h16 * r0));
+        const uint64_t ph8 = nvol_mulhi64(h16, r0);
+        const uint64_t sl10 = ((uint64_t)(d1l1 + pl8));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph8)) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl10;
+        const uint64_t pl9 = ((uint64_t)(h21 * s2));
+        const uint64_t ph9 = nvol_mulhi64(h21, s2);
+        const uint64_t sl11 = ((uint64_t)(d1l1 + pl9));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph9)) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl11;
+        uint64_t d2l1 = ((uint64_t)(h01 * r2));
+        uint64_t d2h1 = nvol_mulhi64(h01, r2);
+        const uint64_t pl10 = ((uint64_t)(h16 * r11));
+        const uint64_t ph10 = nvol_mulhi64(h16, r11);
+        const uint64_t sl12 = ((uint64_t)(d2l1 + pl10));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph10)) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl12;
+        const uint64_t pl11 = ((uint64_t)(h21 * r0));
+        const uint64_t ph11 = nvol_mulhi64(h21, r0);
+        const uint64_t sl13 = ((uint64_t)(d2l1 + pl11));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph11)) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl13;
+        uint64_t c2 = ((d0l1 >> UINT64_C(44)) | (d0h1 << UINT64_C(20)));
+        h01 = (d0l1 & UINT64_C(17592186044415));
+        const uint64_t sl14 = ((uint64_t)(d1l1 + c2));
+        d1h1 = ((uint64_t)(d1h1 + (((d1l1 & c2) | ((d1l1 | c2) & (sl14 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl14;
+        c2 = ((d1l1 >> UINT64_C(44)) | (d1h1 << UINT64_C(20)));
+        h16 = (d1l1 & UINT64_C(17592186044415));
+        const uint64_t sl15 = ((uint64_t)(d2l1 + c2));
+        d2h1 = ((uint64_t)(d2h1 + (((d2l1 & c2) | ((d2l1 | c2) & (sl15 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl15;
+        c2 = ((d2l1 >> UINT64_C(42)) | (d2h1 << UINT64_C(22)));
+        h21 = (d2l1 & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c2 * UINT64_C(5)))));
+        c2 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c2));
+    }
+    uint64_t c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    const uint64_t g0 = ((uint64_t)(h01 + UINT64_C(5)));
+    const uint64_t g1 = ((uint64_t)(h16 + (g0 >> UINT64_C(44))));
+    const uint64_t g2 = ((uint64_t)(((uint64_t)(h21 + (g1 >> UINT64_C(44)))) - UINT64_C(4398046511104)));
+    const uint64_t keep = ((uint64_t)((g2 >> UINT64_C(63)) - UINT64_C(1)));
+    const uint64_t drop = (keep ^ UINT64_C(18446744073709551615));
+    h01 = ((h01 & drop) | ((g0 & UINT64_C(17592186044415)) & keep));
+    h16 = ((h16 & drop) | ((g1 & UINT64_C(17592186044415)) & keep));
+    h21 = ((h21 & drop) | (g2 & keep));
+    const uint64_t w0 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w1 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w0 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + ot3)) + (((w0 & ot2) | ((w0 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    nvol_store64(tag, o0);
+    nvol_store64((tag + ((size_t)8u)), o1);
+    return res;
+}
+
+/* nvol_secretbox_detached of this CPU */
+NVOL_INLINE size_t nvol_secretbox_detached_core(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_detached_scalar(c, tag, m, mlen, nonce, key);
+}
+
+/* c[0..mlen) = m XOR XSalsa20 from byte 32, tag[0..16) = the Poly1305 tag of c under the stream's first 32 bytes (NaCl's crypto_secretbox, libsodium's crypto_secretbox_detached): 32-byte key, 24-byte nonce. Returns 0. */
+NVOL_API size_t nvol_secretbox_detached(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_detached_core(c, tag, m, mlen, nonce, key);
+}
+
+/* XSalsa20-Poly1305 open_detached */
+NVOL_NOINLINE static uint32_t nvol_secretbox_open_detached_scalar(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    const uint32_t k0 = nvol_load32u(key);
+    const uint32_t k1 = nvol_load32u((key + ((size_t)4u)));
+    const uint32_t k2 = nvol_load32u((key + ((size_t)8u)));
+    const uint32_t k3 = nvol_load32u((key + ((size_t)12u)));
+    const uint32_t k4 = nvol_load32u((key + ((size_t)16u)));
+    const uint32_t k5 = nvol_load32u((key + ((size_t)20u)));
+    const uint32_t k6 = nvol_load32u((key + ((size_t)24u)));
+    const uint32_t k7 = nvol_load32u((key + ((size_t)28u)));
+    const uint32_t hn0 = nvol_load32u(nonce);
+    const uint32_t hn1 = nvol_load32u((nonce + ((size_t)4u)));
+    const uint32_t hn2 = nvol_load32u((nonce + ((size_t)8u)));
+    const uint32_t hn3 = nvol_load32u((nonce + ((size_t)12u)));
+    uint32_t h0 = 1634760805u;
+    uint32_t h1 = k0;
+    uint32_t h2 = k1;
+    uint32_t h3 = k2;
+    uint32_t h4 = k3;
+    uint32_t h5 = 857760878u;
+    uint32_t h6 = hn0;
+    uint32_t h7 = hn1;
+    uint32_t h8 = hn2;
+    uint32_t h9 = hn3;
+    uint32_t h10 = 2036477234u;
+    uint32_t h11 = k4;
+    uint32_t h12 = k5;
+    uint32_t h13 = k6;
+    uint32_t h14 = k7;
+    uint32_t h15 = 1797285236u;
+    uint32_t r = 0u;
+    while (r < 20u) {
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h0 + h12))) << 7) | ((((uint32_t)(h0 + h12))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h4 + h0))) << 9) | ((((uint32_t)(h4 + h0))) >> 23))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h8 + h4))) << 13) | ((((uint32_t)(h8 + h4))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h12 + h8))) << 18) | ((((uint32_t)(h12 + h8))) >> 14))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h5 + h1))) << 7) | ((((uint32_t)(h5 + h1))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h9 + h5))) << 9) | ((((uint32_t)(h9 + h5))) >> 23))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h13 + h9))) << 13) | ((((uint32_t)(h13 + h9))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h1 + h13))) << 18) | ((((uint32_t)(h1 + h13))) >> 14))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h10 + h6))) << 7) | ((((uint32_t)(h10 + h6))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h14 + h10))) << 9) | ((((uint32_t)(h14 + h10))) >> 23))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h2 + h14))) << 13) | ((((uint32_t)(h2 + h14))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h6 + h2))) << 18) | ((((uint32_t)(h6 + h2))) >> 14))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h15 + h11))) << 7) | ((((uint32_t)(h15 + h11))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h3 + h15))) << 9) | ((((uint32_t)(h3 + h15))) >> 23))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h7 + h3))) << 13) | ((((uint32_t)(h7 + h3))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h11 + h7))) << 18) | ((((uint32_t)(h11 + h7))) >> 14))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h0 + h3))) << 7) | ((((uint32_t)(h0 + h3))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h1 + h0))) << 9) | ((((uint32_t)(h1 + h0))) >> 23))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h2 + h1))) << 13) | ((((uint32_t)(h2 + h1))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h3 + h2))) << 18) | ((((uint32_t)(h3 + h2))) >> 14))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h5 + h4))) << 7) | ((((uint32_t)(h5 + h4))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h6 + h5))) << 9) | ((((uint32_t)(h6 + h5))) >> 23))));
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h7 + h6))) << 13) | ((((uint32_t)(h7 + h6))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h4 + h7))) << 18) | ((((uint32_t)(h4 + h7))) >> 14))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h10 + h9))) << 7) | ((((uint32_t)(h10 + h9))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h11 + h10))) << 9) | ((((uint32_t)(h11 + h10))) >> 23))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h8 + h11))) << 13) | ((((uint32_t)(h8 + h11))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h9 + h8))) << 18) | ((((uint32_t)(h9 + h8))) >> 14))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h15 + h14))) << 7) | ((((uint32_t)(h15 + h14))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h12 + h15))) << 9) | ((((uint32_t)(h12 + h15))) >> 23))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h13 + h12))) << 13) | ((((uint32_t)(h13 + h12))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h14 + h13))) << 18) | ((((uint32_t)(h14 + h13))) >> 14))));
+        r = (r + 2u);
+    }
+    const uint32_t n6 = nvol_load32u((nonce + ((size_t)16u)));
+    const uint32_t n7 = nvol_load32u((nonce + ((size_t)20u)));
+    uint32_t x0 = 1634760805u;
+    uint32_t x1 = h0;
+    uint32_t x2 = h5;
+    uint32_t x3 = h10;
+    uint32_t x4 = h15;
+    uint32_t x5 = 857760878u;
+    uint32_t x6 = n6;
+    uint32_t x7 = n7;
+    uint32_t x8 = 0u;
+    uint32_t x9 = 0u;
+    uint32_t x10 = 2036477234u;
+    uint32_t x11 = h6;
+    uint32_t x12 = h7;
+    uint32_t x13 = h8;
+    uint32_t x14 = h9;
+    uint32_t x15 = 1797285236u;
+    uint32_t r1 = 0u;
+    while (r1 < 20u) {
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x0 + x12))) << 7) | ((((uint32_t)(x0 + x12))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x4 + x0))) << 9) | ((((uint32_t)(x4 + x0))) >> 23))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x8 + x4))) << 13) | ((((uint32_t)(x8 + x4))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x12 + x8))) << 18) | ((((uint32_t)(x12 + x8))) >> 14))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x5 + x1))) << 7) | ((((uint32_t)(x5 + x1))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x9 + x5))) << 9) | ((((uint32_t)(x9 + x5))) >> 23))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x13 + x9))) << 13) | ((((uint32_t)(x13 + x9))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x1 + x13))) << 18) | ((((uint32_t)(x1 + x13))) >> 14))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x10 + x6))) << 7) | ((((uint32_t)(x10 + x6))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x14 + x10))) << 9) | ((((uint32_t)(x14 + x10))) >> 23))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x2 + x14))) << 13) | ((((uint32_t)(x2 + x14))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x6 + x2))) << 18) | ((((uint32_t)(x6 + x2))) >> 14))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x15 + x11))) << 7) | ((((uint32_t)(x15 + x11))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x3 + x15))) << 9) | ((((uint32_t)(x3 + x15))) >> 23))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x7 + x3))) << 13) | ((((uint32_t)(x7 + x3))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x11 + x7))) << 18) | ((((uint32_t)(x11 + x7))) >> 14))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x0 + x3))) << 7) | ((((uint32_t)(x0 + x3))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x1 + x0))) << 9) | ((((uint32_t)(x1 + x0))) >> 23))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x2 + x1))) << 13) | ((((uint32_t)(x2 + x1))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x3 + x2))) << 18) | ((((uint32_t)(x3 + x2))) >> 14))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x5 + x4))) << 7) | ((((uint32_t)(x5 + x4))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x6 + x5))) << 9) | ((((uint32_t)(x6 + x5))) >> 23))));
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x7 + x6))) << 13) | ((((uint32_t)(x7 + x6))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x4 + x7))) << 18) | ((((uint32_t)(x4 + x7))) >> 14))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x10 + x9))) << 7) | ((((uint32_t)(x10 + x9))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x11 + x10))) << 9) | ((((uint32_t)(x11 + x10))) >> 23))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x8 + x11))) << 13) | ((((uint32_t)(x8 + x11))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x9 + x8))) << 18) | ((((uint32_t)(x9 + x8))) >> 14))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x15 + x14))) << 7) | ((((uint32_t)(x15 + x14))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x12 + x15))) << 9) | ((((uint32_t)(x12 + x15))) >> 23))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x13 + x12))) << 13) | ((((uint32_t)(x13 + x12))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x14 + x13))) << 18) | ((((uint32_t)(x14 + x13))) >> 14))));
+        r1 = (r1 + 2u);
+    }
+    const uint32_t z0 = ((uint32_t)(x0 + 1634760805u));
+    const uint32_t z1 = ((uint32_t)(x1 + h0));
+    const uint32_t z2 = ((uint32_t)(x2 + h5));
+    const uint32_t z3 = ((uint32_t)(x3 + h10));
+    const uint32_t z4 = ((uint32_t)(x4 + h15));
+    const uint32_t z5 = ((uint32_t)(x5 + 857760878u));
+    const uint32_t z6 = ((uint32_t)(x6 + n6));
+    const uint32_t z7 = ((uint32_t)(x7 + n7));
+    const uint32_t z8 = ((uint32_t)(x8 + 0u));
+    const uint32_t z9 = ((uint32_t)(x9 + 0u));
+    const uint32_t z10 = ((uint32_t)(x10 + 2036477234u));
+    const uint32_t z11 = ((uint32_t)(x11 + h6));
+    const uint32_t z12 = ((uint32_t)(x12 + h7));
+    const uint32_t z13 = ((uint32_t)(x13 + h8));
+    const uint32_t z14 = ((uint32_t)(x14 + h9));
+    const uint32_t z15 = ((uint32_t)(x15 + 1797285236u));
+    const uint64_t ot0 = (((uint64_t)(z0)) | (((uint64_t)(z1)) << UINT64_C(32)));
+    const uint64_t ot1 = (((uint64_t)(z2)) | (((uint64_t)(z3)) << UINT64_C(32)));
+    const uint64_t r0 = (ot0 & UINT64_C(17575274610687));
+    const uint64_t r11 = (((ot0 >> UINT64_C(44)) | (ot1 << UINT64_C(20))) & UINT64_C(17592181915647));
+    const uint64_t r2 = ((ot1 >> UINT64_C(24)) & UINT64_C(68719475727));
+    const uint64_t ot2 = (((uint64_t)(z4)) | (((uint64_t)(z5)) << UINT64_C(32)));
+    const uint64_t ot3 = (((uint64_t)(z6)) | (((uint64_t)(z7)) << UINT64_C(32)));
+    const uint64_t s1 = ((uint64_t)(r11 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    uint64_t h01 = UINT64_C(0);
+    uint64_t h16 = UINT64_C(0);
+    uint64_t h21 = UINT64_C(0);
+    const uint8_t *p = c;
+    size_t left = clen;
+    while (left >= ((size_t)16u)) {
+        const uint64_t t0 = nvol_load64(p);
+        const uint64_t t1 = nvol_load64((p + ((size_t)8u)));
+        h01 = ((uint64_t)(h01 + (t0 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(1) << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h01 * r0));
+        uint64_t d0h = nvol_mulhi64(h01, r0);
+        const uint64_t pl = ((uint64_t)(h16 * s2));
+        const uint64_t ph = nvol_mulhi64(h16, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h21 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h21, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h01 * r11));
+        uint64_t d1h = nvol_mulhi64(h01, r11);
+        const uint64_t pl2 = ((uint64_t)(h16 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h16, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h21 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h21, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h01 * r2));
+        uint64_t d2h = nvol_mulhi64(h01, r2);
+        const uint64_t pl4 = ((uint64_t)(h16 * r11));
+        const uint64_t ph4 = nvol_mulhi64(h16, r11);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h21 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h21, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c1 = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h01 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c1));
+        d1h = ((uint64_t)(d1h + (((d1l & c1) | ((d1l | c1) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c1 = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h16 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c1));
+        d2h = ((uint64_t)(d2h + (((d2l & c1) | ((d2l | c1) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c1 = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h21 = (d2l & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c1 * UINT64_C(5)))));
+        c1 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c1));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)0u)) {
+        uint64_t t01 = UINT64_C(0);
+        uint64_t t11 = UINT64_C(0);
+        size_t i = ((size_t)0u);
+        while (i < left) {
+            const uint64_t by = ((uint64_t)((*((p + i)))));
+            if (i < ((size_t)8u)) {
+                t01 = (t01 | (by << (((uint64_t)(i)) << UINT64_C(3))));
+            } else {
+                t11 = (t11 | (by << ((((uint64_t)(i)) - UINT64_C(8)) << UINT64_C(3))));
+            }
+            i = (i + ((size_t)1u));
+        }
+        if (left < ((size_t)8u)) {
+            t01 = (t01 | (UINT64_C(1) << (((uint64_t)(left)) << UINT64_C(3))));
+        } else {
+            t11 = (t11 | (UINT64_C(1) << ((((uint64_t)(left)) - UINT64_C(8)) << UINT64_C(3))));
+        }
+        h01 = ((uint64_t)(h01 + (t01 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t01 >> UINT64_C(44)) | (t11 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t11 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(0) << UINT64_C(40)))));
+        uint64_t d0l1 = ((uint64_t)(h01 * r0));
+        uint64_t d0h1 = nvol_mulhi64(h01, r0);
+        const uint64_t pl6 = ((uint64_t)(h16 * s2));
+        const uint64_t ph6 = nvol_mulhi64(h16, s2);
+        const uint64_t sl8 = ((uint64_t)(d0l1 + pl6));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph6)) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl8;
+        const uint64_t pl7 = ((uint64_t)(h21 * s1));
+        const uint64_t ph7 = nvol_mulhi64(h21, s1);
+        const uint64_t sl9 = ((uint64_t)(d0l1 + pl7));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph7)) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl9;
+        uint64_t d1l1 = ((uint64_t)(h01 * r11));
+        uint64_t d1h1 = nvol_mulhi64(h01, r11);
+        const uint64_t pl8 = ((uint64_t)(h16 * r0));
+        const uint64_t ph8 = nvol_mulhi64(h16, r0);
+        const uint64_t sl10 = ((uint64_t)(d1l1 + pl8));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph8)) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl10;
+        const uint64_t pl9 = ((uint64_t)(h21 * s2));
+        const uint64_t ph9 = nvol_mulhi64(h21, s2);
+        const uint64_t sl11 = ((uint64_t)(d1l1 + pl9));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph9)) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl11;
+        uint64_t d2l1 = ((uint64_t)(h01 * r2));
+        uint64_t d2h1 = nvol_mulhi64(h01, r2);
+        const uint64_t pl10 = ((uint64_t)(h16 * r11));
+        const uint64_t ph10 = nvol_mulhi64(h16, r11);
+        const uint64_t sl12 = ((uint64_t)(d2l1 + pl10));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph10)) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl12;
+        const uint64_t pl11 = ((uint64_t)(h21 * r0));
+        const uint64_t ph11 = nvol_mulhi64(h21, r0);
+        const uint64_t sl13 = ((uint64_t)(d2l1 + pl11));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph11)) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl13;
+        uint64_t c2 = ((d0l1 >> UINT64_C(44)) | (d0h1 << UINT64_C(20)));
+        h01 = (d0l1 & UINT64_C(17592186044415));
+        const uint64_t sl14 = ((uint64_t)(d1l1 + c2));
+        d1h1 = ((uint64_t)(d1h1 + (((d1l1 & c2) | ((d1l1 | c2) & (sl14 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl14;
+        c2 = ((d1l1 >> UINT64_C(44)) | (d1h1 << UINT64_C(20)));
+        h16 = (d1l1 & UINT64_C(17592186044415));
+        const uint64_t sl15 = ((uint64_t)(d2l1 + c2));
+        d2h1 = ((uint64_t)(d2h1 + (((d2l1 & c2) | ((d2l1 | c2) & (sl15 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl15;
+        c2 = ((d2l1 >> UINT64_C(42)) | (d2h1 << UINT64_C(22)));
+        h21 = (d2l1 & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c2 * UINT64_C(5)))));
+        c2 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c2));
+    }
+    uint64_t c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    const uint64_t g0 = ((uint64_t)(h01 + UINT64_C(5)));
+    const uint64_t g1 = ((uint64_t)(h16 + (g0 >> UINT64_C(44))));
+    const uint64_t g2 = ((uint64_t)(((uint64_t)(h21 + (g1 >> UINT64_C(44)))) - UINT64_C(4398046511104)));
+    const uint64_t keep = ((uint64_t)((g2 >> UINT64_C(63)) - UINT64_C(1)));
+    const uint64_t drop = (keep ^ UINT64_C(18446744073709551615));
+    h01 = ((h01 & drop) | ((g0 & UINT64_C(17592186044415)) & keep));
+    h16 = ((h16 & drop) | ((g1 & UINT64_C(17592186044415)) & keep));
+    h21 = ((h21 & drop) | (g2 & keep));
+    const uint64_t w0 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w1 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w0 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + ot3)) + (((w0 & ot2) | ((w0 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
+    const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
+    if (clen >= ((size_t)32u)) {
+        nvol_store32(m, (nvol_load32u(c) ^ z8));
+        nvol_store32((m + ((size_t)4u)), (nvol_load32u((c + ((size_t)4u))) ^ z9));
+        nvol_store32((m + ((size_t)8u)), (nvol_load32u((c + ((size_t)8u))) ^ z10));
+        nvol_store32((m + ((size_t)12u)), (nvol_load32u((c + ((size_t)12u))) ^ z11));
+        nvol_store32((m + ((size_t)16u)), (nvol_load32u((c + ((size_t)16u))) ^ z12));
+        nvol_store32((m + ((size_t)20u)), (nvol_load32u((c + ((size_t)20u))) ^ z13));
+        nvol_store32((m + ((size_t)24u)), (nvol_load32u((c + ((size_t)24u))) ^ z14));
+        nvol_store32((m + ((size_t)28u)), (nvol_load32u((c + ((size_t)28u))) ^ z15));
+    } else {
+        if (clen > ((size_t)0u)) {
+            nvol_store8(m, (uint8_t)(((*(c)) ^ ((uint8_t)((z8 & 255u))))));
+        }
+        if (clen > ((size_t)1u)) {
+            nvol_store8((m + ((size_t)1u)), (uint8_t)(((*((c + ((size_t)1u)))) ^ ((uint8_t)(((z8 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)2u)) {
+            nvol_store8((m + ((size_t)2u)), (uint8_t)(((*((c + ((size_t)2u)))) ^ ((uint8_t)(((z8 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)3u)) {
+            nvol_store8((m + ((size_t)3u)), (uint8_t)(((*((c + ((size_t)3u)))) ^ ((uint8_t)(((z8 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)4u)) {
+            nvol_store8((m + ((size_t)4u)), (uint8_t)(((*((c + ((size_t)4u)))) ^ ((uint8_t)((z9 & 255u))))));
+        }
+        if (clen > ((size_t)5u)) {
+            nvol_store8((m + ((size_t)5u)), (uint8_t)(((*((c + ((size_t)5u)))) ^ ((uint8_t)(((z9 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)6u)) {
+            nvol_store8((m + ((size_t)6u)), (uint8_t)(((*((c + ((size_t)6u)))) ^ ((uint8_t)(((z9 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)7u)) {
+            nvol_store8((m + ((size_t)7u)), (uint8_t)(((*((c + ((size_t)7u)))) ^ ((uint8_t)(((z9 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)8u)) {
+            nvol_store8((m + ((size_t)8u)), (uint8_t)(((*((c + ((size_t)8u)))) ^ ((uint8_t)((z10 & 255u))))));
+        }
+        if (clen > ((size_t)9u)) {
+            nvol_store8((m + ((size_t)9u)), (uint8_t)(((*((c + ((size_t)9u)))) ^ ((uint8_t)(((z10 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)10u)) {
+            nvol_store8((m + ((size_t)10u)), (uint8_t)(((*((c + ((size_t)10u)))) ^ ((uint8_t)(((z10 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)11u)) {
+            nvol_store8((m + ((size_t)11u)), (uint8_t)(((*((c + ((size_t)11u)))) ^ ((uint8_t)(((z10 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)12u)) {
+            nvol_store8((m + ((size_t)12u)), (uint8_t)(((*((c + ((size_t)12u)))) ^ ((uint8_t)((z11 & 255u))))));
+        }
+        if (clen > ((size_t)13u)) {
+            nvol_store8((m + ((size_t)13u)), (uint8_t)(((*((c + ((size_t)13u)))) ^ ((uint8_t)(((z11 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)14u)) {
+            nvol_store8((m + ((size_t)14u)), (uint8_t)(((*((c + ((size_t)14u)))) ^ ((uint8_t)(((z11 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)15u)) {
+            nvol_store8((m + ((size_t)15u)), (uint8_t)(((*((c + ((size_t)15u)))) ^ ((uint8_t)(((z11 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)16u)) {
+            nvol_store8((m + ((size_t)16u)), (uint8_t)(((*((c + ((size_t)16u)))) ^ ((uint8_t)((z12 & 255u))))));
+        }
+        if (clen > ((size_t)17u)) {
+            nvol_store8((m + ((size_t)17u)), (uint8_t)(((*((c + ((size_t)17u)))) ^ ((uint8_t)(((z12 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)18u)) {
+            nvol_store8((m + ((size_t)18u)), (uint8_t)(((*((c + ((size_t)18u)))) ^ ((uint8_t)(((z12 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)19u)) {
+            nvol_store8((m + ((size_t)19u)), (uint8_t)(((*((c + ((size_t)19u)))) ^ ((uint8_t)(((z12 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)20u)) {
+            nvol_store8((m + ((size_t)20u)), (uint8_t)(((*((c + ((size_t)20u)))) ^ ((uint8_t)((z13 & 255u))))));
+        }
+        if (clen > ((size_t)21u)) {
+            nvol_store8((m + ((size_t)21u)), (uint8_t)(((*((c + ((size_t)21u)))) ^ ((uint8_t)(((z13 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)22u)) {
+            nvol_store8((m + ((size_t)22u)), (uint8_t)(((*((c + ((size_t)22u)))) ^ ((uint8_t)(((z13 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)23u)) {
+            nvol_store8((m + ((size_t)23u)), (uint8_t)(((*((c + ((size_t)23u)))) ^ ((uint8_t)(((z13 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)24u)) {
+            nvol_store8((m + ((size_t)24u)), (uint8_t)(((*((c + ((size_t)24u)))) ^ ((uint8_t)((z14 & 255u))))));
+        }
+        if (clen > ((size_t)25u)) {
+            nvol_store8((m + ((size_t)25u)), (uint8_t)(((*((c + ((size_t)25u)))) ^ ((uint8_t)(((z14 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)26u)) {
+            nvol_store8((m + ((size_t)26u)), (uint8_t)(((*((c + ((size_t)26u)))) ^ ((uint8_t)(((z14 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)27u)) {
+            nvol_store8((m + ((size_t)27u)), (uint8_t)(((*((c + ((size_t)27u)))) ^ ((uint8_t)(((z14 >> 24u) & 255u))))));
+        }
+        if (clen > ((size_t)28u)) {
+            nvol_store8((m + ((size_t)28u)), (uint8_t)(((*((c + ((size_t)28u)))) ^ ((uint8_t)((z15 & 255u))))));
+        }
+        if (clen > ((size_t)29u)) {
+            nvol_store8((m + ((size_t)29u)), (uint8_t)(((*((c + ((size_t)29u)))) ^ ((uint8_t)(((z15 >> 8u) & 255u))))));
+        }
+        if (clen > ((size_t)30u)) {
+            nvol_store8((m + ((size_t)30u)), (uint8_t)(((*((c + ((size_t)30u)))) ^ ((uint8_t)(((z15 >> 16u) & 255u))))));
+        }
+        if (clen > ((size_t)31u)) {
+            nvol_store8((m + ((size_t)31u)), (uint8_t)(((*((c + ((size_t)31u)))) ^ ((uint8_t)(((z15 >> 24u) & 255u))))));
+        }
+    }
+    size_t res = ((size_t)0u);
+    if (clen > ((size_t)32u)) {
+        res = nvol_salsa_core((m + ((size_t)32u)), (c + ((size_t)32u)), (clen - ((size_t)32u)), key, nonce, UINT64_C(1), 1044u);
+    }
+    const uint64_t keep1 = nvol_barrier64(((uint64_t)(UINT64_C(0) - ok)));
+    const uint64_t keep8 = (keep1 & UINT64_C(255));
+    size_t i1 = ((size_t)0u);
+    while ((i1 + ((size_t)8u)) <= clen) {
+        nvol_store64((m + i1), (nvol_load64((m + i1)) & keep1));
+        i1 = (i1 + ((size_t)8u));
+    }
+    while (i1 < clen) {
+        nvol_store8((m + i1), (uint8_t)(((uint8_t)((((uint64_t)((*((m + i1))))) & keep8)))));
+        i1 = (i1 + ((size_t)1u));
+    }
+    return ((uint32_t)(((ok ^ UINT64_C(1)) | ((uint64_t)(res)))));
+}
+
+/* nvol_secretbox_open_detached of this CPU */
+NVOL_INLINE uint32_t nvol_secretbox_open_detached_core(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_open_detached_scalar(m, c, tag, clen, nonce, key);
+}
+
+/* When tag[0..16) is c's tag under the key and nonce: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_secretbox_open_detached (which returns -1 where this returns 1); 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_secretbox_open_detached(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_open_detached_core(m, c, tag, clen, nonce, key);
+}
+
+/* XSalsa20-Poly1305 verify */
+NVOL_NOINLINE static uint32_t nvol_secretbox_verify_scalar(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    const uint32_t k0 = nvol_load32u(key);
+    const uint32_t k1 = nvol_load32u((key + ((size_t)4u)));
+    const uint32_t k2 = nvol_load32u((key + ((size_t)8u)));
+    const uint32_t k3 = nvol_load32u((key + ((size_t)12u)));
+    const uint32_t k4 = nvol_load32u((key + ((size_t)16u)));
+    const uint32_t k5 = nvol_load32u((key + ((size_t)20u)));
+    const uint32_t k6 = nvol_load32u((key + ((size_t)24u)));
+    const uint32_t k7 = nvol_load32u((key + ((size_t)28u)));
+    const uint32_t hn0 = nvol_load32u(nonce);
+    const uint32_t hn1 = nvol_load32u((nonce + ((size_t)4u)));
+    const uint32_t hn2 = nvol_load32u((nonce + ((size_t)8u)));
+    const uint32_t hn3 = nvol_load32u((nonce + ((size_t)12u)));
+    uint32_t h0 = 1634760805u;
+    uint32_t h1 = k0;
+    uint32_t h2 = k1;
+    uint32_t h3 = k2;
+    uint32_t h4 = k3;
+    uint32_t h5 = 857760878u;
+    uint32_t h6 = hn0;
+    uint32_t h7 = hn1;
+    uint32_t h8 = hn2;
+    uint32_t h9 = hn3;
+    uint32_t h10 = 2036477234u;
+    uint32_t h11 = k4;
+    uint32_t h12 = k5;
+    uint32_t h13 = k6;
+    uint32_t h14 = k7;
+    uint32_t h15 = 1797285236u;
+    uint32_t r = 0u;
+    while (r < 20u) {
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h0 + h12))) << 7) | ((((uint32_t)(h0 + h12))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h4 + h0))) << 9) | ((((uint32_t)(h4 + h0))) >> 23))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h8 + h4))) << 13) | ((((uint32_t)(h8 + h4))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h12 + h8))) << 18) | ((((uint32_t)(h12 + h8))) >> 14))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h5 + h1))) << 7) | ((((uint32_t)(h5 + h1))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h9 + h5))) << 9) | ((((uint32_t)(h9 + h5))) >> 23))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h13 + h9))) << 13) | ((((uint32_t)(h13 + h9))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h1 + h13))) << 18) | ((((uint32_t)(h1 + h13))) >> 14))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h10 + h6))) << 7) | ((((uint32_t)(h10 + h6))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h14 + h10))) << 9) | ((((uint32_t)(h14 + h10))) >> 23))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h2 + h14))) << 13) | ((((uint32_t)(h2 + h14))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h6 + h2))) << 18) | ((((uint32_t)(h6 + h2))) >> 14))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h15 + h11))) << 7) | ((((uint32_t)(h15 + h11))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h3 + h15))) << 9) | ((((uint32_t)(h3 + h15))) >> 23))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h7 + h3))) << 13) | ((((uint32_t)(h7 + h3))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h11 + h7))) << 18) | ((((uint32_t)(h11 + h7))) >> 14))));
+        h1 = (h1 ^ ((uint32_t)(((((uint32_t)(h0 + h3))) << 7) | ((((uint32_t)(h0 + h3))) >> 25))));
+        h2 = (h2 ^ ((uint32_t)(((((uint32_t)(h1 + h0))) << 9) | ((((uint32_t)(h1 + h0))) >> 23))));
+        h3 = (h3 ^ ((uint32_t)(((((uint32_t)(h2 + h1))) << 13) | ((((uint32_t)(h2 + h1))) >> 19))));
+        h0 = (h0 ^ ((uint32_t)(((((uint32_t)(h3 + h2))) << 18) | ((((uint32_t)(h3 + h2))) >> 14))));
+        h6 = (h6 ^ ((uint32_t)(((((uint32_t)(h5 + h4))) << 7) | ((((uint32_t)(h5 + h4))) >> 25))));
+        h7 = (h7 ^ ((uint32_t)(((((uint32_t)(h6 + h5))) << 9) | ((((uint32_t)(h6 + h5))) >> 23))));
+        h4 = (h4 ^ ((uint32_t)(((((uint32_t)(h7 + h6))) << 13) | ((((uint32_t)(h7 + h6))) >> 19))));
+        h5 = (h5 ^ ((uint32_t)(((((uint32_t)(h4 + h7))) << 18) | ((((uint32_t)(h4 + h7))) >> 14))));
+        h11 = (h11 ^ ((uint32_t)(((((uint32_t)(h10 + h9))) << 7) | ((((uint32_t)(h10 + h9))) >> 25))));
+        h8 = (h8 ^ ((uint32_t)(((((uint32_t)(h11 + h10))) << 9) | ((((uint32_t)(h11 + h10))) >> 23))));
+        h9 = (h9 ^ ((uint32_t)(((((uint32_t)(h8 + h11))) << 13) | ((((uint32_t)(h8 + h11))) >> 19))));
+        h10 = (h10 ^ ((uint32_t)(((((uint32_t)(h9 + h8))) << 18) | ((((uint32_t)(h9 + h8))) >> 14))));
+        h12 = (h12 ^ ((uint32_t)(((((uint32_t)(h15 + h14))) << 7) | ((((uint32_t)(h15 + h14))) >> 25))));
+        h13 = (h13 ^ ((uint32_t)(((((uint32_t)(h12 + h15))) << 9) | ((((uint32_t)(h12 + h15))) >> 23))));
+        h14 = (h14 ^ ((uint32_t)(((((uint32_t)(h13 + h12))) << 13) | ((((uint32_t)(h13 + h12))) >> 19))));
+        h15 = (h15 ^ ((uint32_t)(((((uint32_t)(h14 + h13))) << 18) | ((((uint32_t)(h14 + h13))) >> 14))));
+        r = (r + 2u);
+    }
+    const uint32_t n6 = nvol_load32u((nonce + ((size_t)16u)));
+    const uint32_t n7 = nvol_load32u((nonce + ((size_t)20u)));
+    uint32_t x0 = 1634760805u;
+    uint32_t x1 = h0;
+    uint32_t x2 = h5;
+    uint32_t x3 = h10;
+    uint32_t x4 = h15;
+    uint32_t x5 = 857760878u;
+    uint32_t x6 = n6;
+    uint32_t x7 = n7;
+    uint32_t x8 = 0u;
+    uint32_t x9 = 0u;
+    uint32_t x10 = 2036477234u;
+    uint32_t x11 = h6;
+    uint32_t x12 = h7;
+    uint32_t x13 = h8;
+    uint32_t x14 = h9;
+    uint32_t x15 = 1797285236u;
+    uint32_t r1 = 0u;
+    while (r1 < 20u) {
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x0 + x12))) << 7) | ((((uint32_t)(x0 + x12))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x4 + x0))) << 9) | ((((uint32_t)(x4 + x0))) >> 23))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x8 + x4))) << 13) | ((((uint32_t)(x8 + x4))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x12 + x8))) << 18) | ((((uint32_t)(x12 + x8))) >> 14))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x5 + x1))) << 7) | ((((uint32_t)(x5 + x1))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x9 + x5))) << 9) | ((((uint32_t)(x9 + x5))) >> 23))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x13 + x9))) << 13) | ((((uint32_t)(x13 + x9))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x1 + x13))) << 18) | ((((uint32_t)(x1 + x13))) >> 14))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x10 + x6))) << 7) | ((((uint32_t)(x10 + x6))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x14 + x10))) << 9) | ((((uint32_t)(x14 + x10))) >> 23))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x2 + x14))) << 13) | ((((uint32_t)(x2 + x14))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x6 + x2))) << 18) | ((((uint32_t)(x6 + x2))) >> 14))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x15 + x11))) << 7) | ((((uint32_t)(x15 + x11))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x3 + x15))) << 9) | ((((uint32_t)(x3 + x15))) >> 23))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x7 + x3))) << 13) | ((((uint32_t)(x7 + x3))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x11 + x7))) << 18) | ((((uint32_t)(x11 + x7))) >> 14))));
+        x1 = (x1 ^ ((uint32_t)(((((uint32_t)(x0 + x3))) << 7) | ((((uint32_t)(x0 + x3))) >> 25))));
+        x2 = (x2 ^ ((uint32_t)(((((uint32_t)(x1 + x0))) << 9) | ((((uint32_t)(x1 + x0))) >> 23))));
+        x3 = (x3 ^ ((uint32_t)(((((uint32_t)(x2 + x1))) << 13) | ((((uint32_t)(x2 + x1))) >> 19))));
+        x0 = (x0 ^ ((uint32_t)(((((uint32_t)(x3 + x2))) << 18) | ((((uint32_t)(x3 + x2))) >> 14))));
+        x6 = (x6 ^ ((uint32_t)(((((uint32_t)(x5 + x4))) << 7) | ((((uint32_t)(x5 + x4))) >> 25))));
+        x7 = (x7 ^ ((uint32_t)(((((uint32_t)(x6 + x5))) << 9) | ((((uint32_t)(x6 + x5))) >> 23))));
+        x4 = (x4 ^ ((uint32_t)(((((uint32_t)(x7 + x6))) << 13) | ((((uint32_t)(x7 + x6))) >> 19))));
+        x5 = (x5 ^ ((uint32_t)(((((uint32_t)(x4 + x7))) << 18) | ((((uint32_t)(x4 + x7))) >> 14))));
+        x11 = (x11 ^ ((uint32_t)(((((uint32_t)(x10 + x9))) << 7) | ((((uint32_t)(x10 + x9))) >> 25))));
+        x8 = (x8 ^ ((uint32_t)(((((uint32_t)(x11 + x10))) << 9) | ((((uint32_t)(x11 + x10))) >> 23))));
+        x9 = (x9 ^ ((uint32_t)(((((uint32_t)(x8 + x11))) << 13) | ((((uint32_t)(x8 + x11))) >> 19))));
+        x10 = (x10 ^ ((uint32_t)(((((uint32_t)(x9 + x8))) << 18) | ((((uint32_t)(x9 + x8))) >> 14))));
+        x12 = (x12 ^ ((uint32_t)(((((uint32_t)(x15 + x14))) << 7) | ((((uint32_t)(x15 + x14))) >> 25))));
+        x13 = (x13 ^ ((uint32_t)(((((uint32_t)(x12 + x15))) << 9) | ((((uint32_t)(x12 + x15))) >> 23))));
+        x14 = (x14 ^ ((uint32_t)(((((uint32_t)(x13 + x12))) << 13) | ((((uint32_t)(x13 + x12))) >> 19))));
+        x15 = (x15 ^ ((uint32_t)(((((uint32_t)(x14 + x13))) << 18) | ((((uint32_t)(x14 + x13))) >> 14))));
+        r1 = (r1 + 2u);
+    }
+    const uint32_t z0 = ((uint32_t)(x0 + 1634760805u));
+    const uint32_t z1 = ((uint32_t)(x1 + h0));
+    const uint32_t z2 = ((uint32_t)(x2 + h5));
+    const uint32_t z3 = ((uint32_t)(x3 + h10));
+    const uint32_t z4 = ((uint32_t)(x4 + h15));
+    const uint32_t z5 = ((uint32_t)(x5 + 857760878u));
+    const uint32_t z6 = ((uint32_t)(x6 + n6));
+    const uint32_t z7 = ((uint32_t)(x7 + n7));
+    const uint64_t ot0 = (((uint64_t)(z0)) | (((uint64_t)(z1)) << UINT64_C(32)));
+    const uint64_t ot1 = (((uint64_t)(z2)) | (((uint64_t)(z3)) << UINT64_C(32)));
+    const uint64_t r0 = (ot0 & UINT64_C(17575274610687));
+    const uint64_t r11 = (((ot0 >> UINT64_C(44)) | (ot1 << UINT64_C(20))) & UINT64_C(17592181915647));
+    const uint64_t r2 = ((ot1 >> UINT64_C(24)) & UINT64_C(68719475727));
+    const uint64_t ot2 = (((uint64_t)(z4)) | (((uint64_t)(z5)) << UINT64_C(32)));
+    const uint64_t ot3 = (((uint64_t)(z6)) | (((uint64_t)(z7)) << UINT64_C(32)));
+    const uint64_t s1 = ((uint64_t)(r11 * UINT64_C(20)));
+    const uint64_t s2 = ((uint64_t)(r2 * UINT64_C(20)));
+    uint64_t h01 = UINT64_C(0);
+    uint64_t h16 = UINT64_C(0);
+    uint64_t h21 = UINT64_C(0);
+    const uint8_t *p = c;
+    size_t left = clen;
+    while (left >= ((size_t)16u)) {
+        const uint64_t t0 = nvol_load64(p);
+        const uint64_t t1 = nvol_load64((p + ((size_t)8u)));
+        h01 = ((uint64_t)(h01 + (t0 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t0 >> UINT64_C(44)) | (t1 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t1 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(1) << UINT64_C(40)))));
+        uint64_t d0l = ((uint64_t)(h01 * r0));
+        uint64_t d0h = nvol_mulhi64(h01, r0);
+        const uint64_t pl = ((uint64_t)(h16 * s2));
+        const uint64_t ph = nvol_mulhi64(h16, s2);
+        const uint64_t sl = ((uint64_t)(d0l + pl));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph)) + (((d0l & pl) | ((d0l | pl) & (sl ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl;
+        const uint64_t pl1 = ((uint64_t)(h21 * s1));
+        const uint64_t ph1 = nvol_mulhi64(h21, s1);
+        const uint64_t sl1 = ((uint64_t)(d0l + pl1));
+        d0h = ((uint64_t)(((uint64_t)(d0h + ph1)) + (((d0l & pl1) | ((d0l | pl1) & (sl1 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l = sl1;
+        uint64_t d1l = ((uint64_t)(h01 * r11));
+        uint64_t d1h = nvol_mulhi64(h01, r11);
+        const uint64_t pl2 = ((uint64_t)(h16 * r0));
+        const uint64_t ph2 = nvol_mulhi64(h16, r0);
+        const uint64_t sl2 = ((uint64_t)(d1l + pl2));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph2)) + (((d1l & pl2) | ((d1l | pl2) & (sl2 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl2;
+        const uint64_t pl3 = ((uint64_t)(h21 * s2));
+        const uint64_t ph3 = nvol_mulhi64(h21, s2);
+        const uint64_t sl3 = ((uint64_t)(d1l + pl3));
+        d1h = ((uint64_t)(((uint64_t)(d1h + ph3)) + (((d1l & pl3) | ((d1l | pl3) & (sl3 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl3;
+        uint64_t d2l = ((uint64_t)(h01 * r2));
+        uint64_t d2h = nvol_mulhi64(h01, r2);
+        const uint64_t pl4 = ((uint64_t)(h16 * r11));
+        const uint64_t ph4 = nvol_mulhi64(h16, r11);
+        const uint64_t sl4 = ((uint64_t)(d2l + pl4));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph4)) + (((d2l & pl4) | ((d2l | pl4) & (sl4 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl4;
+        const uint64_t pl5 = ((uint64_t)(h21 * r0));
+        const uint64_t ph5 = nvol_mulhi64(h21, r0);
+        const uint64_t sl5 = ((uint64_t)(d2l + pl5));
+        d2h = ((uint64_t)(((uint64_t)(d2h + ph5)) + (((d2l & pl5) | ((d2l | pl5) & (sl5 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl5;
+        uint64_t c1 = ((d0l >> UINT64_C(44)) | (d0h << UINT64_C(20)));
+        h01 = (d0l & UINT64_C(17592186044415));
+        const uint64_t sl6 = ((uint64_t)(d1l + c1));
+        d1h = ((uint64_t)(d1h + (((d1l & c1) | ((d1l | c1) & (sl6 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l = sl6;
+        c1 = ((d1l >> UINT64_C(44)) | (d1h << UINT64_C(20)));
+        h16 = (d1l & UINT64_C(17592186044415));
+        const uint64_t sl7 = ((uint64_t)(d2l + c1));
+        d2h = ((uint64_t)(d2h + (((d2l & c1) | ((d2l | c1) & (sl7 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l = sl7;
+        c1 = ((d2l >> UINT64_C(42)) | (d2h << UINT64_C(22)));
+        h21 = (d2l & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c1 * UINT64_C(5)))));
+        c1 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c1));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)0u)) {
+        uint64_t t01 = UINT64_C(0);
+        uint64_t t11 = UINT64_C(0);
+        size_t i = ((size_t)0u);
+        while (i < left) {
+            const uint64_t by = ((uint64_t)((*((p + i)))));
+            if (i < ((size_t)8u)) {
+                t01 = (t01 | (by << (((uint64_t)(i)) << UINT64_C(3))));
+            } else {
+                t11 = (t11 | (by << ((((uint64_t)(i)) - UINT64_C(8)) << UINT64_C(3))));
+            }
+            i = (i + ((size_t)1u));
+        }
+        if (left < ((size_t)8u)) {
+            t01 = (t01 | (UINT64_C(1) << (((uint64_t)(left)) << UINT64_C(3))));
+        } else {
+            t11 = (t11 | (UINT64_C(1) << ((((uint64_t)(left)) - UINT64_C(8)) << UINT64_C(3))));
+        }
+        h01 = ((uint64_t)(h01 + (t01 & UINT64_C(17592186044415))));
+        h16 = ((uint64_t)(h16 + (((t01 >> UINT64_C(44)) | (t11 << UINT64_C(20))) & UINT64_C(17592186044415))));
+        h21 = ((uint64_t)(h21 + (((t11 >> UINT64_C(24)) & UINT64_C(4398046511103)) | (UINT64_C(0) << UINT64_C(40)))));
+        uint64_t d0l1 = ((uint64_t)(h01 * r0));
+        uint64_t d0h1 = nvol_mulhi64(h01, r0);
+        const uint64_t pl6 = ((uint64_t)(h16 * s2));
+        const uint64_t ph6 = nvol_mulhi64(h16, s2);
+        const uint64_t sl8 = ((uint64_t)(d0l1 + pl6));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph6)) + (((d0l1 & pl6) | ((d0l1 | pl6) & (sl8 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl8;
+        const uint64_t pl7 = ((uint64_t)(h21 * s1));
+        const uint64_t ph7 = nvol_mulhi64(h21, s1);
+        const uint64_t sl9 = ((uint64_t)(d0l1 + pl7));
+        d0h1 = ((uint64_t)(((uint64_t)(d0h1 + ph7)) + (((d0l1 & pl7) | ((d0l1 | pl7) & (sl9 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d0l1 = sl9;
+        uint64_t d1l1 = ((uint64_t)(h01 * r11));
+        uint64_t d1h1 = nvol_mulhi64(h01, r11);
+        const uint64_t pl8 = ((uint64_t)(h16 * r0));
+        const uint64_t ph8 = nvol_mulhi64(h16, r0);
+        const uint64_t sl10 = ((uint64_t)(d1l1 + pl8));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph8)) + (((d1l1 & pl8) | ((d1l1 | pl8) & (sl10 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl10;
+        const uint64_t pl9 = ((uint64_t)(h21 * s2));
+        const uint64_t ph9 = nvol_mulhi64(h21, s2);
+        const uint64_t sl11 = ((uint64_t)(d1l1 + pl9));
+        d1h1 = ((uint64_t)(((uint64_t)(d1h1 + ph9)) + (((d1l1 & pl9) | ((d1l1 | pl9) & (sl11 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl11;
+        uint64_t d2l1 = ((uint64_t)(h01 * r2));
+        uint64_t d2h1 = nvol_mulhi64(h01, r2);
+        const uint64_t pl10 = ((uint64_t)(h16 * r11));
+        const uint64_t ph10 = nvol_mulhi64(h16, r11);
+        const uint64_t sl12 = ((uint64_t)(d2l1 + pl10));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph10)) + (((d2l1 & pl10) | ((d2l1 | pl10) & (sl12 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl12;
+        const uint64_t pl11 = ((uint64_t)(h21 * r0));
+        const uint64_t ph11 = nvol_mulhi64(h21, r0);
+        const uint64_t sl13 = ((uint64_t)(d2l1 + pl11));
+        d2h1 = ((uint64_t)(((uint64_t)(d2h1 + ph11)) + (((d2l1 & pl11) | ((d2l1 | pl11) & (sl13 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl13;
+        uint64_t c2 = ((d0l1 >> UINT64_C(44)) | (d0h1 << UINT64_C(20)));
+        h01 = (d0l1 & UINT64_C(17592186044415));
+        const uint64_t sl14 = ((uint64_t)(d1l1 + c2));
+        d1h1 = ((uint64_t)(d1h1 + (((d1l1 & c2) | ((d1l1 | c2) & (sl14 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d1l1 = sl14;
+        c2 = ((d1l1 >> UINT64_C(44)) | (d1h1 << UINT64_C(20)));
+        h16 = (d1l1 & UINT64_C(17592186044415));
+        const uint64_t sl15 = ((uint64_t)(d2l1 + c2));
+        d2h1 = ((uint64_t)(d2h1 + (((d2l1 & c2) | ((d2l1 | c2) & (sl15 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+        d2l1 = sl15;
+        c2 = ((d2l1 >> UINT64_C(42)) | (d2h1 << UINT64_C(22)));
+        h21 = (d2l1 & UINT64_C(4398046511103));
+        h01 = ((uint64_t)(h01 + ((uint64_t)(c2 * UINT64_C(5)))));
+        c2 = (h01 >> UINT64_C(44));
+        h01 = (h01 & UINT64_C(17592186044415));
+        h16 = ((uint64_t)(h16 + c2));
+    }
+    uint64_t c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    c3 = (h21 >> UINT64_C(42));
+    h21 = (h21 & UINT64_C(4398046511103));
+    h01 = ((uint64_t)(h01 + ((uint64_t)(c3 * UINT64_C(5)))));
+    c3 = (h01 >> UINT64_C(44));
+    h01 = (h01 & UINT64_C(17592186044415));
+    h16 = ((uint64_t)(h16 + c3));
+    c3 = (h16 >> UINT64_C(44));
+    h16 = (h16 & UINT64_C(17592186044415));
+    h21 = ((uint64_t)(h21 + c3));
+    const uint64_t g0 = ((uint64_t)(h01 + UINT64_C(5)));
+    const uint64_t g1 = ((uint64_t)(h16 + (g0 >> UINT64_C(44))));
+    const uint64_t g2 = ((uint64_t)(((uint64_t)(h21 + (g1 >> UINT64_C(44)))) - UINT64_C(4398046511104)));
+    const uint64_t keep = ((uint64_t)((g2 >> UINT64_C(63)) - UINT64_C(1)));
+    const uint64_t drop = (keep ^ UINT64_C(18446744073709551615));
+    h01 = ((h01 & drop) | ((g0 & UINT64_C(17592186044415)) & keep));
+    h16 = ((h16 & drop) | ((g1 & UINT64_C(17592186044415)) & keep));
+    h21 = ((h21 & drop) | (g2 & keep));
+    const uint64_t w0 = (h01 | (h16 << UINT64_C(44)));
+    const uint64_t w1 = ((h16 >> UINT64_C(20)) | (h21 << UINT64_C(24)));
+    const uint64_t o0 = ((uint64_t)(w0 + ot2));
+    const uint64_t o1 = ((uint64_t)(((uint64_t)(w1 + ot3)) + (((w0 & ot2) | ((w0 | ot2) & (o0 ^ UINT64_C(18446744073709551615)))) >> UINT64_C(63))));
+    const uint64_t d = ((o0 ^ nvol_load64(tag)) | (o1 ^ nvol_load64((tag + ((size_t)8u)))));
+    const uint64_t ok = (((d | ((uint64_t)(UINT64_C(0) - d))) >> UINT64_C(63)) ^ UINT64_C(1));
+    return ((uint32_t)(ok));
+}
+
+/* nvol_secretbox_verify of this CPU */
+NVOL_INLINE uint32_t nvol_secretbox_verify_core(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_verify_scalar(tag, c, clen, nonce, key);
+}
+
+/* 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key) {
+    return nvol_secretbox_verify_core(tag, c, clen, nonce, key);
 }
 
 #ifdef NVOL_TESTING

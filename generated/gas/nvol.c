@@ -236,6 +236,15 @@ uint32_t nvol_xchacha20_poly1305_ietf_verify_core_resolve(const uint8_t *tag, co
 typedef size_t (*nvol_salsa_core_fn_t)(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
 extern nvol_salsa_core_fn_t nvol_salsa_core_ptr;
 size_t nvol_salsa_core_resolve(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t mode);
+typedef size_t (*nvol_secretbox_detached_core_fn_t)(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_detached_core_fn_t nvol_secretbox_detached_core_ptr;
+size_t nvol_secretbox_detached_core_resolve(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_secretbox_open_detached_core_fn_t)(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_open_detached_core_fn_t nvol_secretbox_open_detached_core_ptr;
+uint32_t nvol_secretbox_open_detached_core_resolve(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
+typedef uint32_t (*nvol_secretbox_verify_core_fn_t)(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
+extern nvol_secretbox_verify_core_fn_t nvol_secretbox_verify_core_ptr;
+uint32_t nvol_secretbox_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
@@ -270,6 +279,9 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve;
     nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve;
     nvol_salsa_core_ptr = nvol_salsa_core_resolve;
+    nvol_secretbox_detached_core_ptr = nvol_secretbox_detached_core_resolve;
+    nvol_secretbox_open_detached_core_ptr = nvol_secretbox_open_detached_core_resolve;
+    nvol_secretbox_verify_core_ptr = nvol_secretbox_verify_core_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)
