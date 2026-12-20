@@ -175,32 +175,32 @@ derive-key outputs.
 
 ## What the references need from each architecture
 
-| Operation | Where the references use it | NVOL (`main`) | Item |
+| Operation | Where the references use it | NVOL (`main`, 2026-12-20) | Item |
 |---|---|---|---|
-| vector `xor` | every algorithm | none on `main`; `vxor` on `feat/ir-mask64` | 33 (unmerged) |
-| vector `and`, `or`, `andnot` | GHASH, AEGIS, BLAKE3 blends | `vand`, `vor`; `vandnot` on `feat/ir-mask64` | 33 (unmerged) |
-| 32-bit lane add | ChaCha20, BLAKE3, CTR counters | none | C2 `vadd32` |
+| vector `xor` | every algorithm | `vxor` | done |
+| vector `and`, `or`, `andnot` | GHASH, AEGIS, BLAKE3 blends | `vand`, `vor`, `vandnot` | done |
+| 32-bit lane add | ChaCha20, BLAKE3, CTR counters | `vadd32` | done (C2) |
 | 64-bit lane add | ChaCha20 counter, Poly1305, GCM counter | `vadd64` | — |
-| rotate u32 lanes by 16 and 8 | ChaCha20, BLAKE3 | `vshuffle` (`pshufb`/`tbl`) with a constant table: expressible, not named | C2 `vrotl32` (chooses the shuffle) |
-| rotate u32 lanes by 12 and 7 | ChaCha20, BLAKE3 | none (no u32 shifts) | C2 `vrotl32` (shift and or; `sri` on NEON) |
-| u64 lane shifts by an immediate | Poly1305 radix 2^26, GCM reduction | `vshr4` (by 4 only) | C2 `vshl64`, `vshr64` |
-| byte shifts (`pslldq`/`psrldq`, `ext`) | Poly1305, GHASH | `shin1-3` (1-3 bytes, two inputs) | C2 |
-| `pshufd` with an immediate | ChaCha20 and BLAKE3 diagonals (0x93, 0x4E, 0x39), GHASH half swap (0x4E), broadcasts | none | C2 `vpshufd` |
+| rotate u32 lanes by 16 and 8 | ChaCha20, BLAKE3 | `vrotl32_16`, `vrotl32_8` (a shuffle; `pshufb` with the mask in memory, T19) | done (C2, C3) |
+| rotate u32 lanes by 12 and 7 | ChaCha20, BLAKE3 | `vrotl32_N` for every N, `vshl32_N`, `vshr32_N` | done (C2) |
+| u64 lane shifts by an immediate | Poly1305 radix 2^26, GCM reduction | `vshl64_N`, `vshr64_N`, `vrotr64_N` | done (C2) |
+| byte shifts (`pslldq`/`psrldq`, `ext`) | Poly1305, GHASH | `vbsl_N`, `vbsr_N` (1-15 bytes); `shin1-3` | done (C2) |
+| `pshufd` with an immediate | ChaCha20 and BLAKE3 diagonals (0x93, 0x4E, 0x39), GHASH half swap (0x4E), broadcasts | `vshuf32_II` (every immediate) | done (C2) |
 | `shufps` 0x88/0xDD, `pblendw`/`vpblendd` | BLAKE3 message load and blends | none | C9 |
-| unpack lo/hi 32 and 64 | ChaCha20, Poly1305, BLAKE3 transposes | `unpacklo8`/`unpackhi8` only | C2 |
-| `vperm2i128` 0x20/0x31 | ChaCha20 and BLAKE3 output transposes | `swap_halves` (0x01 only) | C2 `vperm2i128` |
-| splat of a u32, u32 constants | every kernel | `splat` (u8) | C2 `vsplat32`, `vconst32` |
-| `pmuludq` (32×32→64) | Poly1305 radix 2^26 | none | C2 `vmuludq` |
-| byte reverse of 128 bits | GCM counter and GHASH input | `vshuffle` with a constant: expressible | C2 `vbswap128` |
+| unpack lo/hi 32 and 64 | ChaCha20, Poly1305, BLAKE3 transposes | `unpack{lo,hi}{8,32,64}` | done (C2) |
+| `vperm2i128` 0x20/0x31 | ChaCha20 and BLAKE3 output transposes | `vperm128_II` (64 immediates; 0x10 and 0x32 are the operand itself, T17) | done (C2) |
+| splat of a u32, u32 constants | every kernel | `vsplat32`, `vconst32x4`, `vconst32x8` | done (C2) |
+| `pmuludq` (32×32→64) | Poly1305 radix 2^26 | `vmuludq` | done (C2) |
+| byte reverse of 128 bits | GCM counter and GHASH input | `vshuffle` with a constant: expressible, not named | C6 |
 | `aesenc`, `aesenclast` (`aese`+`aesmc`) | AES-CTR, GCM, AEGIS | none | C5 |
 | `aesdec`, `aesdeclast`, `aesimc` | AES decryption (XTS decrypt; ipsec-mb's key expansion) | none | C5 (C7 needs them) |
 | `aeskeygenassist` | AES key expansion | none | C5 |
-| `pclmulqdq` imm 0x00/0x01/0x10/0x11 (`pmull`/`pmull2`) | GHASH | the encoder knows `pclmulqdq`; `prefix_xor64` uses it on `feat/clmul` | C6 `clmul` (unmerged base) |
-| scalar 64×64→128 | Poly1305 radix 2^64 (ipsec-mb), key setup and final reduction (libsodium) | none | C2 `mul64x64_128` |
-| scalar add with carry | Poly1305 | none | C2 `adc64` |
-| scalar rotate, bswap | HChaCha20, tails, GCM lengths | none guaranteed | C2 `rotl32`, `rotr32`, `rotl64`, `bswap32`, `bswap64` |
-| CPU checks for AES-NI and PCLMULQDQ | GCM, AEGIS, CTR | `cpu_avx2_pclmul` on `feat/clmul` | C5 `cpu_aes`, `cpu_aes_pclmul` |
-| constant time | every comparison, every key-dependent path | no notion of it | C1 |
+| `pclmulqdq` imm 0x00/0x01/0x10/0x11 (`pmull`/`pmull2`) | GHASH | `prefix_xor64` uses it (a fixed operand); no general `clmul` | C6 `clmul` |
+| scalar 64×64→128 | Poly1305 radix 2^64 (ipsec-mb), key setup and final reduction (libsodium) | `mulhi64` with the low half from the plain multiply | done (C2) |
+| scalar add with carry | Poly1305 | no primitive: the carry is computed from bits (`poly1305.py`'s `_carry`) | not needed so far |
+| scalar rotate, bswap | HChaCha20, tails, GCM lengths | `rotl32_N`, `rotr32_N`, `rotl64_N`, `rotr64_N`, `bswap32`, `bswap64` | done (C2) |
+| CPU checks for AES-NI and PCLMULQDQ | GCM, AEGIS, CTR | `cpu_avx2_pclmul` (no AES check) | C5 `cpu_aes`, `cpu_aes_pclmul` |
+| constant time | every comparison, every key-dependent path | `ct=True` functions, three check layers, `barrier64` | done (C1) |
 
 ## Consequences for the phase
 
