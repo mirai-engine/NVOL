@@ -45,7 +45,9 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "bswap", "paddd", "pmuludq", "punpckldq", "punpckhdq", "punpcklqdq", "pslld", "psrld",
             "psllq", "psrlq", "pslldq", "psrldq", "vpaddd", "vpmuludq", "vpunpckldq",
             "vpunpckhdq", "vpunpcklqdq", "vpunpckhqdq", "vpslld", "vpsrld", "vpsllq", "vpsrlq",
-            "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd"}
+            "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd",
+            # AES-NI (nvol/aesni.py): constant time in hardware
+            "aesenc", "aesenclast", "aeskeygenassist", "vaesenc", "vaesenclast", "vaeskeygenassist"}
 X86_SETCC = {"sete", "setne"}
 X86_CMOV = {"cmova", "cmovb", "cmovne"}
 X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vmovdqu", "vmovq",
@@ -225,8 +227,10 @@ class _Check:
             except KeyError:
                 g = None
         tainted = False
-        # a known callee reads only its parameters' registers; an unknown one, any of them
-        regs = self.abi.args[:len(g.params)] if g is not None else self.abi.args
+        # a known callee reads only its parameters' registers; an unknown one, any of them;
+        # the C glue's CPU checks (nvol_cpu_*, the cpu_* primitives) take none
+        glue = g is None and bool(target) and target.startswith("nvol_cpu_")
+        regs = () if glue else self.abi.args[:len(g.params)] if g is not None else self.abi.args
         for i, r in enumerate(regs):
             if r in st.s or r in st.p:
                 tainted = True
@@ -237,7 +241,7 @@ class _Check:
         # the arguments past the registers, on the stack (System V from the 7th, Win64 from
         # the 5th): [rsp + shadow + 8 * (i - registers)] at the call
         nreg = len(self.abi.args)
-        stack = range(nreg, len(g.params)) if g is not None else \
+        stack = range(0) if glue else range(nreg, len(g.params)) if g is not None else \
             range(nreg, nreg + 1 + max([(d - self.abi.shadow) // 8 for d in st.outs | st.pouts], default=-1))
         for i in stack:
             d = self.abi.shadow + 8 * (i - nreg)

@@ -74,6 +74,7 @@ typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_
 #  define NVOL_TARGET_AVX2
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
+#  define NVOL_TARGET_AES
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -82,6 +83,7 @@ static int nvol_cpu_avx2_detect(void) {
 }
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
+static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
 static int nvol_cpu_avx2_pclmul_detect(void) {
     int r[4]; __cpuid(r, 1);
     return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
@@ -94,9 +96,14 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
+#  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns it */
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -140,6 +147,12 @@ static int nvol_cpu_avx2_cache = -1;
 static inline int nvol_cpu_avx2(void) {
     int v = nvol_cpu_avx2_cache;
     if (v < 0) { v = nvol_cpu_avx2_detect(); nvol_cpu_avx2_cache = v; }
+    return v;
+}
+static int nvol_cpu_aes_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
 static int nvol_cpu_avx2_pclmul_cache = -1;
@@ -25961,13 +25974,252 @@ NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, si
     return nvol_secretbox_verify_core(tag, c, clen, nonce, key);
 }
 
+/* AES key expansion, nk words of key (4 or 8) */
+NVOL_TARGET_AES NVOL_NOINLINE static size_t nvol_aes_expand_aes(uint8_t *rk, const uint8_t *key, uint32_t nk) {
+    const size_t n = ((size_t)(nk));
+    size_t i = ((size_t)0u);
+    while (i < n) {
+        const size_t at = (i << ((size_t)2u));
+        nvol_store32((rk + at), nvol_load32u((key + at)));
+        i = (i + ((size_t)1u));
+    }
+    const size_t total = ((n + ((size_t)7u)) << ((size_t)2u));
+    uint32_t rcon = 1u;
+    size_t j = ((size_t)0u);
+    while (i < total) {
+        uint32_t t = nvol_load32u((rk + ((i - ((size_t)1u)) << ((size_t)2u))));
+        if (j == ((size_t)0u)) {
+            t = (((uint32_t)_mm_cvtsi128_si32(_mm_aeskeygenassist_si128(_mm_shuffle_epi32(_mm_cvtsi32_si128((int)((uint32_t)(((t) >> 8) | ((t) << 24)))), 0), 0))) ^ rcon);
+            rcon = (((rcon << 1u) ^ ((uint32_t)((rcon >> 7u) * 27u))) & 255u);
+        }
+        if ((n == ((size_t)8u)) && (j == ((size_t)4u))) {
+            t = ((uint32_t)_mm_cvtsi128_si32(_mm_aeskeygenassist_si128(_mm_shuffle_epi32(_mm_cvtsi32_si128((int)t), 0), 0)));
+        }
+        nvol_store32((rk + (i << ((size_t)2u))), (nvol_load32u((rk + ((i - n) << ((size_t)2u)))) ^ t));
+        i = (i + ((size_t)1u));
+        j = (j + ((size_t)1u));
+        if (j == n) {
+            j = ((size_t)0u);
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* AES-CTR, 8 blocks at a time */
+NVOL_TARGET_AES NVOL_NOINLINE static size_t nvol_aes_ctr_xor_aes(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, uint64_t hi, uint64_t lo) {
+    uint64_t h = hi;
+    uint64_t l = lo;
+    uint8_t *o = out;
+    const uint8_t *p = msg;
+    size_t left = len_;
+    while (left >= ((size_t)128u)) {
+        __m128i x0 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x1 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x2 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x3 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x4 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x5 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x6 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        __m128i x7 = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        const __m128i rk0 = _mm_loadu_si128((const __m128i *)(rk));
+        x0 = _mm_xor_si128(x0, rk0);
+        x1 = _mm_xor_si128(x1, rk0);
+        x2 = _mm_xor_si128(x2, rk0);
+        x3 = _mm_xor_si128(x3, rk0);
+        x4 = _mm_xor_si128(x4, rk0);
+        x5 = _mm_xor_si128(x5, rk0);
+        x6 = _mm_xor_si128(x6, rk0);
+        x7 = _mm_xor_si128(x7, rk0);
+        uint32_t r = 1u;
+        while (r < rounds) {
+            const __m128i rkr = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(r)) << ((size_t)4u)))));
+            x0 = _mm_aesenc_si128(x0, rkr);
+            x1 = _mm_aesenc_si128(x1, rkr);
+            x2 = _mm_aesenc_si128(x2, rkr);
+            x3 = _mm_aesenc_si128(x3, rkr);
+            x4 = _mm_aesenc_si128(x4, rkr);
+            x5 = _mm_aesenc_si128(x5, rkr);
+            x6 = _mm_aesenc_si128(x6, rkr);
+            x7 = _mm_aesenc_si128(x7, rkr);
+            r = (r + 1u);
+        }
+        const __m128i rkl = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(rounds)) << ((size_t)4u)))));
+        x0 = _mm_aesenclast_si128(x0, rkl);
+        x1 = _mm_aesenclast_si128(x1, rkl);
+        x2 = _mm_aesenclast_si128(x2, rkl);
+        x3 = _mm_aesenclast_si128(x3, rkl);
+        x4 = _mm_aesenclast_si128(x4, rkl);
+        x5 = _mm_aesenclast_si128(x5, rkl);
+        x6 = _mm_aesenclast_si128(x6, rkl);
+        x7 = _mm_aesenclast_si128(x7, rkl);
+        _mm_storeu_si128((__m128i *)(o), _mm_xor_si128(_mm_loadu_si128((const __m128i *)(p)), x0));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)16u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u)))), x1));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)32u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)32u)))), x2));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)48u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)48u)))), x3));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)64u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)64u)))), x4));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)80u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)80u)))), x5));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)96u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)96u)))), x6));
+        _mm_storeu_si128((__m128i *)((o + ((size_t)112u))), _mm_xor_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)112u)))), x7));
+        o = (o + ((size_t)128u));
+        p = (p + ((size_t)128u));
+        left = (left - ((size_t)128u));
+    }
+    while (left >= ((size_t)16u)) {
+        __m128i y = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        l = ((uint64_t)(l + UINT64_C(1)));
+        if (l == UINT64_C(0)) {
+            h = ((uint64_t)(h + UINT64_C(1)));
+        }
+        const __m128i rk01 = _mm_loadu_si128((const __m128i *)(rk));
+        y = _mm_xor_si128(y, rk01);
+        uint32_t r1 = 1u;
+        while (r1 < rounds) {
+            const __m128i rkr1 = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(r1)) << ((size_t)4u)))));
+            y = _mm_aesenc_si128(y, rkr1);
+            r1 = (r1 + 1u);
+        }
+        const __m128i rkl1 = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(rounds)) << ((size_t)4u)))));
+        y = _mm_aesenclast_si128(y, rkl1);
+        _mm_storeu_si128((__m128i *)(o), _mm_xor_si128(_mm_loadu_si128((const __m128i *)(p)), y));
+        o = (o + ((size_t)16u));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)0u)) {
+        __m128i z = _mm_set_epi64x((long long)nvol_bswap64(l), (long long)nvol_bswap64(h));
+        const __m128i rk02 = _mm_loadu_si128((const __m128i *)(rk));
+        z = _mm_xor_si128(z, rk02);
+        uint32_t r2 = 1u;
+        while (r2 < rounds) {
+            const __m128i rkr2 = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(r2)) << ((size_t)4u)))));
+            z = _mm_aesenc_si128(z, rkr2);
+            r2 = (r2 + 1u);
+        }
+        const __m128i rkl2 = _mm_loadu_si128((const __m128i *)((rk + (((size_t)(rounds)) << ((size_t)4u)))));
+        z = _mm_aesenclast_si128(z, rkl2);
+        const uint64_t ks0 = ((uint64_t)_mm_cvtsi128_si64(z));
+        const uint64_t ks1 = ((uint64_t)_mm_cvtsi128_si64(_mm_unpackhi_epi64(z, z)));
+        if (left > ((size_t)0u)) {
+            nvol_store8(o, (uint8_t)(((*(p)) ^ ((uint8_t)((ks0 & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)1u)) {
+            nvol_store8((o + ((size_t)1u)), (uint8_t)(((*((p + ((size_t)1u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(8)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)2u)) {
+            nvol_store8((o + ((size_t)2u)), (uint8_t)(((*((p + ((size_t)2u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(16)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)3u)) {
+            nvol_store8((o + ((size_t)3u)), (uint8_t)(((*((p + ((size_t)3u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(24)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)4u)) {
+            nvol_store8((o + ((size_t)4u)), (uint8_t)(((*((p + ((size_t)4u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(32)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)5u)) {
+            nvol_store8((o + ((size_t)5u)), (uint8_t)(((*((p + ((size_t)5u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(40)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)6u)) {
+            nvol_store8((o + ((size_t)6u)), (uint8_t)(((*((p + ((size_t)6u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(48)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)7u)) {
+            nvol_store8((o + ((size_t)7u)), (uint8_t)(((*((p + ((size_t)7u)))) ^ ((uint8_t)(((ks0 >> UINT64_C(56)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)8u)) {
+            nvol_store8((o + ((size_t)8u)), (uint8_t)(((*((p + ((size_t)8u)))) ^ ((uint8_t)((ks1 & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)9u)) {
+            nvol_store8((o + ((size_t)9u)), (uint8_t)(((*((p + ((size_t)9u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(8)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)10u)) {
+            nvol_store8((o + ((size_t)10u)), (uint8_t)(((*((p + ((size_t)10u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(16)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)11u)) {
+            nvol_store8((o + ((size_t)11u)), (uint8_t)(((*((p + ((size_t)11u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(24)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)12u)) {
+            nvol_store8((o + ((size_t)12u)), (uint8_t)(((*((p + ((size_t)12u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(32)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)13u)) {
+            nvol_store8((o + ((size_t)13u)), (uint8_t)(((*((p + ((size_t)13u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(40)) & UINT64_C(255)))))));
+        }
+        if (left > ((size_t)14u)) {
+            nvol_store8((o + ((size_t)14u)), (uint8_t)(((*((p + ((size_t)14u)))) ^ ((uint8_t)(((ks1 >> UINT64_C(48)) & UINT64_C(255)))))));
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+NVOL_API uint32_t nvol_aes_available(void) {
+    return ((uint32_t)(nvol_cpu_aes()));
+}
+
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key) {
+    if (((uint32_t)(nvol_cpu_aes())) == 0u) {
+        return ((size_t)2u);
+    }
+    return nvol_aes_expand_aes(rk, key, 4u);
+}
+
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key) {
+    if (((uint32_t)(nvol_cpu_aes())) == 0u) {
+        return ((size_t)2u);
+    }
+    return nvol_aes_expand_aes(rk, key, 8u);
+}
+
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr) {
+    if ((rounds != 10u) && (rounds != 14u)) {
+        return ((size_t)1u);
+    }
+    if (((uint32_t)(nvol_cpu_aes())) == 0u) {
+        return ((size_t)2u);
+    }
+    return nvol_aes_ctr_xor_aes(out, msg, len_, rk, rounds, nvol_bswap64(nvol_load64(ctr)), nvol_bswap64(nvol_load64((ctr + ((size_t)8u)))));
+}
+
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
     nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
+    nvol_cpu_aes_cache = v == 3 ? 0 : -1;
     nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
     nvol_memrchr_raw_ptr = nvol_memrchr_raw_resolve;
     nvol_memchr2_raw_ptr = nvol_memchr2_raw_resolve;
@@ -37406,8 +37658,34 @@ NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, si
     return nvol_secretbox_verify_core(tag, c, clen, nonce, key);
 }
 
+/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+NVOL_API uint32_t nvol_aes_available(void) {
+    return 0u;
+}
+
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key) {
+    (void)rk; (void)key;
+    return ((size_t)2u);
+}
+
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key) {
+    (void)rk; (void)key;
+    return ((size_t)2u);
+}
+
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr) {
+    (void)out; (void)msg; (void)len_; (void)rk; (void)ctr;
+    if ((rounds != 10u) && (rounds != 14u)) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     (void)v;
 }

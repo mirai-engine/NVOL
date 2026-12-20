@@ -17,7 +17,8 @@ from .. import lanes as _lanes
 VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxor": "pxor", "vsub8": "psubb", "vsubs8": "psubusb",
         "vmin8": "pminub", "vadd64": "paddq", "vshuffle": "pshufb", "unpacklo8": "punpcklbw",
         "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
-        "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq"}
+        "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq",
+        "aes_enc": "aesenc", "aes_enclast": "aesenclast"}
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
@@ -27,7 +28,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # vector operations whose last source may be a memory operand (VEX: any alignment; legacy SSE:
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
-         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq"}
+         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 
@@ -491,6 +492,17 @@ class X86Lower(Lower):
             self.mov(d, a, w)
             self.emit("rol" if m.group(1) == "l" else "ror", [Reg(d, w), Imm(k)], defs=[d], uses=[d])
             return d
+        if n == "aes_subword":              # movd, pshufd 0, aeskeygenassist 0, movd: SubWord
+            a = self.gen(e.args[0])
+            x = self.new("v")
+            self.emit(self._v("movd"), [Reg(x, 128), Reg(a, 32)], defs=[x], uses=[a])
+            b = self.new("v")
+            self.emit(self._v("pshufd"), [Reg(b, 128), Reg(x, 128), Imm(0)], defs=[b], uses=[x])
+            k = self.new("v")
+            self.emit(self._v("aeskeygenassist"), [Reg(k, 128), Reg(b, 128), Imm(0)], defs=[k], uses=[b])
+            d = self.new()
+            self.emit(self._v("movd"), [Reg(d, 32), Reg(k, 128)], defs=[d], uses=[k])
+            return d
         if n in ("bswap32", "bswap64"):
             w = int(n[5:])
             a = self.gen(e.args[0])
@@ -675,6 +687,12 @@ class X86Lower(Lower):
             return self.lane64(p, 0, w=128)
         if n in _lanes.VEC_FAMILIES or _lanes.VEC_IMM.fullmatch(n):
             return self.lanes(e)
+        if n == "vmake64x2":                # movq, movq, punpcklqdq
+            lo, hi = self.gen(e.args[0]), self.gen(e.args[1])
+            x, y = self.new("v"), self.new("v")
+            self.emit(self._v("movq"), [Reg(x, 128), Reg(lo, 64)], defs=[x], uses=[lo])
+            self.emit(self._v("movq"), [Reg(y, 128), Reg(hi, 64)], defs=[y], uses=[hi])
+            return self.vop("punpcklqdq", x, y, w=128)
         if n == "skip_set16":
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             self.emit(self._v("pcmpistri"), [Reg(a, 128), Reg(b, 128), Imm(0x10)],

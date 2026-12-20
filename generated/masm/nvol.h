@@ -138,6 +138,14 @@ NVOL_API size_t nvol_secretbox_detached(uint8_t *c, uint8_t *tag, const uint8_t 
 NVOL_API uint32_t nvol_secretbox_open_detached(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
+/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+NVOL_API uint32_t nvol_aes_available(void);
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key);
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key);
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);

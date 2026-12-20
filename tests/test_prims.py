@@ -43,6 +43,8 @@ NONZERO = {"first_offset", "last_offset"}
 STORES = {"ssse3": ["store32"], "avx2": []}
 # IR helpers of nvol.isa, not primitives: t_<isa>_prefix_xor (the shift/xor steps without PCLMUL)
 HELPERS = {"ssse3": ["prefix_xor"], "avx2": []}
+# AES-NI (nvol/aesni.py): two vectors to one, a u32 to a u32, two u64 to a vector
+AES_VEC = ["aes_enc", "aes_enclast"]
 
 
 def _lane_names(isa):
@@ -188,6 +190,16 @@ def _lane_functions(isa):
     return fs
 
 
+def _fn_make64x2():
+    """vmake64x2 of two loaded u64, stored back lane by lane."""
+    b = ir.Builder("t_aes_vmake64x2", ir.VOID, isa="aes", public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vmake64x2", ir.prim("load64", src), ir.prim("load64", src + 8)))
+    b.store64(out, ir.prim("lane64_0", r))
+    b.store64(out + 8, ir.prim("lane64_1", r))
+    return b.build()
+
+
 def _fn_prefix_xor(isa):
     b = ir.Builder(f"t_{isa}_prefix_xor", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
@@ -245,6 +257,7 @@ def _module():
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
     mod.functions.append(_fn_half("load_half_bcast"))
     mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
+    mod.functions += [_fn_vec("aes", n) for n in AES_VEC] + [_fn_u32("aes", "aes_subword"), _fn_make64x2()]
     for isa in ("sse2", "ssse3", "avx2"):
         mod.functions += _lane_functions(isa)
     return mod
@@ -294,6 +307,8 @@ int prims_cpu_has(const char *isa) {
     if (!strcmp(isa, "sse42")) return __builtin_cpu_supports("sse4.2");
     if (!strcmp(isa, "avx2")) return __builtin_cpu_supports("avx2");
     if (!strcmp(isa, "pclmul")) return __builtin_cpu_supports("pclmul");
+    if (!strcmp(isa, "aes"))                 /* AES-NI, PCLMULQDQ, SSSE3: nvol/isa.py AES */
+        return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
     return 0;
 }
 """
@@ -451,6 +466,36 @@ def test_lowerings_match_reference(built, isa):
 
 
 
+def test_aes_lowerings(built):
+    """The AES-NI primitives against their reference (the S-box and MixColumns of
+    nvol/oracle_crypto.py), on random operands and FIPS 197 C.1's first round."""
+    mod, lib = built
+    _skip_unless(lib, "aes")
+    rng = random.Random(51)
+    fips = bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe")
+    for name in AES_VEC + ["aes_subword", "vmake64x2"]:
+        f = mod.fn(f"t_aes_{name}")
+        cfn = getattr(lib, f.name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for k in range(300):
+            src = fips if k == 0 else bytes(rng.getrandbits(8) for _ in range(32))
+            out = (ctypes.c_uint8 * 16)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(16), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            want = mem.region(0x9000)
+            got = bytes(out)[:8] if name == "aes_subword" else bytes(out)
+            assert got == want[:len(got)], (name, src.hex(), got.hex(), want.hex())
+    # FIPS 197 C.1, round 1: SubBytes, ShiftRows, MixColumns of the input xor the first key,
+    # then the second round key
+    out = (ctypes.c_uint8 * 16)()
+    lib.t_aes_aes_enc(bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe"),
+                      ctypes.addressof(out))
+    assert bytes(out).hex() == "89d810e8855ace682d1843d8cb128fe4"
+
+
 def test_cpu_avx2_pclmul(built):
     """The generated check agrees with the compiler's: AVX2 and PCLMULQDQ."""
     mod, lib = built
@@ -555,4 +600,4 @@ def test_lane_reference():
 # x86 only: under NVOL_ARCH=aarch64 these are not collected at all (a skip fails verify's
 # strict-skip check, and an empty parametrization is a skip)
 if A64:
-    del test_two_operand_lowerings, test_cpu_avx2_pclmul
+    del test_two_operand_lowerings, test_cpu_avx2_pclmul, test_aes_lowerings

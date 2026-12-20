@@ -25,8 +25,8 @@ from nvol.interp import Interpreter, Memory  # noqa: E402
 from nvol.isa import ISAS  # noqa: E402
 
 SRC, OUT = 64, 32
-NEED = {None: 0, "sse2": 0, "neon": 0, "ssse3": 1, "sse42": 2, "avx2": 3}
-CPU = ["cpu_ssse3", "cpu_sse42", "cpu_avx2"]     # NEED 1, 2, 3
+NEED = {None: 0, "sse2": 0, "neon": 0, "ssse3": 1, "sse42": 2, "avx2": 3, "aes": 4}
+CPU = ["cpu_ssse3", "cpu_sse42", "cpu_avx2", "cpu_aes"]     # NEED 1, 2, 3, 4
 
 
 def _fn_cpu(name):
@@ -123,7 +123,7 @@ when ODIN_ARCH == .amd64 {
 		if need == 0 { return true }
 		out: [8]u8
 		src: [8]u8
-		CPU := [3]Fn{p.t_cpu_ssse3, p.t_cpu_sse42, p.t_cpu_avx2}
+		CPU := [4]Fn{p.t_cpu_ssse3, p.t_cpu_sse42, p.t_cpu_avx2, p.t_cpu_aes}
 		CPU[need - 1](&src[0], &out[0])
 		return out[0] == 1
 	}

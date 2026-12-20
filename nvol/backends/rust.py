@@ -83,6 +83,13 @@ CPU = """    pub(crate) static NVOL_TEST_HOOK: core::sync::atomic::AtomicI32 = c
     pub(crate) fn nvol_cpu_ssse3() -> bool {
         if nvol_test_hook() == 3 { return false; }
         std::is_x86_feature_detected!("ssse3")
+    }
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn nvol_cpu_aes() -> bool {
+        if nvol_test_hook() == 3 { return false; }
+        std::is_x86_feature_detected!("aes") && std::is_x86_feature_detected!("pclmulqdq")
+            && std::is_x86_feature_detected!("ssse3")
     }"""
 
 

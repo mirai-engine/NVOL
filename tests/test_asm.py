@@ -57,6 +57,10 @@ CPU_C = "int prims_cpu_has(const char *isa) { (void)isa; return 1; }\n" if A64 e
 int nvol_cpu_avx2(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 int nvol_cpu_ssse3(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 int nvol_cpu_sse42(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+int nvol_cpu_aes(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 int nvol_cpu_avx2_pclmul(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -448,7 +452,8 @@ def _gen(rng, name, maxlen):
 
 
 CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
-          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox")
+          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox",
+          "nvol_aes")
 _MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
 _SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
 
@@ -520,11 +525,31 @@ def _crypto(rng, c, name, maxlen):
         elif k == "mode":
             args.append(rng.choice(_SALSA_MODES if name.startswith("nvol_salsa") else _MODES))
         elif k == "rounds":
-            args.append(rng.choice([8, 12, 20, 20, 20, 0, 7]))
+            args.append(rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
+                        else rng.choice([8, 12, 20, 20, 20, 0, 7]))
+        elif k == "rk":         # AES round keys: expanded from the key half the time
+            if p.ty is ir.MPTR:
+                args.append(_ptr(c.region(_bytes(rng, 240, list(range(256)))), 0))
+            else:
+                nk = rng.choice([4, 8])
+                rk = b"".join(w.to_bytes(4, "big") for w in oc.key_expansion(key[:4 * nk]))
+                rk = rk.ljust(240, b"\0") if rng.random() < 0.5 else _bytes(rng, 240, list(range(256)))
+                args.append(_ptr(c.region(rk), 0))
+        elif k == "ctr":        # the counter block, its low words near a carry a third of the time
+            ctr = _bytes(rng, 16, list(range(256)))
+            if rng.random() < 0.33:
+                ctr = ctr[:rng.choice([4, 8, 12])].ljust(16, b"\xff")
+            args.append(_ptr(c.region(ctr), 0))
+        elif k in ("hi", "lo"):  # the CTR core's counter halves, near a carry a third of the time
+            args.append(rng.choice([rng.randrange(1 << 64), (1 << 64) - rng.randrange(1, 12), 0]))
+        elif k == "nk":
+            args.append(rng.choice([4, 8]))
         elif k == "hibit":
             args.append(rng.choice([0, 1]))
         else:
             raise KeyError(f"{name}: parameter {k}")
+    if not c.regions:           # nvol_aes_available: no buffer, but _run maps the first region
+        c.region(bytes(16))
     return c, args
 
 

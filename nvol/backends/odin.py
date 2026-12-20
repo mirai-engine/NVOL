@@ -129,7 +129,11 @@ NEON_16.update(_lanes.odin_lowerings(16, True))
 # not on SSE2, which has no pshufb
 X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16)}
 X86_32.update(_lanes.odin_rot_pshufb(32))
-LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
+# AES-NI (nvol/aesni.py): SSSE3 and PCLMULQDQ plus the AES round instructions
+from .. import aesni as _aesni  # noqa: E402
+X86_16_AES = {**X86_16_SSSE3, **_aesni.odin_lowerings()}
+LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16,
+         "aes": X86_16_AES}
 SCALAR = {
     "first_offset": "uint(intrinsics.count_trailing_zeros({0}))",
     "last_offset": "uint(31 - intrinsics.count_leading_zeros({0}))",
@@ -144,6 +148,7 @@ SCALAR = {
     "cpu_avx2_pclmul": "nvol_cpu_avx2_pclmul()",
     "cpu_ssse3": "nvol_cpu_ssse3()",
     "cpu_sse42": "nvol_cpu_sse42()",
+    "cpu_aes": "nvol_cpu_aes()",
 }
 SCALAR.update(_lanes.odin_scalar())
 
@@ -160,13 +165,13 @@ FOREIGN = {
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
-	}
+@AES_FOREIGN@	}
 
 	@(private) nvol_test_avx2_override := -1
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
 	// the package is a library called from another language (it read no AVX2 there)
-	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ
+	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI
 	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
 		v := nvol_cpu_bits
 		if v >= 0 { return v }
@@ -175,6 +180,7 @@ FOREIGN = {
 		if c1 & (1 << 9) != 0 { v |= 1 }
 		if c1 & (1 << 20) != 0 { v |= 2 }
 		if c1 & (1 << 1) != 0 { v |= 8 }
+		if c1 & (1 << 25) != 0 { v |= 16 }
 		if c1 & (1 << 27) != 0 && c1 & (1 << 28) != 0 {           // OSXSAVE, AVX
 			xcr0, _ := intrinsics.x86_xgetbv(0)
 			_, b7, _, _ := intrinsics.x86_cpuid(7, 0)
@@ -199,6 +205,10 @@ FOREIGN = {
 		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 1 != 0
 	}
+	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		return nvol_cpu_detect() & 25 == 25                     // AES-NI, PCLMULQDQ, SSSE3
+	}
 
 	// AVX2 like its callers: at -o:none #force_inline is a real call, and before Odin PR #8547
 	// (not in dev-2026-11) a V32 result was passed by each side's own features (xmm0:xmm1 out of
@@ -218,6 +228,7 @@ FOREIGN = {
 	}
 """,
 }
+FOREIGN["x86_64"] = FOREIGN["x86_64"].replace("@AES_FOREIGN@", _aesni.ODIN_FOREIGN)
 FOREIGN["x86_64"] = FOREIGN["x86_64"].replace(
     "\t@(private) nvol_test_avx2_override := -1\n",
     "".join(f"\t{d}\n" for d in _lanes.odin_rot_masks()) + "\t@(private) nvol_test_avx2_override := -1\n")
@@ -367,6 +378,8 @@ class OdinPrinter(Printer):
                 feat = "avx2,ssse3,pclmul,-slow-unaligned-mem-32"
             elif feat == "sse4.2":
                 feat = "sse4.2,ssse3"
+            elif feat == "aes":
+                feat = "aes,pclmul,ssse3"
             attrs.append(f'enable_target_feature="{feat}"')
         if f.doc:
             self.line(f"// {f.doc}")

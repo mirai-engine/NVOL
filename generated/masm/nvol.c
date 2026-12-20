@@ -74,6 +74,7 @@ typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_
 #  define NVOL_TARGET_AVX2
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
+#  define NVOL_TARGET_AES
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -82,6 +83,7 @@ static int nvol_cpu_avx2_detect(void) {
 }
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
+static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
 static int nvol_cpu_avx2_pclmul_detect(void) {
     int r[4]; __cpuid(r, 1);
     return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
@@ -94,9 +96,14 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
+#  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns it */
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -143,6 +150,13 @@ int nvol_cpu_avx2(void);
 int nvol_cpu_avx2(void) {
     int v = nvol_cpu_avx2_cache;
     if (v < 0) { v = nvol_cpu_avx2_detect(); nvol_cpu_avx2_cache = v; }
+    return v;
+}
+static int nvol_cpu_aes_cache = -1;
+int nvol_cpu_aes(void);
+int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
 static int nvol_cpu_avx2_pclmul_cache = -1;
@@ -247,12 +261,13 @@ extern nvol_secretbox_verify_core_fn_t nvol_secretbox_verify_core_ptr;
 uint32_t nvol_secretbox_verify_core_resolve(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
 
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
     nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
+    nvol_cpu_aes_cache = v == 3 ? 0 : -1;
     nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
     nvol_memrchr_raw_ptr = nvol_memrchr_raw_resolve;
     nvol_memchr2_raw_ptr = nvol_memchr2_raw_resolve;
@@ -11691,8 +11706,34 @@ NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, si
     return nvol_secretbox_verify_core(tag, c, clen, nonce, key);
 }
 
+/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+NVOL_API uint32_t nvol_aes_available(void) {
+    return 0u;
+}
+
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key) {
+    (void)rk; (void)key;
+    return ((size_t)2u);
+}
+
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key) {
+    (void)rk; (void)key;
+    return ((size_t)2u);
+}
+
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr) {
+    (void)out; (void)msg; (void)len_; (void)rk; (void)ctr;
+    if ((rounds != 10u) && (rounds != 14u)) {
+        return ((size_t)1u);
+    }
+    return ((size_t)2u);
+}
+
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
 NVOL_API void nvol_test_set_avx2(int v) {
     (void)v;
 }

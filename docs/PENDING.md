@@ -72,7 +72,8 @@ section below.
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
    - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
-   - C5 AES-NI and AES-CTR; C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
+   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
+   - C6 GHASH and AES-GCM; C7 AES-XTS; C8 AEGIS-128L/256; C9 BLAKE3;
      C9b BLAKE2b/2s; C10 parity, docs and close.
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
@@ -1007,7 +1008,21 @@ mostly new primitives, in the current style (each primitive names its lane width
   three constant-time layers. Open: NEON Poly1305, and the measurement against libsodium.
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
-  libsodium's; a bitsliced fallback is a later item.
+  libsodium's; a bitsliced fallback is a later item. **Done 2026-12-20 on x86-64, but for the
+  measurement** (`nvol/aesni.py`, `nvol/kernels/aes.py`): the `aes` ISA (SSSE3, PCLMULQDQ and
+  AES-NI, which `cpu_aes` checks together, as AES-GCM needs them), the primitives `aes_enc`,
+  `aes_enclast`, `aes_subword` (SubWord through aeskeygenassist) and `vmake64x2`;
+  `nvol_aes_available`, `nvol_aes128_expand`, `nvol_aes256_expand` (no table: no index depends
+  on the key) and `nvol_aes_ctr_xor` (SP 800-38A, the counter one 128-bit big-endian integer;
+  8 blocks a step, no stack traffic in the asm's loop). Without AES-NI each returns 2 and
+  writes nothing (the test hook's 3 forces it). Tested against the oracle, FIPS 197's key
+  expansions, SP 800-38A's CTR and CAVP's ECB known answers through CTR (`tests/test_aes.py`),
+  test_prims, test_asm, the Rust, Odin and C++ harnesses and the three constant-time layers.
+  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400), and the bitsliced
+  fallback (no AES-NI), unscheduled.
+- **C5b. ARMv8 AES:** `aese`/`aesmc` lowerings of `aes_enc` (aese with a zero key, aesmc, then
+  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reports AES
+  unavailable (every AES function returns 2). Tested under QEMU, not measured.
 - **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
   `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
   stitched CTR + GHASH loop.

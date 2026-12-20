@@ -40,6 +40,9 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.x86.avx.ptestz.256")    nvol_ptestz256 :: proc(a, b: U64x4) -> i32 ---
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128 :: proc(a, b: V16, imm: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq :: proc(a, b: U64x2, imm: i8) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesenclast")  nvol_aesenclast :: proc(a, b: U64x2) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist :: proc(a: U64x2, imm: i8) -> U64x2 ---
 	}
 
 	@(private) nvol_rotl32_16_mask16 := V16{2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13}
@@ -50,7 +53,7 @@ when ODIN_ARCH == .amd64 {
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
 	// the package is a library called from another language (it read no AVX2 there)
-	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ
+	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI
 	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
 		v := nvol_cpu_bits
 		if v >= 0 { return v }
@@ -59,6 +62,7 @@ when ODIN_ARCH == .amd64 {
 		if c1 & (1 << 9) != 0 { v |= 1 }
 		if c1 & (1 << 20) != 0 { v |= 2 }
 		if c1 & (1 << 1) != 0 { v |= 8 }
+		if c1 & (1 << 25) != 0 { v |= 16 }
 		if c1 & (1 << 27) != 0 && c1 & (1 << 28) != 0 {           // OSXSAVE, AVX
 			xcr0, _ := intrinsics.x86_xgetbv(0)
 			_, b7, _, _ := intrinsics.x86_cpuid(7, 0)
@@ -82,6 +86,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_cpu_ssse3 :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 1 != 0
+	}
+	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		return nvol_cpu_detect() & 25 == 25                     // AES-NI, PCLMULQDQ, SSSE3
 	}
 
 	// AVX2 like its callers: at -o:none #force_inline is a real call, and before Odin PR #8547
@@ -26034,6 +26042,246 @@ when ODIN_ARCH == .amd64 {
 		return nvol_secretbox_verify_core(tag, c, clen, nonce, key)
 	}
 
+	// AES key expansion, nk words of key (4 or 8)
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_aes_expand_aes :: #force_no_inline proc "contextless" (rk: [^]u8, key: [^]u8, nk: u32) -> uint #no_bounds_check {
+		n: uint = uint(nk)
+		i: uint = uint(0)
+		for (i < n) {
+			at: uint = (i << uint(2))
+			intrinsics.unaligned_store((^u32)(rk[at:]), intrinsics.unaligned_load((^u32)(key[at:])))
+			i = (i + uint(1))
+		}
+		total: uint = ((n + uint(7)) << uint(2))
+		rcon: u32 = u32(1)
+		j: uint = uint(0)
+		for (i < total) {
+			t: u32 = intrinsics.unaligned_load((^u32)(rk[((i - uint(1)) << uint(2)):]))
+			if (j == uint(0)) {
+				t = (intrinsics.simd_extract(transmute(U32x4)nvol_aeskeygenassist(transmute(U64x2)U32x4((((t) >> 8) | ((t) << 24))), 0), 0) ~ rcon)
+				rcon = (((rcon << u32(1)) ~ ((rcon >> u32(7)) * u32(27))) & u32(255))
+			}
+			if ((n == uint(8)) && (j == uint(4))) {
+				t = intrinsics.simd_extract(transmute(U32x4)nvol_aeskeygenassist(transmute(U64x2)U32x4(t), 0), 0)
+			}
+			intrinsics.unaligned_store((^u32)(rk[(i << uint(2)):]), (intrinsics.unaligned_load((^u32)(rk[((i - n) << uint(2)):])) ~ t))
+			i = (i + uint(1))
+			j = (j + uint(1))
+			if (j == n) {
+				j = uint(0)
+			}
+		}
+		return uint(0)
+	}
+
+	// AES-CTR, 8 blocks at a time
+	@(private, enable_target_feature="aes,pclmul,ssse3")
+	nvol_aes_ctr_xor_aes :: #force_no_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, rk: [^]u8, rounds: u32, hi: u64, lo: u64) -> uint #no_bounds_check {
+		h: u64 = hi
+		l: u64 = lo
+		o: [^]u8 = out
+		p: [^]u8 = msg
+		left: uint = len_
+		for (left >= uint(128)) {
+			x0: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x1: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x2: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x3: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x4: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x5: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x6: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			x7: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			rk0: V16 = intrinsics.unaligned_load((^V16)(rk))
+			x0 = intrinsics.simd_bit_xor(x0, rk0)
+			x1 = intrinsics.simd_bit_xor(x1, rk0)
+			x2 = intrinsics.simd_bit_xor(x2, rk0)
+			x3 = intrinsics.simd_bit_xor(x3, rk0)
+			x4 = intrinsics.simd_bit_xor(x4, rk0)
+			x5 = intrinsics.simd_bit_xor(x5, rk0)
+			x6 = intrinsics.simd_bit_xor(x6, rk0)
+			x7 = intrinsics.simd_bit_xor(x7, rk0)
+			r: u32 = u32(1)
+			for (r < rounds) {
+				rkr: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(r) << uint(4)):]))
+				x0 = transmute(V16)nvol_aesenc(transmute(U64x2)x0, transmute(U64x2)rkr)
+				x1 = transmute(V16)nvol_aesenc(transmute(U64x2)x1, transmute(U64x2)rkr)
+				x2 = transmute(V16)nvol_aesenc(transmute(U64x2)x2, transmute(U64x2)rkr)
+				x3 = transmute(V16)nvol_aesenc(transmute(U64x2)x3, transmute(U64x2)rkr)
+				x4 = transmute(V16)nvol_aesenc(transmute(U64x2)x4, transmute(U64x2)rkr)
+				x5 = transmute(V16)nvol_aesenc(transmute(U64x2)x5, transmute(U64x2)rkr)
+				x6 = transmute(V16)nvol_aesenc(transmute(U64x2)x6, transmute(U64x2)rkr)
+				x7 = transmute(V16)nvol_aesenc(transmute(U64x2)x7, transmute(U64x2)rkr)
+				r = (r + u32(1))
+			}
+			rkl: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(rounds) << uint(4)):]))
+			x0 = transmute(V16)nvol_aesenclast(transmute(U64x2)x0, transmute(U64x2)rkl)
+			x1 = transmute(V16)nvol_aesenclast(transmute(U64x2)x1, transmute(U64x2)rkl)
+			x2 = transmute(V16)nvol_aesenclast(transmute(U64x2)x2, transmute(U64x2)rkl)
+			x3 = transmute(V16)nvol_aesenclast(transmute(U64x2)x3, transmute(U64x2)rkl)
+			x4 = transmute(V16)nvol_aesenclast(transmute(U64x2)x4, transmute(U64x2)rkl)
+			x5 = transmute(V16)nvol_aesenclast(transmute(U64x2)x5, transmute(U64x2)rkl)
+			x6 = transmute(V16)nvol_aesenclast(transmute(U64x2)x6, transmute(U64x2)rkl)
+			x7 = transmute(V16)nvol_aesenclast(transmute(U64x2)x7, transmute(U64x2)rkl)
+			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), x0))
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(16):])), x1))
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(32):])), x2))
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(48):])), x3))
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(64):])), x4))
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(80):])), x5))
+			intrinsics.unaligned_store((^V16)(o[uint(96):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(96):])), x6))
+			intrinsics.unaligned_store((^V16)(o[uint(112):]), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(112):])), x7))
+			o = o[uint(128):]
+			p = p[uint(128):]
+			left = (left - uint(128))
+		}
+		for (left >= uint(16)) {
+			y: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			l = (l + u64(1))
+			if (l == u64(0)) {
+				h = (h + u64(1))
+			}
+			rk01: V16 = intrinsics.unaligned_load((^V16)(rk))
+			y = intrinsics.simd_bit_xor(y, rk01)
+			r1: u32 = u32(1)
+			for (r1 < rounds) {
+				rkr1: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(r1) << uint(4)):]))
+				y = transmute(V16)nvol_aesenc(transmute(U64x2)y, transmute(U64x2)rkr1)
+				r1 = (r1 + u32(1))
+			}
+			rkl1: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(rounds) << uint(4)):]))
+			y = transmute(V16)nvol_aesenclast(transmute(U64x2)y, transmute(U64x2)rkl1)
+			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), y))
+			o = o[uint(16):]
+			p = p[uint(16):]
+			left = (left - uint(16))
+		}
+		if (left > uint(0)) {
+			z: V16 = transmute(V16)U64x2{intrinsics.byte_swap(h), intrinsics.byte_swap(l)}
+			rk02: V16 = intrinsics.unaligned_load((^V16)(rk))
+			z = intrinsics.simd_bit_xor(z, rk02)
+			r2: u32 = u32(1)
+			for (r2 < rounds) {
+				rkr2: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(r2) << uint(4)):]))
+				z = transmute(V16)nvol_aesenc(transmute(U64x2)z, transmute(U64x2)rkr2)
+				r2 = (r2 + u32(1))
+			}
+			rkl2: V16 = intrinsics.unaligned_load((^V16)(rk[(uint(rounds) << uint(4)):]))
+			z = transmute(V16)nvol_aesenclast(transmute(U64x2)z, transmute(U64x2)rkl2)
+			ks0: u64 = intrinsics.simd_extract(transmute(U64x2)z, 0)
+			ks1: u64 = intrinsics.simd_extract(transmute(U64x2)z, 1)
+			if (left > uint(0)) {
+				o[0] = u8((p[0] ~ u8((ks0 & u64(255)))))
+			}
+			if (left > uint(1)) {
+				o[uint(1):][0] = u8((p[uint(1):][0] ~ u8(((ks0 >> u64(8)) & u64(255)))))
+			}
+			if (left > uint(2)) {
+				o[uint(2):][0] = u8((p[uint(2):][0] ~ u8(((ks0 >> u64(16)) & u64(255)))))
+			}
+			if (left > uint(3)) {
+				o[uint(3):][0] = u8((p[uint(3):][0] ~ u8(((ks0 >> u64(24)) & u64(255)))))
+			}
+			if (left > uint(4)) {
+				o[uint(4):][0] = u8((p[uint(4):][0] ~ u8(((ks0 >> u64(32)) & u64(255)))))
+			}
+			if (left > uint(5)) {
+				o[uint(5):][0] = u8((p[uint(5):][0] ~ u8(((ks0 >> u64(40)) & u64(255)))))
+			}
+			if (left > uint(6)) {
+				o[uint(6):][0] = u8((p[uint(6):][0] ~ u8(((ks0 >> u64(48)) & u64(255)))))
+			}
+			if (left > uint(7)) {
+				o[uint(7):][0] = u8((p[uint(7):][0] ~ u8(((ks0 >> u64(56)) & u64(255)))))
+			}
+			if (left > uint(8)) {
+				o[uint(8):][0] = u8((p[uint(8):][0] ~ u8((ks1 & u64(255)))))
+			}
+			if (left > uint(9)) {
+				o[uint(9):][0] = u8((p[uint(9):][0] ~ u8(((ks1 >> u64(8)) & u64(255)))))
+			}
+			if (left > uint(10)) {
+				o[uint(10):][0] = u8((p[uint(10):][0] ~ u8(((ks1 >> u64(16)) & u64(255)))))
+			}
+			if (left > uint(11)) {
+				o[uint(11):][0] = u8((p[uint(11):][0] ~ u8(((ks1 >> u64(24)) & u64(255)))))
+			}
+			if (left > uint(12)) {
+				o[uint(12):][0] = u8((p[uint(12):][0] ~ u8(((ks1 >> u64(32)) & u64(255)))))
+			}
+			if (left > uint(13)) {
+				o[uint(13):][0] = u8((p[uint(13):][0] ~ u8(((ks1 >> u64(40)) & u64(255)))))
+			}
+			if (left > uint(14)) {
+				o[uint(14):][0] = u8((p[uint(14):][0] ~ u8(((ks1 >> u64(48)) & u64(255)))))
+			}
+		}
+		return uint(0)
+	}
+
+	// 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2)
+	nvol_aes_available :: proc "contextless" () -> u32 #no_bounds_check {
+		return u32(nvol_cpu_aes())
+	}
+
+	// rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128_expand :: proc "contextless" (rk: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		return nvol_aes_expand_aes(rk, key, u32(4))
+	}
+
+	// rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256_expand :: proc "contextless" (rk: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		return nvol_aes_expand_aes(rk, key, u32(8))
+	}
+
+	// out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes_ctr_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, rk: [^]u8, rounds: u32, ctr: [^]u8) -> uint #no_bounds_check {
+		if ((rounds != u32(10)) && (rounds != u32(14))) {
+			return uint(1)
+		}
+		if (u32(nvol_cpu_aes()) == u32(0)) {
+			return uint(2)
+		}
+		return nvol_aes_ctr_xor_aes(out, msg, len_, rk, rounds, intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(ctr))), intrinsics.byte_swap(intrinsics.unaligned_load((^u64)(ctr[uint(8):]))))
+	}
+
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)
 	nvol_test_set_avx2 :: proc "contextless" (v: int) {
 		nvol_test_avx2_override = v
@@ -37581,6 +37829,29 @@ when ODIN_ARCH == .amd64 {
 	// 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce.
 	nvol_secretbox_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
 		return nvol_secretbox_verify_core(tag, c, clen, nonce, key)
+	}
+
+	// 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2)
+	nvol_aes_available :: proc "contextless" () -> u32 #no_bounds_check {
+		return u32(0)
+	}
+
+	// rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes128_expand :: proc "contextless" (rk: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes256_expand :: proc "contextless" (rk: [^]u8, key: [^]u8) -> uint #no_bounds_check {
+		return uint(2)
+	}
+
+	// out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI.
+	nvol_aes_ctr_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, rk: [^]u8, rounds: u32, ctr: [^]u8) -> uint #no_bounds_check {
+		if ((rounds != u32(10)) && (rounds != u32(14))) {
+			return uint(1)
+		}
+		return uint(2)
 	}
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)

@@ -295,6 +295,8 @@ _DEFS += [
 
 # phase C's lane primitives: u32/u64 lanes, shifts, rotations, shuffles, constants (nvol/lanes.py)
 _DEFS += __import__("nvol.lanes", fromlist=["prim_defs"]).prim_defs(PrimDef)
+# AES-NI (nvol/aesni.py)
+_DEFS += __import__("nvol.aesni", fromlist=["prim_defs"]).prim_defs(PrimDef)
 
 def _enforced(p: PrimDef) -> PrimDef:
     """p with its precondition checked where the reference can check it: a reference that

@@ -558,6 +558,7 @@ main :: proc() {
 			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
@@ -570,6 +571,7 @@ main :: proc() {
 		salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
+		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
 		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
@@ -605,6 +607,55 @@ secretbox_tests :: proc() {
 		check(nvol.nvol_secretbox_verify(&tag[0], &c[0], uint(n), &nonce[0], &key[0]) == 0, "secretbox_verify bad", n)
 		check(nvol.nvol_secretbox_open_detached(&d[0], &c[0], &tag[0], uint(n), &nonce[0], &key[0]) == 1, "secretbox_open bad", n)
 		for i in 0..<n { check(d[i] == 0, "secretbox_open bad left plaintext", n) }
+	}
+}
+
+// ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
+// blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+hx :: proc(s: string, out: []u8) {
+	nib :: proc(c: u8) -> u8 { return c - '0' if c <= '9' else c - 'a' + 10 }
+	for i in 0..<len(s) / 2 { out[i] = nib(s[2 * i]) << 4 | nib(s[2 * i + 1]) }
+}
+
+aes_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"}
+	WANT := [2]string{"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"}
+	CTRS := [2]string{"f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "fffffffffffffffffffffffffffffff5"}
+	for ki in 0..<2 {
+		key: [32]u8
+		pt, want: [64]u8
+		rk: [240]u8
+		hx(KEYS[ki], key[:])
+		hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710", pt[:])
+		hx(WANT[ki], want[:])
+		rounds := u32(10 + 4 * ki)
+		e := nvol.nvol_aes128_expand(&rk[0], &key[0]) if ki == 0 else nvol.nvol_aes256_expand(&rk[0], &key[0])
+		for cs in CTRS {
+			ctr: [16]u8
+			hx(cs, ctr[:])
+			out, zero, ks: [300]u8
+			r := nvol.nvol_aes_ctr_xor(&out[0], &pt[0], 64, &rk[0], rounds, &ctr[0])
+			if avail == 0 {
+				check(e == 2 && r == 2, "aes unavailable", ki)
+				for b in out { check(b == 0, "aes unavailable wrote", ki) }
+				continue
+			}
+			check(e == 0 && r == 0, "aes", ki)
+			if ctr[0] == 0xf0 { check(string(out[:64]) == string(want[:]), "aes ctr known answer", ki) }
+			nvol.nvol_aes_ctr_xor(&ks[0], &zero[0], 300, &rk[0], rounds, &ctr[0])
+			c0: u128 = 0
+			for b in ctr { c0 = c0 << 8 | u128(b) }
+			for j in 0..<19 {
+				cj: [16]u8
+				v := c0 + u128(j)
+				for i in 0..<16 { cj[15 - i] = u8(v >> uint(8 * i)) }
+				one: [16]u8
+				n := min(16, 300 - 16 * j)
+				nvol.nvol_aes_ctr_xor(&one[0], &zero[0], uint(n), &rk[0], rounds, &cj[0])
+				check(string(ks[16 * j:16 * j + n]) == string(one[:n]), "aes key stream block", j)
+			}
+		}
 	}
 }
 

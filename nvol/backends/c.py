@@ -89,6 +89,7 @@ X86_PRELUDE = r"""
 #  define NVOL_TARGET_AVX2
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
+#  define NVOL_TARGET_AES
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -97,6 +98,7 @@ static int nvol_cpu_avx2_detect(void) {
 }
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
+static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
 static int nvol_cpu_avx2_pclmul_detect(void) {
     int r[4]; __cpuid(r, 1);
     return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
@@ -109,9 +111,14 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
+#  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns it */
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -143,6 +150,12 @@ static int nvol_cpu_avx2_cache = -1;
 static inline int nvol_cpu_avx2(void) {
     int v = nvol_cpu_avx2_cache;
     if (v < 0) { v = nvol_cpu_avx2_detect(); nvol_cpu_avx2_cache = v; }
+    return v;
+}
+static int nvol_cpu_aes_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
 static int nvol_cpu_avx2_pclmul_cache = -1;
@@ -245,7 +258,7 @@ class CPrinter(Printer):
             if testing_hook:
                 self.out += ["#ifdef NVOL_TESTING",
                              "/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), "
-                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) "
+                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) "
                              "(x86 only) */",
                              "NVOL_API void nvol_test_set_avx2(int v) {"]
                 if arch == "x86_64":
@@ -253,6 +266,7 @@ class CPrinter(Printer):
                     self.out.append("    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;")
                     self.out.append("    nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;")
                     self.out.append("    nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;")
+                    self.out.append("    nvol_cpu_aes_cache = v == 3 ? 0 : -1;")
                     self.out += [f"    {f.name}_ptr = {f.name}_resolve;" for f in self.ifuncs]
                 else:
                     self.out.append("    (void)v;")

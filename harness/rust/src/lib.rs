@@ -716,6 +716,45 @@ mod tests {
         }
     }) }
 
+    // ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
+    // blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+    fn hx(s: &str) -> Vec<u8> { (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect() }
+
+    #[test]
+    fn aes() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        for (key, want) in [("2b7e151628aed2a6abf7158809cf4f3c", "874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee"), ("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6")] {
+            let (key, pt, want) = (hx(key), hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"), hx(want));
+            let rounds = 6 + key.len() as u32 / 4;
+            let mut rk = [0u8; 240];
+            let e = unsafe { if key.len() == 16 { raw::nvol_aes128_expand(rk.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256_expand(rk.as_mut_ptr(), key.as_ptr()) } };
+            // SP 800-38A F.5.1 / F.5.5, then counters that cross 2^64 and wrap at 2^128
+            for ctr in [hx("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"), hx("fffffffffffffffffffffffffffffff5")] {
+                let mut out = vec![0u8; 300];
+                let r = unsafe { raw::nvol_aes_ctr_xor(out.as_mut_ptr(), pt.as_ptr(), 64, rk.as_ptr(), rounds, ctr.as_ptr()) };
+                if avail == 0 {
+                    assert_eq!((e, r), (2, 2), "aes unavailable");
+                    assert!(out.iter().all(|&b| b == 0) && rk.iter().all(|&b| b == 0), "aes unavailable wrote");
+                    continue;
+                }
+                assert_eq!((e, r), (0, 0));
+                if ctr[0] == 0xf0 { assert_eq!(&out[..64], &want[..], "aes-{} ctr", 32 * rounds - 192); }
+                // the key stream of 300 zero bytes: block j is one block from the counter plus j
+                let (zero, mut ks) = ([0u8; 300], [0u8; 300]);
+                unsafe { raw::nvol_aes_ctr_xor(ks.as_mut_ptr(), zero.as_ptr(), 300, rk.as_ptr(), rounds, ctr.as_ptr()) };
+                let c0 = u128::from_be_bytes(ctr[..].try_into().unwrap());
+                for j in 0..19usize {
+                    let cj = c0.wrapping_add(j as u128).to_be_bytes();
+                    let mut one = [0u8; 16];
+                    let len = 16.min(300 - 16 * j);
+                    unsafe { raw::nvol_aes_ctr_xor(one.as_mut_ptr(), zero.as_ptr(), len, rk.as_ptr(), rounds, cj.as_ptr()) };
+                    assert_eq!(&ks[16 * j..16 * j + len], &one[..len], "aes key stream block {j}");
+                }
+            }
+        }
+    }) }
+
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
     fn ref_aead(key: &[u8], nonce: &[u8], ad: &[u8], m: &[u8], x: bool) -> (Vec<u8>, [u8; 16]) {
         let k0: [u32; 8] = core::array::from_fn(|i| word(key, i));

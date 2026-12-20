@@ -296,6 +296,10 @@ nvol_secretbox_verify_core_ptr:
     .ascii " -export:nvol_secretbox_open_detached"
     .ascii " -export:nvol_secretbox_verify_core"
     .ascii " -export:nvol_secretbox_verify"
+    .ascii " -export:nvol_aes_available"
+    .ascii " -export:nvol_aes128_expand"
+    .ascii " -export:nvol_aes256_expand"
+    .ascii " -export:nvol_aes_ctr_xor"
 .text
 .p2align 6
 
@@ -113382,6 +113386,656 @@ nvol_secretbox_verify:
     call *nvol_secretbox_verify_core_ptr(%rip)
     mov %eax, %eax
     add $56, %rsp
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.globl nvol_aes_expand_aes
+.def nvol_aes_expand_aes; .scl 2; .type 32; .endef
+nvol_aes_expand_aes:
+.seh_proc nvol_aes_expand_aes
+    push %rbx
+.seh_pushreg %rbx
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+.seh_endprologue
+    mov %r8d, %r8d
+    xor %eax, %eax
+    cmp %r8, %rax
+    {disp8} jae .Lnvol_aes_expand_aes.L3
+    .byte 15, 31, 0
+.Lnvol_aes_expand_aes.L2:
+    mov %rax, %r9
+    shl $2, %r9
+    mov (%rdx,%r9), %r10d
+    mov %r10d, (%rcx,%r9)
+    add $1, %rax
+    cmp %r8, %rax
+    {disp8} jb .Lnvol_aes_expand_aes.L2
+.Lnvol_aes_expand_aes.L3:
+    lea 7(%r8), %rdx
+    shl $2, %rdx
+    mov $1, %r9d
+    xor %r10d, %r10d
+    cmp %rdx, %rax
+    {disp32} jae .Lnvol_aes_expand_aes.L5
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_aes_expand_aes.L4:
+    lea -1(%rax), %r11
+    shl $2, %r11
+    mov (%rcx,%r11), %r11d
+    test %r10, %r10
+    {disp8} jne .Lnvol_aes_expand_aes.L6
+    mov %r11d, %esi
+    ror $8, %esi
+    movd %esi, %xmm0
+    pshufd $0, %xmm0, %xmm0
+    aeskeygenassist $0, %xmm0, %xmm0
+    movd %xmm0, %r11d
+    xor %r9, %r11
+    mov %r9, %rsi
+    shl $1, %esi
+    mov %r9, %rdi
+    shr $7, %rdi
+    mov $27, %ebx
+    imul %ebx, %edi
+    xor %rdi, %rsi
+    mov %rsi, %r9
+    and $255, %r9d
+.Lnvol_aes_expand_aes.L6:
+    cmp $8, %r8
+    {disp8} jne .Lnvol_aes_expand_aes.L8
+    cmp $4, %r10
+    {disp8} jne .Lnvol_aes_expand_aes.L8
+    movd %r11d, %xmm0
+    pshufd $0, %xmm0, %xmm0
+    aeskeygenassist $0, %xmm0, %xmm0
+    movd %xmm0, %r11d
+.Lnvol_aes_expand_aes.L8:
+    mov %rax, %rsi
+    shl $2, %rsi
+    mov %rax, %rdi
+    sub %r8, %rdi
+    shl $2, %rdi
+    mov (%rcx,%rdi), %edi
+    xor %r11, %rdi
+    mov %edi, (%rcx,%rsi)
+    lea 1(%rax), %rax
+    add $1, %r10
+    cmp %r8, %r10
+    {disp8} jne .Lnvol_aes_expand_aes.L10
+    xor %r10d, %r10d
+.Lnvol_aes_expand_aes.L10:
+    cmp %rdx, %rax
+    {disp32} jb .Lnvol_aes_expand_aes.L4
+.Lnvol_aes_expand_aes.L5:
+    xor %eax, %eax
+    pop %rsi
+    pop %rdi
+    pop %rbx
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
+.globl nvol_aes_ctr_xor_aes
+.def nvol_aes_ctr_xor_aes; .scl 2; .type 32; .endef
+nvol_aes_ctr_xor_aes:
+.seh_proc nvol_aes_ctr_xor_aes
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    sub $56, %rsp
+.seh_stackalloc 56
+    movdqu %xmm6, (%rsp)
+.seh_savexmm %xmm6, 0
+    movdqu %xmm7, 16(%rsp)
+.seh_savexmm %xmm7, 16
+    movdqu %xmm8, 32(%rsp)
+.seh_savexmm %xmm8, 32
+.seh_endprologue
+    mov 112(%rsp), %eax
+    mov 120(%rsp), %r10
+    mov 128(%rsp), %r11
+    cmp $128, %r8
+    {disp32} jb .Lnvol_aes_ctr_xor_aes.L3
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_aes_ctr_xor_aes.L2:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm0
+    movq %rdi, %xmm1
+    punpcklqdq %xmm1, %xmm0
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L4
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L4:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm1
+    movq %rdi, %xmm2
+    punpcklqdq %xmm2, %xmm1
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L6
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L6:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm2
+    movq %rdi, %xmm3
+    punpcklqdq %xmm3, %xmm2
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L8
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L8:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm3
+    movq %rdi, %xmm4
+    punpcklqdq %xmm4, %xmm3
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L10
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L10:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm4
+    movq %rdi, %xmm5
+    punpcklqdq %xmm5, %xmm4
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L12
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L12:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm5
+    movq %rdi, %xmm6
+    punpcklqdq %xmm6, %xmm5
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L14
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L14:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm6
+    movq %rdi, %xmm7
+    punpcklqdq %xmm7, %xmm6
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L16
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L16:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm7
+    movq %rdi, %xmm8
+    punpcklqdq %xmm8, %xmm7
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L18
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L18:
+    movdqu (%r9), %xmm8
+    pxor %xmm8, %xmm0
+    pxor %xmm8, %xmm1
+    pxor %xmm8, %xmm2
+    pxor %xmm8, %xmm3
+    pxor %xmm8, %xmm4
+    pxor %xmm8, %xmm5
+    pxor %xmm8, %xmm6
+    pxor %xmm8, %xmm7
+    mov $1, %esi
+    cmp %eax, %esi
+    {disp8} jae .Lnvol_aes_ctr_xor_aes.L21
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_aes_ctr_xor_aes.L20:
+    mov %rsi, %rdi
+    shl $4, %rdi
+    movdqu (%r9,%rdi), %xmm8
+    aesenc %xmm8, %xmm0
+    aesenc %xmm8, %xmm1
+    aesenc %xmm8, %xmm2
+    aesenc %xmm8, %xmm3
+    aesenc %xmm8, %xmm4
+    aesenc %xmm8, %xmm5
+    aesenc %xmm8, %xmm6
+    aesenc %xmm8, %xmm7
+    add $1, %rsi
+    cmp %eax, %esi
+    {disp8} jb .Lnvol_aes_ctr_xor_aes.L20
+.Lnvol_aes_ctr_xor_aes.L21:
+    mov %rax, %rsi
+    shl $4, %rsi
+    movdqu (%r9,%rsi), %xmm8
+    aesenclast %xmm8, %xmm0
+    aesenclast %xmm8, %xmm1
+    aesenclast %xmm8, %xmm2
+    aesenclast %xmm8, %xmm3
+    aesenclast %xmm8, %xmm4
+    aesenclast %xmm8, %xmm5
+    aesenclast %xmm8, %xmm6
+    aesenclast %xmm8, %xmm7
+    movdqu (%rdx), %xmm8
+    pxor %xmm0, %xmm8
+    movdqu %xmm8, (%rcx)
+    movdqu 16(%rdx), %xmm0
+    pxor %xmm1, %xmm0
+    movdqu %xmm0, 16(%rcx)
+    movdqu 32(%rdx), %xmm0
+    pxor %xmm2, %xmm0
+    movdqu %xmm0, 32(%rcx)
+    movdqu 48(%rdx), %xmm0
+    pxor %xmm3, %xmm0
+    movdqu %xmm0, 48(%rcx)
+    movdqu 64(%rdx), %xmm0
+    pxor %xmm4, %xmm0
+    movdqu %xmm0, 64(%rcx)
+    movdqu 80(%rdx), %xmm0
+    pxor %xmm5, %xmm0
+    movdqu %xmm0, 80(%rcx)
+    movdqu 96(%rdx), %xmm0
+    pxor %xmm6, %xmm0
+    movdqu %xmm0, 96(%rcx)
+    movdqu 112(%rdx), %xmm0
+    pxor %xmm7, %xmm0
+    movdqu %xmm0, 112(%rcx)
+    lea 128(%rcx), %rcx
+    lea 128(%rdx), %rdx
+    add $-128, %r8
+    cmp $128, %r8
+    {disp32} jae .Lnvol_aes_ctr_xor_aes.L2
+.Lnvol_aes_ctr_xor_aes.L3:
+    cmp $16, %r8
+    {disp32} jb .Lnvol_aes_ctr_xor_aes.L23
+    .byte 15, 31, 64, 0
+.Lnvol_aes_ctr_xor_aes.L22:
+    mov %r10, %rsi
+    bswap %rsi
+    mov %r11, %rdi
+    bswap %rdi
+    movq %rsi, %xmm0
+    movq %rdi, %xmm1
+    punpcklqdq %xmm1, %xmm0
+    add $1, %r11
+    {disp8} jne .Lnvol_aes_ctr_xor_aes.L24
+    add $1, %r10
+.Lnvol_aes_ctr_xor_aes.L24:
+    movdqu (%r9), %xmm1
+    pxor %xmm1, %xmm0
+    mov $1, %esi
+    cmp %eax, %esi
+    {disp8} jae .Lnvol_aes_ctr_xor_aes.L27
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_aes_ctr_xor_aes.L26:
+    mov %rsi, %rdi
+    shl $4, %rdi
+    movdqu (%r9,%rdi), %xmm1
+    aesenc %xmm1, %xmm0
+    add $1, %rsi
+    cmp %eax, %esi
+    {disp8} jb .Lnvol_aes_ctr_xor_aes.L26
+.Lnvol_aes_ctr_xor_aes.L27:
+    mov %rax, %rsi
+    shl $4, %rsi
+    movdqu (%r9,%rsi), %xmm1
+    aesenclast %xmm1, %xmm0
+    movdqu (%rdx), %xmm1
+    pxor %xmm0, %xmm1
+    movdqu %xmm1, (%rcx)
+    lea 16(%rcx), %rcx
+    lea 16(%rdx), %rdx
+    add $-16, %r8
+    cmp $16, %r8
+    {disp32} jae .Lnvol_aes_ctr_xor_aes.L22
+.Lnvol_aes_ctr_xor_aes.L23:
+    cmp $0, %r8
+    {disp32} jbe .Lnvol_aes_ctr_xor_aes.L28
+    bswap %r10
+    bswap %r11
+    movq %r10, %xmm0
+    movq %r11, %xmm1
+    punpcklqdq %xmm1, %xmm0
+    movdqu (%r9), %xmm1
+    pxor %xmm1, %xmm0
+    mov $1, %r10d
+    cmp %eax, %r10d
+    {disp8} jae .Lnvol_aes_ctr_xor_aes.L31
+.Lnvol_aes_ctr_xor_aes.L30:
+    mov %r10, %r11
+    shl $4, %r11
+    movdqu (%r9,%r11), %xmm1
+    aesenc %xmm1, %xmm0
+    add $1, %r10
+    cmp %eax, %r10d
+    {disp8} jb .Lnvol_aes_ctr_xor_aes.L30
+.Lnvol_aes_ctr_xor_aes.L31:
+    shl $4, %rax
+    movdqu (%r9,%rax), %xmm1
+    aesenclast %xmm1, %xmm0
+    movq %xmm0, %rax
+    movdqa %xmm0, %xmm1
+    punpckhqdq %xmm0, %xmm1
+    movq %xmm1, %r9
+    cmp $0, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L32
+    movzbl (%rdx), %r10d
+    mov %rax, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, (%rcx)
+.Lnvol_aes_ctr_xor_aes.L32:
+    cmp $1, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L34
+    movzbl 1(%rdx), %r10d
+    mov %rax, %r11
+    shr $8, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 1(%rcx)
+.Lnvol_aes_ctr_xor_aes.L34:
+    cmp $2, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L36
+    movzbl 2(%rdx), %r10d
+    mov %rax, %r11
+    shr $16, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 2(%rcx)
+.Lnvol_aes_ctr_xor_aes.L36:
+    cmp $3, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L38
+    movzbl 3(%rdx), %r10d
+    mov %rax, %r11
+    shr $24, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 3(%rcx)
+.Lnvol_aes_ctr_xor_aes.L38:
+    cmp $4, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L40
+    movzbl 4(%rdx), %r10d
+    mov %rax, %r11
+    shr $32, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 4(%rcx)
+.Lnvol_aes_ctr_xor_aes.L40:
+    cmp $5, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L42
+    movzbl 5(%rdx), %r10d
+    mov %rax, %r11
+    shr $40, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 5(%rcx)
+.Lnvol_aes_ctr_xor_aes.L42:
+    cmp $6, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L44
+    movzbl 6(%rdx), %r10d
+    mov %rax, %r11
+    shr $48, %r11
+    and $255, %r11
+    xor %r11, %r10
+    mov %r10b, 6(%rcx)
+.Lnvol_aes_ctr_xor_aes.L44:
+    cmp $7, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L46
+    movzbl 7(%rdx), %r10d
+    shr $56, %rax
+    and $255, %rax
+    xor %rax, %r10
+    mov %r10b, 7(%rcx)
+.Lnvol_aes_ctr_xor_aes.L46:
+    cmp $8, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L48
+    movzbl 8(%rdx), %eax
+    mov %r9, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 8(%rcx)
+.Lnvol_aes_ctr_xor_aes.L48:
+    cmp $9, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L50
+    movzbl 9(%rdx), %eax
+    mov %r9, %r10
+    shr $8, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 9(%rcx)
+.Lnvol_aes_ctr_xor_aes.L50:
+    cmp $10, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L52
+    movzbl 10(%rdx), %eax
+    mov %r9, %r10
+    shr $16, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 10(%rcx)
+.Lnvol_aes_ctr_xor_aes.L52:
+    cmp $11, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L54
+    movzbl 11(%rdx), %eax
+    mov %r9, %r10
+    shr $24, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 11(%rcx)
+.Lnvol_aes_ctr_xor_aes.L54:
+    cmp $12, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L56
+    movzbl 12(%rdx), %eax
+    mov %r9, %r10
+    shr $32, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 12(%rcx)
+.Lnvol_aes_ctr_xor_aes.L56:
+    cmp $13, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L58
+    movzbl 13(%rdx), %eax
+    mov %r9, %r10
+    shr $40, %r10
+    and $255, %r10
+    xor %r10, %rax
+    mov %al, 13(%rcx)
+.Lnvol_aes_ctr_xor_aes.L58:
+    cmp $14, %r8
+    {disp8} jbe .Lnvol_aes_ctr_xor_aes.L60
+    movzbl 14(%rdx), %eax
+    shr $48, %r9
+    and $255, %r9
+    xor %r9, %rax
+    mov %al, 14(%rcx)
+.Lnvol_aes_ctr_xor_aes.L60:
+.Lnvol_aes_ctr_xor_aes.L28:
+    xor %eax, %eax
+    movdqu (%rsp), %xmm6
+    movdqu 16(%rsp), %xmm7
+    movdqu 32(%rsp), %xmm8
+    add $56, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_aes_available
+.def nvol_aes_available; .scl 2; .type 32; .endef
+nvol_aes_available:
+.seh_proc nvol_aes_available
+    sub $40, %rsp
+.seh_stackalloc 40
+.seh_endprologue
+    call nvol_cpu_aes
+    test %eax, %eax
+    setne %al
+    movzbl %al, %eax
+    add $40, %rsp
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
+.globl nvol_aes128_expand
+.def nvol_aes128_expand; .scl 2; .type 32; .endef
+nvol_aes128_expand:
+.seh_proc nvol_aes128_expand
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    sub $40, %rsp
+.seh_stackalloc 40
+.seh_endprologue
+    mov %rcx, %rsi
+    mov %rdx, %rdi
+    call nvol_cpu_aes
+    test %eax, %eax
+    setne %al
+    movzbl %al, %eax
+    test %eax, %eax
+    {disp8} jne .Lnvol_aes128_expand.L2
+    mov $2, %eax
+    add $40, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_aes128_expand.L2:
+    mov $4, %r8d
+    mov %rsi, %rcx
+    mov %rdi, %rdx
+    add $40, %rsp
+    pop %rsi
+    pop %rdi
+    {disp32} jmp nvol_aes_expand_aes
+.seh_endproc
+
+.globl nvol_aes256_expand
+.def nvol_aes256_expand; .scl 2; .type 32; .endef
+nvol_aes256_expand:
+.seh_proc nvol_aes256_expand
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    sub $40, %rsp
+.seh_stackalloc 40
+.seh_endprologue
+    mov %rcx, %rsi
+    mov %rdx, %rdi
+    call nvol_cpu_aes
+    test %eax, %eax
+    setne %al
+    movzbl %al, %eax
+    test %eax, %eax
+    {disp8} jne .Lnvol_aes256_expand.L2
+    mov $2, %eax
+    add $40, %rsp
+    pop %rsi
+    pop %rdi
+    ret
+.Lnvol_aes256_expand.L2:
+    mov $8, %r8d
+    mov %rsi, %rcx
+    mov %rdi, %rdx
+    add $40, %rsp
+    pop %rsi
+    pop %rdi
+    {disp32} jmp nvol_aes_expand_aes
+.seh_endproc
+
+.globl nvol_aes_ctr_xor
+.def nvol_aes_ctr_xor; .scl 2; .type 32; .endef
+nvol_aes_ctr_xor:
+.seh_proc nvol_aes_ctr_xor
+    push %rbx
+.seh_pushreg %rbx
+    push %rbp
+.seh_pushreg %rbp
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    push %r12
+.seh_pushreg %r12
+    push %r13
+.seh_pushreg %r13
+    sub $72, %rsp
+.seh_stackalloc 72
+.seh_endprologue
+    mov %rcx, %rsi
+    mov %rdx, %rdi
+    mov %r8, %rbx
+    mov %r9, %rbp
+    mov 160(%rsp), %r12d
+    mov 168(%rsp), %r13
+    cmp $10, %r12d
+    {disp8} je .Lnvol_aes_ctr_xor.L2
+    cmp $14, %r12d
+    {disp8} je .Lnvol_aes_ctr_xor.L2
+    mov $1, %eax
+    {disp8} jmp .Lnvol_aes_ctr_xor.L1
+.Lnvol_aes_ctr_xor.L2:
+    call nvol_cpu_aes
+    test %eax, %eax
+    setne %al
+    movzbl %al, %eax
+    test %eax, %eax
+    {disp8} jne .Lnvol_aes_ctr_xor.L4
+    mov $2, %eax
+    {disp8} jmp .Lnvol_aes_ctr_xor.L1
+.Lnvol_aes_ctr_xor.L4:
+    mov (%r13), %rax
+    bswap %rax
+    mov 8(%r13), %rcx
+    mov %rcx, %r10
+    bswap %r10
+    mov %rsi, %rcx
+    mov %rdi, %rdx
+    mov %rbx, %r8
+    mov %rbp, %r9
+    mov %r12, 32(%rsp)
+    mov %rax, 40(%rsp)
+    mov %r10, 48(%rsp)
+    call nvol_aes_ctr_xor_aes
+.Lnvol_aes_ctr_xor.L1:
+    add $72, %rsp
+    pop %r13
+    pop %r12
+    pop %rsi
+    pop %rdi
+    pop %rbp
+    pop %rbx
     ret
 .seh_endproc
 

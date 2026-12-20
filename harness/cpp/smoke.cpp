@@ -243,6 +243,47 @@ static void secretbox() {
     }
 }
 
+// AES (FIPS 197, SP 800-38A) through the C++ header: the known answers, and the 8-block step
+// against single blocks; without AES-NI (the hook's 3) every function returns 2
+static std::vector<std::uint8_t> hx(const char *s) {
+    std::vector<std::uint8_t> v;
+    for (; s[0] && s[1]; s += 2) v.push_back(std::uint8_t(std::stoi(std::string(s, 2), nullptr, 16)));
+    return v;
+}
+
+static void aes() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"};
+    const char *want[2] = {"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto key = hx(keys[ki]), pt = hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"), w = hx(want[ki]);
+        std::uint8_t rk[240] = {};
+        std::uint32_t rounds = 10 + 4 * ki;
+        std::size_t e = ki ? nvol_aes256_expand(rk, key.data()) : nvol_aes128_expand(rk, key.data());
+        for (const char *cs : {"f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "fffffffffffffffffffffffffffffff5"}) {
+            auto ctr = hx(cs);
+            std::uint8_t out[300] = {}, zero[300] = {}, ks[300];
+            std::size_t r = nvol_aes_ctr_xor(out, pt.data(), 64, rk, rounds, ctr.data());
+            if (!avail) {
+                assert(e == 2 && r == 2 && std::all_of(out, out + 300, [](std::uint8_t b) { return b == 0; }));
+                continue;
+            }
+            assert(e == 0 && r == 0);
+            if (ctr[0] == 0xf0) assert(std::equal(out, out + 64, w.begin()));
+            nvol_aes_ctr_xor(ks, zero, 300, rk, rounds, ctr.data());
+            for (std::size_t j = 0; j < 19; j++) {
+                std::uint8_t cj[16], one[16];
+                unsigned carry = unsigned(j);
+                for (int i = 15; i >= 0; i--) { carry += ctr[i]; cj[i] = std::uint8_t(carry); carry >>= 8; }
+                std::size_t n = std::min<std::size_t>(16, 300 - 16 * j);
+                nvol_aes_ctr_xor(one, zero, n, rk, rounds, cj);
+                assert(std::equal(one, one + n, ks + 16 * j));
+            }
+        }
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -329,6 +370,7 @@ static void all() {
     salsa();
     poly1305();
     aead();
+    aes();
     secretbox();
     byteset();
 }

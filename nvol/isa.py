@@ -322,7 +322,18 @@ for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
     _isa.lower.update(_lanes.isa_lowerings(_isa.name))
 SCALAR.update(_lanes.scalar_lowerings())
 
-ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON)}
+# AES-NI (nvol/aesni.py): SSE2 plus the AES instructions, 16-byte vectors; the kernels that use it
+# dispatch on cpu_aes
+from . import aesni as _aesni  # noqa: E402
+AES = ISA(
+    name="aes", bytes=16, arch="x86_64",
+    vec_type={"c": "__m128i", "rust": "__m128i"},
+    target={"c": "aes", "rust": "aes,pclmulqdq,ssse3"},     # C: NVOL_TARGET_AES (aes,pclmul,ssse3)
+    lower={**SSSE3.lower, **_aesni.isa_lowerings()},
+)
+SCALAR.update(_aesni.SCALAR)
+
+ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 
 

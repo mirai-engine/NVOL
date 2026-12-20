@@ -263,6 +263,35 @@ static void secretbox_cases(void) {
     }
 }
 
+/* AES (nvol/kernels/aes.py): the key, the round keys and the message secret. Each key is
+ * expanded and CTR runs there and back; without AES-NI (the hook's 3) every function returns 2. */
+static void aes_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
+    static uint8_t key[32], rk[240], ctr[16], m[1100], c[1100], d[1100];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < 32; i++) key[i] = rnd();
+            for (size_t i = 0; i < 16; i++) ctr[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            const uint32_t rounds = bits == 128 ? 10 : 14;
+            size_t e = bits == 128 ? nvol_aes128_expand(rk, key) : nvol_aes256_expand(rk, key);
+            size_t r1 = nvol_aes_ctr_xor(c, m, n, rk, rounds, ctr);
+            size_t r2 = nvol_aes_ctr_xor(d, c, n, rk, rounds, ctr);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+                  "aes-%d n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
+            nvol_ct_public(key, 32);
+            nvol_ct_public(rk, sizeof rk);
+            nvol_ct_public(c, n);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -274,6 +303,7 @@ int main(void) {
         salsa_cases();
         poly1305_cases();
         aead_cases();
+        aes_cases();
         secretbox_cases();
     }
     nvol_test_set_avx2(-1);
@@ -283,6 +313,7 @@ int main(void) {
     poly1305_cases();
     aead_cases();
     secretbox_cases();
+    aes_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

@@ -180,6 +180,31 @@ main :: proc() {
 		nvol_ct_public(&key[0], 32)
 		nvol_ct_public(&m[0], N)
 	}
+	// AES: driver.c's cases (each key expanded, CTR there and back; 2 without AES-NI)
+	avail := nvol.nvol_aes_available()
+	for bits in ([]int{128, 256}) {
+		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
+			rk: [240]u8
+			ctr: [16]u8
+			for i in 0 ..< 32 { key[i] = rnd() }
+			for i in 0 ..< 16 { ctr[i] = rnd() }
+			for i in 0 ..< n { m[i] = rnd() }
+			N := uint(n)
+			nvol_ct_secret(&key[0], 32)
+			nvol_ct_secret(&m[0], N)
+			rounds := u32(10 if bits == 128 else 14)
+			e := nvol.nvol_aes128_expand(&rk[0], &key[0]) if bits == 128 else nvol.nvol_aes256_expand(&rk[0], &key[0])
+			r1 := nvol.nvol_aes_ctr_xor(&c[0], &m[0], N, &rk[0], rounds, &ctr[0])
+			r2 := nvol.nvol_aes_ctr_xor(&d[0], &c[0], N, &rk[0], rounds, &ctr[0])
+			nvol_ct_public(&d[0], N)
+			nvol_ct_public(&m[0], N)
+			ok := avail != 0 ? (e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])) : (e == 2 && r1 == 2 && r2 == 2)
+			if !ok { failures += 1; fmt.eprintln("FAIL aes", bits, "n=", n, "avail=", avail, e, r1, r2) }
+			nvol_ct_public(&key[0], 32)
+			nvol_ct_public(&rk[0], 240)
+			nvol_ct_public(&c[0], N)
+		}
+	}
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {

@@ -36431,6 +36431,63 @@ L.nvol_secretbox_verify:
 .cfi_endproc
 .size nvol_secretbox_verify, .-nvol_secretbox_verify
 
+    nop
+    nop
+.globl nvol_aes_available
+.type nvol_aes_available, %function
+nvol_aes_available:
+L.nvol_aes_available:
+.cfi_startproc
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_aes_available, .-nvol_aes_available
+
+    nop
+    nop
+.globl nvol_aes128_expand
+.type nvol_aes128_expand, %function
+nvol_aes128_expand:
+L.nvol_aes128_expand:
+.cfi_startproc
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aes128_expand, .-nvol_aes128_expand
+
+    nop
+    nop
+.globl nvol_aes256_expand
+.type nvol_aes256_expand, %function
+nvol_aes256_expand:
+L.nvol_aes256_expand:
+.cfi_startproc
+    orr w0, wzr, #2
+    ret
+.cfi_endproc
+.size nvol_aes256_expand, .-nvol_aes256_expand
+
+    nop
+    nop
+.globl nvol_aes_ctr_xor
+.type nvol_aes_ctr_xor, %function
+nvol_aes_ctr_xor:
+L.nvol_aes_ctr_xor:
+.cfi_startproc
+    mov w4, w4
+    cmp x4, #10
+    b.eq .Lnvol_aes_ctr_xor.L2
+    cmp x4, #14
+    b.eq .Lnvol_aes_ctr_xor.L2
+    orr w0, wzr, #1
+    ret
+.Lnvol_aes_ctr_xor.L2:
+    orr w0, wzr, #2
+.Lnvol_aes_ctr_xor.L1:
+    ret
+.cfi_endproc
+.size nvol_aes_ctr_xor, .-nvol_aes_ctr_xor
+
 .p2align 3
 nvol_fntbl_teddy:
     .word L.nvol_teddy_slim_neon_1 - nvol_fntbl_teddy
