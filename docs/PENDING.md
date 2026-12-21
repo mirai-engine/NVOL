@@ -1197,6 +1197,12 @@ its section 7. **Closed 2026-12-20.**
 
 ### The verify's length (2026-12-10)
 
+**2026-12-21:** the full verify had grown to about 2 h 20 min. The cause was not the test count
+but a quadratic clash check in the asm register allocator, which the constant-time AES
+fallback's large functions exposed; fixed in `5e7e3df` (generation 27 min -> 487 s, `nvol check`
+981 s -> 214 s, output byte-identical). The problem, how to tell whether a copy has it, and the
+fix are in [DESIGN.md](DESIGN.md), "The register allocator's quadratic clash check".
+
 The maintainer asked whether about one hour per verify is justified, given that a change is
 meant to be checked one SIMD algorithm at a time. The last `--changed` run (`5f2bb95`, audit
 A16-A26) took 3967 s:

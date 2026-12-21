@@ -208,6 +208,9 @@ syntax (MASM, GNU as) is only a printer:
   stack slots, and the frame (used callee-saved registers, shadow space, xmm6-15 on Win64). A
   spilled value is split in the single-entry regions that only read it (loops, branch prefixes
   and the code after its definition): there a copy takes a free register.
+  Whether a value clashes with a register is answered by bisection over that register's
+  occupied segments, never by comparing it with every value the register holds: see
+  "The register allocator's quadratic clash check" below.
 - **`encode.py`** computes the length of the shortest encoding of each instruction and decides the
   size of each jump (relaxation: all short, the ones that do not reach grow). This way NVOL
   decides the size, not each assembler.
@@ -251,6 +254,53 @@ syntax (MASM, GNU as) is only a printer:
 - **Tests:** `harness/asm/run-a64.sh` runs `test_asm` and the native suites under QEMU. The
   Python and pytest of the aarch64 sysroot run there, and the native Clang cross-compiles
   inside the tests. QEMU says whether the code is correct, not how fast it is.
+
+### The register allocator's quadratic clash check (fixed 2026-12-21, `5e7e3df`)
+
+A note for anyone with an older copy of NVOL, and for projects that write their own allocator.
+
+**The problem.** Before placing a value v in a register p, `regalloc._scan` asks which values
+already held in p overlap v (`clash(p, v)`). It used to compare v's live segments with those of
+*every* value held in p. Over a function, that is one comparison per pair of values that met a
+register: quadratic in the number of values. It went unnoticed while kernels were small
+(memchr, Teddy, ChaCha20). The bitsliced constant-time AES fallback (PENDING C5c) produces
+functions with thousands of short-lived 64-bit values, and the cost became the whole build:
+
+| Measure | Before | After |
+|---|---|---|
+| `nvol_xts_decrypt_ct`, one ABI, under cProfile | 154 s (147 s in `clash`, 72.7 million `_overlap` calls) | 8.7 s |
+| `nvol gen` of every backend | about 27 min | 487 s |
+| `python -m nvol check` (the asm constant-time check compiles each ct function per ABI) | 981 s (VPS) | 214 s |
+| the full verify | about 2 h 20 min (pytest alone 4582 s) | being measured |
+
+**How to tell whether a copy has it.** `clash` in `nvol/asm/regalloc.py` is a list
+comprehension over `held.get(p, ())` calling `_overlap` for each value. Or: profile
+`compile_function` on the largest function (`python -m cProfile`); if `_overlap` dominates and
+grows with the square of the function's size, the copy has it.
+
+**The fix.** The values held in one register never overlap each other: a value is placed only
+where nothing clashes, and a spill removes every clashing value before taking the register. So
+each register keeps its occupied segments `(start, end, value)` in one sorted list, disjoint by
+construction. The segments that overlap `(x, y)` are then a contiguous run: bisect for the last
+segment starting at or before `y`, and walk back while a segment ends at or after `x`. `clash`
+returns the same values, in the same (assignment) order as before, so every decision and every
+spill cost is identical: the regenerated `generated/` is byte-identical to the old one. Placing
+a value inserts its segments (`insort`); a spill removes them.
+
+**Checks.** Byte-identical generation (`diff -r` against the committed `generated/`). Red
+check: the lookup seeded to stop at the first overlapping segment (`if` for `while`) fails
+`test_asm` at its first case.
+
+**The general lesson.**
+- An interference query that scans every live object is fine until one input is an order of
+  magnitude larger than the rest, and generated cryptographic code (bitslicing, unrolled
+  rounds) is exactly that input. Index the occupied ranges (a sorted list with bisection, an
+  interval tree) as soon as the invariant allows it; here the invariant (no overlap inside one
+  register) made a sorted list enough.
+- Keep the result identical, order included, so the speed-up can be proven by a byte
+  comparison of the output rather than argued.
+- Profile the generator when the verify grows. Here the growth was blamed on the new kernels'
+  test count until a profile showed one function's compile was 96 % in one helper.
 
 Dispatch is the same as in C: a pointer in `.data` that starts at a resolver, the public
 symbol jumps through it, and the resolver chooses with the C `nvol_cpu_*` functions. The library
