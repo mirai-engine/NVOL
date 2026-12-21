@@ -740,8 +740,24 @@ class X86Lower(Lower):
             if n == "vconst32x4":
                 words *= rep
             return self.vconst(b"".join(w.to_bytes(4, "little") for w in words))
+        if n == "vmake64x4":               # two vmake64x2 halves, then vperm2i128 0x20
+            v = [self.gen(x) for x in e.args]
+            halves = []
+            for lo, hi in ((v[0], v[1]), (v[2], v[3])):
+                x, y = self.new("v"), self.new("v")
+                self.emit(self._v("movq"), [Reg(x, 128), Reg(lo, 64)], defs=[x], uses=[lo])
+                self.emit(self._v("movq"), [Reg(y, 128), Reg(hi, 64)], defs=[y], uses=[hi])
+                halves.append(self.vop("punpcklqdq", x, y, w=128))
+            d = self.new("v")
+            self.emit("vperm2i128", [Reg(d, 256), Reg(halves[0], 256), Reg(halves[1], 256), Imm(0x20)],
+                      defs=[d], uses=halves)
+            return d
         kind, k = n.rsplit("_", 1)
         a = self.gen(e.args[0])
+        if kind == "vperm64":
+            d = self.new("v")
+            self.emit("vpermq", [Reg(d, 256), Reg(a, 256), Imm(int(k, 16))], defs=[d], uses=[a])
+            return d
         if kind == "vperm128":
             b = self.gen(e.args[1])
             d = self.new("v")

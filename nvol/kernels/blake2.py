@@ -75,7 +75,7 @@ class _W:
 
 def compress(w) -> Function:
     """h = F(h, block, t, last): t is read from the state (already counted), last is 0 or 1."""
-    b = Builder(f"nvol_{w.name}_compress", U32, ct=True, secret=("st", "block"),
+    b = Builder(f"nvol_{w.name}_compress_scalar", U32, ct=True, secret=("st", "block"), noinline=True,
                 doc=f"{w.name.upper()}'s compression F (RFC 7693 3.2) of one block into the state")
     st, block, last = b.param("st", MPTR), b.param("block", PTR), b.param("last", U32)
     h = [b.let(f"h{i}", w.load(st + H, i)) for i in range(8)]
@@ -103,6 +103,85 @@ def compress(w) -> Function:
         w.store(b, st + H, h[i] ^ v[i] ^ v[i + 8], i)
     b.ret(Const(0, U32))
     return b.build()
+
+
+def compress_vec(w, isa) -> Function:
+    """F with one row of the 4x4 state a vector: BLAKE2s on 128-bit ISAs (4 u32), BLAKE2b on
+    AVX2 (4 u64). Each G step works on the four columns (then the four diagonals) at once; the
+    diagonals are the rows turned by 1, 2 and 3 words (pshufd, vpermq) and turned back. The
+    message words of a step are gathered from scalars (vmake64x2 of two packed words, vmake64x4)
+    as BLAKE2's own SSE2 code does. BLAKE2b's AVX2 form is written but not built: measured
+    (2026-12-21, GCC, 1 MiB) at 3.67 cycles a byte against the scalar words' 3.69 and
+    libsodium's 3.03: the 48 vmake64x4 a block cost what the rows save; libsodium builds the
+    schedule from four loaded vectors with blends and vpermq."""
+    b = Builder(f"nvol_{w.name}_compress_{isa}", U32, isa=isa, ct=True, secret=("st", "block"),
+                noinline=True, doc=f"{w.name.upper()}'s compression F, one row a vector ({isa})")
+    st, block, last = b.param("st", MPTR), b.param("block", PTR), b.param("last", U32)
+    m = [b.let(f"m{i}", w.load(block, i)) for i in range(16)]
+    t = b.let("t", prim("load64", st + T))
+    fin = b.let("fin", Const(0, w.ty).wsub(last.cast(w.ty)))
+    if w.big:
+        def gather(ix):
+            return prim("vmake64x4", *[m[i] for i in ix])
+        iv = lambda k: prim("vconst32x8", *[Const(x >> s & 0xFFFFFFFF, U32) for x in w.iv[4 * k:4 * k + 4]
+                                            for s in (0, 32)])
+        row4 = prim("vxor", iv(1), prim("vmake64x4", t, Const(0, U64), fin, Const(0, U64)))
+        add, turn = (lambda a, c: prim("vadd64", a, c)), (lambda v, k: prim(f"vperm64_{k}", v))
+        rot = lambda v, n: prim(f"vrotr64_{n}", v)
+        off = 32
+    else:
+        def gather(ix):
+            pk = [m[ix[2 * k]].cast(U64) | (m[ix[2 * k + 1]].cast(U64) << 32) for k in range(2)]
+            return prim("vmake64x2", *pk)
+        iv = lambda k: prim("vconst32x4", *[Const(x, U32) for x in w.iv[4 * k:4 * k + 4]])
+        row4 = prim("vxor", iv(1), prim("vmake64x2", t, fin.cast(U64)))
+        add, turn = (lambda a, c: prim("vadd32", a, c)), (lambda v, k: prim(f"vshuf32_{k}", v))
+        rot = lambda v, n: prim(f"vrotl32_{32 - n}", v)
+        off = 16
+    h0 = b.let("h0", prim("load_u", st + H))
+    h1 = b.let("h1", prim("load_u", st + H + off))
+    r = [b.var("ra", h0), b.var("rb", h1), b.var("rc", iv(0)), b.var("rd", row4)]
+    r1, r2, r3, r4 = w.rot
+
+    def g(x, y):
+        a, bb, c, d = r
+        b.set(a, add(add(a, bb), x))
+        b.set(d, rot(prim("vxor", d, a), r1))
+        b.set(c, add(c, d))
+        b.set(bb, rot(prim("vxor", bb, c), r2))
+        b.set(a, add(add(a, bb), y))
+        b.set(d, rot(prim("vxor", d, a), r3))
+        b.set(c, add(c, d))
+        b.set(bb, rot(prim("vxor", bb, c), r4))
+
+    for rnd in range(w.rounds):
+        s = SIGMA[rnd % 10]
+        g(b.let("gx", gather(s[0:8:2])), b.let("gy", gather(s[1:8:2])))
+        b.set(r[1], turn(r[1], "39"))
+        b.set(r[2], turn(r[2], "4e"))
+        b.set(r[3], turn(r[3], "93"))
+        g(b.let("dx", gather(s[8:16:2])), b.let("dy", gather(s[9:16:2])))
+        b.set(r[1], turn(r[1], "93"))
+        b.set(r[2], turn(r[2], "4e"))
+        b.set(r[3], turn(r[3], "39"))
+    b.store_vec(st + H, prim("vxor", h0, prim("vxor", r[0], r[2])))
+    b.store_vec(st + H + off, prim("vxor", h1, prim("vxor", r[1], r[3])))
+    b.ret(Const(0, U32))
+    return b.build()
+
+
+def dispatcher(w, arch) -> Function:
+    """nvol_<name>_compress: BLAKE2s on SSSE3 (its pshufb rotations) or SSE2 (the x86-64
+    baseline), NEON; BLAKE2b on AVX2, else the scalar words."""
+    b = Builder(f"nvol_{w.name}_compress", U32, ct=True, secret=("st", "block"),
+                doc=f"{w.name.upper()}'s compression F of this CPU")
+    ps = [b.param("st", MPTR), b.param("block", PTR), b.param("last", U32)]
+    if arch != "x86_64" or w.big:
+        b.ret(Call(f"nvol_{w.name}_compress_{'scalar' if w.big else 'neon'}", ps, U32))
+        return b.build()
+    f = b.build()
+    f.ifunc = [(prim("cpu_ssse3"), "nvol_blake2s_compress_ssse3"), (None, "nvol_blake2s_compress_sse2")]
+    return f
 
 
 def _zero_buf(b, w, st):
@@ -199,5 +278,10 @@ def final(w) -> Function:
 
 
 def build(isas: list, mod: Module) -> None:
+    arch = getattr(mod, "arch", "x86_64")
     for w in (_W(True), _W(False)):
-        mod.functions += [compress(w), init(w, False), init(w, True), update(w), final(w)]
+        if w.big:                         # the scalar words (AVX2's rows measured no faster: compress_vec)
+            mod.functions += [compress(w)]
+        else:                             # rows on SSE2 (the baseline), SSSE3, NEON: no scalar F
+            mod.functions += [compress_vec(w, i) for i in (("sse2", "ssse3") if arch == "x86_64" else ("neon",))]
+        mod.functions += [dispatcher(w, arch), init(w, False), init(w, True), update(w), final(w)]
