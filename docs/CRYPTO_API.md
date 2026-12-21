@@ -107,9 +107,11 @@ NVOL generates no nonces, keys or random numbers. The caller provides them.
 - **Not checked:** equal XTS key halves (FIPS 140-3 IG C.I) are the caller's to refuse:
   comparing the secret halves would branch on them. An AES-CTR counter wraps at 2^128 blocks
   (no size_t reaches it).
-- **Without AES-NI** (or PCLMULQDQ or SSSE3), and on aarch64 until PENDING C5b, every AES,
-  GCM, XTS and AEGIS function returns 2 and writes nothing (`nvol_aes_available` says which),
-  as libsodium's `crypto_aead_aes256gcm_is_available` reports.
+- **Without AES-NI** (or PCLMULQDQ or SSSE3) on x86-64, or without the AES and PMULL
+  extensions on aarch64 (Linux's HWCAP_AES and HWCAP_PMULL; every Apple CPU has them; any
+  other aarch64 system is taken to lack them), every AES, GCM, XTS and AEGIS function returns 2
+  and writes nothing (`nvol_aes_available` says which), as libsodium's
+  `crypto_aead_aes256gcm_is_available` reports.
 
 
 ## 5. Using the API from Odin and C

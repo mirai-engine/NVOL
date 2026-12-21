@@ -72,7 +72,7 @@ section below.
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
    - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
-   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
+   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES done 2026-12-21.
    - C6: GHASH and AES-GCM done but for the measurement.
    - C7: AES-XTS done but for the measurement.
    - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
@@ -1028,7 +1028,16 @@ mostly new primitives, in the current style (each primitive names its lane width
   fallback (no AES-NI), unscheduled.
 - **C5b. ARMv8 AES:** `aese`/`aesmc` lowerings of `aes_enc` (aese with a zero key, aesmc, then
   the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reports AES
-  unavailable (every AES function returns 2). Tested under QEMU, not measured.
+  unavailable (every AES function returns 2). Tested under QEMU, not measured. **Done
+  2026-12-21** (`nvol/aesni.py`, the `neon_aes` ISA): every AES primitive and pclmul's four
+  forms (pmull, pmull2, ext for a high lane) in C, Rust, Odin and NVOL's A64 assembly; cpu_aes
+  is HWCAP_AES and HWCAP_PMULL on Linux, true on Apple, false elsewhere; the AES, GCM, XTS and
+  AEGIS kernels build their cores for aarch64. The A64 assembly gained calls to the glue's CPU
+  checks and outgoing stack arguments (AEGIS's 9-argument core). Tested under QEMU: the
+  interpreter, the native suites (the hardware path and the hook's "no AES"), test_prims,
+  test_asm, odin_prims, and the Rust, Odin and C++ harnesses. Not measured (no ARM hardware);
+  the zero-key aese leaves one XOR a round that a schedule folding the next key into aese
+  would save, recorded for when ARM hardware measures it.
 - **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
   `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
   stitched CTR + GHASH loop. **Done 2026-12-20, but for the measurement** (`nvol/kernels/gcm.py`):
