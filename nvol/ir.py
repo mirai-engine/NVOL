@@ -59,10 +59,12 @@ class Expr:
         return Bin("add", self, o, self.ty)
 
     def __sub__(self, o):
-        if self.ty is PTR:
-            if isinstance(o, Expr) and o.ty is PTR:
+        # audit A32: an MPTR too (mptr - n was an integer Bin, unchecked, and mptr - mptr was
+        # typed MPTR)
+        if self.ty in (PTR, MPTR):
+            if isinstance(o, Expr) and o.ty in (PTR, MPTR):
                 return PtrDiff(self, o)
-            return PtrSub(self, lift(o, USIZE))
+            return PtrSub(self, lift(o, USIZE), self.ty)
         return Bin("sub", self, lift(o, self.ty), self.ty)
 
     def __radd__(self, o):
@@ -139,8 +141,17 @@ class Var(Expr):
 
 @dataclass(eq=False)
 class Const(Expr):
-    value: Optional[int]      # None == "not found" sentinel (max of ty)
+    value: Optional[int]      # None == "not found" sentinel: SIZE_MAX (USIZE) or NULL (PTR)
     ty: Ty
+
+    def __post_init__(self):
+        # audit A33: the backends print None as SIZE_MAX or NULL only, and a negative value
+        # meant different things to the interpreter (-1) and to C (-1u)
+        if self.value is None:
+            if self.ty not in (USIZE, PTR):
+                raise ValueError(f"Const(None) of {self.ty}: only USIZE (SIZE_MAX) and PTR (NULL)")
+        elif self.value < 0:
+            raise ValueError(f"negative constant {self.value} of {self.ty}: the IR is unsigned")
 
 
 @dataclass(eq=False)
@@ -503,7 +514,7 @@ class Builder:
 
     def build(self) -> Function:
         assert len(self._stack) == 1
-        body = prune_unused_lets(self._stack[0])
+        body = prune_unused_lets(self._stack[0], self.name)
         return Function(self.name, self.params, self.ret_ty, body,
                         self.isa, self.public, self.doc, noinline=self.noinline,
                         asm_only=self.asm_only, ct=self.ct, secret=self.secret)
@@ -545,9 +556,17 @@ def _uses(stmts, acc: dict) -> dict:
     return acc
 
 
-def prune_unused_lets(stmts: list) -> list:
-    """Drop `let`s whose variable is never read (every IR expression is pure).
-    A mutable variable that is only assigned, never read, goes too."""
+def _calls(e) -> bool:
+    """Whether e calls out (Call, CallTable, Visit): the callee may write memory or stop a
+    visit, so the call is not pure even when its result is unused."""
+    return isinstance(e, (Call, CallTable, Visit)) or any(_calls(c) for c in _expr_children(e))
+
+
+def prune_unused_lets(stmts: list, fn: str = "?") -> list:
+    """Drop `let`s whose variable is never read. A mutable variable that is only assigned,
+    never read, goes too. Only pure values may go: an unread `let` or assignment whose value
+    calls out is refused (audit A27), since the IR has no "call for effect" statement and
+    dropping it would drop the call's writes."""
     while True:
         used = _uses(stmts, {})
         dead = set()
@@ -555,10 +574,12 @@ def prune_unused_lets(stmts: list) -> list:
         def walk(ss):
             out = []
             for s in ss:
-                if isinstance(s, Let) and used.get(s.var.name, 0) == 0:
-                    dead.add(s.var.name)
-                    continue
-                if isinstance(s, Assign) and used.get(s.var.name, 0) == 0:
+                if isinstance(s, (Let, Assign)) and used.get(s.var.name, 0) == 0:
+                    if _calls(s.value):
+                        raise ValueError(f"{fn}: `{s.var.name}` holds a call's result and is "
+                                         "never read; the call would be dropped (audit A27)")
+                    if isinstance(s, Let):
+                        dead.add(s.var.name)
                     continue
                 if isinstance(s, While):
                     s = While(s.cond, walk(s.body), s.exit_first)

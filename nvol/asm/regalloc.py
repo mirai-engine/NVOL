@@ -758,7 +758,8 @@ def allocate(code: list, abi: ABI, T) -> list:
         assign, spilled, _ = _alloc(code, abi, T, set(parent))
     code, nslots = T.rewrite(code, assign, spilled)
     code = T.peephole(code)
-    return dup_returns(layout_rare(layout_cold(T.frame(code, abi, nslots))))
+    code = dup_returns(layout_rare(layout_cold(T.frame(code, abi, nslots))))
+    return getattr(T, "epilogue_cfi", lambda c: c)(code)
 
 
 def layout_rare(code: list) -> list:

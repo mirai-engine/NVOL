@@ -776,12 +776,17 @@ class A64Lower(Lower):
             raise Unsupported(f"{f.name}: ifunc")
         if f.ret is ir.VEC or any(p.ty is ir.VEC for p in f.params):
             raise Unsupported(f"{f.name}: vectors are passed only to inlined functions")
-        if len(f.params) > len(self.abi.args):
-            raise Unsupported(f"{f.name}: stack arguments")
         for i, p in enumerate(f.params):
             d = self.new()
             self.vars[p.name] = d
             r = self.abi.arg_reg(i)
+            if r is None:
+                # past x7: AAPCS64 passes it in an 8-byte stack slot at entry (the frame's
+                # Mem(arg=i) fixup), the upper bits of a narrow one unspecified
+                w = 8 if p.ty in (ir.U8, ir.BOOL) else 32 if p.ty is ir.U32 else 64
+                m = Mem(arg=i, w=w)
+                self.emit("ldrb" if w == 8 else "ldr", [Reg(d, 32 if w < 64 else 64), m], defs=[d])
+                continue
             # AAPCS64 leaves the upper bits of a narrow argument unspecified: zero-extend
             # (unless it is only passed on to a callee that extends it)
             if p.ty in (ir.U8, ir.BOOL, ir.U32) and self.forwarded_only(p):
@@ -1007,6 +1012,67 @@ def _identity(ins: Ins) -> bool:
 
 
 X29, X30 = PHYS["x29"], PHYS["x30"]
+
+
+def _dwarf(r) -> int:
+    return 64 + int(r.name[1:]) if r.cls == "v" else int(r.name[1:])
+
+
+def epilogue_cfi(code: list) -> list:
+    """The `.cfi_*` steps of every epilogue, after layout has placed and copied them (audit
+    A38: until now the `ret` after `ldp x29, x30, [sp], #32` still had CFA = sp + 32, so perf,
+    gdb or a signal-time backtrace stopped there unwound wrong). As x86 does (encode.cfi):
+    each restored register goes back to its own rule, the CFA to sp + 0 once sp is, and when
+    code follows the ret the rules of the body are remembered before the epilogue and restored
+    after it. The epilogue is found from the prologue's own steps: the loads of the slots its
+    `.cfi_offset`s name, and the `add sp` or post-indexed load that frees the frame."""
+    size, slots = 0, {}
+    for ins in code:
+        if ins.op != "cfi":
+            continue
+        step = ins.args[0].split()
+        if step[0] == ".cfi_def_cfa_offset" and not size:
+            size = int(step[1])
+        elif step[0] == ".cfi_offset":
+            slots[int(step[2]) + size] = int(step[1].rstrip(","))
+    if not size:
+        return code
+
+    def frees(ins) -> bool:
+        return (ins.op == "add" and ins.args[0].r is SP and ins.args[1].r is SP) or ins.hint == "post"
+
+    def restores(ins) -> bool:
+        if ins.op not in ("ldp", "ldr") or ins.hint == "pre":
+            return False
+        m = ins.args[-1]
+        disp = 0 if ins.hint == "post" else m.disp
+        regs = ins.args[:-1]
+        return m.base is SP and m.index is None and all(
+            slots.get(disp + 8 * k) == _dwarf(a.r) for k, a in enumerate(regs))
+
+    out, k = [], 0
+    while k < len(code):
+        t = k
+        while t < len(code) and (restores(code[t]) or frees(code[t])):
+            t += 1
+        if t == k or t >= len(code) or code[t].op not in ("ret", "tailcall"):
+            out.append(code[k])
+            k += 1
+            continue
+        remember = any(c.op not in ("label", "cfi") for c in code[t + 1:])
+        if remember:
+            out.append(Ins("cfi", [".cfi_remember_state"]))
+        for ins in code[k:t]:
+            out.append(ins)
+            if restores(ins):
+                out += [Ins("cfi", [f".cfi_restore {_dwarf(a.r)}"]) for a in ins.args[:-1]]
+            if frees(ins):
+                out.append(Ins("cfi", [".cfi_def_cfa_offset 0"]))
+        out.append(code[t])
+        if remember:
+            out.append(Ins("cfi", [".cfi_restore_state"]))
+        k = t + 1
+    return out
 
 
 def frame(code: list, abi: ABI, nslots: int) -> list:

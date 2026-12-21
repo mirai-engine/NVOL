@@ -9,6 +9,7 @@ Contracts (`pre`) are checked by the interpreter; a backend may assume them.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -194,6 +195,22 @@ def _unpack(hi):
     return f
 
 
+def _wide(c, name):
+    """A 256-bit-only primitive's contract (audit A34): on 128 bits the reference computed
+    something (16 bytes twice, an empty half) the lowerings cannot."""
+    assert c.nbytes == 32, f"{name}: 256-bit vectors only, not {c.nbytes * 8}-bit"
+
+
+def _load_half_bcast(c, p):
+    _wide(c, "load_half_bcast")
+    return tuple(c.mem.read(p, 16)) * 2
+
+
+def _swap_halves(c, a):
+    _wide(c, "swap_halves")
+    return tuple(list(a[16:]) + list(a[:16]))
+
+
 def _lane64(k):
     def f(c, a):
         assert 8 * k + 8 <= len(a), f"lane64_{k} out of range for {len(a)}-byte vector"
@@ -241,9 +258,9 @@ _DEFS += [
     PrimDef("lane64_2", (VEC,), U64, "u64 lane 2 (256-bit only)", _lane64(2)),
     PrimDef("lane64_3", (VEC,), U64, "u64 lane 3 (256-bit only)", _lane64(3)),
     PrimDef("load_half_bcast", (PTR,), VEC, "load 16 bytes into both 128-bit lanes (256-bit only)",
-            lambda c, p: tuple(c.mem.read(p, 16)) * 2, pre="[p, p+16) readable"),
+            _load_half_bcast, pre="[p, p+16) readable"),
     PrimDef("swap_halves", (VEC,), VEC, "swap the two 128-bit lanes (256-bit only)",
-            lambda c, a: tuple(list(a[16:]) + list(a[:16]))),
+            _swap_halves),
     PrimDef("unpacklo8", (VEC, VEC), VEC, "per 128-bit lane interleave of the low 8 bytes (a0 b0 a1 b1 ..)",
             _unpack(False)),
     PrimDef("unpackhi8", (VEC, VEC), VEC, "per 128-bit lane interleave of the high 8 bytes", _unpack(True)),
@@ -278,9 +295,25 @@ _DEFS += [
 
 # phase C's lane primitives: u32/u64 lanes, shifts, rotations, shuffles, constants (nvol/lanes.py)
 _DEFS += __import__("nvol.lanes", fromlist=["prim_defs"]).prim_defs(PrimDef)
+# AES-NI (nvol/aesni.py)
+_DEFS += __import__("nvol.aesni", fromlist=["prim_defs"]).prim_defs(PrimDef)
 # f32 lanes: add, subtract, multiply, one IEEE rounding each (nvol/floats.py)
 _DEFS += __import__("nvol.floats", fromlist=["prim_defs"]).prim_defs(PrimDef)
 # i16 lanes: saturating sums, the Q15 product, pmaddwd (nvol/ints16.py)
 _DEFS += __import__("nvol.ints16", fromlist=["prim_defs"]).prim_defs(PrimDef)
 
-PRIMS = {p.name: p for p in _DEFS}
+def _enforced(p: PrimDef) -> PrimDef:
+    """p with its precondition checked where the reference can check it: a reference that
+    returned a value outside its contract (last_offset64 gave -1 at mask 0, audit A30) let a
+    kernel that breaks the contract pass the interpreter while C is UB."""
+    if p.pre != "mask != 0":
+        return p
+    ref = p.ref
+
+    def checked(c, m, _ref=ref, _name=p.name):
+        assert m != 0, f"{_name}: mask must be non-zero"
+        return _ref(c, m)
+    return dataclasses.replace(p, ref=checked)
+
+
+PRIMS = {p.name: _enforced(p) for p in _DEFS}

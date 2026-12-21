@@ -11,6 +11,7 @@ from .lower import (CC, NEG, Lower, Unsupported, _bit_test, _cmp_width, _const_v
 from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
+from .. import aesni as _aesni
 from .. import floats as _floats
 from .. import ints16 as _ints16
 from .. import lanes as _lanes
@@ -19,7 +20,8 @@ from .. import lanes as _lanes
 VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxor": "pxor", "vsub8": "psubb", "vsubs8": "psubusb",
         "vmin8": "pminub", "vadd64": "paddq", "vshuffle": "pshufb", "unpacklo8": "punpcklbw",
         "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
-        "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq"}
+        "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq",
+        "aes_enc": "aesenc", "aes_enclast": "aesenclast", "aes_dec": "aesdec", "aes_declast": "aesdeclast"}
 VBIN.update(_floats.X86_VBIN)
 VBIN.update(_ints16.X86_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
@@ -31,7 +33,8 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # vector operations whose last source may be a memory operand (VEX: any alignment; legacy SSE:
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
-         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "addps", "subps", "mulps"}
+         "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
+         "aesdeclast", "addps", "subps", "mulps"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 
@@ -231,6 +234,12 @@ class X86Lower(Lower):
             return d
         raise Unsupported(f"{self.f.name}: {t.__name__}")
 
+    def vzeroupper(self) -> None:
+        """vzeroupper zeroes the upper half of every vector register: it clobbers them all, so
+        no 256-bit value can be allocated across it (audit A36; until now only the call, ret or
+        tail call that always follows it kept one from being live there)."""
+        self.emit("vzeroupper", [], clobbers=[PHYS[v] for v in VECS])
+
     def tail_call(self, e) -> bool:
         """`return f(...)` with f out of line, of the same return type, and every argument in a
         register: the epilogue and a jump to f, which returns to our caller (what GCC does at
@@ -253,7 +262,7 @@ class X86Lower(Lower):
             self.emit("movsxd", [Reg(RAX, 64), Mem(base, i, scale=4, w=32)], defs=[RAX], uses=[base, i])
             self.emit("add", [Reg(RAX, 64), Reg(base, 64)], defs=[RAX], uses=[RAX, base])
             if self.vex:
-                self.emit("vzeroupper", [])
+                self.vzeroupper()
             self.emit("tailcall", [Reg(RAX, 64)], uses=uses + [RAX])
             return True
         if not isinstance(e, ir.Call) or not self.mod:
@@ -268,7 +277,7 @@ class X86Lower(Lower):
             self.mov(r, v)
             uses.append(r)
         if self.vex:
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         t = _target(g)
         self.emit("tailcall", [t], uses=uses)
         self.code[-1].hint = "near" if isinstance(t, Lab) else None
@@ -291,7 +300,7 @@ class X86Lower(Lower):
                 m = Mem(RSP, disp=self.abi.shadow + 8 * (i - n), w=64)
                 self.emit("mov", [m, Reg(v, 64)], uses=[v])
         if self.vex:
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         clob = self.abi.caller_saved()
         if self.vex:
             clob = [r for r in clob if r.cls == "g"] + [PHYS[v] for v in VECS]
@@ -489,6 +498,22 @@ class X86Lower(Lower):
             self.mov(d, a, w)
             self.emit("rol" if m.group(1) == "l" else "ror", [Reg(d, w), Imm(k)], defs=[d], uses=[d])
             return d
+        if n == "aes_imc":                  # aesimc x, y (a two-operand op of one source)
+            a = self.gen(e.args[0])
+            d = self.new("v")
+            self.emit(self._v("aesimc"), [Reg(d, 128), Reg(a, 128)], defs=[d], uses=[a])
+            return d
+        if n == "aes_subword":              # movd, pshufd 0, aeskeygenassist 0, movd: SubWord
+            a = self.gen(e.args[0])
+            x = self.new("v")
+            self.emit(self._v("movd"), [Reg(x, 128), Reg(a, 32)], defs=[x], uses=[a])
+            b = self.new("v")
+            self.emit(self._v("pshufd"), [Reg(b, 128), Reg(x, 128), Imm(0)], defs=[b], uses=[x])
+            k = self.new("v")
+            self.emit(self._v("aeskeygenassist"), [Reg(k, 128), Reg(b, 128), Imm(0)], defs=[k], uses=[b])
+            d = self.new()
+            self.emit(self._v("movd"), [Reg(d, 32), Reg(k, 128)], defs=[d], uses=[k])
+            return d
         if n in ("bswap32", "bswap64"):
             w = int(n[5:])
             a = self.gen(e.args[0])
@@ -610,6 +635,9 @@ class X86Lower(Lower):
             a = self.gen(e.args[0])
             b = self.gen(e.args[1])
             return self.vop(VBIN[n], a, b)
+        if n in _aesni.CLMUL:              # pclmulqdq a, b, imm (nvol/aesni.py)
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            return self.vop("pclmulqdq", a, b, imm=_aesni.CLMUL[n], w=128)
         if n in ("bmask64x2", "bmask64x4"):
             # one pmovmskb per vector, each shifted to its byte offset in the block and OR'd
             step = 64 // len(e.args)
@@ -675,6 +703,12 @@ class X86Lower(Lower):
             return self.lanes(e)
         if n in ("vmulhrs16", "vsplat16") or n.startswith("vsra16_"):
             return self.ints16(e)
+        if n == "vmake64x2":                # movq, movq, punpcklqdq
+            lo, hi = self.gen(e.args[0]), self.gen(e.args[1])
+            x, y = self.new("v"), self.new("v")
+            self.emit(self._v("movq"), [Reg(x, 128), Reg(lo, 64)], defs=[x], uses=[lo])
+            self.emit(self._v("movq"), [Reg(y, 128), Reg(hi, 64)], defs=[y], uses=[hi])
+            return self.vop("punpcklqdq", x, y, w=128)
         if n == "skip_set16":
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             self.emit(self._v("pcmpistri"), [Reg(a, 128), Reg(b, 128), Imm(0x10)],
@@ -918,7 +952,7 @@ class X86Lower(Lower):
         self.block(f.body)
         self.place(self.ret_label)
         if self.vex:     # leave the upper halves clean: no AVX-SSE transition in the caller
-            self.emit("vzeroupper", [])
+            self.vzeroupper()
         self.emit("ret", [], uses=[RAX] if f.ret is not ir.VOID else [])
         return _fold_loads(self.code, self.vex)
 
@@ -1238,6 +1272,13 @@ def _frame(code: list, abi: ABI, nslots: int) -> list:
         pro.append(Ins(mv, [Mem(_RSP, disp=vsave_off + 16 * k, w=0), Reg(r, 128)], hint="savexmm"))
     if pro:
         pro.append(Ins("endprolog", []))
+        # audit A35: Win64 version-1 unwind info allows an epilogue to end only in ret or a jmp
+        # to a label or through memory; `jmp rax` after one leaves it undescribed. A tail call
+        # through a function table is only possible from a frameless function
+        if abi.name == "win64" and any(i.op == "tailcall" and isinstance(i.args[0], Reg)
+                                       for i in body):
+            raise NotImplementedError("a Win64 tail call through a register after an epilogue: "
+                                      "the unwind info cannot describe it")
     epi = []
     for k, r in enumerate(vsaved):
         epi.append(Ins(mv, [Reg(r, 128), Mem(_RSP, disp=vsave_off + 16 * k, w=0)]))

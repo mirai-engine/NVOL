@@ -86,19 +86,19 @@ NVOL_API const uint8_t * nvol_find_byteset_pair_mask_raw(const uint8_t *st, cons
 NVOL_API uint32_t nvol_ct_eq(const uint8_t *a, const uint8_t *b, size_t len_);
 /* Zeroes p[0..len) with stores no compiler may remove. */
 NVOL_API void nvol_wipe(uint8_t *p, size_t len_);
-/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0. */
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20. */
 NVOL_API size_t nvol_chacha_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint32_t counter, uint32_t rounds);
-/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0. */
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20. */
 NVOL_API size_t nvol_chacha_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t rounds);
-/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (it wraps: RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0. */
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32. */
 NVOL_API size_t nvol_chacha20_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint32_t counter);
-/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0. */
+/* out[0..len) = msg[0..len) XOR the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, rand_chacha): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
 NVOL_API size_t nvol_chacha20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
-/* out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0. */
+/* out[0..len) = msg[0..len) XOR XChaCha20 (libsodium's crypto_stream_xchacha20: the HChaCha20 subkey of nonce[0..16), then ChaCha20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
 NVOL_API size_t nvol_xchacha20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
 /* out[0..32) = HChaCha20(key[0..32), in16[0..16)): XChaCha20's subkey */
 NVOL_API void nvol_hchacha20(uint8_t *out, const uint8_t *key, const uint8_t *in16);
-/* out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0. */
+/* out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the nonce "LibsodiumDRG" from block 0: libsodium's randombytes_buf_deterministic (len at most 2^38). Returns 0; 1, with nothing written, when len is over 2^38. */
 NVOL_API size_t nvol_random_deterministic(uint8_t *out, size_t len_, const uint8_t *seed);
 /* st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0) */
 NVOL_API void nvol_poly1305_init(uint8_t *st, const uint8_t *key);
@@ -108,11 +108,11 @@ NVOL_API size_t nvol_poly1305_blocks(uint8_t *st, const uint8_t *msg, size_t len
 NVOL_API void nvol_poly1305_finish(uint8_t *out, uint8_t *st, const uint8_t *msg, size_t len_);
 /* out[0..16) = Poly1305(key[0..32), msg[0..len)): RFC 8439 2.5, libsodium's crypto_onetimeauth_poly1305. Returns 0. */
 NVOL_API size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key);
-/* c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0. */
+/* c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit). */
 NVOL_API size_t nvol_chacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
-/* When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce. */
+/* When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce. */
 NVOL_API uint32_t nvol_chacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
-/* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 12-byte nonce. */
+/* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce. */
 NVOL_API uint32_t nvol_chacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 /* c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_xchacha20poly1305_ietf_encrypt_detached): 32-byte key, 24-byte nonce. Returns 0. */
 NVOL_API size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
@@ -120,6 +120,94 @@ NVOL_API size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, c
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_xchacha20_poly1305_ietf_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20. */
+NVOL_API size_t nvol_salsa_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter, uint32_t rounds);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 12 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa2012_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, 8 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_salsa208_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..len) = msg[0..len) XOR XSalsa20 (libsodium's crypto_stream_xsalsa20: the HSalsa20 subkey of nonce[0..16), then Salsa20 with nonce[16..24)): 32-byte key, 24-byte nonce, 64-bit block counter, 20 rounds. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64. */
+NVOL_API size_t nvol_xsalsa20_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *key, const uint8_t *nonce, uint64_t counter);
+/* out[0..32) = HSalsa20(key[0..32), in16[0..16)): XSalsa20's subkey (libsodium's crypto_core_hsalsa20 with the default constant) */
+NVOL_API void nvol_hsalsa20(uint8_t *out, const uint8_t *key, const uint8_t *in16);
+/* c[0..mlen) = m XOR XSalsa20 from byte 32, tag[0..16) = the Poly1305 tag of c under the stream's first 32 bytes (NaCl's crypto_secretbox, libsodium's crypto_secretbox_detached): 32-byte key, 24-byte nonce. Returns 0. */
+NVOL_API size_t nvol_secretbox_detached(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *nonce, const uint8_t *key);
+/* When tag[0..16) is c's tag under the key and nonce: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_secretbox_open_detached (which returns -1 where this returns 1); 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_secretbox_open_detached(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
+/* 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce. */
+NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
+/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+NVOL_API uint32_t nvol_aes_available(void);
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key);
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key);
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr);
+/* st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_init(uint8_t *st, const uint8_t *key);
+/* AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes128gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API uint32_t nvol_aes128gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_init(uint8_t *st, const uint8_t *key);
+/* AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API size_t nvol_aes256gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+NVOL_API uint32_t nvol_aes256gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
+/* st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_init(uint8_t *st, const uint8_t *key);
+/* XTS-AES-128 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* XTS-AES-128 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes128xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes128xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* st[0..768) = the XTS-AES-256 state of key[0..64) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_init(uint8_t *st, const uint8_t *key);
+/* XTS-AES-256 encryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_encrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* XTS-AES-256 decryption (IEEE 1619) of the data unit inp[0..len) into out (which may be inp) with the 16-byte tweak value, under the state of nvol_aes256xts_init. Returns 0; 1, with nothing written, for len under 16 or past 2^24 (2^20 blocks); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aes256xts_decrypt(uint8_t *out, const uint8_t *inp, size_t len_, const uint8_t *tweak, const uint8_t *st);
+/* AEGIS128L (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 16-byte key and 16-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis128l_encrypt(uint8_t *c, uint8_t *tag, uint32_t taglen, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* AEGIS128L: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis128l_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, uint32_t taglen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* AEGIS256 (draft-irtf-cfrg-aegis-aead): c[0..mlen) = m encrypted, tag[0..taglen) its tag (taglen 16 or 32) over ad[0..adlen), under the 32-byte key and 32-byte nonce. Returns 0; 1, with nothing written, for another taglen; 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis256_encrypt(uint8_t *c, uint8_t *tag, uint32_t taglen, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* AEGIS256: m[0..clen) = c decrypted when tag[0..taglen) (16 or 32) is its tag over ad[0..adlen). Returns 0; 1, m all zeros, when it is not (or for another taglen); 2, with nothing written, when the CPU has no AES-NI. */
+NVOL_API size_t nvol_aegis256_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, uint32_t taglen, const uint8_t *ad, size_t adlen, const uint8_t *nonce, const uint8_t *key);
+/* st[0..2176) = a BLAKE3 hasher in the hash mode. Returns 0. */
+NVOL_API uint32_t nvol_blake3_init(uint8_t *st);
+/* st[0..2176) = a BLAKE3 hasher in the keyed_hash mode, key[0..32). Returns 0. */
+NVOL_API uint32_t nvol_blake3_init_keyed(uint8_t *st, const uint8_t *key);
+/* Hashes inp[0..len) into the BLAKE3 hasher st (any lengths, any number of calls). Returns 0. */
+NVOL_API uint32_t nvol_blake3_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE3 output of everything hashed into st (the root's extendable output, from its first byte). The state is consumed: init it again before reuse. Returns 0. */
+NVOL_API uint32_t nvol_blake3_finalize(uint8_t *st, uint8_t *out, size_t outlen);
+/* st[0..2176) = a BLAKE3 hasher in the derive_key mode: the context string ctx[0..ctxlen) is hashed first (its 32-byte hash is the key); the key material then goes through nvol_blake3_update. Returns 0. */
+NVOL_API uint32_t nvol_blake3_init_derive_key(uint8_t *st, const uint8_t *ctx, size_t ctxlen);
+/* st[0..256) = a BLAKE2B state for an outlen-byte digest (1-64) under key[0..keylen) (0-64 bytes). Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2b_init(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen);
+/* st[0..256) = a BLAKE2B state for an outlen-byte digest (1-64) under key[0..keylen) (0-64 bytes), with the 16-byte salt and personalization. Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2b_init_salt_personal(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen, const uint8_t *salt, const uint8_t *personal);
+/* Hashes inp[0..len) into the BLAKE2B state st. Returns 0. */
+NVOL_API uint32_t nvol_blake2b_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE2B digest of everything hashed into st (outlen as given to init). The state is consumed. Returns 0. */
+NVOL_API uint32_t nvol_blake2b_final(uint8_t *st, uint8_t *out);
+/* st[0..256) = a BLAKE2S state for an outlen-byte digest (1-32) under key[0..keylen) (0-32 bytes). Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2s_init(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen);
+/* st[0..256) = a BLAKE2S state for an outlen-byte digest (1-32) under key[0..keylen) (0-32 bytes), with the 8-byte salt and personalization. Returns 0; 1, with nothing written, for a length out of range. */
+NVOL_API uint32_t nvol_blake2s_init_salt_personal(uint8_t *st, size_t outlen, const uint8_t *key, size_t keylen, const uint8_t *salt, const uint8_t *personal);
+/* Hashes inp[0..len) into the BLAKE2S state st. Returns 0. */
+NVOL_API uint32_t nvol_blake2s_update(uint8_t *st, const uint8_t *inp, size_t len_);
+/* out[0..outlen) = the BLAKE2S digest of everything hashed into st (outlen as given to init). The state is consumed. Returns 0. */
+NVOL_API uint32_t nvol_blake2s_final(uint8_t *st, uint8_t *out);
 /* count complex f32 transforms of size m at once, in place, in the planar batch layout (per element: count real parts, then count imaginary parts); bit for bit mirai's scalar fft_complex of each. count a multiple of 8; reverse m u32; twiddle m/2 complex f32; inverse 0 forward (sign -1) or 1 inverse. Returns 0. */
 NVOL_API size_t nvol_fft_complex_batch(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
 /* out[y][x] = sum over dy then dx of taps[dy][dx] * src[y+dy][x+dx] (13x13, f32, from +0 in that order): bit for bit the scalar loop. src (w+12) x (h+12), taps 169, out w x h, row-major; w a multiple of 8. Returns 0. */

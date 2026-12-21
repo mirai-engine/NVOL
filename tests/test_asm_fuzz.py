@@ -125,6 +125,17 @@ class Gen:
             m *= 2
         return ir.Bin("and", self.expr(USIZE, 2), ir.Const(m - 1, USIZE), USIZE)
 
+    def keep(self, v, value) -> None:
+        """A variable that holds a call's result is read (stored to out): IR refuses an unread
+        one, since dropping it would drop the call and its effects (audit A27)."""
+        if self.out is None or not ir._calls(value):
+            return
+        if v.ty is BOOL:
+            with self.b.if_(v):
+                self.b.store8(self.out + self.index(BUF - 1), 1)
+        else:
+            self.b.store64(self.out + self.index(BUF - 8), v if v.ty is U64 else v.cast(U64))
+
     # ---------------------------------------------------------------- statements
     def block(self, n, d, ret):
         for _ in range(n):
@@ -135,13 +146,17 @@ class Gen:
         k = r.randrange(10)
         if k <= 2:
             ty = r.choice(INTS + [BOOL])
-            self.bind(b.let("v", self.expr(ty, 3), ty), False)
+            e = self.expr(ty, 3)
+            self.keep(self.bind(b.let("v", e, ty), False), e)
         elif k == 3:
             ty = r.choice(INTS)
-            self.bind(b.var("m", self.expr(ty, 2), ty), True)
+            e = self.expr(ty, 2)
+            self.keep(self.bind(b.var("m", e, ty), True), e)
         elif k == 4 and self.visible(mutable=True):
             v = r.choice(self.visible(mutable=True))
-            b.set(v, self.expr(v.ty, 3))
+            e = self.expr(v.ty, 3)
+            b.set(v, e)
+            self.keep(v, e)
         elif k == 5 and d > 0:
             with b.if_(self.expr(BOOL, 3)):
                 self.scopes.append([])
@@ -177,7 +192,8 @@ class Gen:
             b.store64(self.out + self.index(BUF - 8), self.expr(U64, 3))
         else:
             ty = r.choice(INTS)
-            self.bind(b.let("w", self.expr(ty, 4), ty), False)
+            e = self.expr(ty, 4)
+            self.keep(self.bind(b.let("w", e, ty), False), e)
 
 
 def _helper(rng, name, params, ret, noinline, assign):
@@ -253,16 +269,14 @@ MODULE = _module()
 MAINS = [f.name for f in MODULE.functions if f.public]
 
 
+# the assemblers and compiler of test_asm: every syntax of this ABI natively, and A64 (AAPCS64)
+# under QEMU with NVOL_ARCH=aarch64 (harness/asm/run-a64.sh; audit A26)
+tools = test_asm.tools
+
+
 @pytest.fixture(scope="module")
-def fuzzlib(tmp_path_factory):
-    from conftest import _cc
-    import shutil
-    if not shutil.which("nasm"):
-        pytest.skip("no nasm")
-    cc = _cc()
-    if not cc:
-        pytest.skip("no C compiler")
-    return test_asm._build(tmp_path_factory.mktemp("fuzz"), "z", MODULE.functions, cc, MODULE)
+def fuzzlib(tools, tmp_path_factory):
+    return test_asm._build(tmp_path_factory.mktemp("fuzz"), "z", MODULE.functions, tools, MODULE)
 
 
 @pytest.mark.parametrize("name", MAINS)

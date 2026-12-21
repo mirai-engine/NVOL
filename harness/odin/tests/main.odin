@@ -6,6 +6,7 @@
 // SSE2 core; the other families need SSSE3 there).
 package tests
 
+import "base:intrinsics"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -273,6 +274,26 @@ byteset_tests :: proc() {
 		check(pos(nvol.nvol_find_byteset_pair_raw(&pst[0], a, e), a) == w2, "byteset pair", s1[:], s2[:], i1, i2, ln)
 		check(pos(nvol.nvol_find_not_byteset_raw(&cls[0], na, ne), na) == wn, "byteset not", s1[:], ln, off)
 
+		// pair_mask (ugrep's entry point) and the visitor kernel, Odin's ^Visitor (audit A24)
+		mout: [16]u8
+		mb := nvol.nvol_find_byteset_pair_mask_raw(&pst[0], a, e, &mout[0])
+		if w2 < 0 {
+			check(mb == nil, "byteset pair_mask none", s1[:], s2[:], ln)
+		} else {
+			m := intrinsics.unaligned_load((^u64)(&mout[0]))
+			low := int(intrinsics.count_trailing_zeros(m))
+			when ODIN_ARCH == .arm64 { low /= 4 }
+			check(mb != nil && m != 0 && pos(mb, a) + low == w2, "byteset pair_mask", s1[:], s2[:], i1, i2, ln)
+		}
+		vis := Vis_Count{a = a}
+		v := nvol.Visitor{visit = vis_count, ctx = &vis}
+		vr := nvol.nvol_find_byteset_pair_visit_raw(&pst[0], a, e, &v)
+		wcount, wsum := 0, 0
+		for p in 0..<max(ln - max(i1, i2), 0) {
+			if has(s1[:], hay[p + i1]) && has(s2[:], hay[p + i2]) { wcount += 1; wsum += p }
+		}
+		check(vr == nil && vis.n == wcount && vis.sum == wsum, "byteset visit", s1[:], s2[:], i1, i2, ln, vis.n, wcount)
+
 		// copy-until: exact prefix, return at the first member (or end), guard bytes untouched
 		doff := below(&rng, 32)
 		for &b in dst { b = 0xAB }
@@ -284,6 +305,21 @@ byteset_tests :: proc() {
 		for i in doff + ln..<len(dst) { if dst[i] != 0xAB { ok = false } }
 		check(ok, "byteset copy_until", s1[:], ln, off, doff)
 	}
+}
+
+// the visitor's candidates, counted and summed (position from the haystack start)
+Vis_Count :: struct { a: [^]u8, n, sum: int }
+vis_count :: proc "contextless" (ctx: rawptr, chunk: [^]u8, mask: u64) -> bool {
+	v := (^Vis_Count)(ctx)
+	m := mask
+	for m != 0 {
+		i := int(intrinsics.count_trailing_zeros(m))
+		when ODIN_ARCH == .arm64 { i /= 4 }
+		v.n += 1
+		v.sum += int(uintptr(chunk) - uintptr(v.a)) + i
+		m &= m - 1
+	}
+	return false
 }
 
 // ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
@@ -374,6 +410,71 @@ chacha_tests :: proc() {
 	check(string(ks[:8]) == string(a11[:]), "chacha20 RFC 8439 A.1 #1")
 }
 
+// ---- Salsa20: a plain reference from the Salsa20 specification (sections 3-10) and NaCl's
+// HSalsa20
+ref_salsa_rounds :: proc(s: [16]u32, rounds: int) -> (x: [16]u32) {
+	x = s
+	qr :: proc(x: ^[16]u32, a, b, c, d: int) {
+		x[b] ~= rotl(x[a] + x[d], 7)
+		x[c] ~= rotl(x[b] + x[a], 9)
+		x[d] ~= rotl(x[c] + x[b], 13)
+		x[a] ~= rotl(x[d] + x[c], 18)
+	}
+	for _ in 0..<rounds / 2 {
+		qr(&x, 0, 4, 8, 12); qr(&x, 5, 9, 13, 1); qr(&x, 10, 14, 2, 6); qr(&x, 15, 3, 7, 11)
+		qr(&x, 0, 1, 2, 3); qr(&x, 5, 6, 7, 4); qr(&x, 10, 11, 8, 9); qr(&x, 15, 12, 13, 14)
+	}
+	return
+}
+ref_salsa_state :: proc(k: [8]u32, n0, n1, n2, n3: u32) -> [16]u32 {
+	return {SIGMA[0], k[0], k[1], k[2], k[3], SIGMA[1], n0, n1, n2, n3, SIGMA[2], k[4], k[5], k[6], k[7], SIGMA[3]}
+}
+// out = msg XOR the Salsa20 stream of key words k, nonce words n0, n1 and the 64-bit counter c
+ref_salsa_xor :: proc(out, msg: []u8, k: [8]u32, n0, n1: u32, c: u64, rounds: int) {
+	c := c
+	for at := 0; at < len(msg); at += 64 {
+		s := ref_salsa_state(k, n0, n1, u32(c), u32(c >> 32))
+		x := ref_salsa_rounds(s, rounds)
+		for j in 0..<min(64, len(msg) - at) {
+			out[at + j] = msg[at + j] ~ u8((x[j / 4] + s[j / 4]) >> (8 * u32(j % 4)))
+		}
+		c += 1
+	}
+}
+ref_hsalsa :: proc(k: [8]u32, n: []u8) -> (sub: [8]u32) {
+	x := ref_salsa_rounds(ref_salsa_state(k, word(n, 0), word(n, 1), word(n, 2), word(n, 3)), 20)
+	return {x[0], x[5], x[10], x[15], x[6], x[7], x[8], x[9]}
+}
+
+salsa_tests :: proc() {
+	rng := Rng{0x9E3779B97F4A7C15}
+	key, nonce: [32]u8
+	msg, want, got: [2100]u8
+	keyw :: proc(key: []u8) -> (k: [8]u32) { for i in 0..<8 { k[i] = word(key, i) }; return }
+	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049}) {
+		for r in ([]int{8, 12, 20}) {
+			for &b in key { b = u8(next(&rng)) }
+			for &b in nonce { b = u8(next(&rng)) }
+			for i in 0..<n { msg[i] = u8(next(&rng)) }
+			k := keyw(key[:])
+			c64 := u64(1) << 32 - u64(1 + next(&rng) % 9)     // crosses 2^32: the carry
+			ref_salsa_xor(want[:n], msg[:n], k, word(nonce[:], 0), word(nonce[:], 1), c64, r)
+			nvol.nvol_salsa_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64, u32(r))
+			check(string(got[:n]) == string(want[:n]), "salsa_xor", n, r)
+			if r != 20 { continue }
+			nvol.nvol_salsa20_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64)
+			check(string(got[:n]) == string(want[:n]), "salsa20_xor", n)
+			sub := ref_hsalsa(k, nonce[:16])
+			ref_salsa_xor(want[:n], msg[:n], sub, word(nonce[:], 4), word(nonce[:], 5), c64, 20)
+			nvol.nvol_xsalsa20_xor(&got[0], &msg[0], uint(n), &key[0], &nonce[0], c64)
+			check(string(got[:n]) == string(want[:n]), "xsalsa20_xor", n)
+			hs: [32]u8
+			nvol.nvol_hsalsa20(&hs[0], &key[0], &nonce[0])
+			for i in 0..<8 { check(word(hs[:], i) == sub[i], "hsalsa20", i) }
+		}
+	}
+}
+
 // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
 ref_poly1305 :: proc(key, msg: []u8) -> (tag: [16]u8) {
 	M :: u64(0x3ffffff)
@@ -453,13 +554,21 @@ main :: proc() {
 	for r in 0..<rounds {
 		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) }
 		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
-		if r == 3 {                             // SSE2 alone: only ChaCha has a core for it (Teddy needs SSSE3)
+		if r == 3 {                             // SSE2 alone: only ChaCha and Salsa20 have a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 			fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
 			conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
 			fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
+			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+			blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
+			blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
+			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 			continue
 		}
 		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
@@ -468,15 +577,303 @@ main :: proc() {
 		teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0)
 		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
 		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
+		salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
 		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
 		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
 		fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
 		conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
 		fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
+		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+		aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+		blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
+		blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
+		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }
 	fmt.println("all Odin tests passed")
+}
+
+// ---- XSalsa20-Poly1305 (NaCl's secretbox) from the Salsa20 and Poly1305 references above
+secretbox_tests :: proc() {
+	rng := Rng{0x0123456789ABCDEF}
+	key, nonce: [32]u8
+	m, pad, s, c, d: [2100]u8
+	keyw :: proc(key: []u8) -> (k: [8]u32) { for i in 0..<8 { k[i] = word(key, i) }; return }
+	for n in ([]int{0, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049}) {
+		for &b in key { b = u8(next(&rng)) }
+		for &b in nonce { b = u8(next(&rng)) }
+		for i in 0..<n { m[i] = u8(next(&rng)) }
+		sub := ref_hsalsa(keyw(key[:]), nonce[:16])
+		for i in 0..<32 { pad[i] = 0 }
+		for i in 0..<n { pad[32 + i] = m[i] }
+		ref_salsa_xor(s[:32 + n], pad[:32 + n], sub, word(nonce[:], 4), word(nonce[:], 5), 0, 20)
+		otk: [32]u8
+		zero32: [32]u8
+		ref_salsa_xor(otk[:], zero32[:], sub, word(nonce[:], 4), word(nonce[:], 5), 0, 20)
+		wtag := ref_poly1305(otk[:], s[32:32 + n])
+		tag: [16]u8
+		nvol.nvol_secretbox_detached(&c[0], &tag[0], &m[0], uint(n), &nonce[0], &key[0])
+		check(string(c[:n]) == string(s[32:32 + n]) && tag == wtag, "secretbox_detached", n)
+		check(nvol.nvol_secretbox_verify(&tag[0], &c[0], uint(n), &nonce[0], &key[0]) == 1, "secretbox_verify", n)
+		check(nvol.nvol_secretbox_open_detached(&d[0], &c[0], &tag[0], uint(n), &nonce[0], &key[0]) == 0, "secretbox_open", n)
+		check(string(d[:n]) == string(m[:n]), "secretbox_open plaintext", n)
+		tag[3] ~= 0x10
+		check(nvol.nvol_secretbox_verify(&tag[0], &c[0], uint(n), &nonce[0], &key[0]) == 0, "secretbox_verify bad", n)
+		check(nvol.nvol_secretbox_open_detached(&d[0], &c[0], &tag[0], uint(n), &nonce[0], &key[0]) == 1, "secretbox_open bad", n)
+		for i in 0..<n { check(d[i] == 0, "secretbox_open bad left plaintext", n) }
+	}
+}
+
+// ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
+// blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+hx :: proc(s: string, out: []u8) {
+	nib :: proc(c: u8) -> u8 { return c - '0' if c <= '9' else c - 'a' + 10 }
+	for i in 0..<len(s) / 2 { out[i] = nib(s[2 * i]) << 4 | nib(s[2 * i + 1]) }
+}
+
+aes_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"}
+	WANT := [2]string{"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"}
+	CTRS := [2]string{"f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "fffffffffffffffffffffffffffffff5"}
+	for ki in 0..<2 {
+		key: [32]u8
+		pt, want: [64]u8
+		rk: [240]u8
+		hx(KEYS[ki], key[:])
+		hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710", pt[:])
+		hx(WANT[ki], want[:])
+		rounds := u32(10 + 4 * ki)
+		e := nvol.nvol_aes128_expand(&rk[0], &key[0]) if ki == 0 else nvol.nvol_aes256_expand(&rk[0], &key[0])
+		for cs in CTRS {
+			ctr: [16]u8
+			hx(cs, ctr[:])
+			out, zero, ks: [300]u8
+			r := nvol.nvol_aes_ctr_xor(&out[0], &pt[0], 64, &rk[0], rounds, &ctr[0])
+			if avail == 0 {
+				check(e == 2 && r == 2, "aes unavailable", ki)
+				for b in out { check(b == 0, "aes unavailable wrote", ki) }
+				continue
+			}
+			check(e == 0 && r == 0, "aes", ki)
+			if ctr[0] == 0xf0 { check(string(out[:64]) == string(want[:]), "aes ctr known answer", ki) }
+			nvol.nvol_aes_ctr_xor(&ks[0], &zero[0], 300, &rk[0], rounds, &ctr[0])
+			c0: u128 = 0
+			for b in ctr { c0 = c0 << 8 | u128(b) }
+			for j in 0..<19 {
+				cj: [16]u8
+				v := c0 + u128(j)
+				for i in 0..<16 { cj[15 - i] = u8(v >> uint(8 * i)) }
+				one: [16]u8
+				n := min(16, 300 - 16 * j)
+				nvol.nvol_aes_ctr_xor(&one[0], &zero[0], uint(n), &rk[0], rounds, &cj[0])
+				check(string(ks[16 * j:16 * j + n]) == string(one[:n]), "aes key stream block", j)
+			}
+		}
+	}
+}
+
+// ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
+// step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without AES-NI
+gcm_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"}
+	WANT_C := [2]string{"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}
+	WANT_T := [2]string{"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"}
+	LONG_T := [2]string{"25d0a1498e9e98324da6a3af7c96553a", "e5d440fa9e82567672190651043bc24d"}
+	for ki in 0..<2 {
+		key: [32]u8
+		st: [512]u8
+		m, c, d, wc: [60]u8
+		ad: [20]u8
+		iv: [12]u8
+		tag, wt: [16]u8
+		hx(KEYS[ki], key[:])
+		hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", m[:])
+		hx("feedfacedeadbeeffeedfacedeadbeefabaddad2", ad[:])
+		hx("cafebabefacedbaddecaf888", iv[:])
+		hx(WANT_C[ki], wc[:])
+		hx(WANT_T[ki], wt[:])
+		e := nvol.nvol_aes128gcm_init(&st[0], &key[0]) if ki == 0 else nvol.nvol_aes256gcm_init(&st[0], &key[0])
+		seal := nvol.nvol_aes128gcm_encrypt if ki == 0 else nvol.nvol_aes256gcm_encrypt
+		open := nvol.nvol_aes128gcm_decrypt if ki == 0 else nvol.nvol_aes256gcm_decrypt
+		r := seal(&c[0], &tag[0], &m[0], 60, &ad[0], 20, &iv[0], &st[0])
+		if avail == 0 {
+			check(e == 2 && r == 2, "aes-gcm unavailable", ki)
+			for b in c { check(b == 0, "aes-gcm unavailable wrote", ki) }
+			continue
+		}
+		check(e == 0 && r == 0 && c == wc && tag == wt, "aes-gcm known answer", ki)
+		for &b in d { b = 0x55 }
+		check(open(&d[0], &c[0], 60, &tag[0], &ad[0], 20, &iv[0], &st[0]) == 0 && d == m, "aes-gcm open", ki)
+		tag[5] ~= 4
+		check(open(&d[0], &c[0], 60, &tag[0], &ad[0], 20, &iv[0], &st[0]) == 1, "aes-gcm open bad", ki)
+		for b in d { check(b == 0, "aes-gcm open bad left plaintext", ki) }
+		lm, lc: [300]u8
+		la: [20]u8
+		for i in 0..<300 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<20 { la[i] = u8(i * 5 + 1) }
+		for i in 0..<12 { iv[i] = u8(i) }
+		for i in 0..<32 { key[i] = u8(i) }
+		if ki == 0 { _ = nvol.nvol_aes128gcm_init(&st[0], &key[0]) } else { _ = nvol.nvol_aes256gcm_init(&st[0], &key[0]) }
+		hx(LONG_T[ki], wt[:])
+		check(seal(&lc[0], &tag[0], &lm[0], 300, &la[0], 20, &iv[0], &st[0]) == 0 && tag == wt, "aes-gcm 300 bytes", ki)
+	}
+}
+
+// ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the 8-block
+// step and ciphertext stealing (the oracle's), each back again; 2 without AES-NI
+xts_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}
+	TWS := [2]string{"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"}
+	PTS := [2]string{"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}
+	CTS := [2]string{"778ae8b43cb98d5a825081d5be471c63", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db"}
+	LONG := [2]string{"1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1"}
+	for ki in 0..<2 {
+		key: [64]u8
+		st: [768]u8
+		tw: [16]u8
+		m, c, d, want: [32]u8
+		n := 16 if ki == 0 else 32
+		hx(KEYS[ki], key[:])
+		hx(TWS[ki], tw[:])
+		hx(PTS[ki], m[:])
+		hx(CTS[ki], want[:])
+		init := nvol.nvol_aes128xts_init if ki == 0 else nvol.nvol_aes256xts_init
+		enc := nvol.nvol_aes128xts_encrypt if ki == 0 else nvol.nvol_aes256xts_encrypt
+		dec := nvol.nvol_aes128xts_decrypt if ki == 0 else nvol.nvol_aes256xts_decrypt
+		e := init(&st[0], &key[0])
+		r := enc(&c[0], &m[0], uint(n), &tw[0], &st[0])
+		if avail == 0 {
+			check(e == 2 && r == 2, "aes-xts unavailable", ki)
+			for b in c { check(b == 0, "aes-xts unavailable wrote", ki) }
+			continue
+		}
+		check(e == 0 && r == 0 && string(c[:n]) == string(want[:n]), "aes-xts known answer", ki)
+		check(dec(&d[0], &c[0], uint(n), &tw[0], &st[0]) == 0 && string(d[:n]) == string(m[:n]), "aes-xts decrypt", ki)
+		lm, lc, ld, lw: [150]u8
+		for i in 0..<150 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<64 { key[i] = u8(i * 11 + 5) }
+		for i in 0..<16 { tw[i] = u8(i) }
+		_ = init(&st[0], &key[0])
+		hx(LONG[ki], lw[:])
+		check(enc(&lc[0], &lm[0], 150, &tw[0], &st[0]) == 0 && lc == lw, "aes-xts 150 bytes", ki)
+		check(dec(&ld[0], &lc[0], 150, &tw[0], &st[0]) == 0 && ld == lm, "aes-xts 150 bytes back", ki)
+	}
+}
+
+// ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes with
+// the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2 without AES-NI
+aegis_tests :: proc() {
+	avail := nvol.nvol_aes_available()
+	KEYS := [2]string{"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"}
+	NONCES := [2]string{"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"}
+	CTS := [2]string{"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"}
+	T16 := [2]string{"7542a745733014f9474417b337399507", "ab8a7d53fd0e98d727accca94925e128"}
+	T32 := [2]string{"b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734"}
+	LONG := [2]string{"16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0"}
+	for ai in 0..<2 {
+		key, nonce: [32]u8
+		ad: [42]u8
+		m, c, d, want: [40]u8
+		hx(KEYS[ai], key[:])
+		hx(NONCES[ai], nonce[:])
+		hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829", ad[:])
+		hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637", m[:])
+		hx(CTS[ai], want[:])
+		seal := nvol.nvol_aegis128l_encrypt if ai == 0 else nvol.nvol_aegis256_encrypt
+		open := nvol.nvol_aegis128l_decrypt if ai == 0 else nvol.nvol_aegis256_decrypt
+		for tl in ([]u32{16, 32}) {
+			tag, wt: [32]u8
+			hx(T16[ai] if tl == 16 else T32[ai], wt[:])
+			r := seal(&c[0], &tag[0], tl, &m[0], 40, &ad[0], 42, &nonce[0], &key[0])
+			if avail == 0 {
+				check(r == 2, "aegis unavailable", ai)
+				for b in c { check(b == 0, "aegis unavailable wrote", ai) }
+				continue
+			}
+			check(r == 0 && c == want && tag == wt, "aegis known answer", ai)
+			for &b in d { b = 0x55 }
+			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 0 && d == m, "aegis open", ai)
+			tag[3] ~= 8
+			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 1, "aegis open bad", ai)
+			for b in d { check(b == 0, "aegis open bad left plaintext", ai) }
+		}
+		if avail == 0 { continue }
+		lm, lc: [150]u8
+		la: [20]u8
+		lt, lw: [32]u8
+		for i in 0..<150 { lm[i] = u8(i * 7 + 3) }
+		for i in 0..<20 { la[i] = u8(i * 5 + 1) }
+		for i in 0..<32 { key[i] = u8(i * 11 + 5); nonce[i] = u8(i) }
+		hx(LONG[ai], lw[:])
+		check(seal(&lc[0], &lt[0], 32, &lm[0], 150, &la[0], 20, &nonce[0], &key[0]) == 0 && lt == lw, "aegis 150 bytes", ai)
+	}
+}
+
+// ---- BLAKE3: test_vectors.json's lengths 0, 1025 and 31744 in the three modes (the first 32
+// bytes), whole and fed 100 bytes at a time
+blake3_tests :: proc() {
+	NS := [3]int{0, 1025, 31744}
+	WANT := [3][3]string{{"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47"}, {"92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419"}, {"2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e"}}
+	kb: [32]u8
+	cb: [64]u8
+	copy(kb[:], "whats the Elvish word for friend")
+	ctxlen := copy(cb[:], "BLAKE3 2019-12-27 16:29:52 test vectors context")
+	data: [31744]u8
+	for i in 0..<len(data) { data[i] = u8(i % 251) }
+	st: [2176]u8
+	for n, vi in NS {
+		for mode in 0..<3 {
+			for step in ([]int{n, 100}) {
+				switch mode {
+				case 0: _ = nvol.nvol_blake3_init(&st[0])
+				case 1: _ = nvol.nvol_blake3_init_keyed(&st[0], &kb[0])
+				case: _ = nvol.nvol_blake3_init_derive_key(&st[0], &cb[0], uint(ctxlen))
+				}
+				for at := 0; at < n; at += max(step, 1) {
+					_ = nvol.nvol_blake3_update(&st[0], &data[at], uint(min(max(step, 1), n - at)))
+				}
+				out, want: [32]u8
+				_ = nvol.nvol_blake3_finalize(&st[0], &out[0], 32)
+				hx(WANT[mode][vi], want[:])
+				check(out == want, "blake3", n, mode, step)
+			}
+		}
+	}
+}
+
+// ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the longest
+// key), whole and fed 7 bytes at a time
+blake2_tests :: proc() {
+	data, key: [255]u8
+	for i in 0..<255 { data[i] = u8(i); key[i] = u8(i) }
+	WANT := [2][2]string{{"786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"}, {"69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd"}}
+	for big in 0..<2 {
+		half := 64 if big == 0 else 32
+		for keyed in 0..<2 {
+			n, kl := 255 * keyed, half * keyed
+			for step in ([]int{max(n, 1), 7}) {
+				st: [256]u8
+				out, want: [64]u8
+				if big == 0 {
+					_ = nvol.nvol_blake2b_init(&st[0], uint(half), &key[0], uint(kl))
+					for at := 0; at < n; at += step { _ = nvol.nvol_blake2b_update(&st[0], &data[at], uint(min(step, n - at))) }
+					_ = nvol.nvol_blake2b_final(&st[0], &out[0])
+				} else {
+					_ = nvol.nvol_blake2s_init(&st[0], uint(half), &key[0], uint(kl))
+					for at := 0; at < n; at += step { _ = nvol.nvol_blake2s_update(&st[0], &data[at], uint(min(step, n - at))) }
+					_ = nvol.nvol_blake2s_final(&st[0], &out[0])
+				}
+				hx(WANT[big][keyed], want[:])
+				check(out == want, "blake2", big, n, step)
+			}
+		}
+	}
 }
 
 // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20

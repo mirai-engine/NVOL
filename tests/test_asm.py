@@ -35,6 +35,7 @@ import asm_abi_stub
 import test_prims
 from conftest import _cc
 from nvol import ir
+from nvol import oracle_crypto as oc
 from nvol.asm import SYNTAX_EXT, asm_module, library
 from nvol.asm.masm import find_ml64
 from nvol.interp import UB, Interpreter, Memory
@@ -56,6 +57,10 @@ CPU_C = "int prims_cpu_has(const char *isa) { (void)isa; return 1; }\n" if A64 e
 int nvol_cpu_avx2(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 int nvol_cpu_ssse3(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 int nvol_cpu_sse42(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+int nvol_cpu_aes(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 int nvol_cpu_avx2_pclmul(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -67,6 +72,11 @@ CT = {ir.U8: ctypes.c_uint8, ir.U32: ctypes.c_uint32, ir.U64: ctypes.c_uint64,
       ir.MPTR: ctypes.c_void_p}
 
 
+# Functions test_asm does not generate cases for, on purpose; any other one it cannot
+# generate is a failure (test_every_function_tested), not a silent drop (audit A9).
+UNTESTED = set()
+
+
 def _tested(f) -> bool:
     try:
         _gen(random.Random(0), f.name, 8)
@@ -75,33 +85,17 @@ def _tested(f) -> bool:
         return False
 
 
-# the NEON primitives (NEON is the baseline of aarch64: every one runs)
-NEON_VEC = ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshuffle", "shin1", "shin2",
-            "shin3", "sad0", "vadd64", "vnib_hi", "msb_lanes"]
-NEON_SCALAR = ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1", "hsum64"]
+def test_every_function_tested():
+    missing = sorted(f.name for f in MOD.functions if not _tested(f) and f.name not in UNTESTED)
+    assert not missing, missing
 
 
-def _neon_prims():
-    mod = ir.Module("prims")
-    mod.functions += [test_prims._fn_vec("neon", n) for n in NEON_VEC]
-    mod.functions += [test_prims._fn_scalar("neon", n) for n in NEON_SCALAR]
-    mod.functions.append(test_prims._fn_block("neon", "bmask64x4"))
-    mod.functions.append(test_prims._fn_u64("neon", "popcnt64"))
-    mod.functions.append(test_prims._fn_store32("neon"))
-    mod.functions.append(test_prims._fn_prefix_xor("neon"))
-    mod.functions += test_prims._lane_functions("neon")
-    mod.functions += [test_prims._fn_vec("neon", n) for n in test_prims.FLOAT_PRIMS]
-    mod.functions.append(test_prims._fn_fused("neon"))
-    mod.functions += [test_prims._fn_vec("neon", n) for n in test_prims.INT16_VEC]
-    mod.functions.append(test_prims._fn_splat16("neon"))
-    return mod
+PRIMS = test_prims.neon_module() if A64 else test_prims._module()
 
 
-PRIMS = _neon_prims() if A64 else test_prims._module()
-
-
-SYNTAXES = ["gas"] if A64 else ["nasm"] + (["masm"] if ABI == "win64" and find_ml64() else []) + \
-    (["gas"] if shutil.which("as") else [])
+# every syntax of this ABI: an assembler missing is a skip in `tools` (a failure under
+# verify's NVOL_STRICT_SKIPS), not a syntax quietly left out (audit A26)
+SYNTAXES = ["gas"] if A64 else ["nasm"] + (["masm"] if ABI == "win64" else []) + ["gas"]
 
 
 class Libs(list):
@@ -163,6 +157,10 @@ def tools():
         return A64_CC[0]
     if not shutil.which("nasm"):
         pytest.skip("no nasm")
+    if "masm" in SYNTAXES and not find_ml64():
+        pytest.skip("no masm (ml64)")
+    if "gas" in SYNTAXES and not shutil.which("as"):
+        pytest.skip("no GNU as")
     cc = _cc()
     if not cc:
         pytest.skip("no C compiler")
@@ -270,7 +268,7 @@ def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
         elif p.ty is ir.U32:
             v |= 0xA5C3E1F000000000
         vals.append(v)
-    argv = (ctypes.c_uint64 * 8)(*vals)
+    argv = (ctypes.c_uint64 * 12)(*vals)          # up to 12 arguments (asm_abi_stub)
     out = (ctypes.c_uint64 * 2)()
     lib.abi_call(ctypes.cast(getattr(lib, name), ctypes.c_void_p), argv, out)
     assert out[1] == 0, (syntax, name, "a callee-saved register came back changed")
@@ -448,7 +446,310 @@ def _gen(rng, name, maxlen):
         if "copy" in name:
             args.append(_ptr(c.region(bytes(len(hay))), 0))
         return c, args
+    if name.startswith("nvol_blake3"):
+        return _blake3(rng, c, name)
+    if name.startswith("nvol_blake2"):
+        return _blake2(rng, c, name)
+    if name.startswith(CRYPTO):
+        return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
+
+
+CRYPTO = ("nvol_chacha", "nvol_xchacha", "nvol_hchacha", "nvol_poly1305", "nvol_ct_eq", "nvol_wipe",
+          "nvol_random_deterministic", "nvol_salsa", "nvol_xsalsa", "nvol_hsalsa", "nvol_secretbox",
+          "nvol_aes", "nvol_gcm", "nvol_xts", "nvol_aegis")
+_MODES = [r | lay for r in (8, 12, 20) for lay in (0x100, 0x200, 0x400, 0x800)]
+_SALSA_MODES = [r | lay for r in (8, 12, 20) for lay in (0x200, 0x400)]
+
+
+def _blake3_state(rng):
+    """A BLAKE3 hasher as init and update leave it (the interpreter's): a random mode and
+    up to 12 chunks already hashed, so that the buffer, the counters and the stack vary."""
+    from nvol.kernels.blake3 import STATE
+    ST, IN, K = 0x100000, 0x200000, 0x300000
+    n = rng.choice([0, 1, 63, 64, 65, 1024, 1025, 3000, 12 * 1024 + 7])
+    mem = Memory(bytes(STATE), ST)
+    mem.add(_bytes(rng, max(n, 1), list(range(256))), IN)
+    mem.add(_bytes(rng, 32, list(range(256))), K)
+    it = Interpreter(MOD, mem, {})
+    mode = rng.randrange(3)
+    if mode == 0:
+        it.call("nvol_blake3_init", [ST])
+    elif mode == 1:
+        it.call("nvol_blake3_init_keyed", [ST, K])
+    else:
+        it.call("nvol_blake3_init_derive_key", [ST, K, 20])
+    it.call("nvol_blake3_update", [ST, IN, n])
+    return mem.region(ST)
+
+
+def _blake2(rng, c, name):
+    """(Case, args) for BLAKE2b and BLAKE2s: a state as init and update leave it (the
+    interpreter's), lengths in and out of range."""
+    from nvol.kernels.blake2 import STATE
+    f = MOD.fn(name)
+    half = 64 if "2b" in name else 32
+    ST, IN, K = 0x100000, 0x200000, 0x300000
+    pre = rng.choice([0, 1, half, 2 * half, 2 * half + 3, 700])
+    mem = Memory(bytes(STATE), ST)
+    mem.add(_bytes(rng, max(pre, 1), list(range(256))), IN)
+    mem.add(_bytes(rng, half, list(range(256))), K)
+    it = Interpreter(MOD, mem, {})
+    w = name[len("nvol_"):len("nvol_blake2b")]
+    it.call(f"nvol_{w}_init", [ST, rng.randrange(1, half + 1), K, rng.randrange(half + 1)])
+    it.call(f"nvol_{w}_update", [ST, IN, pre])
+    n = rng.choice([0, 1, half - 1, 2 * half, 2 * half + 1, rng.randrange(1000)])
+    args = []
+    for p in f.params:
+        k = p.name
+        if k == "st":
+            args.append(_ptr(c.region(mem.region(ST)), 0))
+        elif k == "outlen":
+            args.append(rng.choice([0, 1, half // 2, half, half + 1]))
+        elif k == "keylen":
+            args.append(rng.choice([0, 1, half, half + 1]))
+        elif k in ("key", "salt", "personal"):
+            args.append(_ptr(c.region(_bytes(rng, half + 1, list(range(256)))), 0))
+        elif k == "inp":
+            args.append(_ptr(c.region(_bytes(rng, n, list(range(256)))), 0))
+        elif k == "len_":
+            args.append(n)
+        elif k == "out":
+            args.append(_ptr(c.region(bytes(half)), 0))
+        elif k == "block":
+            args.append(_ptr(c.region(_bytes(rng, 2 * half, list(range(256)))), 0))
+        elif k == "last":
+            args.append(rng.randrange(2))
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    return c, args
+
+
+def _blake3(rng, c, name):
+    """(Case, args) for the BLAKE3 family, by parameter name."""
+    f = MOD.fn(name)
+    nchunks = rng.choice([0, 1, 3, 4, 5, 8, 9])
+    n = rng.choice([0, 1, 63, 64, 65, 1023, 1024, 1025, 2049, rng.randrange(0, 5000)])
+    outlen = rng.choice([0, 1, 32, 64, 65, 131])
+    args = []
+    for p in f.params:
+        k = p.name
+        if k == "st":
+            args.append(_ptr(c.region(_blake3_state(rng)), 0))
+        elif k == "out":
+            size = {"nvol_blake3_compress": 32, "nvol_blake3_compress_xof": 64}.get(name, outlen)
+            size = 32 * nchunks if "many" in name else size
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k == "inp":
+            size = 1024 * nchunks if "many" in name else n
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k in ("cv", "key"):
+            args.append(_ptr(c.region(_bytes(rng, 32, list(range(256)))), 0))
+        elif k == "block":
+            args.append(_ptr(c.region(_bytes(rng, 64, list(range(256)))), 0))
+        elif k == "ctx":
+            args.append(_ptr(c.region(_bytes(rng, 40, list(range(256)))), 0))
+        elif k == "ctxlen":
+            args.append(rng.randrange(41))
+        elif k == "blen":
+            args.append(rng.randrange(65))
+        elif k == "flags":
+            args.append(rng.randrange(128))
+        elif k in ("counter", "total", "index"):
+            args.append(rng.choice([0, 1, 7, rng.randrange(1 << 32), (1 << 32) - rng.randrange(1, 9),
+                                    rng.randrange(1 << 64)]))
+        elif k == "n":
+            args.append(nchunks)
+        elif k == "len_":
+            args.append(n)
+        elif k == "outlen":
+            args.append(outlen)
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    return c, args
+
+
+def _poly_state(rng, key):
+    """A Poly1305 state as nvol_poly1305_init leaves it, with h somewhere in its range."""
+    t0, t1 = int.from_bytes(key[:8], "little"), int.from_bytes(key[8:16], "little")
+    r = [t0 & 0xFFC0FFFFFFF, ((t0 >> 44) | (t1 << 20)) & 0xFFFFFC0FFFF, (t1 >> 24) & 0x00FFFFFFC0F]
+    h = [rng.randrange(1 << 44), rng.randrange(1 << 44), rng.randrange(1 << 42)]
+    if rng.random() < 0.3:
+        h = [0, 0, 0]
+    return b"".join(v.to_bytes(8, "little") for v in r + h) + key[16:32]
+
+
+def _crypto(rng, c, name, maxlen):
+    """(Case, args) for the crypto family, by parameter name: the length a buffer pairs with,
+    keys and nonces of their size, a state, a tag (valid half the time for the opens)."""
+    f = MOD.fn(name)
+    names = [p.name for p in f.params]
+    # lengths up to past the AVX2 thresholds (256 for Poly1305, 512 for ChaCha's 8 blocks)
+    n = rng.choice([0, 1, 15, 16, 17, 63, 64, 65, 127, 128, 200, 255, 256, 257, 320, 511, 512, 513,
+                    rng.randrange(0, 700)])
+    n = min(n, max(maxlen, 8) * 64)
+    if name.startswith("nvol_xts_"):        # the cores: a whole block at least (the API checks)
+        n = max(n, 16)
+    if name == "nvol_poly1305_finish":     # the last partial block
+        n = rng.randrange(16)
+    ad = _bytes(rng, rng.randrange(0, 40), list(range(256)))
+    taglen = rng.choice([16, 32, 16, 32, 8]) if "aegis" in name else 0
+    key = _bytes(rng, 32, list(range(256)))
+    nonce = _bytes(rng, 24, list(range(256)))
+    data = _bytes(rng, n, list(range(256)))
+    args = []
+    for p in f.params:
+        k = p.name
+        if k in ("len_", "mlen", "clen"):
+            args.append(n)
+        elif k == "adlen":
+            args.append(len(ad))
+        elif k in ("msg", "a") or (k in ("m", "c") and p.ty is ir.PTR):
+            args.append(_ptr(c.region(data), 0))
+        elif k == "b":          # ct_eq: equal half the time, else one bit off
+            y = bytearray(data)
+            if y and rng.random() < 0.5:
+                y[rng.randrange(len(y))] ^= 1 << rng.randrange(8)
+            args.append(_ptr(c.region(bytes(y)), 0))
+        elif k in ("out", "m", "c", "p") and p.ty is ir.MPTR:
+            size = 32 if name in ("nvol_hchacha20", "nvol_hsalsa20") else 16 if name.startswith("nvol_poly1305") and k == "out" else n
+            args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
+        elif k == "ad":
+            args.append(_ptr(c.region(ad), 0))
+        elif k == "key" and "xts" in name:   # key 1 || key 2: the reversed key as key 2 (AES-256)
+            args.append(_ptr(c.region(key + key[::-1]), 0))
+        elif k in ("key", "seed"):
+            args.append(_ptr(c.region(key), 0))
+        elif k == "nonce" and "aegis" in name:     # AEGIS-256 takes 32 bytes
+            args.append(_ptr(c.region(nonce + nonce[:8]), 0))
+        elif k == "taglen":
+            args.append(taglen)
+        elif k in ("nonce", "in16"):
+            args.append(_ptr(c.region(nonce), 0))
+        elif k == "tag":
+            if p.ty is ir.MPTR:
+                args.append(_ptr(c.region(bytes(32 if "aegis" in name else 16)), 0))
+            elif "aegis" in name:
+                tag = _bytes(rng, 32, list(range(256)))
+                if taglen in (16, 32) and rng.random() < 0.5:
+                    tag = _aegis_tag(name, key, nonce + nonce[:8], ad, data, taglen).ljust(32, b"\0")
+                args.append(_ptr(c.region(tag), 0))
+            else:
+                tag = _bytes(rng, 16, list(range(256)))
+                if name.startswith("nvol_secretbox") and rng.random() < 0.5:
+                    tag = oc.secretbox_seal(key, nonce, data)[1]
+                elif "gcm" in name and rng.random() < 0.5:
+                    w, h, j0 = oc._gcm_setup(_gcm_key(name, key), nonce[:12], 16)
+                    tag = oc._gcm_tag(w, h, j0, ad, data, 16)
+                elif rng.random() < 0.5:
+                    tag = _tag_of("xchacha" in name, key, nonce, ad, data)
+                args.append(_ptr(c.region(tag), 0))
+        elif k == "st" and "gcm" in name:
+            st = _bytes(rng, 512, list(range(256))) if p.ty is ir.MPTR else _gcm_state(_gcm_key(name, key))
+            args.append(_ptr(c.region(st), 0))
+        elif k == "st" and "xts" in name:
+            st = _bytes(rng, 768, list(range(256))) if p.ty is ir.MPTR else _xts_state(name, key)
+            args.append(_ptr(c.region(st), 0))
+        elif k == "tweak":
+            args.append(_ptr(c.region(nonce[:16]), 0))
+        elif k == "inp":
+            args.append(_ptr(c.region(data), 0))
+        elif k == "iv":
+            args.append(_ptr(c.region(nonce[:12]), 0))
+        elif k == "st":
+            args.append(_ptr(c.region(_poly_state(rng, key)), 0))
+        elif k == "counter":
+            big = p.ty is ir.U64
+            args.append(rng.choice([0, 1, 7, rng.randrange(1 << 32),
+                                    (1 << (64 if big else 32)) - rng.randrange(1, 12)]))
+        elif k == "mode":
+            args.append(rng.choice(_SALSA_MODES if name.startswith("nvol_salsa") else _MODES))
+        elif k == "rounds":
+            args.append(14 if name.startswith(("nvol_gcm", "nvol_xts")) else rng.choice([10, 14, 14, 9]) if name.startswith("nvol_aes")
+                        else rng.choice([8, 12, 20, 20, 20, 0, 7]))
+        elif k == "rk":         # AES round keys: expanded from the key half the time
+            if p.ty is ir.MPTR:
+                args.append(_ptr(c.region(_bytes(rng, 240, list(range(256)))), 0))
+            else:
+                nk = rng.choice([4, 8])
+                rk = b"".join(w.to_bytes(4, "big") for w in oc.key_expansion(key[:4 * nk]))
+                rk = rk.ljust(240, b"\0") if rng.random() < 0.5 else _bytes(rng, 240, list(range(256)))
+                args.append(_ptr(c.region(rk), 0))
+        elif k == "ctr":        # the counter block, its low words near a carry a third of the time
+            ctr = _bytes(rng, 16, list(range(256)))
+            if rng.random() < 0.33:
+                ctr = ctr[:rng.choice([4, 8, 12])].ljust(16, b"\xff")
+            args.append(_ptr(c.region(ctr), 0))
+        elif k in ("hi", "lo"):  # the CTR core's counter halves, near a carry a third of the time
+            args.append(rng.choice([rng.randrange(1 << 64), (1 << 64) - rng.randrange(1, 12), 0]))
+        elif k == "nk":
+            args.append(rng.choice([4, 8]))
+        elif k == "hibit":
+            args.append(rng.choice([0, 1]))
+        else:
+            raise KeyError(f"{name}: parameter {k}")
+    if not c.regions:           # nvol_aes_available: no buffer, but _run maps the first region
+        c.region(bytes(16))
+    return c, args
+
+
+def _gcm_key(name, key):
+    """The key a GCM function is given: AES-128 for nvol_aes128gcm_*, else AES-256 (the cores
+    run with rounds 14)."""
+    return key[:16] if "128" in name else key
+
+
+def _gcm_state(key):
+    """nvol_aes*gcm_init's state, from the oracle: the round keys, H^1..H^8 byte-reversed, and
+    their Karatsuba halves (lo ^ hi, then hi ^ lo)."""
+    w = oc.key_expansion(key)
+    h = int.from_bytes(oc.cipher(bytes(16), w), "big")
+    hp, t, kk = h, b"", b""
+    for _ in range(8):
+        r = hp.to_bytes(16, "big")[::-1]
+        t += r
+        kk += bytes(a ^ b for a, b in zip(r, r[8:] + r[:8]))
+        hp = oc.gf128_mul(hp, h)
+    return b"".join(x.to_bytes(4, "big") for x in w).ljust(240, b"\0") + t + kk + bytes(16)
+
+
+def _xts_state(name, key):
+    """nvol_aes*xts_init's state, from the oracle: key 1's encryption round keys, its
+    decryption round keys (aesimc of the middle ones, reversed), key 2's. The cores run with
+    rounds 14: XTS-AES-256, key 2 the reversed key."""
+    from nvol.oracle_crypto import INV_MIX, _mix_columns
+    k1, k2 = (key[:16], key[16:32]) if "128" in name else (key, key[::-1])
+    rk = lambda k: [b"".join(w.to_bytes(4, "big") for w in oc.key_expansion(k)[4 * i:4 * i + 4])
+                    for i in range(len(k) // 4 + 7)]
+    e1, e2 = rk(k1), rk(k2)
+    nr = len(e1) - 1
+    d1 = [e1[nr]] + [bytes(_mix_columns(list(e1[nr - i]), INV_MIX)) for i in range(1, nr)] + [e1[0]]
+    return (b"".join(e1).ljust(240, b"\0") + b"".join(d1).ljust(240, b"\0")
+            + b"".join(e2).ljust(240, b"\0") + bytes(48))
+
+
+def _aegis_tag(name, key, nonce, ad, ct, taglen):
+    """The tag a ciphertext would carry (the oracle's open, without the comparison)."""
+    cls = oc._Aegis128L if "128l" in name else oc._Aegis256
+    st = cls(key[:cls.KEY], nonce[:cls.NONCE])
+    r = cls.RATE
+    for i in range(0, len(ad), r):
+        st.absorb(oc._zero_pad(ad[i:i + r], r))
+    whole = len(ct) - len(ct) % r
+    msg = b"".join(st.dec(ct[i:i + r]) for i in range(0, whole, r))
+    if whole < len(ct):
+        msg += st.dec_partial(ct[whole:])
+    return st.finalize(ad, len(msg), taglen)
+
+
+def _tag_of(x, key, nonce, ad, ct):
+    """The tag of ciphertext ct (the Poly1305 of ad and ct under block 0's key)."""
+    if x:
+        sub = oc.hchacha20(key, nonce[:16])
+        otk = oc.chacha20_block(sub, 0, bytes(4) + nonce[16:24])[:32]
+    else:
+        otk = oc.chacha20_block(key, 0, nonce[:12])[:32]
+    return oc._aead_mac(otk, ad, ct)
 
 
 def _end(name, h, a, b):
@@ -461,6 +762,8 @@ VECTOR = [f.name for f in MOD.functions if f.isa and _tested(f)]
 
 
 def _cases(lib, name, maxlen, cases=CASES):
+    if name.startswith(CRYPTO) or name.startswith(("nvol_blake3", "nvol_blake2")):
+        cases = 24          # up to 700 bytes each: slow under the interpreter
     rng = random.Random(zlib.crc32(name.encode()))
     ran = 0
     for _ in range(cases):
@@ -532,6 +835,38 @@ def _inline_module():
     r = b.let("r", ir.Call("t_bump", [y], ir.U64))
     b.ret(r.wmul(3).wadd(y).wadd(ir.Load8(p).cast(ir.U64)))
     return ir.Module("t", [callee, b.build()])
+
+
+def _stack_args_module():
+    """A public function of 11 parameters (AAPCS64 and System V pass the last ones on the
+    stack, Win64 from the 5th): u64, u32 and u8 ones and a pointer among them, each weighed
+    differently so that a swapped or truncated slot changes the result."""
+    tys = [ir.U64, ir.U32, ir.U8, ir.U64, ir.U32, ir.U64, ir.U8, ir.U64, ir.U32, ir.U8, ir.PTR]
+    b = ir.Builder("t_stack_args", ir.U64, public=True)
+    ps = [b.param(f"a{i}", t) for i, t in enumerate(tys)]
+    acc = b.var("acc", ir.Const(0, ir.U64))
+    for i, p in enumerate(ps[:-1]):
+        b.set(acc, acc.wmul(31).wadd(p.cast(ir.U64)).wadd(i))
+    b.ret(acc ^ ir.prim("load64", ps[-1]))
+    mod = ir.Module("stackargs")
+    mod.arch = ARCH
+    mod.functions.append(b.build())
+    return mod
+
+
+def test_stack_arguments(tools, tmp_path_factory):
+    """Parameters past the argument registers (the A64 lowering reads them from the caller's
+    stack slots since AEGIS's 9-parameter functions)."""
+    mod = _stack_args_module()
+    lib = _build(tmp_path_factory.mktemp("asmstack"), "s", mod.functions, tools, mod)
+    rng = random.Random(9)
+    for _ in range(50):
+        c = Case()
+        h = c.region(rng.randbytes(8))
+        args = [rng.randrange(1 << 64), rng.randrange(1 << 32), rng.randrange(256), rng.randrange(1 << 64),
+                rng.randrange(1 << 32), rng.randrange(1 << 64), rng.randrange(256), rng.randrange(1 << 64),
+                rng.randrange(1 << 32), rng.randrange(256), _ptr(h, 0)]
+        _run(lib, mod, "t_stack_args", c, args)
 
 
 def test_inline_assigned_param(tools, tmp_path_factory):

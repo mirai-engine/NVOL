@@ -4,7 +4,7 @@ import random
 import pytest
 
 from nvol import oracle
-from nvol.__main__ import memmem_cases
+from nvol.__main__ import memmem_cases, near_miss
 from conftest import paths
 
 PATHS = paths({"sse2": 0, "avx2": 1})
@@ -43,6 +43,18 @@ def test_alignments_and_tail(native, path):
                     buf[off + at:off + at + nl] = needle
                     hay = memoryview(buf)[off:off + hl]
                     assert f.find(hay) == _want(bytes(hay), needle), (path, nl, hl, off, at)
+
+
+def test_near_miss(native, path):
+    """Periodic needles over 32 bytes one period after a near miss (audit A1: Two-Way's small
+    period was never chosen, and the large shift jumped over these matches)."""
+    rng = random.Random(7)
+    fixed = [(b"text xbcabcabcabcabcabcabcabcabcabcabcabcabc end", b"abc" * 11),
+             (b"text x123456789" + b"0123456789" * 5 + b" end", b"0123456789" * 4)]
+    for hay, needle in fixed + [near_miss(rng, a) for a in (b"ab", b"abc", b"xyzw") * 300]:
+        assert _want(hay, needle) is not None
+        assert native.Finder(needle).find(hay) == _want(hay, needle), (path, hay, needle)
+        assert native.memmem(bytearray(hay), needle) == _want(hay, needle)
 
 
 def test_find_iter(native):

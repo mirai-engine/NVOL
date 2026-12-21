@@ -187,6 +187,32 @@ def test_pair_visit(lib):
             assert seen == chunks[:stop + 1] and r == chunks[stop][0]
 
 
+def test_pair_mask(lib):
+    """nvol_find_byteset_pair_mask_raw (ugrep's entry point, audit A24: run only by nvol check and
+    test_asm before): the first chunk the visitor kernel reports, with the same mask."""
+    f = lib.nvol_find_byteset_pair_mask_raw
+    f.argtypes = [P, P, P, P]
+    f.restype = P
+    v = lib.nvol_find_byteset_pair_visit_raw
+    v.argtypes = [P, P, P, P]
+    v.restype = P
+    rng = random.Random(92)
+    for s1, s2, i1, i2, hay, start, end in byteset_cases(rng, 1500):
+        buf = ctypes.create_string_buffer(hay, len(hay) + 1)
+        pst = ctypes.create_string_buffer(PAIR_BYTES)
+        b1 = ctypes.create_string_buffer(bytes(s1), max(1, len(s1)))
+        b2 = ctypes.create_string_buffer(bytes(s2), max(1, len(s2)))
+        lib.nvol_byteset_pair_init(b1, len(s1), b2, len(s2), i1, i2, pst)
+        base = ctypes.addressof(buf)
+        chunks, _ = _visit(lib, pst, base, start, end)
+        out = (ctypes.c_uint64 * 2)()
+        r = f(pst, base + start, base + end, ctypes.addressof(out))
+        if not chunks:
+            assert not r, (s1, s2, i1, i2, hay, start, end)
+        else:
+            assert r and (r - base, out[0]) == chunks[0], (s1, s2, i1, i2, hay, start, end, r)
+
+
 def test_copy_until(lib):
     """Copy-until: the prefix up to the first member is copied exactly, the return is that
     member (or end), and nothing outside dst[0, end - start) is written (guard bytes on both

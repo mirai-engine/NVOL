@@ -5,7 +5,7 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
+Last review: 2026-12-20, during the audit's fixes (A24, A16 and A26 closed; heavy verifies now run on the VPS) ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
 on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
 wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
@@ -60,6 +60,45 @@ with each other, not as hardware speed.
 What is discovered midway is recorded as a new item in its phase. It is fixed on the spot only
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
+
+### Pending at a glance (regenerated 2026-12-20)
+
+The whole project's pending work, in the maintainer's order. The detail of each line is in its
+section below.
+
+1. **Done 2026-12-20:** the audit (A1-A45; A41 won't be done) and the verify's length
+   (verify-1 to verify-4, below).
+2. **Phase C, cryptography, the rest:**
+   - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
+   - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
+   - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
+   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
+   - C6: GHASH and AES-GCM done but for the measurement.
+   - C7: AES-XTS done but for the measurement.
+   - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
+   - C9: BLAKE3 done but for the measurement.
+   - C9b: BLAKE2b and BLAKE2s done in scalar, but for the measurement; their vector row forms
+     are open.
+   - C10: GLOSSARY section 8 and the integration note done; open the parity of each language
+     against the asm and the measurements of every phase C family (an idle i5-7400).
+   - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
+3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
+   merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
+   `feat/json-stage2-strings`, `feat/utf8-validation`.
+4. **Phases 7 and 8** (items 39-45).
+5. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
+6. **Phase 9, regenerated** (items 46-51).
+7. **grepper:** paused for phase C; its features F1-F11, G1 and M1 are done; it resumes at its `docs/DEBT.md` M2. Its asks
+   of NVOL are G2, G4 and G6 below.
+8. **Objective: NVOL in place of other projects' SIMD** (after the list above; not optional).
+   The target projects are kept in the maintainer's notes, not in this repository, apart from
+   the cryptography references already used by phase C (libsodium, intel-ipsec-mb, BLAKE3).
+9. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+   cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
+   the vectorised ChaCha20, and the rest), in the docs next to each kernel.
+
+Blocked by hardware or third parties, unchanged: item 25 and 2.12 (native Linux, AMD, real
+ARM), 2.1b (reporting to Odin).
 
 ### Done: phases 0-3 up to item 16
 
@@ -206,7 +245,7 @@ The detail is in "Done".
     generator, P4 goes on with item 25, P5-P7 are open rows read under item 22) (`docs/PARITY.md`): each row that does not match carries its cause, seen in
     the asm or in the counters, and whether it is accepted, fixed in the generator or reported.
     A row without an explained cause is treated as an open pending item.
-21. ~~**Toolchain log**~~ (done 2026-11-22: `docs/TOOLCHAINS.md`, T1-T14; T9 does not reproduce on
+21. ~~**Toolchain log**~~ (done 2026-11-22: `docs/TOOLCHAINS.md`, then T1-T14, now T1-T22; T9 does not reproduce on
     NASM 3.01/3.02, the sweep is there; T3 has a draft for the Odin issue, filing it is the
     maintainer's decision) (`docs/TOOLCHAINS.md`): each problem in a compiler, a dependency or a
     build that NVOL found, with the minimal reproducer, the version, NVOL's workaround and
@@ -604,6 +643,10 @@ The detail is in "Done".
 
 ### Phase 6. simdjson (1.17)
 
+The phase's files (`tests/test_json.py`, the kernels, the JSON benchmark reports) are on the
+`feat/json-*` and `feat/utf8-validation` branches until they are merged; paths below that are
+missing on `main` live there.
+
 simdjson processes the input in 64-byte blocks, with guaranteed padding, and turns them into
 64-bit masks ([inventory](SIMDJSON_SIMD_INVENTORY.md)). NVOL today searches for "the first
 one": no simdjson routine can be replaced with what it generates. A new family is needed, from
@@ -670,7 +713,7 @@ Two consequences for the design:
     two blocks per iteration as `step<128>`; an audit of the citm gap added the escape-scanner
     shortcut, the per-block mask order and IR branch hints. Against simdjson's own stage 1:
     −6.7 % cycles on citm_catalog, −16.4 % on twitter, with simdjson also validating UTF-8
-    ([report](benchmarks/2026-11-23-json-stage1-wsl.md)); the like-for-like verdict comes
+    (report `docs/benchmarks/2026-11-23-json-stage1-wsl.md`, on `feat/json-stage1` and the branches built on it); the like-for-like verdict comes
     after 36. Open: the C library's scalar path is not reached by `tests/test_json.py`, because
     the test hook cannot hide SSSE3 (`nvol check` and `test_asm` call it directly); the SSSE3,
     NEON, Rust, Odin and asm builds are not measured.)* They go out as one kernel that runs the whole stage 1 loop, with the scanners as
@@ -700,14 +743,14 @@ Two consequences for the design:
       into the same loop: the same cycles in its haswell and fallback targets, −3.3 % in
       westmere, where its 16-byte load splits a cache line once in eight numbers and NVOL's
       8-byte load never does;
-      [benchmark](benchmarks/2026-11-24-json-numbers-wsl.md))*;
+      benchmark `docs/benchmarks/2026-11-24-json-numbers-wsl.md`, on `feat/json-numbers`)*;
     - **`feat/json-stage2-strings`:** `copy_and_find` (copy 32 bytes and give the masks of `\`
       and `"`), a variant of `nvol_copy_until_byteset`, and the block's `is_ascii` *(done on the
       branch, 2026-11-24: `nvol_json_copy_and_find` (AVX2, SSE2, NEON), at parity with
       simdjson's haswell and westmere routines once `bmask64x4`'s C lowering took simdjson's
       casts; the block's `is_ascii` is only called by the UTF-8 checker, which is item 36's
       ASCII path, so it needs no kernel of its own;
-      [benchmark](benchmarks/2026-11-24-json-strings-wsl.md))*.
+      benchmark `docs/benchmarks/2026-11-24-json-strings-wsl.md`, on `feat/json-stage2-strings`)*.
 37b. **`feat/json-stage1-sse`: the rest of stage 1**, found while measuring 37. The SSE stage 1
     had never been compared with simdjson's westmere. Against it (best of 15, cycles per pass):
     twitter 807k against 610k (+32 %), citm_catalog 1705k against 1432k (+19 %), with 6x the
@@ -905,8 +948,9 @@ mostly new primitives, in the current style (each primitive names its lane width
     inline asm) likewise under.
   - NVOL's asm ~5% at 16 KiB-1 MiB and 5-7% at 64 B: see C3x.
   Found on the way: the Odin harness fails teddy and other families at `-o:none` (also at the
-  parent commit, so not ChaCha's; ChaCha passes at every level and hook): to look at with
-  P-384's Odin audit.
+  parent commit, so not ChaCha's; ChaCha passes at every level and hook). Cause found by the
+  2026-12-03 audit (A3): `nvol_bcast128` returned a V32 from a proc without AVX; fixed, and the
+  `odin` step of verify runs the harness at `-o:none` too.
 - **C3x. The asm allocator's spill choice** (found in C3, 2026-12-01; recorded, not started).
   The allocator reserves one vector scratch register here (`_need`), so 15 are free, but it
   spills the four c-row vectors of ChaCha's AVX2 rounds loop and loads and stores each in every
@@ -918,7 +962,17 @@ mostly new primitives, in the current style (each primitive names its lane width
   `nvol/asm/regalloc.py`, which every asm kernel shares: to do with `tests/test_spills.py`
   bounds tightened and the parity of every family rechecked.
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
-  AVX2 (4 and 8 blocks), NEON; against libsodium's.
+  AVX2 (4 and 8 blocks), NEON; against libsodium's. **Done 2026-12-20, but for the measurement**
+  (`nvol/kernels/salsa.py`): the cores of ChaCha's shape (one state word per vector, 4 blocks
+  on SSE2 and NEON, 8 on AVX2, the transpose, the scalar loop for the tail and across a 2^32
+  wrap of word 8); no SSSE3 core (the rotations by 7, 9, 13 and 18 are no byte moves). The
+  public functions are libsodium's `_xor_ic` set: `nvol_salsa_xor` (rounds 8, 12, 20),
+  `nvol_salsa20_xor`, `nvol_salsa2012_xor`, `nvol_salsa208_xor`, `nvol_xsalsa20_xor`,
+  `nvol_hsalsa20`; a counter past 2^64 blocks is refused. Tested against the oracle, the
+  specification's section 9 example and NaCl's HSalsa20, Salsa20 and XSalsa20 streams
+  (`tests/test_salsa.py`), in test_asm, the Rust, Odin and C++ harnesses (each with its own
+  reference) and the three constant-time layers. Open: the measurement against libsodium (on an
+  idle i5-7400), and the rounds loop's 23 stack operations against ChaCha's 16 (C3x).
 - **C4. `feat/poly1305`, then `feat/chacha20-poly1305`:** scalar radix 2^64, AVX2 radix 2^26
   4-way, NEON; the RFC 8439 AEAD, XChaCha20-Poly1305 and XSalsa20-Poly1305 (`secretbox`).
   **Done 2026-12-01** for Poly1305 and the two ChaCha AEADs (each branch merged to main when its
@@ -950,21 +1004,87 @@ mostly new primitives, in the current style (each primitive names its lane width
   ipsec-mb's is the candidate), and the asm for XChaCha20-Poly1305 at 64 B and 1 KiB and GNU as
   at 1 KiB for ChaCha20-Poly1305 (1235 against 1239): HChaCha20's spills, C3x.
 - **C4b. NEON Poly1305 and `secretbox`:** Poly1305 radix 2^26 2-way on NEON (as libsodium's has
-  none, against OpenSSL's); XSalsa20-Poly1305 after C3b.
+  none, against OpenSSL's); XSalsa20-Poly1305 after C3b. **`secretbox` done 2026-12-20, but for
+  the measurement** (`nvol/kernels/secretbox.py`): `nvol_secretbox_detached`,
+  `nvol_secretbox_open_detached` (1 and zeros on a bad tag, where libsodium returns -1),
+  `nvol_secretbox_verify`; block 0 of the XSalsa20 stream in registers (the Poly1305 key, then
+  the first 32 bytes), the Salsa20 core from block 1, plain Poly1305 over the ciphertext (AVX2
+  steps where the CPU has AVX2), the open's output masked as the ChaCha AEADs'. Tested against
+  the oracle and NaCl's vector (`tests/test_secretbox.py`), test_asm, every harness and the
+  three constant-time layers. Open: NEON Poly1305, and the measurement against libsodium.
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
-  libsodium's; a bitsliced fallback is a later item.
+  libsodium's; a bitsliced fallback is a later item. **Done 2026-12-20 on x86-64, but for the
+  measurement** (`nvol/aesni.py`, `nvol/kernels/aes.py`): the `aes` ISA (SSSE3, PCLMULQDQ and
+  AES-NI, which `cpu_aes` checks together, as AES-GCM needs them), the primitives `aes_enc`,
+  `aes_enclast`, `aes_subword` (SubWord through aeskeygenassist) and `vmake64x2`;
+  `nvol_aes_available`, `nvol_aes128_expand`, `nvol_aes256_expand` (no table: no index depends
+  on the key) and `nvol_aes_ctr_xor` (SP 800-38A, the counter one 128-bit big-endian integer;
+  8 blocks a step, no stack traffic in the asm's loop). Without AES-NI each returns 2 and
+  writes nothing (the test hook's 3 forces it). Tested against the oracle, FIPS 197's key
+  expansions, SP 800-38A's CTR and CAVP's ECB known answers through CTR (`tests/test_aes.py`),
+  test_prims, test_asm, the Rust, Odin and C++ harnesses and the three constant-time layers.
+  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400), and the bitsliced
+  fallback (no AES-NI), unscheduled.
+- **C5b. ARMv8 AES:** `aese`/`aesmc` lowerings of `aes_enc` (aese with a zero key, aesmc, then
+  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reports AES
+  unavailable (every AES function returns 2). Tested under QEMU, not measured.
 - **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
   `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
-  stitched CTR + GHASH loop.
-- **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing.
-- **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256.
+  stitched CTR + GHASH loop. **Done 2026-12-20, but for the measurement** (`nvol/kernels/gcm.py`):
+  `clmul_00/01/10/11` (pclmulqdq) on the `aes` ISA; `nvol_aes{128,256}gcm_init` (a 512-byte state:
+  the round keys, H^1..H^8 byte-reflected and their Karatsuba halves), `_encrypt`, `_decrypt`
+  (the tag checked first, the output masked through barrier64: zeros on a bad tag), `_verify`;
+  96-bit IVs and 16-byte tags only, SP 800-38D's length limits refused. GHASH in Gueron and
+  Kounavis's reflected form (three pclmulqdq a block, Karatsuba), eight blocks a step with one
+  shift and reduction; the encryption is C5's CTR core from IV || 2. Not stitched: CTR, then
+  GHASH over the ciphertext; the stitched loop waits for the measurement against ipsec-mb and
+  libsodium (on an idle i5-7400). Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
+  Wycheproof's 96-bit groups (`tests/test_gcm.py`), test_prims, test_asm, every harness and the
+  three constant-time layers.
+- **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing. **Done
+  2026-12-20, but for the measurement** (`nvol/kernels/xts.py`): `aes_dec`, `aes_declast`,
+  `aes_imc`; `nvol_aes{128,256}xts_init` (a 768-byte state: key 1's encryption and decryption
+  round keys, key 2's), `_encrypt`, `_decrypt` (one data unit, 16 bytes to 2^24; in place
+  allowed). The tweak doubled in two u64 with a mask (no branch on the secret tweak); eight
+  blocks a step; stealing through the output buffer. The key halves' difference is the
+  caller's to check. Tested against the oracle, every tail length, CAVP's XTSGen and
+  Wycheproof's vectors (`tests/test_xts.py`), test_prims, test_asm, every harness and the
+  three constant-time layers. Open: the measurement against ipsec-mb (an idle i5-7400); the
+  tweak doubling in vectors (ipsec-mb's) if the measurement asks for it.
+- **C8. `feat/aegis`:** AEGIS-128L and AEGIS-256. **Done 2026-12-20, but for the measurement**
+  (`nvol/kernels/aegis.py`): `nvol_aegis128l_*` and `nvol_aegis256_*` encrypt and decrypt
+  (draft -18, 16- or 32-byte tags; the state in registers, one aesenc a block; decryption
+  masked through barrier64). Their nine parameters made the A64 lowering read stack arguments
+  (AAPCS64 slots past x7). Tested against the oracle, the draft's vectors and Wycheproof's
+  (`tests/test_aegis.py`), test_asm, every harness and the three constant-time layers. Open:
+  the measurement against libsodium's AES-NI AEGIS (an idle i5-7400); the ARMv8 form with C5b.
 - **C9. `feat/blake3`:** `compress` and `hash_many` (SSE4.1 4-way, AVX2 8-way, NEON, scalar),
-  the chunk and tree glue, keyed, `derive_key` and XOF.
+  the chunk and tree glue, keyed, `derive_key` and XOF. **Done 2026-12-20, but for the
+  measurement** (`nvol/kernels/blake3.py`): the compressions (the schedule folded into the
+  unrolled rounds), `nvol_blake3_many` (SSE2 and SSSE3 4-way, since SSE4.1's blends are not
+  needed by this layout; AVX2 8-way; NEON 4-way; an ifunc), the hasher (`init`, `init_keyed`,
+  `init_derive_key`, `update`, `finalize` with any output length) with the reference's lazy
+  merge. Tested against test_vectors.json and the oracle (`tests/test_blake3.py`), test_asm,
+  every harness and the constant-time layers (the hasher itself is not marked: its control
+  flow depends only on lengths). Open: the measurement against the BLAKE3 crate's C/asm (an
+  idle i5-7400), and parent nodes through hash_many (the reference compresses whole subtrees
+  wide; NVOL merges parents one at a time) if the measurement asks for it.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
-  (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar.
+  (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar. **Scalar done
+  2026-12-20** (`nvol/kernels/blake2.py`): incremental, keyed, salt and personalization,
+  tested against BLAKE2's KAT and the oracle (`tests/test_blake2.py`), test_asm, every
+  harness and the constant-time layers. Open: the vector row forms (one 256-bit row a vector
+  on AVX2, two 128-bit halves on SSE4.1 and NEON, the diagonal turn by vpermq or palignr, the
+  message words gathered per round), which need a vpermq primitive and vmake64x2 outside the
+  `aes` ISA; then the measurement against libsodium.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
-  benchmark report per family, and an integration note for the Odin and C APIs.
+  benchmark report per family, and an integration note for the Odin and C APIs. **GLOSSARY
+  section 8 and the integration note (`docs/CRYPTO_API.md` section 5) done 2026-12-20**, with
+  CRYPTO_API's list of refused limits made to match the kernels (equal XTS key halves are the
+  caller's to refuse). Open, together on an idle i5-7400: the measurements of every phase C
+  family against libsodium, ipsec-mb and BLAKE3 (counters, best of 15), a report per family
+  in `docs/benchmarks/`, and the parity rows (`harness/parity`).
 
 Every kernel: each forced path, `test_asm` (three syntaxes and A64 under QEMU), the Rust and
 Odin harnesses, differential tests against the three references built in WSL, the three
@@ -987,6 +1107,73 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
 | O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
+
+### Audit 2026-12-03 (A1-A45)
+
+A reading audit of the whole project (no benchmark), in `docs/AUDIT_2026-12-03.md`: 45 items,
+each checked against the code; the order of the fixes is its section 6, the state of each item
+its section 7. **Closed 2026-12-20.**
+- **Done (2026-12-03 to 12-10):** A1-A15, A17-A23, A25, A39, and the x86 part of A16 and A26.
+  Each on its own `fix/` branch with a red check, merged to `main` (`4bd4555` to `5f2bb95`).
+- **Done (2026-12-19 to 12-20):** A24 (`0c51367`), A16's rest (`fde64cc`) and A26's rest
+  (`1b2f682`). On the way, `test_lane_lowerings[avx2]` crashed under GCC 16.2.1: a miscompile
+  of `permute2x128(a, b, 0x32)` into an aligned load, recorded as T17 in `docs/TOOLCHAINS.md`
+  and avoided in `nvol/lanes.py` (`7130c2c`). A28-A30 (`2d76393`): C's u8 `shl`, the signed
+  `hsum64`, `last_offset64`'s contract. The rest of the latent items: A27 (`3ebcf8c`), A31-A33
+  (`cfcdab4`), A34 (`17260dd`), A35-A36 (`7b7d388`), A37 (`74049fd`), A38 (`432d67a`). On the
+  way, A27's check caught the asm fuzz generating unread call results (the calls had never
+  run), and A31's first version made every first region read-only, which the ciphers and
+  `wipe` write into.
+- **Done (2026-12-20), the docs:** A40 (`97f6660`: valgrind carries undefinedness through a
+  cmov and reports only a later branch or address), A42 (`03e0161`), A43 (`3a7ebc0`), A44
+  (`519feff`: TOOLCHAINS T18-T22), A45 (`47ba825`).
+- **Won't do:** A41 (the maintainer, 2026-12-10). The compared projects get no
+  THIRD_PARTY_NOTICES entry: NVOL measures itself against them and owes them nothing. The
+  final item below (academic citations) takes its place.
+
+### The verify's length (2026-12-10)
+
+The maintainer asked whether about one hour per verify is justified, given that a change is
+meant to be checked one SIMD algorithm at a time. The last `--changed` run (`5f2bb95`, audit
+A16-A26) took 3967 s:
+
+| Step | s | Share |
+|---|---|---|
+| asm-a64 (QEMU) | 1377 | 35 % |
+| pytest | 1025 | 26 % |
+| c-clang | 519 | 13 % |
+| c-msvc | 395 | 10 % |
+| asm-sysv | 355 | 9 % |
+| ct, check, the other seven | 296 | 7 % |
+
+**Findings:**
+- **For a cross-cutting change the hour is justified.** The audit fixes touched the IR, the
+  backends, the harness and shared tests: every language, every forced path and both arches
+  really are affected, and A1-A3 got through precisely because a part of that matrix was not
+  run.
+- **For a change confined to one kernel it is not.** `--changed` selects steps by file, not by
+  algorithm: any file under `nvol/` or `tests/` selects almost every step, and every step runs
+  its whole suite. A change to `nvol/kernels/poly1305.py` therefore runs memchr, memmem, Teddy
+  and byteset again, in every language, under QEMU too.
+- **The steps run one after another.** The Windows steps (pytest, c-msvc, c-clang) and the WSL
+  ones (asm-sysv, asm-a64, ct) share no state.
+
+**Proposals** (verify-1 to verify-4; **done 2026-12-20** in `harness/verify.sh`: the scope and
+`--plan`/`--plan-files`, `PARALLEL=1`, `harness/logs/`, the full run as the gate; the selection
+is tested by `tests/test_verify_plan.py`. `PARALLEL=1` on `check asm ct`: 188 s against 353 s
+one after another):
+- **verify-1. Scope by kernel.** A change only to `nvol/kernels/<k>.py`, `tests/test_<k>.py` or
+  `generated/*` text belonging to `<k>` derives a pytest `-k` and a test list for asm-a64 and
+  asm-sysv from a map kernel → tests (poly1305 → poly1305, aead, ct; memmem → memmem,
+  differential; …). Anything shared (`ir.py`, `isa.py`, `backends/`, `asm/`, `interp.py`, the
+  harness) keeps the full selection. Expected: 10-20 min per intermediate commit.
+- **verify-2. Windows and WSL in parallel.** Two groups, the step logs kept apart, the overall
+  line computed at the end. Expected: the hour becomes about 35 min, bounded by the WSL group;
+  to be measured, since the i5-7400 has 4 cores and pytest already uses xdist.
+- **verify-3. Keep the logs.** Each run's `/tmp/tmp.*` directory is lost; the step times and
+  failures should go to `harness/logs/<date>-<commit>/`, untracked.
+- **verify-4. The full run stays the gate** for closing an item and before a merge to `main`,
+  as now. The scoped run is for intermediate commits only.
 
 ### Phase 7. What the external reference does and NVOL does not
 
@@ -1091,28 +1278,20 @@ grepper's rule: every SIMD step it needs is an NVOL kernel, written and tested h
 
 ### After the work list: NVOL in place of other projects' SIMD
 
-The maintainer's intention, recorded 2026-11-23: once phases 6-9 and the extras are done, try
-NVOL in place of the hand-written SIMD of the projects below, with the same process as
-simdjson. For each project:
+An objective of the project, not an option. The maintainer's intention, recorded 2026-11-23
+and confirmed 2026-12-10: once phases 6-9 and the extras are done, NVOL replaces the
+hand-written SIMD of a set of target projects, with the same process as simdjson. For each
+project:
 - first an analysis of where its SIMD lives and which kernels and primitives it needs;
 - then one `feat/<kind>` branch per kind of feature;
 - then the project's own tests, plus counters against its original code.
 
-The order is decided when the work starts.
-
-- **Databases:** [ClickHouse](https://github.com/ClickHouse/ClickHouse),
-  [PostgreSQL](https://github.com/postgres/postgres), [DuckDB](https://github.com/duckdb/duckdb).
-- **Renderers, 3D simulators, game engines, 3D editors:**
-  - [O3DE](https://github.com/o3de/o3de);
-  - [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013);
-  - [Bevy](https://github.com/bevyengine/bevy);
-  - [Blender](https://github.com/blender/blender), with its [Cycles](https://github.com/blender/cycles)
-    renderer. Which of Blender's other dependencies carry SIMD worth replacing is part of its
-    analysis.
-- **Cryptography:** [libsodium](https://github.com/jedisct1/libsodium),
-  [intel-ipsec-mb](https://github.com/intel/intel-ipsec-mb),
-  [BLAKE3](https://github.com/BLAKE3-team/BLAKE3). The extras A and B (ChaCha20, P-384 field
-  arithmetic) are the first step of this group.
+The target projects are listed in the maintainer's notes, outside this repository; the order
+is decided when the work starts. The one group named here is cryptography, whose references
+phase C already uses: [libsodium](https://github.com/jedisct1/libsodium),
+[intel-ipsec-mb](https://github.com/intel/intel-ipsec-mb),
+[BLAKE3](https://github.com/BLAKE3-team/BLAKE3). The extras A and B (ChaCha20, P-384 field
+arithmetic) are the first step of that group.
 
 ## 1. Parity with ripgrep's SIMD
 
@@ -1148,7 +1327,7 @@ The order is decided when the work starts.
 | 2.3 | P1 | **Primitive lowering: Rust and the scalar ones are missing** | `tests/test_prims.py` already tests each vector primitive × {SSSE3, AVX2} in **C** against `PrimDef.ref` (300 random vectors each). The same is missing for the **Rust** backend and for the scalar primitives (`first_offset`, `popcnt`, `load16u/32u/64`). |
 | ~~2.4~~ | — | ~~**MSVC path half tested**~~ (closed 2026-11-22: the native C suite runs with `cl /W4 /WX`, step `c-msvc`) | The C prelude has branches for MSVC (`_BitScanForward`, `__cpuidex`, `_xgetbv`). Tested: the C++ header compiles with `cl /std:c++20 /W4 /WX` in two linked units and runs (item 6; it used to give C4141, repeated `inline`); the C in `asm_kernels` mode compiles with `cl /W4 /WX`, links with the NASM object through `link.exe` and passes the smoke test (the `asm` step of `verify.sh`, item 10). The full C (the kernels with MSVC intrinsics) under the pytest suite is missing (item 21). |
 | ~~2.5~~ | — | ~~**C suite not run with Clang**~~ (closed 2026-11-22: the whole suite runs with Clang, step `c-clang`) | The generated C already compiles with Clang 21 (AArch64, and x86 linked from Odin), but `pytest` only runs with GCC 13.2. The compiler in `tests/` still needs to be parameterized and the suite run with Clang. |
-| 2.6 | P1 | **CPU cache and ifunc pointers without atomics in C** | `nvol_cpu_avx2_cache` and the `*_ptr` variables are plain variables written from several threads (a benign race on x86, but UB under C11). Use `_Atomic`/`stdatomic.h` in C11 or `InterlockedExchangePointer` in MSVC; keep the C99 version as an option. Rust already uses `AtomicPtr`. |
+| 2.6 | P1 | **CPU cache and ifunc pointers without atomics in C** | `nvol_cpu_avx2_cache` and the `*_ptr` variables are plain variables written from several threads (a benign race on x86, but UB under C11). Use `_Atomic`/`stdatomic.h` in C11 or `InterlockedExchangePointer` in MSVC; keep the C99 version as an option. Rust already uses `AtomicPtr`. The Odin package has the same plain globals (`nvol_cpu_bits`, the `*_ptr` procedures), to be made `intrinsics.atomic_*` loads and stores. |
 | 2.7 | P1 | **Rust requires `std`** | `is_x86_feature_detected!` comes from `std`. For `no_std`, detection must use `core::arch::x86_64::__cpuid` (as memchr does) behind a cfg. |
 | 2.8 | P1 | **No CI** | GitHub Actions is missing: `python -m nvol check`, `pytest`, the harness's `cargo test`, the C++ smoke test, and checking that `generated/` is up to date with the generator (empty diff). |
 | 2.9 | P2 | **Formal verification of primitives** | Design plan: prove lowering ↔ `ref` equivalence with bitvectors/SMT (z3) for the pure primitives. |

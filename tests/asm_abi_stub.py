@@ -1,11 +1,12 @@
 """A trampoline (NASM for x86-64, GNU as for AAPCS64) that calls a generated function the way the ABI says a caller may, and
 checks what the ABI says the callee must keep:
 
-    abi_call(fn, argv, out)   argv: 8 u64 arguments; out[0] = rax, out[1] = 0 when every
+    abi_call(fn, argv, out)   argv: 12 u64 arguments; out[0] = rax, out[1] = 0 when every
                               callee-saved register came back intact
 
 Before the call it puts a distinct value in every callee-saved register (rbx, rbp, r12-r15, and
-on Win64 rdi, rsi and xmm6-xmm15), passes arguments 5-8 (Win64) or 7-8 (System V) on the stack
+on Win64 rdi, rsi and both halves of xmm6-xmm15), passes arguments 5-12 (Win64), 7-12 (System V) or
+9-12 (AAPCS64) on the stack
 and leaves the 32-byte shadow space on Win64. Narrow arguments arrive as the caller put them in
 argv: the test fills their upper bits with garbage, which the callee must ignore."""
 
@@ -20,29 +21,32 @@ def win64() -> str:
     gprs = ["rbx", "rbp", "rsi", "rdi", "r12", "r13", "r14", "r15"]
     L = ["default rel", "section .text", "global abi_call", "abi_call:"]
     L += [f"    push {r}" for r in gprs]
-    # 8 pushes + return address = 72; 248 more keeps rsp 16-byte aligned at the call
-    L += ["    sub rsp, 248",
-          "    mov [rsp + 224], rcx", "    mov [rsp + 232], r8", "    mov rax, rdx"]
+    # 8 pushes + return address = 72; 280 more keeps rsp 16-byte aligned at the call
+    L += ["    sub rsp, 280",
+          "    mov [rsp + 256], rcx", "    mov [rsp + 264], r8", "    mov rax, rdx"]
     for k in range(10):
-        L.append(f"    movdqu [rsp + {64 + 16 * k}], xmm{6 + k}")
-    for k in range(4):                          # arguments 5-8 above the shadow space
+        L.append(f"    movdqu [rsp + {96 + 16 * k}], xmm{6 + k}")
+    for k in range(8):                          # arguments 5-12 above the shadow space
         L += [f"    mov r10, [rax + {32 + 8 * k}]", f"    mov [rsp + {32 + 8 * k}], r10"]
     for k, r in enumerate(gprs):
         L.append(f"    mov {r}, {MAGIC + k}")
-    for k in range(10):
-        L += [f"    mov r10, {MAGIC + 100 + k}", f"    movq xmm{6 + k}, r10"]
+    for k in range(10):     # both halves: Win64 keeps all 128 bits of xmm6-15 (audit A25)
+        L += [f"    mov r10, {MAGIC + 100 + k}", f"    movq xmm{6 + k}, r10",
+              f"    mov r10, {MAGIC + 200 + k}", f"    pinsrq xmm{6 + k}, r10, 1"]
     L += ["    mov rcx, [rax]", "    mov rdx, [rax + 8]", "    mov r8, [rax + 16]",
-          "    mov r9, [rax + 24]", "    call [rsp + 224]",
-          "    mov r10, [rsp + 232]", "    mov [r10], rax", "    xor r11d, r11d"]
+          "    mov r9, [rax + 24]", "    call [rsp + 256]",
+          "    mov r10, [rsp + 264]", "    mov [r10], rax", "    xor r11d, r11d"]
     for k, r in enumerate(gprs):
         _check(L, r, k)
     for k in range(10):
         L += [f"    movq rcx, xmm{6 + k}"]
         _check(L, "rcx", 100 + k)
+        L += [f"    pextrq rcx, xmm{6 + k}, 1"]
+        _check(L, "rcx", 200 + k)
     L += ["    mov [r10 + 8], r11"]
     for k in range(10):
-        L.append(f"    movdqu xmm{6 + k}, [rsp + {64 + 16 * k}]")
-    L += ["    add rsp, 248"] + [f"    pop {r}" for r in reversed(gprs)] + ["    ret", ""]
+        L.append(f"    movdqu xmm{6 + k}, [rsp + {96 + 16 * k}]")
+    L += ["    add rsp, 280"] + [f"    pop {r}" for r in reversed(gprs)] + ["    ret", ""]
     return "\n".join(L)
 
 
@@ -51,17 +55,18 @@ def sysv() -> str:
     L = ["default rel", "section .note.GNU-stack noalloc noexec nowrite progbits",
          "section .text", "global abi_call", "abi_call:"]
     L += [f"    push {r}" for r in gprs]
-    # 6 pushes + return address = 56; 40 more keeps rsp 16-byte aligned at the call
-    L += ["    sub rsp, 40", "    mov [rsp + 16], rdi", "    mov [rsp + 24], rdx", "    mov rax, rsi",
-          "    mov r10, [rax + 48]", "    mov [rsp], r10", "    mov r10, [rax + 56]", "    mov [rsp + 8], r10"]
+    # 6 pushes + return address = 56; 72 more keeps rsp 16-byte aligned at the call
+    L += ["    sub rsp, 72", "    mov [rsp + 48], rdi", "    mov [rsp + 56], rdx", "    mov rax, rsi"]
+    for k in range(6):                          # arguments 7-12
+        L += [f"    mov r10, [rax + {48 + 8 * k}]", f"    mov [rsp + {8 * k}], r10"]
     for k, r in enumerate(gprs):
         L.append(f"    mov {r}, {MAGIC + k}")
     L += ["    mov rdi, [rax]", "    mov rsi, [rax + 8]", "    mov rdx, [rax + 16]",
           "    mov rcx, [rax + 24]", "    mov r8, [rax + 32]", "    mov r9, [rax + 40]",
-          "    call [rsp + 16]", "    mov r10, [rsp + 24]", "    mov [r10], rax", "    xor r11d, r11d"]
+          "    call [rsp + 48]", "    mov r10, [rsp + 56]", "    mov [r10], rax", "    xor r11d, r11d"]
     for k, r in enumerate(gprs):
         _check(L, r, k)
-    L += ["    mov [r10 + 8], r11", "    add rsp, 40"] + [f"    pop {r}" for r in reversed(gprs)] + \
+    L += ["    mov [r10 + 8], r11", "    add rsp, 72"] + [f"    pop {r}" for r in reversed(gprs)] + \
          ["    ret", ""]
     return "\n".join(L)
 
@@ -80,8 +85,11 @@ def aapcs64() -> str:
         L += _a64_magic(f"x{19 + k}", MAGIC + k)
     for k in range(8):
         L += _a64_magic("x9", MAGIC + 100 + k) + [f"    fmov d{8 + k}, x9"]
+    L += ["    sub sp, sp, #32"]                  # arguments 9-12 in the outgoing area
+    for k in range(4):
+        L += [f"    ldr x9, [x17, #{64 + 8 * k}]", f"    str x9, [sp, #{8 * k}]"]
     L += [f"    ldr x{k}, [x17, #{8 * k}]" for k in range(8)]
-    L += ["    blr x16", "    ldr x2, [sp, #160]", "    str x0, [x2]", "    mov x11, #0"]
+    L += ["    blr x16", "    add sp, sp, #32", "    ldr x2, [sp, #160]", "    str x0, [x2]", "    mov x11, #0"]
     for k in range(10):
         L += _a64_magic("x9", MAGIC + k) + [f"    cmp x{19 + k}, x9", "    cset x10, ne",
                                              "    orr x11, x11, x10"]

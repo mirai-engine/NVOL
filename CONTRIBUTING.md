@@ -70,7 +70,10 @@ alone is not enough.
   reached in each language through the kernels' differential tests, until `test_prims` covers
   the scalar primitives too (PENDING 2.3).
 - A new kernel needs its oracle in `nvol/oracle.py` and passes `python -m nvol check` against the
-  interpreter, which rejects undefined behaviour.
+  interpreter, which rejects undefined behaviour. A cipher's oracle goes in
+  `nvol/oracle_crypto.py`, from its specification, and is checked against the interpreter by its
+  own tests (`tests/test_chacha.py`, `test_poly1305.py`, `test_aead.py`): `nvol check` runs only
+  the constant-time layers on the crypto functions.
 - The generated code is equal to or better than the implementation it replaces, never worse,
   except for a limit of the target language. A row that is worse is a bug, or a documented
   deviation with its cause.

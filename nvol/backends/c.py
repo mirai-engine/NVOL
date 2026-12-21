@@ -6,6 +6,8 @@ so the library builds with plain `-O2` and dispatches at runtime.
 """
 from __future__ import annotations
 
+import re
+
 from .. import ir
 from . import finder, iters, packed
 from ..isa import lowering
@@ -87,6 +89,7 @@ X86_PRELUDE = r"""
 #  define NVOL_TARGET_AVX2
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
+#  define NVOL_TARGET_AES
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -95,6 +98,7 @@ static int nvol_cpu_avx2_detect(void) {
 }
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
+static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
 static int nvol_cpu_avx2_pclmul_detect(void) {
     int r[4]; __cpuid(r, 1);
     return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
@@ -107,9 +111,14 @@ static int nvol_cpu_avx2_pclmul_detect(void) {
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
+#  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
+static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns it */
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+}
 static int nvol_cpu_avx2_pclmul_detect(void) {
     __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
 }
@@ -141,6 +150,12 @@ static int nvol_cpu_avx2_cache = -1;
 static inline int nvol_cpu_avx2(void) {
     int v = nvol_cpu_avx2_cache;
     if (v < 0) { v = nvol_cpu_avx2_detect(); nvol_cpu_avx2_cache = v; }
+    return v;
+}
+static int nvol_cpu_aes_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
 static int nvol_cpu_avx2_pclmul_cache = -1;
@@ -207,6 +222,9 @@ def _fp_contract(out: list, start: int) -> list:
     return out[:start] + [FP_CONTRACT_OFF] + out[start:] + [FP_CONTRACT_POP]
 
 
+CPP_OPEN = ['// the headers the prelude includes, first at global scope: inside the namespaces below their', "// include guards make the prelude's own #includes empty", '#include <stddef.h>', '#include <stdint.h>', '#include <string.h>', '#if defined(_MSC_VER) && !defined(__clang__)', '#  include <intrin.h>', '#endif', '#if defined(__x86_64__) || defined(_M_X64)', '#  include <immintrin.h>', '#elif defined(__aarch64__) || defined(_M_ARM64)', '#  include <arm_neon.h>', '#endif', '#ifndef NVOL_VISITOR_DEFINED', '#define NVOL_VISITOR_DEFINED', '/* visitor kernels (_visit): fn(ctx, chunk, mask) for every chunk with candidates; non-zero stops */', 'typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_t mask); void *ctx; } nvol_visitor;', '#endif', '', '// Every unit compiled with the same ISA flags shares one copy of each function (inline). A', '// unit compiled with more (-mavx2, /arch:AVX2) gets its own, in another inline namespace:', "// otherwise the linker may keep that unit's AVX-encoded copy of a baseline entry, resolver", '// or helper for every unit, and a CPU without AVX2 faults on the path made for it (audit', "// A8). Highway's HWY_NAMESPACE does the same.", '#ifndef NVOL_TU_TAG', '#  if defined(__AVX512F__)', '#    define NVOL_TU_TAG tu_avx512', '#  elif defined(__AVX2__)', '#    define NVOL_TU_TAG tu_avx2', '#  elif defined(__AVX__)', '#    define NVOL_TU_TAG tu_avx', '#  elif defined(__SSE4_2__)', '#    define NVOL_TU_TAG tu_sse42', '#  elif defined(__SSSE3__)', '#    define NVOL_TU_TAG tu_ssse3', '#  else', '#    define NVOL_TU_TAG tu_base', '#  endif', '#endif', '', 'namespace nvol {', 'inline namespace NVOL_TU_TAG {', 'namespace raw {', '']
+
+
 def _cpp(prelude: str) -> str:
     """The C prelude for the C++ header. Every helper there is `static` in C; in C++ the
     kernels and wrappers are `inline` (external linkage, one definition across units), and an
@@ -269,7 +287,7 @@ class CPrinter(Printer):
             if testing_hook:
                 self.out += ["#ifdef NVOL_TESTING",
                              "/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), "
-                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3) "
+                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) "
                              "(x86 only) */",
                              "NVOL_API void nvol_test_set_avx2(int v) {"]
                 if arch == "x86_64":
@@ -277,6 +295,7 @@ class CPrinter(Printer):
                     self.out.append("    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;")
                     self.out.append("    nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;")
                     self.out.append("    nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;")
+                    self.out.append("    nvol_cpu_aes_cache = v == 3 ? 0 : -1;")
                     self.out += [f"    {f.name}_ptr = {f.name}_resolve;" for f in self.ifuncs]
                 else:
                     self.out.append("    (void)v;")
@@ -347,6 +366,10 @@ class CPrinter(Printer):
 
     def visit(self, cb, at, mask): return f"({cb}->fn({cb}->ctx, {at}, {mask}) != 0)"
     def e(self, x) -> str:
+        # a u8 shift left is cut back to its byte: C promotes the operand to int and keeps
+        # the bits the IR drops ((x << 4) with x = 0xFF: IR 0xF0, C 0xFF0; audit A28)
+        if type(x) is ir.Bin and x.op == "shl" and x.ty is ir.U8:
+            return f"((uint8_t)({self.e(x.a)} << {self.e(x.b)}))"
         # an aligned pointer from the address bits (Printer.aligned): Clang otherwise keeps
         # two induction variables in the loop that walks it (docs/PARITY.md, P5)
         if type(x) in (ir.PtrAdd, ir.PtrSub):
@@ -490,7 +513,14 @@ class CPrinter(Printer):
                 attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} NVOL_INLINE "
         self.line(attrs + self.signature(f) + " {")
         self.depth += 1
+        at = len(self.out)
         self.block(f.body)
+        # a parameter the body never reads (an architecture's stub that returns "unavailable")
+        # is cast to void: -Wunused-parameter under -Werror
+        body = "\n".join(self.out[at:])
+        unused = [p.name for p in f.params if not re.search(rf"\b{re.escape(p.name)}\b", body)]
+        if unused:
+            self.out.insert(at, self.indent_unit * self.depth + " ".join(f"(void){n};" for n in unused))
         self.depth -= 1
         self.line("}")
         self.line()
@@ -537,13 +567,13 @@ class CPrinter(Printer):
                     "#  define NVOL_CPP_WRAPPERS 1",
                     "#  include <optional>", "#  include <string_view>", "#  include <span>", "#  include <vector>", "#  include <iterator>",
                     "#endif",
-                    "#ifndef NVOL_API", "#  define NVOL_API inline", "#endif",
-                    _cpp(COMMON_PRELUDE)]
+                    "#ifndef NVOL_API", "#  define NVOL_API inline", "#endif"]
+        self.out += CPP_OPEN + [_cpp(COMMON_PRELUDE)]
         for i, (arch, _) in enumerate(self.mods.items()):
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", _cpp(ARCH_PRELUDE[arch])]
-        self.out += ["#endif", "", "namespace nvol {", "namespace raw {", ""]
+        self.out += ["#endif", ""]
         start = len(self.out)
-        self.arch_blocks(testing_hook=False)
+        self.arch_blocks(testing_hook=True)      # under #ifdef NVOL_TESTING (audit A14)
         self.out = _fp_contract(self.out, start)
         self.out += iters.c_header(self.mod) + iters.c_source(self.mod, cpp=True)
         self.out += byteset_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
@@ -565,7 +595,7 @@ class CPrinter(Printer):
                 self.out.append("    return p ? std::optional<std::size_t>(static_cast<std::size_t>(p - hay.data())) : std::nullopt;")
                 self.out.append("}")
         self.out += [""] + iters.cpp_wrappers(self.mod) + finder.cpp_wrappers(self.mod) + packed.cpp_wrappers(self.mod)
-        self.out += ["#endif  // NVOL_CPP_WRAPPERS", "}  // namespace nvol", ""]
+        self.out += ["#endif  // NVOL_CPP_WRAPPERS", "}  // namespace NVOL_TU_TAG", "}  // namespace nvol", ""]
         return {"nvol.hpp": self.text()}
 
 

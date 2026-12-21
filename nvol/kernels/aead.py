@@ -214,24 +214,37 @@ def _dispatch(kind, x, arch) -> Function:
     return f
 
 
+# RFC 8439 2.8's P_MAX, 2^38 - 64 bytes: the blocks from counter 1 up to 2^32 - 1. Past it the
+# 32-bit counter wraps onto block 0, the Poly1305 key (audit A5). XChaCha20's counter carries
+# into word 13: no limit a length can reach.
+MAX_IETF = 64 * ((1 << 32) - 1)
+
 DOCS = {
     ENC: "c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c "
          "(RFC 8439 2.8, libsodium's crypto_aead_{n}_encrypt_detached): 32-byte key, {nb}-byte "
-         "nonce. Returns 0.",
+         "nonce. Returns 0{lim_enc}.",
     DEC: "When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and "
-         "0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's "
+         "0; else m[0..clen) = zeros and 1 (no plaintext byte is released){lim_dec}. libsodium's "
          "crypto_aead_{n}_decrypt_detached; 32-byte key, {nb}-byte nonce.",
     VER: "1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else "
-         "0, in constant time: 32-byte key, {nb}-byte nonce.",
+         "0{lim_ver}, in constant time: 32-byte key, {nb}-byte nonce.",
 }
+LIMITS = {"lim_enc": "; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit)",
+          "lim_dec": "; 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit)",
+          "lim_ver": " (also when clen is over RFC 8439's 2^38 - 64)"}
 
 
 def public(kind, x) -> Function:
     name = _name(x, kind)
     lib = f"{'x' if x else ''}chacha20poly1305_ietf"
     b = Builder(name, RET[kind], public=True, ct=True, secret=SECRET[kind],
-                doc=DOCS[kind].format(n=lib, nb=24 if x else 12))
-    b.ret(Call(f"{name}_core", _params(b, kind), RET[kind]))
+                doc=DOCS[kind].format(n=lib, nb=24 if x else 12,
+                                      **({k: "" for k in LIMITS} if x else LIMITS)))
+    ps = _params(b, kind)
+    if not x:
+        with b.if_(ps[3 if kind == ENC else 2] > Const(MAX_IETF, USIZE)):
+            b.ret(Const(0 if kind == VER else 1, RET[kind]))
+    b.ret(Call(f"{name}_core", ps, RET[kind]))
     return b.build()
 
 

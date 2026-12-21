@@ -92,3 +92,25 @@ them), aarch64 NEON, and scalar. Each one is checked against the interpreter (se
 | **Peepholes** | Target rewrites after allocation, such as `blsr` for `x & (x - 1)` in BMI1 functions | `nvol/asm/x86.py`, `main` |
 | **Encoding and branch relaxation** | The length of every instruction's shortest encoding, every jump's size and every loop head's alignment decided by NVOL and spelled out in the output, so NASM, MASM and GNU as give the same bytes (checked); the 2-byte VEX store form where the assemblers would not pick it | `nvol/asm/encode.py`, `nvol/asm/samebytes.py`, `main` |
 | **ABIs** | Win64 and System V on x86-64, AAPCS64 on aarch64: argument registers, callee-saved registers, shadow space, unwind information | `nvol/asm/abi.py`, `main` |
+
+## 8. Cryptography (phase C)
+
+Every function is constant time in the three layers of `docs/CRYPTO_API.md` (the IR check, the
+assembly check, valgrind on each backend), except where an entry says otherwise. The
+references are libsodium, intel-ipsec-mb and BLAKE3 (`docs/CRYPTO_SIMD_INVENTORY.md`); the
+measurements against them are open where an entry says so (PENDING C10).
+
+| Algorithm | What it does | Where |
+|---|---|---|
+| **ChaCha20, HChaCha20, XChaCha20** | RFC 8439's stream cipher (IETF and original nonces), the subkey function and the extended nonce: one state word per vector, 4 blocks on SSE2/SSSE3/NEON and 8 on AVX2 transposed back, rows for the tail; rotations by 16 and 8 through pshufb | `nvol/kernels/chacha.py`, `main` |
+| **Salsa20, HSalsa20, XSalsa20** | The Salsa20 family (20, 12 and 8 rounds) in ChaCha's layout of vectors | `nvol/kernels/salsa.py`, `main` |
+| **Poly1305** | Scalar in radix 2^44 (donna-64's), AVX2 in radix 2^26 four blocks at a time (r^1..r^4); one-shot and incremental | `nvol/kernels/poly1305.py`, `main` |
+| **ChaCha20-Poly1305, XChaCha20-Poly1305, `secretbox`** | The AEADs (encrypt, decrypt, verify; the tag checked before any plaintext is released, the output masked through `barrier64`) and NaCl's XSalsa20-Poly1305 | `nvol/kernels/aead.py`, `secretbox.py`, `main` |
+| **AES-NI key schedules and AES-CTR** | FIPS 197's expansion in scalar words (SubWord through aeskeygenassist: no table), CTR eight blocks a step; 2 (unavailable) without AES-NI | `nvol/kernels/aes.py`, `feat/aes` |
+| **GHASH and AES-GCM** | Gueron and Kounavis's reflected GHASH (three pclmulqdq a block, Karatsuba), eight blocks a reduction with H^1..H^8 in the state; GCM with 96-bit IVs | `nvol/kernels/gcm.py`, `feat/aes-gcm` |
+| **AES-XTS** | IEEE 1619 one data unit: the tweak doubled in two u64 with a mask, eight blocks a step, ciphertext stealing through the output buffer | `nvol/kernels/xts.py`, `feat/aes-xts` |
+| **AEGIS-128L, AEGIS-256** | draft -18's AEADs with the state in registers, one aesenc a block, 16- or 32-byte tags | `nvol/kernels/aegis.py`, `feat/aegis` |
+| **BLAKE3** | The compression with the message schedule folded into the unrolled rounds; hash_many over whole chunks (4 on SSE2/SSSE3/NEON, 8 on AVX2, transposed); the incremental hasher (hash, keyed_hash, derive_key, extendable output) with the reference's lazy merge. The hasher's control flow depends only on lengths and is not marked constant time | `nvol/kernels/blake3.py`, `feat/blake3` |
+| **BLAKE2b, BLAKE2s** | RFC 7693 incremental, keyed, with salt and personalization; the scalar compression (the vector row forms are open) | `nvol/kernels/blake2.py`, `feat/blake2` |
+| **`ct_eq`, `wipe`, `random_deterministic`** | Constant-time comparison, a wipe the compilers keep, libsodium's deterministic stream | `nvol/kernels/ct.py`, `chacha.py`, `main` |
+| **Constant-time checks** | The IR check (no branch, index or cmov on a secret), the assembly check (the same on the generated x86-64 and A64), and valgrind memcheck on the compiled C, C++, Rust and Odin with the secrets poisoned | `nvol/ctcheck.py`, `nvol/asm/ctcheck.py`, `harness/ct`, `main` |

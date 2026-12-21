@@ -294,23 +294,49 @@ def dispatcher(mod: Module, arch: str) -> None:
     mod.functions.append(f)
 
 
+def blocks(length):
+    """The 64-byte blocks of `length` bytes, rounded up (no overflow near 2^64), as a u64."""
+    return ((length >> 6) + (((length & 63) + 63) >> 6)).cast(U64)
+
+
+def refuse_wrap(b, length, ctr, limit_bits):
+    """Return 1, writing nothing, when the blocks from `ctr` would pass 2^limit_bits (the
+    counter would wrap onto block 0's key stream): the oracle's ValueError (audit A5)."""
+    n = b.let("nblk", blocks(length))
+    if limit_bits == 32:
+        bad = ctr + n > Const(1 << 32, U64)
+    else:       # ctr + n > 2^64, without overflowing
+        bad = land(n.ne(0), n - 1 > Const((1 << 64) - 1, U64) - ctr)
+    with b.if_(bad):
+        b.ret(Const(1, USIZE))
+
+
 def _xor_fn(name, doc, nonce_doc, counter_ty, layout, rounds=None) -> Function:
+    limit = "2^32" if layout == IETF else "2^64"
     b = Builder(name, USIZE, public=True, ct=True, secret=SECRET,
                 doc=f"out[0..len) = msg[0..len) XOR {doc}: 32-byte key, {nonce_doc}"
-                    + (f", {rounds} rounds" if rounds else ", rounds 8, 12 or 20") + ". Returns 0.")
+                    + (f", {rounds} rounds" if rounds else ", rounds 8, 12 or 20")
+                    + f". Returns 0; 1, with nothing written, when counter plus the blocks of len "
+                    f"passes {limit}" + ("" if rounds else " or rounds is not 8, 12 or 20") + ".")
     out, msg, length = b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE)
     key, nonce, counter = b.param("key", PTR), b.param("nonce", PTR), b.param("counter", counter_ty)
     if rounds:
         mode = Const(rounds | layout, U32)
     else:
-        mode = b.param("rounds", U32) | layout
+        r = b.param("rounds", U32)
+        # (audit A6: 0 rounds made the key stream 2 * state, the key in clear; 256 and up set
+        # the layout flags)
+        with b.if_(land(land(r.ne(8), r.ne(12)), r.ne(20))):
+            b.ret(Const(1, USIZE))
+        mode = r | layout
     ctr = counter if counter_ty is U64 else counter.cast(U64)
+    refuse_wrap(b, length, ctr, 32 if layout == IETF else 64)
     b.ret(Call(CORE, [out, msg, length, key, nonce, ctr, mode], USIZE))
     return b.build()
 
 
 IETF_DOC = ("the ChaCha key stream in RFC 8439's layout", "12-byte nonce, 32-bit block counter "
-            "(it wraps: RFC 8439 caps a message at 2^32 blocks)")
+            "(RFC 8439 caps a message at 2^32 blocks)")
 ORIG_DOC = ("the ChaCha key stream in the original layout (libsodium's crypto_stream_chacha20, "
             "rand_chacha)", "8-byte nonce, 64-bit block counter")
 
@@ -331,8 +357,11 @@ def random_deterministic() -> Function:
     b = Builder("nvol_random_deterministic", USIZE, public=True, ct=True, secret=("seed",),
                 doc="out[0..len) = the ChaCha20 (RFC 8439) key stream of the 32-byte seed with the "
                     "nonce \"LibsodiumDRG\" from block 0: libsodium's randombytes_buf_deterministic "
-                    "(len at most 2^38). Returns 0.")
+                    "(len at most 2^38). Returns 0; 1, with nothing written, when len is over "
+                    "2^38.")
     out, length, seed = b.param("out", MPTR), b.param("len", USIZE), b.param("seed", PTR)
+    with b.if_(length > Const(1 << 38, USIZE)):        # the oracle's limit (audit A5)
+        b.ret(Const(1, USIZE))
     i = b.var("i", 0)
     with b.while_(i < length):
         b.store8(out + i, Const(0, U8))

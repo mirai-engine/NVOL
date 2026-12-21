@@ -1,6 +1,7 @@
 /* The ct functions of the generated C (or, with -DNVOL_CT_CPP, the C++ header) under valgrind:
  * every input a function takes as secret is marked undefined (poison.c), so memcheck reports a
- * branch, a conditional move or an address computed from it; the results are then checked. */
+ * branch or an address computed from it (a conditional move is not reported: its result just
+ * becomes undefined); the results are then checked. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,8 +16,8 @@ extern "C" {
 void nvol_ct_secret(const void *p, size_t n);
 void nvol_ct_public(const void *p, size_t n);
 int nvol_ct_under_valgrind(void);
-#ifdef NVOL_TESTING
-void nvol_test_set_avx2(int v);     /* the generated C's test hook */
+#if defined(NVOL_TESTING) && !defined(NVOL_CT_CPP)
+void nvol_test_set_avx2(int v);     /* the generated C's test hook (the C++ header declares its own) */
 #endif
 #ifdef NVOL_CT_CPP
 }
@@ -90,6 +91,62 @@ static void chacha_cases(void) {
     nvol_chacha20_ietf_xor(c, z, 64, key, nonce, 0);
     nvol_ct_public(c, 64);
     CHECK(!memcmp(c, a11, 8), "chacha20 RFC 8439 A.1 #1");
+}
+
+/* Salsa20 (nvol/kernels/salsa.py): the key and the message secret. Each function run twice
+ * gives the message back; XSalsa20 equals Salsa20 under HSalsa20's subkey; the Salsa20
+ * specification's section 9 example (key 1..16, 201..216; n = 101..116) gives its expansion. */
+static void salsa_cases(void) {
+    static const size_t lens[] = {0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031};
+    static uint8_t key[32], nonce[24], m[1100], c[1100], d[1100], z[1100], sub[32];
+    static const uint8_t spec[8] = {0x45, 0x25, 0x44, 0x27, 0x29, 0x0f, 0x6b, 0xc1};
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < 24; i++) nonce[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        for (int f = 0; f < 8; f++) {
+            static const uint32_t R[3] = {8, 12, 20};
+            for (int pass = 0; pass < 2; pass++) {
+                const uint8_t *in = pass ? c : m;
+                uint8_t *out = pass ? d : c;
+                uint64_t c64 = 0xFFFFFFFEu;          /* crosses 2^32: the carry into word 9 */
+                switch (f) {
+                case 0: case 1: case 2: nvol_salsa_xor(out, in, n, key, nonce, c64, R[f]); break;
+                case 3: nvol_salsa20_xor(out, in, n, key, nonce, c64); break;
+                case 4: nvol_salsa2012_xor(out, in, n, key, nonce, 0); break;
+                case 5: nvol_salsa208_xor(out, in, n, key, nonce, 1); break;
+                case 6: nvol_xsalsa20_xor(out, in, n, key, nonce, c64); break;
+                default: nvol_xsalsa20_xor(out, in, n, key, nonce, 0); break;
+                }
+            }
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(!memcmp(d, m, n), "salsa function %d n=%zu: no round trip", f, n);
+            nvol_ct_secret(m, n);
+        }
+        memset(z, 0, n);
+        nvol_hsalsa20(sub, key, nonce);
+        nvol_salsa20_xor(c, z, n, sub, nonce + 16, 0);
+        nvol_xsalsa20_xor(d, z, n, key, nonce, 0);
+        nvol_ct_public(c, n);
+        nvol_ct_public(d, n);
+        CHECK(!memcmp(c, d, n), "xsalsa20 n=%zu: not salsa20 under hsalsa20", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(sub, 32);
+        nvol_ct_public(m, n);
+    }
+    for (int i = 0; i < 16; i++) { key[i] = (uint8_t)(1 + i); key[16 + i] = (uint8_t)(201 + i); nonce[i] = (uint8_t)(101 + i); }
+    memset(z, 0, 64);
+    nvol_ct_secret(key, 32);
+    uint64_t ctr = 0;
+    for (int i = 7; i >= 0; i--) ctr = ctr << 8 | nonce[8 + i];
+    nvol_salsa20_xor(c, z, 64, key, nonce, ctr);
+    nvol_ct_public(c, 64);
+    CHECK(!memcmp(c, spec, 8), "salsa20 specification section 9");
+    nvol_ct_public(key, 32);
 }
 
 /* Poly1305 (nvol/kernels/poly1305.py): the key and the message secret (the state too, derived
@@ -172,6 +229,240 @@ static void aead_cases(void) {
     }
 }
 
+/* XSalsa20-Poly1305 (nvol/kernels/secretbox.py): the key and the plaintext secret. Each seals,
+ * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). */
+static void secretbox_cases(void) {
+    static const size_t lens[] = {0, 1, 31, 32, 33, 255, 300, 1031};
+    static uint8_t key[32], nonce[24], m[1100], c[1100], d[1100], tag[16];
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < 24; i++) nonce[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        nvol_secretbox_detached(c, tag, m, n, nonce, key);
+        nvol_ct_public(c, n);                 /* the ciphertext and its tag are public */
+        nvol_ct_public(tag, 16);
+        for (int bad = 0; bad < 2; bad++) {
+            if (bad) tag[9] ^= 1;
+            uint32_t v = nvol_secretbox_verify(tag, c, n, nonce, key);
+            uint32_t r = nvol_secretbox_open_detached(d, c, tag, n, nonce, key);
+            nvol_ct_public(&v, sizeof v);
+            nvol_ct_public(&r, sizeof r);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            int zero = 1;
+            for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+            CHECK(bad ? (v == 0 && r == 1 && zero) : (v == 1 && r == 0 && !memcmp(d, m, n)),
+                  "secretbox n=%zu bad=%d: v=%u r=%u", n, bad, v, r);
+            nvol_ct_secret(m, n);
+        }
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+    }
+}
+
+/* AES (nvol/kernels/aes.py): the key, the round keys and the message secret. Each key is
+ * expanded and CTR runs there and back; without AES-NI (the hook's 3) every function returns 2. */
+static void aes_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
+    static uint8_t key[32], rk[240], ctr[16], m[1100], c[1100], d[1100];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < 32; i++) key[i] = rnd();
+            for (size_t i = 0; i < 16; i++) ctr[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            const uint32_t rounds = bits == 128 ? 10 : 14;
+            size_t e = bits == 128 ? nvol_aes128_expand(rk, key) : nvol_aes256_expand(rk, key);
+            size_t r1 = nvol_aes_ctr_xor(c, m, n, rk, rounds, ctr);
+            size_t r2 = nvol_aes_ctr_xor(d, c, n, rk, rounds, ctr);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+                  "aes-%d n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
+            nvol_ct_public(key, 32);
+            nvol_ct_public(rk, sizeof rk);
+            nvol_ct_public(c, n);
+        }
+    }
+}
+
+/* AES-GCM (nvol/kernels/gcm.py): the key, the state and the plaintext secret. Each seals,
+ * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). 2 without
+ * AES-NI. */
+static void gcm_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
+    static uint8_t key[32], st[512], iv[12], ad[40], m[1100], c[1100], d[1100], tag[16];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li], a = lens[li] % 40;
+            for (size_t i = 0; i < 32; i++) key[i] = rnd();
+            for (size_t i = 0; i < 12; i++) iv[i] = rnd();
+            for (size_t i = 0; i < a; i++) ad[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            size_t e = bits == 128 ? nvol_aes128gcm_init(st, key) : nvol_aes256gcm_init(st, key);
+            size_t r = bits == 128 ? nvol_aes128gcm_encrypt(c, tag, m, n, ad, a, iv, st)
+                                   : nvol_aes256gcm_encrypt(c, tag, m, n, ad, a, iv, st);
+            nvol_ct_public(c, n);                 /* the ciphertext and its tag are public */
+            nvol_ct_public(tag, 16);
+            for (int bad = 0; bad < 2; bad++) {
+                if (bad) tag[9] ^= 1;
+                uint32_t v = bits == 128 ? nvol_aes128gcm_verify(tag, c, n, ad, a, iv, st)
+                                         : nvol_aes256gcm_verify(tag, c, n, ad, a, iv, st);
+                size_t o = bits == 128 ? nvol_aes128gcm_decrypt(d, c, n, tag, ad, a, iv, st)
+                                       : nvol_aes256gcm_decrypt(d, c, n, tag, ad, a, iv, st);
+                nvol_ct_public(&v, sizeof v);
+                nvol_ct_public(&o, sizeof o);
+                nvol_ct_public(d, n);
+                nvol_ct_public(m, n);
+                int zero = 1;
+                for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+                CHECK(!avail ? (e == 2 && r == 2 && v == 2 && o == 2)
+                             : bad ? (e == 0 && r == 0 && v == 0 && o == 1 && zero)
+                                   : (e == 0 && r == 0 && v == 1 && o == 0 && !memcmp(d, m, n)),
+                      "aes-%d-gcm n=%zu bad=%d avail=%u: %zu %zu %u %zu", bits, n, bad, avail, e, r, v, o);
+                nvol_ct_secret(m, n);
+            }
+            nvol_ct_public(key, 32);
+            nvol_ct_public(st, sizeof st);
+            nvol_ct_public(m, n);
+        }
+    }
+}
+
+/* AES-XTS (nvol/kernels/xts.py): the key, the state and the data secret. Each length (with
+ * ciphertext stealing) is encrypted and decrypted back; 2 without AES-NI. */
+static void xts_cases(void) {
+    static const size_t lens[] = {16, 17, 31, 32, 127, 128, 129, 150, 300, 1031};
+    static uint8_t key[64], st[768], tw[16], m[1100], c[1100], d[1100];
+    const uint32_t avail = nvol_aes_available();
+    for (int bits = 128; bits <= 256; bits += 128) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < 64; i++) key[i] = rnd();
+            for (size_t i = 0; i < 16; i++) tw[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 64);
+            nvol_ct_secret(m, n);
+            size_t e = bits == 128 ? nvol_aes128xts_init(st, key) : nvol_aes256xts_init(st, key);
+            size_t r1 = bits == 128 ? nvol_aes128xts_encrypt(c, m, n, tw, st) : nvol_aes256xts_encrypt(c, m, n, tw, st);
+            size_t r2 = bits == 128 ? nvol_aes128xts_decrypt(d, c, n, tw, st) : nvol_aes256xts_decrypt(d, c, n, tw, st);
+            nvol_ct_public(d, n);
+            nvol_ct_public(m, n);
+            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+                  "aes-%d-xts n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
+            nvol_ct_public(key, 64);
+            nvol_ct_public(st, sizeof st);
+            nvol_ct_public(c, n);
+        }
+    }
+}
+
+/* AEGIS-128L and AEGIS-256 (nvol/kernels/aegis.py): the key and the plaintext secret. Each
+ * seals and opens back; a changed tag is refused (1, all zeros). 2 without AES-NI. */
+static void aegis_cases(void) {
+    static const size_t lens[] = {0, 1, 15, 16, 17, 31, 32, 33, 300, 1031};
+    static uint8_t key[32], nonce[32], ad[40], m[1100], c[1100], d[1100], tag[32];
+    const uint32_t avail = nvol_aes_available();
+    for (int wide = 0; wide < 2; wide++) {
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li], a = lens[li] % 40;
+            uint32_t tl = li & 1 ? 32 : 16;
+            for (size_t i = 0; i < 32; i++) { key[i] = rnd(); nonce[i] = rnd(); }
+            for (size_t i = 0; i < a; i++) ad[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, 32);
+            nvol_ct_secret(m, n);
+            size_t r = wide ? nvol_aegis128l_encrypt(c, tag, tl, m, n, ad, a, nonce, key)
+                            : nvol_aegis256_encrypt(c, tag, tl, m, n, ad, a, nonce, key);
+            nvol_ct_public(c, n);
+            nvol_ct_public(tag, sizeof tag);
+            for (int bad = 0; bad < 2; bad++) {
+                if (bad) tag[5] ^= 1;
+                size_t o = wide ? nvol_aegis128l_decrypt(d, c, n, tag, tl, ad, a, nonce, key)
+                                : nvol_aegis256_decrypt(d, c, n, tag, tl, ad, a, nonce, key);
+                nvol_ct_public(&o, sizeof o);
+                nvol_ct_public(d, n);
+                nvol_ct_public(m, n);
+                int zero = 1;
+                for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
+                CHECK(!avail ? (r == 2 && o == 2) : bad ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && !memcmp(d, m, n)),
+                      "aegis wide=%d n=%zu bad=%d avail=%u: %zu %zu", wide, n, bad, avail, r, o);
+                nvol_ct_secret(m, n);
+            }
+            nvol_ct_public(key, 32);
+            nvol_ct_public(m, n);
+        }
+    }
+}
+
+/* BLAKE3 (nvol/kernels/blake3.py): the key and the data secret. keyed_hash whole and fed in
+ * pieces of 100 bytes gives the same 64 bytes. */
+static void blake3_cases(void) {
+    static const size_t lens[] = {0, 1, 64, 65, 1024, 1025, 4097, 9 * 1024 + 5};
+    static uint8_t key[32], m[9 * 1024 + 8], st[2176], a[64], b[64];
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+        size_t n = lens[li];
+        for (size_t i = 0; i < 32; i++) key[i] = rnd();
+        for (size_t i = 0; i < n; i++) m[i] = rnd();
+        nvol_ct_secret(key, 32);
+        nvol_ct_secret(m, n);
+        nvol_blake3_init_keyed(st, key);
+        nvol_blake3_update(st, m, n);
+        nvol_blake3_finalize(st, a, 64);
+        nvol_blake3_init_keyed(st, key);
+        for (size_t at = 0; at < n; at += 100) nvol_blake3_update(st, m + at, n - at < 100 ? n - at : 100);
+        nvol_blake3_finalize(st, b, 64);
+        nvol_ct_public(a, 64);
+        nvol_ct_public(b, 64);
+        CHECK(!memcmp(a, b, 64), "blake3 n=%zu: whole and split differ", n);
+        nvol_ct_public(key, 32);
+        nvol_ct_public(m, n);
+        nvol_ct_public(st, sizeof st);
+    }
+}
+
+/* BLAKE2b and BLAKE2s (nvol/kernels/blake2.py): the key and the data secret. Keyed hashing whole
+ * and fed in pieces of 7 bytes gives the same digest. */
+static void blake2_cases(void) {
+    static const size_t lens[] = {0, 1, 63, 64, 65, 128, 129, 1000};
+    static uint8_t key[64], m[1024], st[256], a[64], b[64];
+    for (int big = 0; big < 2; big++) {
+        size_t half = big ? 64 : 32;
+        for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++) {
+            size_t n = lens[li];
+            for (size_t i = 0; i < half; i++) key[i] = rnd();
+            for (size_t i = 0; i < n; i++) m[i] = rnd();
+            nvol_ct_secret(key, half);
+            nvol_ct_secret(m, n);
+            for (int split = 0; split < 2; split++) {
+                uint8_t *o = split ? b : a;
+                if (big) nvol_blake2b_init(st, half, key, half); else nvol_blake2s_init(st, half, key, half);
+                for (size_t at = 0; at < n || (!at && !n); at += split ? 7 : n) {
+                    size_t k = split ? (n - at < 7 ? n - at : 7) : n;
+                    if (big) nvol_blake2b_update(st, m + at, k); else nvol_blake2s_update(st, m + at, k);
+                    if (!n) break;
+                }
+                if (big) nvol_blake2b_final(st, o); else nvol_blake2s_final(st, o);
+            }
+            nvol_ct_public(a, half);
+            nvol_ct_public(b, half);
+            CHECK(!memcmp(a, b, half), "blake2 big=%d n=%zu: whole and split differ", big, n);
+            nvol_ct_public(key, half);
+            nvol_ct_public(m, n);
+            nvol_ct_public(st, sizeof st);
+        }
+    }
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -180,14 +471,30 @@ int main(void) {
     for (int pi = 0; pi < 3; pi++) {
         nvol_test_set_avx2(paths[pi]);
         chacha_cases();
+        salsa_cases();
         poly1305_cases();
         aead_cases();
+        aes_cases();
+        gcm_cases();
+        xts_cases();
+        aegis_cases();
+        blake3_cases();
+        blake2_cases();
+        secretbox_cases();
     }
     nvol_test_set_avx2(-1);
 #else
     chacha_cases();
+    salsa_cases();
     poly1305_cases();
     aead_cases();
+    secretbox_cases();
+    aes_cases();
+    gcm_cases();
+    xts_cases();
+    aegis_cases();
+    blake3_cases();
+    blake2_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

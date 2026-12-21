@@ -209,3 +209,27 @@ def test_xts_arguments(monkeypatch):
             f(bytes(range(48)), bytes(16), bytes(16))
         with pytest.raises(ValueError, match="tweak"):
             f(key, bytes(12), bytes(16))
+
+
+class _Sized:
+    """Something only as long as it says: the limits are checked before a byte is read."""
+    def __init__(self, n):
+        self.n = n
+
+    def __len__(self):
+        return self.n
+
+
+@pytest.mark.parametrize("which", ["text", "aad", "iv"])
+def test_gcm_length_limits(which):
+    """Audit A37: SP 800-38D 5.2.1.1 bounds the text to 2^39 - 256 bits and the AAD and IV
+    to 2^64 - 1 bits; the oracle computed past them (a counter that wraps, lengths that do
+    not fit their 64-bit fields)."""
+    limit = {"text": oc.GCM_MAX_TEXT, "aad": oc.GCM_MAX_AAD, "iv": oc.GCM_MAX_IV}[which]
+    assert oc.GCM_MAX_TEXT == (2 ** 39 - 256) // 8 and oc.GCM_MAX_AAD == (2 ** 64 - 1) // 8
+    args = {"iv": bytes(12), "aad": b"", "text": b""}
+    args[which] = _Sized(limit + 1)
+    with pytest.raises(ValueError, match="at most"):
+        oc.aes_gcm_seal(bytes(16), args["iv"], args["aad"], args["text"])
+    with pytest.raises(ValueError, match="at most"):
+        oc.aes_gcm_open(bytes(16), args["iv"], args["aad"], args["text"], bytes(16))

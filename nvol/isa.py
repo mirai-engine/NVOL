@@ -42,13 +42,13 @@ SCALAR = {
     ("rust", "first_offset"): "({0}.trailing_zeros() as usize)",
     ("rust", "last_offset"): "((31 - {0}.leading_zeros()) as usize)",
     ("rust", "popcnt"): "({0}.count_ones() as usize)",
-    ("rust", "cpu_avx2"): "std::is_x86_feature_detected!(\"avx2\")",
+    ("rust", "cpu_avx2"): "nvol_cpu_avx2()",
     ("c", "cpu_ssse3"): "nvol_cpu_ssse3()",
     ("c", "cpu_avx2_pclmul"): "nvol_cpu_avx2_pclmul()",
-    ("rust", "cpu_avx2_pclmul"): "(std::is_x86_feature_detected!(\"avx2\") && std::is_x86_feature_detected!(\"pclmulqdq\"))",
-    ("rust", "cpu_ssse3"): "std::is_x86_feature_detected!(\"ssse3\")",
+    ("rust", "cpu_avx2_pclmul"): "nvol_cpu_avx2_pclmul()",
+    ("rust", "cpu_ssse3"): "nvol_cpu_ssse3()",
     ("c", "cpu_sse42"): "nvol_cpu_sse42()",
-    ("rust", "cpu_sse42"): "std::is_x86_feature_detected!(\"sse4.2\")",
+    ("rust", "cpu_sse42"): "nvol_cpu_sse42()",
     ("c", "first_offset64"): "((size_t)nvol_ctz64({0}))",
     ("rust", "first_offset64"): "({0}.trailing_zeros() as usize)",
     ("c", "last_offset64"): "((size_t)(63u - nvol_clz64({0})))",
@@ -79,7 +79,7 @@ SSE2 = ISA(
         ("c", "bmask64x4"): "(((uint64_t)(uint32_t)_mm_movemask_epi8({0})) | ((uint64_t)(uint32_t)_mm_movemask_epi8({1}) << 16) | ((uint64_t)(uint32_t)_mm_movemask_epi8({2}) << 32) | ((uint64_t)(uint32_t)_mm_movemask_epi8({3}) << 48))",
         ("c", "sad0"): "_mm_sad_epu8({0}, _mm_setzero_si128())",
         ("c", "vadd64"): "_mm_add_epi64({0}, {1})",
-        ("c", "hsum64"): "((size_t)(_mm_cvtsi128_si64({0}) + _mm_cvtsi128_si64(_mm_unpackhi_epi64({0}, {0}))))",
+        ("c", "hsum64"): "((size_t)((uint64_t)_mm_cvtsi128_si64({0}) + (uint64_t)_mm_cvtsi128_si64(_mm_unpackhi_epi64({0}, {0}))))",
         ("rust", "splat"): "_mm_set1_epi8({0} as i8)",
         ("rust", "vzero"): "_mm_setzero_si128()",
         ("rust", "load_a"): "_mm_load_si128({0} as *const __m128i)",
@@ -161,7 +161,7 @@ AVX2 = ISA(
         ("c", "prefix_xor64"): "((uint64_t)_mm_cvtsi128_si64(_mm_clmulepi64_si128(_mm_cvtsi64_si128((long long)({0})), _mm_set1_epi8((char)-1), 0)))",
         ("c", "sad0"): "_mm256_sad_epu8({0}, _mm256_setzero_si256())",
         ("c", "vadd64"): "_mm256_add_epi64({0}, {1})",
-        ("c", "hsum64"): "((size_t)(_mm256_extract_epi64({0}, 0) + _mm256_extract_epi64({0}, 1) + _mm256_extract_epi64({0}, 2) + _mm256_extract_epi64({0}, 3)))",
+        ("c", "hsum64"): "((size_t)((uint64_t)_mm256_extract_epi64({0}, 0) + (uint64_t)_mm256_extract_epi64({0}, 1) + (uint64_t)_mm256_extract_epi64({0}, 2) + (uint64_t)_mm256_extract_epi64({0}, 3)))",
         ("rust", "splat"): "_mm256_set1_epi8({0} as i8)",
         ("rust", "vzero"): "_mm256_setzero_si256()",
         ("rust", "load_a"): "_mm256_load_si256({0} as *const __m256i)",
@@ -330,7 +330,18 @@ from . import ints16 as _ints16  # noqa: E402
 for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
     _isa.lower.update(_ints16.isa_lowerings(_isa.name))
 
-ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON)}
+# AES-NI (nvol/aesni.py): SSE2 plus the AES instructions, 16-byte vectors; the kernels that use it
+# dispatch on cpu_aes
+from . import aesni as _aesni  # noqa: E402
+AES = ISA(
+    name="aes", bytes=16, arch="x86_64",
+    vec_type={"c": "__m128i", "rust": "__m128i"},
+    target={"c": "aes", "rust": "aes,pclmulqdq,ssse3"},     # C: NVOL_TARGET_AES (aes,pclmul,ssse3)
+    lower={**SSSE3.lower, **_aesni.isa_lowerings()},
+)
+SCALAR.update(_aesni.SCALAR)
+
+ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 
 

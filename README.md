@@ -14,6 +14,12 @@ identical results and equal or better performance. This is the base for
 [grepper](https://github.com/5hif7y/grepper), the 1:1 port of ripgrep to Odin.
 See [docs/RIPGREP_SIMD_INVENTORY.md](docs/RIPGREP_SIMD_INVENTORY.md).
 
+Second goal (phase C, in progress): SIMD cryptography equal to or better than the best of
+libsodium, intel-ipsec-mb and BLAKE3, constant time checked in three layers. The ChaCha20
+family, Salsa20, Poly1305, the two AEADs, AES-CTR, AES-GCM, AES-XTS, AEGIS, BLAKE3 and BLAKE2
+(scalar) are done
+([inventory](docs/CRYPTO_SIMD_INVENTORY.md), [API and constant time](docs/CRYPTO_API.md)).
+
 ## Usage
 
 Before each commit, run the full verification (generator; C with GCC, Clang and MSVC; C++,
@@ -39,7 +45,7 @@ aarch64-linux-gnu-as -o k.o generated/gas/nvol_aarch64_aapcs64.s && aarch64-linu
 wsl -d Alpine -- sh harness/asm/run-a64.sh   # aarch64 asm: GNU as = Clang bytes, smoke, test_asm + native suites under QEMU
 cd harness/rust && cargo test --release      # generated Rust vs naive and vs the memchr crate
 cd harness/rust && cargo run --release --bin bench
-odin run harness/odin/tests -collection:nvol=generated -o:speed   # Odin: AVX2, base (SSE2/SSSE3) and SSE4.2
+odin run harness/odin/tests -collection:nvol=generated -o:speed   # Odin: AVX2, base (SSE2/SSSE3), SSE4.2 and SSE2 alone
 ODIN=odin QEMU="wsl -d Alpine -- qemu-aarch64" bash harness/odin/run-aarch64.sh
 cargo build --release --manifest-path harness/rust-ffi/Cargo.toml   # Odin vs Rust in the same process:
 odin run harness/odin/xbench -collection:nvol=generated -o:speed
@@ -52,7 +58,9 @@ wsl -d Alpine -- sh harness/cpp/setup-aarch64-sysroot.sh          # once: aarch6
 Requirements: Python ≥ 3.9 (no dependencies to generate), `pytest` + GCC/Clang
 for the tests, stable Rust and Odin for their harnesses; for aarch64, QEMU (WSL works) and Clang;
 for the assembly, NASM and `ml64` (MSVC, which the `asm` step also uses; in WSL:
-`apk add nasm gcc g++ musl-dev python3 py3-pytest`).
+`apk add nasm gcc g++ musl-dev python3 py3-pytest`). The `ct` step needs a second WSL
+distribution, `archlinux` (`CT_DISTRO`), with valgrind, gcc, g++, clang, nasm, binutils,
+rustc and odin.
 
 ## Operations
 
@@ -73,6 +81,18 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | **Full ripgrep** built on NVOL (memchr + aho-corasick patched) | ripgrep 15 (`178cc02`) | ✅ same test suite, identical output, equal performance within noise |
 | **ugrep** built on NVOL (`memchr`, counting, literals and byte sets; `nvol.hpp`) | ugrep 7.8.5 | ✅ same suite, identical output; literals −14…−26 %, large sets −35 % end to end; no query slower beyond noise |
 | **rapidjson** built on NVOL (whitespace skipping and end-of-string search; `nvol.hpp`) | rapidjson `297637b` | ✅ 2067 identical results (535 files, fuzz included) across the 5 builds; `Parse` and `ParseInsitu` up to −25 %, writing up to −22 %; equal to or better than SSE2 and SSE4.2 (NVOL built the same way) in every operation, measured with counters on an idle machine |
+| ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20: scalar, SSE2, SSSE3, AVX2, NEON | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, the xchacha draft) and constant time in three layers; Clang, Odin and C++ at or above the best reference at every size; NVOL's assembly ~5 % under at 16 KiB-1 MiB and 5-7 % at 64 B, GCC 3-8 % at 16 KiB-1 MiB ([C3x](docs/PENDING.md)) |
+| Salsa20, Salsa20/12, Salsa20/8, HSalsa20, XSalsa20: scalar, SSE2, AVX2, NEON | libsodium | ✅ tested (the Salsa20 specification, NaCl's vectors) and constant time in three layers; not measured yet |
+| `secretbox` (XSalsa20-Poly1305: detached seal, open, verify) | libsodium's `crypto_secretbox` | ✅ tested (NaCl's vector) and constant time in three layers; not measured yet |
+| AES-128 and AES-256: key schedules and CTR (AES-NI; 2, unavailable, without it and on aarch64 for now) | intel-ipsec-mb | ✅ tested (FIPS 197, SP 800-38A, CAVP) and constant time in three layers; not measured yet |
+| AES-128-GCM and AES-256-GCM (encrypt, decrypt, verify; 96-bit IV; PCLMULQDQ GHASH, 8 blocks a reduction) | intel-ipsec-mb, libsodium's `aes256gcm` | ✅ tested (CAVP, Wycheproof) and constant time in three layers; not measured yet |
+| XTS-AES-128 and XTS-AES-256 (one data unit, ciphertext stealing, in place) | intel-ipsec-mb | ✅ tested (CAVP, Wycheproof) and constant time in three layers; not measured yet |
+| AEGIS-128L and AEGIS-256 (encrypt, decrypt; 16- or 32-byte tags) | libsodium | ✅ tested (draft -18, Wycheproof) and constant time in three layers; not measured yet |
+| BLAKE3 (hash, keyed_hash, derive_key, extendable output; hash_many SSE2/SSSE3/NEON 4-way, AVX2 8-way) | BLAKE3 | ✅ tested (test_vectors.json); not measured yet |
+| BLAKE2b and BLAKE2s (incremental, keyed, salt and personalization; scalar) | libsodium | ✅ tested (BLAKE2's KAT); the vector forms and the measurement open |
+| Poly1305 (scalar radix 2^64, AVX2 radix 2^26) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
+| ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
+| `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
 | All of the above on NEON (aarch64) | `memchr` / `aho-corasick` on aarch64 | ✅ tested (QEMU); performance not measured on ARM hardware |
 
 ## Performance (i5-7400, AVX2, GB/s; details in [docs/benchmarks](docs/benchmarks/))
@@ -98,11 +118,12 @@ each primitive in Python) executes the same tree, and the backends print it. Det
 
 ```
 nvol/primitives.py  semantics + contract of each primitive
-nvol/isa.py         lowering primitive → intrinsic (SSE2, SSSE3, SSE4.2, AVX2, NEON) per language
+nvol/isa.py         lowering primitive → intrinsic (SSE2, SSSE3, SSE4.2, AVX2, AES-NI, NEON) per language
 nvol/ir.py          IR + Builder
-nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc)
+nvol/kernels/       memchr.py, count.py, ascii.py, memmem.py, rank.py, teddy.py, byteset.py, dispatch.py (ifunc), chacha.py, salsa.py, poly1305.py, aead.py, secretbox.py, aes.py, gcm.py, xts.py, aegis.py, blake3.py, blake2.py, ct.py
 nvol/interp.py      reference interpreter (detects UB)
-nvol/oracle.py      executable specification of each API
+nvol/oracle.py      executable specification of each API (oracle_crypto.py: the ciphers, from their RFCs)
+nvol/ctcheck.py     constant time, first layer (the IR); nvol/asm/ctcheck.py is the second (the assembly)
 nvol/backends/      c.py (C and C++), rust.py, python.py, odin.py, iters.py (memchr_iter), finder.py (memmem), packed.py (Teddy)
 nvol/asm/           lower.py (IR → instructions, with inlining; shared by the targets), x86.py (x86-64 instruction selection, spill code, frame), a64.py (A64 and NEON selection, AAPCS64 frame, branch ranges), regalloc.py (intervals with holes, spill splitting, jump cleanup), abi.py (Win64, System V, AAPCS64), encode.py (x86 lengths, jump sizes), nasm.py, masm.py, gas.py (AT&T), gas_a64.py (aarch64), samebytes.py (every syntax and assembler gives the same code)
 generated/          current generator output
@@ -114,6 +135,7 @@ harness/rust        parity tests + benchmark vs memchr
 harness/cpp         smoke test of the C++ header (native and aarch64 under QEMU)
 harness/asm         smoke of generated/{nasm,masm,gas} (gcc and MSVC on Win64; System V in WSL with the whole asm pytest; aarch64 under QEMU: run-a64.sh), counters, a64_static.py
 harness/odin        tests, benchmarks and counters of the Odin backend
+harness/ct          constant time, third layer: every backend's ct functions under valgrind memcheck
 harness/ripgrep-e2e patches to memchr/aho-corasick to build ripgrep on NVOL
 harness/ugrep-e2e   patch to ugrep (C++) on nvol.hpp; build, bench and set microbench in WSL
 harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, SSE4.2, NVOL, NVOL with -msse4.2), fuzz check, bench and counters in WSL
@@ -143,6 +165,9 @@ harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, S
    ([report](docs/benchmarks/2026-11-22-cycle-gaps.md)).
 10. simdjson: block-to-mask kernels (64-bit masks, `prefix_xor`, UTF-8, digits), Phase 6 of
     [PENDING](docs/PENDING.md).
+11. SIMD cryptography (phase C): ~~constant time in three layers~~ · ~~ChaCha20, HChaCha20,
+    XChaCha20~~ · ~~Poly1305~~ · ~~ChaCha20-Poly1305, XChaCha20-Poly1305~~ · ~~Salsa20~~ (to measure) ·
+    ~~`secretbox`~~ (to measure) · ~~AES-NI and AES-CTR~~ (to measure) · ~~GHASH and AES-GCM~~ (to measure) · ~~AES-XTS~~ (to measure) · ~~AEGIS~~ (to measure) · ~~BLAKE3~~ (to measure) · BLAKE2 (scalar done).
 
 ## License
 

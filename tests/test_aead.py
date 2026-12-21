@@ -75,6 +75,30 @@ def test_interpreter(arch):
         assert mem.region(0x70000)[:n] == m
 
 
+@pytest.mark.parametrize("avx2", [True, False])
+def test_interpreter_long(avx2):
+    """Lengths that reach the AVX2 cores' two-block path ((n & 511) >= 64) and their AVX2
+    Poly1305 (256 bytes and up), under the UB-checking interpreter (audit A21)."""
+    mod = build_modules(["chacha", "poly1305", "aead"])["x86_64"]
+    rng = random.Random(9)
+    for n, xf in ((64, False), (300, True), (577, False)):
+        key, m, ad = rng.randbytes(32), rng.randbytes(n), rng.randbytes(13)
+        nonce = rng.randbytes(24 if xf else 12)
+        c_want, t_want = _seal(xf, key, nonce, ad, m)
+        mem = Memory(m + bytes(8), 0x10000)
+        mem.add(ad + bytes(8), 0x20000)
+        mem.add(nonce, 0x30000)
+        mem.add(key, 0x40000)
+        mem.add(bytes(n + 8), 0x50000)
+        mem.add(bytes(16), 0x60000)
+        mem.add(bytes(n + 8), 0x70000)
+        it = Interpreter(mod, mem, {"avx2": avx2, "ssse3": True})
+        assert it.call(PRE[xf] + "encrypt", [0x50000, 0x60000, 0x10000, n, 0x20000, 13, 0x30000, 0x40000]) == 0
+        assert mem.region(0x50000)[:n] == c_want and mem.region(0x60000)[:16] == t_want, (avx2, xf, n)
+        assert it.call(PRE[xf] + "decrypt", [0x70000, 0x50000, n, 0x60000, 0x20000, 13, 0x30000, 0x40000]) == 0
+        assert mem.region(0x70000)[:n] == m
+
+
 # ---- native ----
 
 @pytest.fixture(params=list(PATHS))
@@ -97,6 +121,20 @@ GUARD = bytes([0xEE]) * 16
 
 def _buf(b, extra=0):
     return ctypes.create_string_buffer(b + bytes(extra), max(1, len(b) + extra))
+
+
+def test_ietf_limit_refused(lib):
+    """Audit A5: ChaCha20-Poly1305 refuses a message over RFC 8439's 2^38 - 64 bytes (its
+    32-bit counter would wrap onto block 0, the Poly1305 key) before reading any of it:
+    encrypt and decrypt return 1 with nothing written, verify returns 0. XChaCha20-Poly1305 has
+    no such limit (its counter carries into word 13)."""
+    over = 64 * ((1 << 32) - 1) + 1
+    k, n12 = _buf(bytes(range(32))), _buf(bytes(12))
+    out, tag, src = _buf(GUARD * 4), _buf(GUARD), _buf(bytes(64))
+    assert getattr(lib, PRE[False] + "encrypt")(out, tag, src, over, src, 0, n12, k) == 1
+    assert getattr(lib, PRE[False] + "decrypt")(out, src, over, src, src, 0, n12, k) == 1
+    assert getattr(lib, PRE[False] + "verify")(src, src, over, src, 0, n12, k) == 0
+    assert out.raw[:64] == GUARD * 4 and tag.raw[:16] == GUARD, "wrote on a refusal"
 
 
 def _encrypt(L, xf, key, nonce, ad, m):

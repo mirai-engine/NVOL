@@ -274,6 +274,13 @@ def _x86(p, w, ssse3, wide):
         both(f"vshuf32_{i:02x}", f"{p}_shuffle_epi32({{0}}, {i:#04x})", f"{p}_shuffle_epi32::<{i:#04x}>({{0}})")
     if wide:
         for i in PERM:
+            if i in (0x10, 0x32):
+                # the identities (a, b) are the operand itself, with no permute: GCC 16.2 folds
+                # _mm256_permute2x128_si256(a, b, 0x32) of two _mm256_loadu_si256 into an
+                # aligned load (vmovaps) of b's pointer, which faults when it is not 32-byte
+                # aligned (-O1 to -O3; docs/TOOLCHAINS.md, T17)
+                both(f"vperm128_{i:02x}", "{0}" if i == 0x10 else "{1}", "{0}" if i == 0x10 else "{1}")
+                continue
             both(f"vperm128_{i:02x}", f"_mm256_permute2x128_si256({{0}}, {{1}}, {i:#04x})",
                  f"_mm256_permute2x128_si256::<{i:#04x}>({{0}}, {{1}})")
     return c, r

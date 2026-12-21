@@ -11,9 +11,11 @@ computed from it (mov, lea, add, sub), is secret. The code must not
 
   * jump on flags computed from a secret (jcc), or test a secret register (cbz, cbnz, tbz,
     tbnz);
-  * select on such flags (cmov, csel, csinv): valgrind reports a conditional move on an
-    undefined value, and the third layer must agree with this one (setcc and cset, which only
-    copy a flag into a register, are allowed);
+  * select on such flags (cmov, csel, csinv), as docs/CRYPTO_API.md forbids. valgrind does
+    not catch this one: memcheck carries the undefinedness through a conditional move and
+    reports only a later branch or address, and the drivers mark results defined before they
+    check them (audit A40). setcc and cset, which only copy a flag into a register, are
+    allowed;
   * address memory with a secret base or index register;
   * call a function with a secret argument unless the callee is a `ct` function that takes
     that parameter as secret.
@@ -44,6 +46,11 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             "psllq", "psrlq", "pslldq", "psrldq", "vpaddd", "vpmuludq", "vpunpckldq",
             "vpunpckhdq", "vpunpcklqdq", "vpunpckhqdq", "vpslld", "vpsrld", "vpsllq", "vpsrlq",
             "vpslldq", "vpsrldq", "vpbroadcastd", "vpshufd",
+            # AES-NI (nvol/aesni.py): constant time in hardware
+            "aesenc", "aesenclast", "aeskeygenassist", "vaesenc", "vaesenclast", "vaeskeygenassist",
+            "aesdec", "aesdeclast", "aesimc", "vaesdec", "vaesdeclast", "vaesimc",
+            # and the carry-less multiply (GHASH): fixed latency since Westmere
+            "pclmulqdq", "vpclmulqdq",
             # f32 lanes (nvol/floats.py): no flags. Not constant-time in general (a subnormal
             # operand may take a microcode assist); no secret-dependent kernel uses them
             "addps", "subps", "mulps", "vaddps", "vsubps", "vmulps",
@@ -84,21 +91,27 @@ PTR_OPS = {"mov", "lea", "add", "sub"}
 
 
 class _State:
-    __slots__ = ("s", "p", "slots", "pslots", "flags")
+    __slots__ = ("s", "p", "slots", "pslots", "outs", "pouts", "flags")
 
-    def __init__(self, s=(), p=(), slots=(), pslots=(), flags=False):
+    def __init__(self, s=(), p=(), slots=(), pslots=(), outs=(), pouts=(), flags=False):
         self.s, self.p = set(s), set(p)                    # registers: secret, pointer to secret
         self.slots, self.pslots = set(slots), set(pslots)  # spill slots: the same
+        self.outs, self.pouts = set(outs), set(pouts)      # outgoing stack arguments ([rsp + d])
         self.flags = flags                                 # the flags hold a secret
 
     def copy(self):
-        return _State(self.s, self.p, self.slots, self.pslots, self.flags)
+        return _State(self.s, self.p, self.slots, self.pslots, self.outs, self.pouts, self.flags)
+
+    def _n(self):
+        return (len(self.s), len(self.p), len(self.slots), len(self.pslots), len(self.outs),
+                len(self.pouts), self.flags)
 
     def join(self, o) -> bool:
-        n = (len(self.s), len(self.p), len(self.slots), len(self.pslots), self.flags)
+        n = self._n()
         self.s |= o.s; self.p |= o.p; self.slots |= o.slots; self.pslots |= o.pslots
+        self.outs |= o.outs; self.pouts |= o.pouts
         self.flags = self.flags or o.flags
-        return n != (len(self.s), len(self.p), len(self.slots), len(self.pslots), self.flags)
+        return n != self._n()
 
 
 def _name(r) -> str:
@@ -181,6 +194,17 @@ class _Check:
                 ptr |= any(b in st.p for b in base)
             else:
                 secret |= any(b in st.p for b in base)
+        # a store into an outgoing stack argument ([rsp + d] before a call, audit A13): the
+        # call reads it as the argument of that position
+        m0 = ins.args[0] if ins.args else None
+        if isinstance(m0, Mem) and op in self.stores and m0.spill is None and m0.arg is None \
+                and m0.index is None and m0.sym is None and _name(m0.base) == "rsp":
+            vals = [u for u in uses if u != "rsp"]
+            st.outs.discard(m0.disp); st.pouts.discard(m0.disp)
+            if any(v in st.s for v in vals):
+                st.outs.add(m0.disp)
+            if any(v in st.p for v in vals):
+                st.pouts.add(m0.disp)
         # a store into a spill slot carries the stored register's secrecy
         if ins.args and isinstance(ins.args[0], Mem) and op in self.stores and ins.args[0].spill is not None:
             slot = ins.args[0].spill
@@ -218,8 +242,10 @@ class _Check:
             except KeyError:
                 g = None
         tainted = False
-        # a known callee reads only its parameters' registers; an unknown one, any of them
-        regs = self.abi.args[:len(g.params)] if g is not None else self.abi.args
+        # a known callee reads only its parameters' registers; an unknown one, any of them;
+        # the C glue's CPU checks (nvol_cpu_*, the cpu_* primitives) take none
+        glue = g is None and bool(target) and target.startswith("nvol_cpu_")
+        regs = () if glue else self.abi.args[:len(g.params)] if g is not None else self.abi.args
         for i, r in enumerate(regs):
             if r in st.s or r in st.p:
                 tainted = True
@@ -227,6 +253,20 @@ class _Check:
                 if q is None or not g.ct or q.name not in g.secret:
                     self.bad(k, ins, f"a secret argument ({r}) to {target or 'an indirect call'}, "
                                      "which does not take it as secret")
+        # the arguments past the registers, on the stack (System V from the 7th, Win64 from
+        # the 5th): [rsp + shadow + 8 * (i - registers)] at the call
+        nreg = len(self.abi.args)
+        stack = range(0) if glue else range(nreg, len(g.params)) if g is not None else \
+            range(nreg, nreg + 1 + max([(d - self.abi.shadow) // 8 for d in st.outs | st.pouts], default=-1))
+        for i in stack:
+            d = self.abi.shadow + 8 * (i - nreg)
+            if d in st.outs or d in st.pouts:
+                tainted = True
+                q = g.params[i] if g and i < len(g.params) else None
+                if q is None or not g.ct or q.name not in g.secret:
+                    self.bad(k, ins, f"a secret stack argument (#{i}) to "
+                                     f"{target or 'an indirect call'}, which does not take it as secret")
+        st.outs.clear(); st.pouts.clear()
         for c in ins.clobbers:
             st.s.discard(_name(c)); st.p.discard(_name(c))
         st.flags = False

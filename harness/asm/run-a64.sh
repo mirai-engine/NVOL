@@ -8,7 +8,8 @@
 #      them (cross clang, a shared object), smoke-tested under QEMU (harness/asm/smoke.py);
 #   3. under QEMU, the aarch64 Python of the sysroot runs pytest with NVOL_ARCH=aarch64:
 #      tests/test_asm.py (every function and NEON primitive against the interpreter, through
-#      ctypes) and the native suites (differential, byteset, memmem, Teddy) over the C and over
+#      ctypes), test_asm_fuzz.py (random IR programs through the A64 backend), test_prims.py
+#      (the C lowerings of the NEON primitives) and the native suites (differential, byteset, memmem, Teddy) over the C and over
 #      the assembly (conftest backend gas-a64). Inside the tests the native clang
 #      cross-compiles (a process under qemu-user runs a native binary directly).
 # With arguments, only step 3, over those test files and pytest arguments.
@@ -33,8 +34,9 @@ if [ $# -eq 0 ]; then
     $NVOL_A64_CC -fuse-ld=lld -O2 -fPIC -Wall -Wextra -Werror -std=c99 -shared -DNVOL_TESTING \
         -o "$W/libnvol_a64.so" generated/gas/nvol.c "$W/kernels.o"
     qemu-aarch64 -L "$R" "$R/usr/bin/python3" harness/asm/smoke.py "$W/libnvol_a64.so"
-    set -- tests/test_asm.py tests/test_differential.py tests/test_byteset.py \
-        tests/test_memmem.py tests/test_teddy.py
+    set -- tests/test_asm.py tests/test_asm_fuzz.py tests/test_prims.py tests/test_differential.py tests/test_byteset.py \
+        tests/test_memmem.py tests/test_teddy.py tests/test_chacha.py tests/test_salsa.py tests/test_poly1305.py \
+        tests/test_aead.py tests/test_secretbox.py tests/test_aes.py tests/test_gcm.py tests/test_xts.py tests/test_aegis.py tests/test_blake3.py tests/test_blake2.py tests/test_ct.py
 fi
 # one QEMU process per CPU when the sysroot has pytest-xdist (QEMU user mode is single-threaded).
 # Each worker is started through qemu-aarch64 too: without binfmt_misc (WSL) the aarch64

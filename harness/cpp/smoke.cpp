@@ -1,5 +1,6 @@
 // C++ smoke test for the generated header-only nvol.hpp
 #include "../../generated/cpp/nvol.hpp"
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <string>
@@ -62,7 +63,86 @@ static void chacha() {
     for (int i = 0; i < 8; i++) assert(ks[i] == a11[i]);
 }
 
+// Salsa20: a plain reference from the Salsa20 specification (sections 3-10)
+static void ref_salsa_block(std::uint32_t x[16], const std::uint32_t s[16], int rounds) {
+    for (int i = 0; i < 16; i++) x[i] = s[i];
+    auto qr = [&](int a, int b, int c, int d) {
+        x[b] ^= rotl(x[a] + x[d], 7); x[c] ^= rotl(x[b] + x[a], 9);
+        x[d] ^= rotl(x[c] + x[b], 13); x[a] ^= rotl(x[d] + x[c], 18);
+    };
+    for (int r = 0; r < rounds; r += 2) {
+        qr(0, 4, 8, 12); qr(5, 9, 13, 1); qr(10, 14, 2, 6); qr(15, 3, 7, 11);
+        qr(0, 1, 2, 3); qr(5, 6, 7, 4); qr(10, 11, 8, 9); qr(15, 12, 13, 14);
+    }
+}
+static void ref_salsa_state(std::uint32_t s[16], const std::uint32_t k[8], std::uint32_t n0, std::uint32_t n1,
+                            std::uint32_t n2, std::uint32_t n3) {
+    const std::uint32_t c[4] = {0x61707865, 0x3320646E, 0x79622D32, 0x6B206574};
+    const std::uint32_t w[16] = {c[0], k[0], k[1], k[2], k[3], c[1], n0, n1, n2, n3, c[2], k[4], k[5], k[6], k[7], c[3]};
+    for (int i = 0; i < 16; i++) s[i] = w[i];
+}
+static std::vector<std::uint8_t> ref_salsa_xor(const std::vector<std::uint8_t> &m, const std::uint32_t k[8],
+                                               std::uint32_t n0, std::uint32_t n1, std::uint64_t c, int rounds) {
+    std::vector<std::uint8_t> out(m.size());
+    for (std::size_t at = 0; at < m.size(); at += 64, c++) {
+        std::uint32_t s[16], x[16];
+        ref_salsa_state(s, k, n0, n1, std::uint32_t(c), std::uint32_t(c >> 32));
+        ref_salsa_block(x, s, rounds);
+        for (std::size_t j = 0; j < 64 && at + j < m.size(); j++)
+            out[at + j] = m[at + j] ^ std::uint8_t((x[j / 4] + s[j / 4]) >> (8 * (j % 4)));
+    }
+    return out;
+}
+
+// Salsa20/20/12/8 and XSalsa20 (HSalsa20's subkey: words 0, 5, 10, 15, 6-9 of 20 rounds, no
+// final addition) through the C++ header against the reference
+static void salsa() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x9E3779B97F4A7C15u;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049}) {
+        for (int r : {8, 12, 20}) {
+            std::uint8_t key[32], nonce[24];
+            for (auto &b : key) b = rnd();
+            for (auto &b : nonce) b = rnd();
+            std::vector<std::uint8_t> m(n), got(n + 1);
+            for (auto &b : m) b = rnd();
+            std::uint32_t k[8];
+            for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+            std::uint64_t c64 = (std::uint64_t(1) << 32) - 1 - rnd() % 9;   // crosses 2^32: the carry
+            nvol_salsa_xor(got.data(), m.data(), n, key, nonce, c64, std::uint32_t(r));
+            assert(std::vector<std::uint8_t>(got.begin(), got.begin() + n) ==
+                   ref_salsa_xor(m, k, word(nonce), word(nonce + 4), c64, r));
+            if (r != 20) continue;
+            std::uint32_t s[16], x[16], sub[8];
+            ref_salsa_state(s, k, word(nonce), word(nonce + 4), word(nonce + 8), word(nonce + 12));
+            ref_salsa_block(x, s, 20);
+            const int at[8] = {0, 5, 10, 15, 6, 7, 8, 9};
+            for (int i = 0; i < 8; i++) sub[i] = x[at[i]];
+            nvol_xsalsa20_xor(got.data(), m.data(), n, key, nonce, c64);
+            assert(std::vector<std::uint8_t>(got.begin(), got.begin() + n) ==
+                   ref_salsa_xor(m, sub, word(nonce + 16), word(nonce + 20), c64, 20));
+        }
+    }
+}
+
 // Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic)
+// HChaCha20 (draft-irtf-cfrg-xchacha 2.2): 20 rounds, no final addition, words 0-3 and 12-15
+static void ref_hchacha(std::uint32_t out[8], const std::uint8_t *key, const std::uint8_t *n16) {
+    std::uint32_t x[16] = {0x61707865, 0x3320646E, 0x79622D32, 0x6B206574};
+    for (int i = 0; i < 8; i++) x[4 + i] = word(key + 4 * i);
+    for (int i = 0; i < 4; i++) x[12 + i] = word(n16 + 4 * i);
+    auto qr = [&](int a, int b, int c, int d) {
+        x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 16); x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 12);
+        x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 8); x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 7);
+    };
+    for (int r = 0; r < 20; r += 2) {
+        qr(0, 4, 8, 12); qr(1, 5, 9, 13); qr(2, 6, 10, 14); qr(3, 7, 11, 15);
+        qr(0, 5, 10, 15); qr(1, 6, 11, 12); qr(2, 7, 8, 13); qr(3, 4, 9, 14);
+    }
+    for (int i = 0; i < 4; i++) { out[i] = x[i]; out[4 + i] = x[12 + i]; }
+}
+
 static void ref_poly1305(std::uint8_t tag[16], const std::uint8_t *key, const std::uint8_t *m, std::size_t n) {
     const std::uint64_t M = 0x3ffffff;
     auto w = [](const std::uint8_t *b) { return std::uint64_t(word(b)); };
@@ -127,8 +207,244 @@ static void poly1305() {
     }
 }
 
-// ChaCha20-Poly1305 (RFC 8439 2.8) against the references above; XChaCha20-Poly1305 by its round
-// trip; for both, a changed tag is refused with the output zeroed
+// ChaCha20-Poly1305 (RFC 8439 2.8) and XChaCha20-Poly1305 (its HChaCha20 subkey, then the same
+// with nonce 0 || nonce[16..24)) against the references above; a changed tag is refused with
+// the output zeroed
+// XSalsa20-Poly1305 (NaCl's secretbox) through the C++ header against the Salsa20 and
+// Poly1305 references: seal, verify, open, and a changed tag refused with zeros
+static void secretbox() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x0123456789ABCDEFu;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    for (std::size_t n : {0, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049}) {
+        std::uint8_t key[32], nonce[24], tag[16], wtag[16];
+        for (auto &b : key) b = rnd();
+        for (auto &b : nonce) b = rnd();
+        std::vector<std::uint8_t> m(n), pad(32 + n, 0), c(n + 1), d(n + 1, 0xAA);
+        for (std::size_t i = 0; i < n; i++) pad[32 + i] = m[i] = rnd();
+        std::uint32_t k[8], s[16], x[16], sub[8];
+        for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+        ref_salsa_state(s, k, word(nonce), word(nonce + 4), word(nonce + 8), word(nonce + 12));
+        ref_salsa_block(x, s, 20);
+        const int at[8] = {0, 5, 10, 15, 6, 7, 8, 9};
+        for (int i = 0; i < 8; i++) sub[i] = x[at[i]];
+        // the stream of 32 zero bytes then m: its first 32 bytes are the Poly1305 key
+        auto st = ref_salsa_xor(pad, sub, word(nonce + 16), word(nonce + 20), 0, 20);
+        ref_poly1305(wtag, st.data(), st.data() + 32, n);
+        nvol_secretbox_detached(c.data(), tag, m.data(), n, nonce, key);
+        assert(std::equal(c.begin(), c.begin() + n, st.begin() + 32) && std::equal(tag, tag + 16, wtag));
+        assert(nvol_secretbox_verify(tag, c.data(), n, nonce, key) == 1);
+        assert(nvol_secretbox_open_detached(d.data(), c.data(), tag, n, nonce, key) == 0);
+        assert(std::equal(d.begin(), d.begin() + n, m.begin()));
+        tag[3] ^= 0x10;
+        assert(nvol_secretbox_verify(tag, c.data(), n, nonce, key) == 0);
+        assert(nvol_secretbox_open_detached(d.data(), c.data(), tag, n, nonce, key) == 1);
+        assert(std::all_of(d.begin(), d.begin() + n, [](std::uint8_t b) { return b == 0; }));
+    }
+}
+
+// AES (FIPS 197, SP 800-38A) through the C++ header: the known answers, and the 8-block step
+// against single blocks; without AES-NI (the hook's 3) every function returns 2
+static std::vector<std::uint8_t> hx(const char *s) {
+    std::vector<std::uint8_t> v;
+    for (; s[0] && s[1]; s += 2) v.push_back(std::uint8_t(std::stoi(std::string(s, 2), nullptr, 16)));
+    return v;
+}
+
+static void aes() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"};
+    const char *want[2] = {"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto key = hx(keys[ki]), pt = hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"), w = hx(want[ki]);
+        std::uint8_t rk[240] = {};
+        std::uint32_t rounds = 10 + 4 * ki;
+        std::size_t e = ki ? nvol_aes256_expand(rk, key.data()) : nvol_aes128_expand(rk, key.data());
+        for (const char *cs : {"f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "fffffffffffffffffffffffffffffff5"}) {
+            auto ctr = hx(cs);
+            std::uint8_t out[300] = {}, zero[300] = {}, ks[300];
+            std::size_t r = nvol_aes_ctr_xor(out, pt.data(), 64, rk, rounds, ctr.data());
+            if (!avail) {
+                assert(e == 2 && r == 2 && std::all_of(out, out + 300, [](std::uint8_t b) { return b == 0; }));
+                continue;
+            }
+            assert(e == 0 && r == 0);
+            if (ctr[0] == 0xf0) assert(std::equal(out, out + 64, w.begin()));
+            nvol_aes_ctr_xor(ks, zero, 300, rk, rounds, ctr.data());
+            for (std::size_t j = 0; j < 19; j++) {
+                std::uint8_t cj[16], one[16];
+                unsigned carry = unsigned(j);
+                for (int i = 15; i >= 0; i--) { carry += ctr[i]; cj[i] = std::uint8_t(carry); carry >>= 8; }
+                std::size_t n = std::min<std::size_t>(16, 300 - 16 * j);
+                nvol_aes_ctr_xor(one, zero, n, rk, rounds, cj);
+                assert(std::equal(one, one + n, ks + 16 * j));
+            }
+        }
+    }
+}
+
+// AES-GCM through the C++ header: the GCM paper's test cases 4 and 16, a 300-byte text across
+// the 8-block GHASH step (tag from the oracle), the round trip and a changed tag
+static void aes_gcm() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"};
+    const char *wc[2] = {"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}, *wt[2] = {"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"};
+    const char *lt[2] = {"25d0a1498e9e98324da6a3af7c96553a", "e5d440fa9e82567672190651043bc24d"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto key = hx(keys[ki]), m = hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"), ad = hx("feedfacedeadbeeffeedfacedeadbeefabaddad2"), iv = hx("cafebabefacedbaddecaf888");
+        std::vector<std::uint8_t> st(512, 0), c(m.size(), 0), d(m.size(), 0x55);
+        std::uint8_t tag[16] = {};
+        auto init = ki ? nvol_aes256gcm_init : nvol_aes128gcm_init;
+        auto seal = ki ? nvol_aes256gcm_encrypt : nvol_aes128gcm_encrypt;
+        auto open = ki ? nvol_aes256gcm_decrypt : nvol_aes128gcm_decrypt;
+        std::size_t e = init(st.data(), key.data());
+        std::size_t r = seal(c.data(), tag, m.data(), m.size(), ad.data(), ad.size(), iv.data(), st.data());
+        if (!avail) {
+            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+            continue;
+        }
+        auto want_c = hx(wc[ki]), want_t = hx(wt[ki]);
+        assert(e == 0 && r == 0 && c == want_c && std::equal(tag, tag + 16, want_t.begin()));
+        assert(open(d.data(), c.data(), c.size(), tag, ad.data(), ad.size(), iv.data(), st.data()) == 0 && d == m);
+        tag[5] ^= 4;
+        assert(open(d.data(), c.data(), c.size(), tag, ad.data(), ad.size(), iv.data(), st.data()) == 1);
+        assert(std::all_of(d.begin(), d.end(), [](std::uint8_t b) { return b == 0; }));
+        std::vector<std::uint8_t> lm(300), lc(300), la(20), liv(12), lk(32);
+        for (int i = 0; i < 300; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 20; i++) la[i] = std::uint8_t(i * 5 + 1);
+        for (int i = 0; i < 12; i++) liv[i] = std::uint8_t(i);
+        for (int i = 0; i < 32; i++) lk[i] = std::uint8_t(i);
+        init(st.data(), lk.data());
+        auto want_l = hx(lt[ki]);
+        assert(seal(lc.data(), tag, lm.data(), 300, la.data(), 20, liv.data(), st.data()) == 0);
+        assert(std::equal(tag, tag + 16, want_l.begin()));
+    }
+}
+
+// AES-XTS through the C++ header: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes
+// through the 8-block step and ciphertext stealing (the oracle's), each back again
+static void aes_xts() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}, *tws[2] = {"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"};
+    const char *pts[2] = {"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}, *cts[2] = {"778ae8b43cb98d5a825081d5be471c63", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db"};
+    const char *longs[2] = {"1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1"};
+    for (int ki = 0; ki < 2; ki++) {
+        auto init = ki ? nvol_aes256xts_init : nvol_aes128xts_init;
+        auto enc = ki ? nvol_aes256xts_encrypt : nvol_aes128xts_encrypt;
+        auto dec = ki ? nvol_aes256xts_decrypt : nvol_aes128xts_decrypt;
+        auto key = hx(keys[ki]), tw = hx(tws[ki]), m = hx(pts[ki]), want = hx(cts[ki]);
+        std::vector<std::uint8_t> st(768, 0), c(m.size(), 0), d(m.size(), 0);
+        std::size_t e = init(st.data(), key.data());
+        std::size_t r = enc(c.data(), m.data(), m.size(), tw.data(), st.data());
+        if (!avail) {
+            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+            continue;
+        }
+        assert(e == 0 && r == 0 && c == want);
+        assert(dec(d.data(), c.data(), c.size(), tw.data(), st.data()) == 0 && d == m);
+        std::vector<std::uint8_t> lm(150), lc(150), ld(150), lk(64), lt(16);
+        for (int i = 0; i < 150; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 64; i++) lk[i] = std::uint8_t(i * 11 + 5);
+        for (int i = 0; i < 16; i++) lt[i] = std::uint8_t(i);
+        init(st.data(), lk.data());
+        assert(enc(lc.data(), lm.data(), 150, lt.data(), st.data()) == 0 && lc == hx(longs[ki]));
+        assert(dec(ld.data(), lc.data(), 150, lt.data(), st.data()) == 0 && ld == lm);
+    }
+}
+
+// AEGIS-128L and AEGIS-256 through the C++ header: the draft's A.2.6 and A.3.6 (both tag
+// lengths), 150 bytes with the oracle's 32-byte tag, the round trip and a changed tag
+static void aegis() {
+    using namespace nvol::raw;
+    const bool avail = nvol_aes_available() != 0;
+    const char *keys[2] = {"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"};
+    const char *nonces[2] = {"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"};
+    const char *cts[2] = {"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"};
+    const char *t16[2] = {"7542a745733014f9474417b337399507", "ab8a7d53fd0e98d727accca94925e128"}, *t32[2] = {"b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734"};
+    const char *longs[2] = {"16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0"};
+    auto ad = hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829"), m = hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637");
+    for (int ai = 0; ai < 2; ai++) {
+        auto seal = ai ? nvol_aegis256_encrypt : nvol_aegis128l_encrypt;
+        auto open = ai ? nvol_aegis256_decrypt : nvol_aegis128l_decrypt;
+        auto key = hx(keys[ai]), nonce = hx(nonces[ai]), want = hx(cts[ai]);
+        for (std::uint32_t tl : {16u, 32u}) {
+            std::vector<std::uint8_t> c(m.size(), 0), d(m.size(), 0x55), tag(tl, 0);
+            std::size_t r = seal(c.data(), tag.data(), tl, m.data(), m.size(), ad.data(), ad.size(), nonce.data(), key.data());
+            if (!avail) {
+                assert(r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
+                continue;
+            }
+            assert(r == 0 && c == want && tag == hx(tl == 16 ? t16[ai] : t32[ai]));
+            assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 0 && d == m);
+            tag[3] ^= 8;
+            assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 1);
+            assert(std::all_of(d.begin(), d.end(), [](std::uint8_t b) { return b == 0; }));
+        }
+        if (!avail) continue;
+        std::vector<std::uint8_t> lm(150), lc(150), la(20), lk(32), ln(32), lt(32);
+        for (int i = 0; i < 150; i++) lm[i] = std::uint8_t(i * 7 + 3);
+        for (int i = 0; i < 20; i++) la[i] = std::uint8_t(i * 5 + 1);
+        for (int i = 0; i < 32; i++) { lk[i] = std::uint8_t(i * 11 + 5); ln[i] = std::uint8_t(i); }
+        assert(seal(lc.data(), lt.data(), 32, lm.data(), 150, la.data(), 20, ln.data(), lk.data()) == 0 && lt == hx(longs[ai]));
+    }
+}
+
+// BLAKE3 through the C++ header: test_vectors.json's lengths 0, 1025 and 31744 in the three
+// modes (the first 32 bytes), whole and fed 100 bytes at a time
+static void blake3() {
+    using namespace nvol::raw;
+    struct V { std::size_t n; const char *h, *k, *d; };
+    const V vs[] = {
+        {0, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d"},
+        {1025, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb"},
+        {31744, "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e"}};
+    const std::string key = "whats the Elvish word for friend", ctx = "BLAKE3 2019-12-27 16:29:52 test vectors context";
+    for (const V &v : vs) {
+        std::vector<std::uint8_t> data(v.n);
+        for (std::size_t i = 0; i < v.n; i++) data[i] = std::uint8_t(i % 251);
+        for (int mode = 0; mode < 3; mode++) {
+            for (std::size_t step : {v.n, std::size_t(100)}) {
+                std::vector<std::uint8_t> st(2176), out(32);
+                if (mode == 0) nvol_blake3_init(st.data());
+                else if (mode == 1) nvol_blake3_init_keyed(st.data(), reinterpret_cast<const std::uint8_t *>(key.data()));
+                else nvol_blake3_init_derive_key(st.data(), reinterpret_cast<const std::uint8_t *>(ctx.data()), ctx.size());
+                for (std::size_t at = 0; at < v.n; at += step) nvol_blake3_update(st.data(), data.data() + at, std::min(step, v.n - at));
+                nvol_blake3_finalize(st.data(), out.data(), 32);
+                assert(out == hx(mode == 0 ? v.h : mode == 1 ? v.k : v.d));
+            }
+        }
+    }
+}
+
+// BLAKE2b and BLAKE2s through the C++ header: BLAKE2's KAT (the empty input unkeyed, 255 bytes
+// under the longest key), whole and fed 7 bytes at a time
+static void blake2() {
+    using namespace nvol::raw;
+    const char *want[2][2] = {{"786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"}, {"69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd"}};
+    std::vector<std::uint8_t> data(255), key(64);
+    for (int i = 0; i < 255; i++) data[i] = std::uint8_t(i);
+    for (int i = 0; i < 64; i++) key[i] = std::uint8_t(i);
+    for (int big = 0; big < 2; big++) {
+        std::size_t half = big == 0 ? 64 : 32;
+        auto init = big == 0 ? nvol_blake2b_init : nvol_blake2s_init;
+        auto update = big == 0 ? nvol_blake2b_update : nvol_blake2s_update;
+        auto fin = big == 0 ? nvol_blake2b_final : nvol_blake2s_final;
+        for (int keyed = 0; keyed < 2; keyed++) {
+            std::size_t n = keyed ? 255 : 0, kl = keyed ? half : 0;
+            for (std::size_t step : {std::max<std::size_t>(n, 1), std::size_t(7)}) {
+                std::vector<std::uint8_t> st(256), out(half);
+                assert(init(st.data(), half, key.data(), kl) == 0);
+                for (std::size_t at = 0; at < n; at += step) update(st.data(), data.data() + at, std::min(step, n - at));
+                fin(st.data(), out.data());
+                assert(out == hx(want[big][keyed]));
+            }
+        }
+    }
+}
+
 static void aead() {
     using namespace nvol::raw;
     std::uint64_t rs = 0x2545F4914F6CDD1Du;
@@ -143,12 +459,16 @@ static void aead() {
             for (std::size_t i = 0; i < n; i++) m[i] = rnd();
             if (x) nvol_xchacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
             else nvol_chacha20_poly1305_ietf_encrypt(c.data(), tag, m.data(), n, ad.data(), ad.size(), nonce, key);
-            if (!x) {
-                std::uint32_t k[8];
-                for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+            {
+                std::uint32_t k[8], w13, w14, w15;
+                if (x) { ref_hchacha(k, key, nonce); w13 = 0; w14 = word(nonce + 16); w15 = word(nonce + 20); }
+                else {
+                    for (int i = 0; i < 8; i++) k[i] = word(key + 4 * i);
+                    w13 = word(nonce); w14 = word(nonce + 4); w15 = word(nonce + 8);
+                }
                 std::vector<std::uint8_t> mm(m.begin(), m.begin() + n), z(32, 0);
-                auto want = ref_xor(mm, k, 1, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
-                auto otk = ref_xor(z, k, 0, word(nonce), word(nonce + 4), word(nonce + 8), false, 20);
+                auto want = ref_xor(mm, k, 1, w13, w14, w15, false, 20);
+                auto otk = ref_xor(z, k, 0, w13, w14, w15, false, 20);
                 for (std::size_t i = 0; i < n; i++) assert(c[i] == want[i]);
                 std::vector<std::uint8_t> mac(ad);
                 mac.resize((mac.size() + 15) / 16 * 16, 0);
@@ -174,10 +494,61 @@ static void aead() {
     }
 }
 
-int main() {
+// byte sets against a plain search (audit A24: the header's byteset was never run)
+static void byteset() {
+    using namespace nvol::raw;
+    std::uint64_t rs = 0x9E3779B97F4A7C15u;
+    auto rnd = [&] { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return std::uint8_t(rs); };
+    auto in = [](const std::uint8_t *s, std::size_t n, std::uint8_t b) {
+        for (std::size_t i = 0; i < n; i++) if (s[i] == b) return true;
+        return false;
+    };
+    for (int round = 0; round < 400; round++) {
+        std::uint8_t s1[5], s2[3];
+        for (auto &b : s1) b = rnd() & 0x3F;
+        for (auto &b : s2) b = rnd() & 0x3F;
+        std::size_t len = rnd() + (round % 7) * 50, i1 = rnd() % 4, i2 = rnd() % 4;
+        std::vector<std::uint8_t> hay(len + 64);
+        for (auto &b : hay) b = 0x40 | (rnd() & 0x3F);
+        for (int k = 0; k < round % 4; k++) if (len) hay[rnd() % len] = s1[rnd() % 5];
+        for (int k = 0; k < round % 3; k++) if (len) hay[rnd() % len] = s2[rnd() % 3];
+        std::uint8_t cls[NVOL_BYTESET_CLASS_BYTES], pst[NVOL_BYTESET_PAIR_BYTES];
+        nvol_byteset_init(s1, 5, cls);
+        nvol_byteset_pair_init(s1, 5, s2, 3, i1, i2, pst);
+        const std::uint8_t *a = hay.data(), *e = a + len;
+        std::size_t w1 = len, w2 = len;
+        for (std::size_t i = 0; i < len; i++) if (in(s1, 5, hay[i])) { w1 = i; break; }
+        for (std::size_t p = 0; p + std::max(i1, i2) < len; p++)
+            if (in(s1, 5, hay[p + i1]) && in(s2, 3, hay[p + i2])) { w2 = p; break; }
+        const std::uint8_t *r1 = nvol_find_byteset_raw(cls, a, e), *r2 = nvol_find_byteset_pair_raw(pst, a, e);
+        assert((r1 ? std::size_t(r1 - a) : len) == w1);
+        assert((r2 ? std::size_t(r2 - a) : len) == w2);
+    }
+}
+
+static void all() {
     chacha();
+    salsa();
     poly1305();
     aead();
+    aes();
+    aes_gcm();
+    aes_xts();
+    aegis();
+    blake3();
+    blake2();
+    secretbox();
+    byteset();
+}
+
+int main() {
+#if defined(NVOL_TESTING) && (defined(__x86_64__) || defined(_M_X64))
+    // every x86 path through the header's test hook: SSE2, SSSE3, AVX2, SSE4.2 (audit A24)
+    for (int hook : {3, 0, 1, 2}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
+    nvol::raw::nvol_test_set_avx2(-1);
+#else
+    all();
+#endif
     std::string s(10000, 'a'); s[7777] = 'z'; s[9000] = '\n';
     std::span<const std::uint8_t> h(reinterpret_cast<const std::uint8_t*>(s.data()), s.size());
     assert(nvol::memchr('z', h) == 7777u);

@@ -13,3 +13,7 @@ bstr = { version = "=1.13.0", default-features = false }  # first_non_ascii bar 
 debug = false
 codegen-units = 1
 lto = "fat"
+
+[lints.rust]
+# verify's rust step builds with --cfg nvol_testing: the generated module's test hook
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(nvol_testing)'] }

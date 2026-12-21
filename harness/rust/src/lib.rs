@@ -29,6 +29,39 @@ pub fn ab(fa: &mut dyn FnMut() -> usize, fb: &mut dyn FnMut() -> usize, bytes: u
 mod tests {
     use super::nvol::{self, raw};
 
+    /// Runs `f` once per x86 path this CPU can take, forced through the generated module's test
+    /// hook (built with `--cfg nvol_testing`, as verify's rust step does): SSE2 alone, SSE2/SSSE3,
+    /// SSE4.2 without AVX2, AVX2; then back to autodetect. Without the hook, or off x86, once.
+    /// The hook is global, so a lock keeps two tests from forcing paths at the same time (audit A24).
+    fn paths(mut f: impl FnMut()) {
+        #[cfg(all(nvol_testing, target_arch = "x86_64"))]
+        {
+            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let mut hooks = vec![3];
+            if std::is_x86_feature_detected!("ssse3") { hooks.push(0); }
+            if std::is_x86_feature_detected!("sse4.2") { hooks.push(2); }
+            if std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("pclmulqdq") { hooks.push(1); }
+            for h in hooks {
+                eprintln!("test hook: {h}");
+                raw::nvol_test_set_avx2(h);
+                f();
+            }
+            raw::nvol_test_set_avx2(-1);
+        }
+        #[cfg(not(all(nvol_testing, target_arch = "x86_64")))]
+        f();
+    }
+
+    /// Teddy needs SSSE3 on x86 (NEON on aarch64): false while the hook forces SSE2 alone,
+    /// where NVOL builds no searcher and aho-corasick (asking the real CPU) still does.
+    fn teddy_cpu() -> bool {
+        #[cfg(target_arch = "x86_64")]
+        { raw::NVOL_TEST_HOOK.load(std::sync::atomic::Ordering::Relaxed) != 3 && std::is_x86_feature_detected!("ssse3") }
+        #[cfg(not(target_arch = "x86_64"))]
+        { true }
+    }
+
     struct Rng(u64);
     impl Rng {
         fn next(&mut self) -> u64 {
@@ -50,7 +83,7 @@ mod tests {
     /// length 0..300 at every alignment 0..63, with the match at the edges,
     /// middle, nowhere, plus poison just outside the window.
     #[test]
-    fn positional_exhaustive() {
+    fn positional_exhaustive() { paths(|| {
         #[cfg(target_arch = "x86_64")]
         let avx2 = std::is_x86_feature_detected!("avx2");
         let mut rng = Rng(0x9E3779B97F4A7C15);
@@ -116,10 +149,10 @@ mod tests {
                 }
             }
         }
-    }
+    }) }
 
     #[test]
-    fn count_saturation_boundaries() {
+    fn count_saturation_boundaries() { paths(|| {
         // every byte matches: stresses the u8 lane accumulators (63-iteration fold)
         for len in [0usize, 1, 127, 128, 129, 8063, 8064, 8065, 16128, 16129, 100_000, 1 << 20] {
             let h = vec![b'\n'; len];
@@ -130,10 +163,10 @@ mod tests {
             #[cfg(target_arch = "aarch64")]
             if len >= 16 { unsafe { assert_eq!(raw::nvol_count_sad_neon(b'\n', h.as_ptr(), h.as_ptr().add(len)), len); } }
         }
-    }
+    }) }
 
     #[test]
-    fn random_vs_memchr_crate() {
+    fn random_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(42);
         for _ in 0..3000 {
             let len = rng.below(5000);
@@ -146,10 +179,10 @@ mod tests {
             assert_eq!(nvol::memrchr3(a, b, c, &h), memchr::memrchr3(a, b, c, &h));
             assert_eq!(nvol::count(a, &h), memchr::memchr_iter(a, &h).count());
         }
-    }
+    }) }
 
     #[test]
-    fn iterators_vs_memchr_crate() {
+    fn iterators_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(77);
         for _ in 0..2000 {
             let len = rng.below(3000);
@@ -167,10 +200,10 @@ mod tests {
             let mut it2 = memchr::memchr_iter(b'\n', &h); it2.next();
             assert_eq!(it.count(), it2.count());
         }
-    }
+    }) }
 
     #[test]
-    fn memmem_vs_memchr_crate() {
+    fn memmem_vs_memchr_crate() { paths(|| {
         let mut rng = Rng(4242);
         let alphas: [&[u8]; 4] = [b"ab", b"abc", b"a", b"the quick brown fox"];
         for _ in 0..40000 {
@@ -189,10 +222,10 @@ mod tests {
             let b: Vec<usize> = memchr::memmem::find_iter(&h, &n).collect();
             assert_eq!(a, b);
         }
-    }
+    }) }
 
     #[test]
-    fn teddy_vs_aho_corasick() {
+    fn teddy_vs_aho_corasick() { paths(|| {
         use aho_corasick::packed::{Config, MatchKind};
         let mut rng = Rng(9001);
         let alphas: [&[u8]; 4] = [b"ab", b"abcd", b"the quick brown fox", b"aA01"];
@@ -210,7 +243,7 @@ mod tests {
             }).collect();
             let theirs = Config::new().match_kind(MatchKind::LeftmostFirst).builder().extend(&pats).build();
             let ours = nvol::packed::Searcher::new(&pats);
-            assert_eq!(ours.is_some(), theirs.is_some(), "buildable npat={npat} lens={lo}..{hi}");
+            assert_eq!(ours.is_some(), theirs.is_some() && teddy_cpu(), "buildable npat={npat} lens={lo}..{hi}");
             let (Some(a), Some(b)) = (ours, theirs) else { continue };
             built += 1;
             let start = if rng.below(4) == 0 { rng.below(hl + 1) } else { 0 };
@@ -222,14 +255,14 @@ mod tests {
             let ys: Vec<_> = b.find_iter(&h).map(|m| (m.pattern().as_usize(), m.start(), m.end())).collect();
             assert_eq!(xs, ys);
         }
-        assert!(built > 10000, "only {built} searchers built");
-    }
+        assert!(built > 10000 || !teddy_cpu(), "only {built} searchers built");
+    }) }
 
     /// Byte-set search (one set, and a pair of sets at two offsets) against a
     /// naive scan: random sets with high bytes and duplicates, every length up
     /// to 200 at several alignments. Runs natively and under QEMU (NEON).
     #[test]
-    fn byteset_vs_naive() {
+    fn byteset_vs_naive() { paths(|| {
         let mut rng = Rng(0x5DEECE66D);
         let pool = [0x00u8, 0x0A, 0x41, 0x5A, 0x61, 0x7A, 0x7F, 0x80, 0x8F, 0x9A, 0xC3, 0xF0, 0xFF];
         let mut checked = 0usize;
@@ -289,8 +322,23 @@ mod tests {
             let ix = |p: *const u8| if p.is_null() { None } else { Some(p as usize - hay.as_ptr() as usize) };
             let nx = |p: *const u8| if p.is_null() { None } else { Some(p as usize - nhay.as_ptr() as usize) };
             assert_eq!((ix(g1), ix(g2), nx(gn)), (w1, w2, wn), "s1={s1:?} s2={s2:?} i=({i1},{i2}) len={len} off={off}");
-            // every x86 entry this CPU can run, called directly: the dispatcher above only
-            // reaches the best one (Rust has no test hook to force the others)
+            // pair_mask (ugrep's entry point): the first chunk with candidates, its lowest
+            // candidate the pair answer (audit A24)
+            let mut out = [0u64; 2];
+            let mb = unsafe {
+                raw::nvol_find_byteset_pair_mask_raw(pst.as_ptr(), hay.as_ptr(), hay.as_ptr().add(len),
+                                                     out.as_mut_ptr() as *mut u8)
+            };
+            match w2 {
+                None => assert!(mb.is_null(), "pair_mask found one: s1={s1:?} s2={s2:?} len={len}"),
+                Some(w) => {
+                    let bit = out[0].trailing_zeros() as usize;
+                    let low = if cfg!(target_arch = "aarch64") { bit / 4 } else { bit };
+                    assert!(!mb.is_null() && out[0] != 0, "pair_mask none: s1={s1:?} s2={s2:?} len={len}");
+                    assert_eq!(ix(mb).unwrap() + low, w, "pair_mask s1={s1:?} s2={s2:?} len={len} off={off}");
+                }
+            }
+            // every x86 entry this CPU can run, called directly (also the ones no hook value selects)
             #[cfg(target_arch = "x86_64")]
             unsafe {
                 let (a, e) = (hay.as_ptr(), hay.as_ptr().add(len));
@@ -357,7 +405,7 @@ mod tests {
             checked += 1;
         }
         assert_eq!(checked, 3000);
-    }
+    }) }
 
     // ---- ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
     const SIGMA: [u32; 4] = [0x61707865, 0x3320646E, 0x79622D32, 0x6B206574];
@@ -404,9 +452,9 @@ mod tests {
     }
 
     /// ChaCha20/12/8 in both layouts, XChaCha20, HChaCha20 and the deterministic stream against
-    /// the reference above (the CPU's own path: the Rust has no test hook), and RFC 8439 A.1 #1.
+    /// the reference above (on every x86 path, through paths()), and RFC 8439 A.1 #1.
     #[test]
-    fn chacha() {
+    fn chacha() { paths(|| {
         let mut rng = Rng(0x2545F4914F6CDD1D);
         for n in [0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049] {
             for r in [8u32, 12, 20] {
@@ -459,7 +507,85 @@ mod tests {
         let mut ks = [0u8; 64];
         unsafe { raw::nvol_chacha20_ietf_xor(ks.as_mut_ptr(), z.as_ptr(), 64, zk.as_ptr(), zn.as_ptr(), 0) };
         assert_eq!(ks[..8], [0x76, 0xb8, 0xe0, 0xad, 0xa0, 0xf1, 0x3d, 0x90], "RFC 8439 A.1 #1");
+    }) }
+
+    // ---- Salsa20: a plain reference from the Salsa20 specification (sections 3-10) and NaCl's
+    // HSalsa20
+    fn ref_salsa_rounds(s: &[u32; 16], rounds: usize) -> [u32; 16] {
+        let mut x = *s;
+        let qr = |x: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize| {
+            x[b] ^= x[a].wrapping_add(x[d]).rotate_left(7);
+            x[c] ^= x[b].wrapping_add(x[a]).rotate_left(9);
+            x[d] ^= x[c].wrapping_add(x[b]).rotate_left(13);
+            x[a] ^= x[d].wrapping_add(x[c]).rotate_left(18);
+        };
+        for _ in 0..rounds / 2 {
+            qr(&mut x, 0, 4, 8, 12); qr(&mut x, 5, 9, 13, 1); qr(&mut x, 10, 14, 2, 6); qr(&mut x, 15, 3, 7, 11);
+            qr(&mut x, 0, 1, 2, 3); qr(&mut x, 5, 6, 7, 4); qr(&mut x, 10, 11, 8, 9); qr(&mut x, 15, 12, 13, 14);
+        }
+        x
     }
+    fn ref_salsa_state(k: &[u32; 8], n: [u32; 4]) -> [u32; 16] {
+        [SIGMA[0], k[0], k[1], k[2], k[3], SIGMA[1], n[0], n[1], n[2], n[3], SIGMA[2], k[4], k[5], k[6], k[7], SIGMA[3]]
+    }
+    /// msg XOR the Salsa20 stream of key k, nonce words (n0, n1) and the 64-bit counter c
+    fn ref_salsa_xor(msg: &[u8], k: &[u32; 8], n0: u32, n1: u32, mut c: u64, rounds: usize) -> Vec<u8> {
+        let mut out = vec![0u8; msg.len()];
+        for (blk, chunk) in msg.chunks(64).enumerate() {
+            let s = ref_salsa_state(k, [n0, n1, c as u32, (c >> 32) as u32]);
+            let x = ref_salsa_rounds(&s, rounds);
+            for (j, &m) in chunk.iter().enumerate() {
+                out[64 * blk + j] = m ^ (x[j / 4].wrapping_add(s[j / 4]) >> (8 * (j % 4))) as u8;
+            }
+            c = c.wrapping_add(1);
+        }
+        out
+    }
+    fn ref_hsalsa(k: &[u32; 8], n: &[u8]) -> [u32; 8] {
+        let x = ref_salsa_rounds(&ref_salsa_state(k, core::array::from_fn(|i| word(n, i))), 20);
+        [x[0], x[5], x[10], x[15], x[6], x[7], x[8], x[9]]
+    }
+
+    /// Salsa20/20/12/8, XSalsa20 and HSalsa20 against the reference above (on every x86 path,
+    /// through paths(), and each core directly).
+    #[test]
+    fn salsa() { paths(|| {
+        let mut rng = Rng(0x9E3779B97F4A7C15);
+        for n in [0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031, 2049] {
+            for r in [8u32, 12, 20] {
+                let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+                let nonce: Vec<u8> = (0..24).map(|_| rng.next() as u8).collect();
+                let msg: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+                let k: [u32; 8] = core::array::from_fn(|i| word(&key, i));
+                let c64 = (1u64 << 32) - 1 - rng.next() % 9;          // crosses 2^32: the carry
+                let mut got = vec![0u8; n + 1];
+                unsafe { raw::nvol_salsa_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r) };
+                let want = ref_salsa_xor(&msg, &k, word(&nonce, 0), word(&nonce, 1), c64, r as usize);
+                assert_eq!(got[..n], want[..], "salsa_xor n={n} r={r}");
+                #[cfg(target_arch = "x86_64")]
+                {
+                    type Core = unsafe fn(*mut u8, *const u8, usize, *const u8, *const u8, u64, u32) -> usize;
+                    let cores: [(&str, Core, bool); 2] = [
+                        ("sse2", raw::nvol_salsa_core_sse2, true),
+                        ("avx2", raw::nvol_salsa_core_avx2, std::is_x86_feature_detected!("avx2"))];
+                    for (name, core, ok) in cores {
+                        if !ok { continue; }
+                        unsafe { core(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64, r | 0x200) };
+                        assert_eq!(got[..n], want[..], "salsa core_{name} n={n} r={r}");
+                    }
+                }
+                if r != 20 { continue; }
+                unsafe { raw::nvol_salsa20_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64) };
+                assert_eq!(got[..n], want[..], "salsa20_xor n={n}");
+                let sub = ref_hsalsa(&k, &nonce[..16]);
+                unsafe { raw::nvol_xsalsa20_xor(got.as_mut_ptr(), msg.as_ptr(), n, key.as_ptr(), nonce.as_ptr(), c64) };
+                assert_eq!(got[..n], ref_salsa_xor(&msg, &sub, word(&nonce, 4), word(&nonce, 5), c64, 20)[..], "xsalsa20_xor n={n}");
+                let mut hs = [0u8; 32];
+                unsafe { raw::nvol_hsalsa20(hs.as_mut_ptr(), key.as_ptr(), nonce.as_ptr()) };
+                assert_eq!(core::array::from_fn::<u32, 8, _>(|i| word(&hs, i)), sub, "hsalsa20");
+            }
+        }
+    }) }
 
     // ---- Poly1305: a plain reference in radix 2^26 (poly1305-donna-32's arithmetic) ----
     fn ref_poly1305(key: &[u8], msg: &[u8]) -> [u8; 16] {
@@ -523,7 +649,7 @@ mod tests {
     /// nvol_poly1305 and the incremental form (init, blocks in uneven pieces, finish) against the
     /// reference, with random and all-ones keys and messages, and RFC 8439 2.5.2.
     #[test]
-    fn poly1305() {
+    fn poly1305() { paths(|| {
         let mut rng = Rng(0x9E3779B97F4A7C15);
         for n in [0usize, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255, 256, 257, 1023, 1031] {
             for edge in [false, true] {
@@ -553,6 +679,282 @@ mod tests {
         unsafe { raw::nvol_poly1305(tag.as_mut_ptr(), msg.as_ptr(), msg.len(), key.as_ptr()) };
         assert_eq!(tag, [0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9],
                    "RFC 8439 2.5.2");
+    }) }
+
+    // ---- XSalsa20-Poly1305 (NaCl's secretbox) from the Salsa20 and Poly1305 references above
+    /// c = m XOR XSalsa20 from byte 32; tag = Poly1305 of c under the stream's first 32 bytes
+    fn ref_secretbox(key: &[u8], nonce: &[u8], m: &[u8]) -> (Vec<u8>, [u8; 16]) {
+        let k: [u32; 8] = core::array::from_fn(|i| word(key, i));
+        let sub = ref_hsalsa(&k, &nonce[..16]);
+        let mut pad = vec![0u8; 32];
+        pad.extend_from_slice(m);
+        // the stream of 32 zero bytes then m: its first 32 bytes are the Poly1305 key
+        let s = ref_salsa_xor(&pad, &sub, word(nonce, 4), word(nonce, 5), 0, 20);
+        (s[32..].to_vec(), ref_poly1305(&s[..32], &s[32..]))
+    }
+
+    /// seal, verify and open against the reference (on every x86 path, through paths()); a
+    /// changed tag is refused with zeros.
+    #[test]
+    fn secretbox() { paths(|| {
+        let mut rng = Rng(0x0123456789ABCDEF);
+        for n in [0usize, 1, 31, 32, 33, 63, 64, 255, 256, 257, 300, 511, 1031, 2049] {
+            let key: Vec<u8> = (0..32).map(|_| rng.next() as u8).collect();
+            let nonce: Vec<u8> = (0..24).map(|_| rng.next() as u8).collect();
+            let m: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+            let (want, wtag) = ref_secretbox(&key, &nonce, &m);
+            let (mut c, mut d, mut tag) = (vec![0u8; n + 1], vec![0xAAu8; n + 1], [0u8; 16]);
+            unsafe { raw::nvol_secretbox_detached(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) };
+            assert_eq!((&c[..n], tag), (&want[..], wtag), "secretbox_detached n={n}");
+            assert_eq!(unsafe { raw::nvol_secretbox_verify(tag.as_ptr(), c.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 1);
+            assert_eq!(unsafe { raw::nvol_secretbox_open_detached(d.as_mut_ptr(), c.as_ptr(), tag.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 0);
+            assert_eq!(d[..n], m[..], "secretbox_open_detached n={n}");
+            tag[3] ^= 0x10;
+            assert_eq!(unsafe { raw::nvol_secretbox_verify(tag.as_ptr(), c.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 0);
+            assert_eq!(unsafe { raw::nvol_secretbox_open_detached(d.as_mut_ptr(), c.as_ptr(), tag.as_ptr(), n, nonce.as_ptr(), key.as_ptr()) }, 1);
+            assert!(d[..n].iter().all(|&b| b == 0), "secretbox open of a bad tag left plaintext n={n}");
+        }
+    }) }
+
+    // ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
+    // blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+    fn hx(s: &str) -> Vec<u8> { (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect() }
+
+    #[test]
+    fn aes() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        for (key, want) in [("2b7e151628aed2a6abf7158809cf4f3c", "874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee"), ("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6")] {
+            let (key, pt, want) = (hx(key), hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"), hx(want));
+            let rounds = 6 + key.len() as u32 / 4;
+            let mut rk = [0u8; 240];
+            let e = unsafe { if key.len() == 16 { raw::nvol_aes128_expand(rk.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256_expand(rk.as_mut_ptr(), key.as_ptr()) } };
+            // SP 800-38A F.5.1 / F.5.5, then counters that cross 2^64 and wrap at 2^128
+            for ctr in [hx("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"), hx("fffffffffffffffffffffffffffffff5")] {
+                let mut out = vec![0u8; 300];
+                let r = unsafe { raw::nvol_aes_ctr_xor(out.as_mut_ptr(), pt.as_ptr(), 64, rk.as_ptr(), rounds, ctr.as_ptr()) };
+                if avail == 0 {
+                    assert_eq!((e, r), (2, 2), "aes unavailable");
+                    assert!(out.iter().all(|&b| b == 0) && rk.iter().all(|&b| b == 0), "aes unavailable wrote");
+                    continue;
+                }
+                assert_eq!((e, r), (0, 0));
+                if ctr[0] == 0xf0 { assert_eq!(&out[..64], &want[..], "aes-{} ctr", 32 * rounds - 192); }
+                // the key stream of 300 zero bytes: block j is one block from the counter plus j
+                let (zero, mut ks) = ([0u8; 300], [0u8; 300]);
+                unsafe { raw::nvol_aes_ctr_xor(ks.as_mut_ptr(), zero.as_ptr(), 300, rk.as_ptr(), rounds, ctr.as_ptr()) };
+                let c0 = u128::from_be_bytes(ctr[..].try_into().unwrap());
+                for j in 0..19usize {
+                    let cj = c0.wrapping_add(j as u128).to_be_bytes();
+                    let mut one = [0u8; 16];
+                    let len = 16.min(300 - 16 * j);
+                    unsafe { raw::nvol_aes_ctr_xor(one.as_mut_ptr(), zero.as_ptr(), len, rk.as_ptr(), rounds, cj.as_ptr()) };
+                    assert_eq!(&ks[16 * j..16 * j + len], &one[..len], "aes key stream block {j}");
+                }
+            }
+        }
+    }) }
+
+    // ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
+    // step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without
+    // AES-NI
+    fn gcm_seal(bits: u32, st: &[u8], c: &mut [u8], tag: &mut [u8; 16], m: &[u8], ad: &[u8], iv: &[u8]) -> usize {
+        unsafe {
+            if bits == 128 { raw::nvol_aes128gcm_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+            else { raw::nvol_aes256gcm_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+        }
+    }
+
+    fn gcm_open(bits: u32, st: &[u8], m: &mut [u8], c: &[u8], tag: &[u8; 16], ad: &[u8], iv: &[u8]) -> usize {
+        unsafe {
+            if bits == 128 { raw::nvol_aes128gcm_decrypt(m.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+            else { raw::nvol_aes256gcm_decrypt(m.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
+        }
+    }
+
+    #[test]
+    fn aes_gcm() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
+        let long_m: Vec<u8> = (0..300u32).map(|i| (i * 7 + 3) as u8).collect();
+        let long_iv: Vec<u8> = (0..12u8).collect();
+        for (bits, key, want_c, want_t, long_t) in [(128u32, hx("feffe9928665731c6d6a8f9467308308"), "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "5bc94fbc3221a5db94fae95ae7121a47", "25d0a1498e9e98324da6a3af7c96553a"),
+                                                     (256, hx("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"), "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662", "76fc6ece0f4e1768cddf8853bb2d551b", "e5d440fa9e82567672190651043bc24d")] {
+            let mut st = vec![0u8; 512];
+            let e = unsafe { if bits == 128 { raw::nvol_aes128gcm_init(st.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256gcm_init(st.as_mut_ptr(), key.as_ptr()) } };
+            let (m, ad, iv) = (hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"), hx("feedfacedeadbeeffeedfacedeadbeefabaddad2"), hx("cafebabefacedbaddecaf888"));
+            let (mut c, mut tag) = (vec![0u8; m.len()], [0u8; 16]);
+            let r = gcm_seal(bits, &st, &mut c, &mut tag, &m, &ad, &iv);
+            if avail == 0 {
+                assert_eq!((e, r), (2, 2), "aes-gcm unavailable");
+                assert!(c.iter().all(|&b| b == 0) && st.iter().all(|&b| b == 0), "aes-gcm unavailable wrote");
+                continue;
+            }
+            assert_eq!((e, r, &c[..], &tag[..]), (0, 0, &hx(want_c)[..], &hx(want_t)[..]), "aes-{bits}-gcm known answer");
+            let mut d = vec![0x55u8; m.len()];
+            assert_eq!(gcm_open(bits, &st, &mut d, &c, &tag, &ad, &iv), 0);
+            assert_eq!(d, m, "aes-{bits}-gcm open");
+            tag[5] ^= 4;
+            assert_eq!(gcm_open(bits, &st, &mut d, &c, &tag, &ad, &iv), 1);
+            assert!(d.iter().all(|&b| b == 0), "aes-{bits}-gcm open of a bad tag left plaintext");
+            let lk: Vec<u8> = (0..32u8).collect();
+            unsafe { if bits == 128 { raw::nvol_aes128gcm_init(st.as_mut_ptr(), lk.as_ptr()) }
+                     else { raw::nvol_aes256gcm_init(st.as_mut_ptr(), lk.as_ptr()) } };
+            let mut lc = vec![0u8; 300];
+            let r = gcm_seal(bits, &st, &mut lc, &mut tag, &long_m, &long_ad, &long_iv);
+            assert_eq!((r, &tag[..]), (0, &hx(long_t)[..]), "aes-{bits}-gcm 300 bytes");
+        }
+    }) }
+
+    // ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the
+    // 8-block step and ciphertext stealing (the oracle's), each back again in place; 2 without
+    // AES-NI
+    fn xts(bits: u32, dec: bool, out: &mut [u8], inp: &[u8], tw: &[u8], st: &[u8]) -> usize {
+        unsafe {
+            match (bits, dec) {
+                (128, false) => raw::nvol_aes128xts_encrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (128, true) => raw::nvol_aes128xts_decrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (_, false) => raw::nvol_aes256xts_encrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+                (_, true) => raw::nvol_aes256xts_decrypt(out.as_mut_ptr(), inp.as_ptr(), inp.len(), tw.as_ptr(), st.as_ptr()),
+            }
+        }
+    }
+
+    #[test]
+    fn aes_xts() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
+        let long_tw: Vec<u8> = (0..16u8).collect();
+        for (bits, key, tw, m, want, long_c) in [(128u32, "a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "4faef7117cda59c66e4b92013e768ad5", "ebabce95b14d3c8d6fb350390790311c", "778ae8b43cb98d5a825081d5be471c63", "1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8"),
+                                                (256, "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08", "adf8d92627464ad2f0428e84a9f87564", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1")] {
+            let mut st = vec![0u8; 768];
+            let key = hx(key);
+            let e = unsafe { if bits == 128 { raw::nvol_aes128xts_init(st.as_mut_ptr(), key.as_ptr()) }
+                             else { raw::nvol_aes256xts_init(st.as_mut_ptr(), key.as_ptr()) } };
+            let (tw, m) = (hx(tw), hx(m));
+            let mut c = vec![0u8; m.len()];
+            let r = xts(bits, false, &mut c, &m, &tw, &st);
+            if avail == 0 {
+                assert_eq!((e, r), (2, 2), "aes-xts unavailable");
+                assert!(c.iter().all(|&b| b == 0), "aes-xts unavailable wrote");
+                continue;
+            }
+            assert_eq!((e, r, &c[..]), (0, 0, &hx(want)[..]), "aes-{bits}-xts known answer");
+            let mut d = vec![0u8; m.len()];
+            assert_eq!((xts(bits, true, &mut d, &c, &tw, &st), &d[..]), (0, &m[..]), "aes-{bits}-xts decrypt");
+            let lk: Vec<u8> = (0..bits / 4).map(|i| (i * 11 + 5) as u8).collect();
+            unsafe { if bits == 128 { raw::nvol_aes128xts_init(st.as_mut_ptr(), lk.as_ptr()) }
+                     else { raw::nvol_aes256xts_init(st.as_mut_ptr(), lk.as_ptr()) } };
+            let mut lc = vec![0u8; 150];
+            assert_eq!((xts(bits, false, &mut lc, &long_m, &long_tw, &st), &lc[..]), (0, &hx(long_c)[..]), "aes-{bits}-xts 150 bytes");
+            let mut ld = vec![0u8; 150];
+            assert_eq!((xts(bits, true, &mut ld, &lc, &long_tw, &st), &ld[..]), (0, &long_m[..]), "aes-{bits}-xts 150 bytes back");
+        }
+    }) }
+
+    // ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes
+    // with the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2
+    // without AES-NI
+    #[test]
+    fn aegis() { paths(|| {
+        let avail = unsafe { raw::nvol_aes_available() };
+        let (ad, m) = (hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829"), hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"));
+        let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
+        let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
+        for (wide, key, nonce, want, t16, t32, long_t, kl) in [
+            (true, "10010000000000000000000000000000", "10000200000000000000000000000000", "b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "7542a745733014f9474417b337399507", "b91e2947a33da8bee89b6794e647baf0fc835ff574aca3fc27c33be0db2aff98", "16eca0b7fe65eb99aae0aa40631815f9025c15628026c5d7121a28c1a858d294", 16usize),
+            (false, "1001000000000000000000000000000000000000000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67", "ab8a7d53fd0e98d727accca94925e128", "a3aca270c006094d71c20e6910b5161c0826df233d08919a566ec2c05990f734", "01accff052129313c2afffdd7e589a91b1b13e12e0043088dfa524bf7f29c5a0", 32)] {
+            let (key, nonce) = (hx(key), hx(nonce));
+            let seal = |c: &mut [u8], tag: &mut [u8], tl: u32, m: &[u8], ad: &[u8], n: &[u8], k: &[u8]| unsafe {
+                if wide { raw::nvol_aegis128l_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+                else { raw::nvol_aegis256_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), tl, m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+            };
+            let open = |d: &mut [u8], c: &[u8], tag: &[u8], ad: &[u8], n: &[u8], k: &[u8]| unsafe {
+                if wide { raw::nvol_aegis128l_decrypt(d.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), tag.len() as u32, ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+                else { raw::nvol_aegis256_decrypt(d.as_mut_ptr(), c.as_ptr(), c.len(), tag.as_ptr(), tag.len() as u32, ad.as_ptr(), ad.len(), n.as_ptr(), k.as_ptr()) }
+            };
+            for (tl, want_t) in [(16u32, t16), (32, t32)] {
+                let (mut c, mut tag) = (vec![0u8; m.len()], vec![0u8; tl as usize]);
+                let r = seal(&mut c, &mut tag, tl, &m, &ad, &nonce, &key);
+                if avail == 0 {
+                    assert_eq!(r, 2, "aegis unavailable");
+                    assert!(c.iter().all(|&b| b == 0), "aegis unavailable wrote");
+                    continue;
+                }
+                assert_eq!((r, &c[..], &tag[..]), (0, &hx(want)[..], &hx(want_t)[..]), "aegis wide={wide} tl={tl}");
+                let mut d = vec![0x55u8; m.len()];
+                assert_eq!((open(&mut d, &c, &tag, &ad, &nonce, &key), &d[..]), (0, &m[..]), "aegis open");
+                tag[3] ^= 8;
+                assert_eq!(open(&mut d, &c, &tag, &ad, &nonce, &key), 1, "aegis open bad");
+                assert!(d.iter().all(|&b| b == 0), "aegis open of a bad tag left plaintext");
+            }
+            if avail == 0 { continue; }
+            let lk: Vec<u8> = (0..kl as u32).map(|i| (i * 11 + 5) as u8).collect();
+            let ln: Vec<u8> = (0..kl as u8).collect();
+            let (mut lc, mut lt) = (vec![0u8; 150], vec![0u8; 32]);
+            assert_eq!((seal(&mut lc, &mut lt, 32, &long_m, &long_ad, &ln, &lk), &lt[..]), (0, &hx(long_t)[..]), "aegis 150 bytes");
+        }
+    }) }
+
+    // ---- BLAKE3: test_vectors.json's lengths 0, 1025 and 31744 in the three modes (the first 32
+    // bytes), whole and fed 100 bytes at a time
+    fn blake3(mode: u32, data: &[u8], step: usize) -> [u8; 32] {
+        let mut st = vec![0u8; 2176];
+        let (key, ctx) = (b"whats the Elvish word for friend", b"BLAKE3 2019-12-27 16:29:52 test vectors context");
+        unsafe {
+            match mode {
+                0 => raw::nvol_blake3_init(st.as_mut_ptr()),
+                1 => raw::nvol_blake3_init_keyed(st.as_mut_ptr(), key.as_ptr()),
+                _ => raw::nvol_blake3_init_derive_key(st.as_mut_ptr(), ctx.as_ptr(), ctx.len()),
+            };
+            for piece in data.chunks(step.max(1)) { raw::nvol_blake3_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+            let mut out = [0u8; 32];
+            raw::nvol_blake3_finalize(st.as_mut_ptr(), out.as_mut_ptr(), 32);
+            out
+        }
+    }
+
+    #[test]
+    fn blake3_vectors() { paths(|| {
+        for (n, h, k, d) in [(0usize, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "92b2b75604ed3c761f9d6f62392c8a9227ad0ea3f09573e783f1498a4ed60d26", "2cc39783c223154fea8dfb7c1b1660f2ac2dcbd1c1de8277b0b0dd39b7e50d7d"),
+            (1025usize, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444", "357dc55de0c7e382c900fd6e320acc04146be01db6a8ce7210b7189bd664ea69", "effaa245f065fbf82ac186839a249707c3bddf6d3fdda22d1b95a3c970379bcb"),
+            (31744usize, "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47", "efa53b389ab67c593dba624d898d0f7353ab99e4ac9d42302ee64cbf9939a419", "39772aef80e0ebe60596361e45b061e8f417429d529171b6764468c22928e28e")] {
+            let data: Vec<u8> = (0..n).map(|i| (i % 251) as u8).collect();
+            for step in [n, 100] {
+                assert_eq!(&blake3(0, &data, step)[..], &hx(h)[..], "blake3 n={n} step={step}");
+                assert_eq!(&blake3(1, &data, step)[..], &hx(k)[..], "blake3 keyed n={n} step={step}");
+                assert_eq!(&blake3(2, &data, step)[..], &hx(d)[..], "blake3 derive_key n={n} step={step}");
+            }
+        }
+    }) }
+
+    // ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the
+    // longest key), whole and fed 7 bytes at a time
+    #[test]
+    fn blake2_kat() {
+        for (big, empty, keyed) in [(true, "786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "142709d62e28fcccd0af97fad0f8465b971e82201dc51070faa0372aa43e92484be1c1e73ba10906d5d1853db6a4106e0a7bf9800d373d6dee2d46d62ef2a461"), (false, "69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "3fb735061abc519dfe979e54c1ee5bfad0a9d858b3315bad34bde999efd724dd")] {
+            let half = if big { 64usize } else { 32 };
+            let data: Vec<u8> = (0..255u32).map(|i| i as u8).collect();
+            let key: Vec<u8> = (0..half as u32).map(|i| i as u8).collect();
+            for (input, k, want) in [(&data[..0], &key[..0], empty), (&data[..], &key[..], keyed)] {
+                for step in [input.len().max(1), 7] {
+                    let (mut st, mut out) = (vec![0u8; 256], vec![0u8; half]);
+                    unsafe {
+                        let r = if big { raw::nvol_blake2b_init(st.as_mut_ptr(), half, k.as_ptr(), k.len()) }
+                                else { raw::nvol_blake2s_init(st.as_mut_ptr(), half, k.as_ptr(), k.len()) };
+                        assert_eq!(r, 0);
+                        for piece in input.chunks(step) {
+                            if big { raw::nvol_blake2b_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+                            else { raw::nvol_blake2s_update(st.as_mut_ptr(), piece.as_ptr(), piece.len()); }
+                        }
+                        if big { raw::nvol_blake2b_final(st.as_mut_ptr(), out.as_mut_ptr()); }
+                        else { raw::nvol_blake2s_final(st.as_mut_ptr(), out.as_mut_ptr()); }
+                    }
+                    assert_eq!(&out[..], &hx(want)[..], "blake2 big={big} n={} step={step}", input.len());
+                }
+            }
+        }
     }
 
     // ---- ChaCha20-Poly1305 (RFC 8439 2.8) from the references above; XChaCha20 through HChaCha20
@@ -577,7 +979,7 @@ mod tests {
     /// encrypt, verify and decrypt of both AEADs against the reference; a changed tag is refused
     /// with the output zeroed.
     #[test]
-    fn aead() {
+    fn aead() { paths(|| {
         let mut rng = Rng(0x2545F4914F6CDD1D);
         for n in [0usize, 1, 15, 16, 17, 64, 255, 256, 257, 513, 1031] {
             for x in [false, true] {
@@ -610,5 +1012,5 @@ mod tests {
                 }
             }
         }
-    }
+    }) }
 }

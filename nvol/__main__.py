@@ -77,7 +77,7 @@ def memmem_cases(rng, n):
         hl = rng.choice([0, 1, 5, 15, 16, 17, 31, 33, 48, 64, 100, 200, 400])
         hay = bytes(rng.choice(alpha) for _ in range(hl))
         nl = rng.choice([0, 1, 2, 3, 4, 7, 8, 16, 31, 32, 33, 40, 64, 80])
-        kind = rng.randrange(4)
+        kind = rng.randrange(5)
         if kind == 0 and hl >= nl:          # needle taken from the haystack
             o = rng.randrange(hl - nl + 1)
             needle = hay[o:o + nl]
@@ -89,7 +89,24 @@ def memmem_cases(rng, n):
         if kind == 3 and hl >= nl and nl:   # plant it near the end
             o = hl - nl - rng.randrange(min(8, hl - nl) + 1)
             hay = hay[:o] + needle + hay[o + nl:]
+        if kind == 4:                       # a periodic needle after a near miss (audit A1)
+            hay, needle = near_miss(rng, alpha)
         yield hay, needle
+
+
+def near_miss(rng, alpha=b"abc"):
+    """A periodic needle of 33-80 bytes, and a haystack holding it one period after a copy
+    with one byte of its first period changed: Two-Way's small-period case (memchr's
+    Shift::Small), where a shift by more than the period skips the match."""
+    unit = bytes(rng.choice(alpha) for _ in range(rng.randint(2, 6)))
+    nl = rng.randint(33, 80)
+    needle = (unit * 80)[:nl]
+    p = next(q for q in range(1, nl + 1) if needle[q:] == needle[:nl - q])
+    j = rng.randrange(p)
+    miss = needle[:j] + bytes([needle[j] ^ 0x80]) + needle[j + 1:]
+    tail = needle[nl - p:] * rng.randint(1, 3)
+    pre = bytes(rng.choice(alpha) for _ in range(rng.randint(0, 70)))
+    return pre + miss + tail + b"end", needle
 
 
 def memmem_state(mod, mem, nbase, nlen, sbase=0xC0000):
@@ -106,7 +123,7 @@ def check_memmem(mod, cases: int, seed: int) -> int:
     for hay, needle in memmem_cases(rng, cases):
         hb = 0x10000 + rng.randrange(64)
         nb = 0x80000 + rng.randrange(64)
-        mem = Memory(hay, hb)
+        mem = Memory(hay, hb, readonly=True)
         mem.add(needle, nb)
         sb = memmem_state(mod, mem, nb, len(needle))
         for cpu in ({"avx2": True}, {"avx2": False}):
@@ -168,7 +185,7 @@ def check_teddy(mod, cases: int, seed: int) -> int:
         blob = teddy_blob(pats)
         for cpu in cpus:
             hb, bb, sb = 0x10000 + rng.randrange(64), 0x80000, 0xC0000
-            mem = Memory(hay, hb)
+            mem = Memory(hay[start:end], hb + start, readonly=True)     # the window only (audit A18)
             mem.add(blob, bb)
             mem.add(bytes(STATE_BYTES), sb)
             it = Interpreter(mod, mem, cpu)
@@ -232,7 +249,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
         want2 = next((p for p in range(start, end - max(i1, i2)) if hay[p + i1] in s1 and hay[p + i2] in s2), None)
         for cpu in cpus:
             hb, s1b, s2b, cb, pb = 0x10000 + rng.randrange(64), 0x80000, 0x90000, 0xC0000, 0xD0000
-            mem = Memory(hay, hb)
+            mem = Memory(hay[start:end], hb + start, readonly=True)     # the window only (audit A18)
             mem.add(s1, s1b)
             mem.add(s2, s2b)
             mem.add(bytes(CLASS_BYTES), cb)
@@ -253,7 +270,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
                 if L:
                     nhay[rng.randrange(L)] = rng.randrange(256)
             nb = 0x40000 + rng.randrange(64)
-            mem.add(bytes(nhay), nb)
+            mem.add(bytes(nhay[start:end]), nb + start)
             rn = it.call("nvol_find_not_byteset_raw", [cb, nb + start, nb + end])
             gotn = None if rn == 0 else rn - nb
             wantn = next((i for i in range(start, end) if nhay[i] not in s1), None)
@@ -330,14 +347,14 @@ def check(mod, cases: int, seed: int) -> int:
     for kind, name, n in mod.api:
         if kind in ("memmem", "teddy"):
             continue
-        for _ in range(cases):
-            L = rng.choice(lens)
+        # every edge length once, then random ones (audit A19: 20 draws missed 5-8 of them)
+        for L in lens + [rng.choice(lens) for _ in range(cases)]:
             alpha = rng.choice(alphabets)
             hay = bytes(rng.choice(alpha) for _ in range(L))
             needles = [] if kind == "ascii" else [rng.choice(b"abc\n\x00\x80\xff") for _ in range(n)]
             base = 0x10000 + rng.randrange(64)
             for cpu in ({"avx2": True}, {"avx2": False}):
-                got = Interpreter(mod, Memory(hay, base), cpu).call(name, needles + [base, L])
+                got = Interpreter(mod, Memory(hay, base, readonly=True), cpu).call(name, needles + [base, L])
                 exp = oracle.expected(name, needles, hay)
                 total += 1
                 if got != exp:

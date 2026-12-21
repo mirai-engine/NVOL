@@ -12,6 +12,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 
+# Skips harness/verify.sh accepts (NVOL_STRICT_SKIPS=1): the opt-in slow tests, and what a
+# step lists in NVOL_ALLOWED_SKIPS ('|'-separated substrings of the reason). Any other skip
+# (a missing compiler or assembler, a CPU without the ISA) fails the run (audit A12).
+ALWAYS_ALLOWED = ("NVOL_SLOW=1 runs it",)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if not (rep.skipped and os.environ.get("NVOL_STRICT_SKIPS") == "1") or hasattr(rep, "wasxfail"):
+        return
+    reason = str(rep.longrepr[2] if isinstance(rep.longrepr, tuple) else rep.longrepr)
+    allowed = ALWAYS_ALLOWED + tuple(a for a in os.environ.get("NVOL_ALLOWED_SKIPS", "").split("|") if a)
+    if not any(a in reason for a in allowed):
+        rep.outcome = "failed"
+        rep.longrepr = f"skipped under NVOL_STRICT_SKIPS: {reason}"
+
+
 @pytest.fixture(scope="session")
 def module():
     from nvol.kernels import build_module

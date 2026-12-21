@@ -1,8 +1,9 @@
 #!/bin/sh
 # Constant time, third layer (docs/CRYPTO_API.md): the ct functions of every generated x86-64
 # backend, compiled, run under valgrind memcheck with their secret inputs marked undefined
-# (poison.c, ctgrind's method). memcheck reports any branch, conditional move or memory address
-# computed from a secret; a build passes when valgrind reports nothing and the driver's checks
+# (poison.c, ctgrind's method). memcheck reports any branch or memory address computed from a
+# secret (not a conditional move: it carries the undefinedness into its result, and the
+# assembly layer is the one that refuses it); a build passes when valgrind reports nothing and the driver's checks
 # pass. Linux only (from Windows through WSL, see harness/verify.sh's ct step).
 #
 # Builds: the C with GCC and Clang at -O2 and -O3 -march=native (with the test hook, so the
@@ -41,7 +42,7 @@ for cc in gcc clang; do
     done
 done
 for cxx in g++ clang++; do
-    $cxx -O2 -std=c++17 -Wall -Wextra -DNVOL_CT_CPP -x c++ -o "$W/cpp" -I"$G/cpp" "$HERE/driver.c" -x none "$W/poison.o"
+    $cxx -O2 -std=c++17 -Wall -Wextra -DNVOL_CT_CPP -DNVOL_TESTING -x c++ -o "$W/cpp" -I"$G/cpp" "$HERE/driver.c" -x none "$W/poison.o"
     run "C++, $cxx -O2" "$W/cpp"
 done
 nasm -f elf64 "$G/nasm/nvol_x86_64_sysv.asm" -o "$W/nasm.o"
@@ -51,7 +52,7 @@ for syntax in nasm gas; do
     run "NVOL's assembly, $syntax (System V)" "$W/asm"
 done
 cp "$G/rust/nvol.rs" "$HERE/driver.rs" "$W/"
-rustc -O --edition 2021 -o "$W/rust" "$W/driver.rs" -L "$W" -l static=poison
+rustc -O --edition 2021 --cfg nvol_testing -o "$W/rust" "$W/driver.rs" -L "$W" -l static=poison
 run "Rust, rustc -O" "$W/rust"
 mkdir "$W/odin-src"     # main.odin's foreign import finds libpoison.a next to it
 cp "$HERE/odin/main.odin" "$W/libpoison.a" "$W/odin-src/"

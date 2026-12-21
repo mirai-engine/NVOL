@@ -137,7 +137,11 @@ for _t, _n, _i in ((X86_16, 16, "sse2"), (X86_16_SSE42, 16, "sse42"), (X86_32, 3
     _t.update(_ints16.odin_lowerings(_n, _i))
 X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16), **_ints16.odin_lowerings(16, "ssse3")}
 X86_32.update(_lanes.odin_rot_pshufb(32))
-LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16}
+# AES-NI (nvol/aesni.py): SSSE3 and PCLMULQDQ plus the AES round instructions
+from .. import aesni as _aesni  # noqa: E402
+X86_16_AES = {**X86_16_SSSE3, **_aesni.odin_lowerings()}
+LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16,
+         "aes": X86_16_AES}
 SCALAR = {
     "first_offset": "uint(intrinsics.count_trailing_zeros({0}))",
     "last_offset": "uint(31 - intrinsics.count_leading_zeros({0}))",
@@ -152,6 +156,7 @@ SCALAR = {
     "cpu_avx2_pclmul": "nvol_cpu_avx2_pclmul()",
     "cpu_ssse3": "nvol_cpu_ssse3()",
     "cpu_sse42": "nvol_cpu_sse42()",
+    "cpu_aes": "nvol_cpu_aes()",
 }
 SCALAR.update(_lanes.odin_scalar())
 
@@ -171,7 +176,7 @@ FOREIGN = {
 		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
-""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+@AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
 	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
@@ -182,7 +187,7 @@ FOREIGN = {
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
 	// the package is a library called from another language (it read no AVX2 there)
-	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ
+	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI
 	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
 		v := nvol_cpu_bits
 		if v >= 0 { return v }
@@ -191,6 +196,7 @@ FOREIGN = {
 		if c1 & (1 << 9) != 0 { v |= 1 }
 		if c1 & (1 << 20) != 0 { v |= 2 }
 		if c1 & (1 << 1) != 0 { v |= 8 }
+		if c1 & (1 << 25) != 0 { v |= 16 }
 		if c1 & (1 << 27) != 0 && c1 & (1 << 28) != 0 {           // OSXSAVE, AVX
 			xcr0, _ := intrinsics.x86_xgetbv(0)
 			_, b7, _, _ := intrinsics.x86_cpuid(7, 0)
@@ -215,8 +221,16 @@ FOREIGN = {
 		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 1 != 0
 	}
+	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		return nvol_cpu_detect() & 25 == 25                     // AES-NI, PCLMULQDQ, SSSE3
+	}
 
-	@(private) nvol_bcast128 :: #force_inline proc "contextless" (x: V16) -> V32 {
+	// AVX2 like its callers: at -o:none #force_inline is a real call, and before Odin PR #8547
+	// (not in dev-2026-11) a V32 result was passed by each side's own features (xmm0:xmm1 out of
+	// a plain proc, ymm0 read by the AVX2 caller): the upper 16 bytes came back as garbage
+	// (audit A3)
+	@(private, enable_target_feature="avx2") nvol_bcast128 :: #force_inline proc "contextless" (x: V16) -> V32 {
 		return intrinsics.simd_shuffle(x, x, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 	}
 """,
@@ -234,6 +248,7 @@ FOREIGN = {
 	}
 """,
 }
+FOREIGN["x86_64"] = FOREIGN["x86_64"].replace("@AES_FOREIGN@", _aesni.ODIN_FOREIGN)
 FOREIGN["x86_64"] = FOREIGN["x86_64"].replace(
     "\t@(private) nvol_test_avx2_override := -1\n",
     "".join(f"\t{d}\n" for d in _lanes.odin_rot_masks()) + "\t@(private) nvol_test_avx2_override := -1\n")
@@ -384,6 +399,8 @@ class OdinPrinter(Printer):
                 feat = "avx2,ssse3,pclmul,-slow-unaligned-mem-32"
             elif feat == "sse4.2":
                 feat = "sse4.2,ssse3"
+            elif feat == "aes":
+                feat = "aes,pclmul,ssse3"
             attrs.append(f'enable_target_feature="{feat}"')
         if f.doc:
             self.line(f"// {f.doc}")
@@ -567,11 +584,13 @@ def glue(mod) -> list:
               "\tif t.state[0] == 0 { delete(t.blob, allocator); t.blob = nil; return t, false }",
               "\treturn t, true", "}", "",
               "teddy_destroy :: proc (t: ^Teddy, allocator := context.allocator) { delete(t.blob, allocator); t.blob = nil }", "",
-              "// Leftmost-first match within hay[start:end].",
+              "// Leftmost-first match within hay[start:end] (bounds-checked like any slice: a",
+              "// range outside hay panics, as Rust's find_in asserts).",
               "teddy_find_in :: proc \"contextless\" (t: ^Teddy, hay: []u8, start, end: int) -> (m: Teddy_Match, ok: bool) {",
-              "\th := raw_data(hay)",
+              "\twin := hay[start:end]",
+              "\th := ([^]u8)(raw_data(win))",
               "\tb := ([^]u8)(raw_data(t.blob))",
-              "\tr := nvol_teddy_find_raw(([^]u8)(&t.state), b, h[start:], h[end:])",
+              "\tr := nvol_teddy_find_raw(([^]u8)(&t.state), b, h, h[len(win):])",
               "\tif r == max(uint) { return {}, false }",
               "\tpid := int(r & 0xFF)",
               "\tln := int(intrinsics.unaligned_load((^u64)(b[16 + 16 * pid:])))",

@@ -30,6 +30,12 @@ there and is not a documented decision; the last column says which, and why.
 | T14 | NASM | 3.01 | every label goes into the ELF symbol table (`.L36` becomes `L.fn.L36`; `equ` and `..@` too), and perf charges samples to them | jump targets written as `L.fn + offset` from encode's lengths | no: by design (`elf_deflabel` keeps every label but NASM's `..` specials, and lets `..@` through on purpose; dropping them would change what debuggers and profilers show) |
 | T15 | Odin | dev-2026-10 | `os.open` on Linux fills `File.name` with readlink of `/proc/self/fd/N` on every open (`core/os/file_linux.odin`, `_new_file` -> `_get_full_path`), and allocates the `File`: one syscall per file a caller may never read (grepper: 8,904 on `/usr/include`, costly on WSL) | grepper opens the files it searches with `open(2)` itself (grepper 5243715) | no: local note, sent only when grepper and NVOL are finished; it may be by design (the name is part of `File`) |
 | T16 | Odin | dev-2026-10 | `sync.cond_signal` (`core/sync/primitives_atomic.odin`) adds to the condition's state and makes a futex syscall on every call, with or without waiters | grepper counts its waiters and signals only when one waits (grepper a66f938: ~6,700 futex calls on `/usr/include` down to 1,517) | no: local note, as T15 |
+| T17 | GCC | 16.2.1 20260810 (Arch) | `_mm256_permute2x128_si256(a, b, 0x32)` of two `_mm256_loadu_si256` (the result is `b`) is folded into an *aligned* `vmovaps` load of `b`'s pointer, at `-O1`, `-O2` and `-O3`: a pointer not 32-byte aligned faults. `0x10` (the result is `a`) is not affected; Clang 23 is not | the C and Rust lowerings of `vperm128_10` and `vperm128_32` are the operand itself, with no permute (`nvol/lanes.py`). No library kernel used either immediate; `test_prims` crashed on it (`test_lane_lowerings[avx2]`, when the test's buffer landed off 32 bytes) | no: local note (case below), sent when grepper and NVOL are finished |
+| T18 | LLVM (Clang, rustc, Odin) | those of 2026-12-01 (WSL archlinux) | the AEAD decrypt's masking loop, `out &= 0 - ok` with `ok` the tag check (0 or 1), was unswitched on that value: two loops and a branch on the secret, which valgrind reported (the `ct` step) | the mask goes through `barrier64`, an identity the compilers cannot see through (a2ac572, PENDING C4) | no: compilers promise no constant time; the barrier is the usual answer |
+| T19 | LLVM (Clang, rustc, Odin) | those of 2026-12-01 | generic x86 tuning lowers a u32 rotate by 16 as `pshuflw` + `pshufhw` (two port-5 shuffles), and Odin's LLVM rewrites `rot8(rot16(d) ^ a)` into two shuffles of each operand (28 `vpshufb` for 16 in the ChaCha20 rounds) | rotations by 16 and 8 as a `(v)pshufb` with the mask in memory: inline asm in Rust and under Clang, a volatile-loaded mask in Odin (fd00b2f, 1dee814, 1dd59dd, f770676; PENDING C3) | no: a tuning choice, not wrong code |
+| T20 | Odin | dev-2026-11 | `core:sys/info`'s CPU features are filled by Odin's startup; a package linked into a C program never runs it, so every dispatcher read "no AVX2" and took SSE2 | the generated Odin asks cpuid and xgetbv itself (bd11053) | no: by design (the runtime initialises only from Odin's own entry point) |
+| T21 | Odin | dev-2026-10 (fixed in dev-2026-11, `9a69916`) | `core:crypto/_chacha20/simd256` crashes at `-debug` and `-o:none` (an ABI bug) | none needed in NVOL; the maintainer's projects used `.Simd128` until dev-2026-11 (`docs/AUDIT_ODIN_CHACHA20.md`) | **yes**, before NVOL: odin-lang/Odin#7780; NVOL's audit found all three implementations right on dev-2026-11 |
+| T22 | LLVM (Clang, rustc, Odin) | those of 2026-12-01 | Poly1305's AVX2 step with the carry at its end: across the loop phi LLVM dropped the masks that make each `vmuludq` operand 32-bit and, seeing one block, widened every product to a full 64-bit multiply | the carry runs at the head of each step (a616299, 1511a74; PENDING C4) | no: correct code, a missed fold |
 
 ## Details
 
@@ -132,3 +138,27 @@ done
 
 NVOL keeps deciding the sizes itself: the printers must give the same bytes as `encode`'s
 lengths (jump targets are offsets from those lengths, T14), whatever the assembler would pick.
+
+### T17. GCC 16.2: an unaligned load folded into `vmovaps`
+
+Found on 2026-12-19 by `test_prims.py::test_lane_lowerings[avx2]`, which segfaulted under
+pytest-xdist on the Linux verify host (the test's source buffer is a Python `bytes`, so its
+alignment changes from run to run). The minimal case (`gcc -O1 -mavx2`; `-O2`, `-O3` alike):
+
+```c
+#include <immintrin.h>
+#include <stdint.h>
+__attribute__((noinline)) void f32(const uint8_t *p, uint8_t *out) {
+    __m256i a = _mm256_loadu_si256((const __m256i *)p);
+    __m256i b = _mm256_loadu_si256((const __m256i *)(p + 32));
+    _mm256_storeu_si256((__m256i *)out, _mm256_permute2x128_si256(a, b, 0x32));
+}
+/* f32(buf + 1, out) faults: gcc emits
+       vmovdqu (%rdi),%ymm0
+       vmovaps 0x20(%rdi),%ymm0      <- aligned, from an unaligned load
+       vmovdqu %ymm0,(%rsi)                                                    */
+```
+
+The same function with `0x10` loads `a` with `vmovdqu` and runs. Clang 23.1.7 compiles both
+correctly. Not yet checked: other GCC versions (the Windows MinGW GCC of the local verify ran
+the test without a fault, by alignment or by version).
