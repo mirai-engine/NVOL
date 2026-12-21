@@ -69,7 +69,7 @@ section below.
 1. **Done 2026-12-20:** the audit (A1-A45; A41 won't be done) and the verify's length
    (verify-1 to verify-4, below).
 2. **Phase C, cryptography, the rest:**
-   - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
+   - C3x: the asm allocator's spill choice: done 2026-12-21 but for the measurement.
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
    - C4b: NEON Poly1305 done 2026-12-21; `secretbox` (XSalsa20-Poly1305) done but for the
      measurement.
@@ -961,7 +961,21 @@ mostly new primitives, in the current style (each primitive names its lane width
   store on the dependency chain): XChaCha20 at 64 B is 222 MB/s in the asm against 270 in the
   C. Both are spill choice (which value, and splitting its range across the loop), in
   `nvol/asm/regalloc.py`, which every asm kernel shares: to do with `tests/test_spills.py`
-  bounds tightened and the parity of every family rechecked.
+  bounds tightened and the parity of every family rechecked. **Done 2026-12-21, but for the
+  measurement:** the cause was the scratch registers held back, not the choice of value: the
+  spill code needed two vector scratch registers (an instruction with two spilled sources) and
+  two general ones (HChaCha20's output stores, after the loop), held back for the whole
+  function, so the rounds loops had 14 vector and 11 general registers. Now (`nvol/asm/x86.py`
+  `_memsrc`, `_rewrite`; `regalloc._need`): a spilled source of an operation that takes a
+  memory operand (VEX and legacy SSE vector operations, `add`/`sub`/`xor`/`and`/`or`/`cmp`) is
+  read from its slot where the instruction has a second spilled register of its class (the
+  spill slots are 16-byte aligned for SSE); only the instructions inside loops size the
+  reservation (one register a class at least); an instruction outside them that needs more
+  borrows a register it does not name, saved to a slot of its own around it. Rounds loops
+  (System V and Win64): ChaCha AVX2 16 -> 10 stack operations, SSE2/SSSE3 16 -> 12, Salsa20
+  23 -> 17, HChaCha20 14 -> 10, HSalsa20 37 -> 26 (`tests/test_spills.py` bounds all five,
+  the scalar two new). Red checks: the borrowing off fails the HChaCha20/HSalsa20 bounds; the
+  memory operand off fails every vector bound. The A64 assembly keeps its own allocation (no BORROW).
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
   AVX2 (4 and 8 blocks), NEON; against libsodium's. **Done 2026-12-20, but for the measurement**
   (`nvol/kernels/salsa.py`): the cores of ChaCha's shape (one state word per vector, 4 blocks

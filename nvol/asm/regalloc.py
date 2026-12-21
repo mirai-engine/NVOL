@@ -373,9 +373,17 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
 
 
 def _need(code, spilled, T) -> dict:
-    """Scratch registers per class the spill code of `spilled` needs (at most 3)."""
+    """Scratch registers per class the spill code of `spilled` needs (at most 3). A spilled
+    source the instruction reads as its memory operand (T.memsrc) needs none. With T.BORROW
+    (x86), only the instructions inside loops count, and one register a class that spills at
+    all: one outside that needs more borrows a register around itself (T.rewrite), so a store
+    after a loop of two spilled values (HChaCha20's output) no longer costs the loop a register."""
     need = {"g": 0, "v": 0}
-    for ins in code:
+    memsrc = getattr(T, "memsrc", None)
+    borrow = getattr(T, "BORROW", False)
+    freq = _freq(code) if borrow else None
+    floor = {"g": 0, "v": 0}
+    for i, ins in enumerate(code):
         kind = T.direct(ins, spilled)
         if kind:
             if kind == "both":
@@ -383,9 +391,16 @@ def _need(code, spilled, T) -> dict:
                 need[c] = max(need[c], 1)
             continue
         regs = [r for r in dict.fromkeys(ins.uses + ins.defs) if isinstance(r, VReg) and r in spilled]
+        m = memsrc(ins, spilled) if memsrc else None
+        if m and sum(r.cls == ins.args[m[0]].r.cls for r in regs) > 1:
+            regs.remove(ins.args[m[0]].r)
         for c in need:
-            need[c] = max(need[c], sum(1 for r in regs if r.cls == c))
-    return need
+            n = sum(1 for r in regs if r.cls == c)
+            if borrow and freq[i] <= 1:
+                floor[c] = max(floor[c], min(n, 1))
+                continue
+            need[c] = max(need[c], n)
+    return {c: max(need[c], floor[c]) for c in need}
 
 
 def _subst(ins: Ins, assign) -> Ins:
