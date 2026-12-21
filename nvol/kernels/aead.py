@@ -253,5 +253,5 @@ def build(isas: list, mod: Module) -> None:
     vec = ("avx2",) if arch == "x86_64" else ("neon",)
     for x in (False, True):
         for kind in (ENC, DEC, VER):
-            mod.functions += [core(kind, x)] + [core(kind, x, i) for i in vec]
+            mod.functions += ([core(kind, x)] if arch == "x86_64" else []) + [core(kind, x, i) for i in vec]
             mod.functions += [_dispatch(kind, x, arch), public(kind, x)]

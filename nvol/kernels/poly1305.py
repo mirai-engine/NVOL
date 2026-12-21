@@ -432,7 +432,8 @@ def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
     vec = ("avx2",) if arch == "x86_64" else ("neon",)
     for core in (blocks_core, oneshot_core):
-        mod.functions += [core()] + [core(i) for i in vec]
+        # aarch64 dispatches to NEON alone: its scalar core would be unused
+        mod.functions += ([core()] if arch == "x86_64" else []) + [core(i) for i in vec]
     mod.functions += [_dispatch(BLOCKS, _blocks_params, arch, ("st", "msg")),
                       _dispatch(ONESHOT, _oneshot_params, arch, ("msg", "key")),
                       init(), blocks(), finish(), one_shot()]
