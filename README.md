@@ -56,7 +56,8 @@ wsl -d Alpine -- sh harness/cpp/setup-aarch64-sysroot.sh          # once: aarch6
 ```
 
 Requirements: Python ≥ 3.9 (no dependencies to generate), `pytest` + GCC/Clang
-for the tests, stable Rust and Odin for their harnesses; for aarch64, QEMU (WSL works) and Clang;
+for the tests, stable Rust and Odin (dev-2026-12 or later: the verify runs 709b1cf; Arch still
+packages dev-2026-10, so the release tarball) for their harnesses; for aarch64, QEMU (WSL works) and Clang;
 for the assembly, NASM and `ml64` (MSVC, which the `asm` step also uses; in WSL:
 `apk add nasm gcc g++ musl-dev python3 py3-pytest`). The `ct` step needs a second WSL
 distribution, `archlinux` (`CT_DISTRO`), with valgrind, gcc, g++, clang, nasm, binutils,
