@@ -59,6 +59,7 @@ def _lane_names(isa):
     vec += [f"vshuf32_{i:02x}" for i in lanes.SHUF]
     if wide:
         vec += [f"vperm128_{i:02x}" for i in lanes.PERM]
+        vec += [f"vperm64_{i:02x}" for i in lanes.SHUF]
     return vec
 
 
@@ -208,6 +209,24 @@ def _fn_make64x2(isa):
     return b.build()
 
 
+def _fn_make64x4():
+    """vmake64x4 of four loaded u64 (AVX2), stored back lane by lane."""
+    b = ir.Builder("t_avx2_vmake64x4", ir.VOID, isa="avx2", public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vmake64x4", *[ir.prim("load64", src + 8 * k if k else src) for k in range(4)]))
+    for k in range(4):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+# vmake64x2 outside the aes ISAs (BLAKE2s's message vectors) and vmake64x4 (AVX2)
+MAKE = {"sse2": ["vmake64x2"], "ssse3": ["vmake64x2"], "avx2": ["vmake64x4"], "neon": ["vmake64x2"]}
+
+
+def _make_functions(isa):
+    return [_fn_make64x4() if n == "vmake64x4" else _fn_make64x2(isa) for n in MAKE[isa]]
+
+
 def _fn_prefix_xor(isa):
     b = ir.Builder(f"t_{isa}_prefix_xor", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
@@ -267,7 +286,7 @@ def _module():
     mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
     mod.functions += _aes_functions("aes")
     for isa in ("sse2", "ssse3", "avx2"):
-        mod.functions += _lane_functions(isa)
+        mod.functions += _lane_functions(isa) + _make_functions(isa)
     return mod
 
 
@@ -287,6 +306,7 @@ def neon_module():
     mod.functions.append(_fn_prefix_xor("neon"))
     mod.functions += _lane_functions("neon")
     mod.functions += _aes_functions("neon_aes")      # ARMv8 AES and PMULL (PENDING C5b)
+    mod.functions += _make_functions("neon")
     return mod
 
 
@@ -511,6 +531,30 @@ def test_aes_lowerings(built):
     getattr(lib, f"t_{AES_ISA}_aes_enc")(bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe"),
                       ctypes.addressof(out))
     assert bytes(out).hex() == "89d810e8855ace682d1843d8cb128fe4"
+
+
+def test_make_lowerings(built):
+    """vmake64x2 on the 128-bit ISAs and vmake64x4 on AVX2 against the interpreter."""
+    mod, lib = built
+    rng = random.Random(64)
+    names = [f.name for f in mod.functions if f.name.endswith(("_vmake64x2", "_vmake64x4"))
+             and not f.name.startswith(("t_aes_", "t_neon_aes_"))]
+    assert names
+    for name in names:
+        isa = mod.fn(name).isa
+        if not lib.prims_cpu_has(isa.encode()):
+            continue
+        cfn = getattr(lib, name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for _ in range(100):
+            src = bytes(rng.getrandbits(8) for _ in range(32))
+            out = (ctypes.c_uint8 * 32)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(32), 0x9000)
+            Interpreter(mod, mem).call(name, [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (name, src.hex())
 
 
 def test_cpu_avx2_pclmul(built):

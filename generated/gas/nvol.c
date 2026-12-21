@@ -293,6 +293,9 @@ size_t nvol_blake3_many_resolve(uint8_t *out, const uint8_t *inp, size_t n, cons
 typedef size_t (*nvol_blake3_parents_fn_t)(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint32_t flags);
 extern nvol_blake3_parents_fn_t nvol_blake3_parents_ptr;
 size_t nvol_blake3_parents_resolve(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint32_t flags);
+typedef uint32_t (*nvol_blake2s_compress_fn_t)(uint8_t *st, const uint8_t *block, uint32_t last);
+extern nvol_blake2s_compress_fn_t nvol_blake2s_compress_ptr;
+uint32_t nvol_blake2s_compress_resolve(uint8_t *st, const uint8_t *block, uint32_t last);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */
@@ -333,6 +336,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_secretbox_verify_core_ptr = nvol_secretbox_verify_core_resolve;
     nvol_blake3_many_ptr = nvol_blake3_many_resolve;
     nvol_blake3_parents_ptr = nvol_blake3_parents_resolve;
+    nvol_blake2s_compress_ptr = nvol_blake2s_compress_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)

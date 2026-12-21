@@ -1133,7 +1133,17 @@ mostly new primitives, in the current style (each primitive names its lane width
   harness and the constant-time layers. Open: the vector row forms (one 256-bit row a vector
   on AVX2, two 128-bit halves on SSE4.1 and NEON, the diagonal turn by vpermq or palignr, the
   message words gathered per round), which need a vpermq primitive and vmake64x2 outside the
-  `aes` ISA; then the measurement against libsodium.
+  `aes` ISA; then the measurement against libsodium. **BLAKE2s rows done 2026-12-21** (`compress_vec`): one row a
+  128-bit vector on SSE2, SSSE3 and NEON (the diagonals by pshufd, the message words gathered
+  from scalars with vmake64x2, as BLAKE2's SSE2 code), dispatched by `nvol_blake2s_compress`
+  (no scalar F left for BLAKE2s). New primitives: vmake64x2 on every 128-bit ISA, vmake64x4 and
+  vperm64_XX (vpermq) on AVX2, each tested against the interpreter (test_prims). Measured (WSL,
+  GCC, machine ~20 % busy, 1 MiB): BLAKE2s 6.37 -> 5.25 cycles a byte against BLAKE2's SSE4.1
+  build's 4.91 (7 % under: its message schedule is blends of four loaded vectors). BLAKE2b's
+  AVX2 rows are written but not built: 3.67 cycles a byte against the scalar words' 3.69 and
+  libsodium's 3.03 (48 vmake64x4 a block cost what the rows save); the scalar F stays. Open:
+  the message schedule by shuffles of loaded vectors (SSE4.1 blends, libsodium's AVX2 vpermq
+  and vpblendd), for both.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
   benchmark report per family, and an integration note for the Odin and C APIs. **GLOSSARY
   section 8 and the integration note (`docs/CRYPTO_API.md` section 5) done 2026-12-20**, with

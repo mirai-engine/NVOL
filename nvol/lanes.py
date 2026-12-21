@@ -19,6 +19,9 @@ Vector (per 128-bit lane where x86 works per lane, so a 256-bit VEC is two indep
   vshuf32_XX             pshufd: word j of each 128-bit lane = word (XX >> 2j) & 3 of that lane
   vperm128_XX            vperm2i128 of two 256-bit vectors (XX without bits 2 and 6; 256-bit
                          ISAs only)
+  vperm64_XX             vpermq: u64 lane j = u64 lane (XX >> 2j) & 3 of the whole 256-bit
+                         vector (256-bit ISAs only): BLAKE2b's diagonal turns
+  vmake64x4(a, b, c, d)  a 256-bit vector of four u64 (a at the lowest address; 256-bit only)
   unpacklo32, unpackhi32, unpacklo64, unpackhi64   per 128-bit lane interleaves (punpck*)
   vsplat32(u32)          every u32 lane
   vconst32x4(c0..c3)     u32 constants, repeated in each 128-bit lane (the arguments must be
@@ -42,8 +45,8 @@ import re
 
 # names the assembly backends dispatch on
 SCALAR_ROT = re.compile(r"rot([lr])(32|64)_(\d+)")
-VEC_IMM = re.compile(r"(vshl32|vshr32|vshl64|vshr64|vrotl32|vrotr64|vbsl|vbsr|vshuf32|vperm128)_[0-9a-f]+")
-VEC_FAMILIES = {"vsplat32", "vconst32x4", "vconst32x8"}
+VEC_IMM = re.compile(r"(vshl32|vshr32|vshl64|vshr64|vrotl32|vrotr64|vbsl|vbsr|vshuf32|vperm128|vperm64)_[0-9a-f]+")
+VEC_FAMILIES = {"vsplat32", "vconst32x4", "vconst32x8", "vmake64x4"}
 
 R32 = range(1, 32)
 R64 = range(1, 64)
@@ -82,6 +85,19 @@ def _shuf32(imm):
         w = _w(a, 4)
         return _b([w[(imm >> 2 * j) & 3] for j in range(4)], 4)
     return _per128(f)
+
+
+def _perm64(imm):
+    def f(c, a):
+        assert len(a) == 32, "vperm64: 256-bit vectors only"
+        w = _w(a, 8)
+        return _b([w[(imm >> 2 * j) & 3] for j in range(4)], 8)
+    return f
+
+
+def _make64x4(c, *ws):
+    assert c.nbytes == 32, "vmake64x4: 256-bit vectors only"
+    return _b([x & MASK64 for x in ws], 8)
 
 
 def _perm128(imm):
@@ -180,6 +196,12 @@ def prim_defs(PrimDef):
     for i in SHUF:
         d.append(PrimDef(f"vshuf32_{i:02x}", (VEC,), VEC,
                          f"per 128-bit lane: word j = word ({i:#04x} >> 2j) & 3 (pshufd)", _shuf32(i)))
+    for i in SHUF:
+        d.append(PrimDef(f"vperm64_{i:02x}", (VEC,), VEC,
+                         f"vpermq {i:#04x}: u64 lane j = u64 lane ({i:#04x} >> 2j) & 3 (256-bit only)",
+                         _perm64(i)))
+    d.append(PrimDef("vmake64x4", (U64, U64, U64, U64), VEC, "a 256-bit vector of four u64 lanes "
+                     "(the first at the lowest address; 256-bit only)", _make64x4))
     for i in PERM:
         d.append(PrimDef(f"vperm128_{i:02x}", (VEC, VEC), VEC,
                          f"vperm2i128 {i:#04x}: each half picks a.lo, a.hi, b.lo, b.hi or zero "
@@ -283,6 +305,14 @@ def _x86(p, w, ssse3, wide):
                 continue
             both(f"vperm128_{i:02x}", f"_mm256_permute2x128_si256({{0}}, {{1}}, {i:#04x})",
                  f"_mm256_permute2x128_si256::<{i:#04x}>({{0}}, {{1}})")
+        for i in SHUF:
+            both(f"vperm64_{i:02x}", f"_mm256_permute4x64_epi64({{0}}, {i:#04x})",
+                 f"_mm256_permute4x64_epi64::<{i:#04x}>({{0}})")
+        both("vmake64x4", "_mm256_set_epi64x((long long){3}, (long long){2}, (long long){1}, (long long){0})",
+             "_mm256_set_epi64x({3} as i64, {2} as i64, {1} as i64, {0} as i64)")
+    else:
+        both("vmake64x2", f"{p}_set_epi64x((long long){{1}}, (long long){{0}})",
+             f"{p}_set_epi64x({{1}} as i64, {{0}} as i64)")
     return c, r
 
 
@@ -348,6 +378,8 @@ def _neon():
         both(f"vbsr_{n}", f"vextq_u8({{0}}, vdupq_n_u8(0), {n})", f"vextq_u8::<{n}>({{0}}, vdupq_n_u8(0))")
     for i in SHUF:
         both(f"vshuf32_{i:02x}", *tbl(shuf32_bytes(i)))
+    both("vmake64x2", "vreinterpretq_u8_u64(vcombine_u64(vcreate_u64({0}), vcreate_u64({1})))",
+         "vreinterpretq_u8_u64(vcombine_u64(vcreate_u64({0}), vcreate_u64({1})))")
     return c, r
 
 
@@ -438,6 +470,13 @@ def odin_lowerings(n, arm):
     if n == 32 and not arm:
         for i in PERM:
             out[f"vperm128_{i:02x}"] = _odin_perm(i)
+        for i in SHUF:
+            idx = [(i >> 2 * j) & 3 for j in range(4)]
+            out[f"vperm64_{i:02x}"] = (f"transmute({t})intrinsics.simd_shuffle(transmute({u64t}){{0}}, "
+                                       f"transmute({u64t}){{0}}, {_seq(idx)})")
+        out["vmake64x4"] = f"transmute({t}){u64t}{{{{{{0}}, {{1}}, {{2}}, {{3}}}}}}"
+    if n == 16:
+        out["vmake64x2"] = f"transmute({t}){u64t}{{{{{{0}}, {{1}}}}}}"
     return out
 
 
