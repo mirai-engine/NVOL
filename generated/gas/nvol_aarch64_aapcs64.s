@@ -61516,10 +61516,230 @@ L.nvol_aegis256_enc_aes:
     eor v6.16b, v3.16b, v2.16b
 .Lnvol_aegis256_enc_aes.L6:
     mov x9, x2
-    cmp x9, #16
+    cmp x9, #96
     b.lo .Lnvol_aegis256_enc_aes.L39
     nop
 .Lnvol_aegis256_enc_aes.L38:
+    eor v2.16b, v7.16b, v0.16b
+    eor v2.16b, v2.16b, v1.16b
+    and v3.16b, v16.16b, v17.16b
+    eor v2.16b, v2.16b, v3.16b
+    ldr q3, [x1]
+    eor v2.16b, v3.16b, v2.16b
+    str q2, [x0]
+    eor v2.16b, v6.16b, v3.16b
+    movi v3.16b, #0
+    mov v4.16b, v1.16b
+    aese v4.16b, v3.16b
+    aesmc v3.16b, v4.16b
+    eor v2.16b, v3.16b, v2.16b
+    movi v3.16b, #0
+    mov v4.16b, v6.16b
+    aese v4.16b, v3.16b
+    aesmc v3.16b, v4.16b
+    eor v3.16b, v3.16b, v7.16b
+    movi v4.16b, #0
+    mov v5.16b, v7.16b
+    aese v5.16b, v4.16b
+    aesmc v4.16b, v5.16b
+    eor v4.16b, v4.16b, v16.16b
+    movi v5.16b, #0
+    mov v18.16b, v16.16b
+    aese v18.16b, v5.16b
+    aesmc v5.16b, v18.16b
+    eor v5.16b, v5.16b, v17.16b
+    movi v18.16b, #0
+    mov v19.16b, v17.16b
+    aese v19.16b, v18.16b
+    aesmc v18.16b, v19.16b
+    eor v18.16b, v18.16b, v0.16b
+    movi v19.16b, #0
+    mov v20.16b, v0.16b
+    aese v20.16b, v19.16b
+    aesmc v19.16b, v20.16b
+    eor v19.16b, v19.16b, v1.16b
+    eor v20.16b, v3.16b, v18.16b
+    eor v20.16b, v20.16b, v19.16b
+    and v21.16b, v4.16b, v5.16b
+    eor v20.16b, v20.16b, v21.16b
+    ldr q21, [x1, #16]
+    eor v20.16b, v21.16b, v20.16b
+    str q20, [x0, #16]
+    eor v20.16b, v2.16b, v21.16b
+    movi v21.16b, #0
+    mov v22.16b, v19.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v20.16b, v21.16b, v20.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    eor v19.16b, v2.16b, v5.16b
+    eor v19.16b, v19.16b, v18.16b
+    and v21.16b, v3.16b, v4.16b
+    eor v19.16b, v19.16b, v21.16b
+    ldr q21, [x1, #32]
+    eor v19.16b, v21.16b, v19.16b
+    str q19, [x0, #32]
+    eor v19.16b, v20.16b, v21.16b
+    movi v21.16b, #0
+    mov v22.16b, v18.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v19.16b, v21.16b, v19.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    eor v18.16b, v20.16b, v4.16b
+    eor v18.16b, v18.16b, v5.16b
+    and v21.16b, v2.16b, v3.16b
+    eor v18.16b, v18.16b, v21.16b
+    ldr q21, [x1, #48]
+    eor v18.16b, v21.16b, v18.16b
+    str q18, [x0, #48]
+    eor v18.16b, v19.16b, v21.16b
+    movi v21.16b, #0
+    mov v22.16b, v5.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v18.16b, v21.16b, v18.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    eor v5.16b, v19.16b, v3.16b
+    eor v5.16b, v5.16b, v4.16b
+    and v21.16b, v20.16b, v2.16b
+    eor v5.16b, v5.16b, v21.16b
+    ldr q21, [x1, #64]
+    eor v5.16b, v21.16b, v5.16b
+    str q5, [x0, #64]
+    eor v5.16b, v18.16b, v21.16b
+    movi v21.16b, #0
+    mov v22.16b, v4.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v5.16b, v21.16b, v5.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    eor v4.16b, v18.16b, v2.16b
+    eor v4.16b, v4.16b, v3.16b
+    and v21.16b, v19.16b, v20.16b
+    eor v4.16b, v4.16b, v21.16b
+    ldr q21, [x1, #80]
+    eor v4.16b, v21.16b, v4.16b
+    str q4, [x0, #80]
+    eor v4.16b, v5.16b, v21.16b
+    movi v21.16b, #0
+    mov v22.16b, v3.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v4.16b, v21.16b, v4.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    mov v6.16b, v4.16b
+    mov v7.16b, v5.16b
+    mov v16.16b, v18.16b
+    mov v17.16b, v19.16b
+    mov v0.16b, v20.16b
+    mov v1.16b, v2.16b
+    add x0, x0, #96
+    add x1, x1, #96
+    sub x9, x9, #96
+    cmp x9, #96
+    b.hs .Lnvol_aegis256_enc_aes.L38
+.Lnvol_aegis256_enc_aes.L39:
+    cmp x9, #16
+    b.lo .Lnvol_aegis256_enc_aes.L41
+    nop
+    nop
+.Lnvol_aegis256_enc_aes.L40:
     eor v2.16b, v7.16b, v0.16b
     eor v2.16b, v2.16b, v1.16b
     and v3.16b, v16.16b, v17.16b
@@ -61562,10 +61782,10 @@ L.nvol_aegis256_enc_aes:
     add x1, x1, #16
     sub x9, x9, #16
     cmp x9, #16
-    b.hs .Lnvol_aegis256_enc_aes.L38
-.Lnvol_aegis256_enc_aes.L39:
+    b.hs .Lnvol_aegis256_enc_aes.L40
+.Lnvol_aegis256_enc_aes.L41:
     cmp x9, #0
-    b.ls .Lnvol_aegis256_enc_aes.L40
+    b.ls .Lnvol_aegis256_enc_aes.L42
     eor v2.16b, v7.16b, v0.16b
     eor v2.16b, v2.16b, v1.16b
     and v3.16b, v16.16b, v17.16b
@@ -61573,93 +61793,93 @@ L.nvol_aegis256_enc_aes:
     movz w10, #0
     movz w11, #0
     cmp x9, #0
-    b.ls .Lnvol_aegis256_enc_aes.L42
+    b.ls .Lnvol_aegis256_enc_aes.L44
     ldrb w12, [x1]
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L42:
+.Lnvol_aegis256_enc_aes.L44:
     cmp x9, #1
-    b.ls .Lnvol_aegis256_enc_aes.L44
+    b.ls .Lnvol_aegis256_enc_aes.L46
     ldrb w12, [x1, #1]
     lsl x12, x12, #8
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L44:
+.Lnvol_aegis256_enc_aes.L46:
     cmp x9, #2
-    b.ls .Lnvol_aegis256_enc_aes.L46
+    b.ls .Lnvol_aegis256_enc_aes.L48
     ldrb w12, [x1, #2]
     lsl x12, x12, #16
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L46:
+.Lnvol_aegis256_enc_aes.L48:
     cmp x9, #3
-    b.ls .Lnvol_aegis256_enc_aes.L48
+    b.ls .Lnvol_aegis256_enc_aes.L50
     ldrb w12, [x1, #3]
     lsl x12, x12, #24
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L48:
+.Lnvol_aegis256_enc_aes.L50:
     cmp x9, #4
-    b.ls .Lnvol_aegis256_enc_aes.L50
+    b.ls .Lnvol_aegis256_enc_aes.L52
     ldrb w12, [x1, #4]
     lsl x12, x12, #32
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L50:
+.Lnvol_aegis256_enc_aes.L52:
     cmp x9, #5
-    b.ls .Lnvol_aegis256_enc_aes.L52
+    b.ls .Lnvol_aegis256_enc_aes.L54
     ldrb w12, [x1, #5]
     lsl x12, x12, #40
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L52:
+.Lnvol_aegis256_enc_aes.L54:
     cmp x9, #6
-    b.ls .Lnvol_aegis256_enc_aes.L54
+    b.ls .Lnvol_aegis256_enc_aes.L56
     ldrb w12, [x1, #6]
     lsl x12, x12, #48
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L54:
+.Lnvol_aegis256_enc_aes.L56:
     cmp x9, #7
-    b.ls .Lnvol_aegis256_enc_aes.L56
+    b.ls .Lnvol_aegis256_enc_aes.L58
     ldrb w12, [x1, #7]
     lsl x12, x12, #56
     orr x10, x10, x12
-.Lnvol_aegis256_enc_aes.L56:
+.Lnvol_aegis256_enc_aes.L58:
     cmp x9, #8
-    b.ls .Lnvol_aegis256_enc_aes.L58
+    b.ls .Lnvol_aegis256_enc_aes.L60
     ldrb w12, [x1, #8]
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L58:
+.Lnvol_aegis256_enc_aes.L60:
     cmp x9, #9
-    b.ls .Lnvol_aegis256_enc_aes.L60
+    b.ls .Lnvol_aegis256_enc_aes.L62
     ldrb w12, [x1, #9]
     lsl x12, x12, #8
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L60:
+.Lnvol_aegis256_enc_aes.L62:
     cmp x9, #10
-    b.ls .Lnvol_aegis256_enc_aes.L62
+    b.ls .Lnvol_aegis256_enc_aes.L64
     ldrb w12, [x1, #10]
     lsl x12, x12, #16
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L62:
+.Lnvol_aegis256_enc_aes.L64:
     cmp x9, #11
-    b.ls .Lnvol_aegis256_enc_aes.L64
+    b.ls .Lnvol_aegis256_enc_aes.L66
     ldrb w12, [x1, #11]
     lsl x12, x12, #24
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L64:
+.Lnvol_aegis256_enc_aes.L66:
     cmp x9, #12
-    b.ls .Lnvol_aegis256_enc_aes.L66
+    b.ls .Lnvol_aegis256_enc_aes.L68
     ldrb w12, [x1, #12]
     lsl x12, x12, #32
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L66:
+.Lnvol_aegis256_enc_aes.L68:
     cmp x9, #13
-    b.ls .Lnvol_aegis256_enc_aes.L68
+    b.ls .Lnvol_aegis256_enc_aes.L70
     ldrb w12, [x1, #13]
     lsl x12, x12, #40
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L68:
+.Lnvol_aegis256_enc_aes.L70:
     cmp x9, #14
-    b.ls .Lnvol_aegis256_enc_aes.L70
+    b.ls .Lnvol_aegis256_enc_aes.L72
     ldrb w12, [x1, #14]
     lsl x12, x12, #48
     orr x11, x11, x12
-.Lnvol_aegis256_enc_aes.L70:
+.Lnvol_aegis256_enc_aes.L72:
     fmov d3, x10
     mov v3.d[1], x11
     eor v4.16b, v3.16b, v2.16b
@@ -61667,93 +61887,93 @@ L.nvol_aegis256_enc_aes:
     eor v2.16b, v3.16b, v2.16b
     umov x11, v2.d[1]
     cmp x9, #0
-    b.ls .Lnvol_aegis256_enc_aes.L72
+    b.ls .Lnvol_aegis256_enc_aes.L74
     and x12, x10, #255
     strb w12, [x0]
-.Lnvol_aegis256_enc_aes.L72:
+.Lnvol_aegis256_enc_aes.L74:
     cmp x9, #1
-    b.ls .Lnvol_aegis256_enc_aes.L74
+    b.ls .Lnvol_aegis256_enc_aes.L76
     lsr x12, x10, #8
     and x12, x12, #255
     strb w12, [x0, #1]
-.Lnvol_aegis256_enc_aes.L74:
+.Lnvol_aegis256_enc_aes.L76:
     cmp x9, #2
-    b.ls .Lnvol_aegis256_enc_aes.L76
+    b.ls .Lnvol_aegis256_enc_aes.L78
     lsr x12, x10, #16
     and x12, x12, #255
     strb w12, [x0, #2]
-.Lnvol_aegis256_enc_aes.L76:
+.Lnvol_aegis256_enc_aes.L78:
     cmp x9, #3
-    b.ls .Lnvol_aegis256_enc_aes.L78
+    b.ls .Lnvol_aegis256_enc_aes.L80
     lsr x12, x10, #24
     and x12, x12, #255
     strb w12, [x0, #3]
-.Lnvol_aegis256_enc_aes.L78:
+.Lnvol_aegis256_enc_aes.L80:
     cmp x9, #4
-    b.ls .Lnvol_aegis256_enc_aes.L80
+    b.ls .Lnvol_aegis256_enc_aes.L82
     lsr x12, x10, #32
     and x12, x12, #255
     strb w12, [x0, #4]
-.Lnvol_aegis256_enc_aes.L80:
+.Lnvol_aegis256_enc_aes.L82:
     cmp x9, #5
-    b.ls .Lnvol_aegis256_enc_aes.L82
+    b.ls .Lnvol_aegis256_enc_aes.L84
     lsr x12, x10, #40
     and x12, x12, #255
     strb w12, [x0, #5]
-.Lnvol_aegis256_enc_aes.L82:
+.Lnvol_aegis256_enc_aes.L84:
     cmp x9, #6
-    b.ls .Lnvol_aegis256_enc_aes.L84
+    b.ls .Lnvol_aegis256_enc_aes.L86
     lsr x12, x10, #48
     and x12, x12, #255
     strb w12, [x0, #6]
-.Lnvol_aegis256_enc_aes.L84:
+.Lnvol_aegis256_enc_aes.L86:
     cmp x9, #7
-    b.ls .Lnvol_aegis256_enc_aes.L86
+    b.ls .Lnvol_aegis256_enc_aes.L88
     lsr x10, x10, #56
     and x10, x10, #255
     strb w10, [x0, #7]
-.Lnvol_aegis256_enc_aes.L86:
+.Lnvol_aegis256_enc_aes.L88:
     cmp x9, #8
-    b.ls .Lnvol_aegis256_enc_aes.L88
+    b.ls .Lnvol_aegis256_enc_aes.L90
     and x10, x11, #255
     strb w10, [x0, #8]
-.Lnvol_aegis256_enc_aes.L88:
+.Lnvol_aegis256_enc_aes.L90:
     cmp x9, #9
-    b.ls .Lnvol_aegis256_enc_aes.L90
+    b.ls .Lnvol_aegis256_enc_aes.L92
     lsr x10, x11, #8
     and x10, x10, #255
     strb w10, [x0, #9]
-.Lnvol_aegis256_enc_aes.L90:
+.Lnvol_aegis256_enc_aes.L92:
     cmp x9, #10
-    b.ls .Lnvol_aegis256_enc_aes.L92
+    b.ls .Lnvol_aegis256_enc_aes.L94
     lsr x10, x11, #16
     and x10, x10, #255
     strb w10, [x0, #10]
-.Lnvol_aegis256_enc_aes.L92:
+.Lnvol_aegis256_enc_aes.L94:
     cmp x9, #11
-    b.ls .Lnvol_aegis256_enc_aes.L94
+    b.ls .Lnvol_aegis256_enc_aes.L96
     lsr x10, x11, #24
     and x10, x10, #255
     strb w10, [x0, #11]
-.Lnvol_aegis256_enc_aes.L94:
+.Lnvol_aegis256_enc_aes.L96:
     cmp x9, #12
-    b.ls .Lnvol_aegis256_enc_aes.L96
+    b.ls .Lnvol_aegis256_enc_aes.L98
     lsr x10, x11, #32
     and x10, x10, #255
     strb w10, [x0, #12]
-.Lnvol_aegis256_enc_aes.L96:
+.Lnvol_aegis256_enc_aes.L98:
     cmp x9, #13
-    b.ls .Lnvol_aegis256_enc_aes.L98
+    b.ls .Lnvol_aegis256_enc_aes.L100
     lsr x10, x11, #40
     and x10, x10, #255
     strb w10, [x0, #13]
-.Lnvol_aegis256_enc_aes.L98:
+.Lnvol_aegis256_enc_aes.L100:
     cmp x9, #14
-    b.ls .Lnvol_aegis256_enc_aes.L100
+    b.ls .Lnvol_aegis256_enc_aes.L102
     lsr x9, x11, #48
     and x9, x9, #255
     strb w9, [x0, #14]
-.Lnvol_aegis256_enc_aes.L100:
+.Lnvol_aegis256_enc_aes.L102:
     mov v2.16b, v1.16b
     movi v4.16b, #0
     mov v5.16b, v0.16b
@@ -61785,7 +62005,7 @@ L.nvol_aegis256_enc_aes:
     aese v2.16b, v4.16b
     aesmc v2.16b, v2.16b
     eor v6.16b, v2.16b, v3.16b
-.Lnvol_aegis256_enc_aes.L40:
+.Lnvol_aegis256_enc_aes.L42:
     lsl x9, x6, #3
     lsl x10, x2, #3
     fmov d2, x9
@@ -61793,8 +62013,10 @@ L.nvol_aegis256_enc_aes:
     eor v2.16b, v17.16b, v2.16b
     movz w9, #0
     cmp x9, #7
-    b.hs .Lnvol_aegis256_enc_aes.L103
-.Lnvol_aegis256_enc_aes.L102:
+    b.hs .Lnvol_aegis256_enc_aes.L105
+    nop
+    nop
+.Lnvol_aegis256_enc_aes.L104:
     mov v3.16b, v1.16b
     movi v4.16b, #0
     mov v5.16b, v0.16b
@@ -61828,8 +62050,8 @@ L.nvol_aegis256_enc_aes:
     eor v6.16b, v3.16b, v4.16b
     add x9, x9, #1
     cmp x9, #7
-    b.lo .Lnvol_aegis256_enc_aes.L102
-.Lnvol_aegis256_enc_aes.L103:
+    b.lo .Lnvol_aegis256_enc_aes.L104
+.Lnvol_aegis256_enc_aes.L105:
     eor v2.16b, v6.16b, v7.16b
     eor v2.16b, v2.16b, v16.16b
     eor v2.16b, v2.16b, v17.16b
@@ -61840,11 +62062,11 @@ L.nvol_aegis256_enc_aes:
     eor v0.16b, v17.16b, v0.16b
     eor v0.16b, v0.16b, v1.16b
     cmp x4, #16
-    b.ne .Lnvol_aegis256_enc_aes.L104
+    b.ne .Lnvol_aegis256_enc_aes.L106
     str q2, [x3]
     movz w0, #0
     ret
-.Lnvol_aegis256_enc_aes.L104:
+.Lnvol_aegis256_enc_aes.L106:
     str q3, [x3]
     str q0, [x3, #16]
     movz w0, #0
@@ -62194,10 +62416,230 @@ L.nvol_aegis256_dec_aes:
     eor v6.16b, v3.16b, v2.16b
 .Lnvol_aegis256_dec_aes.L6:
     mov x9, x2
-    cmp x9, #16
+    cmp x9, #96
     b.lo .Lnvol_aegis256_dec_aes.L39
     nop
 .Lnvol_aegis256_dec_aes.L38:
+    eor v2.16b, v7.16b, v0.16b
+    eor v2.16b, v2.16b, v1.16b
+    and v3.16b, v16.16b, v17.16b
+    eor v2.16b, v2.16b, v3.16b
+    ldr q3, [x1]
+    eor v2.16b, v3.16b, v2.16b
+    str q2, [x0]
+    eor v2.16b, v6.16b, v2.16b
+    movi v3.16b, #0
+    mov v4.16b, v1.16b
+    aese v4.16b, v3.16b
+    aesmc v3.16b, v4.16b
+    eor v2.16b, v3.16b, v2.16b
+    movi v3.16b, #0
+    mov v4.16b, v6.16b
+    aese v4.16b, v3.16b
+    aesmc v3.16b, v4.16b
+    eor v3.16b, v3.16b, v7.16b
+    movi v4.16b, #0
+    mov v5.16b, v7.16b
+    aese v5.16b, v4.16b
+    aesmc v4.16b, v5.16b
+    eor v4.16b, v4.16b, v16.16b
+    movi v5.16b, #0
+    mov v18.16b, v16.16b
+    aese v18.16b, v5.16b
+    aesmc v5.16b, v18.16b
+    eor v5.16b, v5.16b, v17.16b
+    movi v18.16b, #0
+    mov v19.16b, v17.16b
+    aese v19.16b, v18.16b
+    aesmc v18.16b, v19.16b
+    eor v18.16b, v18.16b, v0.16b
+    movi v19.16b, #0
+    mov v20.16b, v0.16b
+    aese v20.16b, v19.16b
+    aesmc v19.16b, v20.16b
+    eor v19.16b, v19.16b, v1.16b
+    eor v20.16b, v3.16b, v18.16b
+    eor v20.16b, v20.16b, v19.16b
+    and v21.16b, v4.16b, v5.16b
+    eor v20.16b, v20.16b, v21.16b
+    ldr q21, [x1, #16]
+    eor v20.16b, v21.16b, v20.16b
+    str q20, [x0, #16]
+    eor v20.16b, v2.16b, v20.16b
+    movi v21.16b, #0
+    mov v22.16b, v19.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v20.16b, v21.16b, v20.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    eor v19.16b, v2.16b, v5.16b
+    eor v19.16b, v19.16b, v18.16b
+    and v21.16b, v3.16b, v4.16b
+    eor v19.16b, v19.16b, v21.16b
+    ldr q21, [x1, #32]
+    eor v19.16b, v21.16b, v19.16b
+    str q19, [x0, #32]
+    eor v19.16b, v20.16b, v19.16b
+    movi v21.16b, #0
+    mov v22.16b, v18.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v19.16b, v21.16b, v19.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    eor v18.16b, v20.16b, v4.16b
+    eor v18.16b, v18.16b, v5.16b
+    and v21.16b, v2.16b, v3.16b
+    eor v18.16b, v18.16b, v21.16b
+    ldr q21, [x1, #48]
+    eor v18.16b, v21.16b, v18.16b
+    str q18, [x0, #48]
+    eor v18.16b, v19.16b, v18.16b
+    movi v21.16b, #0
+    mov v22.16b, v5.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v18.16b, v21.16b, v18.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    movi v21.16b, #0
+    aese v4.16b, v21.16b
+    aesmc v4.16b, v4.16b
+    eor v4.16b, v4.16b, v5.16b
+    eor v5.16b, v19.16b, v3.16b
+    eor v5.16b, v5.16b, v4.16b
+    and v21.16b, v20.16b, v2.16b
+    eor v5.16b, v5.16b, v21.16b
+    ldr q21, [x1, #64]
+    eor v5.16b, v21.16b, v5.16b
+    str q5, [x0, #64]
+    eor v5.16b, v18.16b, v5.16b
+    movi v21.16b, #0
+    mov v22.16b, v4.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v5.16b, v21.16b, v5.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    movi v21.16b, #0
+    aese v3.16b, v21.16b
+    aesmc v3.16b, v3.16b
+    eor v3.16b, v3.16b, v4.16b
+    eor v4.16b, v18.16b, v2.16b
+    eor v4.16b, v4.16b, v3.16b
+    and v21.16b, v19.16b, v20.16b
+    eor v4.16b, v4.16b, v21.16b
+    ldr q21, [x1, #80]
+    eor v4.16b, v21.16b, v4.16b
+    str q4, [x0, #80]
+    eor v4.16b, v5.16b, v4.16b
+    movi v21.16b, #0
+    mov v22.16b, v3.16b
+    aese v22.16b, v21.16b
+    aesmc v21.16b, v22.16b
+    eor v4.16b, v21.16b, v4.16b
+    movi v21.16b, #0
+    aese v5.16b, v21.16b
+    aesmc v5.16b, v5.16b
+    eor v5.16b, v5.16b, v18.16b
+    movi v21.16b, #0
+    aese v18.16b, v21.16b
+    aesmc v18.16b, v18.16b
+    eor v18.16b, v18.16b, v19.16b
+    movi v21.16b, #0
+    aese v19.16b, v21.16b
+    aesmc v19.16b, v19.16b
+    eor v19.16b, v19.16b, v20.16b
+    movi v21.16b, #0
+    aese v20.16b, v21.16b
+    aesmc v20.16b, v20.16b
+    eor v20.16b, v20.16b, v2.16b
+    movi v21.16b, #0
+    aese v2.16b, v21.16b
+    aesmc v2.16b, v2.16b
+    eor v2.16b, v2.16b, v3.16b
+    mov v6.16b, v4.16b
+    mov v7.16b, v5.16b
+    mov v16.16b, v18.16b
+    mov v17.16b, v19.16b
+    mov v0.16b, v20.16b
+    mov v1.16b, v2.16b
+    add x0, x0, #96
+    add x1, x1, #96
+    sub x9, x9, #96
+    cmp x9, #96
+    b.hs .Lnvol_aegis256_dec_aes.L38
+.Lnvol_aegis256_dec_aes.L39:
+    cmp x9, #16
+    b.lo .Lnvol_aegis256_dec_aes.L41
+    nop
+    nop
+.Lnvol_aegis256_dec_aes.L40:
     eor v2.16b, v7.16b, v0.16b
     eor v2.16b, v2.16b, v1.16b
     and v3.16b, v16.16b, v17.16b
@@ -62240,10 +62682,10 @@ L.nvol_aegis256_dec_aes:
     add x1, x1, #16
     sub x9, x9, #16
     cmp x9, #16
-    b.hs .Lnvol_aegis256_dec_aes.L38
-.Lnvol_aegis256_dec_aes.L39:
+    b.hs .Lnvol_aegis256_dec_aes.L40
+.Lnvol_aegis256_dec_aes.L41:
     cmp x9, #0
-    b.ls .Lnvol_aegis256_dec_aes.L40
+    b.ls .Lnvol_aegis256_dec_aes.L42
     eor v2.16b, v7.16b, v0.16b
     eor v2.16b, v2.16b, v1.16b
     and v3.16b, v16.16b, v17.16b
@@ -62253,15 +62695,15 @@ L.nvol_aegis256_dec_aes:
     umov x12, v2.d[0]
     umov x13, v2.d[1]
     cmp x9, #0
-    b.ls .Lnvol_aegis256_dec_aes.L42
+    b.ls .Lnvol_aegis256_dec_aes.L44
     ldrb w14, [x1]
     eor x14, x14, x12
     and x14, x14, #255
     strb w14, [x0]
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L42:
+.Lnvol_aegis256_dec_aes.L44:
     cmp x9, #1
-    b.ls .Lnvol_aegis256_dec_aes.L44
+    b.ls .Lnvol_aegis256_dec_aes.L46
     ldrb w14, [x1, #1]
     lsr x15, x12, #8
     eor x14, x14, x15
@@ -62269,9 +62711,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #1]
     lsl x14, x14, #8
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L44:
+.Lnvol_aegis256_dec_aes.L46:
     cmp x9, #2
-    b.ls .Lnvol_aegis256_dec_aes.L46
+    b.ls .Lnvol_aegis256_dec_aes.L48
     ldrb w14, [x1, #2]
     lsr x15, x12, #16
     eor x14, x14, x15
@@ -62279,9 +62721,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #2]
     lsl x14, x14, #16
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L46:
+.Lnvol_aegis256_dec_aes.L48:
     cmp x9, #3
-    b.ls .Lnvol_aegis256_dec_aes.L48
+    b.ls .Lnvol_aegis256_dec_aes.L50
     ldrb w14, [x1, #3]
     lsr x15, x12, #24
     eor x14, x14, x15
@@ -62289,9 +62731,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #3]
     lsl x14, x14, #24
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L48:
+.Lnvol_aegis256_dec_aes.L50:
     cmp x9, #4
-    b.ls .Lnvol_aegis256_dec_aes.L50
+    b.ls .Lnvol_aegis256_dec_aes.L52
     ldrb w14, [x1, #4]
     lsr x15, x12, #32
     eor x14, x14, x15
@@ -62299,9 +62741,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #4]
     lsl x14, x14, #32
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L50:
+.Lnvol_aegis256_dec_aes.L52:
     cmp x9, #5
-    b.ls .Lnvol_aegis256_dec_aes.L52
+    b.ls .Lnvol_aegis256_dec_aes.L54
     ldrb w14, [x1, #5]
     lsr x15, x12, #40
     eor x14, x14, x15
@@ -62309,9 +62751,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #5]
     lsl x14, x14, #40
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L52:
+.Lnvol_aegis256_dec_aes.L54:
     cmp x9, #6
-    b.ls .Lnvol_aegis256_dec_aes.L54
+    b.ls .Lnvol_aegis256_dec_aes.L56
     ldrb w14, [x1, #6]
     lsr x15, x12, #48
     eor x14, x14, x15
@@ -62319,9 +62761,9 @@ L.nvol_aegis256_dec_aes:
     strb w14, [x0, #6]
     lsl x14, x14, #48
     orr x10, x10, x14
-.Lnvol_aegis256_dec_aes.L54:
+.Lnvol_aegis256_dec_aes.L56:
     cmp x9, #7
-    b.ls .Lnvol_aegis256_dec_aes.L56
+    b.ls .Lnvol_aegis256_dec_aes.L58
     ldrb w14, [x1, #7]
     lsr x12, x12, #56
     eor x12, x14, x12
@@ -62329,17 +62771,17 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #7]
     lsl x12, x12, #56
     orr x10, x10, x12
-.Lnvol_aegis256_dec_aes.L56:
+.Lnvol_aegis256_dec_aes.L58:
     cmp x9, #8
-    b.ls .Lnvol_aegis256_dec_aes.L58
+    b.ls .Lnvol_aegis256_dec_aes.L60
     ldrb w12, [x1, #8]
     eor x12, x12, x13
     and x12, x12, #255
     strb w12, [x0, #8]
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L58:
+.Lnvol_aegis256_dec_aes.L60:
     cmp x9, #9
-    b.ls .Lnvol_aegis256_dec_aes.L60
+    b.ls .Lnvol_aegis256_dec_aes.L62
     ldrb w12, [x1, #9]
     lsr x14, x13, #8
     eor x12, x12, x14
@@ -62347,9 +62789,9 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #9]
     lsl x12, x12, #8
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L60:
+.Lnvol_aegis256_dec_aes.L62:
     cmp x9, #10
-    b.ls .Lnvol_aegis256_dec_aes.L62
+    b.ls .Lnvol_aegis256_dec_aes.L64
     ldrb w12, [x1, #10]
     lsr x14, x13, #16
     eor x12, x12, x14
@@ -62357,9 +62799,9 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #10]
     lsl x12, x12, #16
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L62:
+.Lnvol_aegis256_dec_aes.L64:
     cmp x9, #11
-    b.ls .Lnvol_aegis256_dec_aes.L64
+    b.ls .Lnvol_aegis256_dec_aes.L66
     ldrb w12, [x1, #11]
     lsr x14, x13, #24
     eor x12, x12, x14
@@ -62367,9 +62809,9 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #11]
     lsl x12, x12, #24
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L64:
+.Lnvol_aegis256_dec_aes.L66:
     cmp x9, #12
-    b.ls .Lnvol_aegis256_dec_aes.L66
+    b.ls .Lnvol_aegis256_dec_aes.L68
     ldrb w12, [x1, #12]
     lsr x14, x13, #32
     eor x12, x12, x14
@@ -62377,9 +62819,9 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #12]
     lsl x12, x12, #32
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L66:
+.Lnvol_aegis256_dec_aes.L68:
     cmp x9, #13
-    b.ls .Lnvol_aegis256_dec_aes.L68
+    b.ls .Lnvol_aegis256_dec_aes.L70
     ldrb w12, [x1, #13]
     lsr x14, x13, #40
     eor x12, x12, x14
@@ -62387,9 +62829,9 @@ L.nvol_aegis256_dec_aes:
     strb w12, [x0, #13]
     lsl x12, x12, #40
     orr x11, x11, x12
-.Lnvol_aegis256_dec_aes.L68:
+.Lnvol_aegis256_dec_aes.L70:
     cmp x9, #14
-    b.ls .Lnvol_aegis256_dec_aes.L70
+    b.ls .Lnvol_aegis256_dec_aes.L72
     ldrb w9, [x1, #14]
     lsr x12, x13, #48
     eor x9, x9, x12
@@ -62397,7 +62839,7 @@ L.nvol_aegis256_dec_aes:
     strb w9, [x0, #14]
     lsl x9, x9, #48
     orr x11, x11, x9
-.Lnvol_aegis256_dec_aes.L70:
+.Lnvol_aegis256_dec_aes.L72:
     fmov d2, x10
     mov v2.d[1], x11
     mov v3.16b, v1.16b
@@ -62431,7 +62873,7 @@ L.nvol_aegis256_dec_aes:
     aese v3.16b, v4.16b
     aesmc v3.16b, v3.16b
     eor v6.16b, v3.16b, v2.16b
-.Lnvol_aegis256_dec_aes.L40:
+.Lnvol_aegis256_dec_aes.L42:
     lsl x9, x6, #3
     lsl x10, x2, #3
     fmov d2, x9
@@ -62439,9 +62881,9 @@ L.nvol_aegis256_dec_aes:
     eor v2.16b, v17.16b, v2.16b
     movz w9, #0
     cmp x9, #7
-    b.hs .Lnvol_aegis256_dec_aes.L73
+    b.hs .Lnvol_aegis256_dec_aes.L75
     nop
-.Lnvol_aegis256_dec_aes.L72:
+.Lnvol_aegis256_dec_aes.L74:
     mov v3.16b, v1.16b
     movi v4.16b, #0
     mov v5.16b, v0.16b
@@ -62475,8 +62917,8 @@ L.nvol_aegis256_dec_aes:
     eor v6.16b, v3.16b, v4.16b
     add x9, x9, #1
     cmp x9, #7
-    b.lo .Lnvol_aegis256_dec_aes.L72
-.Lnvol_aegis256_dec_aes.L73:
+    b.lo .Lnvol_aegis256_dec_aes.L74
+.Lnvol_aegis256_dec_aes.L75:
     eor v2.16b, v6.16b, v7.16b
     eor v2.16b, v2.16b, v16.16b
     eor v2.16b, v2.16b, v17.16b
@@ -62494,7 +62936,7 @@ L.nvol_aegis256_dec_aes:
     eor x10, x10, x11
     orr x9, x9, x10
     cmp x4, #32
-    b.ne .Lnvol_aegis256_dec_aes.L74
+    b.ne .Lnvol_aegis256_dec_aes.L76
     umov x9, v3.d[0]
     ldr x10, [x3]
     eor x9, x9, x10
@@ -62510,7 +62952,7 @@ L.nvol_aegis256_dec_aes:
     ldr x11, [x3, #24]
     eor x10, x10, x11
     orr x9, x9, x10
-.Lnvol_aegis256_dec_aes.L74:
+.Lnvol_aegis256_dec_aes.L76:
     movz w10, #0
     sub x10, x10, x9
     orr x9, x9, x10
@@ -62520,8 +62962,6 @@ L.nvol_aegis256_dec_aes:
 .cfi_endproc
 .size nvol_aegis256_dec_aes, .-nvol_aegis256_dec_aes
 
-    nop
-    nop
     nop
 .globl nvol_aegis256_encrypt
 .type nvol_aegis256_encrypt, %function

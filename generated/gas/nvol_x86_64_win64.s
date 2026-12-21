@@ -127020,8 +127020,8 @@ nvol_aegis256_enc_aes:
 .seh_pushreg %rdi
     push %rsi
 .seh_pushreg %rsi
-    sub $104, %rsp
-.seh_stackalloc 104
+    sub $152, %rsp
+.seh_stackalloc 152
     movdqu %xmm6, (%rsp)
 .seh_savexmm %xmm6, 0
     movdqu %xmm7, 16(%rsp)
@@ -127034,12 +127034,18 @@ nvol_aegis256_enc_aes:
 .seh_savexmm %xmm10, 64
     movdqu %xmm11, 80(%rsp)
 .seh_savexmm %xmm11, 80
+    movdqu %xmm12, 96(%rsp)
+.seh_savexmm %xmm12, 96
+    movdqu %xmm13, 112(%rsp)
+.seh_savexmm %xmm13, 112
+    movdqu %xmm14, 128(%rsp)
+.seh_savexmm %xmm14, 128
 .seh_endprologue
-    mov 176(%rsp), %eax
-    mov 184(%rsp), %r10
-    mov 192(%rsp), %r11
-    mov 200(%rsp), %rsi
-    mov 208(%rsp), %rdi
+    mov 224(%rsp), %eax
+    mov 232(%rsp), %r10
+    mov 240(%rsp), %r11
+    mov 248(%rsp), %rsi
+    mov 256(%rsp), %rdi
     movabsq $939006032783409408, %rbx
     movabsq $7095959494080274965, %rbp
     movq %rbx, %xmm0
@@ -127069,7 +127075,8 @@ nvol_aegis256_enc_aes:
     xor %esi, %esi
     cmp $4, %esi
     {disp32} jae .Lnvol_aegis256_enc_aes.L3
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_aegis256_enc_aes.L2:
     movdqa %xmm0, %xmm1
     movdqa %xmm10, %xmm11
@@ -127304,10 +127311,145 @@ nvol_aegis256_enc_aes:
     aesenc %xmm3, %xmm5
 .Lnvol_aegis256_enc_aes.L6:
     mov %r8, %r10
-    cmp $16, %r10
+    cmp $96, %r10
     {disp32} jb .Lnvol_aegis256_enc_aes.L39
     .byte 144
 .Lnvol_aegis256_enc_aes.L38:
+    movdqa %xmm7, %xmm1
+    pxor %xmm10, %xmm1
+    pxor %xmm0, %xmm1
+    movdqa %xmm8, %xmm2
+    pand %xmm9, %xmm2
+    pxor %xmm2, %xmm1
+    movdqu (%rdx), %xmm2
+    movdqa %xmm2, %xmm3
+    pxor %xmm1, %xmm3
+    movdqu %xmm3, (%rcx)
+    movdqa %xmm5, %xmm1
+    pxor %xmm2, %xmm1
+    movdqa %xmm0, %xmm2
+    aesenc %xmm1, %xmm2
+    movdqa %xmm5, %xmm1
+    aesenc %xmm7, %xmm1
+    movdqa %xmm7, %xmm3
+    aesenc %xmm8, %xmm3
+    movdqa %xmm8, %xmm4
+    aesenc %xmm9, %xmm4
+    movdqa %xmm9, %xmm6
+    aesenc %xmm10, %xmm6
+    movdqa %xmm10, %xmm11
+    aesenc %xmm0, %xmm11
+    movdqa %xmm1, %xmm12
+    pxor %xmm6, %xmm12
+    pxor %xmm11, %xmm12
+    movdqa %xmm3, %xmm13
+    pand %xmm4, %xmm13
+    pxor %xmm13, %xmm12
+    movdqu 16(%rdx), %xmm13
+    movdqa %xmm13, %xmm14
+    pxor %xmm12, %xmm14
+    movdqu %xmm14, 16(%rcx)
+    movdqa %xmm2, %xmm12
+    pxor %xmm13, %xmm12
+    movdqa %xmm11, %xmm13
+    aesenc %xmm12, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    aesenc %xmm6, %xmm4
+    aesenc %xmm11, %xmm6
+    movdqa %xmm2, %xmm11
+    pxor %xmm4, %xmm11
+    pxor %xmm6, %xmm11
+    movdqa %xmm1, %xmm12
+    pand %xmm3, %xmm12
+    pxor %xmm12, %xmm11
+    movdqu 32(%rdx), %xmm12
+    movdqa %xmm12, %xmm14
+    pxor %xmm11, %xmm14
+    movdqu %xmm14, 32(%rcx)
+    movdqa %xmm13, %xmm11
+    pxor %xmm12, %xmm11
+    movdqa %xmm6, %xmm12
+    aesenc %xmm11, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    aesenc %xmm6, %xmm4
+    movdqa %xmm13, %xmm6
+    pxor %xmm3, %xmm6
+    pxor %xmm4, %xmm6
+    movdqa %xmm2, %xmm11
+    pand %xmm1, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu 48(%rdx), %xmm11
+    movdqa %xmm11, %xmm14
+    pxor %xmm6, %xmm14
+    movdqu %xmm14, 48(%rcx)
+    movdqa %xmm12, %xmm6
+    pxor %xmm11, %xmm6
+    movdqa %xmm4, %xmm11
+    aesenc %xmm6, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    movdqa %xmm12, %xmm4
+    pxor %xmm1, %xmm4
+    pxor %xmm3, %xmm4
+    movdqa %xmm13, %xmm6
+    pand %xmm2, %xmm6
+    pxor %xmm6, %xmm4
+    movdqu 64(%rdx), %xmm6
+    movdqa %xmm6, %xmm14
+    pxor %xmm4, %xmm14
+    movdqu %xmm14, 64(%rcx)
+    movdqa %xmm11, %xmm4
+    pxor %xmm6, %xmm4
+    movdqa %xmm3, %xmm6
+    aesenc %xmm4, %xmm6
+    aesenc %xmm12, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    movdqa %xmm11, %xmm3
+    pxor %xmm2, %xmm3
+    pxor %xmm1, %xmm3
+    movdqa %xmm12, %xmm4
+    pand %xmm13, %xmm4
+    pxor %xmm4, %xmm3
+    movdqu 80(%rdx), %xmm4
+    movdqa %xmm4, %xmm14
+    pxor %xmm3, %xmm14
+    movdqu %xmm14, 80(%rcx)
+    movdqa %xmm6, %xmm3
+    pxor %xmm4, %xmm3
+    movdqa %xmm1, %xmm4
+    aesenc %xmm3, %xmm4
+    aesenc %xmm11, %xmm6
+    aesenc %xmm12, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    movdqa %xmm4, %xmm5
+    movdqa %xmm6, %xmm7
+    movdqa %xmm11, %xmm8
+    movdqa %xmm12, %xmm9
+    movdqa %xmm13, %xmm10
+    movdqa %xmm2, %xmm0
+    lea 96(%rcx), %rcx
+    lea 96(%rdx), %rdx
+    add $-96, %r10
+    cmp $96, %r10
+    {disp32} jae .Lnvol_aegis256_enc_aes.L38
+.Lnvol_aegis256_enc_aes.L39:
+    cmp $16, %r10
+    {disp32} jb .Lnvol_aegis256_enc_aes.L41
+    .byte 102, 144
+.Lnvol_aegis256_enc_aes.L40:
     movdqa %xmm7, %xmm1
     pxor %xmm10, %xmm1
     pxor %xmm0, %xmm1
@@ -127342,10 +127484,10 @@ nvol_aegis256_enc_aes:
     lea 16(%rdx), %rdx
     add $-16, %r10
     cmp $16, %r10
-    {disp32} jae .Lnvol_aegis256_enc_aes.L38
-.Lnvol_aegis256_enc_aes.L39:
+    {disp32} jae .Lnvol_aegis256_enc_aes.L40
+.Lnvol_aegis256_enc_aes.L41:
     cmp $0, %r10
-    {disp32} jbe .Lnvol_aegis256_enc_aes.L40
+    {disp32} jbe .Lnvol_aegis256_enc_aes.L42
     movdqa %xmm7, %xmm1
     pxor %xmm10, %xmm1
     pxor %xmm0, %xmm1
@@ -127355,93 +127497,93 @@ nvol_aegis256_enc_aes:
     xor %esi, %esi
     xor %edi, %edi
     cmp $0, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L42
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L44
     movzbl (%rdx), %ebx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L42:
+.Lnvol_aegis256_enc_aes.L44:
     cmp $1, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L44
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L46
     movzbl 1(%rdx), %ebx
     shl $8, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L44:
+.Lnvol_aegis256_enc_aes.L46:
     cmp $2, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L46
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L48
     movzbl 2(%rdx), %ebx
     shl $16, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L46:
+.Lnvol_aegis256_enc_aes.L48:
     cmp $3, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L48
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L50
     movzbl 3(%rdx), %ebx
     shl $24, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L48:
+.Lnvol_aegis256_enc_aes.L50:
     cmp $4, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L50
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L52
     movzbl 4(%rdx), %ebx
     shl $32, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L50:
+.Lnvol_aegis256_enc_aes.L52:
     cmp $5, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L52
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L54
     movzbl 5(%rdx), %ebx
     shl $40, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L52:
+.Lnvol_aegis256_enc_aes.L54:
     cmp $6, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L54
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L56
     movzbl 6(%rdx), %ebx
     shl $48, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L54:
+.Lnvol_aegis256_enc_aes.L56:
     cmp $7, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L56
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L58
     movzbl 7(%rdx), %ebx
     shl $56, %rbx
     or %rbx, %rsi
-.Lnvol_aegis256_enc_aes.L56:
+.Lnvol_aegis256_enc_aes.L58:
     cmp $8, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L58
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L60
     movzbl 8(%rdx), %ebx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L58:
+.Lnvol_aegis256_enc_aes.L60:
     cmp $9, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L60
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L62
     movzbl 9(%rdx), %ebx
     shl $8, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L60:
+.Lnvol_aegis256_enc_aes.L62:
     cmp $10, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L62
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L64
     movzbl 10(%rdx), %ebx
     shl $16, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L62:
+.Lnvol_aegis256_enc_aes.L64:
     cmp $11, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L64
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L66
     movzbl 11(%rdx), %ebx
     shl $24, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L64:
+.Lnvol_aegis256_enc_aes.L66:
     cmp $12, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L66
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L68
     movzbl 12(%rdx), %ebx
     shl $32, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L66:
+.Lnvol_aegis256_enc_aes.L68:
     cmp $13, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L68
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L70
     movzbl 13(%rdx), %ebx
     shl $40, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_enc_aes.L68:
+.Lnvol_aegis256_enc_aes.L70:
     cmp $14, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L70
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L72
     movzbl 14(%rdx), %edx
     shl $48, %rdx
     or %rdx, %rdi
-.Lnvol_aegis256_enc_aes.L70:
+.Lnvol_aegis256_enc_aes.L72:
     movq %rsi, %xmm2
     movq %rdi, %xmm3
     punpcklqdq %xmm3, %xmm2
@@ -127454,106 +127596,106 @@ nvol_aegis256_enc_aes:
     punpckhqdq %xmm3, %xmm1
     movq %xmm1, %rsi
     cmp $0, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L72
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L74
     mov %rdx, %rdi
     and $255, %rdi
     mov %dil, (%rcx)
-.Lnvol_aegis256_enc_aes.L72:
+.Lnvol_aegis256_enc_aes.L74:
     cmp $1, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L74
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L76
     mov %rdx, %rdi
     shr $8, %rdi
     and $255, %rdi
     mov %dil, 1(%rcx)
-.Lnvol_aegis256_enc_aes.L74:
+.Lnvol_aegis256_enc_aes.L76:
     cmp $2, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L76
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L78
     mov %rdx, %rdi
     shr $16, %rdi
     and $255, %rdi
     mov %dil, 2(%rcx)
-.Lnvol_aegis256_enc_aes.L76:
+.Lnvol_aegis256_enc_aes.L78:
     cmp $3, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L78
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L80
     mov %rdx, %rdi
     shr $24, %rdi
     and $255, %rdi
     mov %dil, 3(%rcx)
-.Lnvol_aegis256_enc_aes.L78:
+.Lnvol_aegis256_enc_aes.L80:
     cmp $4, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L80
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L82
     mov %rdx, %rdi
     shr $32, %rdi
     and $255, %rdi
     mov %dil, 4(%rcx)
-.Lnvol_aegis256_enc_aes.L80:
+.Lnvol_aegis256_enc_aes.L82:
     cmp $5, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L82
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L84
     mov %rdx, %rdi
     shr $40, %rdi
     and $255, %rdi
     mov %dil, 5(%rcx)
-.Lnvol_aegis256_enc_aes.L82:
+.Lnvol_aegis256_enc_aes.L84:
     cmp $6, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L84
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L86
     mov %rdx, %rdi
     shr $48, %rdi
     and $255, %rdi
     mov %dil, 6(%rcx)
-.Lnvol_aegis256_enc_aes.L84:
+.Lnvol_aegis256_enc_aes.L86:
     cmp $7, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L86
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L88
     shr $56, %rdx
     and $255, %rdx
     mov %dl, 7(%rcx)
-.Lnvol_aegis256_enc_aes.L86:
+.Lnvol_aegis256_enc_aes.L88:
     cmp $8, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L88
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L90
     mov %rsi, %rdx
     and $255, %rdx
     mov %dl, 8(%rcx)
-.Lnvol_aegis256_enc_aes.L88:
+.Lnvol_aegis256_enc_aes.L90:
     cmp $9, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L90
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L92
     mov %rsi, %rdx
     shr $8, %rdx
     and $255, %rdx
     mov %dl, 9(%rcx)
-.Lnvol_aegis256_enc_aes.L90:
+.Lnvol_aegis256_enc_aes.L92:
     cmp $10, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L92
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L94
     mov %rsi, %rdx
     shr $16, %rdx
     and $255, %rdx
     mov %dl, 10(%rcx)
-.Lnvol_aegis256_enc_aes.L92:
+.Lnvol_aegis256_enc_aes.L94:
     cmp $11, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L94
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L96
     mov %rsi, %rdx
     shr $24, %rdx
     and $255, %rdx
     mov %dl, 11(%rcx)
-.Lnvol_aegis256_enc_aes.L94:
+.Lnvol_aegis256_enc_aes.L96:
     cmp $12, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L96
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L98
     mov %rsi, %rdx
     shr $32, %rdx
     and $255, %rdx
     mov %dl, 12(%rcx)
-.Lnvol_aegis256_enc_aes.L96:
+.Lnvol_aegis256_enc_aes.L98:
     cmp $13, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L98
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L100
     mov %rsi, %rdx
     shr $40, %rdx
     and $255, %rdx
     mov %dl, 13(%rcx)
-.Lnvol_aegis256_enc_aes.L98:
+.Lnvol_aegis256_enc_aes.L100:
     cmp $14, %r10
-    {disp8} jbe .Lnvol_aegis256_enc_aes.L100
+    {disp8} jbe .Lnvol_aegis256_enc_aes.L102
     shr $48, %rsi
     and $255, %rsi
     mov %sil, 14(%rcx)
-.Lnvol_aegis256_enc_aes.L100:
+.Lnvol_aegis256_enc_aes.L102:
     movdqa %xmm0, %xmm1
     movdqa %xmm10, %xmm3
     aesenc %xmm0, %xmm3
@@ -127574,7 +127716,7 @@ nvol_aegis256_enc_aes:
     pxor %xmm2, %xmm3
     movdqa %xmm1, %xmm5
     aesenc %xmm3, %xmm5
-.Lnvol_aegis256_enc_aes.L40:
+.Lnvol_aegis256_enc_aes.L42:
     shl $3, %r11
     shl $3, %r8
     movq %r11, %xmm1
@@ -127584,10 +127726,10 @@ nvol_aegis256_enc_aes:
     pxor %xmm1, %xmm2
     xor %ecx, %ecx
     cmp $7, %ecx
-    {disp8} jae .Lnvol_aegis256_enc_aes.L103
+    {disp8} jae .Lnvol_aegis256_enc_aes.L105
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
-.Lnvol_aegis256_enc_aes.L102:
+.Lnvol_aegis256_enc_aes.L104:
     movdqa %xmm0, %xmm1
     movdqa %xmm10, %xmm3
     aesenc %xmm0, %xmm3
@@ -127610,8 +127752,8 @@ nvol_aegis256_enc_aes:
     aesenc %xmm3, %xmm5
     add $1, %rcx
     cmp $7, %ecx
-    {disp8} jb .Lnvol_aegis256_enc_aes.L102
-.Lnvol_aegis256_enc_aes.L103:
+    {disp8} jb .Lnvol_aegis256_enc_aes.L104
+.Lnvol_aegis256_enc_aes.L105:
     movdqa %xmm5, %xmm1
     pxor %xmm7, %xmm1
     pxor %xmm8, %xmm1
@@ -127623,11 +127765,11 @@ nvol_aegis256_enc_aes:
     pxor %xmm10, %xmm9
     pxor %xmm0, %xmm9
     cmp $16, %eax
-    {disp8} jne .Lnvol_aegis256_enc_aes.L104
+    {disp8} jne .Lnvol_aegis256_enc_aes.L106
     movdqu %xmm1, (%r9)
     xor %eax, %eax
     {disp8} jmp .Lnvol_aegis256_enc_aes.L1
-.Lnvol_aegis256_enc_aes.L104:
+.Lnvol_aegis256_enc_aes.L106:
     movdqu %xmm5, (%r9)
     movdqu %xmm9, 16(%r9)
     xor %eax, %eax
@@ -127638,7 +127780,10 @@ nvol_aegis256_enc_aes:
     movdqu 48(%rsp), %xmm9
     movdqu 64(%rsp), %xmm10
     movdqu 80(%rsp), %xmm11
-    add $104, %rsp
+    movdqu 96(%rsp), %xmm12
+    movdqu 112(%rsp), %xmm13
+    movdqu 128(%rsp), %xmm14
+    add $152, %rsp
     pop %rsi
     pop %rdi
     pop %rbp
@@ -127648,8 +127793,7 @@ nvol_aegis256_enc_aes:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 64, 0
+    .byte 102, 144
 .globl nvol_aegis256_dec_aes
 .def nvol_aegis256_dec_aes; .scl 2; .type 32; .endef
 nvol_aegis256_dec_aes:
@@ -127666,8 +127810,8 @@ nvol_aegis256_dec_aes:
 .seh_pushreg %r12
     push %r13
 .seh_pushreg %r13
-    sub $104, %rsp
-.seh_stackalloc 104
+    sub $136, %rsp
+.seh_stackalloc 136
     movdqu %xmm6, (%rsp)
 .seh_savexmm %xmm6, 0
     movdqu %xmm7, 16(%rsp)
@@ -127680,12 +127824,16 @@ nvol_aegis256_dec_aes:
 .seh_savexmm %xmm10, 64
     movdqu %xmm11, 80(%rsp)
 .seh_savexmm %xmm11, 80
+    movdqu %xmm12, 96(%rsp)
+.seh_savexmm %xmm12, 96
+    movdqu %xmm13, 112(%rsp)
+.seh_savexmm %xmm13, 112
 .seh_endprologue
-    mov 192(%rsp), %eax
-    mov 200(%rsp), %r10
-    mov 208(%rsp), %r11
-    mov 216(%rsp), %rsi
-    mov 224(%rsp), %rdi
+    mov 224(%rsp), %eax
+    mov 232(%rsp), %r10
+    mov 240(%rsp), %r11
+    mov 248(%rsp), %rsi
+    mov 256(%rsp), %rdi
     movabsq $939006032783409408, %rbx
     movabsq $7095959494080274965, %rbp
     movq %rbx, %xmm0
@@ -127715,7 +127863,6 @@ nvol_aegis256_dec_aes:
     xor %esi, %esi
     cmp $4, %esi
     {disp32} jae .Lnvol_aegis256_dec_aes.L3
-    .byte 144
 .Lnvol_aegis256_dec_aes.L2:
     movdqa %xmm0, %xmm1
     movdqa %xmm10, %xmm11
@@ -127950,10 +128097,139 @@ nvol_aegis256_dec_aes:
     aesenc %xmm3, %xmm5
 .Lnvol_aegis256_dec_aes.L6:
     mov %r8, %r10
-    cmp $16, %r10
+    cmp $96, %r10
     {disp32} jb .Lnvol_aegis256_dec_aes.L39
     .byte 144
 .Lnvol_aegis256_dec_aes.L38:
+    movdqa %xmm7, %xmm1
+    pxor %xmm10, %xmm1
+    pxor %xmm0, %xmm1
+    movdqa %xmm8, %xmm2
+    pand %xmm9, %xmm2
+    pxor %xmm2, %xmm1
+    movdqu (%rdx), %xmm2
+    pxor %xmm1, %xmm2
+    movdqu %xmm2, (%rcx)
+    movdqa %xmm5, %xmm1
+    pxor %xmm2, %xmm1
+    movdqa %xmm0, %xmm2
+    aesenc %xmm1, %xmm2
+    movdqa %xmm5, %xmm1
+    aesenc %xmm7, %xmm1
+    movdqa %xmm7, %xmm3
+    aesenc %xmm8, %xmm3
+    movdqa %xmm8, %xmm4
+    aesenc %xmm9, %xmm4
+    movdqa %xmm9, %xmm6
+    aesenc %xmm10, %xmm6
+    movdqa %xmm10, %xmm11
+    aesenc %xmm0, %xmm11
+    movdqa %xmm1, %xmm12
+    pxor %xmm6, %xmm12
+    pxor %xmm11, %xmm12
+    movdqa %xmm3, %xmm13
+    pand %xmm4, %xmm13
+    pxor %xmm13, %xmm12
+    movdqu 16(%rdx), %xmm13
+    pxor %xmm12, %xmm13
+    movdqu %xmm13, 16(%rcx)
+    movdqa %xmm2, %xmm12
+    pxor %xmm13, %xmm12
+    movdqa %xmm11, %xmm13
+    aesenc %xmm12, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    aesenc %xmm6, %xmm4
+    aesenc %xmm11, %xmm6
+    movdqa %xmm2, %xmm11
+    pxor %xmm4, %xmm11
+    pxor %xmm6, %xmm11
+    movdqa %xmm1, %xmm12
+    pand %xmm3, %xmm12
+    pxor %xmm12, %xmm11
+    movdqu 32(%rdx), %xmm12
+    pxor %xmm11, %xmm12
+    movdqu %xmm12, 32(%rcx)
+    movdqa %xmm13, %xmm11
+    pxor %xmm12, %xmm11
+    movdqa %xmm6, %xmm12
+    aesenc %xmm11, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    aesenc %xmm6, %xmm4
+    movdqa %xmm13, %xmm6
+    pxor %xmm3, %xmm6
+    pxor %xmm4, %xmm6
+    movdqa %xmm2, %xmm11
+    pand %xmm1, %xmm11
+    pxor %xmm11, %xmm6
+    movdqu 48(%rdx), %xmm11
+    pxor %xmm6, %xmm11
+    movdqu %xmm11, 48(%rcx)
+    movdqa %xmm12, %xmm6
+    pxor %xmm11, %xmm6
+    movdqa %xmm4, %xmm11
+    aesenc %xmm6, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    aesenc %xmm4, %xmm3
+    movdqa %xmm12, %xmm4
+    pxor %xmm1, %xmm4
+    pxor %xmm3, %xmm4
+    movdqa %xmm13, %xmm6
+    pand %xmm2, %xmm6
+    pxor %xmm6, %xmm4
+    movdqu 64(%rdx), %xmm6
+    pxor %xmm4, %xmm6
+    movdqu %xmm6, 64(%rcx)
+    movdqa %xmm11, %xmm4
+    pxor %xmm6, %xmm4
+    movdqa %xmm3, %xmm6
+    aesenc %xmm4, %xmm6
+    aesenc %xmm12, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    aesenc %xmm3, %xmm1
+    movdqa %xmm11, %xmm3
+    pxor %xmm2, %xmm3
+    pxor %xmm1, %xmm3
+    movdqa %xmm12, %xmm4
+    pand %xmm13, %xmm4
+    pxor %xmm4, %xmm3
+    movdqu 80(%rdx), %xmm4
+    pxor %xmm3, %xmm4
+    movdqu %xmm4, 80(%rcx)
+    movdqa %xmm6, %xmm3
+    pxor %xmm4, %xmm3
+    movdqa %xmm1, %xmm4
+    aesenc %xmm3, %xmm4
+    aesenc %xmm11, %xmm6
+    aesenc %xmm12, %xmm11
+    aesenc %xmm13, %xmm12
+    aesenc %xmm2, %xmm13
+    aesenc %xmm1, %xmm2
+    movdqa %xmm4, %xmm5
+    movdqa %xmm6, %xmm7
+    movdqa %xmm11, %xmm8
+    movdqa %xmm12, %xmm9
+    movdqa %xmm13, %xmm10
+    movdqa %xmm2, %xmm0
+    lea 96(%rcx), %rcx
+    lea 96(%rdx), %rdx
+    add $-96, %r10
+    cmp $96, %r10
+    {disp32} jae .Lnvol_aegis256_dec_aes.L38
+.Lnvol_aegis256_dec_aes.L39:
+    cmp $16, %r10
+    {disp32} jb .Lnvol_aegis256_dec_aes.L41
+    .byte 15, 31, 0
+.Lnvol_aegis256_dec_aes.L40:
     movdqa %xmm7, %xmm1
     pxor %xmm10, %xmm1
     pxor %xmm0, %xmm1
@@ -127987,10 +128263,10 @@ nvol_aegis256_dec_aes:
     lea 16(%rdx), %rdx
     add $-16, %r10
     cmp $16, %r10
-    {disp32} jae .Lnvol_aegis256_dec_aes.L38
-.Lnvol_aegis256_dec_aes.L39:
+    {disp32} jae .Lnvol_aegis256_dec_aes.L40
+.Lnvol_aegis256_dec_aes.L41:
     cmp $0, %r10
-    {disp32} jbe .Lnvol_aegis256_dec_aes.L40
+    {disp32} jbe .Lnvol_aegis256_dec_aes.L42
     movdqa %xmm7, %xmm1
     pxor %xmm10, %xmm1
     pxor %xmm0, %xmm1
@@ -128004,15 +128280,15 @@ nvol_aegis256_dec_aes:
     punpckhqdq %xmm1, %xmm2
     movq %xmm2, %rbp
     cmp $0, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L42
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L44
     movzbl (%rdx), %r12d
     xor %rbx, %r12
     and $255, %r12
     mov %r12b, (%rcx)
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L42:
+.Lnvol_aegis256_dec_aes.L44:
     cmp $1, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L44
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L46
     movzbl 1(%rdx), %r12d
     mov %rbx, %r13
     shr $8, %r13
@@ -128021,9 +128297,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 1(%rcx)
     shl $8, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L44:
+.Lnvol_aegis256_dec_aes.L46:
     cmp $2, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L46
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L48
     movzbl 2(%rdx), %r12d
     mov %rbx, %r13
     shr $16, %r13
@@ -128032,9 +128308,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 2(%rcx)
     shl $16, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L46:
+.Lnvol_aegis256_dec_aes.L48:
     cmp $3, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L48
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L50
     movzbl 3(%rdx), %r12d
     mov %rbx, %r13
     shr $24, %r13
@@ -128043,9 +128319,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 3(%rcx)
     shl $24, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L48:
+.Lnvol_aegis256_dec_aes.L50:
     cmp $4, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L50
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L52
     movzbl 4(%rdx), %r12d
     mov %rbx, %r13
     shr $32, %r13
@@ -128054,9 +128330,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 4(%rcx)
     shl $32, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L50:
+.Lnvol_aegis256_dec_aes.L52:
     cmp $5, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L52
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L54
     movzbl 5(%rdx), %r12d
     mov %rbx, %r13
     shr $40, %r13
@@ -128065,9 +128341,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 5(%rcx)
     shl $40, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L52:
+.Lnvol_aegis256_dec_aes.L54:
     cmp $6, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L54
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L56
     movzbl 6(%rdx), %r12d
     mov %rbx, %r13
     shr $48, %r13
@@ -128076,9 +128352,9 @@ nvol_aegis256_dec_aes:
     mov %r12b, 6(%rcx)
     shl $48, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L54:
+.Lnvol_aegis256_dec_aes.L56:
     cmp $7, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L56
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L58
     movzbl 7(%rdx), %r12d
     shr $56, %rbx
     xor %rbx, %r12
@@ -128086,17 +128362,17 @@ nvol_aegis256_dec_aes:
     mov %r12b, 7(%rcx)
     shl $56, %r12
     or %r12, %rsi
-.Lnvol_aegis256_dec_aes.L56:
+.Lnvol_aegis256_dec_aes.L58:
     cmp $8, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L58
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L60
     movzbl 8(%rdx), %ebx
     xor %rbp, %rbx
     and $255, %rbx
     mov %bl, 8(%rcx)
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L58:
+.Lnvol_aegis256_dec_aes.L60:
     cmp $9, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L60
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L62
     movzbl 9(%rdx), %ebx
     mov %rbp, %r12
     shr $8, %r12
@@ -128105,9 +128381,9 @@ nvol_aegis256_dec_aes:
     mov %bl, 9(%rcx)
     shl $8, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L60:
+.Lnvol_aegis256_dec_aes.L62:
     cmp $10, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L62
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L64
     movzbl 10(%rdx), %ebx
     mov %rbp, %r12
     shr $16, %r12
@@ -128116,9 +128392,9 @@ nvol_aegis256_dec_aes:
     mov %bl, 10(%rcx)
     shl $16, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L62:
+.Lnvol_aegis256_dec_aes.L64:
     cmp $11, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L64
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L66
     movzbl 11(%rdx), %ebx
     mov %rbp, %r12
     shr $24, %r12
@@ -128127,9 +128403,9 @@ nvol_aegis256_dec_aes:
     mov %bl, 11(%rcx)
     shl $24, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L64:
+.Lnvol_aegis256_dec_aes.L66:
     cmp $12, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L66
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L68
     movzbl 12(%rdx), %ebx
     mov %rbp, %r12
     shr $32, %r12
@@ -128138,9 +128414,9 @@ nvol_aegis256_dec_aes:
     mov %bl, 12(%rcx)
     shl $32, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L66:
+.Lnvol_aegis256_dec_aes.L68:
     cmp $13, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L68
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L70
     movzbl 13(%rdx), %ebx
     mov %rbp, %r12
     shr $40, %r12
@@ -128149,9 +128425,9 @@ nvol_aegis256_dec_aes:
     mov %bl, 13(%rcx)
     shl $40, %rbx
     or %rbx, %rdi
-.Lnvol_aegis256_dec_aes.L68:
+.Lnvol_aegis256_dec_aes.L70:
     cmp $14, %r10
-    {disp8} jbe .Lnvol_aegis256_dec_aes.L70
+    {disp8} jbe .Lnvol_aegis256_dec_aes.L72
     movzbl 14(%rdx), %edx
     shr $48, %rbp
     xor %rbp, %rdx
@@ -128159,7 +128435,7 @@ nvol_aegis256_dec_aes:
     mov %dl, 14(%rcx)
     shl $48, %rdx
     or %rdx, %rdi
-.Lnvol_aegis256_dec_aes.L70:
+.Lnvol_aegis256_dec_aes.L72:
     movq %rsi, %xmm1
     movq %rdi, %xmm2
     punpcklqdq %xmm2, %xmm1
@@ -128183,7 +128459,7 @@ nvol_aegis256_dec_aes:
     pxor %xmm1, %xmm3
     movdqa %xmm2, %xmm5
     aesenc %xmm3, %xmm5
-.Lnvol_aegis256_dec_aes.L40:
+.Lnvol_aegis256_dec_aes.L42:
     shl $3, %r11
     shl $3, %r8
     movq %r11, %xmm1
@@ -128193,9 +128469,9 @@ nvol_aegis256_dec_aes:
     pxor %xmm1, %xmm2
     xor %ecx, %ecx
     cmp $7, %ecx
-    {disp8} jae .Lnvol_aegis256_dec_aes.L73
+    {disp8} jae .Lnvol_aegis256_dec_aes.L75
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-.Lnvol_aegis256_dec_aes.L72:
+.Lnvol_aegis256_dec_aes.L74:
     movdqa %xmm0, %xmm1
     movdqa %xmm10, %xmm3
     aesenc %xmm0, %xmm3
@@ -128218,8 +128494,8 @@ nvol_aegis256_dec_aes:
     aesenc %xmm3, %xmm5
     add $1, %rcx
     cmp $7, %ecx
-    {disp8} jb .Lnvol_aegis256_dec_aes.L72
-.Lnvol_aegis256_dec_aes.L73:
+    {disp8} jb .Lnvol_aegis256_dec_aes.L74
+.Lnvol_aegis256_dec_aes.L75:
     movdqa %xmm5, %xmm1
     pxor %xmm7, %xmm1
     pxor %xmm8, %xmm1
@@ -128240,7 +128516,7 @@ nvol_aegis256_dec_aes:
     xor %r8, %rdx
     or %rdx, %rcx
     cmp $32, %eax
-    {disp8} jne .Lnvol_aegis256_dec_aes.L74
+    {disp8} jne .Lnvol_aegis256_dec_aes.L76
     movq %xmm5, %rcx
     mov (%r9), %rax
     xor %rax, %rcx
@@ -128260,7 +128536,7 @@ nvol_aegis256_dec_aes:
     mov 24(%r9), %rdx
     xor %rdx, %rax
     or %rax, %rcx
-.Lnvol_aegis256_dec_aes.L74:
+.Lnvol_aegis256_dec_aes.L76:
     mov %rcx, %rax
     xor %edx, %edx
     sub %rcx, %rdx
@@ -128273,7 +128549,9 @@ nvol_aegis256_dec_aes:
     movdqu 48(%rsp), %xmm9
     movdqu 64(%rsp), %xmm10
     movdqu 80(%rsp), %xmm11
-    add $104, %rsp
+    movdqu 96(%rsp), %xmm12
+    movdqu 112(%rsp), %xmm13
+    add $136, %rsp
     pop %r13
     pop %r12
     pop %rsi
@@ -128286,9 +128564,7 @@ nvol_aegis256_dec_aes:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_aegis256_encrypt
 .def nvol_aegis256_encrypt; .scl 2; .type 32; .endef
 nvol_aegis256_encrypt:

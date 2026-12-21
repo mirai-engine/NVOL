@@ -31739,17 +31739,82 @@ when ODIN_ARCH == .amd64 {
 		o: [^]u8 = out
 		p: [^]u8 = inp
 		left: uint = len_
-		for (left >= uint(16)) {
+		for (left >= uint(96)) {
 			z0: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
 			x0: V16 = intrinsics.unaligned_load((^V16)(p))
 			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(x0, z0))
+			u0: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s5, transmute(U64x2)intrinsics.simd_bit_xor(s0, x0))
+			u1: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s0, transmute(U64x2)s1)
+			u2: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s1, transmute(U64x2)s2)
+			u3: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s2, transmute(U64x2)s3)
+			u4: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s3, transmute(U64x2)s4)
+			u5: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s4, transmute(U64x2)s5)
+			z01: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u1, u4), u5), intrinsics.simd_bit_and(u2, u3))
+			x01: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), intrinsics.simd_bit_xor(x01, z01))
+			u01: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u5, transmute(U64x2)intrinsics.simd_bit_xor(u0, x01))
+			u11: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u0, transmute(U64x2)u1)
+			u21: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u1, transmute(U64x2)u2)
+			u31: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u2, transmute(U64x2)u3)
+			u41: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u3, transmute(U64x2)u4)
+			u51: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u4, transmute(U64x2)u5)
+			z02: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u11, u41), u51), intrinsics.simd_bit_and(u21, u31))
+			x02: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), intrinsics.simd_bit_xor(x02, z02))
+			u02: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u51, transmute(U64x2)intrinsics.simd_bit_xor(u01, x02))
+			u12: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u01, transmute(U64x2)u11)
+			u22: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u11, transmute(U64x2)u21)
+			u32: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u21, transmute(U64x2)u31)
+			u42: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u31, transmute(U64x2)u41)
+			u52: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u41, transmute(U64x2)u51)
+			z03: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u12, u42), u52), intrinsics.simd_bit_and(u22, u32))
+			x03: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), intrinsics.simd_bit_xor(x03, z03))
+			u03: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u52, transmute(U64x2)intrinsics.simd_bit_xor(u02, x03))
+			u13: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u02, transmute(U64x2)u12)
+			u23: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u12, transmute(U64x2)u22)
+			u33: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u22, transmute(U64x2)u32)
+			u43: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u32, transmute(U64x2)u42)
+			u53: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u42, transmute(U64x2)u52)
+			z04: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u13, u43), u53), intrinsics.simd_bit_and(u23, u33))
+			x04: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), intrinsics.simd_bit_xor(x04, z04))
+			u04: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u53, transmute(U64x2)intrinsics.simd_bit_xor(u03, x04))
+			u14: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u03, transmute(U64x2)u13)
+			u24: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u13, transmute(U64x2)u23)
+			u34: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u23, transmute(U64x2)u33)
+			u44: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u33, transmute(U64x2)u43)
+			u54: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u43, transmute(U64x2)u53)
+			z05: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u14, u44), u54), intrinsics.simd_bit_and(u24, u34))
+			x05: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), intrinsics.simd_bit_xor(x05, z05))
+			u05: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u54, transmute(U64x2)intrinsics.simd_bit_xor(u04, x05))
+			u15: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u04, transmute(U64x2)u14)
+			u25: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u14, transmute(U64x2)u24)
+			u35: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u24, transmute(U64x2)u34)
+			u45: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u34, transmute(U64x2)u44)
+			u55: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u44, transmute(U64x2)u54)
+			s0 = u05
+			s1 = u15
+			s2 = u25
+			s3 = u35
+			s4 = u45
+			s5 = u55
+			o = o[uint(96):]
+			p = p[uint(96):]
+			left = (left - uint(96))
+		}
+		for (left >= uint(16)) {
+			z06: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
+			x06: V16 = intrinsics.unaligned_load((^V16)(p))
+			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(x06, z06))
 			so6: V16 = s5
 			s5 = transmute(V16)nvol_aesenc(transmute(U64x2)s4, transmute(U64x2)s5)
 			s4 = transmute(V16)nvol_aesenc(transmute(U64x2)s3, transmute(U64x2)s4)
 			s3 = transmute(V16)nvol_aesenc(transmute(U64x2)s2, transmute(U64x2)s3)
 			s2 = transmute(V16)nvol_aesenc(transmute(U64x2)s1, transmute(U64x2)s2)
 			s1 = transmute(V16)nvol_aesenc(transmute(U64x2)s0, transmute(U64x2)s1)
-			s0 = transmute(V16)nvol_aesenc(transmute(U64x2)so6, transmute(U64x2)intrinsics.simd_bit_xor(s0, x0))
+			s0 = transmute(V16)nvol_aesenc(transmute(U64x2)so6, transmute(U64x2)intrinsics.simd_bit_xor(s0, x06))
 			o = o[uint(16):]
 			p = p[uint(16):]
 			left = (left - uint(16))
@@ -32006,17 +32071,82 @@ when ODIN_ARCH == .amd64 {
 		o: [^]u8 = out
 		p: [^]u8 = inp
 		left: uint = len_
-		for (left >= uint(16)) {
+		for (left >= uint(96)) {
 			z0: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
 			x0: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), z0)
 			intrinsics.unaligned_store((^V16)(o), x0)
+			u0: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s5, transmute(U64x2)intrinsics.simd_bit_xor(s0, x0))
+			u1: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s0, transmute(U64x2)s1)
+			u2: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s1, transmute(U64x2)s2)
+			u3: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s2, transmute(U64x2)s3)
+			u4: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s3, transmute(U64x2)s4)
+			u5: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)s4, transmute(U64x2)s5)
+			z01: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u1, u4), u5), intrinsics.simd_bit_and(u2, u3))
+			x01: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(16):])), z01)
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), x01)
+			u01: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u5, transmute(U64x2)intrinsics.simd_bit_xor(u0, x01))
+			u11: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u0, transmute(U64x2)u1)
+			u21: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u1, transmute(U64x2)u2)
+			u31: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u2, transmute(U64x2)u3)
+			u41: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u3, transmute(U64x2)u4)
+			u51: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u4, transmute(U64x2)u5)
+			z02: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u11, u41), u51), intrinsics.simd_bit_and(u21, u31))
+			x02: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(32):])), z02)
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), x02)
+			u02: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u51, transmute(U64x2)intrinsics.simd_bit_xor(u01, x02))
+			u12: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u01, transmute(U64x2)u11)
+			u22: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u11, transmute(U64x2)u21)
+			u32: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u21, transmute(U64x2)u31)
+			u42: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u31, transmute(U64x2)u41)
+			u52: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u41, transmute(U64x2)u51)
+			z03: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u12, u42), u52), intrinsics.simd_bit_and(u22, u32))
+			x03: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(48):])), z03)
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), x03)
+			u03: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u52, transmute(U64x2)intrinsics.simd_bit_xor(u02, x03))
+			u13: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u02, transmute(U64x2)u12)
+			u23: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u12, transmute(U64x2)u22)
+			u33: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u22, transmute(U64x2)u32)
+			u43: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u32, transmute(U64x2)u42)
+			u53: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u42, transmute(U64x2)u52)
+			z04: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u13, u43), u53), intrinsics.simd_bit_and(u23, u33))
+			x04: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(64):])), z04)
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), x04)
+			u04: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u53, transmute(U64x2)intrinsics.simd_bit_xor(u03, x04))
+			u14: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u03, transmute(U64x2)u13)
+			u24: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u13, transmute(U64x2)u23)
+			u34: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u23, transmute(U64x2)u33)
+			u44: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u33, transmute(U64x2)u43)
+			u54: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u43, transmute(U64x2)u53)
+			z05: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u14, u44), u54), intrinsics.simd_bit_and(u24, u34))
+			x05: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(80):])), z05)
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), x05)
+			u05: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u54, transmute(U64x2)intrinsics.simd_bit_xor(u04, x05))
+			u15: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u04, transmute(U64x2)u14)
+			u25: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u14, transmute(U64x2)u24)
+			u35: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u24, transmute(U64x2)u34)
+			u45: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u34, transmute(U64x2)u44)
+			u55: V16 = transmute(V16)nvol_aesenc(transmute(U64x2)u44, transmute(U64x2)u54)
+			s0 = u05
+			s1 = u15
+			s2 = u25
+			s3 = u35
+			s4 = u45
+			s5 = u55
+			o = o[uint(96):]
+			p = p[uint(96):]
+			left = (left - uint(96))
+		}
+		for (left >= uint(16)) {
+			z06: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
+			x06: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), z06)
+			intrinsics.unaligned_store((^V16)(o), x06)
 			so6: V16 = s5
 			s5 = transmute(V16)nvol_aesenc(transmute(U64x2)s4, transmute(U64x2)s5)
 			s4 = transmute(V16)nvol_aesenc(transmute(U64x2)s3, transmute(U64x2)s4)
 			s3 = transmute(V16)nvol_aesenc(transmute(U64x2)s2, transmute(U64x2)s3)
 			s2 = transmute(V16)nvol_aesenc(transmute(U64x2)s1, transmute(U64x2)s2)
 			s1 = transmute(V16)nvol_aesenc(transmute(U64x2)s0, transmute(U64x2)s1)
-			s0 = transmute(V16)nvol_aesenc(transmute(U64x2)so6, transmute(U64x2)intrinsics.simd_bit_xor(s0, x0))
+			s0 = transmute(V16)nvol_aesenc(transmute(U64x2)so6, transmute(U64x2)intrinsics.simd_bit_xor(s0, x06))
 			o = o[uint(16):]
 			p = p[uint(16):]
 			left = (left - uint(16))
@@ -60200,17 +60330,82 @@ when ODIN_ARCH == .amd64 {
 		o: [^]u8 = out
 		p: [^]u8 = inp
 		left: uint = len_
-		for (left >= uint(16)) {
+		for (left >= uint(96)) {
 			z0: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
 			x0: V16 = intrinsics.unaligned_load((^V16)(p))
 			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(x0, z0))
+			u0: V16 = (nvol_aesmc(nvol_aese(s5, V16{})) ~ intrinsics.simd_bit_xor(s0, x0))
+			u1: V16 = (nvol_aesmc(nvol_aese(s0, V16{})) ~ s1)
+			u2: V16 = (nvol_aesmc(nvol_aese(s1, V16{})) ~ s2)
+			u3: V16 = (nvol_aesmc(nvol_aese(s2, V16{})) ~ s3)
+			u4: V16 = (nvol_aesmc(nvol_aese(s3, V16{})) ~ s4)
+			u5: V16 = (nvol_aesmc(nvol_aese(s4, V16{})) ~ s5)
+			z01: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u1, u4), u5), intrinsics.simd_bit_and(u2, u3))
+			x01: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), intrinsics.simd_bit_xor(x01, z01))
+			u01: V16 = (nvol_aesmc(nvol_aese(u5, V16{})) ~ intrinsics.simd_bit_xor(u0, x01))
+			u11: V16 = (nvol_aesmc(nvol_aese(u0, V16{})) ~ u1)
+			u21: V16 = (nvol_aesmc(nvol_aese(u1, V16{})) ~ u2)
+			u31: V16 = (nvol_aesmc(nvol_aese(u2, V16{})) ~ u3)
+			u41: V16 = (nvol_aesmc(nvol_aese(u3, V16{})) ~ u4)
+			u51: V16 = (nvol_aesmc(nvol_aese(u4, V16{})) ~ u5)
+			z02: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u11, u41), u51), intrinsics.simd_bit_and(u21, u31))
+			x02: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), intrinsics.simd_bit_xor(x02, z02))
+			u02: V16 = (nvol_aesmc(nvol_aese(u51, V16{})) ~ intrinsics.simd_bit_xor(u01, x02))
+			u12: V16 = (nvol_aesmc(nvol_aese(u01, V16{})) ~ u11)
+			u22: V16 = (nvol_aesmc(nvol_aese(u11, V16{})) ~ u21)
+			u32: V16 = (nvol_aesmc(nvol_aese(u21, V16{})) ~ u31)
+			u42: V16 = (nvol_aesmc(nvol_aese(u31, V16{})) ~ u41)
+			u52: V16 = (nvol_aesmc(nvol_aese(u41, V16{})) ~ u51)
+			z03: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u12, u42), u52), intrinsics.simd_bit_and(u22, u32))
+			x03: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), intrinsics.simd_bit_xor(x03, z03))
+			u03: V16 = (nvol_aesmc(nvol_aese(u52, V16{})) ~ intrinsics.simd_bit_xor(u02, x03))
+			u13: V16 = (nvol_aesmc(nvol_aese(u02, V16{})) ~ u12)
+			u23: V16 = (nvol_aesmc(nvol_aese(u12, V16{})) ~ u22)
+			u33: V16 = (nvol_aesmc(nvol_aese(u22, V16{})) ~ u32)
+			u43: V16 = (nvol_aesmc(nvol_aese(u32, V16{})) ~ u42)
+			u53: V16 = (nvol_aesmc(nvol_aese(u42, V16{})) ~ u52)
+			z04: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u13, u43), u53), intrinsics.simd_bit_and(u23, u33))
+			x04: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), intrinsics.simd_bit_xor(x04, z04))
+			u04: V16 = (nvol_aesmc(nvol_aese(u53, V16{})) ~ intrinsics.simd_bit_xor(u03, x04))
+			u14: V16 = (nvol_aesmc(nvol_aese(u03, V16{})) ~ u13)
+			u24: V16 = (nvol_aesmc(nvol_aese(u13, V16{})) ~ u23)
+			u34: V16 = (nvol_aesmc(nvol_aese(u23, V16{})) ~ u33)
+			u44: V16 = (nvol_aesmc(nvol_aese(u33, V16{})) ~ u43)
+			u54: V16 = (nvol_aesmc(nvol_aese(u43, V16{})) ~ u53)
+			z05: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u14, u44), u54), intrinsics.simd_bit_and(u24, u34))
+			x05: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), intrinsics.simd_bit_xor(x05, z05))
+			u05: V16 = (nvol_aesmc(nvol_aese(u54, V16{})) ~ intrinsics.simd_bit_xor(u04, x05))
+			u15: V16 = (nvol_aesmc(nvol_aese(u04, V16{})) ~ u14)
+			u25: V16 = (nvol_aesmc(nvol_aese(u14, V16{})) ~ u24)
+			u35: V16 = (nvol_aesmc(nvol_aese(u24, V16{})) ~ u34)
+			u45: V16 = (nvol_aesmc(nvol_aese(u34, V16{})) ~ u44)
+			u55: V16 = (nvol_aesmc(nvol_aese(u44, V16{})) ~ u54)
+			s0 = u05
+			s1 = u15
+			s2 = u25
+			s3 = u35
+			s4 = u45
+			s5 = u55
+			o = o[uint(96):]
+			p = p[uint(96):]
+			left = (left - uint(96))
+		}
+		for (left >= uint(16)) {
+			z06: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
+			x06: V16 = intrinsics.unaligned_load((^V16)(p))
+			intrinsics.unaligned_store((^V16)(o), intrinsics.simd_bit_xor(x06, z06))
 			so6: V16 = s5
 			s5 = (nvol_aesmc(nvol_aese(s4, V16{})) ~ s5)
 			s4 = (nvol_aesmc(nvol_aese(s3, V16{})) ~ s4)
 			s3 = (nvol_aesmc(nvol_aese(s2, V16{})) ~ s3)
 			s2 = (nvol_aesmc(nvol_aese(s1, V16{})) ~ s2)
 			s1 = (nvol_aesmc(nvol_aese(s0, V16{})) ~ s1)
-			s0 = (nvol_aesmc(nvol_aese(so6, V16{})) ~ intrinsics.simd_bit_xor(s0, x0))
+			s0 = (nvol_aesmc(nvol_aese(so6, V16{})) ~ intrinsics.simd_bit_xor(s0, x06))
 			o = o[uint(16):]
 			p = p[uint(16):]
 			left = (left - uint(16))
@@ -60467,17 +60662,82 @@ when ODIN_ARCH == .amd64 {
 		o: [^]u8 = out
 		p: [^]u8 = inp
 		left: uint = len_
-		for (left >= uint(16)) {
+		for (left >= uint(96)) {
 			z0: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
 			x0: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), z0)
 			intrinsics.unaligned_store((^V16)(o), x0)
+			u0: V16 = (nvol_aesmc(nvol_aese(s5, V16{})) ~ intrinsics.simd_bit_xor(s0, x0))
+			u1: V16 = (nvol_aesmc(nvol_aese(s0, V16{})) ~ s1)
+			u2: V16 = (nvol_aesmc(nvol_aese(s1, V16{})) ~ s2)
+			u3: V16 = (nvol_aesmc(nvol_aese(s2, V16{})) ~ s3)
+			u4: V16 = (nvol_aesmc(nvol_aese(s3, V16{})) ~ s4)
+			u5: V16 = (nvol_aesmc(nvol_aese(s4, V16{})) ~ s5)
+			z01: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u1, u4), u5), intrinsics.simd_bit_and(u2, u3))
+			x01: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(16):])), z01)
+			intrinsics.unaligned_store((^V16)(o[uint(16):]), x01)
+			u01: V16 = (nvol_aesmc(nvol_aese(u5, V16{})) ~ intrinsics.simd_bit_xor(u0, x01))
+			u11: V16 = (nvol_aesmc(nvol_aese(u0, V16{})) ~ u1)
+			u21: V16 = (nvol_aesmc(nvol_aese(u1, V16{})) ~ u2)
+			u31: V16 = (nvol_aesmc(nvol_aese(u2, V16{})) ~ u3)
+			u41: V16 = (nvol_aesmc(nvol_aese(u3, V16{})) ~ u4)
+			u51: V16 = (nvol_aesmc(nvol_aese(u4, V16{})) ~ u5)
+			z02: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u11, u41), u51), intrinsics.simd_bit_and(u21, u31))
+			x02: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(32):])), z02)
+			intrinsics.unaligned_store((^V16)(o[uint(32):]), x02)
+			u02: V16 = (nvol_aesmc(nvol_aese(u51, V16{})) ~ intrinsics.simd_bit_xor(u01, x02))
+			u12: V16 = (nvol_aesmc(nvol_aese(u01, V16{})) ~ u11)
+			u22: V16 = (nvol_aesmc(nvol_aese(u11, V16{})) ~ u21)
+			u32: V16 = (nvol_aesmc(nvol_aese(u21, V16{})) ~ u31)
+			u42: V16 = (nvol_aesmc(nvol_aese(u31, V16{})) ~ u41)
+			u52: V16 = (nvol_aesmc(nvol_aese(u41, V16{})) ~ u51)
+			z03: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u12, u42), u52), intrinsics.simd_bit_and(u22, u32))
+			x03: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(48):])), z03)
+			intrinsics.unaligned_store((^V16)(o[uint(48):]), x03)
+			u03: V16 = (nvol_aesmc(nvol_aese(u52, V16{})) ~ intrinsics.simd_bit_xor(u02, x03))
+			u13: V16 = (nvol_aesmc(nvol_aese(u02, V16{})) ~ u12)
+			u23: V16 = (nvol_aesmc(nvol_aese(u12, V16{})) ~ u22)
+			u33: V16 = (nvol_aesmc(nvol_aese(u22, V16{})) ~ u32)
+			u43: V16 = (nvol_aesmc(nvol_aese(u32, V16{})) ~ u42)
+			u53: V16 = (nvol_aesmc(nvol_aese(u42, V16{})) ~ u52)
+			z04: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u13, u43), u53), intrinsics.simd_bit_and(u23, u33))
+			x04: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(64):])), z04)
+			intrinsics.unaligned_store((^V16)(o[uint(64):]), x04)
+			u04: V16 = (nvol_aesmc(nvol_aese(u53, V16{})) ~ intrinsics.simd_bit_xor(u03, x04))
+			u14: V16 = (nvol_aesmc(nvol_aese(u03, V16{})) ~ u13)
+			u24: V16 = (nvol_aesmc(nvol_aese(u13, V16{})) ~ u23)
+			u34: V16 = (nvol_aesmc(nvol_aese(u23, V16{})) ~ u33)
+			u44: V16 = (nvol_aesmc(nvol_aese(u33, V16{})) ~ u43)
+			u54: V16 = (nvol_aesmc(nvol_aese(u43, V16{})) ~ u53)
+			z05: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(u14, u44), u54), intrinsics.simd_bit_and(u24, u34))
+			x05: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p[uint(80):])), z05)
+			intrinsics.unaligned_store((^V16)(o[uint(80):]), x05)
+			u05: V16 = (nvol_aesmc(nvol_aese(u54, V16{})) ~ intrinsics.simd_bit_xor(u04, x05))
+			u15: V16 = (nvol_aesmc(nvol_aese(u04, V16{})) ~ u14)
+			u25: V16 = (nvol_aesmc(nvol_aese(u14, V16{})) ~ u24)
+			u35: V16 = (nvol_aesmc(nvol_aese(u24, V16{})) ~ u34)
+			u45: V16 = (nvol_aesmc(nvol_aese(u34, V16{})) ~ u44)
+			u55: V16 = (nvol_aesmc(nvol_aese(u44, V16{})) ~ u54)
+			s0 = u05
+			s1 = u15
+			s2 = u25
+			s3 = u35
+			s4 = u45
+			s5 = u55
+			o = o[uint(96):]
+			p = p[uint(96):]
+			left = (left - uint(96))
+		}
+		for (left >= uint(16)) {
+			z06: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(s1, s4), s5), intrinsics.simd_bit_and(s2, s3))
+			x06: V16 = intrinsics.simd_bit_xor(intrinsics.unaligned_load((^V16)(p)), z06)
+			intrinsics.unaligned_store((^V16)(o), x06)
 			so6: V16 = s5
 			s5 = (nvol_aesmc(nvol_aese(s4, V16{})) ~ s5)
 			s4 = (nvol_aesmc(nvol_aese(s3, V16{})) ~ s4)
 			s3 = (nvol_aesmc(nvol_aese(s2, V16{})) ~ s3)
 			s2 = (nvol_aesmc(nvol_aese(s1, V16{})) ~ s2)
 			s1 = (nvol_aesmc(nvol_aese(s0, V16{})) ~ s1)
-			s0 = (nvol_aesmc(nvol_aese(so6, V16{})) ~ intrinsics.simd_bit_xor(s0, x0))
+			s0 = (nvol_aesmc(nvol_aese(so6, V16{})) ~ intrinsics.simd_bit_xor(s0, x06))
 			o = o[uint(16):]
 			p = p[uint(16):]
 			left = (left - uint(16))

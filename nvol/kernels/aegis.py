@@ -39,6 +39,9 @@ class _V:
         self.rate = 32 if wide else 16
         self.key = 16 if wide else 32
         self.name = "aegis128l" if wide else "aegis256"
+        # blocks a step of the text's main loop (_core): AEGIS-128L's 8 state vectors leave no room
+        # for the new values beside the old (its asm spilled in every loop), so 1: the copies
+        self.unroll = 1 if wide else 6
 
 
 def _const(b, name, c):
@@ -55,6 +58,22 @@ def _update(b, v, s, ms):
             x = prim("vxor", s[4], ms[1])
         b.set(s[i], prim("aes_enc", s[i - 1], x))
     b.set(s[0], prim("aes_enc", last, prim("vxor", s[0], ms[0])))
+
+
+def _update_lets(b, v, cur, ms):
+    """Update(ms) as new values (lets) from cur, the state's current values: no variable is
+    written, so the register allocator need not copy a value an aesenc destroys (each new
+    S_i takes the register of the old S_(i-1), its last use)."""
+    new = [None] * v.n
+    # S_0 first (a copy of the old S_(n-1) for its data): then each old S_(i-1) is the data of
+    # the new S_i after its last use as a key, and fewer old values stay live
+    new[0] = b.let("u0", prim("aes_enc", cur[-1], prim("vxor", cur[0], ms[0])))
+    for i in range(1, v.n):
+        x = cur[i]
+        if v.wide and i == 4:
+            x = prim("vxor", cur[4], ms[1])
+        new[i] = b.let(f"u{i}", prim("aes_enc", cur[i - 1], x))
+    return new
 
 
 def _z(v, s):
@@ -132,8 +151,31 @@ def _core(v, arch, dec) -> Function:
         b.set(left, left - v.rate)
     with b.if_(left > 0):
         _update(b, v, s, [b.let(f"ap{j}", x) for j, x in enumerate(_padded(b, v, p, left))])
-    # the text
+    # the text: UNROLL blocks a step through new values (_update_lets), back into s at its end,
+    # then one block at a time
     o, p, left = b.var("o", out), b.var("p", inp), b.var("left", length)
+    un = v.unroll
+    if un > 1:
+        with b.while_(left >= un * v.rate):
+            cur = list(s)
+            for u in range(un):
+                base = u * v.rate
+                z = [b.let(f"z{j}", x) for j, x in enumerate(_z(v, cur))]
+                if dec:
+                    xs = [b.let(f"x{j}", prim("vxor", ld(p, base + 16 * j), z[j])) for j in range(nv)]
+                    outs = xs
+                else:
+                    xs = [b.let(f"x{j}", ld(p, base + 16 * j)) for j in range(nv)]
+                    outs = [prim("vxor", xs[j], z[j]) for j in range(nv)]
+                for j, y in enumerate(outs):
+                    at = base + 16 * j
+                    b.store_vec(o + at if at else o, y)
+                cur = _update_lets(b, v, cur, xs)
+            for i in range(v.n):
+                b.set(s[i], cur[i])
+            b.set(o, o + un * v.rate)
+            b.set(p, p + un * v.rate)
+            b.set(left, left - un * v.rate)
     with b.while_(left >= v.rate):
         z = [b.let(f"z{j}", x) for j, x in enumerate(_z(v, s))]
         if dec:
