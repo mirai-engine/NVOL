@@ -24,7 +24,7 @@ runs again; a split whose copy spilled too is undone, and the next loops inside 
 """
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right, insort
 
 from .abi import ABI
 from .mir import CONDJUMPS, INVERT, PHYS, TERMINATORS, Ins, Lab, Mem, Phys, Reg, VReg
@@ -308,11 +308,42 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
         sv = segs[v]
         return all(not _overlap(sv, [(x, y)]) or dead(v, x, y) for x, y in busy.get(p, ()))
 
-    held = {}                       # register -> the intervals in it
+    held = {}                       # register -> the intervals in it, in assignment order
+    # register -> its occupied segments [(start, end, interval)], sorted. The intervals held in
+    # one register never overlap (one is placed only where nothing clashes, and a spill takes
+    # out every clashing one first), so the segments are disjoint and the ones overlapping
+    # (x, y) are a contiguous run: found by bisection instead of comparing v with every
+    # interval held (that made the allocation quadratic: 150 s for the constant-time XTS
+    # decryption, almost all of it in _overlap)
+    occ = {}
     assign, spilled = {}, set()
 
+    def hits(p, sv):
+        """The intervals in p with a segment overlapping one of sv's."""
+        o = occ.get(p)
+        out = set()
+        if not o:
+            return out
+        for x, y in sv:
+            j = bisect_right(o, (y, float("inf"))) - 1
+            while j >= 0 and o[j][1] >= x:
+                out.add(o[j][2])
+                j -= 1
+        return out
+
     def clash(p, v):
-        return [w for w in held.get(p, ()) if _overlap(segs[v], segs[w])]
+        ws = hits(p, segs[v])
+        return [w for w in held.get(p, ()) if w in ws] if ws else []
+
+    def hold(p, v):
+        held.setdefault(p, []).append(v)
+        o = occ.setdefault(p, [])
+        for x, y in segs[v]:
+            insort(o, (x, y, v))
+
+    def release(p, w):
+        held[p].remove(w)
+        occ[p] = [t for t in occ[p] if t[2] is not w]
 
     def pick(v, free):
         for h in hints.get(v, ()):
@@ -333,7 +364,7 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
         if free:
             r = pick(v, free)
             assign[v] = r
-            held.setdefault(r, []).append(v)
+            hold(r, v)
             continue
         # spill the cheapest: v, or the intervals clashing with v in the register where they
         # cost least (the static frequency of their reads and writes, `_freq`; the loop depth
@@ -349,9 +380,9 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
             for w in ws:
                 del assign[w]
                 spilled.add(w)
-                held[p].remove(w)
+                release(p, w)
             assign[v] = p
-            held[p].append(v)
+            hold(p, v)
             continue
         spilled.add(v)
     # split copies last, and only into a register free wherever they live: they never take
@@ -363,11 +394,10 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
             continue
         r = pick(v, free)
         assign[v] = r
-        held.setdefault(r, []).append(v)
+        hold(r, v)
 
     def free(cls, a, b):
-        return [p for p in order[cls] if fixed_ok(p, a, b)
-                and not any(_overlap([(a, b)], segs[w]) for w in held.get(p, ()))]
+        return [p for p in order[cls] if fixed_ok(p, a, b) and not hits(p, [(a, b)])]
     return assign, spilled, free
 
 
