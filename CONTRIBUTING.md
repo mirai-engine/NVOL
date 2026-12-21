@@ -125,6 +125,11 @@ alone is not enough.
   - The family verify is for work on one machine. `--changed` (the steps the changed files
     reach) stays as it is: it suits bulk work spread over several real machines, each running
     its share of the steps.
+  - The unit is the machine, not the agent. NVOL works at the level of instructions, ports
+    and caches, so its measurements are sensitive to noise: two agents on one machine
+    disturb each other's counters and timings, and so does anything else running there. In
+    a project whose results did not depend on the hardware's state, the unit would be the
+    agent.
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.
