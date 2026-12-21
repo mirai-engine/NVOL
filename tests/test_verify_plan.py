@@ -21,8 +21,13 @@ def plan(*files):
 
 
 @pytest.mark.parametrize("files, must", [
-    (["nvol/kernels/poly1305.py", "generated/c/nvol.c"], ["poly1305", "aead", "test_ct", "generated_sync"]),
-    (["nvol/kernels/chacha.py"], ["chacha", "aead", "test_ct", "generated_sync"]),
+    (["nvol/kernels/poly1305.py", "generated/c/nvol.c"], ["poly1305", "secretbox", "aead", "test_ct", "generated_sync"]),
+    (["nvol/kernels/chacha.py"], ["chacha", "salsa", "secretbox", "aead", "spills", "test_ct",
+                                  "ctcheck", "generated_sync"]),
+    (["nvol/kernels/salsa.py"], ["salsa", "secretbox", "spills", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/aes.py"], ["aes", "gcm", "xts", "aegis", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/gcm.py"], ["gcm", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/blake3.py", "generated/odin/nvol.odin"], ["blake3", "ctcheck", "generated_sync"]),
     (["nvol/kernels/memchr.py", "generated/rust/nvol.rs"], ["memchr", "differential", "generated_sync"]),
     (["nvol/kernels/rank.py"], ["memmem", "generated_sync"]),
     (["tests/test_teddy.py"], ["test_teddy", "generated_sync"]),

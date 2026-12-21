@@ -149,10 +149,14 @@ kernel_terms() {
         memmem|rank) echo "memmem" ;;
         teddy)    echo "teddy" ;;
         byteset)  echo "byteset" ;;
-        chacha)   echo "chacha or aead or test_ct" ;;
-        poly1305) echo "poly1305 or aead or test_ct" ;;
-        aead)     echo "aead or test_ct" ;;
-        ct)       echo "test_ct" ;;
+        chacha)   echo "chacha or salsa or secretbox or aead or spills or test_ct or ctcheck" ;;
+        poly1305) echo "poly1305 or secretbox or aead or test_ct or ctcheck" ;;
+        aead)     echo "aead or test_ct or ctcheck" ;;
+        salsa)    echo "salsa or secretbox or spills or test_ct or ctcheck" ;;
+        secretbox) echo "secretbox or test_ct or ctcheck" ;;
+        aes)      echo "aes or gcm or xts or aegis or ctcheck" ;;
+        gcm|xts|aegis|blake3|blake2) echo "$1 or ctcheck" ;;
+        ct)       echo "test_ct or ctcheck" ;;
         *)        return 1 ;;          # dispatch.py, __init__.py, a new file: shared
     esac
 }
