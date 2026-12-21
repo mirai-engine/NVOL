@@ -1273,6 +1273,16 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
     AVX2 rows (phase C, C9b);
     (c) a way to select a variant by name in every language besides the dispatcher's default;
     (d) the variants that are missing, written.
+53. The naming and attribution rule of [docs/NAMING.md](NAMING.md) (2026-12-21) is recorded but
+    not yet applied. It needs:
+    (a) a header for every existing kernel (author, reference, lineage, status), its
+    first-iteration name kept;
+    (b) `Algorithm-EponymYear` identifiers for the existing variants (for example the bitsliced
+    AES fallback after BearSSL's `aes_ct64`), with their symbols renamed;
+    (c) the header carried into the assembly output, which today prints no `doc`;
+    (d) a check in `python -m nvol check` that every variant has a well-formed header and a
+    unique identifier.
+    It goes with item 52.
 
 ### Aside
 

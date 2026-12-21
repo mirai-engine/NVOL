@@ -103,6 +103,13 @@ alone is not enough.
   algorithm. A fix or a regression upstream changes nothing here. Upstream's state is never a
   reason to drop, skip or stop maintaining one of NVOL's kernels. This is
   [docs/DESIGN.md](docs/DESIGN.md) principle 6.
+- Variants are named and credited as in [docs/NAMING.md](docs/NAMING.md):
+  - The first iteration keeps the algorithm's name.
+  - Every other variant is `Algorithm-EponymYear` (an ASCII eponym; `chacha20_andina2077` in
+    code). Its identifier is permanent.
+  - A header gives the author (real name in native spelling, or an alias), the DOI or URL
+    (APA 7 with pages and section for a long text), the lineage and the status.
+  - A slow or obsolete variant is deprecated (no longer dispatched), never deleted.
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.
