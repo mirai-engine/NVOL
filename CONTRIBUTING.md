@@ -82,6 +82,22 @@ alone is not enough.
   [archive/](archive/README.md), where nothing imports, builds or tests it, or it stays in
   place unreachable and is listed there. Either way it stays readable, with what it did and
   why it left.
+- Every SIMD algorithm keeps all of its implementations. NVOL is research and development as
+  well as a product, so for each SIMD algorithm it carries every variant: each published
+  technique, each ISA level, and each vendor's form. It does not keep only the variant that is
+  fastest on the machines measured today. There are three reasons:
+  - A published algorithm can turn out to be wrong, or to be improvable.
+  - A CPU vendor can keep an instruction in the architecture while a later generation runs it
+    badly: microcoded, emulated, or slowed down by a mitigation. One example is `pdep`/`pext` on
+    AMD before Zen 3; another is `vpgather` after Intel's Gather Data Sampling microcode.
+  - A variant that has not been measured, or that loses today, can win on hardware that has not
+    been tested yet.
+
+  Each variant is built, tested against the oracle, and reachable by name. The dispatcher only
+  picks the default for each CPU. Losing a measurement makes a variant non-default; it does
+  not archive the variant. Archiving is for code that is wrong or replaced, not for a correct
+  variant that is slower here. The tree does not meet this rule yet; the gaps are item 52 of
+  [docs/PENDING.md](docs/PENDING.md).
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.

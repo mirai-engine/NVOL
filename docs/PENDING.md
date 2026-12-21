@@ -1261,6 +1261,19 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
 50. 2.8: CI on GitHub Actions running `harness/verify.sh`, with NASM, and MSVC on Windows.
 51. 2.9: formal verification of primitives (z3), and of their asm templates.
 
+### Every variant of each SIMD algorithm (a rule since 2026-12-21, not yet met)
+
+52. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Every SIMD algorithm keeps all of its
+    implementations") is recorded but not yet applied. It was not scheduled when it was written
+    down. It needs:
+    (a) an inventory, per algorithm, of every published variant against what NVOL builds, from
+    the `docs/*_SIMD_INVENTORY.md` files;
+    (b) the variants that are written but not built, and the ones in `archive/` that were
+    correct but slower, built again, tested and reachable by name. One example is BLAKE2b's
+    AVX2 rows (phase C, C9b);
+    (c) a way to select a variant by name in every language besides the dispatcher's default;
+    (d) the variants that are missing, written.
+
 ### Aside
 
 **Settled:** 1.2c (the unreachable Fat Teddy with a 1-byte mask stays in place, unused, by the
