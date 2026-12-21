@@ -1071,7 +1071,19 @@ mostly new primitives, in the current style (each primitive names its lane width
   Kounavis's reflected form (three pclmulqdq a block, Karatsuba), eight blocks a step with one
   shift and reduction; the encryption is C5's CTR core from IV || 2. Not stitched: CTR, then
   GHASH over the ciphertext; the stitched loop waits for the measurement against ipsec-mb and
-  libsodium (on an idle i5-7400). Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
+  libsodium (on an idle i5-7400). **Stitched 2026-12-21:** measured first (WSL, machine ~20 %
+  busy, GCC; MB/s at 64 B / 1 KiB / 16 KiB / 1 MiB): AES-128-GCM ipsec-mb 1053/3968/4969/5002
+  against NVOL's C 622/2590/2996/2955; AES-256-GCM ipsec-mb 958/3012/3623/3646, libsodium
+  638/2348/2835/2819, NVOL 541/2163/2445/2424. Now one pass (see `nvol/kernels/gcm.py`): the
+  rounds unrolled and stitched with GHASH (8 blocks a step, the block that carries the
+  accumulator in the last slot), a vector counter (inc32 as vadd32 on the byte-reversed block),
+  the tail's blocks and J0 in one AES pass and the lengths block folded into the tail's
+  aggregated reduction. After: AES-128 963/3613/4413/4493 against ipsec-mb's 1046/3989/4956/
+  4956; AES-256 908/2903/(16 KiB, 1 MiB: 3319-3504) against ipsec-mb's 903/2990/3590-3611
+  (the busy machine moved the 1 MiB rows by up to 2x in one run; the 16 KiB rows held). Left
+  under: AES-128 at 1 KiB-1 MiB by 8-10 % (port 0 carries the 80 aesenc of a step and part of
+  the XORs; ipsec-mb's step is at the aesenc bound), and 64 B within noise of ipsec-mb. To be
+  measured again on an idle machine. Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
   Wycheproof's 96-bit groups (`tests/test_gcm.py`), test_prims, test_asm, every harness and the
   three constant-time layers.
 - **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing. **Done

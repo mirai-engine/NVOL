@@ -23,11 +23,16 @@ Multiplication Instruction and its Usage for Computing the GCM Mode", rev. 2.02,
 each block's 16 bytes reversed (pshufb), a 128x128 carry-less product in three pclmulqdq
 (Karatsuba), the 256-bit product shifted left one bit, then reduced modulo x^128 + x^7 + x^2 +
 x + 1 with shifts. Eight blocks are multiplied by H^8..H^1 and summed before one shift and one
-reduction (the aggregated reduction of ipsec-mb and libsodium). The encryption is
-nvol_aes_ctr_xor_aes from the counter block IV || 2 (with a 96-bit IV the 128-bit increment
-equals SP 800-38D's inc32: the low word starts at 2 and a message has at most 2^32 - 2 blocks).
-Decryption checks the tag first, then decrypts and masks the output with barrier64(0 - ok), as
-the ChaCha AEADs do (nvol/kernels/aead.py).
+reduction (the aggregated reduction of ipsec-mb and libsodium). Encryption and decryption are
+one pass each (nvol_gcm_seal_aes128/256, nvol_gcm_open_aes128/256): CTR and GHASH stitched over
+8-block steps, the AES rounds unrolled and each carrying one block's GHASH products (the
+previous step's ciphertext when encrypting, the current step's when decrypting), as ipsec-mb's
+by8 code; the counter is the counter block byte-reversed, so SP 800-38D's inc32 is a vadd32 on
+its lane 0; the tail's blocks and J0 go through one AES pass (4 or 8 blocks), and its GHASH and
+the lengths block through one aggregated reduction. Decryption writes the plaintext while it
+computes the tag, then masks it with barrier64(0 - ok), as the ChaCha AEADs do
+(nvol/kernels/aead.py): zeros on a bad tag. nvol_aes{128,256}gcm_verify computes the tag alone
+(nvol_gcm_check_aes).
 The oracle is nvol/oracle_crypto.py (ghash, aes_gcm_seal, aes_gcm_open).
 """
 from __future__ import annotations
@@ -170,6 +175,193 @@ def _mac_core(arch, check) -> Function:
     return b.build()
 
 
+def _ctrs(b, cr, bs, name):
+    """AGG counter blocks from cr (the counter block byte-reversed: its last word, the one
+    inc32 counts, is u32 lane 0): lane 0 + j, reversed back."""
+    return [b.var(f"{name}{j}", prim("vshuffle", prim("vadd32", cr, prim("vconst32x4", Const(j, U32), Const(0, U32),
+                                                                          Const(0, U32), Const(0, U32))) if j else cr, bs))
+            for j in range(AGG)]
+
+
+def _stitched(b, out, inp, groups, st, nr, cr, acc, bs, dec):
+    """groups steps of AGG blocks: out = inp XOR the CTR stream from cr (_ctrs), and acc = GHASH of
+    the ciphertext (inp when decrypting, out when encrypting) folded in. Each step's AES rounds
+    (nr of them, unrolled) carry the GHASH products of AGG ciphertext blocks, one block a round:
+    the current step's input when decrypting; when encrypting the previous step's output (a
+    prologue step without GHASH, an epilogue GHASH without AES), as ipsec-mb's by8 stitching."""
+    def keys(r):
+        return prim("load_u", st + 16 * r if r else st)
+
+    c8 = b.let("c8", prim("vconst32x4", Const(AGG, U32), Const(0, U32), Const(0, U32), Const(0, U32)))
+
+    def step(src, ghash_src):
+        xs = _ctrs(b, cr, bs, "x")
+        b.set(cr, prim("vadd32", cr, c8))
+        k0 = b.let("sk0", keys(0))
+        for x in xs:
+            b.set(x, prim("vxor", x, k0))
+        sums = None
+        for r in range(1, nr):
+            k = b.let(f"sk{r}", keys(r))
+            for x in xs:
+                b.set(x, prim("aes_enc", x, k))
+            j = r % AGG if r <= AGG else AGG    # block 0 (acc in it) in the last slot: the previous reduction has the rounds before it
+            if ghash_src is not None and j < AGG:
+                y = prim("vshuffle", prim("load_u", ghash_src + 16 * j if j else ghash_src), bs)
+                if j == 0:
+                    y = prim("vxor", y, acc)
+                y = b.let(f"sy{j}", y)
+                kk = AGG - j
+                ps = _products(y, b.let(f"sh{j}", prim("load_u", st + (HT + 16 * (kk - 1)))),
+                               b.let(f"sq{j}", prim("load_u", st + (HK + 16 * (kk - 1)))))
+                if sums is None:
+                    sums = [b.var(n, v) for n, v in zip(("sl", "sh", "sm"), ps)]
+                else:
+                    for t, v in zip(sums, ps):
+                        b.set(t, prim("vxor", t, v))
+        kl = b.let("skl", keys(nr))
+        for x in xs:
+            b.set(x, prim("aes_enclast", x, kl))
+        if sums is not None:
+            b.set(acc, _reduce(b, *sums))
+        for j, x in enumerate(xs):
+            at = 16 * j
+            b.store_vec(o + at if at else o, prim("vxor", prim("load_u", src + at if at else src), x))
+
+    o, p, g = b.var("so", out), b.var("sp", inp), b.var("sg", groups)
+    if dec:
+        with b.while_(g > 0):
+            step(p, p)
+            b.set(o, o + 16 * AGG)
+            b.set(p, p + 16 * AGG)
+            b.set(g, g - 1)
+        return
+    with b.if_(g > 0):
+        step(p, None)                              # the prologue: AES alone
+        b.set(o, o + 16 * AGG)
+        b.set(p, p + 16 * AGG)
+        b.set(g, g - 1)
+        with b.while_(g > 0):
+            prev = b.let("prev", o - 16 * AGG)
+            step(p, prev)
+            b.set(o, o + 16 * AGG)
+            b.set(p, p + 16 * AGG)
+            b.set(g, g - 1)
+        _ghash(b, acc, st, bs, b.let("last", o - 16 * AGG), Const(16 * AGG, USIZE))   # the epilogue
+
+
+def _seal_core(arch, bits, dec) -> Function:
+    """One pass of AES-GCM: GHASH of ad; CTR and GHASH stitched over the whole 8-block steps; the
+    rest through the CTR core and _ghash; the lengths; the tag stored (seal), or compared (open:
+    returns 1 when equal, the output written either way: the caller masks it)."""
+    nr = 6 + bits // 32
+    name = f"nvol_gcm_{'open' if dec else 'seal'}_aes{bits}"
+    b = Builder(name, U64, isa=isa_of(arch), ct=True, secret=("out", "inp", "st") if dec else ("out", "inp", "st"),
+                noinline=True, doc=f"AES-{bits}-GCM, CTR and GHASH stitched: " +
+                ("the plaintext written, 1 when the tag matches" if dec else "the ciphertext and the tag"))
+    out, tag, inp, n = b.param("out", MPTR), b.param("tag", PTR if dec else MPTR), b.param("inp", PTR), b.param("len", USIZE)
+    ad, adlen, iv, st = b.param("ad", PTR), b.param("adlen", USIZE), b.param("iv", PTR), b.param("st", PTR)
+    bs = _bswap_mask(b)
+    acc = b.var("acc", prim("vzero"))
+    _ghash(b, acc, st, bs, ad, adlen)
+    j0w = b.let("j0w", prim("load32u", iv + 8).cast(U64))
+    cr = b.var("cr", prim("vshuffle", prim("vmake64x2", prim("load64", iv), j0w | Const(2 << 56, U64)), bs))
+    groups = b.let("groups", n >> 7)
+    _stitched(b, out, inp, groups, st, nr, cr, acc, bs, dec)
+    done = b.let("done", groups << 7)
+    rest = b.let("rest", n - done)
+    j0 = b.var("j0", prim("vmake64x2", prim("load64", iv), j0w | Const(1 << 56, U64)))   # IV || 1
+    lens = b.let("lens", prim("vmake64x2", n.cast(U64) << 3, adlen.cast(U64) << 3))   # reflected
+    with b.if_(rest > 0):
+        _tail(b, out + done, inp + done, rest, st, nr, cr, j0, acc, bs, dec, lens)
+    with b.else_():
+        _cipher(b, [j0], st, Const(nr, U32))
+        y = b.let("yl", prim("vxor", acc, lens))
+        b.set(acc, _mul(b, y, b.let("hl", prim("load_u", st + HT)), b.let("kl", prim("load_u", st + HK))))
+    t = b.let("t", prim("vxor", prim("vshuffle", acc, bs), j0))
+    if not dec:
+        b.store_vec(tag, t)
+        b.ret(Const(0, U64))
+        return b.build()
+    d = b.let("d", (prim("lane64_0", t) ^ prim("load64", tag)) | (prim("lane64_1", t) ^ prim("load64", tag + 8)))
+    b.ret(((d | Const(0, U64).wsub(d)) >> 63) ^ 1)                # 1 when d == 0
+    return b.build()
+
+
+def _tail(b, out, inp, rest, st, nr, cr, j0, acc, bs, dec, lens):
+    """The last rest (1..127) bytes: their counter blocks and J0 through one AES pass (4 blocks
+    when 4 do, else 8), out = inp XOR the key stream (the partial block byte by byte), and the
+    ciphertext's q blocks (the partial one zero-padded) and the lengths block folded into acc
+    with H^(q+1)..H^1 and one reduction (q < 8; at 8, H^8..H^1, then the lengths alone)."""
+    xs = _ctrs(b, cr, bs, "tx")
+    full = b.let("tfull", rest >> 4)                       # whole blocks
+    part = b.let("tpart", rest & 15)
+    with b.if_(rest <= 64):
+        _cipher(b, xs[:4] + [j0], st, Const(nr, U32))
+    with b.else_():
+        _cipher(b, xs + [j0], st, Const(nr, U32))
+    pb = b.let("tpb", full << 4)
+
+    def output():
+        ks = b.var("tks", prim("vzero"))                   # the partial block's key stream
+        for j, x in enumerate(xs):
+            at = 16 * j
+            with b.if_(full > j):
+                b.store_vec(out + at if at else out, prim("vxor", prim("load_u", inp + at if at else inp), x))
+            with b.if_(full.eq(j)):
+                b.set(ks, x)
+        with b.if_(part > 0):
+            k = [b.let("tk0", prim("lane64_0", ks)), b.let("tk1", prim("lane64_1", ks))]
+            for at in range(15):
+                with b.if_(part > at):
+                    byte = ((k[at // 8] >> 8 * (at % 8) if at % 8 else k[at // 8]) & 0xFF).cast(U8)
+                    b.store8(out + pb + at, (inp + pb + at).load8() ^ byte)
+
+    def ghash():
+        # the ciphertext's blocks, the partial one zero-padded
+        csrc = inp if dec else out
+        w = [b.var("tw0", Const(0, U64)), b.var("tw1", Const(0, U64))]
+        with b.if_(part > 0):
+            for at in range(15):
+                with b.if_(part > at):
+                    byte = (csrc + pb + at).load8().cast(U64)
+                    b.set(w[at // 8], w[at // 8] | (byte << 8 * (at % 8) if at % 8 else byte))
+        padded = b.let("tpad", prim("vmake64x2", w[0], w[1]))
+        # no comparison (a setcc the asm's constant-time check has no rule for): rest is 1..127
+        q = b.let("tq", (rest + 15) >> 4)                  # blocks to hash, 1..8
+        fold = b.let("tfold", Const(1, USIZE) - (q >> 3))  # the lengths block too (H^9 is not kept)
+        e = b.let("te", q + fold)                          # the first block's power
+        sums = [b.var(n, prim("vzero")) for n in ("tl", "th", "tm")]
+        for j in range(AGG):
+            with b.if_(q > j):
+                y = b.var(f"ty{j}", padded)
+                with b.if_(full > j):
+                    b.set(y, prim("load_u", csrc + 16 * j if j else csrc))
+                yy = prim("vshuffle", y, bs)
+                if j == 0:
+                    yy = prim("vxor", yy, acc)
+                yy = b.let(f"tyy{j}", yy)
+                at = b.let(f"tat{j}", (e - (j + 1)) << 4)   # H^(e - j)
+                ps = _products(yy, prim("load_u", st + HT + at), prim("load_u", st + HK + at))
+                for t, v in zip(sums, ps):
+                    b.set(t, prim("vxor", t, v))
+        with b.if_(fold.ne(0)):
+            for t, v in zip(sums, _products(lens, prim("load_u", st + HT), prim("load_u", st + HK))):
+                b.set(t, prim("vxor", t, v))
+        b.set(acc, _reduce(b, *sums))
+        with b.if_(fold.eq(0)):
+            y = b.let("tyl", prim("vxor", acc, lens))
+            b.set(acc, _mul(b, y, b.let("thl", prim("load_u", st + HT)), b.let("tkl", prim("load_u", st + HK))))
+
+    # decrypting in place, the ciphertext is read before the plaintext overwrites it
+    if dec:
+        ghash()
+        output()
+    else:
+        output()
+        ghash()
+
+
 def _ctr(b, out, inp, length, st, rounds, iv):
     """out = inp XOR the CTR stream from IV || 2 (nvol_aes_ctr_xor_aes; returns 0)."""
     hi = prim("bswap64", prim("load64", iv))
@@ -216,10 +408,9 @@ def encrypt(bits, arch) -> Function:
         b.ret(Const(1, USIZE))
     if _unavailable(b, arch):
         return b.build()
-    cr = _ctr(b, c, m, mlen, st, rounds, iv)
     t = b.var("tr", Const(0, U64))
-    b.set(t, Call("nvol_gcm_tag_aes", [tag, st, iv, ad, adlen, c, mlen, rounds], U64))
-    b.ret(t.cast(USIZE) | cr)                                  # both 0
+    b.set(t, Call(f"nvol_gcm_seal_aes{bits}", [c, tag, m, mlen, ad, adlen, iv, st], U64))
+    b.ret(t.cast(USIZE))                                       # 0
     return b.build()
 
 
@@ -240,8 +431,9 @@ def decrypt(bits, arch) -> Function:
     if _unavailable(b, arch):
         return b.build()
     ok = b.var("ok", Const(0, U64))
-    b.set(ok, Call("nvol_gcm_check_aes", [tag, st, iv, ad, adlen, c, clen, rounds], U64))
-    cr = _ctr(b, m, c, clen, st, rounds, iv)
+    # one pass: the plaintext written while the tag is computed, then masked by the check
+    b.set(ok, Call(f"nvol_gcm_open_aes{bits}", [m, tag, c, clen, ad, adlen, iv, st], U64))
+    cr = b.let("cr0", Const(0, USIZE))
     # all ones when the tag matched, through barrier64 (nvol/kernels/aead.py)
     keep = b.let("keep", prim("barrier64", Const(0, U64).wsub(ok)))
     keep8 = b.let("keep8", keep & 0xFF)
@@ -275,6 +467,7 @@ def verify(bits, arch) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    mod.functions += [_init_core(arch), _mac_core(arch, False), _mac_core(arch, True)]
+    mod.functions += [_init_core(arch), _mac_core(arch, True)]
+    mod.functions += [_seal_core(arch, bits, dec) for bits in (128, 256) for dec in (False, True)]
     for bits in (128, 256):
         mod.functions += [init(bits, arch), encrypt(bits, arch), decrypt(bits, arch), verify(bits, arch)]
