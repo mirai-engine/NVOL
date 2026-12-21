@@ -1299,6 +1299,25 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
     unique identifier.
     It goes with item 52.
 
+### The verify by algorithm family (a rule since 2026-12-21, not yet met)
+
+54. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Tests and benchmarks go by algorithm
+    family") is recorded but not yet applied. Today `--changed` narrows only the pytest-driven
+    steps (pytest, c-clang, c-msvc, asm-sysv, asm-a64) through `PYTEST_K`; the Rust, Odin and
+    C++ harnesses, the `ct` drivers and `check` still run every kernel, and the scoped run does
+    not close an item (verify-4). It needs:
+    (a) `bash harness/verify.sh --family <name>`: every step, each narrowed to the family's
+    kernels (a family-to-kernels table next to `kernel_terms`, shared by the steps);
+    (b) a family filter in the Rust, Odin and C++ harnesses, the `ct` drivers (valgrind) and
+    `python -m nvol check` (the IR and asm ct checks per function);
+    (c) one benchmark per family in every language (`harness/parity`, `harness/crypto-e2e`),
+    side by side;
+    (d) the whole suite back to about an hour: the time of each step measured; the asm compile
+    of the constant-time functions cached by a hash of their IR (today `check` compiles each
+    one per ABI on every run: 981 s with the AES fallback, against 204 s before it); the steps
+    spread between the VPS and WSL/Windows. Red check: a changed IR must miss the cache;
+    (e) `--changed` mapping a kernel's files to its family, and shared code to the whole suite.
+
 ### Aside
 
 **Settled:** 1.2c (the unreachable Fat Teddy with a 1-byte mask stays in place, unused, by the

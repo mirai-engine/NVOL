@@ -110,6 +110,18 @@ alone is not enough.
   - A header gives the author (real name in native spelling, or an alias), the DOI or URL
     (APA 7 with pages and section for a long text), the lineage and the status.
   - A slow or obsolete variant is deprecated (no longer dispatched), never deleted.
+- Tests and benchmarks go by algorithm family. A change to one family (ChaCha20, AES-GCM,
+  Teddy, ...) is checked by one verify of that whole family: every language and every syntax
+  (C, C++, Rust, Odin, Python, NASM, MASM, GNU as, aarch64) and every step (the IR and asm
+  checks, the native suites, QEMU, the constant-time layers), narrowed to that family. That
+  verify closes the item. Its benchmark is likewise one run of the family in every language,
+  side by side, on an idle machine. The reasons: the result answers one question, the run
+  is short enough to repeat, and a comparison between languages is made under the same
+  conditions.
+  - A change to shared code (the IR, a primitive, a backend, the assembler, the harness) can
+    reach every family, so it runs the whole suite: once before the merge to `main`, not for
+    each commit.
+  - The verify's own target is about an hour for the whole suite (PENDING 54).
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.
