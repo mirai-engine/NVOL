@@ -182,7 +182,7 @@ FOREIGN = {
 	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
-
+@AES_WRAPPERS@
 	@(private) nvol_test_avx2_override := -1
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
@@ -248,7 +248,8 @@ FOREIGN = {
 	}
 """,
 }
-FOREIGN["x86_64"] = FOREIGN["x86_64"].replace("@AES_FOREIGN@", _aesni.ODIN_FOREIGN)
+FOREIGN["x86_64"] = FOREIGN["x86_64"].replace("@AES_FOREIGN@", _aesni.ODIN_FOREIGN).replace(
+    "@AES_WRAPPERS@", _aesni.ODIN_WRAPPERS)
 FOREIGN["x86_64"] = FOREIGN["x86_64"].replace(
     "\t@(private) nvol_test_avx2_override := -1\n",
     "".join(f"\t{d}\n" for d in _lanes.odin_rot_masks()) + "\t@(private) nvol_test_avx2_override := -1\n")

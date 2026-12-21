@@ -51,12 +51,12 @@ when ODIN_ARCH == .amd64 {
 		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
-		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec :: proc(a, b: U64x2) -> U64x2 ---
-		@(link_name = "llvm.x86.aesni.aesdeclast")  nvol_aesdeclast :: proc(a, b: U64x2) -> U64x2 ---
-		@(link_name = "llvm.x86.aesni.aesimc")      nvol_aesimc :: proc(a: U64x2) -> U64x2 ---
-		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc :: proc(a, b: U64x2) -> U64x2 ---
-		@(link_name = "llvm.x86.aesni.aesenclast")  nvol_aesenclast :: proc(a, b: U64x2) -> U64x2 ---
-		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist :: proc(a: U64x2, imm: i8) -> U64x2 ---
+		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec_raw :: proc(a, b: I64x2) -> I64x2 ---
+		@(link_name = "llvm.x86.aesni.aesdeclast")  nvol_aesdeclast_raw :: proc(a, b: I64x2) -> I64x2 ---
+		@(link_name = "llvm.x86.aesni.aesimc")      nvol_aesimc_raw :: proc(a: I64x2) -> I64x2 ---
+		@(link_name = "llvm.x86.aesni.aesenc")      nvol_aesenc_raw :: proc(a, b: I64x2) -> I64x2 ---
+		@(link_name = "llvm.x86.aesni.aesenclast")  nvol_aesenclast_raw :: proc(a, b: I64x2) -> I64x2 ---
+		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist_raw :: proc(a: I64x2, imm8: u8) -> I64x2 ---
 		@(link_name = "llvm.x86.ssse3.pmul.hr.sw.128") nvol_pmulhrsw128 :: proc(a, b: I16x8) -> I16x8 ---
 		@(link_name = "llvm.x86.avx2.pmul.hr.sw")      nvol_pmulhrsw256 :: proc(a, b: I16x16) -> I16x16 ---
 		@(link_name = "llvm.x86.sse2.pmadd.wd")        nvol_pmaddwd128 :: proc(a, b: I16x8) -> I32x4 ---
@@ -75,6 +75,24 @@ when ODIN_ARCH == .amd64 {
 	}
 	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
+	}
+	@(private) nvol_aesdec :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+		return transmute(U64x2)nvol_aesdec_raw(transmute(I64x2)a, transmute(I64x2)b)
+	}
+	@(private) nvol_aesdeclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+		return transmute(U64x2)nvol_aesdeclast_raw(transmute(I64x2)a, transmute(I64x2)b)
+	}
+	@(private) nvol_aesenc :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+		return transmute(U64x2)nvol_aesenc_raw(transmute(I64x2)a, transmute(I64x2)b)
+	}
+	@(private) nvol_aesenclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+		return transmute(U64x2)nvol_aesenclast_raw(transmute(I64x2)a, transmute(I64x2)b)
+	}
+	@(private) nvol_aesimc :: #force_inline proc "contextless" (a: U64x2) -> U64x2 {
+		return transmute(U64x2)nvol_aesimc_raw(transmute(I64x2)a)
+	}
+	@(private) nvol_aeskeygenassist :: #force_inline proc "contextless" (a: U64x2, $IMM: u8) -> U64x2 {
+		return transmute(U64x2)nvol_aeskeygenassist_raw(transmute(I64x2)a, IMM)
 	}
 
 	@(private) nvol_rotl32_16_mask16 := V16{2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13}
