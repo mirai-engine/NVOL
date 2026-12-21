@@ -71,7 +71,8 @@ section below.
 2. **Phase C, cryptography, the rest:**
    - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
    - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
-   - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
+   - C4b: NEON Poly1305 done 2026-12-21; `secretbox` (XSalsa20-Poly1305) done but for the
+     measurement.
    - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES done 2026-12-21.
    - C6: GHASH and AES-GCM done but for the measurement.
    - C7: AES-XTS done but for the measurement.
@@ -1011,7 +1012,15 @@ mostly new primitives, in the current style (each primitive names its lane width
   the first 32 bytes), the Salsa20 core from block 1, plain Poly1305 over the ciphertext (AVX2
   steps where the CPU has AVX2), the open's output masked as the ChaCha AEADs'. Tested against
   the oracle and NaCl's vector (`tests/test_secretbox.py`), test_asm, every harness and the
-  three constant-time layers. Open: NEON Poly1305, and the measurement against libsodium.
+  three constant-time layers. Open: the measurement against libsodium. **NEON Poly1305 done
+  2026-12-21** (`nvol/kernels/poly1305.py`): the AVX2 path made width-generic (`_absorb_vec`):
+  on NEON two blocks a step in radix 2^26 (u64 lanes, vmuludq as xtn and umull), r^2 in both
+  lanes and r^2, r^1 in the last step, from 128 bytes; the one-shot, the incremental blocks
+  and the MAC of the two ChaCha AEADs and of `secretbox` use it on aarch64 (their key stream
+  stays the scalar one there). Tested under the interpreter (lengths across 128, the audit A2
+  message through the NEON core) and under QEMU; red check: the last step's lanes swapped (r
+  for block 0, r^2 for block 1) fails test_poly1305 and test_secretbox on aarch64. Not
+  measured (no ARM hardware).
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
   libsodium's; a bitsliced fallback is a later item. **Done 2026-12-20 on x86-64, but for the

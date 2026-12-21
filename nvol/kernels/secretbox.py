@@ -76,7 +76,7 @@ def _mac(b, r, sk0, sk1, c, clen, isa):
     h = [b.var(f"h{i}", Const(0, U64)) for i in range(3)]
     p, left = b.var("p", c), b.var("left", clen)
     if isa:
-        pp._absorb_avx2(b, r, s, h, p, left, Const(1, U32))
+        pp._absorb_vec(b, isa, r, s, h, p, left, Const(1, U32))
     pp._absorb(b, r, s, h, p, left, Const(1, U64))
     pp._last(b, r, s, h, p, left)
     return pp._tag(b, h, sk0, sk1)
@@ -143,8 +143,8 @@ def _dispatch(kind, arch) -> Function:
     name = _name(kind)
     b = Builder(f"{name}_core", RET[kind], ct=True, secret=SECRET[kind], doc=f"{name} of this CPU")
     ps = _params(b, kind)
-    if arch != "x86_64":
-        b.ret(Call(f"{name}_scalar", ps, RET[kind]))
+    if arch != "x86_64":                # NEON is aarch64's baseline: its MAC (PENDING C4b)
+        b.ret(Call(f"{name}_neon", ps, RET[kind]))
         return b.build()
     f = b.build()
     f.ifunc = [(prim("cpu_avx2"), f"{name}_avx2"), (None, f"{name}_scalar")]
@@ -174,7 +174,7 @@ def public(kind) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    vec = ("avx2",) if arch == "x86_64" else ()
+    vec = ("avx2",) if arch == "x86_64" else ("neon",)
     for kind in (SEAL, OPEN, VER):
         mod.functions += [core(kind)] + [core(kind, i) for i in vec]
         mod.functions += [_dispatch(kind, arch), public(kind)]

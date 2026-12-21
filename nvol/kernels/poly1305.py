@@ -130,6 +130,9 @@ def _absorb(b, r, s, h, p, left, hibit):
 # ---- AVX2: four blocks a step, one accumulator per u64 lane, in radix 2^26 ----
 M26 = (1 << 26) - 1
 VEC_MIN = 256           # below this many bytes the scalar loop runs (the powers of r cost ~4 blocks)
+# NEON (PENDING C4b): two blocks a step, one power of r to make; not measured (QEMU only), so
+# the threshold is the AVX2 one's reasoning for a single extra multiply
+VEC_MIN_NEON = 128
 
 
 def _to26(b, a, name):
@@ -170,18 +173,20 @@ def _vcarry(b, d, m26):
     return out
 
 
-def _absorb_avx2(b, r, s, h, p, left, hibit):
-    """While at least VEC_MIN bytes are left, whole 64-byte steps: lane j of step i takes block
-    4i + j; every step but the last multiplies by r^4, the last lane j by r^(4 - j) (the u64
-    lanes hold blocks 0, 2, 1, 3 of a step: two 32-byte loads unpacked by 64 bits). The lanes'
-    sum is then h; p and left move past the steps."""
-    with b.if_(left >= VEC_MIN):
+def _absorb_vec(b, isa, r, s, h, p, left, hibit):
+    """While at least VEC_MIN bytes are left (VEC_MIN_NEON on NEON), whole steps of W blocks
+    (W = 4 on AVX2, 2 on NEON): lane j of step i takes block W i + j; every step but the last
+    multiplies by r^W, the last lane j by r^(W - j) (on AVX2 the u64 lanes hold blocks 0, 2, 1, 3
+    of a step: two 32-byte loads unpacked by 64 bits; on NEON blocks 0, 1). The lanes' sum is
+    then h; p and left move past the steps."""
+    W = 4 if isa == "avx2" else 2
+    with b.if_(left >= (VEC_MIN if W == 4 else VEC_MIN_NEON)):
         pw = {1: list(r)}
-        for k in (2, 3, 4):
+        for k in range(2, W + 1):
             v = [b.var(f"pw{k}{i}", x) for i, x in enumerate(pw[k - 1])]
             _mul(b, r, s, v)
             pw[k] = v
-        l26 = {k: _to26(b, pw[k], f"q{k}") for k in (1, 2, 3, 4)}
+        l26 = {k: _to26(b, pw[k], f"q{k}") for k in range(1, W + 1)}
 
         def sp(x):
             return prim("vsplat32", x.cast(U32))
@@ -189,13 +194,17 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
         def five(v):
             return prim("vadd64", v, prim("vshl64_2", v))
 
-        R4 = [b.let(f"R4{i}", sp(l26[4][i])) for i in range(5)]
-        Rm = [b.let(f"Rm{i}", prim("vperm128_20", prim("unpacklo64", sp(l26[4][i]), sp(l26[2][i])),
-                                   prim("unpacklo64", sp(l26[3][i]), sp(l26[1][i])))) for i in range(5)]
+        R4 = [b.let(f"R4{i}", sp(l26[W][i])) for i in range(5)]
+        if W == 4:
+            Rm = [b.let(f"Rm{i}", prim("vperm128_20", prim("unpacklo64", sp(l26[4][i]), sp(l26[2][i])),
+                                       prim("unpacklo64", sp(l26[3][i]), sp(l26[1][i])))) for i in range(5)]
+        else:
+            Rm = [b.let(f"Rm{i}", prim("unpacklo64", sp(l26[2][i]), sp(l26[1][i]))) for i in range(5)]
         S4 = [None] + [b.let(f"S4{i}", five(R4[i])) for i in range(1, 5)]
         Sm = [None] + [b.let(f"Sm{i}", five(Rm[i])) for i in range(1, 5)]
-        m26 = b.let("m26", prim("vconst32x8", *([Const(M26, U32), Const(0, U32)] * 4)))
-        lane0 = b.let("lane0", prim("vconst32x8", Const(0xFFFFFFFF, U32), *[Const(0, U32)] * 7))
+        vc = "vconst32x8" if W == 4 else "vconst32x4"
+        m26 = b.let("m26", prim(vc, *([Const(M26, U32), Const(0, U32)] * W)))
+        lane0 = b.let("lane0", prim(vc, Const(0xFFFFFFFF, U32), *[Const(0, U32)] * (2 * W - 1)))
         hb = b.let("hb24", prim("vand", prim("vsplat32", hibit << 24), m26))
         h26 = _to26(b, h, "g")
         # D: the last step's products, not yet carried. The carry runs at the head of the next
@@ -208,7 +217,7 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
 
         def step(R, S):
             a = b.let("va", prim("load_u", p))
-            c = b.let("vb", prim("load_u", p + 32))
+            c = b.let("vb", prim("load_u", p + 8 * W))
             t0 = b.let("vt0", prim("unpacklo64", a, c))
             t1 = b.let("vt1", prim("unpackhi64", a, c))
             m = [prim("vand", t0, m26), prim("vand", prim("vshr64_26", t0), m26),
@@ -218,16 +227,18 @@ def _absorb_avx2(b, r, s, h, p, left, hibit):
             hm = [b.let(f"hm{i}", prim("vadd64", H[i], m[i])) for i in range(5)]
             for i, v in enumerate(_vmul(b, hm, R, S)):
                 b.set(D[i], v)
-            b.set(p, p + 64)
-            b.set(left, left - 64)
+            b.set(p, p + 16 * W)
+            b.set(left, left - 16 * W)
 
-        with b.while_(left >= 128):
+        with b.while_(left >= 32 * W):
             step(R4, S4)
         step(Rm, Sm)
         H = [b.let(f"H{i}", v) for i, v in enumerate(_vcarry(b, D, m26))]
         # the lanes' sum, carried in radix 2^26, back in radix 2^44
-        lv = [b.var(f"L{i}", prim("lane64_0", H[i]).wadd(prim("lane64_1", H[i]))
-                    .wadd(prim("lane64_2", H[i])).wadd(prim("lane64_3", H[i]))) for i in range(5)]
+        def lanes(v):
+            t = prim("lane64_0", v).wadd(prim("lane64_1", v))
+            return t.wadd(prim("lane64_2", v)).wadd(prim("lane64_3", v)) if W == 4 else t
+        lv = [b.var(f"L{i}", lanes(H[i])) for i in range(5)]
         c = b.var("lc", lv[0] >> 26)
         b.set(lv[0], lv[0] & M26)
         for i in range(1, 5):
@@ -340,14 +351,18 @@ def _oneshot_params(b):
     return b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE), b.param("key", PTR)
 
 
+def _ways(isa):
+    return "four" if isa == "avx2" else "two"
+
+
 def blocks_core(isa=None) -> Function:
     b = Builder(f"{BLOCKS}_{isa or 'scalar'}", USIZE, isa=isa, ct=True, secret=("st", "msg"),
-                noinline=True, doc="Poly1305 blocks" + (f", four at a time ({isa})" if isa else ""))
+                noinline=True, doc="Poly1305 blocks" + (f", {_ways(isa)} at a time ({isa})" if isa else ""))
     st, msg, length, hibit = _blocks_params(b)
     r, s, h = _load_state(b, st)
     p, left = b.var("p", msg), b.var("left", length)
     if isa:
-        _absorb_avx2(b, r, s, h, p, left, hibit)
+        _absorb_vec(b, isa, r, s, h, p, left, hibit)
     _absorb(b, r, s, h, p, left, b.let("hb", hibit.cast(U64)))
     _store_h(b, st, h)
     b.ret(Const(0, USIZE))
@@ -356,14 +371,14 @@ def blocks_core(isa=None) -> Function:
 
 def oneshot_core(isa=None) -> Function:
     b = Builder(f"{ONESHOT}_{isa or 'scalar'}", USIZE, isa=isa, ct=True, secret=("msg", "key"),
-                noinline=True, doc="Poly1305 one-shot" + (f", four blocks at a time ({isa})" if isa else ""))
+                noinline=True, doc="Poly1305 one-shot" + (f", {_ways(isa)} blocks at a time ({isa})" if isa else ""))
     out, msg, length, key = _oneshot_params(b)
     r = _key_r(b, key)
     s = _s(b, r)
     h = [b.var(f"h{i}", Const(0, U64)) for i in range(3)]
     p, left = b.var("p", msg), b.var("left", length)
     if isa:
-        _absorb_avx2(b, r, s, h, p, left, Const(1, U32))
+        _absorb_vec(b, isa, r, s, h, p, left, Const(1, U32))
     _absorb(b, r, s, h, p, left, Const(1, U64))
     _last(b, r, s, h, p, left)
     _tag(b, h, b.let("sk0", prim("load64", key + 16)), b.let("sk1", prim("load64", key + 24)), out)
@@ -372,11 +387,12 @@ def oneshot_core(isa=None) -> Function:
 
 
 def _dispatch(name, params, arch, secret) -> Function:
-    """name: the AVX2 core on a CPU that has it, else the scalar one (aarch64: scalar)."""
+    """name: the AVX2 core on a CPU that has it, else the scalar one (aarch64: NEON, the
+    baseline)."""
     b = Builder(name, USIZE, ct=True, secret=secret, doc=f"{name} of this CPU")
     ps = list(params(b))
     if arch != "x86_64":
-        b.ret(Call(f"{name}_scalar", ps, USIZE))
+        b.ret(Call(f"{name}_neon", ps, USIZE))
         return b.build()
     f = b.build()
     f.ifunc = [(prim("cpu_avx2"), f"{name}_avx2"), (None, f"{name}_scalar")]
@@ -414,7 +430,7 @@ def one_shot() -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    vec = ("avx2",) if arch == "x86_64" else ()
+    vec = ("avx2",) if arch == "x86_64" else ("neon",)
     for core in (blocks_core, oneshot_core):
         mod.functions += [core()] + [core(i) for i in vec]
     mod.functions += [_dispatch(BLOCKS, _blocks_params, arch, ("st", "msg")),

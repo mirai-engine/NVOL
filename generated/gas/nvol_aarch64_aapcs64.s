@@ -24025,6 +24025,814 @@ L.nvol_poly1305_blocks_core_scalar:
 .cfi_endproc
 .size nvol_poly1305_blocks_core_scalar, .-nvol_poly1305_blocks_core_scalar
 
+.globl nvol_poly1305_blocks_core_neon
+.type nvol_poly1305_blocks_core_neon, %function
+.hidden nvol_poly1305_blocks_core_neon
+nvol_poly1305_blocks_core_neon:
+L.nvol_poly1305_blocks_core_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-176]!
+.cfi_def_cfa_offset 176
+.cfi_offset 19, -176
+.cfi_offset 20, -168
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -160
+.cfi_offset 22, -152
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -144
+.cfi_offset 24, -136
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -128
+.cfi_offset 26, -120
+    str d8, [sp, #64]
+.cfi_offset 72, -112
+    str d9, [sp, #72]
+.cfi_offset 73, -104
+    str d10, [sp, #80]
+.cfi_offset 74, -96
+    str d11, [sp, #88]
+.cfi_offset 75, -88
+    str d12, [sp, #96]
+.cfi_offset 76, -80
+    str d13, [sp, #104]
+.cfi_offset 77, -72
+    str d14, [sp, #112]
+.cfi_offset 78, -64
+    str d15, [sp, #120]
+.cfi_offset 79, -56
+    mov w3, w3
+    ldr x9, [x0]
+    ldr x10, [x0, #8]
+    ldr x11, [x0, #16]
+    ldr x12, [x0, #24]
+    ldr x13, [x0, #32]
+    ldr x14, [x0, #40]
+    movz w15, #20
+    mul x15, x10, x15
+    movz w4, #20
+    mul x4, x11, x4
+    cmp x2, #128
+    b.lo .Lnvol_poly1305_blocks_core_neon.L2
+    mov x5, x9
+    mov x6, x10
+    mov x7, x11
+    mul x8, x5, x9
+    umulh x16, x5, x9
+    mul x17, x6, x4
+    umulh x19, x6, x4
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x7, x15
+    umulh x19, x7, x15
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x5, x10
+    umulh x19, x5, x10
+    mul x20, x6, x9
+    umulh x21, x6, x9
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x4
+    umulh x21, x7, x4
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x11
+    umulh x21, x5, x11
+    mul x22, x6, x10
+    umulh x23, x6, x10
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x9
+    umulh x23, x7, x9
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    lsr x22, x8, #44
+    lsl x16, x16, #20
+    orr x16, x22, x16
+    and x5, x8, #17592186044415
+    add x8, x17, x16
+    and x22, x17, x16
+    orr x23, x17, x16
+    movn x24, #0
+    eor x24, x8, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x19, x19, x22
+    mov x17, x8
+    lsr x8, x17, #44
+    lsl x19, x19, #20
+    orr x16, x8, x19
+    and x6, x17, #17592186044415
+    add x8, x20, x16
+    and x17, x20, x16
+    orr x19, x20, x16
+    movn x22, #0
+    eor x22, x8, x22
+    and x19, x19, x22
+    orr x17, x17, x19
+    lsr x17, x17, #63
+    add x21, x21, x17
+    mov x20, x8
+    lsr x8, x20, #42
+    lsl x17, x21, #22
+    orr x16, x8, x17
+    and x7, x20, #4398046511103
+    movz w8, #5
+    mul x8, x16, x8
+    add x5, x5, x8
+    lsr x16, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x16
+    lsr x8, x10, #34
+    lsl x16, x11, #10
+    add x8, x8, x16
+    and x16, x9, #67108863
+    lsr x17, x9, #26
+    lsl x19, x10, #18
+    orr x17, x17, x19
+    and x17, x17, #67108863
+    lsr x19, x10, #8
+    and x19, x19, #67108863
+    and x20, x8, #67108863
+    lsr x8, x8, #26
+    lsr x21, x6, #34
+    lsl x7, x7, #10
+    add x7, x21, x7
+    and x21, x5, #67108863
+    lsr x5, x5, #26
+    lsl x22, x6, #18
+    orr x5, x5, x22
+    and x5, x5, #67108863
+    lsr x6, x6, #8
+    and x6, x6, #67108863
+    and x22, x7, #67108863
+    lsr x7, x7, #26
+    dup v0.4s, w21
+    dup v1.4s, w5
+    dup v2.4s, w6
+    dup v3.4s, w22
+    dup v4.4s, w7
+    dup v5.4s, w21
+    dup v6.4s, w16
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w5
+    dup v7.4s, w17
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w6
+    dup v16.4s, w19
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w22
+    dup v17.4s, w20
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w7
+    dup v18.4s, w8
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #128]
+    ldr q17, [sp, #128]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #144]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #160]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w5, wzr, #67108863
+    fmov d26, x5
+    orr w5, wzr, #67108863
+    mov v26.d[1], x5
+    movn w5, #0
+    fmov d27, x5
+    movz w5, #0
+    mov v27.d[1], x5
+    lsl w5, w3, #24
+    dup v28.4s, w5
+    and v28.16b, v28.16b, v26.16b
+    lsr x5, x13, #34
+    lsl x14, x14, #10
+    add x14, x5, x14
+    and x5, x12, #67108863
+    lsr x12, x12, #26
+    lsl x6, x13, #18
+    orr x12, x12, x6
+    and x12, x12, #67108863
+    lsr x13, x13, #8
+    and x13, x13, #67108863
+    and x6, x14, #67108863
+    lsr x14, x14, #26
+    dup v29.4s, w5
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w12
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w13
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w6
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w14
+    and v27.16b, v10.16b, v27.16b
+    cmp x2, #64
+    b.lo .Lnvol_poly1305_blocks_core_neon.L5
+    nop
+.Lnvol_poly1305_blocks_core_neon.L4:
+    ldr q10, [x1]
+    ldr q11, [x1, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    cmp x2, #64
+    b.hs .Lnvol_poly1305_blocks_core_neon.L4
+.Lnvol_poly1305_blocks_core_neon.L5:
+    ldr q0, [x1]
+    ldr q1, [x1, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #160]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #144]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #160]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #128]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x12, v4.d[0]
+    umov x13, v4.d[1]
+    add x12, x12, x13
+    umov x13, v0.d[0]
+    umov x14, v0.d[1]
+    add x13, x13, x14
+    umov x14, v1.d[0]
+    umov x5, v1.d[1]
+    add x14, x14, x5
+    umov x5, v2.d[0]
+    umov x6, v2.d[1]
+    add x5, x5, x6
+    umov x6, v3.d[0]
+    umov x7, v3.d[1]
+    add x6, x6, x7
+    lsr x7, x12, #26
+    and x12, x12, #67108863
+    add x13, x13, x7
+    lsr x7, x13, #26
+    and x13, x13, #67108863
+    add x14, x14, x7
+    lsr x7, x14, #26
+    and x14, x14, #67108863
+    add x5, x5, x7
+    lsr x7, x5, #26
+    and x5, x5, #67108863
+    add x6, x6, x7
+    lsr x7, x6, #26
+    and x6, x6, #67108863
+    movz w8, #5
+    mul x8, x7, x8
+    add x12, x12, x8
+    lsr x7, x12, #26
+    and x12, x12, #67108863
+    add x13, x13, x7
+    lsl x13, x13, #26
+    add x12, x12, x13
+    lsr x13, x12, #44
+    lsl x14, x14, #8
+    add x13, x13, x14
+    lsl x14, x5, #34
+    add x14, x13, x14
+    and x12, x12, #17592186044415
+    and x13, x14, #17592186044415
+    lsr x14, x14, #44
+    lsl x5, x6, #16
+    add x14, x14, x5
+.Lnvol_poly1305_blocks_core_neon.L2:
+    cmp x2, #16
+    b.lo .Lnvol_poly1305_blocks_core_neon.L7
+    nop
+.Lnvol_poly1305_blocks_core_neon.L6:
+    ldr x5, [x1]
+    ldr x6, [x1, #8]
+    and x7, x5, #17592186044415
+    add x12, x12, x7
+    lsr x5, x5, #44
+    lsl x7, x6, #20
+    orr x5, x5, x7
+    and x5, x5, #17592186044415
+    add x13, x13, x5
+    lsr x5, x6, #24
+    and x5, x5, #4398046511103
+    lsl x6, x3, #40
+    orr x5, x5, x6
+    add x14, x14, x5
+    mul x5, x12, x9
+    umulh x6, x12, x9
+    mul x7, x13, x4
+    umulh x8, x13, x4
+    add x16, x5, x7
+    add x8, x6, x8
+    and x17, x5, x7
+    orr x7, x5, x7
+    movn x19, #0
+    eor x19, x16, x19
+    and x7, x7, x19
+    orr x7, x17, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x16
+    mul x7, x14, x15
+    umulh x8, x14, x15
+    add x16, x5, x7
+    add x8, x6, x8
+    and x17, x5, x7
+    orr x7, x5, x7
+    movn x19, #0
+    eor x19, x16, x19
+    and x7, x7, x19
+    orr x7, x17, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x16
+    mul x7, x12, x10
+    umulh x8, x12, x10
+    mul x16, x13, x9
+    umulh x17, x13, x9
+    add x19, x7, x16
+    add x17, x8, x17
+    and x20, x7, x16
+    orr x16, x7, x16
+    movn x21, #0
+    eor x21, x19, x21
+    and x16, x16, x21
+    orr x16, x20, x16
+    lsr x16, x16, #63
+    add x8, x17, x16
+    mov x7, x19
+    mul x16, x14, x4
+    umulh x17, x14, x4
+    add x19, x7, x16
+    add x17, x8, x17
+    and x20, x7, x16
+    orr x16, x7, x16
+    movn x21, #0
+    eor x21, x19, x21
+    and x16, x16, x21
+    orr x16, x20, x16
+    lsr x16, x16, #63
+    add x8, x17, x16
+    mov x7, x19
+    mul x16, x12, x11
+    umulh x17, x12, x11
+    mul x19, x13, x10
+    umulh x20, x13, x10
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    mul x19, x14, x9
+    umulh x20, x14, x9
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    lsr x19, x5, #44
+    lsl x6, x6, #20
+    orr x6, x19, x6
+    and x12, x5, #17592186044415
+    add x5, x7, x6
+    and x19, x7, x6
+    orr x20, x7, x6
+    movn x21, #0
+    eor x21, x5, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x8, x8, x19
+    mov x7, x5
+    lsr x5, x7, #44
+    lsl x8, x8, #20
+    orr x6, x5, x8
+    and x13, x7, #17592186044415
+    add x5, x16, x6
+    and x7, x16, x6
+    orr x8, x16, x6
+    movn x19, #0
+    eor x19, x5, x19
+    and x8, x8, x19
+    orr x7, x7, x8
+    lsr x7, x7, #63
+    add x17, x17, x7
+    mov x16, x5
+    lsr x5, x16, #42
+    lsl x7, x17, #22
+    orr x6, x5, x7
+    and x14, x16, #4398046511103
+    movz w5, #5
+    mul x5, x6, x5
+    add x12, x12, x5
+    lsr x6, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x6
+    add x1, x1, #16
+    sub x2, x2, #16
+    cmp x2, #16
+    b.hs .Lnvol_poly1305_blocks_core_neon.L6
+.Lnvol_poly1305_blocks_core_neon.L7:
+    str x12, [x0, #24]
+    str x13, [x0, #32]
+    str x14, [x0, #40]
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldr d8, [sp, #64]
+.cfi_restore 72
+    ldr d9, [sp, #72]
+.cfi_restore 73
+    ldr d10, [sp, #80]
+.cfi_restore 74
+    ldr d11, [sp, #88]
+.cfi_restore 75
+    ldr d12, [sp, #96]
+.cfi_restore 76
+    ldr d13, [sp, #104]
+.cfi_restore 77
+    ldr d14, [sp, #112]
+.cfi_restore 78
+    ldr d15, [sp, #120]
+.cfi_restore 79
+    ldp x19, x20, [sp], #176
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_poly1305_blocks_core_neon, .-nvol_poly1305_blocks_core_neon
+
+    nop
+    nop
+    nop
 .globl nvol_poly1305_core_scalar
 .type nvol_poly1305_core_scalar, %function
 .hidden nvol_poly1305_core_scalar
@@ -24467,13 +25275,1076 @@ L.nvol_poly1305_core_scalar:
 .cfi_endproc
 .size nvol_poly1305_core_scalar, .-nvol_poly1305_core_scalar
 
+.globl nvol_poly1305_core_neon
+.type nvol_poly1305_core_neon, %function
+.hidden nvol_poly1305_core_neon
+nvol_poly1305_core_neon:
+L.nvol_poly1305_core_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-176]!
+.cfi_def_cfa_offset 176
+.cfi_offset 19, -176
+.cfi_offset 20, -168
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -160
+.cfi_offset 22, -152
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -144
+.cfi_offset 24, -136
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -128
+.cfi_offset 26, -120
+    str d8, [sp, #64]
+.cfi_offset 72, -112
+    str d9, [sp, #72]
+.cfi_offset 73, -104
+    str d10, [sp, #80]
+.cfi_offset 74, -96
+    str d11, [sp, #88]
+.cfi_offset 75, -88
+    str d12, [sp, #96]
+.cfi_offset 76, -80
+    str d13, [sp, #104]
+.cfi_offset 77, -72
+    str d14, [sp, #112]
+.cfi_offset 78, -64
+    str d15, [sp, #120]
+.cfi_offset 79, -56
+    ldr x9, [x3]
+    ldr x10, [x3, #8]
+    movz x11, #65535
+    movk x11, #4095, lsl #16
+    movk x11, #4092, lsl #32
+    and x11, x9, x11
+    lsr x9, x9, #44
+    lsl x12, x10, #20
+    orr x9, x9, x12
+    movz x12, #65535
+    movk x12, #65472, lsl #16
+    movk x12, #4095, lsl #32
+    and x9, x9, x12
+    lsr x10, x10, #24
+    movz x12, #64527
+    movk x12, #65535, lsl #16
+    movk x12, #15, lsl #32
+    and x10, x10, x12
+    movz w12, #20
+    mul x12, x9, x12
+    movz w13, #20
+    mul x13, x10, x13
+    movz w14, #0
+    movz w15, #0
+    movz w4, #0
+    cmp x2, #128
+    b.lo .Lnvol_poly1305_core_neon.L2
+    mov x5, x11
+    mov x6, x9
+    mov x7, x10
+    mul x8, x5, x11
+    umulh x16, x5, x11
+    mul x17, x6, x13
+    umulh x19, x6, x13
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x7, x12
+    umulh x19, x7, x12
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x5, x9
+    umulh x19, x5, x9
+    mul x20, x6, x11
+    umulh x21, x6, x11
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x13
+    umulh x21, x7, x13
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x10
+    umulh x21, x5, x10
+    mul x22, x6, x9
+    umulh x23, x6, x9
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x11
+    umulh x23, x7, x11
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    lsr x22, x8, #44
+    lsl x16, x16, #20
+    orr x16, x22, x16
+    and x5, x8, #17592186044415
+    add x8, x17, x16
+    and x22, x17, x16
+    orr x23, x17, x16
+    movn x24, #0
+    eor x24, x8, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x19, x19, x22
+    mov x17, x8
+    lsr x8, x17, #44
+    lsl x19, x19, #20
+    orr x16, x8, x19
+    and x6, x17, #17592186044415
+    add x8, x20, x16
+    and x17, x20, x16
+    orr x19, x20, x16
+    movn x22, #0
+    eor x22, x8, x22
+    and x19, x19, x22
+    orr x17, x17, x19
+    lsr x17, x17, #63
+    add x21, x21, x17
+    mov x20, x8
+    lsr x8, x20, #42
+    lsl x17, x21, #22
+    orr x16, x8, x17
+    and x7, x20, #4398046511103
+    movz w8, #5
+    mul x8, x16, x8
+    add x5, x5, x8
+    lsr x16, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x16
+    lsr x8, x9, #34
+    lsl x16, x10, #10
+    add x8, x8, x16
+    and x16, x11, #67108863
+    lsr x17, x11, #26
+    lsl x19, x9, #18
+    orr x17, x17, x19
+    and x17, x17, #67108863
+    lsr x19, x9, #8
+    and x19, x19, #67108863
+    and x20, x8, #67108863
+    lsr x8, x8, #26
+    lsr x21, x6, #34
+    lsl x7, x7, #10
+    add x7, x21, x7
+    and x21, x5, #67108863
+    lsr x5, x5, #26
+    lsl x22, x6, #18
+    orr x5, x5, x22
+    and x5, x5, #67108863
+    lsr x6, x6, #8
+    and x6, x6, #67108863
+    and x22, x7, #67108863
+    lsr x7, x7, #26
+    dup v0.4s, w21
+    dup v1.4s, w5
+    dup v2.4s, w6
+    dup v3.4s, w22
+    dup v4.4s, w7
+    dup v5.4s, w21
+    dup v6.4s, w16
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w5
+    dup v7.4s, w17
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w6
+    dup v16.4s, w19
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w22
+    dup v17.4s, w20
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w7
+    dup v18.4s, w8
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #128]
+    ldr q17, [sp, #128]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #144]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #160]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w5, wzr, #67108863
+    fmov d26, x5
+    orr w5, wzr, #67108863
+    mov v26.d[1], x5
+    movn w5, #0
+    fmov d27, x5
+    movz w5, #0
+    mov v27.d[1], x5
+    orr w5, wzr, #1
+    lsl w5, w5, #24
+    dup v28.4s, w5
+    and v28.16b, v28.16b, v26.16b
+    lsr x5, x15, #34
+    lsl x4, x4, #10
+    add x4, x5, x4
+    and x5, x14, #67108863
+    lsr x14, x14, #26
+    lsl x6, x15, #18
+    orr x14, x14, x6
+    and x14, x14, #67108863
+    lsr x15, x15, #8
+    and x15, x15, #67108863
+    and x6, x4, #67108863
+    lsr x4, x4, #26
+    dup v29.4s, w5
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w14
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w15
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w6
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w4
+    and v27.16b, v10.16b, v27.16b
+    cmp x2, #64
+    b.lo .Lnvol_poly1305_core_neon.L5
+.Lnvol_poly1305_core_neon.L4:
+    ldr q10, [x1]
+    ldr q11, [x1, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    cmp x2, #64
+    b.hs .Lnvol_poly1305_core_neon.L4
+.Lnvol_poly1305_core_neon.L5:
+    ldr q0, [x1]
+    ldr q1, [x1, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #160]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #144]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #160]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #128]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x14, v4.d[0]
+    umov x15, v4.d[1]
+    add x14, x14, x15
+    umov x15, v0.d[0]
+    umov x4, v0.d[1]
+    add x15, x15, x4
+    umov x4, v1.d[0]
+    umov x5, v1.d[1]
+    add x4, x4, x5
+    umov x5, v2.d[0]
+    umov x6, v2.d[1]
+    add x5, x5, x6
+    umov x6, v3.d[0]
+    umov x7, v3.d[1]
+    add x6, x6, x7
+    lsr x7, x14, #26
+    and x14, x14, #67108863
+    add x15, x15, x7
+    lsr x7, x15, #26
+    and x15, x15, #67108863
+    add x4, x4, x7
+    lsr x7, x4, #26
+    and x4, x4, #67108863
+    add x5, x5, x7
+    lsr x7, x5, #26
+    and x5, x5, #67108863
+    add x6, x6, x7
+    lsr x7, x6, #26
+    and x6, x6, #67108863
+    movz w8, #5
+    mul x8, x7, x8
+    add x14, x14, x8
+    lsr x7, x14, #26
+    and x14, x14, #67108863
+    add x15, x15, x7
+    lsl x15, x15, #26
+    add x14, x14, x15
+    lsr x15, x14, #44
+    lsl x4, x4, #8
+    add x15, x15, x4
+    lsl x4, x5, #34
+    add x4, x15, x4
+    and x14, x14, #17592186044415
+    and x15, x4, #17592186044415
+    lsr x4, x4, #44
+    lsl x5, x6, #16
+    add x4, x4, x5
+.Lnvol_poly1305_core_neon.L2:
+    cmp x2, #16
+    b.lo .Lnvol_poly1305_core_neon.L7
+    nop
+.Lnvol_poly1305_core_neon.L6:
+    ldr x5, [x1]
+    ldr x6, [x1, #8]
+    and x7, x5, #17592186044415
+    add x14, x14, x7
+    lsr x5, x5, #44
+    lsl x7, x6, #20
+    orr x5, x5, x7
+    and x5, x5, #17592186044415
+    add x15, x15, x5
+    lsr x5, x6, #24
+    and x5, x5, #4398046511103
+    orr w6, wzr, #1
+    lsl x6, x6, #40
+    orr x5, x5, x6
+    add x4, x4, x5
+    mul x5, x14, x11
+    umulh x6, x14, x11
+    mul x7, x15, x13
+    umulh x8, x15, x13
+    add x16, x5, x7
+    add x8, x6, x8
+    and x17, x5, x7
+    orr x7, x5, x7
+    movn x19, #0
+    eor x19, x16, x19
+    and x7, x7, x19
+    orr x7, x17, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x16
+    mul x7, x4, x12
+    umulh x8, x4, x12
+    add x16, x5, x7
+    add x8, x6, x8
+    and x17, x5, x7
+    orr x7, x5, x7
+    movn x19, #0
+    eor x19, x16, x19
+    and x7, x7, x19
+    orr x7, x17, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x16
+    mul x7, x14, x9
+    umulh x8, x14, x9
+    mul x16, x15, x11
+    umulh x17, x15, x11
+    add x19, x7, x16
+    add x17, x8, x17
+    and x20, x7, x16
+    orr x16, x7, x16
+    movn x21, #0
+    eor x21, x19, x21
+    and x16, x16, x21
+    orr x16, x20, x16
+    lsr x16, x16, #63
+    add x8, x17, x16
+    mov x7, x19
+    mul x16, x4, x13
+    umulh x17, x4, x13
+    add x19, x7, x16
+    add x17, x8, x17
+    and x20, x7, x16
+    orr x16, x7, x16
+    movn x21, #0
+    eor x21, x19, x21
+    and x16, x16, x21
+    orr x16, x20, x16
+    lsr x16, x16, #63
+    add x8, x17, x16
+    mov x7, x19
+    mul x16, x14, x10
+    umulh x17, x14, x10
+    mul x19, x15, x9
+    umulh x20, x15, x9
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    mul x19, x4, x11
+    umulh x20, x4, x11
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    lsr x19, x5, #44
+    lsl x6, x6, #20
+    orr x6, x19, x6
+    and x14, x5, #17592186044415
+    add x5, x7, x6
+    and x19, x7, x6
+    orr x20, x7, x6
+    movn x21, #0
+    eor x21, x5, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x8, x8, x19
+    mov x7, x5
+    lsr x5, x7, #44
+    lsl x8, x8, #20
+    orr x6, x5, x8
+    and x15, x7, #17592186044415
+    add x5, x16, x6
+    and x7, x16, x6
+    orr x8, x16, x6
+    movn x19, #0
+    eor x19, x5, x19
+    and x8, x8, x19
+    orr x7, x7, x8
+    lsr x7, x7, #63
+    add x17, x17, x7
+    mov x16, x5
+    lsr x5, x16, #42
+    lsl x7, x17, #22
+    orr x6, x5, x7
+    and x4, x16, #4398046511103
+    movz w5, #5
+    mul x5, x6, x5
+    add x14, x14, x5
+    lsr x6, x14, #44
+    and x14, x14, #17592186044415
+    add x15, x15, x6
+    add x1, x1, #16
+    sub x2, x2, #16
+    cmp x2, #16
+    b.hs .Lnvol_poly1305_core_neon.L6
+.Lnvol_poly1305_core_neon.L7:
+    cmp x2, #0
+    b.ls .Lnvol_poly1305_core_neon.L8
+    movz w5, #0
+    movz w6, #0
+    movz w7, #0
+    cmp x7, x2
+    b.hs .Lnvol_poly1305_core_neon.L11
+    nop
+    nop
+.Lnvol_poly1305_core_neon.L10:
+    ldrb w8, [x1, x7]
+    cmp x7, #8
+    b.hs .Lnvol_poly1305_core_neon.L12
+    lsl x16, x7, #3
+    lsl x8, x8, x16
+    orr x5, x5, x8
+    b .Lnvol_poly1305_core_neon.L13
+.Lnvol_poly1305_core_neon.L12:
+    sub x16, x7, #8
+    lsl x16, x16, #3
+    lsl x8, x8, x16
+    orr x6, x6, x8
+.Lnvol_poly1305_core_neon.L13:
+    add x7, x7, #1
+    cmp x7, x2
+    b.lo .Lnvol_poly1305_core_neon.L10
+.Lnvol_poly1305_core_neon.L11:
+    cmp x2, #8
+    b.hs .Lnvol_poly1305_core_neon.L14
+    orr w1, wzr, #1
+    lsl x2, x2, #3
+    lsl x1, x1, x2
+    orr x5, x5, x1
+    b .Lnvol_poly1305_core_neon.L15
+.Lnvol_poly1305_core_neon.L14:
+    orr w1, wzr, #1
+    sub x2, x2, #8
+    lsl x2, x2, #3
+    lsl x1, x1, x2
+    orr x6, x6, x1
+.Lnvol_poly1305_core_neon.L15:
+    and x1, x5, #17592186044415
+    add x14, x14, x1
+    lsr x1, x5, #44
+    lsl x2, x6, #20
+    orr x1, x1, x2
+    and x1, x1, #17592186044415
+    add x15, x15, x1
+    lsr x1, x6, #24
+    and x1, x1, #4398046511103
+    movz w2, #0
+    lsl x2, x2, #40
+    orr x1, x1, x2
+    add x4, x4, x1
+    mul x1, x14, x11
+    umulh x2, x14, x11
+    mul x5, x15, x13
+    umulh x6, x15, x13
+    add x7, x1, x5
+    add x6, x2, x6
+    and x8, x1, x5
+    orr x5, x1, x5
+    movn x16, #0
+    eor x16, x7, x16
+    and x5, x5, x16
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x2, x6, x5
+    mov x1, x7
+    mul x5, x4, x12
+    umulh x12, x4, x12
+    add x6, x1, x5
+    add x12, x2, x12
+    and x7, x1, x5
+    orr x5, x1, x5
+    movn x8, #0
+    eor x8, x6, x8
+    and x5, x5, x8
+    orr x5, x7, x5
+    lsr x5, x5, #63
+    add x2, x12, x5
+    mov x1, x6
+    mul x12, x14, x9
+    umulh x5, x14, x9
+    mul x6, x15, x11
+    umulh x7, x15, x11
+    add x8, x12, x6
+    add x7, x5, x7
+    and x16, x12, x6
+    orr x6, x12, x6
+    movn x17, #0
+    eor x17, x8, x17
+    and x6, x6, x17
+    orr x6, x16, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x12, x8
+    mul x6, x4, x13
+    umulh x13, x4, x13
+    add x7, x12, x6
+    add x13, x5, x13
+    and x8, x12, x6
+    orr x6, x12, x6
+    movn x16, #0
+    eor x16, x7, x16
+    and x6, x6, x16
+    orr x6, x8, x6
+    lsr x6, x6, #63
+    add x5, x13, x6
+    mov x12, x7
+    mul x13, x14, x10
+    umulh x10, x14, x10
+    mul x6, x15, x9
+    umulh x9, x15, x9
+    add x7, x13, x6
+    add x9, x10, x9
+    and x8, x13, x6
+    orr x6, x13, x6
+    movn x16, #0
+    eor x16, x7, x16
+    and x6, x6, x16
+    orr x6, x8, x6
+    lsr x6, x6, #63
+    add x10, x9, x6
+    mov x13, x7
+    mul x9, x4, x11
+    umulh x11, x4, x11
+    add x6, x13, x9
+    add x11, x10, x11
+    and x7, x13, x9
+    orr x9, x13, x9
+    movn x8, #0
+    eor x8, x6, x8
+    and x9, x9, x8
+    orr x9, x7, x9
+    lsr x9, x9, #63
+    add x10, x11, x9
+    mov x13, x6
+    lsr x9, x1, #44
+    lsl x11, x2, #20
+    orr x9, x9, x11
+    and x14, x1, #17592186044415
+    add x11, x12, x9
+    and x1, x12, x9
+    orr x2, x12, x9
+    movn x6, #0
+    eor x6, x11, x6
+    and x2, x2, x6
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x5, x5, x1
+    mov x12, x11
+    lsr x11, x12, #44
+    lsl x1, x5, #20
+    orr x9, x11, x1
+    and x15, x12, #17592186044415
+    add x11, x13, x9
+    and x12, x13, x9
+    orr x1, x13, x9
+    movn x2, #0
+    eor x2, x11, x2
+    and x1, x1, x2
+    orr x12, x12, x1
+    lsr x12, x12, #63
+    add x10, x10, x12
+    mov x13, x11
+    lsr x11, x13, #42
+    lsl x10, x10, #22
+    orr x9, x11, x10
+    and x4, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x14, x14, x10
+    lsr x9, x14, #44
+    and x14, x14, #17592186044415
+    add x15, x15, x9
+.Lnvol_poly1305_core_neon.L8:
+    ldr x9, [x3, #16]
+    ldr x10, [x3, #24]
+    lsr x11, x15, #44
+    and x15, x15, #17592186044415
+    add x4, x4, x11
+    lsr x11, x4, #42
+    and x4, x4, #4398046511103
+    movz w12, #5
+    mul x12, x11, x12
+    add x14, x14, x12
+    lsr x11, x14, #44
+    and x14, x14, #17592186044415
+    add x15, x15, x11
+    lsr x11, x15, #44
+    and x15, x15, #17592186044415
+    add x4, x4, x11
+    lsr x11, x4, #42
+    and x4, x4, #4398046511103
+    movz w12, #5
+    mul x12, x11, x12
+    add x14, x14, x12
+    lsr x11, x14, #44
+    and x14, x14, #17592186044415
+    add x15, x15, x11
+    lsr x11, x15, #44
+    and x15, x15, #17592186044415
+    add x4, x4, x11
+    add x11, x14, #5
+    lsr x12, x11, #44
+    add x12, x15, x12
+    lsr x13, x12, #44
+    add x13, x4, x13
+    orr x1, xzr, #4398046511104
+    sub x13, x13, x1
+    lsr x1, x13, #63
+    sub x1, x1, #1
+    movn x2, #0
+    eor x2, x1, x2
+    and x3, x14, x2
+    and x11, x11, #17592186044415
+    and x11, x11, x1
+    orr x14, x3, x11
+    and x11, x15, x2
+    and x12, x12, #17592186044415
+    and x12, x12, x1
+    orr x15, x11, x12
+    and x11, x4, x2
+    and x12, x13, x1
+    orr x4, x11, x12
+    lsl x11, x15, #44
+    orr x11, x14, x11
+    lsr x12, x15, #20
+    lsl x13, x4, #24
+    orr x12, x12, x13
+    add x13, x11, x9
+    add x10, x12, x10
+    and x12, x11, x9
+    orr x9, x11, x9
+    movn x11, #0
+    eor x11, x13, x11
+    and x9, x9, x11
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    str x13, [x0]
+    str x9, [x0, #8]
+    movz w0, #0
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldr d8, [sp, #64]
+.cfi_restore 72
+    ldr d9, [sp, #72]
+.cfi_restore 73
+    ldr d10, [sp, #80]
+.cfi_restore 74
+    ldr d11, [sp, #88]
+.cfi_restore 75
+    ldr d12, [sp, #96]
+.cfi_restore 76
+    ldr d13, [sp, #104]
+.cfi_restore 77
+    ldr d14, [sp, #112]
+.cfi_restore 78
+    ldr d15, [sp, #120]
+.cfi_restore 79
+    ldp x19, x20, [sp], #176
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_poly1305_core_neon, .-nvol_poly1305_core_neon
+
+    nop
+    nop
+    nop
 .globl nvol_poly1305_blocks_core
 .type nvol_poly1305_blocks_core, %function
 .hidden nvol_poly1305_blocks_core
 nvol_poly1305_blocks_core:
 L.nvol_poly1305_blocks_core:
 .cfi_startproc
-    b L.nvol_poly1305_blocks_core_scalar
+    b L.nvol_poly1305_blocks_core_neon
     ret
 .cfi_endproc
 .size nvol_poly1305_blocks_core, .-nvol_poly1305_blocks_core
@@ -24486,7 +26357,7 @@ L.nvol_poly1305_blocks_core:
 nvol_poly1305_core:
 L.nvol_poly1305_core:
 .cfi_startproc
-    b L.nvol_poly1305_core_scalar
+    b L.nvol_poly1305_core_neon
     ret
 .cfi_endproc
 .size nvol_poly1305_core, .-nvol_poly1305_core
@@ -24539,7 +26410,7 @@ nvol_poly1305_blocks:
 L.nvol_poly1305_blocks:
 .cfi_startproc
     mov w3, w3
-    b L.nvol_poly1305_blocks_core_scalar
+    b L.nvol_poly1305_blocks_core_neon
     ret
 .cfi_endproc
 .size nvol_poly1305_blocks, .-nvol_poly1305_blocks
@@ -24813,7 +26684,7 @@ L.nvol_poly1305_finish:
 nvol_poly1305:
 L.nvol_poly1305:
 .cfi_startproc
-    b L.nvol_poly1305_core_scalar
+    b L.nvol_poly1305_core_neon
     ret
 .cfi_endproc
 .size nvol_poly1305, .-nvol_poly1305
@@ -25879,13 +27750,1683 @@ L.nvol_chacha20_poly1305_ietf_encrypt_scalar:
 .size nvol_chacha20_poly1305_ietf_encrypt_scalar, .-nvol_chacha20_poly1305_ietf_encrypt_scalar
 
     nop
+.globl nvol_chacha20_poly1305_ietf_encrypt_neon
+.type nvol_chacha20_poly1305_ietf_encrypt_neon, %function
+.hidden nvol_chacha20_poly1305_ietf_encrypt_neon
+nvol_chacha20_poly1305_ietf_encrypt_neon:
+L.nvol_chacha20_poly1305_ietf_encrypt_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-256]!
+.cfi_def_cfa_offset 256
+.cfi_offset 29, -256
+.cfi_offset 30, -248
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -240
+.cfi_offset 20, -232
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -224
+.cfi_offset 22, -216
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -208
+.cfi_offset 24, -200
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -192
+.cfi_offset 26, -184
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -176
+.cfi_offset 28, -168
+    str d8, [sp, #96]
+.cfi_offset 72, -160
+    str d9, [sp, #104]
+.cfi_offset 73, -152
+    str d10, [sp, #112]
+.cfi_offset 74, -144
+    str d11, [sp, #120]
+.cfi_offset 75, -136
+    str d12, [sp, #128]
+.cfi_offset 76, -128
+    str d13, [sp, #136]
+.cfi_offset 77, -120
+    str d14, [sp, #144]
+.cfi_offset 78, -112
+    str d15, [sp, #152]
+.cfi_offset 79, -104
+    mov x19, x0
+    str x1, [sp, #160]
+    mov x21, x3
+    mov x22, x4
+    str x5, [sp, #176]
+    ldr w9, [x7]
+    ldr w10, [x7, #4]
+    ldr w11, [x7, #8]
+    ldr w12, [x7, #12]
+    ldr w13, [x7, #16]
+    ldr w14, [x7, #20]
+    ldr w15, [x7, #24]
+    ldr w0, [x7, #28]
+    ldr w1, [x6]
+    ldr w3, [x6, #4]
+    ldr w4, [x6, #8]
+    movz w5, #30821
+    movk w5, #24944, lsl #16
+    movz w8, #25710
+    movk w8, #13088, lsl #16
+    movz w17, #11570
+    movk w17, #31074, lsl #16
+    movz w24, #25972
+    movk w24, #27424, lsl #16
+    mov x25, x9
+    mov x26, x10
+    mov x27, x11
+    mov x28, x12
+    movz w20, #0
+    movz w23, #0
+    cmp x23, #20
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L3
+    nop
+    nop
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L2:
+    add w5, w5, w25
+    eor x20, x20, x5
+    ror w20, w20, #16
+    add w13, w13, w20
+    eor x25, x25, x13
+    ror w25, w25, #20
+    add w5, w5, w25
+    eor x20, x20, x5
+    ror w20, w20, #24
+    add w13, w13, w20
+    eor x25, x25, x13
+    ror w25, w25, #25
+    add w8, w8, w26
+    eor x1, x1, x8
+    ror w1, w1, #16
+    add w14, w14, w1
+    eor x26, x26, x14
+    ror w26, w26, #20
+    add w8, w8, w26
+    eor x1, x1, x8
+    ror w1, w1, #24
+    add w14, w14, w1
+    eor x26, x26, x14
+    ror w26, w26, #25
+    add w17, w17, w27
+    eor x3, x3, x17
+    ror w3, w3, #16
+    add w15, w15, w3
+    eor x27, x27, x15
+    ror w27, w27, #20
+    add w17, w17, w27
+    eor x3, x3, x17
+    ror w3, w3, #24
+    add w15, w15, w3
+    eor x27, x27, x15
+    ror w27, w27, #25
+    add w24, w24, w28
+    eor x4, x4, x24
+    ror w4, w4, #16
+    add w0, w0, w4
+    eor x28, x28, x0
+    ror w28, w28, #20
+    add w24, w24, w28
+    eor x4, x4, x24
+    ror w4, w4, #24
+    add w0, w0, w4
+    eor x28, x28, x0
+    ror w28, w28, #25
+    add w5, w5, w26
+    eor x4, x4, x5
+    ror w4, w4, #16
+    add w15, w15, w4
+    eor x26, x26, x15
+    ror w26, w26, #20
+    add w5, w5, w26
+    eor x4, x4, x5
+    ror w4, w4, #24
+    add w15, w15, w4
+    eor x26, x26, x15
+    ror w26, w26, #25
+    add w8, w8, w27
+    eor x20, x20, x8
+    ror w20, w20, #16
+    add w0, w0, w20
+    eor x27, x27, x0
+    ror w27, w27, #20
+    add w8, w8, w27
+    eor x20, x20, x8
+    ror w20, w20, #24
+    add w0, w0, w20
+    eor x27, x27, x0
+    ror w27, w27, #25
+    add w17, w17, w28
+    eor x1, x1, x17
+    ror w1, w1, #16
+    add w13, w13, w1
+    eor x28, x28, x13
+    ror w28, w28, #20
+    add w17, w17, w28
+    eor x1, x1, x17
+    ror w1, w1, #24
+    add w13, w13, w1
+    eor x28, x28, x13
+    ror w28, w28, #25
+    add w24, w24, w25
+    eor x3, x3, x24
+    ror w3, w3, #16
+    add w14, w14, w3
+    eor x25, x25, x14
+    ror w25, w25, #20
+    add w24, w24, w25
+    eor x3, x3, x24
+    ror w3, w3, #24
+    add w14, w14, w3
+    eor x25, x25, x14
+    ror w25, w25, #25
+    add x23, x23, #2
+    cmp x23, #20
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L2
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L3:
+    movz w13, #30821
+    movk w13, #24944, lsl #16
+    add w13, w5, w13
+    movz w14, #25710
+    movk w14, #13088, lsl #16
+    add w14, w8, w14
+    movz w15, #11570
+    movk w15, #31074, lsl #16
+    add w15, w17, w15
+    movz w0, #25972
+    movk w0, #27424, lsl #16
+    add w0, w24, w0
+    add w9, w25, w9
+    add w10, w26, w10
+    add w11, w27, w11
+    add w12, w28, w12
+    lsl x14, x14, #32
+    orr x13, x13, x14
+    lsl x14, x0, #32
+    orr x14, x15, x14
+    movz x15, #65535
+    movk x15, #4095, lsl #16
+    movk x15, #4092, lsl #32
+    and x20, x13, x15
+    lsr x13, x13, #44
+    lsl x15, x14, #20
+    orr x13, x13, x15
+    movz x15, #65535
+    movk x15, #65472, lsl #16
+    movk x15, #4095, lsl #32
+    and x23, x13, x15
+    lsr x13, x14, #24
+    movz x14, #64527
+    movk x14, #65535, lsl #16
+    movk x14, #15, lsl #32
+    and x24, x13, x14
+    lsl x10, x10, #32
+    orr x25, x9, x10
+    lsl x9, x12, #32
+    orr x26, x11, x9
+    orr w5, wzr, #1
+    movz w9, #276
+    mov x0, x19
+    mov x1, x2
+    mov x2, x21
+    mov x3, x7
+    mov x4, x6
+    mov x6, x9
+    bl L.nvol_chacha_core_neon
+    str x0, [sp, #192]
+    movz w9, #20
+    mul x9, x23, x9
+    movz w10, #20
+    mul x10, x24, x10
+    movz w11, #0
+    movz w12, #0
+    movz w13, #0
+    ldr x14, [sp, #176]
+    cmp x14, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L6
+    nop
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L5:
+    ldr x15, [x22]
+    ldr x1, [x22, #8]
+    and x2, x15, #17592186044415
+    add x11, x11, x2
+    lsr x15, x15, #44
+    lsl x2, x1, #20
+    orr x15, x15, x2
+    and x15, x15, #17592186044415
+    add x12, x12, x15
+    lsr x15, x1, #24
+    and x15, x15, #4398046511103
+    orr w1, wzr, #1
+    lsl x1, x1, #40
+    orr x15, x15, x1
+    add x13, x13, x15
+    mul x15, x11, x20
+    umulh x1, x11, x20
+    mul x2, x12, x10
+    umulh x3, x12, x10
+    add x4, x15, x2
+    add x3, x1, x3
+    and x5, x15, x2
+    orr x2, x15, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x15, x4
+    mul x2, x13, x9
+    umulh x3, x13, x9
+    add x4, x15, x2
+    add x3, x1, x3
+    and x5, x15, x2
+    orr x2, x15, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x15, x4
+    mul x2, x11, x23
+    umulh x3, x11, x23
+    mul x4, x12, x20
+    umulh x5, x12, x20
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x13, x10
+    umulh x5, x13, x10
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x11, x24
+    umulh x5, x11, x24
+    mul x6, x12, x23
+    umulh x7, x12, x23
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x27, #0
+    eor x27, x8, x27
+    and x6, x6, x27
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    mul x6, x13, x20
+    umulh x7, x13, x20
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x27, #0
+    eor x27, x8, x27
+    and x6, x6, x27
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    lsr x6, x15, #44
+    lsl x1, x1, #20
+    orr x1, x6, x1
+    and x11, x15, #17592186044415
+    add x15, x2, x1
+    and x6, x2, x1
+    orr x7, x2, x1
+    movn x8, #0
+    eor x8, x15, x8
+    and x7, x7, x8
+    orr x6, x6, x7
+    lsr x6, x6, #63
+    add x3, x3, x6
+    mov x2, x15
+    lsr x15, x2, #44
+    lsl x3, x3, #20
+    orr x1, x15, x3
+    and x12, x2, #17592186044415
+    add x15, x4, x1
+    and x2, x4, x1
+    orr x3, x4, x1
+    movn x6, #0
+    eor x6, x15, x6
+    and x3, x3, x6
+    orr x2, x2, x3
+    lsr x2, x2, #63
+    add x5, x5, x2
+    mov x4, x15
+    lsr x15, x4, #42
+    lsl x2, x5, #22
+    orr x1, x15, x2
+    and x13, x4, #4398046511103
+    movz w15, #5
+    mul x15, x1, x15
+    add x11, x11, x15
+    lsr x1, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x1
+    add x22, x22, #16
+    sub x14, x14, #16
+    cmp x14, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L5
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L6:
+    cmp x14, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L7
+    movz w15, #0
+    movz w1, #0
+    movz w2, #0
+    cmp x2, x14
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L10
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L9:
+    ldrb w3, [x22, x2]
+    cmp x2, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L11
+    lsl x4, x2, #3
+    lsl x3, x3, x4
+    orr x15, x15, x3
+    b .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L12
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L11:
+    sub x4, x2, #8
+    lsl x4, x4, #3
+    lsl x3, x3, x4
+    orr x1, x1, x3
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L12:
+    add x2, x2, #1
+    cmp x2, x14
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L9
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L10:
+    and x14, x15, #17592186044415
+    add x11, x11, x14
+    lsr x14, x15, #44
+    lsl x15, x1, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x1, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x1, x12, x10
+    umulh x2, x12, x10
+    add x3, x14, x1
+    add x2, x15, x2
+    and x4, x14, x1
+    orr x1, x14, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x15, x2, x1
+    mov x14, x3
+    mul x1, x13, x9
+    umulh x2, x13, x9
+    add x3, x14, x1
+    add x2, x15, x2
+    and x4, x14, x1
+    orr x1, x14, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x15, x2, x1
+    mov x14, x3
+    mul x1, x11, x23
+    umulh x2, x11, x23
+    mul x3, x12, x20
+    umulh x4, x12, x20
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x13, x10
+    umulh x4, x13, x10
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x11, x24
+    umulh x4, x11, x24
+    mul x5, x12, x23
+    umulh x6, x12, x23
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x13, x20
+    umulh x6, x13, x20
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    lsr x5, x14, #44
+    lsl x15, x15, #20
+    orr x15, x5, x15
+    and x11, x14, #17592186044415
+    add x14, x1, x15
+    and x5, x1, x15
+    orr x6, x1, x15
+    movn x7, #0
+    eor x7, x14, x7
+    and x6, x6, x7
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x2, x2, x5
+    mov x1, x14
+    lsr x14, x1, #44
+    lsl x2, x2, #20
+    orr x15, x14, x2
+    and x12, x1, #17592186044415
+    add x14, x3, x15
+    and x1, x3, x15
+    orr x2, x3, x15
+    movn x5, #0
+    eor x5, x14, x5
+    and x2, x2, x5
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x4, x4, x1
+    mov x3, x14
+    lsr x14, x3, #42
+    lsl x1, x4, #22
+    orr x15, x14, x1
+    and x13, x3, #4398046511103
+    movz w14, #5
+    mul x14, x15, x14
+    add x11, x11, x14
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L7:
+    mov x14, x21
+    cmp x14, #128
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L13
+    mov x15, x20
+    mov x1, x23
+    mov x2, x24
+    mul x3, x15, x20
+    umulh x4, x15, x20
+    mul x5, x1, x10
+    umulh x6, x1, x10
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x2, x9
+    umulh x6, x2, x9
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x15, x23
+    umulh x6, x15, x23
+    mul x7, x1, x20
+    umulh x8, x1, x20
+    add x17, x5, x7
+    add x8, x6, x8
+    and x22, x5, x7
+    orr x7, x5, x7
+    movn x27, #0
+    eor x27, x17, x27
+    and x7, x7, x27
+    orr x7, x22, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    mul x7, x2, x10
+    umulh x8, x2, x10
+    add x17, x5, x7
+    add x8, x6, x8
+    and x22, x5, x7
+    orr x7, x5, x7
+    movn x27, #0
+    eor x27, x17, x27
+    and x7, x7, x27
+    orr x7, x22, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    mul x7, x15, x24
+    umulh x8, x15, x24
+    mul x17, x1, x23
+    umulh x22, x1, x23
+    add x27, x7, x17
+    add x22, x8, x22
+    and x28, x7, x17
+    orr x17, x7, x17
+    movn x0, #0
+    eor x0, x27, x0
+    and x0, x17, x0
+    orr x0, x28, x0
+    lsr x0, x0, #63
+    add x8, x22, x0
+    mov x7, x27
+    mul x0, x2, x20
+    umulh x17, x2, x20
+    add x22, x7, x0
+    add x17, x8, x17
+    and x27, x7, x0
+    orr x0, x7, x0
+    movn x28, #0
+    eor x28, x22, x28
+    and x0, x0, x28
+    orr x0, x27, x0
+    lsr x0, x0, #63
+    add x8, x17, x0
+    mov x7, x22
+    lsr x0, x3, #44
+    lsl x4, x4, #20
+    orr x0, x0, x4
+    and x15, x3, #17592186044415
+    add x3, x5, x0
+    and x4, x5, x0
+    orr x17, x5, x0
+    movn x22, #0
+    eor x22, x3, x22
+    and x17, x17, x22
+    orr x4, x4, x17
+    lsr x4, x4, #63
+    add x6, x6, x4
+    mov x5, x3
+    lsr x3, x5, #44
+    lsl x4, x6, #20
+    orr x0, x3, x4
+    and x1, x5, #17592186044415
+    add x3, x7, x0
+    and x4, x7, x0
+    orr x5, x7, x0
+    movn x6, #0
+    eor x6, x3, x6
+    and x5, x5, x6
+    orr x4, x4, x5
+    lsr x4, x4, #63
+    add x8, x8, x4
+    mov x7, x3
+    lsr x3, x7, #42
+    lsl x4, x8, #22
+    orr x0, x3, x4
+    and x2, x7, #4398046511103
+    movz w3, #5
+    mul x3, x0, x3
+    add x15, x15, x3
+    lsr x0, x15, #44
+    and x15, x15, #17592186044415
+    add x1, x1, x0
+    lsr x0, x23, #34
+    lsl x3, x24, #10
+    add x0, x0, x3
+    and x3, x20, #67108863
+    lsr x4, x20, #26
+    lsl x5, x23, #18
+    orr x4, x4, x5
+    and x4, x4, #67108863
+    lsr x5, x23, #8
+    and x5, x5, #67108863
+    and x6, x0, #67108863
+    lsr x0, x0, #26
+    lsr x7, x1, #34
+    lsl x2, x2, #10
+    add x2, x7, x2
+    and x7, x15, #67108863
+    lsr x15, x15, #26
+    lsl x8, x1, #18
+    orr x15, x15, x8
+    and x15, x15, #67108863
+    lsr x1, x1, #8
+    and x1, x1, #67108863
+    and x8, x2, #67108863
+    lsr x2, x2, #26
+    dup v0.4s, w7
+    dup v1.4s, w15
+    dup v2.4s, w1
+    dup v3.4s, w8
+    dup v4.4s, w2
+    dup v5.4s, w7
+    dup v6.4s, w3
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w15
+    dup v7.4s, w4
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w1
+    dup v16.4s, w5
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w8
+    dup v17.4s, w6
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w2
+    dup v18.4s, w0
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #208]
+    ldr q17, [sp, #208]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #224]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #240]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w15, wzr, #67108863
+    fmov d26, x15
+    orr w15, wzr, #67108863
+    mov v26.d[1], x15
+    movn w15, #0
+    fmov d27, x15
+    movz w15, #0
+    mov v27.d[1], x15
+    orr w15, wzr, #1
+    lsl w15, w15, #24
+    dup v28.4s, w15
+    and v28.16b, v28.16b, v26.16b
+    lsr x15, x12, #34
+    lsl x13, x13, #10
+    add x13, x15, x13
+    and x15, x11, #67108863
+    lsr x11, x11, #26
+    lsl x0, x12, #18
+    orr x11, x11, x0
+    and x11, x11, #67108863
+    lsr x12, x12, #8
+    and x12, x12, #67108863
+    and x0, x13, #67108863
+    lsr x13, x13, #26
+    dup v29.4s, w15
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w11
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w12
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w0
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w13
+    and v27.16b, v10.16b, v27.16b
+    cmp x14, #64
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L16
+    nop
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L15:
+    ldr q10, [x19]
+    ldr q11, [x19, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x19, x19, #32
+    sub x14, x14, #32
+    cmp x14, #64
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L15
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L16:
+    ldr q0, [x19]
+    ldr q1, [x19, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #240]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #224]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #240]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #208]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x19, x19, #32
+    sub x14, x14, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x11, v4.d[0]
+    umov x12, v4.d[1]
+    add x11, x11, x12
+    umov x12, v0.d[0]
+    umov x13, v0.d[1]
+    add x12, x12, x13
+    umov x13, v1.d[0]
+    umov x15, v1.d[1]
+    add x13, x13, x15
+    umov x15, v2.d[0]
+    umov x0, v2.d[1]
+    add x15, x15, x0
+    umov x0, v3.d[0]
+    umov x1, v3.d[1]
+    add x0, x0, x1
+    lsr x1, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x1
+    lsr x1, x12, #26
+    and x12, x12, #67108863
+    add x13, x13, x1
+    lsr x1, x13, #26
+    and x13, x13, #67108863
+    add x15, x15, x1
+    lsr x1, x15, #26
+    and x15, x15, #67108863
+    add x0, x0, x1
+    lsr x1, x0, #26
+    and x0, x0, #67108863
+    movz w2, #5
+    mul x2, x1, x2
+    add x11, x11, x2
+    lsr x1, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x1
+    lsl x12, x12, #26
+    add x11, x11, x12
+    lsr x12, x11, #44
+    lsl x13, x13, #8
+    add x12, x12, x13
+    lsl x13, x15, #34
+    add x13, x12, x13
+    and x11, x11, #17592186044415
+    and x12, x13, #17592186044415
+    lsr x13, x13, #44
+    lsl x15, x0, #16
+    add x13, x13, x15
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L13:
+    cmp x14, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L18
+    nop
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L17:
+    ldr x15, [x19]
+    ldr x0, [x19, #8]
+    and x1, x15, #17592186044415
+    add x11, x11, x1
+    lsr x15, x15, #44
+    lsl x1, x0, #20
+    orr x15, x15, x1
+    and x15, x15, #17592186044415
+    add x12, x12, x15
+    lsr x15, x0, #24
+    and x15, x15, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x15, x15, x0
+    add x13, x13, x15
+    mul x15, x11, x20
+    umulh x0, x11, x20
+    mul x1, x12, x10
+    umulh x2, x12, x10
+    add x3, x15, x1
+    add x2, x0, x2
+    and x4, x15, x1
+    orr x1, x15, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x15, x3
+    mul x1, x13, x9
+    umulh x2, x13, x9
+    add x3, x15, x1
+    add x2, x0, x2
+    and x4, x15, x1
+    orr x1, x15, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x15, x3
+    mul x1, x11, x23
+    umulh x2, x11, x23
+    mul x3, x12, x20
+    umulh x4, x12, x20
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x13, x10
+    umulh x4, x13, x10
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x11, x24
+    umulh x4, x11, x24
+    mul x5, x12, x23
+    umulh x6, x12, x23
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x13, x20
+    umulh x6, x13, x20
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    lsr x5, x15, #44
+    lsl x0, x0, #20
+    orr x0, x5, x0
+    and x11, x15, #17592186044415
+    add x15, x1, x0
+    and x5, x1, x0
+    orr x6, x1, x0
+    movn x7, #0
+    eor x7, x15, x7
+    and x6, x6, x7
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x2, x2, x5
+    mov x1, x15
+    lsr x15, x1, #44
+    lsl x2, x2, #20
+    orr x0, x15, x2
+    and x12, x1, #17592186044415
+    add x15, x3, x0
+    and x1, x3, x0
+    orr x2, x3, x0
+    movn x5, #0
+    eor x5, x15, x5
+    and x2, x2, x5
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x4, x4, x1
+    mov x3, x15
+    lsr x15, x3, #42
+    lsl x1, x4, #22
+    orr x0, x15, x1
+    and x13, x3, #4398046511103
+    movz w15, #5
+    mul x15, x0, x15
+    add x11, x11, x15
+    lsr x0, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x0
+    add x19, x19, #16
+    sub x14, x14, #16
+    cmp x14, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L17
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L18:
+    cmp x14, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L19
+    movz w15, #0
+    movz w0, #0
+    movz w1, #0
+    cmp x1, x14
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L22
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L21:
+    ldrb w2, [x19, x1]
+    cmp x1, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L23
+    lsl x3, x1, #3
+    lsl x2, x2, x3
+    orr x15, x15, x2
+    b .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L24
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L23:
+    sub x3, x1, #8
+    lsl x3, x3, #3
+    lsl x2, x2, x3
+    orr x0, x0, x2
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L24:
+    add x1, x1, #1
+    cmp x1, x14
+    b.lo .Lnvol_chacha20_poly1305_ietf_encrypt_neon.L21
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L22:
+    and x14, x15, #17592186044415
+    add x11, x11, x14
+    lsr x14, x15, #44
+    lsl x15, x0, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x0, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x0, x12, x10
+    umulh x1, x12, x10
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x13, x9
+    umulh x1, x13, x9
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x11, x23
+    umulh x1, x11, x23
+    mul x2, x12, x20
+    umulh x3, x12, x20
+    add x4, x0, x2
+    add x3, x1, x3
+    and x5, x0, x2
+    orr x2, x0, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x0, x4
+    mul x2, x13, x10
+    umulh x3, x13, x10
+    add x4, x0, x2
+    add x3, x1, x3
+    and x5, x0, x2
+    orr x2, x0, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x0, x4
+    mul x2, x11, x24
+    umulh x3, x11, x24
+    mul x4, x12, x23
+    umulh x5, x12, x23
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x13, x20
+    umulh x5, x13, x20
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    lsr x4, x14, #44
+    lsl x15, x15, #20
+    orr x15, x4, x15
+    and x11, x14, #17592186044415
+    add x14, x0, x15
+    and x4, x0, x15
+    orr x5, x0, x15
+    movn x6, #0
+    eor x6, x14, x6
+    and x5, x5, x6
+    orr x4, x4, x5
+    lsr x4, x4, #63
+    add x1, x1, x4
+    mov x0, x14
+    lsr x14, x0, #44
+    lsl x1, x1, #20
+    orr x15, x14, x1
+    and x12, x0, #17592186044415
+    add x14, x2, x15
+    and x0, x2, x15
+    orr x1, x2, x15
+    movn x4, #0
+    eor x4, x14, x4
+    and x1, x1, x4
+    orr x0, x0, x1
+    lsr x0, x0, #63
+    add x3, x3, x0
+    mov x2, x14
+    lsr x14, x2, #42
+    lsl x0, x3, #22
+    orr x15, x14, x0
+    and x13, x2, #4398046511103
+    movz w14, #5
+    mul x14, x15, x14
+    add x11, x11, x14
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+.Lnvol_chacha20_poly1305_ietf_encrypt_neon.L19:
+    ldr x16, [sp, #176]
+    and x14, x16, #17592186044415
+    add x11, x11, x14
+    ldr x16, [sp, #176]
+    lsr x14, x16, #44
+    lsl x15, x21, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x21, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x0, x12, x10
+    umulh x1, x12, x10
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x13, x9
+    umulh x9, x13, x9
+    add x1, x14, x0
+    add x9, x15, x9
+    and x2, x14, x0
+    orr x0, x14, x0
+    movn x3, #0
+    eor x3, x1, x3
+    and x0, x0, x3
+    orr x0, x2, x0
+    lsr x0, x0, #63
+    add x15, x9, x0
+    mov x14, x1
+    mul x9, x11, x23
+    umulh x0, x11, x23
+    mul x1, x12, x20
+    umulh x2, x12, x20
+    add x3, x9, x1
+    add x2, x0, x2
+    and x4, x9, x1
+    orr x1, x9, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x9, x3
+    mul x1, x13, x10
+    umulh x10, x13, x10
+    add x2, x9, x1
+    add x10, x0, x10
+    and x3, x9, x1
+    orr x1, x9, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x0, x10, x1
+    mov x9, x2
+    mul x10, x11, x24
+    umulh x1, x11, x24
+    mul x2, x12, x23
+    umulh x3, x12, x23
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    mul x2, x13, x20
+    umulh x3, x13, x20
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    lsr x2, x14, #44
+    lsl x15, x15, #20
+    orr x15, x2, x15
+    and x11, x14, #17592186044415
+    add x14, x9, x15
+    and x2, x9, x15
+    orr x3, x9, x15
+    movn x4, #0
+    eor x4, x14, x4
+    and x3, x3, x4
+    orr x2, x2, x3
+    lsr x2, x2, #63
+    add x0, x0, x2
+    mov x9, x14
+    lsr x14, x9, #44
+    lsl x0, x0, #20
+    orr x15, x14, x0
+    and x12, x9, #17592186044415
+    add x9, x10, x15
+    and x14, x10, x15
+    orr x0, x10, x15
+    movn x2, #0
+    eor x2, x9, x2
+    and x0, x0, x2
+    orr x14, x14, x0
+    lsr x14, x14, #63
+    add x1, x1, x14
+    mov x10, x9
+    lsr x9, x10, #42
+    lsl x14, x1, #22
+    orr x15, x9, x14
+    and x13, x10, #4398046511103
+    movz w9, #5
+    mul x9, x15, x9
+    add x11, x11, x9
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    add x9, x11, #5
+    lsr x10, x9, #44
+    add x10, x12, x10
+    lsr x14, x10, #44
+    add x14, x13, x14
+    orr x15, xzr, #4398046511104
+    sub x14, x14, x15
+    lsr x15, x14, #63
+    sub x15, x15, #1
+    movn x0, #0
+    eor x0, x15, x0
+    and x1, x11, x0
+    and x9, x9, #17592186044415
+    and x9, x9, x15
+    orr x11, x1, x9
+    and x9, x12, x0
+    and x10, x10, #17592186044415
+    and x10, x10, x15
+    orr x12, x9, x10
+    and x9, x13, x0
+    and x10, x14, x15
+    orr x13, x9, x10
+    lsl x9, x12, #44
+    orr x9, x11, x9
+    lsr x10, x12, #20
+    lsl x11, x13, #24
+    orr x10, x10, x11
+    add x11, x9, x25
+    add x10, x10, x26
+    and x12, x9, x25
+    orr x9, x9, x25
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #160]
+    str x11, [x16]
+    ldr x16, [sp, #160]
+    str x9, [x16, #8]
+    ldr x0, [sp, #192]
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #256
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_chacha20_poly1305_ietf_encrypt_neon, .-nvol_chacha20_poly1305_ietf_encrypt_neon
+
 .globl nvol_chacha20_poly1305_ietf_encrypt_core
 .type nvol_chacha20_poly1305_ietf_encrypt_core, %function
 .hidden nvol_chacha20_poly1305_ietf_encrypt_core
 nvol_chacha20_poly1305_ietf_encrypt_core:
 L.nvol_chacha20_poly1305_ietf_encrypt_core:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_encrypt_scalar
+    b L.nvol_chacha20_poly1305_ietf_encrypt_neon
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt_core, .-nvol_chacha20_poly1305_ietf_encrypt_core
@@ -25903,7 +29444,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt:
     orr w0, wzr, #1
     ret
 .Lnvol_chacha20_poly1305_ietf_encrypt.L2:
-    b L.nvol_chacha20_poly1305_ietf_encrypt_scalar
+    b L.nvol_chacha20_poly1305_ietf_encrypt_neon
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_encrypt, .-nvol_chacha20_poly1305_ietf_encrypt
 
@@ -27008,13 +30549,1731 @@ L.nvol_chacha20_poly1305_ietf_decrypt_scalar:
     nop
     nop
     nop
+.globl nvol_chacha20_poly1305_ietf_decrypt_neon
+.type nvol_chacha20_poly1305_ietf_decrypt_neon, %function
+.hidden nvol_chacha20_poly1305_ietf_decrypt_neon
+nvol_chacha20_poly1305_ietf_decrypt_neon:
+L.nvol_chacha20_poly1305_ietf_decrypt_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-304]!
+.cfi_def_cfa_offset 304
+.cfi_offset 29, -304
+.cfi_offset 30, -296
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -288
+.cfi_offset 20, -280
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -272
+.cfi_offset 22, -264
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -256
+.cfi_offset 24, -248
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -240
+.cfi_offset 26, -232
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -224
+.cfi_offset 28, -216
+    str d8, [sp, #96]
+.cfi_offset 72, -208
+    str d9, [sp, #104]
+.cfi_offset 73, -200
+    str d10, [sp, #112]
+.cfi_offset 74, -192
+    str d11, [sp, #120]
+.cfi_offset 75, -184
+    str d12, [sp, #128]
+.cfi_offset 76, -176
+    str d13, [sp, #136]
+.cfi_offset 77, -168
+    str d14, [sp, #144]
+.cfi_offset 78, -160
+    str d15, [sp, #152]
+.cfi_offset 79, -152
+    mov x19, x0
+    str x1, [sp, #160]
+    mov x20, x2
+    str x3, [sp, #176]
+    str x5, [sp, #192]
+    str x6, [sp, #208]
+    mov x1, x6
+    ldr w9, [x7]
+    ldr w10, [x7, #4]
+    ldr w11, [x7, #8]
+    ldr w12, [x7, #12]
+    ldr w13, [x7, #16]
+    ldr w14, [x7, #20]
+    ldr w15, [x7, #24]
+    ldr w0, [x7, #28]
+    ldr w2, [x1]
+    ldr w8, [x1, #4]
+    ldr w17, [x1, #8]
+    movz w21, #30821
+    movk w21, #24944, lsl #16
+    movz w22, #25710
+    movk w22, #13088, lsl #16
+    movz w23, #11570
+    movk w23, #31074, lsl #16
+    movz w24, #25972
+    movk w24, #27424, lsl #16
+    mov x25, x9
+    mov x26, x10
+    mov x27, x11
+    mov x28, x12
+    movz w1, #0
+    movz w6, #0
+    cmp x6, #20
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L3
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L2:
+    add w21, w21, w25
+    eor x1, x1, x21
+    ror w1, w1, #16
+    add w13, w13, w1
+    eor x25, x25, x13
+    ror w25, w25, #20
+    add w21, w21, w25
+    eor x1, x1, x21
+    ror w1, w1, #24
+    add w13, w13, w1
+    eor x25, x25, x13
+    ror w25, w25, #25
+    add w22, w22, w26
+    eor x2, x2, x22
+    ror w2, w2, #16
+    add w14, w14, w2
+    eor x26, x26, x14
+    ror w26, w26, #20
+    add w22, w22, w26
+    eor x2, x2, x22
+    ror w2, w2, #24
+    add w14, w14, w2
+    eor x26, x26, x14
+    ror w26, w26, #25
+    add w23, w23, w27
+    eor x8, x8, x23
+    ror w8, w8, #16
+    add w15, w15, w8
+    eor x27, x27, x15
+    ror w27, w27, #20
+    add w23, w23, w27
+    eor x8, x8, x23
+    ror w8, w8, #24
+    add w15, w15, w8
+    eor x27, x27, x15
+    ror w27, w27, #25
+    add w24, w24, w28
+    eor x17, x17, x24
+    ror w17, w17, #16
+    add w0, w0, w17
+    eor x28, x28, x0
+    ror w28, w28, #20
+    add w24, w24, w28
+    eor x17, x17, x24
+    ror w17, w17, #24
+    add w0, w0, w17
+    eor x28, x28, x0
+    ror w28, w28, #25
+    add w21, w21, w26
+    eor x17, x17, x21
+    ror w17, w17, #16
+    add w15, w15, w17
+    eor x26, x26, x15
+    ror w26, w26, #20
+    add w21, w21, w26
+    eor x17, x17, x21
+    ror w17, w17, #24
+    add w15, w15, w17
+    eor x26, x26, x15
+    ror w26, w26, #25
+    add w22, w22, w27
+    eor x1, x1, x22
+    ror w1, w1, #16
+    add w0, w0, w1
+    eor x27, x27, x0
+    ror w27, w27, #20
+    add w22, w22, w27
+    eor x1, x1, x22
+    ror w1, w1, #24
+    add w0, w0, w1
+    eor x27, x27, x0
+    ror w27, w27, #25
+    add w23, w23, w28
+    eor x2, x2, x23
+    ror w2, w2, #16
+    add w13, w13, w2
+    eor x28, x28, x13
+    ror w28, w28, #20
+    add w23, w23, w28
+    eor x2, x2, x23
+    ror w2, w2, #24
+    add w13, w13, w2
+    eor x28, x28, x13
+    ror w28, w28, #25
+    add w24, w24, w25
+    eor x8, x8, x24
+    ror w8, w8, #16
+    add w14, w14, w8
+    eor x25, x25, x14
+    ror w25, w25, #20
+    add w24, w24, w25
+    eor x8, x8, x24
+    ror w8, w8, #24
+    add w14, w14, w8
+    eor x25, x25, x14
+    ror w25, w25, #25
+    add x6, x6, #2
+    cmp x6, #20
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L2
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L3:
+    movz w13, #30821
+    movk w13, #24944, lsl #16
+    add w13, w21, w13
+    movz w14, #25710
+    movk w14, #13088, lsl #16
+    add w14, w22, w14
+    movz w15, #11570
+    movk w15, #31074, lsl #16
+    add w15, w23, w15
+    movz w0, #25972
+    movk w0, #27424, lsl #16
+    add w0, w24, w0
+    add w9, w25, w9
+    add w10, w26, w10
+    add w11, w27, w11
+    add w12, w28, w12
+    lsl x14, x14, #32
+    orr x13, x13, x14
+    lsl x14, x0, #32
+    orr x14, x15, x14
+    movz x15, #65535
+    movk x15, #4095, lsl #16
+    movk x15, #4092, lsl #32
+    and x15, x13, x15
+    lsr x13, x13, #44
+    lsl x0, x14, #20
+    orr x13, x13, x0
+    movz x0, #65535
+    movk x0, #65472, lsl #16
+    movk x0, #4095, lsl #32
+    and x13, x13, x0
+    lsr x14, x14, #24
+    movz x0, #64527
+    movk x0, #65535, lsl #16
+    movk x0, #15, lsl #32
+    and x14, x14, x0
+    lsl x10, x10, #32
+    orr x16, x9, x10
+    str x16, [sp, #224]
+    lsl x10, x12, #32
+    orr x16, x11, x10
+    str x16, [sp, #240]
+    movz w11, #20
+    mul x11, x13, x11
+    movz w12, #20
+    mul x12, x14, x12
+    movz w0, #0
+    movz w1, #0
+    movz w2, #0
+    ldr x6, [sp, #192]
+    cmp x6, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L5
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L4:
+    ldr x8, [x4]
+    ldr x17, [x4, #8]
+    and x21, x8, #17592186044415
+    add x0, x0, x21
+    lsr x8, x8, #44
+    lsl x21, x17, #20
+    orr x8, x8, x21
+    and x8, x8, #17592186044415
+    add x1, x1, x8
+    lsr x8, x17, #24
+    and x8, x8, #4398046511103
+    orr w17, wzr, #1
+    lsl x17, x17, #40
+    orr x8, x8, x17
+    add x2, x2, x8
+    mul x8, x0, x15
+    umulh x17, x0, x15
+    mul x21, x1, x12
+    umulh x22, x1, x12
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x2, x11
+    umulh x22, x2, x11
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x0, x13
+    umulh x22, x0, x13
+    mul x23, x1, x15
+    umulh x24, x1, x15
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x2, x12
+    umulh x24, x2, x12
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x0, x14
+    umulh x24, x0, x14
+    mul x25, x1, x13
+    umulh x26, x1, x13
+    add x27, x23, x25
+    add x26, x24, x26
+    and x28, x23, x25
+    orr x25, x23, x25
+    movn x10, #0
+    eor x10, x27, x10
+    and x10, x25, x10
+    orr x10, x28, x10
+    lsr x10, x10, #63
+    add x24, x26, x10
+    mov x23, x27
+    mul x10, x2, x15
+    umulh x25, x2, x15
+    add x26, x23, x10
+    add x25, x24, x25
+    and x27, x23, x10
+    orr x10, x23, x10
+    movn x28, #0
+    eor x28, x26, x28
+    and x10, x10, x28
+    orr x10, x27, x10
+    lsr x10, x10, #63
+    add x24, x25, x10
+    mov x23, x26
+    lsr x10, x8, #44
+    lsl x17, x17, #20
+    orr x10, x10, x17
+    and x0, x8, #17592186044415
+    add x8, x21, x10
+    and x17, x21, x10
+    orr x25, x21, x10
+    movn x26, #0
+    eor x26, x8, x26
+    and x25, x25, x26
+    orr x17, x17, x25
+    lsr x17, x17, #63
+    add x22, x22, x17
+    mov x21, x8
+    lsr x8, x21, #44
+    lsl x17, x22, #20
+    orr x10, x8, x17
+    and x1, x21, #17592186044415
+    add x8, x23, x10
+    and x17, x23, x10
+    orr x21, x23, x10
+    movn x22, #0
+    eor x22, x8, x22
+    and x21, x21, x22
+    orr x17, x17, x21
+    lsr x17, x17, #63
+    add x24, x24, x17
+    mov x23, x8
+    lsr x8, x23, #42
+    lsl x17, x24, #22
+    orr x10, x8, x17
+    and x2, x23, #4398046511103
+    movz w8, #5
+    mul x8, x10, x8
+    add x0, x0, x8
+    lsr x10, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x10
+    add x4, x4, #16
+    sub x6, x6, #16
+    cmp x6, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L4
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L5:
+    cmp x6, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L6
+    movz w10, #0
+    movz w8, #0
+    movz w17, #0
+    cmp x17, x6
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L9
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L8:
+    ldrb w21, [x4, x17]
+    cmp x17, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L10
+    lsl x22, x17, #3
+    lsl x21, x21, x22
+    orr x10, x10, x21
+    b .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L11
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L10:
+    sub x22, x17, #8
+    lsl x22, x22, #3
+    lsl x21, x21, x22
+    orr x8, x8, x21
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L11:
+    add x17, x17, #1
+    cmp x17, x6
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L8
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L9:
+    and x4, x10, #17592186044415
+    add x0, x0, x4
+    lsr x10, x10, #44
+    lsl x4, x8, #20
+    orr x10, x10, x4
+    and x10, x10, #17592186044415
+    add x1, x1, x10
+    lsr x10, x8, #24
+    and x10, x10, #4398046511103
+    orr w4, wzr, #1
+    lsl x4, x4, #40
+    orr x10, x10, x4
+    add x2, x2, x10
+    mul x10, x0, x15
+    umulh x4, x0, x15
+    mul x6, x1, x12
+    umulh x8, x1, x12
+    add x17, x10, x6
+    add x8, x4, x8
+    and x21, x10, x6
+    orr x6, x10, x6
+    movn x22, #0
+    eor x22, x17, x22
+    and x6, x6, x22
+    orr x6, x21, x6
+    lsr x6, x6, #63
+    add x4, x8, x6
+    mov x10, x17
+    mul x6, x2, x11
+    umulh x8, x2, x11
+    add x17, x10, x6
+    add x8, x4, x8
+    and x21, x10, x6
+    orr x6, x10, x6
+    movn x22, #0
+    eor x22, x17, x22
+    and x6, x6, x22
+    orr x6, x21, x6
+    lsr x6, x6, #63
+    add x4, x8, x6
+    mov x10, x17
+    mul x6, x0, x13
+    umulh x8, x0, x13
+    mul x17, x1, x15
+    umulh x21, x1, x15
+    add x22, x6, x17
+    add x21, x8, x21
+    and x23, x6, x17
+    orr x17, x6, x17
+    movn x24, #0
+    eor x24, x22, x24
+    and x17, x17, x24
+    orr x17, x23, x17
+    lsr x17, x17, #63
+    add x8, x21, x17
+    mov x6, x22
+    mul x17, x2, x12
+    umulh x21, x2, x12
+    add x22, x6, x17
+    add x21, x8, x21
+    and x23, x6, x17
+    orr x17, x6, x17
+    movn x24, #0
+    eor x24, x22, x24
+    and x17, x17, x24
+    orr x17, x23, x17
+    lsr x17, x17, #63
+    add x8, x21, x17
+    mov x6, x22
+    mul x17, x0, x14
+    umulh x21, x0, x14
+    mul x22, x1, x13
+    umulh x23, x1, x13
+    add x24, x17, x22
+    add x23, x21, x23
+    and x25, x17, x22
+    orr x22, x17, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x17, x24
+    mul x22, x2, x15
+    umulh x23, x2, x15
+    add x24, x17, x22
+    add x23, x21, x23
+    and x25, x17, x22
+    orr x22, x17, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x17, x24
+    lsr x22, x10, #44
+    lsl x4, x4, #20
+    orr x4, x22, x4
+    and x0, x10, #17592186044415
+    add x10, x6, x4
+    and x22, x6, x4
+    orr x23, x6, x4
+    movn x24, #0
+    eor x24, x10, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x8, x8, x22
+    mov x6, x10
+    lsr x10, x6, #44
+    lsl x8, x8, #20
+    orr x4, x10, x8
+    and x1, x6, #17592186044415
+    add x10, x17, x4
+    and x6, x17, x4
+    orr x8, x17, x4
+    movn x22, #0
+    eor x22, x10, x22
+    and x8, x8, x22
+    orr x6, x6, x8
+    lsr x6, x6, #63
+    add x21, x21, x6
+    mov x17, x10
+    lsr x10, x17, #42
+    lsl x6, x21, #22
+    orr x4, x10, x6
+    and x2, x17, #4398046511103
+    movz w10, #5
+    mul x10, x4, x10
+    add x0, x0, x10
+    lsr x4, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x4
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L6:
+    ldr x10, [sp, #160]
+    mov x4, x20
+    cmp x4, #128
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L12
+    mov x6, x15
+    mov x8, x13
+    mov x17, x14
+    mul x21, x6, x15
+    umulh x22, x6, x15
+    mul x23, x8, x12
+    umulh x24, x8, x12
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x17, x11
+    umulh x24, x17, x11
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x6, x13
+    umulh x24, x6, x13
+    mul x25, x8, x15
+    umulh x26, x8, x15
+    add x27, x23, x25
+    add x26, x24, x26
+    and x28, x23, x25
+    orr x25, x23, x25
+    movn x3, #0
+    eor x3, x27, x3
+    and x3, x25, x3
+    orr x3, x28, x3
+    lsr x3, x3, #63
+    add x24, x26, x3
+    mov x23, x27
+    mul x3, x17, x12
+    umulh x25, x17, x12
+    add x26, x23, x3
+    add x25, x24, x25
+    and x27, x23, x3
+    orr x3, x23, x3
+    movn x28, #0
+    eor x28, x26, x28
+    and x3, x3, x28
+    orr x3, x27, x3
+    lsr x3, x3, #63
+    add x24, x25, x3
+    mov x23, x26
+    mul x3, x6, x14
+    umulh x25, x6, x14
+    mul x26, x8, x13
+    umulh x27, x8, x13
+    add x28, x3, x26
+    add x27, x25, x27
+    and x9, x3, x26
+    orr x26, x3, x26
+    movn x5, #0
+    eor x5, x28, x5
+    and x5, x26, x5
+    orr x9, x9, x5
+    lsr x9, x9, #63
+    add x25, x27, x9
+    mov x3, x28
+    mul x9, x17, x15
+    umulh x5, x17, x15
+    add x26, x3, x9
+    add x5, x25, x5
+    and x27, x3, x9
+    orr x9, x3, x9
+    movn x28, #0
+    eor x28, x26, x28
+    and x9, x9, x28
+    orr x9, x27, x9
+    lsr x9, x9, #63
+    add x25, x5, x9
+    mov x3, x26
+    lsr x9, x21, #44
+    lsl x5, x22, #20
+    orr x9, x9, x5
+    and x6, x21, #17592186044415
+    add x5, x23, x9
+    and x21, x23, x9
+    orr x22, x23, x9
+    movn x26, #0
+    eor x26, x5, x26
+    and x22, x22, x26
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x24, x24, x21
+    mov x23, x5
+    lsr x5, x23, #44
+    lsl x21, x24, #20
+    orr x9, x5, x21
+    and x8, x23, #17592186044415
+    add x5, x3, x9
+    and x21, x3, x9
+    orr x22, x3, x9
+    movn x23, #0
+    eor x23, x5, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x25, x25, x21
+    mov x3, x5
+    lsr x5, x3, #42
+    lsl x21, x25, #22
+    orr x9, x5, x21
+    and x17, x3, #4398046511103
+    movz w3, #5
+    mul x3, x9, x3
+    add x6, x6, x3
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x8, x8, x9
+    lsr x9, x13, #34
+    lsl x3, x14, #10
+    add x9, x9, x3
+    and x3, x15, #67108863
+    lsr x5, x15, #26
+    lsl x21, x13, #18
+    orr x5, x5, x21
+    and x5, x5, #67108863
+    lsr x21, x13, #8
+    and x21, x21, #67108863
+    and x22, x9, #67108863
+    lsr x9, x9, #26
+    lsr x23, x8, #34
+    lsl x17, x17, #10
+    add x17, x23, x17
+    and x23, x6, #67108863
+    lsr x6, x6, #26
+    lsl x24, x8, #18
+    orr x6, x6, x24
+    and x6, x6, #67108863
+    lsr x8, x8, #8
+    and x8, x8, #67108863
+    and x24, x17, #67108863
+    lsr x17, x17, #26
+    dup v0.4s, w23
+    dup v1.4s, w6
+    dup v2.4s, w8
+    dup v3.4s, w24
+    dup v4.4s, w17
+    dup v5.4s, w23
+    dup v6.4s, w3
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w6
+    dup v7.4s, w5
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w8
+    dup v16.4s, w21
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w24
+    dup v17.4s, w22
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w17
+    dup v18.4s, w9
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #256]
+    ldr q17, [sp, #256]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #272]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #288]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w9, wzr, #67108863
+    fmov d26, x9
+    orr w9, wzr, #67108863
+    mov v26.d[1], x9
+    movn w9, #0
+    fmov d27, x9
+    movz w9, #0
+    mov v27.d[1], x9
+    orr w9, wzr, #1
+    lsl w9, w9, #24
+    dup v28.4s, w9
+    and v28.16b, v28.16b, v26.16b
+    lsr x9, x1, #34
+    lsl x2, x2, #10
+    add x9, x9, x2
+    and x2, x0, #67108863
+    lsr x0, x0, #26
+    lsl x3, x1, #18
+    orr x0, x0, x3
+    and x0, x0, #67108863
+    lsr x1, x1, #8
+    and x1, x1, #67108863
+    and x3, x9, #67108863
+    lsr x9, x9, #26
+    dup v29.4s, w2
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w0
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w1
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w3
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w9
+    and v27.16b, v10.16b, v27.16b
+    cmp x4, #64
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L15
+    nop
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L14:
+    ldr q10, [x10]
+    ldr q11, [x10, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x10, x10, #32
+    sub x4, x4, #32
+    cmp x4, #64
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L14
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L15:
+    ldr q0, [x10]
+    ldr q1, [x10, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #288]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #272]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #288]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #256]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x10, x10, #32
+    sub x4, x4, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x9, v4.d[0]
+    umov x0, v4.d[1]
+    add x9, x9, x0
+    umov x0, v0.d[0]
+    umov x1, v0.d[1]
+    add x0, x0, x1
+    umov x1, v1.d[0]
+    umov x2, v1.d[1]
+    add x1, x1, x2
+    umov x2, v2.d[0]
+    umov x3, v2.d[1]
+    add x2, x2, x3
+    umov x3, v3.d[0]
+    umov x5, v3.d[1]
+    add x3, x3, x5
+    lsr x5, x9, #26
+    and x9, x9, #67108863
+    add x0, x0, x5
+    lsr x5, x0, #26
+    and x0, x0, #67108863
+    add x1, x1, x5
+    lsr x5, x1, #26
+    and x1, x1, #67108863
+    add x2, x2, x5
+    lsr x5, x2, #26
+    and x2, x2, #67108863
+    add x3, x3, x5
+    lsr x5, x3, #26
+    and x3, x3, #67108863
+    movz w6, #5
+    mul x6, x5, x6
+    add x9, x9, x6
+    lsr x5, x9, #26
+    and x9, x9, #67108863
+    add x0, x0, x5
+    lsl x0, x0, #26
+    add x9, x9, x0
+    lsr x0, x9, #44
+    lsl x1, x1, #8
+    add x0, x0, x1
+    lsl x1, x2, #34
+    add x2, x0, x1
+    and x0, x9, #17592186044415
+    and x1, x2, #17592186044415
+    lsr x9, x2, #44
+    lsl x2, x3, #16
+    add x2, x9, x2
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L12:
+    cmp x4, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L17
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L16:
+    ldr x9, [x10]
+    ldr x3, [x10, #8]
+    and x5, x9, #17592186044415
+    add x0, x0, x5
+    lsr x9, x9, #44
+    lsl x5, x3, #20
+    orr x9, x9, x5
+    and x9, x9, #17592186044415
+    add x1, x1, x9
+    lsr x9, x3, #24
+    and x9, x9, #4398046511103
+    orr w3, wzr, #1
+    lsl x3, x3, #40
+    orr x9, x9, x3
+    add x2, x2, x9
+    mul x9, x0, x15
+    umulh x3, x0, x15
+    mul x5, x1, x12
+    umulh x6, x1, x12
+    add x8, x9, x5
+    add x6, x3, x6
+    and x17, x9, x5
+    orr x5, x9, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x3, x6, x5
+    mov x9, x8
+    mul x5, x2, x11
+    umulh x6, x2, x11
+    add x8, x9, x5
+    add x6, x3, x6
+    and x17, x9, x5
+    orr x5, x9, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x3, x6, x5
+    mov x9, x8
+    mul x5, x0, x13
+    umulh x6, x0, x13
+    mul x8, x1, x15
+    umulh x17, x1, x15
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x2, x12
+    umulh x17, x2, x12
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x0, x14
+    umulh x17, x0, x14
+    mul x21, x1, x13
+    umulh x22, x1, x13
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x2, x15
+    umulh x22, x2, x15
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    lsr x21, x9, #44
+    lsl x3, x3, #20
+    orr x3, x21, x3
+    and x0, x9, #17592186044415
+    add x9, x5, x3
+    and x21, x5, x3
+    orr x22, x5, x3
+    movn x23, #0
+    eor x23, x9, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x6, x6, x21
+    mov x5, x9
+    lsr x9, x5, #44
+    lsl x6, x6, #20
+    orr x3, x9, x6
+    and x1, x5, #17592186044415
+    add x9, x8, x3
+    and x5, x8, x3
+    orr x6, x8, x3
+    movn x21, #0
+    eor x21, x9, x21
+    and x6, x6, x21
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x17, x17, x5
+    mov x8, x9
+    lsr x9, x8, #42
+    lsl x5, x17, #22
+    orr x3, x9, x5
+    and x2, x8, #4398046511103
+    movz w9, #5
+    mul x9, x3, x9
+    add x0, x0, x9
+    lsr x3, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x3
+    add x10, x10, #16
+    sub x4, x4, #16
+    cmp x4, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L16
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L17:
+    cmp x4, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L18
+    movz w9, #0
+    movz w3, #0
+    movz w5, #0
+    cmp x5, x4
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L21
+    nop
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L20:
+    ldrb w6, [x10, x5]
+    cmp x5, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L22
+    lsl x8, x5, #3
+    lsl x6, x6, x8
+    orr x9, x9, x6
+    b .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L23
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L22:
+    sub x8, x5, #8
+    lsl x8, x8, #3
+    lsl x6, x6, x8
+    orr x3, x3, x6
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L23:
+    add x5, x5, #1
+    cmp x5, x4
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L20
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L21:
+    and x10, x9, #17592186044415
+    add x0, x0, x10
+    lsr x9, x9, #44
+    lsl x10, x3, #20
+    orr x9, x9, x10
+    and x9, x9, #17592186044415
+    add x1, x1, x9
+    lsr x9, x3, #24
+    and x9, x9, #4398046511103
+    orr w10, wzr, #1
+    lsl x10, x10, #40
+    orr x9, x9, x10
+    add x2, x2, x9
+    mul x9, x0, x15
+    umulh x10, x0, x15
+    mul x3, x1, x12
+    umulh x4, x1, x12
+    add x5, x9, x3
+    add x4, x10, x4
+    and x6, x9, x3
+    orr x3, x9, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x10, x4, x3
+    mov x9, x5
+    mul x3, x2, x11
+    umulh x4, x2, x11
+    add x5, x9, x3
+    add x4, x10, x4
+    and x6, x9, x3
+    orr x3, x9, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x10, x4, x3
+    mov x9, x5
+    mul x3, x0, x13
+    umulh x4, x0, x13
+    mul x5, x1, x15
+    umulh x6, x1, x15
+    add x8, x3, x5
+    add x6, x4, x6
+    and x17, x3, x5
+    orr x5, x3, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x8
+    mul x5, x2, x12
+    umulh x6, x2, x12
+    add x8, x3, x5
+    add x6, x4, x6
+    and x17, x3, x5
+    orr x5, x3, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x8
+    mul x5, x0, x14
+    umulh x6, x0, x14
+    mul x8, x1, x13
+    umulh x17, x1, x13
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x2, x15
+    umulh x17, x2, x15
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    lsr x8, x9, #44
+    lsl x10, x10, #20
+    orr x10, x8, x10
+    and x0, x9, #17592186044415
+    add x9, x3, x10
+    and x8, x3, x10
+    orr x17, x3, x10
+    movn x21, #0
+    eor x21, x9, x21
+    and x17, x17, x21
+    orr x8, x8, x17
+    lsr x8, x8, #63
+    add x4, x4, x8
+    mov x3, x9
+    lsr x9, x3, #44
+    lsl x4, x4, #20
+    orr x10, x9, x4
+    and x1, x3, #17592186044415
+    add x9, x5, x10
+    and x3, x5, x10
+    orr x4, x5, x10
+    movn x8, #0
+    eor x8, x9, x8
+    and x4, x4, x8
+    orr x3, x3, x4
+    lsr x3, x3, #63
+    add x6, x6, x3
+    mov x5, x9
+    lsr x9, x5, #42
+    lsl x3, x6, #22
+    orr x10, x9, x3
+    and x2, x5, #4398046511103
+    movz w9, #5
+    mul x9, x10, x9
+    add x0, x0, x9
+    lsr x10, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x10
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L18:
+    ldr x16, [sp, #192]
+    and x9, x16, #17592186044415
+    add x0, x0, x9
+    ldr x16, [sp, #192]
+    lsr x9, x16, #44
+    lsl x10, x20, #20
+    orr x9, x9, x10
+    and x9, x9, #17592186044415
+    add x1, x1, x9
+    lsr x9, x20, #24
+    and x9, x9, #4398046511103
+    orr w10, wzr, #1
+    lsl x10, x10, #40
+    orr x9, x9, x10
+    add x2, x2, x9
+    mul x9, x0, x15
+    umulh x10, x0, x15
+    mul x3, x1, x12
+    umulh x4, x1, x12
+    add x5, x9, x3
+    add x4, x10, x4
+    and x6, x9, x3
+    orr x3, x9, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x10, x4, x3
+    mov x9, x5
+    mul x3, x2, x11
+    umulh x11, x2, x11
+    add x4, x9, x3
+    add x11, x10, x11
+    and x5, x9, x3
+    orr x3, x9, x3
+    movn x6, #0
+    eor x6, x4, x6
+    and x3, x3, x6
+    orr x3, x5, x3
+    lsr x3, x3, #63
+    add x10, x11, x3
+    mov x9, x4
+    mul x11, x0, x13
+    umulh x3, x0, x13
+    mul x4, x1, x15
+    umulh x5, x1, x15
+    add x6, x11, x4
+    add x5, x3, x5
+    and x8, x11, x4
+    orr x4, x11, x4
+    movn x17, #0
+    eor x17, x6, x17
+    and x4, x4, x17
+    orr x4, x8, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x11, x6
+    mul x4, x2, x12
+    umulh x12, x2, x12
+    add x5, x11, x4
+    add x12, x3, x12
+    and x6, x11, x4
+    orr x4, x11, x4
+    movn x8, #0
+    eor x8, x5, x8
+    and x4, x4, x8
+    orr x4, x6, x4
+    lsr x4, x4, #63
+    add x3, x12, x4
+    mov x11, x5
+    mul x12, x0, x14
+    umulh x14, x0, x14
+    mul x4, x1, x13
+    umulh x13, x1, x13
+    add x5, x12, x4
+    add x13, x14, x13
+    and x6, x12, x4
+    orr x4, x12, x4
+    movn x8, #0
+    eor x8, x5, x8
+    and x4, x4, x8
+    orr x4, x6, x4
+    lsr x4, x4, #63
+    add x14, x13, x4
+    mov x12, x5
+    mul x13, x2, x15
+    umulh x15, x2, x15
+    add x4, x12, x13
+    add x15, x14, x15
+    and x5, x12, x13
+    orr x13, x12, x13
+    movn x6, #0
+    eor x6, x4, x6
+    and x13, x13, x6
+    orr x13, x5, x13
+    lsr x13, x13, #63
+    add x14, x15, x13
+    mov x12, x4
+    lsr x13, x9, #44
+    lsl x10, x10, #20
+    orr x10, x13, x10
+    and x0, x9, #17592186044415
+    add x9, x11, x10
+    and x13, x11, x10
+    orr x15, x11, x10
+    movn x4, #0
+    eor x4, x9, x4
+    and x15, x15, x4
+    orr x13, x13, x15
+    lsr x13, x13, #63
+    add x3, x3, x13
+    mov x11, x9
+    lsr x9, x11, #44
+    lsl x13, x3, #20
+    orr x10, x9, x13
+    and x1, x11, #17592186044415
+    add x9, x12, x10
+    and x11, x12, x10
+    orr x13, x12, x10
+    movn x15, #0
+    eor x15, x9, x15
+    and x13, x13, x15
+    orr x11, x11, x13
+    lsr x11, x11, #63
+    add x14, x14, x11
+    mov x12, x9
+    lsr x9, x12, #42
+    lsl x11, x14, #22
+    orr x10, x9, x11
+    and x2, x12, #4398046511103
+    movz w9, #5
+    mul x9, x10, x9
+    add x0, x0, x9
+    lsr x10, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x10
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    lsr x9, x2, #42
+    and x2, x2, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x9
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    lsr x9, x2, #42
+    and x2, x2, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x9
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    add x9, x0, #5
+    lsr x10, x9, #44
+    add x10, x1, x10
+    lsr x11, x10, #44
+    add x11, x2, x11
+    orr x12, xzr, #4398046511104
+    sub x11, x11, x12
+    lsr x12, x11, #63
+    sub x12, x12, #1
+    movn x13, #0
+    eor x13, x12, x13
+    and x14, x0, x13
+    and x9, x9, #17592186044415
+    and x9, x9, x12
+    orr x0, x14, x9
+    and x9, x1, x13
+    and x10, x10, #17592186044415
+    and x10, x10, x12
+    orr x1, x9, x10
+    and x9, x2, x13
+    and x10, x11, x12
+    orr x2, x9, x10
+    lsl x9, x1, #44
+    orr x9, x0, x9
+    lsr x10, x1, #20
+    lsl x11, x2, #24
+    orr x10, x10, x11
+    ldr x16, [sp, #224]
+    add x11, x9, x16
+    ldr x16, [sp, #240]
+    add x10, x10, x16
+    ldr x16, [sp, #224]
+    and x12, x9, x16
+    ldr x16, [sp, #224]
+    orr x9, x9, x16
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #176]
+    ldr x10, [x16]
+    eor x10, x11, x10
+    ldr x16, [sp, #176]
+    ldr x11, [x16, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x21, x9, #1
+    orr w5, wzr, #1
+    movz w6, #276
+    mov x0, x19
+    ldr x1, [sp, #160]
+    mov x2, x20
+    mov x3, x7
+    ldr x4, [sp, #208]
+    bl L.nvol_chacha_core_neon
+    movz w9, #0
+    sub x9, x9, x21
+    and x10, x9, #255
+    movz w11, #0
+    add x12, x11, #8
+    cmp x12, x20
+    b.hi .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L26
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L25:
+    ldr x12, [x19, x11]
+    and x12, x12, x9
+    str x12, [x19, x11]
+    add x11, x11, #8
+    add x12, x11, #8
+    cmp x12, x20
+    b.ls .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L25
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L26:
+    cmp x11, x20
+    b.hs .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L28
+    nop
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L27:
+    ldrb w9, [x19, x11]
+    and x9, x9, x10
+    strb w9, [x19, x11]
+    add x11, x11, #1
+    cmp x11, x20
+    b.lo .Lnvol_chacha20_poly1305_ietf_decrypt_neon.L27
+.Lnvol_chacha20_poly1305_ietf_decrypt_neon.L28:
+    eor x9, x21, #1
+    orr x0, x9, x0
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #304
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_chacha20_poly1305_ietf_decrypt_neon, .-nvol_chacha20_poly1305_ietf_decrypt_neon
+
+    nop
+    nop
+    nop
 .globl nvol_chacha20_poly1305_ietf_decrypt_core
 .type nvol_chacha20_poly1305_ietf_decrypt_core, %function
 .hidden nvol_chacha20_poly1305_ietf_decrypt_core
 nvol_chacha20_poly1305_ietf_decrypt_core:
 L.nvol_chacha20_poly1305_ietf_decrypt_core:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_decrypt_scalar
+    b L.nvol_chacha20_poly1305_ietf_decrypt_neon
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_decrypt_core, .-nvol_chacha20_poly1305_ietf_decrypt_core
@@ -27032,7 +32291,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt:
     orr w0, wzr, #1
     ret
 .Lnvol_chacha20_poly1305_ietf_decrypt.L2:
-    b L.nvol_chacha20_poly1305_ietf_decrypt_scalar
+    b L.nvol_chacha20_poly1305_ietf_decrypt_neon
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_decrypt, .-nvol_chacha20_poly1305_ietf_decrypt
 
@@ -28079,13 +33338,1671 @@ L.nvol_chacha20_poly1305_ietf_verify_scalar:
 
     nop
     nop
+.globl nvol_chacha20_poly1305_ietf_verify_neon
+.type nvol_chacha20_poly1305_ietf_verify_neon, %function
+.hidden nvol_chacha20_poly1305_ietf_verify_neon
+nvol_chacha20_poly1305_ietf_verify_neon:
+L.nvol_chacha20_poly1305_ietf_verify_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-224]!
+.cfi_def_cfa_offset 224
+.cfi_offset 19, -224
+.cfi_offset 20, -216
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -208
+.cfi_offset 22, -200
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -192
+.cfi_offset 24, -184
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -176
+.cfi_offset 26, -168
+    stp x27, x28, [sp, #64]
+.cfi_offset 27, -160
+.cfi_offset 28, -152
+    str d8, [sp, #80]
+.cfi_offset 72, -144
+    str d9, [sp, #88]
+.cfi_offset 73, -136
+    str d10, [sp, #96]
+.cfi_offset 74, -128
+    str d11, [sp, #104]
+.cfi_offset 75, -120
+    str d12, [sp, #112]
+.cfi_offset 76, -112
+    str d13, [sp, #120]
+.cfi_offset 77, -104
+    str d14, [sp, #128]
+.cfi_offset 78, -96
+    str d15, [sp, #136]
+.cfi_offset 79, -88
+    str x0, [sp, #144]
+    ldr w9, [x6]
+    ldr w10, [x6, #4]
+    ldr w11, [x6, #8]
+    ldr w12, [x6, #12]
+    ldr w13, [x6, #16]
+    ldr w14, [x6, #20]
+    ldr w15, [x6, #24]
+    ldr w6, [x6, #28]
+    ldr w7, [x5]
+    ldr w8, [x5, #4]
+    ldr w5, [x5, #8]
+    movz w17, #30821
+    movk w17, #24944, lsl #16
+    movz w19, #25710
+    movk w19, #13088, lsl #16
+    movz w20, #11570
+    movk w20, #31074, lsl #16
+    movz w21, #25972
+    movk w21, #27424, lsl #16
+    mov x22, x9
+    mov x23, x10
+    mov x24, x11
+    mov x25, x12
+    movz w26, #0
+    movz w27, #0
+    cmp x27, #20
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L3
+    nop
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L2:
+    add w17, w17, w22
+    eor x26, x26, x17
+    ror w26, w26, #16
+    add w13, w13, w26
+    eor x22, x22, x13
+    ror w22, w22, #20
+    add w17, w17, w22
+    eor x26, x26, x17
+    ror w26, w26, #24
+    add w13, w13, w26
+    eor x22, x22, x13
+    ror w22, w22, #25
+    add w19, w19, w23
+    eor x7, x7, x19
+    ror w7, w7, #16
+    add w14, w14, w7
+    eor x23, x23, x14
+    ror w23, w23, #20
+    add w19, w19, w23
+    eor x7, x7, x19
+    ror w7, w7, #24
+    add w14, w14, w7
+    eor x23, x23, x14
+    ror w23, w23, #25
+    add w20, w20, w24
+    eor x8, x8, x20
+    ror w8, w8, #16
+    add w15, w15, w8
+    eor x24, x24, x15
+    ror w24, w24, #20
+    add w20, w20, w24
+    eor x8, x8, x20
+    ror w8, w8, #24
+    add w15, w15, w8
+    eor x24, x24, x15
+    ror w24, w24, #25
+    add w21, w21, w25
+    eor x5, x5, x21
+    ror w5, w5, #16
+    add w6, w6, w5
+    eor x25, x25, x6
+    ror w25, w25, #20
+    add w21, w21, w25
+    eor x5, x5, x21
+    ror w5, w5, #24
+    add w6, w6, w5
+    eor x25, x25, x6
+    ror w25, w25, #25
+    add w17, w17, w23
+    eor x5, x5, x17
+    ror w5, w5, #16
+    add w15, w15, w5
+    eor x23, x23, x15
+    ror w23, w23, #20
+    add w17, w17, w23
+    eor x5, x5, x17
+    ror w5, w5, #24
+    add w15, w15, w5
+    eor x23, x23, x15
+    ror w23, w23, #25
+    add w19, w19, w24
+    eor x26, x26, x19
+    ror w26, w26, #16
+    add w6, w6, w26
+    eor x24, x24, x6
+    ror w24, w24, #20
+    add w19, w19, w24
+    eor x26, x26, x19
+    ror w26, w26, #24
+    add w6, w6, w26
+    eor x24, x24, x6
+    ror w24, w24, #25
+    add w20, w20, w25
+    eor x7, x7, x20
+    ror w7, w7, #16
+    add w13, w13, w7
+    eor x25, x25, x13
+    ror w25, w25, #20
+    add w20, w20, w25
+    eor x7, x7, x20
+    ror w7, w7, #24
+    add w13, w13, w7
+    eor x25, x25, x13
+    ror w25, w25, #25
+    add w21, w21, w22
+    eor x8, x8, x21
+    ror w8, w8, #16
+    add w14, w14, w8
+    eor x22, x22, x14
+    ror w22, w22, #20
+    add w21, w21, w22
+    eor x8, x8, x21
+    ror w8, w8, #24
+    add w14, w14, w8
+    eor x22, x22, x14
+    ror w22, w22, #25
+    add x27, x27, #2
+    cmp x27, #20
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L2
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L3:
+    movz w13, #30821
+    movk w13, #24944, lsl #16
+    add w13, w17, w13
+    movz w14, #25710
+    movk w14, #13088, lsl #16
+    add w14, w19, w14
+    movz w15, #11570
+    movk w15, #31074, lsl #16
+    add w15, w20, w15
+    movz w5, #25972
+    movk w5, #27424, lsl #16
+    add w5, w21, w5
+    add w9, w22, w9
+    add w10, w23, w10
+    add w11, w24, w11
+    add w12, w25, w12
+    lsl x14, x14, #32
+    orr x13, x13, x14
+    lsl x14, x5, #32
+    orr x14, x15, x14
+    movz x15, #65535
+    movk x15, #4095, lsl #16
+    movk x15, #4092, lsl #32
+    and x15, x13, x15
+    lsr x13, x13, #44
+    lsl x5, x14, #20
+    orr x13, x13, x5
+    movz x5, #65535
+    movk x5, #65472, lsl #16
+    movk x5, #4095, lsl #32
+    and x13, x13, x5
+    lsr x14, x14, #24
+    movz x5, #64527
+    movk x5, #65535, lsl #16
+    movk x5, #15, lsl #32
+    and x14, x14, x5
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    lsl x10, x12, #32
+    orr x16, x11, x10
+    str x16, [sp, #160]
+    movz w11, #20
+    mul x11, x13, x11
+    movz w12, #20
+    mul x12, x14, x12
+    movz w5, #0
+    movz w6, #0
+    movz w7, #0
+    mov x8, x4
+    cmp x8, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L5
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L4:
+    ldr x17, [x3]
+    ldr x19, [x3, #8]
+    and x20, x17, #17592186044415
+    add x5, x5, x20
+    lsr x17, x17, #44
+    lsl x20, x19, #20
+    orr x17, x17, x20
+    and x17, x17, #17592186044415
+    add x6, x6, x17
+    lsr x17, x19, #24
+    and x17, x17, #4398046511103
+    orr w19, wzr, #1
+    lsl x19, x19, #40
+    orr x17, x17, x19
+    add x7, x7, x17
+    mul x17, x5, x15
+    umulh x19, x5, x15
+    mul x20, x6, x12
+    umulh x21, x6, x12
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x11
+    umulh x21, x7, x11
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x13
+    umulh x21, x5, x13
+    mul x22, x6, x15
+    umulh x23, x6, x15
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x12
+    umulh x23, x7, x12
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x5, x14
+    umulh x23, x5, x14
+    mul x24, x6, x13
+    umulh x25, x6, x13
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x7, x15
+    umulh x25, x7, x15
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    lsr x24, x17, #44
+    lsl x19, x19, #20
+    orr x19, x24, x19
+    and x5, x17, #17592186044415
+    add x17, x20, x19
+    and x24, x20, x19
+    orr x25, x20, x19
+    movn x26, #0
+    eor x26, x17, x26
+    and x25, x25, x26
+    orr x24, x24, x25
+    lsr x24, x24, #63
+    add x21, x21, x24
+    mov x20, x17
+    lsr x17, x20, #44
+    lsl x21, x21, #20
+    orr x19, x17, x21
+    and x6, x20, #17592186044415
+    add x17, x22, x19
+    and x20, x22, x19
+    orr x21, x22, x19
+    movn x24, #0
+    eor x24, x17, x24
+    and x21, x21, x24
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x23, x23, x20
+    mov x22, x17
+    lsr x17, x22, #42
+    lsl x20, x23, #22
+    orr x19, x17, x20
+    and x7, x22, #4398046511103
+    movz w17, #5
+    mul x17, x19, x17
+    add x5, x5, x17
+    lsr x19, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x19
+    add x3, x3, #16
+    sub x8, x8, #16
+    cmp x8, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L4
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L5:
+    cmp x8, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_verify_neon.L6
+    movz w17, #0
+    movz w19, #0
+    movz w20, #0
+    cmp x20, x8
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L9
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L8:
+    ldrb w21, [x3, x20]
+    cmp x20, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L10
+    lsl x22, x20, #3
+    lsl x21, x21, x22
+    orr x17, x17, x21
+    b .Lnvol_chacha20_poly1305_ietf_verify_neon.L11
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L10:
+    sub x22, x20, #8
+    lsl x22, x22, #3
+    lsl x21, x21, x22
+    orr x19, x19, x21
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L11:
+    add x20, x20, #1
+    cmp x20, x8
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L8
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L9:
+    and x3, x17, #17592186044415
+    add x5, x5, x3
+    lsr x3, x17, #44
+    lsl x8, x19, #20
+    orr x3, x3, x8
+    and x3, x3, #17592186044415
+    add x6, x6, x3
+    lsr x3, x19, #24
+    and x3, x3, #4398046511103
+    orr w8, wzr, #1
+    lsl x8, x8, #40
+    orr x3, x3, x8
+    add x7, x7, x3
+    mul x3, x5, x15
+    umulh x8, x5, x15
+    mul x17, x6, x12
+    umulh x19, x6, x12
+    add x20, x3, x17
+    add x19, x8, x19
+    and x21, x3, x17
+    orr x17, x3, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x8, x19, x17
+    mov x3, x20
+    mul x17, x7, x11
+    umulh x19, x7, x11
+    add x20, x3, x17
+    add x19, x8, x19
+    and x21, x3, x17
+    orr x17, x3, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x8, x19, x17
+    mov x3, x20
+    mul x17, x5, x13
+    umulh x19, x5, x13
+    mul x20, x6, x15
+    umulh x21, x6, x15
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x12
+    umulh x21, x7, x12
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x14
+    umulh x21, x5, x14
+    mul x22, x6, x13
+    umulh x23, x6, x13
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x15
+    umulh x23, x7, x15
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    lsr x22, x3, #44
+    lsl x8, x8, #20
+    orr x8, x22, x8
+    and x5, x3, #17592186044415
+    add x3, x17, x8
+    and x22, x17, x8
+    orr x23, x17, x8
+    movn x24, #0
+    eor x24, x3, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x19, x19, x22
+    mov x17, x3
+    lsr x3, x17, #44
+    lsl x19, x19, #20
+    orr x8, x3, x19
+    and x6, x17, #17592186044415
+    add x3, x20, x8
+    and x17, x20, x8
+    orr x19, x20, x8
+    movn x22, #0
+    eor x22, x3, x22
+    and x19, x19, x22
+    orr x17, x17, x19
+    lsr x17, x17, #63
+    add x21, x21, x17
+    mov x20, x3
+    lsr x3, x20, #42
+    lsl x17, x21, #22
+    orr x8, x3, x17
+    and x7, x20, #4398046511103
+    movz w3, #5
+    mul x3, x8, x3
+    add x5, x5, x3
+    lsr x8, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x8
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L6:
+    mov x3, x2
+    cmp x3, #128
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L12
+    mov x8, x15
+    mov x17, x13
+    mov x19, x14
+    mul x20, x8, x15
+    umulh x21, x8, x15
+    mul x22, x17, x12
+    umulh x23, x17, x12
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x19, x11
+    umulh x23, x19, x11
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x8, x13
+    umulh x23, x8, x13
+    mul x24, x17, x15
+    umulh x25, x17, x15
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x19, x12
+    umulh x25, x19, x12
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x8, x14
+    umulh x25, x8, x14
+    mul x26, x17, x13
+    umulh x27, x17, x13
+    add x28, x24, x26
+    add x27, x25, x27
+    and x10, x24, x26
+    orr x26, x24, x26
+    movn x0, #0
+    eor x0, x28, x0
+    and x0, x26, x0
+    orr x10, x10, x0
+    lsr x10, x10, #63
+    add x25, x27, x10
+    mov x24, x28
+    mul x10, x19, x15
+    umulh x0, x19, x15
+    add x26, x24, x10
+    add x0, x25, x0
+    and x27, x24, x10
+    orr x10, x24, x10
+    movn x28, #0
+    eor x28, x26, x28
+    and x10, x10, x28
+    orr x10, x27, x10
+    lsr x10, x10, #63
+    add x25, x0, x10
+    mov x24, x26
+    lsr x10, x20, #44
+    lsl x0, x21, #20
+    orr x10, x10, x0
+    and x8, x20, #17592186044415
+    add x0, x22, x10
+    and x20, x22, x10
+    orr x21, x22, x10
+    movn x26, #0
+    eor x26, x0, x26
+    and x21, x21, x26
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x23, x23, x20
+    mov x22, x0
+    lsr x0, x22, #44
+    lsl x20, x23, #20
+    orr x10, x0, x20
+    and x17, x22, #17592186044415
+    add x0, x24, x10
+    and x20, x24, x10
+    orr x21, x24, x10
+    movn x22, #0
+    eor x22, x0, x22
+    and x21, x21, x22
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x25, x25, x20
+    mov x24, x0
+    lsr x0, x24, #42
+    lsl x20, x25, #22
+    orr x10, x0, x20
+    and x19, x24, #4398046511103
+    movz w0, #5
+    mul x0, x10, x0
+    add x8, x8, x0
+    lsr x10, x8, #44
+    and x8, x8, #17592186044415
+    add x17, x17, x10
+    lsr x10, x13, #34
+    lsl x0, x14, #10
+    add x10, x10, x0
+    and x0, x15, #67108863
+    lsr x20, x15, #26
+    lsl x21, x13, #18
+    orr x20, x20, x21
+    and x20, x20, #67108863
+    lsr x21, x13, #8
+    and x21, x21, #67108863
+    and x22, x10, #67108863
+    lsr x10, x10, #26
+    lsr x23, x17, #34
+    lsl x19, x19, #10
+    add x19, x23, x19
+    and x23, x8, #67108863
+    lsr x8, x8, #26
+    lsl x24, x17, #18
+    orr x8, x8, x24
+    and x8, x8, #67108863
+    lsr x17, x17, #8
+    and x17, x17, #67108863
+    and x24, x19, #67108863
+    lsr x19, x19, #26
+    dup v0.4s, w23
+    dup v1.4s, w8
+    dup v2.4s, w17
+    dup v3.4s, w24
+    dup v4.4s, w19
+    dup v5.4s, w23
+    dup v6.4s, w0
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w8
+    dup v7.4s, w20
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w17
+    dup v16.4s, w21
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w24
+    dup v17.4s, w22
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w19
+    dup v18.4s, w10
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #176]
+    ldr q17, [sp, #176]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #192]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #208]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w10, wzr, #67108863
+    fmov d26, x10
+    orr w10, wzr, #67108863
+    mov v26.d[1], x10
+    movn w10, #0
+    fmov d27, x10
+    movz w10, #0
+    mov v27.d[1], x10
+    orr w10, wzr, #1
+    lsl w10, w10, #24
+    dup v28.4s, w10
+    and v28.16b, v28.16b, v26.16b
+    lsr x10, x6, #34
+    lsl x0, x7, #10
+    add x10, x10, x0
+    and x0, x5, #67108863
+    lsr x5, x5, #26
+    lsl x7, x6, #18
+    orr x5, x5, x7
+    and x5, x5, #67108863
+    lsr x6, x6, #8
+    and x6, x6, #67108863
+    and x7, x10, #67108863
+    lsr x10, x10, #26
+    dup v29.4s, w0
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w5
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w6
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w7
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w10
+    and v27.16b, v10.16b, v27.16b
+    cmp x3, #64
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L15
+    nop
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L14:
+    ldr q10, [x1]
+    ldr q11, [x1, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x1, x1, #32
+    sub x3, x3, #32
+    cmp x3, #64
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L14
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L15:
+    ldr q0, [x1]
+    ldr q1, [x1, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #192]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #176]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x1, x1, #32
+    sub x3, x3, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x10, v4.d[0]
+    umov x0, v4.d[1]
+    add x10, x10, x0
+    umov x0, v0.d[0]
+    umov x5, v0.d[1]
+    add x0, x0, x5
+    umov x5, v1.d[0]
+    umov x6, v1.d[1]
+    add x5, x5, x6
+    umov x6, v2.d[0]
+    umov x7, v2.d[1]
+    add x6, x6, x7
+    umov x7, v3.d[0]
+    umov x8, v3.d[1]
+    add x7, x7, x8
+    lsr x8, x10, #26
+    and x10, x10, #67108863
+    add x0, x0, x8
+    lsr x8, x0, #26
+    and x0, x0, #67108863
+    add x5, x5, x8
+    lsr x8, x5, #26
+    and x5, x5, #67108863
+    add x6, x6, x8
+    lsr x8, x6, #26
+    and x6, x6, #67108863
+    add x7, x7, x8
+    lsr x8, x7, #26
+    and x7, x7, #67108863
+    movz w17, #5
+    mul x17, x8, x17
+    add x10, x10, x17
+    lsr x8, x10, #26
+    and x10, x10, #67108863
+    add x0, x0, x8
+    lsl x0, x0, #26
+    add x10, x10, x0
+    lsr x0, x10, #44
+    lsl x5, x5, #8
+    add x0, x0, x5
+    lsl x5, x6, #34
+    add x0, x0, x5
+    and x5, x10, #17592186044415
+    and x6, x0, #17592186044415
+    lsr x10, x0, #44
+    lsl x0, x7, #16
+    add x7, x10, x0
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L12:
+    cmp x3, #16
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L17
+    nop
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L16:
+    ldr x10, [x1]
+    ldr x0, [x1, #8]
+    and x8, x10, #17592186044415
+    add x5, x5, x8
+    lsr x10, x10, #44
+    lsl x8, x0, #20
+    orr x10, x10, x8
+    and x10, x10, #17592186044415
+    add x6, x6, x10
+    lsr x10, x0, #24
+    and x10, x10, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x10, x10, x0
+    add x7, x7, x10
+    mul x10, x5, x15
+    umulh x0, x5, x15
+    mul x8, x6, x12
+    umulh x17, x6, x12
+    add x19, x10, x8
+    add x17, x0, x17
+    and x20, x10, x8
+    orr x8, x10, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x0, x17, x8
+    mov x10, x19
+    mul x8, x7, x11
+    umulh x17, x7, x11
+    add x19, x10, x8
+    add x17, x0, x17
+    and x20, x10, x8
+    orr x8, x10, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x0, x17, x8
+    mov x10, x19
+    mul x8, x5, x13
+    umulh x17, x5, x13
+    mul x19, x6, x15
+    umulh x20, x6, x15
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x7, x12
+    umulh x20, x7, x12
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x5, x14
+    umulh x20, x5, x14
+    mul x21, x6, x13
+    umulh x22, x6, x13
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    mul x21, x7, x15
+    umulh x22, x7, x15
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    lsr x21, x10, #44
+    lsl x0, x0, #20
+    orr x0, x21, x0
+    and x5, x10, #17592186044415
+    add x10, x8, x0
+    and x21, x8, x0
+    orr x22, x8, x0
+    movn x23, #0
+    eor x23, x10, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x17, x17, x21
+    mov x8, x10
+    lsr x10, x8, #44
+    lsl x17, x17, #20
+    orr x0, x10, x17
+    and x6, x8, #17592186044415
+    add x10, x19, x0
+    and x8, x19, x0
+    orr x17, x19, x0
+    movn x21, #0
+    eor x21, x10, x21
+    and x17, x17, x21
+    orr x8, x8, x17
+    lsr x8, x8, #63
+    add x20, x20, x8
+    mov x19, x10
+    lsr x10, x19, #42
+    lsl x8, x20, #22
+    orr x0, x10, x8
+    and x7, x19, #4398046511103
+    movz w10, #5
+    mul x10, x0, x10
+    add x5, x5, x10
+    lsr x0, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x0
+    add x1, x1, #16
+    sub x3, x3, #16
+    cmp x3, #16
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L16
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L17:
+    cmp x3, #0
+    b.ls .Lnvol_chacha20_poly1305_ietf_verify_neon.L18
+    movz w10, #0
+    movz w0, #0
+    movz w8, #0
+    cmp x8, x3
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L21
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L20:
+    ldrb w17, [x1, x8]
+    cmp x8, #8
+    b.hs .Lnvol_chacha20_poly1305_ietf_verify_neon.L22
+    lsl x19, x8, #3
+    lsl x17, x17, x19
+    orr x10, x10, x17
+    b .Lnvol_chacha20_poly1305_ietf_verify_neon.L23
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L22:
+    sub x19, x8, #8
+    lsl x19, x19, #3
+    lsl x17, x17, x19
+    orr x0, x0, x17
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L23:
+    add x8, x8, #1
+    cmp x8, x3
+    b.lo .Lnvol_chacha20_poly1305_ietf_verify_neon.L20
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L21:
+    and x1, x10, #17592186044415
+    add x5, x5, x1
+    lsr x10, x10, #44
+    lsl x1, x0, #20
+    orr x10, x10, x1
+    and x10, x10, #17592186044415
+    add x6, x6, x10
+    lsr x10, x0, #24
+    and x10, x10, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x10, x10, x0
+    add x7, x7, x10
+    mul x10, x5, x15
+    umulh x0, x5, x15
+    mul x1, x6, x12
+    umulh x3, x6, x12
+    add x8, x10, x1
+    add x3, x0, x3
+    and x17, x10, x1
+    orr x1, x10, x1
+    movn x19, #0
+    eor x19, x8, x19
+    and x1, x1, x19
+    orr x1, x17, x1
+    lsr x1, x1, #63
+    add x0, x3, x1
+    mov x10, x8
+    mul x1, x7, x11
+    umulh x3, x7, x11
+    add x8, x10, x1
+    add x3, x0, x3
+    and x17, x10, x1
+    orr x1, x10, x1
+    movn x19, #0
+    eor x19, x8, x19
+    and x1, x1, x19
+    orr x1, x17, x1
+    lsr x1, x1, #63
+    add x0, x3, x1
+    mov x10, x8
+    mul x1, x5, x13
+    umulh x3, x5, x13
+    mul x8, x6, x15
+    umulh x17, x6, x15
+    add x19, x1, x8
+    add x17, x3, x17
+    and x20, x1, x8
+    orr x8, x1, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x3, x17, x8
+    mov x1, x19
+    mul x8, x7, x12
+    umulh x17, x7, x12
+    add x19, x1, x8
+    add x17, x3, x17
+    and x20, x1, x8
+    orr x8, x1, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x3, x17, x8
+    mov x1, x19
+    mul x8, x5, x14
+    umulh x17, x5, x14
+    mul x19, x6, x13
+    umulh x20, x6, x13
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x7, x15
+    umulh x20, x7, x15
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    lsr x19, x10, #44
+    lsl x0, x0, #20
+    orr x0, x19, x0
+    and x5, x10, #17592186044415
+    add x10, x1, x0
+    and x19, x1, x0
+    orr x20, x1, x0
+    movn x21, #0
+    eor x21, x10, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x3, x3, x19
+    mov x1, x10
+    lsr x10, x1, #44
+    lsl x3, x3, #20
+    orr x0, x10, x3
+    and x6, x1, #17592186044415
+    add x10, x8, x0
+    and x1, x8, x0
+    orr x3, x8, x0
+    movn x19, #0
+    eor x19, x10, x19
+    and x3, x3, x19
+    orr x1, x1, x3
+    lsr x1, x1, #63
+    add x17, x17, x1
+    mov x8, x10
+    lsr x10, x8, #42
+    lsl x1, x17, #22
+    orr x0, x10, x1
+    and x7, x8, #4398046511103
+    movz w10, #5
+    mul x10, x0, x10
+    add x5, x5, x10
+    lsr x0, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x0
+.Lnvol_chacha20_poly1305_ietf_verify_neon.L18:
+    and x10, x4, #17592186044415
+    add x5, x5, x10
+    lsr x10, x4, #44
+    lsl x0, x2, #20
+    orr x10, x10, x0
+    and x10, x10, #17592186044415
+    add x6, x6, x10
+    lsr x10, x2, #24
+    and x10, x10, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x10, x10, x0
+    add x7, x7, x10
+    mul x10, x5, x15
+    umulh x0, x5, x15
+    mul x1, x6, x12
+    umulh x2, x6, x12
+    add x3, x10, x1
+    add x2, x0, x2
+    and x4, x10, x1
+    orr x1, x10, x1
+    movn x8, #0
+    eor x8, x3, x8
+    and x1, x1, x8
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x10, x3
+    mul x1, x7, x11
+    umulh x11, x7, x11
+    add x2, x10, x1
+    add x11, x0, x11
+    and x3, x10, x1
+    orr x1, x10, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x0, x11, x1
+    mov x10, x2
+    mul x11, x5, x13
+    umulh x1, x5, x13
+    mul x2, x6, x15
+    umulh x3, x6, x15
+    add x4, x11, x2
+    add x3, x1, x3
+    and x8, x11, x2
+    orr x2, x11, x2
+    movn x17, #0
+    eor x17, x4, x17
+    and x2, x2, x17
+    orr x2, x8, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x11, x4
+    mul x2, x7, x12
+    umulh x12, x7, x12
+    add x3, x11, x2
+    add x12, x1, x12
+    and x4, x11, x2
+    orr x2, x11, x2
+    movn x8, #0
+    eor x8, x3, x8
+    and x2, x2, x8
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x1, x12, x2
+    mov x11, x3
+    mul x12, x5, x14
+    umulh x14, x5, x14
+    mul x2, x6, x13
+    umulh x13, x6, x13
+    add x3, x12, x2
+    add x13, x14, x13
+    and x4, x12, x2
+    orr x2, x12, x2
+    movn x8, #0
+    eor x8, x3, x8
+    and x2, x2, x8
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x14, x13, x2
+    mov x12, x3
+    mul x13, x7, x15
+    umulh x15, x7, x15
+    add x2, x12, x13
+    add x15, x14, x15
+    and x3, x12, x13
+    orr x13, x12, x13
+    movn x4, #0
+    eor x4, x2, x4
+    and x13, x13, x4
+    orr x13, x3, x13
+    lsr x13, x13, #63
+    add x14, x15, x13
+    mov x12, x2
+    lsr x13, x10, #44
+    lsl x15, x0, #20
+    orr x13, x13, x15
+    and x5, x10, #17592186044415
+    add x10, x11, x13
+    and x15, x11, x13
+    orr x0, x11, x13
+    movn x2, #0
+    eor x2, x10, x2
+    and x0, x0, x2
+    orr x15, x15, x0
+    lsr x15, x15, #63
+    add x1, x1, x15
+    mov x11, x10
+    lsr x10, x11, #44
+    lsl x15, x1, #20
+    orr x13, x10, x15
+    and x6, x11, #17592186044415
+    add x10, x12, x13
+    and x11, x12, x13
+    orr x15, x12, x13
+    movn x0, #0
+    eor x0, x10, x0
+    and x15, x15, x0
+    orr x11, x11, x15
+    lsr x11, x11, #63
+    add x14, x14, x11
+    mov x12, x10
+    lsr x10, x12, #42
+    lsl x11, x14, #22
+    orr x13, x10, x11
+    and x7, x12, #4398046511103
+    movz w10, #5
+    mul x10, x13, x10
+    add x5, x5, x10
+    lsr x13, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x13
+    lsr x10, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x10
+    lsr x10, x7, #42
+    and x7, x7, #4398046511103
+    movz w11, #5
+    mul x11, x10, x11
+    add x5, x5, x11
+    lsr x10, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x10
+    lsr x10, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x10
+    lsr x10, x7, #42
+    and x7, x7, #4398046511103
+    movz w11, #5
+    mul x11, x10, x11
+    add x5, x5, x11
+    lsr x10, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x10
+    lsr x10, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x10
+    add x10, x5, #5
+    lsr x11, x10, #44
+    add x11, x6, x11
+    lsr x12, x11, #44
+    add x12, x7, x12
+    orr x13, xzr, #4398046511104
+    sub x12, x12, x13
+    lsr x13, x12, #63
+    sub x13, x13, #1
+    movn x14, #0
+    eor x14, x13, x14
+    and x15, x5, x14
+    and x10, x10, #17592186044415
+    and x10, x10, x13
+    orr x5, x15, x10
+    and x10, x6, x14
+    and x11, x11, #17592186044415
+    and x11, x11, x13
+    orr x6, x10, x11
+    and x10, x7, x14
+    and x11, x12, x13
+    orr x7, x10, x11
+    lsl x10, x6, #44
+    orr x10, x5, x10
+    lsr x11, x6, #20
+    lsl x12, x7, #24
+    orr x11, x11, x12
+    add x12, x10, x9
+    ldr x16, [sp, #160]
+    add x11, x11, x16
+    and x13, x10, x9
+    orr x9, x10, x9
+    movn x10, #0
+    eor x10, x12, x10
+    and x9, x9, x10
+    orr x9, x13, x9
+    lsr x9, x9, #63
+    add x9, x11, x9
+    ldr x16, [sp, #144]
+    ldr x10, [x16]
+    eor x10, x12, x10
+    ldr x16, [sp, #144]
+    ldr x11, [x16, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x0, x9, #1
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #64]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #80]
+.cfi_restore 72
+    ldr d9, [sp, #88]
+.cfi_restore 73
+    ldr d10, [sp, #96]
+.cfi_restore 74
+    ldr d11, [sp, #104]
+.cfi_restore 75
+    ldr d12, [sp, #112]
+.cfi_restore 76
+    ldr d13, [sp, #120]
+.cfi_restore 77
+    ldr d14, [sp, #128]
+.cfi_restore 78
+    ldr d15, [sp, #136]
+.cfi_restore 79
+    ldp x19, x20, [sp], #224
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_chacha20_poly1305_ietf_verify_neon, .-nvol_chacha20_poly1305_ietf_verify_neon
+
+    nop
+    nop
+    nop
 .globl nvol_chacha20_poly1305_ietf_verify_core
 .type nvol_chacha20_poly1305_ietf_verify_core, %function
 .hidden nvol_chacha20_poly1305_ietf_verify_core
 nvol_chacha20_poly1305_ietf_verify_core:
 L.nvol_chacha20_poly1305_ietf_verify_core:
 .cfi_startproc
-    b L.nvol_chacha20_poly1305_ietf_verify_scalar
+    b L.nvol_chacha20_poly1305_ietf_verify_neon
     ret
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_verify_core, .-nvol_chacha20_poly1305_ietf_verify_core
@@ -28103,7 +35020,7 @@ L.nvol_chacha20_poly1305_ietf_verify:
     movz w0, #0
     ret
 .Lnvol_chacha20_poly1305_ietf_verify.L2:
-    b L.nvol_chacha20_poly1305_ietf_verify_scalar
+    b L.nvol_chacha20_poly1305_ietf_verify_neon
 .cfi_endproc
 .size nvol_chacha20_poly1305_ietf_verify, .-nvol_chacha20_poly1305_ietf_verify
 
@@ -29286,13 +36203,1801 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_scalar:
 .size nvol_xchacha20_poly1305_ietf_encrypt_scalar, .-nvol_xchacha20_poly1305_ietf_encrypt_scalar
 
     nop
+.globl nvol_xchacha20_poly1305_ietf_encrypt_neon
+.type nvol_xchacha20_poly1305_ietf_encrypt_neon, %function
+.hidden nvol_xchacha20_poly1305_ietf_encrypt_neon
+nvol_xchacha20_poly1305_ietf_encrypt_neon:
+L.nvol_xchacha20_poly1305_ietf_encrypt_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-256]!
+.cfi_def_cfa_offset 256
+.cfi_offset 29, -256
+.cfi_offset 30, -248
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -240
+.cfi_offset 20, -232
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -224
+.cfi_offset 22, -216
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -208
+.cfi_offset 24, -200
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -192
+.cfi_offset 26, -184
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -176
+.cfi_offset 28, -168
+    str d8, [sp, #96]
+.cfi_offset 72, -160
+    str d9, [sp, #104]
+.cfi_offset 73, -152
+    str d10, [sp, #112]
+.cfi_offset 74, -144
+    str d11, [sp, #120]
+.cfi_offset 75, -136
+    str d12, [sp, #128]
+.cfi_offset 76, -128
+    str d13, [sp, #136]
+.cfi_offset 77, -120
+    str d14, [sp, #144]
+.cfi_offset 78, -112
+    str d15, [sp, #152]
+.cfi_offset 79, -104
+    mov x19, x0
+    str x1, [sp, #160]
+    mov x21, x3
+    mov x22, x4
+    str x5, [sp, #176]
+    ldr w9, [x7]
+    ldr w10, [x7, #4]
+    ldr w11, [x7, #8]
+    ldr w12, [x7, #12]
+    ldr w13, [x7, #16]
+    ldr w14, [x7, #20]
+    ldr w15, [x7, #24]
+    ldr w0, [x7, #28]
+    ldr w1, [x6]
+    ldr w3, [x6, #4]
+    ldr w4, [x6, #8]
+    ldr w5, [x6, #12]
+    movz w8, #30821
+    movk w8, #24944, lsl #16
+    movz w17, #25710
+    movk w17, #13088, lsl #16
+    movz w24, #11570
+    movk w24, #31074, lsl #16
+    movz w25, #25972
+    movk w25, #27424, lsl #16
+    movz w26, #0
+    cmp x26, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L3
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L2:
+    add w8, w8, w9
+    eor x1, x1, x8
+    ror w1, w1, #16
+    add w13, w13, w1
+    eor x9, x9, x13
+    ror w9, w9, #20
+    add w8, w8, w9
+    eor x1, x1, x8
+    ror w1, w1, #24
+    add w13, w13, w1
+    eor x9, x9, x13
+    ror w9, w9, #25
+    add w17, w17, w10
+    eor x3, x3, x17
+    ror w3, w3, #16
+    add w14, w14, w3
+    eor x10, x10, x14
+    ror w10, w10, #20
+    add w17, w17, w10
+    eor x3, x3, x17
+    ror w3, w3, #24
+    add w14, w14, w3
+    eor x10, x10, x14
+    ror w10, w10, #25
+    add w24, w24, w11
+    eor x4, x4, x24
+    ror w4, w4, #16
+    add w15, w15, w4
+    eor x11, x11, x15
+    ror w11, w11, #20
+    add w24, w24, w11
+    eor x4, x4, x24
+    ror w4, w4, #24
+    add w15, w15, w4
+    eor x11, x11, x15
+    ror w11, w11, #25
+    add w25, w25, w12
+    eor x5, x5, x25
+    ror w5, w5, #16
+    add w0, w0, w5
+    eor x12, x12, x0
+    ror w12, w12, #20
+    add w25, w25, w12
+    eor x5, x5, x25
+    ror w5, w5, #24
+    add w0, w0, w5
+    eor x12, x12, x0
+    ror w12, w12, #25
+    add w8, w8, w10
+    eor x5, x5, x8
+    ror w5, w5, #16
+    add w15, w15, w5
+    eor x10, x10, x15
+    ror w10, w10, #20
+    add w8, w8, w10
+    eor x5, x5, x8
+    ror w5, w5, #24
+    add w15, w15, w5
+    eor x10, x10, x15
+    ror w10, w10, #25
+    add w17, w17, w11
+    eor x1, x1, x17
+    ror w1, w1, #16
+    add w0, w0, w1
+    eor x11, x11, x0
+    ror w11, w11, #20
+    add w17, w17, w11
+    eor x1, x1, x17
+    ror w1, w1, #24
+    add w0, w0, w1
+    eor x11, x11, x0
+    ror w11, w11, #25
+    add w24, w24, w12
+    eor x3, x3, x24
+    ror w3, w3, #16
+    add w13, w13, w3
+    eor x12, x12, x13
+    ror w12, w12, #20
+    add w24, w24, w12
+    eor x3, x3, x24
+    ror w3, w3, #24
+    add w13, w13, w3
+    eor x12, x12, x13
+    ror w12, w12, #25
+    add w25, w25, w9
+    eor x4, x4, x25
+    ror w4, w4, #16
+    add w14, w14, w4
+    eor x9, x9, x14
+    ror w9, w9, #20
+    add w25, w25, w9
+    eor x4, x4, x25
+    ror w4, w4, #24
+    add w14, w14, w4
+    eor x9, x9, x14
+    ror w9, w9, #25
+    add x26, x26, #2
+    cmp x26, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L2
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L3:
+    ldr w9, [x6, #16]
+    ldr w10, [x6, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    movz w12, #25710
+    movk w12, #13088, lsl #16
+    movz w13, #11570
+    movk w13, #31074, lsl #16
+    movz w14, #25972
+    movk w14, #27424, lsl #16
+    mov x15, x8
+    mov x0, x17
+    mov x26, x24
+    mov x27, x25
+    movz w28, #0
+    movz w20, #0
+    movz w23, #0
+    cmp x23, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L5
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L4:
+    add w11, w11, w15
+    eor x28, x28, x11
+    ror w28, w28, #16
+    add w1, w1, w28
+    eor x15, x15, x1
+    ror w15, w15, #20
+    add w11, w11, w15
+    eor x28, x28, x11
+    ror w28, w28, #24
+    add w1, w1, w28
+    eor x15, x15, x1
+    ror w15, w15, #25
+    add w12, w12, w0
+    eor x20, x20, x12
+    ror w20, w20, #16
+    add w3, w3, w20
+    eor x0, x0, x3
+    ror w0, w0, #20
+    add w12, w12, w0
+    eor x20, x20, x12
+    ror w20, w20, #24
+    add w3, w3, w20
+    eor x0, x0, x3
+    ror w0, w0, #25
+    add w13, w13, w26
+    eor x9, x9, x13
+    ror w9, w9, #16
+    add w4, w4, w9
+    eor x26, x26, x4
+    ror w26, w26, #20
+    add w13, w13, w26
+    eor x9, x9, x13
+    ror w9, w9, #24
+    add w4, w4, w9
+    eor x26, x26, x4
+    ror w26, w26, #25
+    add w14, w14, w27
+    eor x10, x10, x14
+    ror w10, w10, #16
+    add w5, w5, w10
+    eor x27, x27, x5
+    ror w27, w27, #20
+    add w14, w14, w27
+    eor x10, x10, x14
+    ror w10, w10, #24
+    add w5, w5, w10
+    eor x27, x27, x5
+    ror w27, w27, #25
+    add w11, w11, w0
+    eor x10, x10, x11
+    ror w10, w10, #16
+    add w4, w4, w10
+    eor x0, x0, x4
+    ror w0, w0, #20
+    add w11, w11, w0
+    eor x10, x10, x11
+    ror w10, w10, #24
+    add w4, w4, w10
+    eor x0, x0, x4
+    ror w0, w0, #25
+    add w12, w12, w26
+    eor x28, x28, x12
+    ror w28, w28, #16
+    add w5, w5, w28
+    eor x26, x26, x5
+    ror w26, w26, #20
+    add w12, w12, w26
+    eor x28, x28, x12
+    ror w28, w28, #24
+    add w5, w5, w28
+    eor x26, x26, x5
+    ror w26, w26, #25
+    add w13, w13, w27
+    eor x20, x20, x13
+    ror w20, w20, #16
+    add w1, w1, w20
+    eor x27, x27, x1
+    ror w27, w27, #20
+    add w13, w13, w27
+    eor x20, x20, x13
+    ror w20, w20, #24
+    add w1, w1, w20
+    eor x27, x27, x1
+    ror w27, w27, #25
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #16
+    add w3, w3, w9
+    eor x15, x15, x3
+    ror w15, w15, #20
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #24
+    add w3, w3, w9
+    eor x15, x15, x3
+    ror w15, w15, #25
+    add x23, x23, #2
+    cmp x23, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L4
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L5:
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    add w9, w11, w9
+    movz w10, #25710
+    movk w10, #13088, lsl #16
+    add w10, w12, w10
+    movz w11, #11570
+    movk w11, #31074, lsl #16
+    add w11, w13, w11
+    movz w12, #25972
+    movk w12, #27424, lsl #16
+    add w12, w14, w12
+    add w13, w15, w8
+    add w14, w0, w17
+    add w15, w26, w24
+    add w0, w27, w25
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    lsl x10, x12, #32
+    orr x10, x11, x10
+    movz x11, #65535
+    movk x11, #4095, lsl #16
+    movk x11, #4092, lsl #32
+    and x20, x9, x11
+    lsr x9, x9, #44
+    lsl x11, x10, #20
+    orr x9, x9, x11
+    movz x11, #65535
+    movk x11, #65472, lsl #16
+    movk x11, #4095, lsl #32
+    and x23, x9, x11
+    lsr x9, x10, #24
+    movz x10, #64527
+    movk x10, #65535, lsl #16
+    movk x10, #15, lsl #32
+    and x24, x9, x10
+    lsl x9, x14, #32
+    orr x25, x13, x9
+    lsl x9, x0, #32
+    orr x26, x15, x9
+    orr w5, wzr, #1
+    movz w9, #1044
+    mov x0, x19
+    mov x1, x2
+    mov x2, x21
+    mov x3, x7
+    mov x4, x6
+    mov x6, x9
+    bl L.nvol_chacha_core_neon
+    str x0, [sp, #192]
+    movz w9, #20
+    mul x9, x23, x9
+    movz w10, #20
+    mul x10, x24, x10
+    movz w11, #0
+    movz w12, #0
+    movz w13, #0
+    ldr x14, [sp, #176]
+    cmp x14, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L8
+    nop
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L7:
+    ldr x15, [x22]
+    ldr x1, [x22, #8]
+    and x2, x15, #17592186044415
+    add x11, x11, x2
+    lsr x15, x15, #44
+    lsl x2, x1, #20
+    orr x15, x15, x2
+    and x15, x15, #17592186044415
+    add x12, x12, x15
+    lsr x15, x1, #24
+    and x15, x15, #4398046511103
+    orr w1, wzr, #1
+    lsl x1, x1, #40
+    orr x15, x15, x1
+    add x13, x13, x15
+    mul x15, x11, x20
+    umulh x1, x11, x20
+    mul x2, x12, x10
+    umulh x3, x12, x10
+    add x4, x15, x2
+    add x3, x1, x3
+    and x5, x15, x2
+    orr x2, x15, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x15, x4
+    mul x2, x13, x9
+    umulh x3, x13, x9
+    add x4, x15, x2
+    add x3, x1, x3
+    and x5, x15, x2
+    orr x2, x15, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x15, x4
+    mul x2, x11, x23
+    umulh x3, x11, x23
+    mul x4, x12, x20
+    umulh x5, x12, x20
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x13, x10
+    umulh x5, x13, x10
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x11, x24
+    umulh x5, x11, x24
+    mul x6, x12, x23
+    umulh x7, x12, x23
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x27, #0
+    eor x27, x8, x27
+    and x6, x6, x27
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    mul x6, x13, x20
+    umulh x7, x13, x20
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x27, #0
+    eor x27, x8, x27
+    and x6, x6, x27
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    lsr x6, x15, #44
+    lsl x1, x1, #20
+    orr x1, x6, x1
+    and x11, x15, #17592186044415
+    add x15, x2, x1
+    and x6, x2, x1
+    orr x7, x2, x1
+    movn x8, #0
+    eor x8, x15, x8
+    and x7, x7, x8
+    orr x6, x6, x7
+    lsr x6, x6, #63
+    add x3, x3, x6
+    mov x2, x15
+    lsr x15, x2, #44
+    lsl x3, x3, #20
+    orr x1, x15, x3
+    and x12, x2, #17592186044415
+    add x15, x4, x1
+    and x2, x4, x1
+    orr x3, x4, x1
+    movn x6, #0
+    eor x6, x15, x6
+    and x3, x3, x6
+    orr x2, x2, x3
+    lsr x2, x2, #63
+    add x5, x5, x2
+    mov x4, x15
+    lsr x15, x4, #42
+    lsl x2, x5, #22
+    orr x1, x15, x2
+    and x13, x4, #4398046511103
+    movz w15, #5
+    mul x15, x1, x15
+    add x11, x11, x15
+    lsr x1, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x1
+    add x22, x22, #16
+    sub x14, x14, #16
+    cmp x14, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L7
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L8:
+    cmp x14, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L9
+    movz w15, #0
+    movz w1, #0
+    movz w2, #0
+    cmp x2, x14
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L12
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L11:
+    ldrb w3, [x22, x2]
+    cmp x2, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L13
+    lsl x4, x2, #3
+    lsl x3, x3, x4
+    orr x15, x15, x3
+    b .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L14
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L13:
+    sub x4, x2, #8
+    lsl x4, x4, #3
+    lsl x3, x3, x4
+    orr x1, x1, x3
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L14:
+    add x2, x2, #1
+    cmp x2, x14
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L11
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L12:
+    and x14, x15, #17592186044415
+    add x11, x11, x14
+    lsr x14, x15, #44
+    lsl x15, x1, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x1, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x1, x12, x10
+    umulh x2, x12, x10
+    add x3, x14, x1
+    add x2, x15, x2
+    and x4, x14, x1
+    orr x1, x14, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x15, x2, x1
+    mov x14, x3
+    mul x1, x13, x9
+    umulh x2, x13, x9
+    add x3, x14, x1
+    add x2, x15, x2
+    and x4, x14, x1
+    orr x1, x14, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x15, x2, x1
+    mov x14, x3
+    mul x1, x11, x23
+    umulh x2, x11, x23
+    mul x3, x12, x20
+    umulh x4, x12, x20
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x13, x10
+    umulh x4, x13, x10
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x11, x24
+    umulh x4, x11, x24
+    mul x5, x12, x23
+    umulh x6, x12, x23
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x13, x20
+    umulh x6, x13, x20
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    lsr x5, x14, #44
+    lsl x15, x15, #20
+    orr x15, x5, x15
+    and x11, x14, #17592186044415
+    add x14, x1, x15
+    and x5, x1, x15
+    orr x6, x1, x15
+    movn x7, #0
+    eor x7, x14, x7
+    and x6, x6, x7
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x2, x2, x5
+    mov x1, x14
+    lsr x14, x1, #44
+    lsl x2, x2, #20
+    orr x15, x14, x2
+    and x12, x1, #17592186044415
+    add x14, x3, x15
+    and x1, x3, x15
+    orr x2, x3, x15
+    movn x5, #0
+    eor x5, x14, x5
+    and x2, x2, x5
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x4, x4, x1
+    mov x3, x14
+    lsr x14, x3, #42
+    lsl x1, x4, #22
+    orr x15, x14, x1
+    and x13, x3, #4398046511103
+    movz w14, #5
+    mul x14, x15, x14
+    add x11, x11, x14
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L9:
+    mov x14, x21
+    cmp x14, #128
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L15
+    mov x15, x20
+    mov x1, x23
+    mov x2, x24
+    mul x3, x15, x20
+    umulh x4, x15, x20
+    mul x5, x1, x10
+    umulh x6, x1, x10
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x2, x9
+    umulh x6, x2, x9
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x15, x23
+    umulh x6, x15, x23
+    mul x7, x1, x20
+    umulh x8, x1, x20
+    add x17, x5, x7
+    add x8, x6, x8
+    and x22, x5, x7
+    orr x7, x5, x7
+    movn x27, #0
+    eor x27, x17, x27
+    and x7, x7, x27
+    orr x7, x22, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    mul x7, x2, x10
+    umulh x8, x2, x10
+    add x17, x5, x7
+    add x8, x6, x8
+    and x22, x5, x7
+    orr x7, x5, x7
+    movn x27, #0
+    eor x27, x17, x27
+    and x7, x7, x27
+    orr x7, x22, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    mul x7, x15, x24
+    umulh x8, x15, x24
+    mul x17, x1, x23
+    umulh x22, x1, x23
+    add x27, x7, x17
+    add x22, x8, x22
+    and x28, x7, x17
+    orr x17, x7, x17
+    movn x0, #0
+    eor x0, x27, x0
+    and x0, x17, x0
+    orr x0, x28, x0
+    lsr x0, x0, #63
+    add x8, x22, x0
+    mov x7, x27
+    mul x0, x2, x20
+    umulh x17, x2, x20
+    add x22, x7, x0
+    add x17, x8, x17
+    and x27, x7, x0
+    orr x0, x7, x0
+    movn x28, #0
+    eor x28, x22, x28
+    and x0, x0, x28
+    orr x0, x27, x0
+    lsr x0, x0, #63
+    add x8, x17, x0
+    mov x7, x22
+    lsr x0, x3, #44
+    lsl x4, x4, #20
+    orr x0, x0, x4
+    and x15, x3, #17592186044415
+    add x3, x5, x0
+    and x4, x5, x0
+    orr x17, x5, x0
+    movn x22, #0
+    eor x22, x3, x22
+    and x17, x17, x22
+    orr x4, x4, x17
+    lsr x4, x4, #63
+    add x6, x6, x4
+    mov x5, x3
+    lsr x3, x5, #44
+    lsl x4, x6, #20
+    orr x0, x3, x4
+    and x1, x5, #17592186044415
+    add x3, x7, x0
+    and x4, x7, x0
+    orr x5, x7, x0
+    movn x6, #0
+    eor x6, x3, x6
+    and x5, x5, x6
+    orr x4, x4, x5
+    lsr x4, x4, #63
+    add x8, x8, x4
+    mov x7, x3
+    lsr x3, x7, #42
+    lsl x4, x8, #22
+    orr x0, x3, x4
+    and x2, x7, #4398046511103
+    movz w3, #5
+    mul x3, x0, x3
+    add x15, x15, x3
+    lsr x0, x15, #44
+    and x15, x15, #17592186044415
+    add x1, x1, x0
+    lsr x0, x23, #34
+    lsl x3, x24, #10
+    add x0, x0, x3
+    and x3, x20, #67108863
+    lsr x4, x20, #26
+    lsl x5, x23, #18
+    orr x4, x4, x5
+    and x4, x4, #67108863
+    lsr x5, x23, #8
+    and x5, x5, #67108863
+    and x6, x0, #67108863
+    lsr x0, x0, #26
+    lsr x7, x1, #34
+    lsl x2, x2, #10
+    add x2, x7, x2
+    and x7, x15, #67108863
+    lsr x15, x15, #26
+    lsl x8, x1, #18
+    orr x15, x15, x8
+    and x15, x15, #67108863
+    lsr x1, x1, #8
+    and x1, x1, #67108863
+    and x8, x2, #67108863
+    lsr x2, x2, #26
+    dup v0.4s, w7
+    dup v1.4s, w15
+    dup v2.4s, w1
+    dup v3.4s, w8
+    dup v4.4s, w2
+    dup v5.4s, w7
+    dup v6.4s, w3
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w15
+    dup v7.4s, w4
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w1
+    dup v16.4s, w5
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w8
+    dup v17.4s, w6
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w2
+    dup v18.4s, w0
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #208]
+    ldr q17, [sp, #208]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #224]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #240]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w15, wzr, #67108863
+    fmov d26, x15
+    orr w15, wzr, #67108863
+    mov v26.d[1], x15
+    movn w15, #0
+    fmov d27, x15
+    movz w15, #0
+    mov v27.d[1], x15
+    orr w15, wzr, #1
+    lsl w15, w15, #24
+    dup v28.4s, w15
+    and v28.16b, v28.16b, v26.16b
+    lsr x15, x12, #34
+    lsl x13, x13, #10
+    add x13, x15, x13
+    and x15, x11, #67108863
+    lsr x11, x11, #26
+    lsl x0, x12, #18
+    orr x11, x11, x0
+    and x11, x11, #67108863
+    lsr x12, x12, #8
+    and x12, x12, #67108863
+    and x0, x13, #67108863
+    lsr x13, x13, #26
+    dup v29.4s, w15
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w11
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w12
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w0
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w13
+    and v27.16b, v10.16b, v27.16b
+    cmp x14, #64
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L18
+    nop
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L17:
+    ldr q10, [x19]
+    ldr q11, [x19, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x19, x19, #32
+    sub x14, x14, #32
+    cmp x14, #64
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L17
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L18:
+    ldr q0, [x19]
+    ldr q1, [x19, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #240]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #224]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #240]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #208]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x19, x19, #32
+    sub x14, x14, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x11, v4.d[0]
+    umov x12, v4.d[1]
+    add x11, x11, x12
+    umov x12, v0.d[0]
+    umov x13, v0.d[1]
+    add x12, x12, x13
+    umov x13, v1.d[0]
+    umov x15, v1.d[1]
+    add x13, x13, x15
+    umov x15, v2.d[0]
+    umov x0, v2.d[1]
+    add x15, x15, x0
+    umov x0, v3.d[0]
+    umov x1, v3.d[1]
+    add x0, x0, x1
+    lsr x1, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x1
+    lsr x1, x12, #26
+    and x12, x12, #67108863
+    add x13, x13, x1
+    lsr x1, x13, #26
+    and x13, x13, #67108863
+    add x15, x15, x1
+    lsr x1, x15, #26
+    and x15, x15, #67108863
+    add x0, x0, x1
+    lsr x1, x0, #26
+    and x0, x0, #67108863
+    movz w2, #5
+    mul x2, x1, x2
+    add x11, x11, x2
+    lsr x1, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x1
+    lsl x12, x12, #26
+    add x11, x11, x12
+    lsr x12, x11, #44
+    lsl x13, x13, #8
+    add x12, x12, x13
+    lsl x13, x15, #34
+    add x13, x12, x13
+    and x11, x11, #17592186044415
+    and x12, x13, #17592186044415
+    lsr x13, x13, #44
+    lsl x15, x0, #16
+    add x13, x13, x15
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L15:
+    cmp x14, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L20
+    nop
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L19:
+    ldr x15, [x19]
+    ldr x0, [x19, #8]
+    and x1, x15, #17592186044415
+    add x11, x11, x1
+    lsr x15, x15, #44
+    lsl x1, x0, #20
+    orr x15, x15, x1
+    and x15, x15, #17592186044415
+    add x12, x12, x15
+    lsr x15, x0, #24
+    and x15, x15, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x15, x15, x0
+    add x13, x13, x15
+    mul x15, x11, x20
+    umulh x0, x11, x20
+    mul x1, x12, x10
+    umulh x2, x12, x10
+    add x3, x15, x1
+    add x2, x0, x2
+    and x4, x15, x1
+    orr x1, x15, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x15, x3
+    mul x1, x13, x9
+    umulh x2, x13, x9
+    add x3, x15, x1
+    add x2, x0, x2
+    and x4, x15, x1
+    orr x1, x15, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x15, x3
+    mul x1, x11, x23
+    umulh x2, x11, x23
+    mul x3, x12, x20
+    umulh x4, x12, x20
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x13, x10
+    umulh x4, x13, x10
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x11, x24
+    umulh x4, x11, x24
+    mul x5, x12, x23
+    umulh x6, x12, x23
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x13, x20
+    umulh x6, x13, x20
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    lsr x5, x15, #44
+    lsl x0, x0, #20
+    orr x0, x5, x0
+    and x11, x15, #17592186044415
+    add x15, x1, x0
+    and x5, x1, x0
+    orr x6, x1, x0
+    movn x7, #0
+    eor x7, x15, x7
+    and x6, x6, x7
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x2, x2, x5
+    mov x1, x15
+    lsr x15, x1, #44
+    lsl x2, x2, #20
+    orr x0, x15, x2
+    and x12, x1, #17592186044415
+    add x15, x3, x0
+    and x1, x3, x0
+    orr x2, x3, x0
+    movn x5, #0
+    eor x5, x15, x5
+    and x2, x2, x5
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x4, x4, x1
+    mov x3, x15
+    lsr x15, x3, #42
+    lsl x1, x4, #22
+    orr x0, x15, x1
+    and x13, x3, #4398046511103
+    movz w15, #5
+    mul x15, x0, x15
+    add x11, x11, x15
+    lsr x0, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x0
+    add x19, x19, #16
+    sub x14, x14, #16
+    cmp x14, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L19
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L20:
+    cmp x14, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L21
+    movz w15, #0
+    movz w0, #0
+    movz w1, #0
+    cmp x1, x14
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L24
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L23:
+    ldrb w2, [x19, x1]
+    cmp x1, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L25
+    lsl x3, x1, #3
+    lsl x2, x2, x3
+    orr x15, x15, x2
+    b .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L26
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L25:
+    sub x3, x1, #8
+    lsl x3, x3, #3
+    lsl x2, x2, x3
+    orr x0, x0, x2
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L26:
+    add x1, x1, #1
+    cmp x1, x14
+    b.lo .Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L23
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L24:
+    and x14, x15, #17592186044415
+    add x11, x11, x14
+    lsr x14, x15, #44
+    lsl x15, x0, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x0, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x0, x12, x10
+    umulh x1, x12, x10
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x13, x9
+    umulh x1, x13, x9
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x11, x23
+    umulh x1, x11, x23
+    mul x2, x12, x20
+    umulh x3, x12, x20
+    add x4, x0, x2
+    add x3, x1, x3
+    and x5, x0, x2
+    orr x2, x0, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x0, x4
+    mul x2, x13, x10
+    umulh x3, x13, x10
+    add x4, x0, x2
+    add x3, x1, x3
+    and x5, x0, x2
+    orr x2, x0, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x0, x4
+    mul x2, x11, x24
+    umulh x3, x11, x24
+    mul x4, x12, x23
+    umulh x5, x12, x23
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    mul x4, x13, x20
+    umulh x5, x13, x20
+    add x6, x2, x4
+    add x5, x3, x5
+    and x7, x2, x4
+    orr x4, x2, x4
+    movn x8, #0
+    eor x8, x6, x8
+    and x4, x4, x8
+    orr x4, x7, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x6
+    lsr x4, x14, #44
+    lsl x15, x15, #20
+    orr x15, x4, x15
+    and x11, x14, #17592186044415
+    add x14, x0, x15
+    and x4, x0, x15
+    orr x5, x0, x15
+    movn x6, #0
+    eor x6, x14, x6
+    and x5, x5, x6
+    orr x4, x4, x5
+    lsr x4, x4, #63
+    add x1, x1, x4
+    mov x0, x14
+    lsr x14, x0, #44
+    lsl x1, x1, #20
+    orr x15, x14, x1
+    and x12, x0, #17592186044415
+    add x14, x2, x15
+    and x0, x2, x15
+    orr x1, x2, x15
+    movn x4, #0
+    eor x4, x14, x4
+    and x1, x1, x4
+    orr x0, x0, x1
+    lsr x0, x0, #63
+    add x3, x3, x0
+    mov x2, x14
+    lsr x14, x2, #42
+    lsl x0, x3, #22
+    orr x15, x14, x0
+    and x13, x2, #4398046511103
+    movz w14, #5
+    mul x14, x15, x14
+    add x11, x11, x14
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+.Lnvol_xchacha20_poly1305_ietf_encrypt_neon.L21:
+    ldr x16, [sp, #176]
+    and x14, x16, #17592186044415
+    add x11, x11, x14
+    ldr x16, [sp, #176]
+    lsr x14, x16, #44
+    lsl x15, x21, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x21, #24
+    and x14, x14, #4398046511103
+    orr w15, wzr, #1
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x20
+    umulh x15, x11, x20
+    mul x0, x12, x10
+    umulh x1, x12, x10
+    add x2, x14, x0
+    add x1, x15, x1
+    and x3, x14, x0
+    orr x0, x14, x0
+    movn x4, #0
+    eor x4, x2, x4
+    and x0, x0, x4
+    orr x0, x3, x0
+    lsr x0, x0, #63
+    add x15, x1, x0
+    mov x14, x2
+    mul x0, x13, x9
+    umulh x9, x13, x9
+    add x1, x14, x0
+    add x9, x15, x9
+    and x2, x14, x0
+    orr x0, x14, x0
+    movn x3, #0
+    eor x3, x1, x3
+    and x0, x0, x3
+    orr x0, x2, x0
+    lsr x0, x0, #63
+    add x15, x9, x0
+    mov x14, x1
+    mul x9, x11, x23
+    umulh x0, x11, x23
+    mul x1, x12, x20
+    umulh x2, x12, x20
+    add x3, x9, x1
+    add x2, x0, x2
+    and x4, x9, x1
+    orr x1, x9, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x9, x3
+    mul x1, x13, x10
+    umulh x10, x13, x10
+    add x2, x9, x1
+    add x10, x0, x10
+    and x3, x9, x1
+    orr x1, x9, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x0, x10, x1
+    mov x9, x2
+    mul x10, x11, x24
+    umulh x1, x11, x24
+    mul x2, x12, x23
+    umulh x3, x12, x23
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    mul x2, x13, x20
+    umulh x3, x13, x20
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    lsr x2, x14, #44
+    lsl x15, x15, #20
+    orr x15, x2, x15
+    and x11, x14, #17592186044415
+    add x14, x9, x15
+    and x2, x9, x15
+    orr x3, x9, x15
+    movn x4, #0
+    eor x4, x14, x4
+    and x3, x3, x4
+    orr x2, x2, x3
+    lsr x2, x2, #63
+    add x0, x0, x2
+    mov x9, x14
+    lsr x14, x9, #44
+    lsl x0, x0, #20
+    orr x15, x14, x0
+    and x12, x9, #17592186044415
+    add x9, x10, x15
+    and x14, x10, x15
+    orr x0, x10, x15
+    movn x2, #0
+    eor x2, x9, x2
+    and x0, x0, x2
+    orr x14, x14, x0
+    lsr x14, x14, #63
+    add x1, x1, x14
+    mov x10, x9
+    lsr x9, x10, #42
+    lsl x14, x1, #22
+    orr x15, x9, x14
+    and x13, x10, #4398046511103
+    movz w9, #5
+    mul x9, x15, x9
+    add x11, x11, x9
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    add x9, x11, #5
+    lsr x10, x9, #44
+    add x10, x12, x10
+    lsr x14, x10, #44
+    add x14, x13, x14
+    orr x15, xzr, #4398046511104
+    sub x14, x14, x15
+    lsr x15, x14, #63
+    sub x15, x15, #1
+    movn x0, #0
+    eor x0, x15, x0
+    and x1, x11, x0
+    and x9, x9, #17592186044415
+    and x9, x9, x15
+    orr x11, x1, x9
+    and x9, x12, x0
+    and x10, x10, #17592186044415
+    and x10, x10, x15
+    orr x12, x9, x10
+    and x9, x13, x0
+    and x10, x14, x15
+    orr x13, x9, x10
+    lsl x9, x12, #44
+    orr x9, x11, x9
+    lsr x10, x12, #20
+    lsl x11, x13, #24
+    orr x10, x10, x11
+    add x11, x9, x25
+    add x10, x10, x26
+    and x12, x9, x25
+    orr x9, x9, x25
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #160]
+    str x11, [x16]
+    ldr x16, [sp, #160]
+    str x9, [x16, #8]
+    ldr x0, [sp, #192]
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #256
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_xchacha20_poly1305_ietf_encrypt_neon, .-nvol_xchacha20_poly1305_ietf_encrypt_neon
+
 .globl nvol_xchacha20_poly1305_ietf_encrypt_core
 .type nvol_xchacha20_poly1305_ietf_encrypt_core, %function
 .hidden nvol_xchacha20_poly1305_ietf_encrypt_core
 nvol_xchacha20_poly1305_ietf_encrypt_core:
 L.nvol_xchacha20_poly1305_ietf_encrypt_core:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_encrypt_scalar
+    b L.nvol_xchacha20_poly1305_ietf_encrypt_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_encrypt_core, .-nvol_xchacha20_poly1305_ietf_encrypt_core
@@ -29304,7 +38009,7 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_core:
 nvol_xchacha20_poly1305_ietf_encrypt:
 L.nvol_xchacha20_poly1305_ietf_encrypt:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_encrypt_scalar
+    b L.nvol_xchacha20_poly1305_ietf_encrypt_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_encrypt, .-nvol_xchacha20_poly1305_ietf_encrypt
@@ -30528,13 +39233,1849 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_scalar:
     nop
     nop
     nop
+.globl nvol_xchacha20_poly1305_ietf_decrypt_neon
+.type nvol_xchacha20_poly1305_ietf_decrypt_neon, %function
+.hidden nvol_xchacha20_poly1305_ietf_decrypt_neon
+nvol_xchacha20_poly1305_ietf_decrypt_neon:
+L.nvol_xchacha20_poly1305_ietf_decrypt_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-304]!
+.cfi_def_cfa_offset 304
+.cfi_offset 29, -304
+.cfi_offset 30, -296
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -288
+.cfi_offset 20, -280
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -272
+.cfi_offset 22, -264
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -256
+.cfi_offset 24, -248
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -240
+.cfi_offset 26, -232
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -224
+.cfi_offset 28, -216
+    str d8, [sp, #96]
+.cfi_offset 72, -208
+    str d9, [sp, #104]
+.cfi_offset 73, -200
+    str d10, [sp, #112]
+.cfi_offset 74, -192
+    str d11, [sp, #120]
+.cfi_offset 75, -184
+    str d12, [sp, #128]
+.cfi_offset 76, -176
+    str d13, [sp, #136]
+.cfi_offset 77, -168
+    str d14, [sp, #144]
+.cfi_offset 78, -160
+    str d15, [sp, #152]
+.cfi_offset 79, -152
+    mov x19, x0
+    str x1, [sp, #160]
+    mov x20, x2
+    str x3, [sp, #176]
+    str x5, [sp, #192]
+    str x6, [sp, #208]
+    mov x1, x6
+    ldr w9, [x7]
+    ldr w10, [x7, #4]
+    ldr w11, [x7, #8]
+    ldr w12, [x7, #12]
+    ldr w13, [x7, #16]
+    ldr w14, [x7, #20]
+    ldr w15, [x7, #24]
+    ldr w0, [x7, #28]
+    ldr w2, [x1]
+    ldr w8, [x1, #4]
+    ldr w17, [x1, #8]
+    ldr w21, [x1, #12]
+    movz w22, #30821
+    movk w22, #24944, lsl #16
+    movz w23, #25710
+    movk w23, #13088, lsl #16
+    movz w24, #11570
+    movk w24, #31074, lsl #16
+    movz w25, #25972
+    movk w25, #27424, lsl #16
+    movz w26, #0
+    cmp x26, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L3
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L2:
+    add w22, w22, w9
+    eor x2, x2, x22
+    ror w2, w2, #16
+    add w13, w13, w2
+    eor x9, x9, x13
+    ror w9, w9, #20
+    add w22, w22, w9
+    eor x2, x2, x22
+    ror w2, w2, #24
+    add w13, w13, w2
+    eor x9, x9, x13
+    ror w9, w9, #25
+    add w23, w23, w10
+    eor x8, x8, x23
+    ror w8, w8, #16
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #20
+    add w23, w23, w10
+    eor x8, x8, x23
+    ror w8, w8, #24
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #25
+    add w24, w24, w11
+    eor x17, x17, x24
+    ror w17, w17, #16
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #20
+    add w24, w24, w11
+    eor x17, x17, x24
+    ror w17, w17, #24
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #25
+    add w25, w25, w12
+    eor x21, x21, x25
+    ror w21, w21, #16
+    add w0, w0, w21
+    eor x12, x12, x0
+    ror w12, w12, #20
+    add w25, w25, w12
+    eor x21, x21, x25
+    ror w21, w21, #24
+    add w0, w0, w21
+    eor x12, x12, x0
+    ror w12, w12, #25
+    add w22, w22, w10
+    eor x21, x21, x22
+    ror w21, w21, #16
+    add w15, w15, w21
+    eor x10, x10, x15
+    ror w10, w10, #20
+    add w22, w22, w10
+    eor x21, x21, x22
+    ror w21, w21, #24
+    add w15, w15, w21
+    eor x10, x10, x15
+    ror w10, w10, #25
+    add w23, w23, w11
+    eor x2, x2, x23
+    ror w2, w2, #16
+    add w0, w0, w2
+    eor x11, x11, x0
+    ror w11, w11, #20
+    add w23, w23, w11
+    eor x2, x2, x23
+    ror w2, w2, #24
+    add w0, w0, w2
+    eor x11, x11, x0
+    ror w11, w11, #25
+    add w24, w24, w12
+    eor x8, x8, x24
+    ror w8, w8, #16
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #20
+    add w24, w24, w12
+    eor x8, x8, x24
+    ror w8, w8, #24
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #25
+    add w25, w25, w9
+    eor x17, x17, x25
+    ror w17, w17, #16
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #20
+    add w25, w25, w9
+    eor x17, x17, x25
+    ror w17, w17, #24
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #25
+    add x26, x26, #2
+    cmp x26, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L2
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L3:
+    ldr w9, [x1, #16]
+    ldr w10, [x1, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    movz w12, #25710
+    movk w12, #13088, lsl #16
+    movz w13, #11570
+    movk w13, #31074, lsl #16
+    movz w14, #25972
+    movk w14, #27424, lsl #16
+    mov x15, x22
+    mov x0, x23
+    mov x26, x24
+    mov x27, x25
+    movz w28, #0
+    movz w1, #0
+    movz w6, #0
+    cmp x6, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L5
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L4:
+    add w11, w11, w15
+    eor x28, x28, x11
+    ror w28, w28, #16
+    add w2, w2, w28
+    eor x15, x15, x2
+    ror w15, w15, #20
+    add w11, w11, w15
+    eor x28, x28, x11
+    ror w28, w28, #24
+    add w2, w2, w28
+    eor x15, x15, x2
+    ror w15, w15, #25
+    add w12, w12, w0
+    eor x1, x1, x12
+    ror w1, w1, #16
+    add w8, w8, w1
+    eor x0, x0, x8
+    ror w0, w0, #20
+    add w12, w12, w0
+    eor x1, x1, x12
+    ror w1, w1, #24
+    add w8, w8, w1
+    eor x0, x0, x8
+    ror w0, w0, #25
+    add w13, w13, w26
+    eor x9, x9, x13
+    ror w9, w9, #16
+    add w17, w17, w9
+    eor x26, x26, x17
+    ror w26, w26, #20
+    add w13, w13, w26
+    eor x9, x9, x13
+    ror w9, w9, #24
+    add w17, w17, w9
+    eor x26, x26, x17
+    ror w26, w26, #25
+    add w14, w14, w27
+    eor x10, x10, x14
+    ror w10, w10, #16
+    add w21, w21, w10
+    eor x27, x27, x21
+    ror w27, w27, #20
+    add w14, w14, w27
+    eor x10, x10, x14
+    ror w10, w10, #24
+    add w21, w21, w10
+    eor x27, x27, x21
+    ror w27, w27, #25
+    add w11, w11, w0
+    eor x10, x10, x11
+    ror w10, w10, #16
+    add w17, w17, w10
+    eor x0, x0, x17
+    ror w0, w0, #20
+    add w11, w11, w0
+    eor x10, x10, x11
+    ror w10, w10, #24
+    add w17, w17, w10
+    eor x0, x0, x17
+    ror w0, w0, #25
+    add w12, w12, w26
+    eor x28, x28, x12
+    ror w28, w28, #16
+    add w21, w21, w28
+    eor x26, x26, x21
+    ror w26, w26, #20
+    add w12, w12, w26
+    eor x28, x28, x12
+    ror w28, w28, #24
+    add w21, w21, w28
+    eor x26, x26, x21
+    ror w26, w26, #25
+    add w13, w13, w27
+    eor x1, x1, x13
+    ror w1, w1, #16
+    add w2, w2, w1
+    eor x27, x27, x2
+    ror w27, w27, #20
+    add w13, w13, w27
+    eor x1, x1, x13
+    ror w1, w1, #24
+    add w2, w2, w1
+    eor x27, x27, x2
+    ror w27, w27, #25
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #16
+    add w8, w8, w9
+    eor x15, x15, x8
+    ror w15, w15, #20
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #24
+    add w8, w8, w9
+    eor x15, x15, x8
+    ror w15, w15, #25
+    add x6, x6, #2
+    cmp x6, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L4
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L5:
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    add w9, w11, w9
+    movz w10, #25710
+    movk w10, #13088, lsl #16
+    add w10, w12, w10
+    movz w11, #11570
+    movk w11, #31074, lsl #16
+    add w11, w13, w11
+    movz w12, #25972
+    movk w12, #27424, lsl #16
+    add w12, w14, w12
+    add w13, w15, w22
+    add w14, w0, w23
+    add w15, w26, w24
+    add w0, w27, w25
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    lsl x10, x12, #32
+    orr x10, x11, x10
+    movz x11, #65535
+    movk x11, #4095, lsl #16
+    movk x11, #4092, lsl #32
+    and x11, x9, x11
+    lsr x9, x9, #44
+    lsl x12, x10, #20
+    orr x9, x9, x12
+    movz x12, #65535
+    movk x12, #65472, lsl #16
+    movk x12, #4095, lsl #32
+    and x9, x9, x12
+    lsr x10, x10, #24
+    movz x12, #64527
+    movk x12, #65535, lsl #16
+    movk x12, #15, lsl #32
+    and x10, x10, x12
+    lsl x12, x14, #32
+    orr x16, x13, x12
+    str x16, [sp, #224]
+    lsl x13, x0, #32
+    orr x16, x15, x13
+    str x16, [sp, #240]
+    movz w14, #20
+    mul x14, x9, x14
+    movz w15, #20
+    mul x15, x10, x15
+    movz w0, #0
+    movz w1, #0
+    movz w2, #0
+    ldr x6, [sp, #192]
+    cmp x6, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L7
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L6:
+    ldr x8, [x4]
+    ldr x17, [x4, #8]
+    and x21, x8, #17592186044415
+    add x0, x0, x21
+    lsr x8, x8, #44
+    lsl x21, x17, #20
+    orr x8, x8, x21
+    and x8, x8, #17592186044415
+    add x1, x1, x8
+    lsr x8, x17, #24
+    and x8, x8, #4398046511103
+    orr w17, wzr, #1
+    lsl x17, x17, #40
+    orr x8, x8, x17
+    add x2, x2, x8
+    mul x8, x0, x11
+    umulh x17, x0, x11
+    mul x21, x1, x15
+    umulh x22, x1, x15
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x2, x14
+    umulh x22, x2, x14
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x0, x9
+    umulh x22, x0, x9
+    mul x23, x1, x11
+    umulh x24, x1, x11
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x2, x15
+    umulh x24, x2, x15
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x0, x10
+    umulh x24, x0, x10
+    mul x25, x1, x9
+    umulh x26, x1, x9
+    add x27, x23, x25
+    add x26, x24, x26
+    and x28, x23, x25
+    orr x25, x23, x25
+    movn x13, #0
+    eor x13, x27, x13
+    and x13, x25, x13
+    orr x13, x28, x13
+    lsr x13, x13, #63
+    add x24, x26, x13
+    mov x23, x27
+    mul x13, x2, x11
+    umulh x25, x2, x11
+    add x26, x23, x13
+    add x25, x24, x25
+    and x27, x23, x13
+    orr x13, x23, x13
+    movn x28, #0
+    eor x28, x26, x28
+    and x13, x13, x28
+    orr x13, x27, x13
+    lsr x13, x13, #63
+    add x24, x25, x13
+    mov x23, x26
+    lsr x13, x8, #44
+    lsl x17, x17, #20
+    orr x13, x13, x17
+    and x0, x8, #17592186044415
+    add x8, x21, x13
+    and x17, x21, x13
+    orr x25, x21, x13
+    movn x26, #0
+    eor x26, x8, x26
+    and x25, x25, x26
+    orr x17, x17, x25
+    lsr x17, x17, #63
+    add x22, x22, x17
+    mov x21, x8
+    lsr x8, x21, #44
+    lsl x17, x22, #20
+    orr x13, x8, x17
+    and x1, x21, #17592186044415
+    add x8, x23, x13
+    and x17, x23, x13
+    orr x21, x23, x13
+    movn x22, #0
+    eor x22, x8, x22
+    and x21, x21, x22
+    orr x17, x17, x21
+    lsr x17, x17, #63
+    add x24, x24, x17
+    mov x23, x8
+    lsr x8, x23, #42
+    lsl x17, x24, #22
+    orr x13, x8, x17
+    and x2, x23, #4398046511103
+    movz w8, #5
+    mul x8, x13, x8
+    add x0, x0, x8
+    lsr x13, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x13
+    add x4, x4, #16
+    sub x6, x6, #16
+    cmp x6, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L6
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L7:
+    cmp x6, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L8
+    movz w13, #0
+    movz w8, #0
+    movz w17, #0
+    cmp x17, x6
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L11
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L10:
+    ldrb w21, [x4, x17]
+    cmp x17, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L12
+    lsl x22, x17, #3
+    lsl x21, x21, x22
+    orr x13, x13, x21
+    b .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L13
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L12:
+    sub x22, x17, #8
+    lsl x22, x22, #3
+    lsl x21, x21, x22
+    orr x8, x8, x21
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L13:
+    add x17, x17, #1
+    cmp x17, x6
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L10
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L11:
+    and x4, x13, #17592186044415
+    add x0, x0, x4
+    lsr x13, x13, #44
+    lsl x4, x8, #20
+    orr x13, x13, x4
+    and x13, x13, #17592186044415
+    add x1, x1, x13
+    lsr x13, x8, #24
+    and x13, x13, #4398046511103
+    orr w4, wzr, #1
+    lsl x4, x4, #40
+    orr x13, x13, x4
+    add x2, x2, x13
+    mul x13, x0, x11
+    umulh x4, x0, x11
+    mul x6, x1, x15
+    umulh x8, x1, x15
+    add x17, x13, x6
+    add x8, x4, x8
+    and x21, x13, x6
+    orr x6, x13, x6
+    movn x22, #0
+    eor x22, x17, x22
+    and x6, x6, x22
+    orr x6, x21, x6
+    lsr x6, x6, #63
+    add x4, x8, x6
+    mov x13, x17
+    mul x6, x2, x14
+    umulh x8, x2, x14
+    add x17, x13, x6
+    add x8, x4, x8
+    and x21, x13, x6
+    orr x6, x13, x6
+    movn x22, #0
+    eor x22, x17, x22
+    and x6, x6, x22
+    orr x6, x21, x6
+    lsr x6, x6, #63
+    add x4, x8, x6
+    mov x13, x17
+    mul x6, x0, x9
+    umulh x8, x0, x9
+    mul x17, x1, x11
+    umulh x21, x1, x11
+    add x22, x6, x17
+    add x21, x8, x21
+    and x23, x6, x17
+    orr x17, x6, x17
+    movn x24, #0
+    eor x24, x22, x24
+    and x17, x17, x24
+    orr x17, x23, x17
+    lsr x17, x17, #63
+    add x8, x21, x17
+    mov x6, x22
+    mul x17, x2, x15
+    umulh x21, x2, x15
+    add x22, x6, x17
+    add x21, x8, x21
+    and x23, x6, x17
+    orr x17, x6, x17
+    movn x24, #0
+    eor x24, x22, x24
+    and x17, x17, x24
+    orr x17, x23, x17
+    lsr x17, x17, #63
+    add x8, x21, x17
+    mov x6, x22
+    mul x17, x0, x10
+    umulh x21, x0, x10
+    mul x22, x1, x9
+    umulh x23, x1, x9
+    add x24, x17, x22
+    add x23, x21, x23
+    and x25, x17, x22
+    orr x22, x17, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x17, x24
+    mul x22, x2, x11
+    umulh x23, x2, x11
+    add x24, x17, x22
+    add x23, x21, x23
+    and x25, x17, x22
+    orr x22, x17, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x17, x24
+    lsr x22, x13, #44
+    lsl x4, x4, #20
+    orr x4, x22, x4
+    and x0, x13, #17592186044415
+    add x13, x6, x4
+    and x22, x6, x4
+    orr x23, x6, x4
+    movn x24, #0
+    eor x24, x13, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x8, x8, x22
+    mov x6, x13
+    lsr x13, x6, #44
+    lsl x8, x8, #20
+    orr x4, x13, x8
+    and x1, x6, #17592186044415
+    add x13, x17, x4
+    and x6, x17, x4
+    orr x8, x17, x4
+    movn x22, #0
+    eor x22, x13, x22
+    and x8, x8, x22
+    orr x6, x6, x8
+    lsr x6, x6, #63
+    add x21, x21, x6
+    mov x17, x13
+    lsr x13, x17, #42
+    lsl x6, x21, #22
+    orr x4, x13, x6
+    and x2, x17, #4398046511103
+    movz w13, #5
+    mul x13, x4, x13
+    add x0, x0, x13
+    lsr x4, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x4
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L8:
+    ldr x13, [sp, #160]
+    mov x4, x20
+    cmp x4, #128
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L14
+    mov x6, x11
+    mov x8, x9
+    mov x17, x10
+    mul x21, x6, x11
+    umulh x22, x6, x11
+    mul x23, x8, x15
+    umulh x24, x8, x15
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x17, x14
+    umulh x24, x17, x14
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x6, x9
+    umulh x24, x6, x9
+    mul x25, x8, x11
+    umulh x26, x8, x11
+    add x27, x23, x25
+    add x26, x24, x26
+    and x28, x23, x25
+    orr x25, x23, x25
+    movn x3, #0
+    eor x3, x27, x3
+    and x3, x25, x3
+    orr x3, x28, x3
+    lsr x3, x3, #63
+    add x24, x26, x3
+    mov x23, x27
+    mul x3, x17, x15
+    umulh x25, x17, x15
+    add x26, x23, x3
+    add x25, x24, x25
+    and x27, x23, x3
+    orr x3, x23, x3
+    movn x28, #0
+    eor x28, x26, x28
+    and x3, x3, x28
+    orr x3, x27, x3
+    lsr x3, x3, #63
+    add x24, x25, x3
+    mov x23, x26
+    mul x3, x6, x10
+    umulh x25, x6, x10
+    mul x26, x8, x9
+    umulh x27, x8, x9
+    add x28, x3, x26
+    add x27, x25, x27
+    and x5, x3, x26
+    orr x26, x3, x26
+    movn x12, #0
+    eor x12, x28, x12
+    and x12, x26, x12
+    orr x12, x5, x12
+    lsr x12, x12, #63
+    add x25, x27, x12
+    mov x3, x28
+    mul x12, x17, x11
+    umulh x5, x17, x11
+    add x26, x3, x12
+    add x5, x25, x5
+    and x27, x3, x12
+    orr x12, x3, x12
+    movn x28, #0
+    eor x28, x26, x28
+    and x12, x12, x28
+    orr x12, x27, x12
+    lsr x12, x12, #63
+    add x25, x5, x12
+    mov x3, x26
+    lsr x12, x21, #44
+    lsl x5, x22, #20
+    orr x12, x12, x5
+    and x6, x21, #17592186044415
+    add x5, x23, x12
+    and x21, x23, x12
+    orr x22, x23, x12
+    movn x26, #0
+    eor x26, x5, x26
+    and x22, x22, x26
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x24, x24, x21
+    mov x23, x5
+    lsr x5, x23, #44
+    lsl x21, x24, #20
+    orr x12, x5, x21
+    and x8, x23, #17592186044415
+    add x5, x3, x12
+    and x21, x3, x12
+    orr x22, x3, x12
+    movn x23, #0
+    eor x23, x5, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x25, x25, x21
+    mov x3, x5
+    lsr x5, x3, #42
+    lsl x21, x25, #22
+    orr x12, x5, x21
+    and x17, x3, #4398046511103
+    movz w3, #5
+    mul x3, x12, x3
+    add x6, x6, x3
+    lsr x12, x6, #44
+    and x6, x6, #17592186044415
+    add x8, x8, x12
+    lsr x12, x9, #34
+    lsl x3, x10, #10
+    add x12, x12, x3
+    and x3, x11, #67108863
+    lsr x5, x11, #26
+    lsl x21, x9, #18
+    orr x5, x5, x21
+    and x5, x5, #67108863
+    lsr x21, x9, #8
+    and x21, x21, #67108863
+    and x22, x12, #67108863
+    lsr x12, x12, #26
+    lsr x23, x8, #34
+    lsl x17, x17, #10
+    add x17, x23, x17
+    and x23, x6, #67108863
+    lsr x6, x6, #26
+    lsl x24, x8, #18
+    orr x6, x6, x24
+    and x6, x6, #67108863
+    lsr x8, x8, #8
+    and x8, x8, #67108863
+    and x24, x17, #67108863
+    lsr x17, x17, #26
+    dup v0.4s, w23
+    dup v1.4s, w6
+    dup v2.4s, w8
+    dup v3.4s, w24
+    dup v4.4s, w17
+    dup v5.4s, w23
+    dup v6.4s, w3
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w6
+    dup v7.4s, w5
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w8
+    dup v16.4s, w21
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w24
+    dup v17.4s, w22
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w17
+    dup v18.4s, w12
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #256]
+    ldr q17, [sp, #256]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #272]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #288]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w12, wzr, #67108863
+    fmov d26, x12
+    orr w12, wzr, #67108863
+    mov v26.d[1], x12
+    movn w12, #0
+    fmov d27, x12
+    movz w12, #0
+    mov v27.d[1], x12
+    orr w12, wzr, #1
+    lsl w12, w12, #24
+    dup v28.4s, w12
+    and v28.16b, v28.16b, v26.16b
+    lsr x12, x1, #34
+    lsl x2, x2, #10
+    add x12, x12, x2
+    and x2, x0, #67108863
+    lsr x0, x0, #26
+    lsl x3, x1, #18
+    orr x0, x0, x3
+    and x0, x0, #67108863
+    lsr x1, x1, #8
+    and x1, x1, #67108863
+    and x3, x12, #67108863
+    lsr x12, x12, #26
+    dup v29.4s, w2
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w0
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w1
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w3
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w12
+    and v27.16b, v10.16b, v27.16b
+    cmp x4, #64
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L17
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L16:
+    ldr q10, [x13]
+    ldr q11, [x13, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x13, x13, #32
+    sub x4, x4, #32
+    cmp x4, #64
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L16
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L17:
+    ldr q0, [x13]
+    ldr q1, [x13, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #288]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #272]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #288]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #256]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x13, x13, #32
+    sub x4, x4, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x12, v4.d[0]
+    umov x0, v4.d[1]
+    add x12, x12, x0
+    umov x0, v0.d[0]
+    umov x1, v0.d[1]
+    add x0, x0, x1
+    umov x1, v1.d[0]
+    umov x2, v1.d[1]
+    add x1, x1, x2
+    umov x2, v2.d[0]
+    umov x3, v2.d[1]
+    add x2, x2, x3
+    umov x3, v3.d[0]
+    umov x5, v3.d[1]
+    add x3, x3, x5
+    lsr x5, x12, #26
+    and x12, x12, #67108863
+    add x0, x0, x5
+    lsr x5, x0, #26
+    and x0, x0, #67108863
+    add x1, x1, x5
+    lsr x5, x1, #26
+    and x1, x1, #67108863
+    add x2, x2, x5
+    lsr x5, x2, #26
+    and x2, x2, #67108863
+    add x3, x3, x5
+    lsr x5, x3, #26
+    and x3, x3, #67108863
+    movz w6, #5
+    mul x6, x5, x6
+    add x12, x12, x6
+    lsr x5, x12, #26
+    and x12, x12, #67108863
+    add x0, x0, x5
+    lsl x0, x0, #26
+    add x12, x12, x0
+    lsr x0, x12, #44
+    lsl x1, x1, #8
+    add x0, x0, x1
+    lsl x1, x2, #34
+    add x2, x0, x1
+    and x0, x12, #17592186044415
+    and x1, x2, #17592186044415
+    lsr x12, x2, #44
+    lsl x2, x3, #16
+    add x2, x12, x2
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L14:
+    cmp x4, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L19
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L18:
+    ldr x12, [x13]
+    ldr x3, [x13, #8]
+    and x5, x12, #17592186044415
+    add x0, x0, x5
+    lsr x12, x12, #44
+    lsl x5, x3, #20
+    orr x12, x12, x5
+    and x12, x12, #17592186044415
+    add x1, x1, x12
+    lsr x12, x3, #24
+    and x12, x12, #4398046511103
+    orr w3, wzr, #1
+    lsl x3, x3, #40
+    orr x12, x12, x3
+    add x2, x2, x12
+    mul x12, x0, x11
+    umulh x3, x0, x11
+    mul x5, x1, x15
+    umulh x6, x1, x15
+    add x8, x12, x5
+    add x6, x3, x6
+    and x17, x12, x5
+    orr x5, x12, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x3, x6, x5
+    mov x12, x8
+    mul x5, x2, x14
+    umulh x6, x2, x14
+    add x8, x12, x5
+    add x6, x3, x6
+    and x17, x12, x5
+    orr x5, x12, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x3, x6, x5
+    mov x12, x8
+    mul x5, x0, x9
+    umulh x6, x0, x9
+    mul x8, x1, x11
+    umulh x17, x1, x11
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x2, x15
+    umulh x17, x2, x15
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x0, x10
+    umulh x17, x0, x10
+    mul x21, x1, x9
+    umulh x22, x1, x9
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    mul x21, x2, x11
+    umulh x22, x2, x11
+    add x23, x8, x21
+    add x22, x17, x22
+    and x24, x8, x21
+    orr x21, x8, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x17, x22, x21
+    mov x8, x23
+    lsr x21, x12, #44
+    lsl x3, x3, #20
+    orr x3, x21, x3
+    and x0, x12, #17592186044415
+    add x12, x5, x3
+    and x21, x5, x3
+    orr x22, x5, x3
+    movn x23, #0
+    eor x23, x12, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x6, x6, x21
+    mov x5, x12
+    lsr x12, x5, #44
+    lsl x6, x6, #20
+    orr x3, x12, x6
+    and x1, x5, #17592186044415
+    add x12, x8, x3
+    and x5, x8, x3
+    orr x6, x8, x3
+    movn x21, #0
+    eor x21, x12, x21
+    and x6, x6, x21
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x17, x17, x5
+    mov x8, x12
+    lsr x12, x8, #42
+    lsl x5, x17, #22
+    orr x3, x12, x5
+    and x2, x8, #4398046511103
+    movz w12, #5
+    mul x12, x3, x12
+    add x0, x0, x12
+    lsr x3, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x3
+    add x13, x13, #16
+    sub x4, x4, #16
+    cmp x4, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L18
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L19:
+    cmp x4, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L20
+    movz w12, #0
+    movz w3, #0
+    movz w5, #0
+    cmp x5, x4
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L23
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L22:
+    ldrb w6, [x13, x5]
+    cmp x5, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L24
+    lsl x8, x5, #3
+    lsl x6, x6, x8
+    orr x12, x12, x6
+    b .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L25
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L24:
+    sub x8, x5, #8
+    lsl x8, x8, #3
+    lsl x6, x6, x8
+    orr x3, x3, x6
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L25:
+    add x5, x5, #1
+    cmp x5, x4
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L22
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L23:
+    and x13, x12, #17592186044415
+    add x0, x0, x13
+    lsr x12, x12, #44
+    lsl x13, x3, #20
+    orr x12, x12, x13
+    and x12, x12, #17592186044415
+    add x1, x1, x12
+    lsr x12, x3, #24
+    and x12, x12, #4398046511103
+    orr w13, wzr, #1
+    lsl x13, x13, #40
+    orr x12, x12, x13
+    add x2, x2, x12
+    mul x12, x0, x11
+    umulh x13, x0, x11
+    mul x3, x1, x15
+    umulh x4, x1, x15
+    add x5, x12, x3
+    add x4, x13, x4
+    and x6, x12, x3
+    orr x3, x12, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x13, x4, x3
+    mov x12, x5
+    mul x3, x2, x14
+    umulh x4, x2, x14
+    add x5, x12, x3
+    add x4, x13, x4
+    and x6, x12, x3
+    orr x3, x12, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x13, x4, x3
+    mov x12, x5
+    mul x3, x0, x9
+    umulh x4, x0, x9
+    mul x5, x1, x11
+    umulh x6, x1, x11
+    add x8, x3, x5
+    add x6, x4, x6
+    and x17, x3, x5
+    orr x5, x3, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x8
+    mul x5, x2, x15
+    umulh x6, x2, x15
+    add x8, x3, x5
+    add x6, x4, x6
+    and x17, x3, x5
+    orr x5, x3, x5
+    movn x21, #0
+    eor x21, x8, x21
+    and x5, x5, x21
+    orr x5, x17, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x8
+    mul x5, x0, x10
+    umulh x6, x0, x10
+    mul x8, x1, x9
+    umulh x17, x1, x9
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    mul x8, x2, x11
+    umulh x17, x2, x11
+    add x21, x5, x8
+    add x17, x6, x17
+    and x22, x5, x8
+    orr x8, x5, x8
+    movn x23, #0
+    eor x23, x21, x23
+    and x8, x8, x23
+    orr x8, x22, x8
+    lsr x8, x8, #63
+    add x6, x17, x8
+    mov x5, x21
+    lsr x8, x12, #44
+    lsl x13, x13, #20
+    orr x13, x8, x13
+    and x0, x12, #17592186044415
+    add x12, x3, x13
+    and x8, x3, x13
+    orr x17, x3, x13
+    movn x21, #0
+    eor x21, x12, x21
+    and x17, x17, x21
+    orr x8, x8, x17
+    lsr x8, x8, #63
+    add x4, x4, x8
+    mov x3, x12
+    lsr x12, x3, #44
+    lsl x4, x4, #20
+    orr x13, x12, x4
+    and x1, x3, #17592186044415
+    add x12, x5, x13
+    and x3, x5, x13
+    orr x4, x5, x13
+    movn x8, #0
+    eor x8, x12, x8
+    and x4, x4, x8
+    orr x3, x3, x4
+    lsr x3, x3, #63
+    add x6, x6, x3
+    mov x5, x12
+    lsr x12, x5, #42
+    lsl x3, x6, #22
+    orr x13, x12, x3
+    and x2, x5, #4398046511103
+    movz w12, #5
+    mul x12, x13, x12
+    add x0, x0, x12
+    lsr x13, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x13
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L20:
+    ldr x16, [sp, #192]
+    and x12, x16, #17592186044415
+    add x0, x0, x12
+    ldr x16, [sp, #192]
+    lsr x12, x16, #44
+    lsl x13, x20, #20
+    orr x12, x12, x13
+    and x12, x12, #17592186044415
+    add x1, x1, x12
+    lsr x12, x20, #24
+    and x12, x12, #4398046511103
+    orr w13, wzr, #1
+    lsl x13, x13, #40
+    orr x12, x12, x13
+    add x2, x2, x12
+    mul x12, x0, x11
+    umulh x13, x0, x11
+    mul x3, x1, x15
+    umulh x4, x1, x15
+    add x5, x12, x3
+    add x4, x13, x4
+    and x6, x12, x3
+    orr x3, x12, x3
+    movn x8, #0
+    eor x8, x5, x8
+    and x3, x3, x8
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x13, x4, x3
+    mov x12, x5
+    mul x3, x2, x14
+    umulh x14, x2, x14
+    add x4, x12, x3
+    add x14, x13, x14
+    and x5, x12, x3
+    orr x3, x12, x3
+    movn x6, #0
+    eor x6, x4, x6
+    and x3, x3, x6
+    orr x3, x5, x3
+    lsr x3, x3, #63
+    add x13, x14, x3
+    mov x12, x4
+    mul x14, x0, x9
+    umulh x3, x0, x9
+    mul x4, x1, x11
+    umulh x5, x1, x11
+    add x6, x14, x4
+    add x5, x3, x5
+    and x8, x14, x4
+    orr x4, x14, x4
+    movn x17, #0
+    eor x17, x6, x17
+    and x4, x4, x17
+    orr x4, x8, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x14, x6
+    mul x4, x2, x15
+    umulh x15, x2, x15
+    add x5, x14, x4
+    add x15, x3, x15
+    and x6, x14, x4
+    orr x4, x14, x4
+    movn x8, #0
+    eor x8, x5, x8
+    and x4, x4, x8
+    orr x4, x6, x4
+    lsr x4, x4, #63
+    add x3, x15, x4
+    mov x14, x5
+    mul x15, x0, x10
+    umulh x10, x0, x10
+    mul x4, x1, x9
+    umulh x9, x1, x9
+    add x5, x15, x4
+    add x9, x10, x9
+    and x6, x15, x4
+    orr x4, x15, x4
+    movn x8, #0
+    eor x8, x5, x8
+    and x4, x4, x8
+    orr x4, x6, x4
+    lsr x4, x4, #63
+    add x10, x9, x4
+    mov x15, x5
+    mul x9, x2, x11
+    umulh x11, x2, x11
+    add x4, x15, x9
+    add x11, x10, x11
+    and x5, x15, x9
+    orr x9, x15, x9
+    movn x6, #0
+    eor x6, x4, x6
+    and x9, x9, x6
+    orr x9, x5, x9
+    lsr x9, x9, #63
+    add x10, x11, x9
+    mov x15, x4
+    lsr x9, x12, #44
+    lsl x11, x13, #20
+    orr x9, x9, x11
+    and x0, x12, #17592186044415
+    add x11, x14, x9
+    and x12, x14, x9
+    orr x13, x14, x9
+    movn x4, #0
+    eor x4, x11, x4
+    and x13, x13, x4
+    orr x12, x12, x13
+    lsr x12, x12, #63
+    add x3, x3, x12
+    mov x14, x11
+    lsr x11, x14, #44
+    lsl x12, x3, #20
+    orr x9, x11, x12
+    and x1, x14, #17592186044415
+    add x11, x15, x9
+    and x12, x15, x9
+    orr x13, x15, x9
+    movn x14, #0
+    eor x14, x11, x14
+    and x13, x13, x14
+    orr x12, x12, x13
+    lsr x12, x12, #63
+    add x10, x10, x12
+    mov x15, x11
+    lsr x11, x15, #42
+    lsl x10, x10, #22
+    orr x9, x11, x10
+    and x2, x15, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x9
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    lsr x9, x2, #42
+    and x2, x2, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x9
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    lsr x9, x2, #42
+    and x2, x2, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x1, x1, x9
+    lsr x9, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x9
+    add x9, x0, #5
+    lsr x10, x9, #44
+    add x10, x1, x10
+    lsr x11, x10, #44
+    add x11, x2, x11
+    orr x12, xzr, #4398046511104
+    sub x11, x11, x12
+    lsr x12, x11, #63
+    sub x12, x12, #1
+    movn x13, #0
+    eor x13, x12, x13
+    and x14, x0, x13
+    and x9, x9, #17592186044415
+    and x9, x9, x12
+    orr x0, x14, x9
+    and x9, x1, x13
+    and x10, x10, #17592186044415
+    and x10, x10, x12
+    orr x1, x9, x10
+    and x9, x2, x13
+    and x10, x11, x12
+    orr x2, x9, x10
+    lsl x9, x1, #44
+    orr x9, x0, x9
+    lsr x10, x1, #20
+    lsl x11, x2, #24
+    orr x10, x10, x11
+    ldr x16, [sp, #224]
+    add x11, x9, x16
+    ldr x16, [sp, #240]
+    add x10, x10, x16
+    ldr x16, [sp, #224]
+    and x12, x9, x16
+    ldr x16, [sp, #224]
+    orr x9, x9, x16
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #176]
+    ldr x10, [x16]
+    eor x10, x11, x10
+    ldr x16, [sp, #176]
+    ldr x11, [x16, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x21, x9, #1
+    orr w5, wzr, #1
+    movz w6, #1044
+    mov x0, x19
+    ldr x1, [sp, #160]
+    mov x2, x20
+    mov x3, x7
+    ldr x4, [sp, #208]
+    bl L.nvol_chacha_core_neon
+    movz w9, #0
+    sub x9, x9, x21
+    and x10, x9, #255
+    movz w11, #0
+    add x12, x11, #8
+    cmp x12, x20
+    b.hi .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L28
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L27:
+    ldr x12, [x19, x11]
+    and x12, x12, x9
+    str x12, [x19, x11]
+    add x11, x11, #8
+    add x12, x11, #8
+    cmp x12, x20
+    b.ls .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L27
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L28:
+    cmp x11, x20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L30
+    nop
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L29:
+    ldrb w9, [x19, x11]
+    and x9, x9, x10
+    strb w9, [x19, x11]
+    add x11, x11, #1
+    cmp x11, x20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L29
+.Lnvol_xchacha20_poly1305_ietf_decrypt_neon.L30:
+    eor x9, x21, #1
+    orr x0, x9, x0
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #304
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_xchacha20_poly1305_ietf_decrypt_neon, .-nvol_xchacha20_poly1305_ietf_decrypt_neon
+
+    nop
+    nop
+    nop
 .globl nvol_xchacha20_poly1305_ietf_decrypt_core
 .type nvol_xchacha20_poly1305_ietf_decrypt_core, %function
 .hidden nvol_xchacha20_poly1305_ietf_decrypt_core
 nvol_xchacha20_poly1305_ietf_decrypt_core:
 L.nvol_xchacha20_poly1305_ietf_decrypt_core:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_decrypt_scalar
+    b L.nvol_xchacha20_poly1305_ietf_decrypt_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_decrypt_core, .-nvol_xchacha20_poly1305_ietf_decrypt_core
@@ -30546,7 +41087,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_core:
 nvol_xchacha20_poly1305_ietf_decrypt:
 L.nvol_xchacha20_poly1305_ietf_decrypt:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_decrypt_scalar
+    b L.nvol_xchacha20_poly1305_ietf_decrypt_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_decrypt, .-nvol_xchacha20_poly1305_ietf_decrypt
@@ -31712,13 +42253,1789 @@ L.nvol_xchacha20_poly1305_ietf_verify_scalar:
 
     nop
     nop
+.globl nvol_xchacha20_poly1305_ietf_verify_neon
+.type nvol_xchacha20_poly1305_ietf_verify_neon, %function
+.hidden nvol_xchacha20_poly1305_ietf_verify_neon
+nvol_xchacha20_poly1305_ietf_verify_neon:
+L.nvol_xchacha20_poly1305_ietf_verify_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-224]!
+.cfi_def_cfa_offset 224
+.cfi_offset 19, -224
+.cfi_offset 20, -216
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -208
+.cfi_offset 22, -200
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -192
+.cfi_offset 24, -184
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -176
+.cfi_offset 26, -168
+    stp x27, x28, [sp, #64]
+.cfi_offset 27, -160
+.cfi_offset 28, -152
+    str d8, [sp, #80]
+.cfi_offset 72, -144
+    str d9, [sp, #88]
+.cfi_offset 73, -136
+    str d10, [sp, #96]
+.cfi_offset 74, -128
+    str d11, [sp, #104]
+.cfi_offset 75, -120
+    str d12, [sp, #112]
+.cfi_offset 76, -112
+    str d13, [sp, #120]
+.cfi_offset 77, -104
+    str d14, [sp, #128]
+.cfi_offset 78, -96
+    str d15, [sp, #136]
+.cfi_offset 79, -88
+    str x0, [sp, #144]
+    ldr w9, [x6]
+    ldr w10, [x6, #4]
+    ldr w11, [x6, #8]
+    ldr w12, [x6, #12]
+    ldr w13, [x6, #16]
+    ldr w14, [x6, #20]
+    ldr w15, [x6, #24]
+    ldr w6, [x6, #28]
+    ldr w7, [x5]
+    ldr w8, [x5, #4]
+    ldr w17, [x5, #8]
+    ldr w19, [x5, #12]
+    movz w20, #30821
+    movk w20, #24944, lsl #16
+    movz w21, #25710
+    movk w21, #13088, lsl #16
+    movz w22, #11570
+    movk w22, #31074, lsl #16
+    movz w23, #25972
+    movk w23, #27424, lsl #16
+    movz w24, #0
+    cmp x24, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L3
+    nop
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L2:
+    add w20, w20, w9
+    eor x7, x7, x20
+    ror w7, w7, #16
+    add w13, w13, w7
+    eor x9, x9, x13
+    ror w9, w9, #20
+    add w20, w20, w9
+    eor x7, x7, x20
+    ror w7, w7, #24
+    add w13, w13, w7
+    eor x9, x9, x13
+    ror w9, w9, #25
+    add w21, w21, w10
+    eor x8, x8, x21
+    ror w8, w8, #16
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #20
+    add w21, w21, w10
+    eor x8, x8, x21
+    ror w8, w8, #24
+    add w14, w14, w8
+    eor x10, x10, x14
+    ror w10, w10, #25
+    add w22, w22, w11
+    eor x17, x17, x22
+    ror w17, w17, #16
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #20
+    add w22, w22, w11
+    eor x17, x17, x22
+    ror w17, w17, #24
+    add w15, w15, w17
+    eor x11, x11, x15
+    ror w11, w11, #25
+    add w23, w23, w12
+    eor x19, x19, x23
+    ror w19, w19, #16
+    add w6, w6, w19
+    eor x12, x12, x6
+    ror w12, w12, #20
+    add w23, w23, w12
+    eor x19, x19, x23
+    ror w19, w19, #24
+    add w6, w6, w19
+    eor x12, x12, x6
+    ror w12, w12, #25
+    add w20, w20, w10
+    eor x19, x19, x20
+    ror w19, w19, #16
+    add w15, w15, w19
+    eor x10, x10, x15
+    ror w10, w10, #20
+    add w20, w20, w10
+    eor x19, x19, x20
+    ror w19, w19, #24
+    add w15, w15, w19
+    eor x10, x10, x15
+    ror w10, w10, #25
+    add w21, w21, w11
+    eor x7, x7, x21
+    ror w7, w7, #16
+    add w6, w6, w7
+    eor x11, x11, x6
+    ror w11, w11, #20
+    add w21, w21, w11
+    eor x7, x7, x21
+    ror w7, w7, #24
+    add w6, w6, w7
+    eor x11, x11, x6
+    ror w11, w11, #25
+    add w22, w22, w12
+    eor x8, x8, x22
+    ror w8, w8, #16
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #20
+    add w22, w22, w12
+    eor x8, x8, x22
+    ror w8, w8, #24
+    add w13, w13, w8
+    eor x12, x12, x13
+    ror w12, w12, #25
+    add w23, w23, w9
+    eor x17, x17, x23
+    ror w17, w17, #16
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #20
+    add w23, w23, w9
+    eor x17, x17, x23
+    ror w17, w17, #24
+    add w14, w14, w17
+    eor x9, x9, x14
+    ror w9, w9, #25
+    add x24, x24, #2
+    cmp x24, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L2
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L3:
+    ldr w9, [x5, #16]
+    ldr w10, [x5, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    movz w12, #25710
+    movk w12, #13088, lsl #16
+    movz w13, #11570
+    movk w13, #31074, lsl #16
+    movz w14, #25972
+    movk w14, #27424, lsl #16
+    mov x15, x20
+    mov x5, x21
+    mov x6, x22
+    mov x24, x23
+    movz w25, #0
+    movz w26, #0
+    movz w27, #0
+    cmp x27, #20
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L5
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L4:
+    add w11, w11, w15
+    eor x25, x25, x11
+    ror w25, w25, #16
+    add w7, w7, w25
+    eor x15, x15, x7
+    ror w15, w15, #20
+    add w11, w11, w15
+    eor x25, x25, x11
+    ror w25, w25, #24
+    add w7, w7, w25
+    eor x15, x15, x7
+    ror w15, w15, #25
+    add w12, w12, w5
+    eor x26, x26, x12
+    ror w26, w26, #16
+    add w8, w8, w26
+    eor x5, x5, x8
+    ror w5, w5, #20
+    add w12, w12, w5
+    eor x26, x26, x12
+    ror w26, w26, #24
+    add w8, w8, w26
+    eor x5, x5, x8
+    ror w5, w5, #25
+    add w13, w13, w6
+    eor x9, x9, x13
+    ror w9, w9, #16
+    add w17, w17, w9
+    eor x6, x6, x17
+    ror w6, w6, #20
+    add w13, w13, w6
+    eor x9, x9, x13
+    ror w9, w9, #24
+    add w17, w17, w9
+    eor x6, x6, x17
+    ror w6, w6, #25
+    add w14, w14, w24
+    eor x10, x10, x14
+    ror w10, w10, #16
+    add w19, w19, w10
+    eor x24, x24, x19
+    ror w24, w24, #20
+    add w14, w14, w24
+    eor x10, x10, x14
+    ror w10, w10, #24
+    add w19, w19, w10
+    eor x24, x24, x19
+    ror w24, w24, #25
+    add w11, w11, w5
+    eor x10, x10, x11
+    ror w10, w10, #16
+    add w17, w17, w10
+    eor x5, x5, x17
+    ror w5, w5, #20
+    add w11, w11, w5
+    eor x10, x10, x11
+    ror w10, w10, #24
+    add w17, w17, w10
+    eor x5, x5, x17
+    ror w5, w5, #25
+    add w12, w12, w6
+    eor x25, x25, x12
+    ror w25, w25, #16
+    add w19, w19, w25
+    eor x6, x6, x19
+    ror w6, w6, #20
+    add w12, w12, w6
+    eor x25, x25, x12
+    ror w25, w25, #24
+    add w19, w19, w25
+    eor x6, x6, x19
+    ror w6, w6, #25
+    add w13, w13, w24
+    eor x26, x26, x13
+    ror w26, w26, #16
+    add w7, w7, w26
+    eor x24, x24, x7
+    ror w24, w24, #20
+    add w13, w13, w24
+    eor x26, x26, x13
+    ror w26, w26, #24
+    add w7, w7, w26
+    eor x24, x24, x7
+    ror w24, w24, #25
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #16
+    add w8, w8, w9
+    eor x15, x15, x8
+    ror w15, w15, #20
+    add w14, w14, w15
+    eor x9, x9, x14
+    ror w9, w9, #24
+    add w8, w8, w9
+    eor x15, x15, x8
+    ror w15, w15, #25
+    add x27, x27, #2
+    cmp x27, #20
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L4
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L5:
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    add w9, w11, w9
+    movz w10, #25710
+    movk w10, #13088, lsl #16
+    add w10, w12, w10
+    movz w11, #11570
+    movk w11, #31074, lsl #16
+    add w11, w13, w11
+    movz w12, #25972
+    movk w12, #27424, lsl #16
+    add w12, w14, w12
+    add w13, w15, w20
+    add w14, w5, w21
+    add w15, w6, w22
+    add w5, w24, w23
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    lsl x10, x12, #32
+    orr x10, x11, x10
+    movz x11, #65535
+    movk x11, #4095, lsl #16
+    movk x11, #4092, lsl #32
+    and x11, x9, x11
+    lsr x9, x9, #44
+    lsl x12, x10, #20
+    orr x9, x9, x12
+    movz x12, #65535
+    movk x12, #65472, lsl #16
+    movk x12, #4095, lsl #32
+    and x9, x9, x12
+    lsr x10, x10, #24
+    movz x12, #64527
+    movk x12, #65535, lsl #16
+    movk x12, #15, lsl #32
+    and x10, x10, x12
+    lsl x12, x14, #32
+    orr x12, x13, x12
+    lsl x13, x5, #32
+    orr x16, x15, x13
+    str x16, [sp, #160]
+    movz w14, #20
+    mul x14, x9, x14
+    movz w15, #20
+    mul x15, x10, x15
+    movz w5, #0
+    movz w6, #0
+    movz w7, #0
+    mov x8, x4
+    cmp x8, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L7
+    nop
+    nop
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L6:
+    ldr x17, [x3]
+    ldr x19, [x3, #8]
+    and x20, x17, #17592186044415
+    add x5, x5, x20
+    lsr x17, x17, #44
+    lsl x20, x19, #20
+    orr x17, x17, x20
+    and x17, x17, #17592186044415
+    add x6, x6, x17
+    lsr x17, x19, #24
+    and x17, x17, #4398046511103
+    orr w19, wzr, #1
+    lsl x19, x19, #40
+    orr x17, x17, x19
+    add x7, x7, x17
+    mul x17, x5, x11
+    umulh x19, x5, x11
+    mul x20, x6, x15
+    umulh x21, x6, x15
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x14
+    umulh x21, x7, x14
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x9
+    umulh x21, x5, x9
+    mul x22, x6, x11
+    umulh x23, x6, x11
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x15
+    umulh x23, x7, x15
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x5, x10
+    umulh x23, x5, x10
+    mul x24, x6, x9
+    umulh x25, x6, x9
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x7, x11
+    umulh x25, x7, x11
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    lsr x24, x17, #44
+    lsl x19, x19, #20
+    orr x19, x24, x19
+    and x5, x17, #17592186044415
+    add x17, x20, x19
+    and x24, x20, x19
+    orr x25, x20, x19
+    movn x26, #0
+    eor x26, x17, x26
+    and x25, x25, x26
+    orr x24, x24, x25
+    lsr x24, x24, #63
+    add x21, x21, x24
+    mov x20, x17
+    lsr x17, x20, #44
+    lsl x21, x21, #20
+    orr x19, x17, x21
+    and x6, x20, #17592186044415
+    add x17, x22, x19
+    and x20, x22, x19
+    orr x21, x22, x19
+    movn x24, #0
+    eor x24, x17, x24
+    and x21, x21, x24
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x23, x23, x20
+    mov x22, x17
+    lsr x17, x22, #42
+    lsl x20, x23, #22
+    orr x19, x17, x20
+    and x7, x22, #4398046511103
+    movz w17, #5
+    mul x17, x19, x17
+    add x5, x5, x17
+    lsr x19, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x19
+    add x3, x3, #16
+    sub x8, x8, #16
+    cmp x8, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L6
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L7:
+    cmp x8, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_verify_neon.L8
+    movz w17, #0
+    movz w19, #0
+    movz w20, #0
+    cmp x20, x8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L11
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L10:
+    ldrb w21, [x3, x20]
+    cmp x20, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L12
+    lsl x22, x20, #3
+    lsl x21, x21, x22
+    orr x17, x17, x21
+    b .Lnvol_xchacha20_poly1305_ietf_verify_neon.L13
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L12:
+    sub x22, x20, #8
+    lsl x22, x22, #3
+    lsl x21, x21, x22
+    orr x19, x19, x21
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L13:
+    add x20, x20, #1
+    cmp x20, x8
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L10
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L11:
+    and x3, x17, #17592186044415
+    add x5, x5, x3
+    lsr x3, x17, #44
+    lsl x8, x19, #20
+    orr x3, x3, x8
+    and x3, x3, #17592186044415
+    add x6, x6, x3
+    lsr x3, x19, #24
+    and x3, x3, #4398046511103
+    orr w8, wzr, #1
+    lsl x8, x8, #40
+    orr x3, x3, x8
+    add x7, x7, x3
+    mul x3, x5, x11
+    umulh x8, x5, x11
+    mul x17, x6, x15
+    umulh x19, x6, x15
+    add x20, x3, x17
+    add x19, x8, x19
+    and x21, x3, x17
+    orr x17, x3, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x8, x19, x17
+    mov x3, x20
+    mul x17, x7, x14
+    umulh x19, x7, x14
+    add x20, x3, x17
+    add x19, x8, x19
+    and x21, x3, x17
+    orr x17, x3, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x8, x19, x17
+    mov x3, x20
+    mul x17, x5, x9
+    umulh x19, x5, x9
+    mul x20, x6, x11
+    umulh x21, x6, x11
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x7, x15
+    umulh x21, x7, x15
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x10
+    umulh x21, x5, x10
+    mul x22, x6, x9
+    umulh x23, x6, x9
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x7, x11
+    umulh x23, x7, x11
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    lsr x22, x3, #44
+    lsl x8, x8, #20
+    orr x8, x22, x8
+    and x5, x3, #17592186044415
+    add x3, x17, x8
+    and x22, x17, x8
+    orr x23, x17, x8
+    movn x24, #0
+    eor x24, x3, x24
+    and x23, x23, x24
+    orr x22, x22, x23
+    lsr x22, x22, #63
+    add x19, x19, x22
+    mov x17, x3
+    lsr x3, x17, #44
+    lsl x19, x19, #20
+    orr x8, x3, x19
+    and x6, x17, #17592186044415
+    add x3, x20, x8
+    and x17, x20, x8
+    orr x19, x20, x8
+    movn x22, #0
+    eor x22, x3, x22
+    and x19, x19, x22
+    orr x17, x17, x19
+    lsr x17, x17, #63
+    add x21, x21, x17
+    mov x20, x3
+    lsr x3, x20, #42
+    lsl x17, x21, #22
+    orr x8, x3, x17
+    and x7, x20, #4398046511103
+    movz w3, #5
+    mul x3, x8, x3
+    add x5, x5, x3
+    lsr x8, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x8
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L8:
+    mov x3, x2
+    cmp x3, #128
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L14
+    mov x8, x11
+    mov x17, x9
+    mov x19, x10
+    mul x20, x8, x11
+    umulh x21, x8, x11
+    mul x22, x17, x15
+    umulh x23, x17, x15
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x19, x14
+    umulh x23, x19, x14
+    add x24, x20, x22
+    add x23, x21, x23
+    and x25, x20, x22
+    orr x22, x20, x22
+    movn x26, #0
+    eor x26, x24, x26
+    and x22, x22, x26
+    orr x22, x25, x22
+    lsr x22, x22, #63
+    add x21, x23, x22
+    mov x20, x24
+    mul x22, x8, x9
+    umulh x23, x8, x9
+    mul x24, x17, x11
+    umulh x25, x17, x11
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x19, x15
+    umulh x25, x19, x15
+    add x26, x22, x24
+    add x25, x23, x25
+    and x27, x22, x24
+    orr x24, x22, x24
+    movn x28, #0
+    eor x28, x26, x28
+    and x24, x24, x28
+    orr x24, x27, x24
+    lsr x24, x24, #63
+    add x23, x25, x24
+    mov x22, x26
+    mul x24, x8, x10
+    umulh x25, x8, x10
+    mul x26, x17, x9
+    umulh x27, x17, x9
+    add x28, x24, x26
+    add x27, x25, x27
+    and x13, x24, x26
+    orr x26, x24, x26
+    movn x0, #0
+    eor x0, x28, x0
+    and x0, x26, x0
+    orr x13, x13, x0
+    lsr x13, x13, #63
+    add x25, x27, x13
+    mov x24, x28
+    mul x13, x19, x11
+    umulh x0, x19, x11
+    add x26, x24, x13
+    add x0, x25, x0
+    and x27, x24, x13
+    orr x13, x24, x13
+    movn x28, #0
+    eor x28, x26, x28
+    and x13, x13, x28
+    orr x13, x27, x13
+    lsr x13, x13, #63
+    add x25, x0, x13
+    mov x24, x26
+    lsr x13, x20, #44
+    lsl x0, x21, #20
+    orr x13, x13, x0
+    and x8, x20, #17592186044415
+    add x0, x22, x13
+    and x20, x22, x13
+    orr x21, x22, x13
+    movn x26, #0
+    eor x26, x0, x26
+    and x21, x21, x26
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x23, x23, x20
+    mov x22, x0
+    lsr x0, x22, #44
+    lsl x20, x23, #20
+    orr x13, x0, x20
+    and x17, x22, #17592186044415
+    add x0, x24, x13
+    and x20, x24, x13
+    orr x21, x24, x13
+    movn x22, #0
+    eor x22, x0, x22
+    and x21, x21, x22
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x25, x25, x20
+    mov x24, x0
+    lsr x0, x24, #42
+    lsl x20, x25, #22
+    orr x13, x0, x20
+    and x19, x24, #4398046511103
+    movz w0, #5
+    mul x0, x13, x0
+    add x8, x8, x0
+    lsr x13, x8, #44
+    and x8, x8, #17592186044415
+    add x17, x17, x13
+    lsr x13, x9, #34
+    lsl x0, x10, #10
+    add x13, x13, x0
+    and x0, x11, #67108863
+    lsr x20, x11, #26
+    lsl x21, x9, #18
+    orr x20, x20, x21
+    and x20, x20, #67108863
+    lsr x21, x9, #8
+    and x21, x21, #67108863
+    and x22, x13, #67108863
+    lsr x13, x13, #26
+    lsr x23, x17, #34
+    lsl x19, x19, #10
+    add x19, x23, x19
+    and x23, x8, #67108863
+    lsr x8, x8, #26
+    lsl x24, x17, #18
+    orr x8, x8, x24
+    and x8, x8, #67108863
+    lsr x17, x17, #8
+    and x17, x17, #67108863
+    and x24, x19, #67108863
+    lsr x19, x19, #26
+    dup v0.4s, w23
+    dup v1.4s, w8
+    dup v2.4s, w17
+    dup v3.4s, w24
+    dup v4.4s, w19
+    dup v5.4s, w23
+    dup v6.4s, w0
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w8
+    dup v7.4s, w20
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w17
+    dup v16.4s, w21
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w24
+    dup v17.4s, w22
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w19
+    dup v18.4s, w13
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #176]
+    ldr q17, [sp, #176]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #192]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #208]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w13, wzr, #67108863
+    fmov d26, x13
+    orr w13, wzr, #67108863
+    mov v26.d[1], x13
+    movn w13, #0
+    fmov d27, x13
+    movz w13, #0
+    mov v27.d[1], x13
+    orr w13, wzr, #1
+    lsl w13, w13, #24
+    dup v28.4s, w13
+    and v28.16b, v28.16b, v26.16b
+    lsr x13, x6, #34
+    lsl x0, x7, #10
+    add x13, x13, x0
+    and x0, x5, #67108863
+    lsr x5, x5, #26
+    lsl x7, x6, #18
+    orr x5, x5, x7
+    and x5, x5, #67108863
+    lsr x6, x6, #8
+    and x6, x6, #67108863
+    and x7, x13, #67108863
+    lsr x13, x13, #26
+    dup v29.4s, w0
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w5
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w6
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w7
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w13
+    and v27.16b, v10.16b, v27.16b
+    cmp x3, #64
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L17
+    nop
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L16:
+    ldr q10, [x1]
+    ldr q11, [x1, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x1, x1, #32
+    sub x3, x3, #32
+    cmp x3, #64
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L16
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L17:
+    ldr q0, [x1]
+    ldr q1, [x1, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #192]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #176]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x1, x1, #32
+    sub x3, x3, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x13, v4.d[0]
+    umov x0, v4.d[1]
+    add x13, x13, x0
+    umov x0, v0.d[0]
+    umov x5, v0.d[1]
+    add x0, x0, x5
+    umov x5, v1.d[0]
+    umov x6, v1.d[1]
+    add x5, x5, x6
+    umov x6, v2.d[0]
+    umov x7, v2.d[1]
+    add x6, x6, x7
+    umov x7, v3.d[0]
+    umov x8, v3.d[1]
+    add x7, x7, x8
+    lsr x8, x13, #26
+    and x13, x13, #67108863
+    add x0, x0, x8
+    lsr x8, x0, #26
+    and x0, x0, #67108863
+    add x5, x5, x8
+    lsr x8, x5, #26
+    and x5, x5, #67108863
+    add x6, x6, x8
+    lsr x8, x6, #26
+    and x6, x6, #67108863
+    add x7, x7, x8
+    lsr x8, x7, #26
+    and x7, x7, #67108863
+    movz w17, #5
+    mul x17, x8, x17
+    add x13, x13, x17
+    lsr x8, x13, #26
+    and x13, x13, #67108863
+    add x0, x0, x8
+    lsl x0, x0, #26
+    add x13, x13, x0
+    lsr x0, x13, #44
+    lsl x5, x5, #8
+    add x0, x0, x5
+    lsl x5, x6, #34
+    add x0, x0, x5
+    and x5, x13, #17592186044415
+    and x6, x0, #17592186044415
+    lsr x13, x0, #44
+    lsl x0, x7, #16
+    add x7, x13, x0
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L14:
+    cmp x3, #16
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L19
+    nop
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L18:
+    ldr x13, [x1]
+    ldr x0, [x1, #8]
+    and x8, x13, #17592186044415
+    add x5, x5, x8
+    lsr x13, x13, #44
+    lsl x8, x0, #20
+    orr x13, x13, x8
+    and x13, x13, #17592186044415
+    add x6, x6, x13
+    lsr x13, x0, #24
+    and x13, x13, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x13, x13, x0
+    add x7, x7, x13
+    mul x13, x5, x11
+    umulh x0, x5, x11
+    mul x8, x6, x15
+    umulh x17, x6, x15
+    add x19, x13, x8
+    add x17, x0, x17
+    and x20, x13, x8
+    orr x8, x13, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x0, x17, x8
+    mov x13, x19
+    mul x8, x7, x14
+    umulh x17, x7, x14
+    add x19, x13, x8
+    add x17, x0, x17
+    and x20, x13, x8
+    orr x8, x13, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x0, x17, x8
+    mov x13, x19
+    mul x8, x5, x9
+    umulh x17, x5, x9
+    mul x19, x6, x11
+    umulh x20, x6, x11
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x7, x15
+    umulh x20, x7, x15
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x5, x10
+    umulh x20, x5, x10
+    mul x21, x6, x9
+    umulh x22, x6, x9
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    mul x21, x7, x11
+    umulh x22, x7, x11
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    lsr x21, x13, #44
+    lsl x0, x0, #20
+    orr x0, x21, x0
+    and x5, x13, #17592186044415
+    add x13, x8, x0
+    and x21, x8, x0
+    orr x22, x8, x0
+    movn x23, #0
+    eor x23, x13, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x17, x17, x21
+    mov x8, x13
+    lsr x13, x8, #44
+    lsl x17, x17, #20
+    orr x0, x13, x17
+    and x6, x8, #17592186044415
+    add x13, x19, x0
+    and x8, x19, x0
+    orr x17, x19, x0
+    movn x21, #0
+    eor x21, x13, x21
+    and x17, x17, x21
+    orr x8, x8, x17
+    lsr x8, x8, #63
+    add x20, x20, x8
+    mov x19, x13
+    lsr x13, x19, #42
+    lsl x8, x20, #22
+    orr x0, x13, x8
+    and x7, x19, #4398046511103
+    movz w13, #5
+    mul x13, x0, x13
+    add x5, x5, x13
+    lsr x0, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x0
+    add x1, x1, #16
+    sub x3, x3, #16
+    cmp x3, #16
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L18
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L19:
+    cmp x3, #0
+    b.ls .Lnvol_xchacha20_poly1305_ietf_verify_neon.L20
+    movz w13, #0
+    movz w0, #0
+    movz w8, #0
+    cmp x8, x3
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L23
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L22:
+    ldrb w17, [x1, x8]
+    cmp x8, #8
+    b.hs .Lnvol_xchacha20_poly1305_ietf_verify_neon.L24
+    lsl x19, x8, #3
+    lsl x17, x17, x19
+    orr x13, x13, x17
+    b .Lnvol_xchacha20_poly1305_ietf_verify_neon.L25
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L24:
+    sub x19, x8, #8
+    lsl x19, x19, #3
+    lsl x17, x17, x19
+    orr x0, x0, x17
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L25:
+    add x8, x8, #1
+    cmp x8, x3
+    b.lo .Lnvol_xchacha20_poly1305_ietf_verify_neon.L22
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L23:
+    and x1, x13, #17592186044415
+    add x5, x5, x1
+    lsr x13, x13, #44
+    lsl x1, x0, #20
+    orr x13, x13, x1
+    and x13, x13, #17592186044415
+    add x6, x6, x13
+    lsr x13, x0, #24
+    and x13, x13, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x13, x13, x0
+    add x7, x7, x13
+    mul x13, x5, x11
+    umulh x0, x5, x11
+    mul x1, x6, x15
+    umulh x3, x6, x15
+    add x8, x13, x1
+    add x3, x0, x3
+    and x17, x13, x1
+    orr x1, x13, x1
+    movn x19, #0
+    eor x19, x8, x19
+    and x1, x1, x19
+    orr x1, x17, x1
+    lsr x1, x1, #63
+    add x0, x3, x1
+    mov x13, x8
+    mul x1, x7, x14
+    umulh x3, x7, x14
+    add x8, x13, x1
+    add x3, x0, x3
+    and x17, x13, x1
+    orr x1, x13, x1
+    movn x19, #0
+    eor x19, x8, x19
+    and x1, x1, x19
+    orr x1, x17, x1
+    lsr x1, x1, #63
+    add x0, x3, x1
+    mov x13, x8
+    mul x1, x5, x9
+    umulh x3, x5, x9
+    mul x8, x6, x11
+    umulh x17, x6, x11
+    add x19, x1, x8
+    add x17, x3, x17
+    and x20, x1, x8
+    orr x8, x1, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x3, x17, x8
+    mov x1, x19
+    mul x8, x7, x15
+    umulh x17, x7, x15
+    add x19, x1, x8
+    add x17, x3, x17
+    and x20, x1, x8
+    orr x8, x1, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
+    lsr x8, x8, #63
+    add x3, x17, x8
+    mov x1, x19
+    mul x8, x5, x10
+    umulh x17, x5, x10
+    mul x19, x6, x9
+    umulh x20, x6, x9
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x7, x11
+    umulh x20, x7, x11
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    lsr x19, x13, #44
+    lsl x0, x0, #20
+    orr x0, x19, x0
+    and x5, x13, #17592186044415
+    add x13, x1, x0
+    and x19, x1, x0
+    orr x20, x1, x0
+    movn x21, #0
+    eor x21, x13, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x3, x3, x19
+    mov x1, x13
+    lsr x13, x1, #44
+    lsl x3, x3, #20
+    orr x0, x13, x3
+    and x6, x1, #17592186044415
+    add x13, x8, x0
+    and x1, x8, x0
+    orr x3, x8, x0
+    movn x19, #0
+    eor x19, x13, x19
+    and x3, x3, x19
+    orr x1, x1, x3
+    lsr x1, x1, #63
+    add x17, x17, x1
+    mov x8, x13
+    lsr x13, x8, #42
+    lsl x1, x17, #22
+    orr x0, x13, x1
+    and x7, x8, #4398046511103
+    movz w13, #5
+    mul x13, x0, x13
+    add x5, x5, x13
+    lsr x0, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x0
+.Lnvol_xchacha20_poly1305_ietf_verify_neon.L20:
+    and x13, x4, #17592186044415
+    add x5, x5, x13
+    lsr x13, x4, #44
+    lsl x0, x2, #20
+    orr x13, x13, x0
+    and x13, x13, #17592186044415
+    add x6, x6, x13
+    lsr x13, x2, #24
+    and x13, x13, #4398046511103
+    orr w0, wzr, #1
+    lsl x0, x0, #40
+    orr x13, x13, x0
+    add x7, x7, x13
+    mul x13, x5, x11
+    umulh x0, x5, x11
+    mul x1, x6, x15
+    umulh x2, x6, x15
+    add x3, x13, x1
+    add x2, x0, x2
+    and x4, x13, x1
+    orr x1, x13, x1
+    movn x8, #0
+    eor x8, x3, x8
+    and x1, x1, x8
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x0, x2, x1
+    mov x13, x3
+    mul x1, x7, x14
+    umulh x14, x7, x14
+    add x2, x13, x1
+    add x14, x0, x14
+    and x3, x13, x1
+    orr x1, x13, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x0, x14, x1
+    mov x13, x2
+    mul x14, x5, x9
+    umulh x1, x5, x9
+    mul x2, x6, x11
+    umulh x3, x6, x11
+    add x4, x14, x2
+    add x3, x1, x3
+    and x8, x14, x2
+    orr x2, x14, x2
+    movn x17, #0
+    eor x17, x4, x17
+    and x2, x2, x17
+    orr x2, x8, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x14, x4
+    mul x2, x7, x15
+    umulh x15, x7, x15
+    add x3, x14, x2
+    add x15, x1, x15
+    and x4, x14, x2
+    orr x2, x14, x2
+    movn x8, #0
+    eor x8, x3, x8
+    and x2, x2, x8
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x1, x15, x2
+    mov x14, x3
+    mul x15, x5, x10
+    umulh x10, x5, x10
+    mul x2, x6, x9
+    umulh x9, x6, x9
+    add x3, x15, x2
+    add x9, x10, x9
+    and x4, x15, x2
+    orr x2, x15, x2
+    movn x8, #0
+    eor x8, x3, x8
+    and x2, x2, x8
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x10, x9, x2
+    mov x15, x3
+    mul x9, x7, x11
+    umulh x11, x7, x11
+    add x2, x15, x9
+    add x11, x10, x11
+    and x3, x15, x9
+    orr x9, x15, x9
+    movn x4, #0
+    eor x4, x2, x4
+    and x9, x9, x4
+    orr x9, x3, x9
+    lsr x9, x9, #63
+    add x10, x11, x9
+    mov x15, x2
+    lsr x9, x13, #44
+    lsl x11, x0, #20
+    orr x9, x9, x11
+    and x5, x13, #17592186044415
+    add x11, x14, x9
+    and x13, x14, x9
+    orr x0, x14, x9
+    movn x2, #0
+    eor x2, x11, x2
+    and x0, x0, x2
+    orr x13, x13, x0
+    lsr x13, x13, #63
+    add x1, x1, x13
+    mov x14, x11
+    lsr x11, x14, #44
+    lsl x13, x1, #20
+    orr x9, x11, x13
+    and x6, x14, #17592186044415
+    add x11, x15, x9
+    and x13, x15, x9
+    orr x14, x15, x9
+    movn x0, #0
+    eor x0, x11, x0
+    and x14, x14, x0
+    orr x13, x13, x14
+    lsr x13, x13, #63
+    add x10, x10, x13
+    mov x15, x11
+    lsr x11, x15, #42
+    lsl x10, x10, #22
+    orr x9, x11, x10
+    and x7, x15, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x5, x5, x10
+    lsr x9, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x9
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    lsr x9, x7, #42
+    and x7, x7, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x5, x5, x10
+    lsr x9, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x9
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    lsr x9, x7, #42
+    and x7, x7, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x5, x5, x10
+    lsr x9, x5, #44
+    and x5, x5, #17592186044415
+    add x6, x6, x9
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    add x9, x5, #5
+    lsr x10, x9, #44
+    add x10, x6, x10
+    lsr x11, x10, #44
+    add x11, x7, x11
+    orr x13, xzr, #4398046511104
+    sub x11, x11, x13
+    lsr x13, x11, #63
+    sub x13, x13, #1
+    movn x14, #0
+    eor x14, x13, x14
+    and x15, x5, x14
+    and x9, x9, #17592186044415
+    and x9, x9, x13
+    orr x5, x15, x9
+    and x9, x6, x14
+    and x10, x10, #17592186044415
+    and x10, x10, x13
+    orr x6, x9, x10
+    and x9, x7, x14
+    and x10, x11, x13
+    orr x7, x9, x10
+    lsl x9, x6, #44
+    orr x9, x5, x9
+    lsr x10, x6, #20
+    lsl x11, x7, #24
+    orr x10, x10, x11
+    add x11, x9, x12
+    ldr x16, [sp, #160]
+    add x10, x10, x16
+    and x13, x9, x12
+    orr x9, x9, x12
+    movn x12, #0
+    eor x12, x11, x12
+    and x9, x9, x12
+    orr x9, x13, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #144]
+    ldr x10, [x16]
+    eor x10, x11, x10
+    ldr x16, [sp, #144]
+    ldr x11, [x16, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x0, x9, #1
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #64]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #80]
+.cfi_restore 72
+    ldr d9, [sp, #88]
+.cfi_restore 73
+    ldr d10, [sp, #96]
+.cfi_restore 74
+    ldr d11, [sp, #104]
+.cfi_restore 75
+    ldr d12, [sp, #112]
+.cfi_restore 76
+    ldr d13, [sp, #120]
+.cfi_restore 77
+    ldr d14, [sp, #128]
+.cfi_restore 78
+    ldr d15, [sp, #136]
+.cfi_restore 79
+    ldp x19, x20, [sp], #224
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_xchacha20_poly1305_ietf_verify_neon, .-nvol_xchacha20_poly1305_ietf_verify_neon
+
+    nop
+    nop
+    nop
 .globl nvol_xchacha20_poly1305_ietf_verify_core
 .type nvol_xchacha20_poly1305_ietf_verify_core, %function
 .hidden nvol_xchacha20_poly1305_ietf_verify_core
 nvol_xchacha20_poly1305_ietf_verify_core:
 L.nvol_xchacha20_poly1305_ietf_verify_core:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_verify_scalar
+    b L.nvol_xchacha20_poly1305_ietf_verify_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify_core, .-nvol_xchacha20_poly1305_ietf_verify_core
@@ -31730,7 +44047,7 @@ L.nvol_xchacha20_poly1305_ietf_verify_core:
 nvol_xchacha20_poly1305_ietf_verify:
 L.nvol_xchacha20_poly1305_ietf_verify:
 .cfi_startproc
-    b L.nvol_xchacha20_poly1305_ietf_verify_scalar
+    b L.nvol_xchacha20_poly1305_ietf_verify_neon
     ret
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_verify, .-nvol_xchacha20_poly1305_ietf_verify
@@ -34530,13 +46847,1679 @@ L.nvol_secretbox_detached_scalar:
 
     nop
     nop
+.globl nvol_secretbox_detached_neon
+.type nvol_secretbox_detached_neon, %function
+.hidden nvol_secretbox_detached_neon
+nvol_secretbox_detached_neon:
+L.nvol_secretbox_detached_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-272]!
+.cfi_def_cfa_offset 272
+.cfi_offset 29, -272
+.cfi_offset 30, -264
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -256
+.cfi_offset 20, -248
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -240
+.cfi_offset 22, -232
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -224
+.cfi_offset 24, -216
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -208
+.cfi_offset 26, -200
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -192
+.cfi_offset 28, -184
+    str d8, [sp, #96]
+.cfi_offset 72, -176
+    str d9, [sp, #104]
+.cfi_offset 73, -168
+    str d10, [sp, #112]
+.cfi_offset 74, -160
+    str d11, [sp, #120]
+.cfi_offset 75, -152
+    str d12, [sp, #128]
+.cfi_offset 76, -144
+    str d13, [sp, #136]
+.cfi_offset 77, -136
+    str d14, [sp, #144]
+.cfi_offset 78, -128
+    str d15, [sp, #152]
+.cfi_offset 79, -120
+    str x0, [sp, #160]
+    str x1, [sp, #176]
+    str x2, [sp, #192]
+    str x3, [sp, #208]
+    str x4, [sp, #224]
+    mov x2, x4
+    str x5, [sp, #240]
+    mov x0, x5
+    ldr w9, [x0]
+    ldr w10, [x0, #4]
+    ldr w11, [x0, #8]
+    ldr w12, [x0, #12]
+    ldr w13, [x0, #16]
+    ldr w14, [x0, #20]
+    ldr w15, [x0, #24]
+    ldr w0, [x0, #28]
+    ldr w1, [x2]
+    ldr w3, [x2, #4]
+    ldr w6, [x2, #8]
+    ldr w7, [x2, #12]
+    movz w8, #30821
+    movk w8, #24944, lsl #16
+    movz w17, #25710
+    movk w17, #13088, lsl #16
+    movz w22, #11570
+    movk w22, #31074, lsl #16
+    movz w23, #25972
+    movk w23, #27424, lsl #16
+    movz w24, #0
+    cmp x24, #20
+    b.hs .Lnvol_secretbox_detached_neon.L3
+    nop
+.Lnvol_secretbox_detached_neon.L2:
+    add w25, w8, w14
+    ror w25, w25, #25
+    eor x12, x12, x25
+    add w25, w12, w8
+    ror w25, w25, #23
+    eor x6, x6, x25
+    add w25, w6, w12
+    ror w25, w25, #19
+    eor x14, x14, x25
+    add w25, w14, w6
+    ror w25, w25, #14
+    eor x8, x8, x25
+    add w25, w17, w9
+    ror w25, w25, #25
+    eor x7, x7, x25
+    add w25, w7, w17
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w7
+    ror w25, w25, #19
+    eor x9, x9, x25
+    add w25, w9, w15
+    ror w25, w25, #14
+    eor x17, x17, x25
+    add w25, w22, w1
+    ror w25, w25, #25
+    eor x0, x0, x25
+    add w25, w0, w22
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w0
+    ror w25, w25, #19
+    eor x1, x1, x25
+    add w25, w1, w10
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w13
+    ror w25, w25, #25
+    eor x11, x11, x25
+    add w25, w11, w23
+    ror w25, w25, #23
+    eor x3, x3, x25
+    add w25, w3, w11
+    ror w25, w25, #19
+    eor x13, x13, x25
+    add w25, w13, w3
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add w25, w8, w11
+    ror w25, w25, #25
+    eor x9, x9, x25
+    add w25, w9, w8
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w9
+    ror w25, w25, #19
+    eor x11, x11, x25
+    add w25, w11, w10
+    ror w25, w25, #14
+    eor x8, x8, x25
+    add w25, w17, w12
+    ror w25, w25, #25
+    eor x1, x1, x25
+    add w25, w1, w17
+    ror w25, w25, #23
+    eor x3, x3, x25
+    add w25, w3, w1
+    ror w25, w25, #19
+    eor x12, x12, x25
+    add w25, w12, w3
+    ror w25, w25, #14
+    eor x17, x17, x25
+    add w25, w22, w7
+    ror w25, w25, #25
+    eor x13, x13, x25
+    add w25, w13, w22
+    ror w25, w25, #23
+    eor x6, x6, x25
+    add w25, w6, w13
+    ror w25, w25, #19
+    eor x7, x7, x25
+    add w25, w7, w6
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w0
+    ror w25, w25, #25
+    eor x14, x14, x25
+    add w25, w14, w23
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w14
+    ror w25, w25, #19
+    eor x0, x0, x25
+    add w25, w0, w15
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add x24, x24, #2
+    cmp x24, #20
+    b.lo .Lnvol_secretbox_detached_neon.L2
+.Lnvol_secretbox_detached_neon.L3:
+    ldr w16, [x2, #16]
+    str x16, [sp, #256]
+    ldr w10, [x2, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    mov x12, x8
+    mov x13, x17
+    mov x14, x22
+    mov x15, x23
+    movz w0, #25710
+    movk w0, #13088, lsl #16
+    mov x24, x16
+    mov x25, x10
+    movz w26, #0
+    movz w27, #0
+    movz w28, #11570
+    movk w28, #31074, lsl #16
+    mov x20, x1
+    mov x4, x3
+    mov x5, x6
+    mov x2, x7
+    movz w19, #25972
+    movk w19, #27424, lsl #16
+    movz w21, #0
+    cmp x21, #20
+    b.hs .Lnvol_secretbox_detached_neon.L5
+    nop
+.Lnvol_secretbox_detached_neon.L4:
+    add w9, w11, w4
+    ror w9, w9, #25
+    eor x15, x15, x9
+    add w9, w15, w11
+    ror w9, w9, #23
+    eor x26, x26, x9
+    add w9, w26, w15
+    ror w9, w9, #19
+    eor x4, x4, x9
+    add w9, w4, w26
+    ror w9, w9, #14
+    eor x11, x11, x9
+    add w9, w0, w12
+    ror w9, w9, #25
+    eor x27, x27, x9
+    add w9, w27, w0
+    ror w9, w9, #23
+    eor x5, x5, x9
+    add w9, w5, w27
+    ror w9, w9, #19
+    eor x12, x12, x9
+    add w9, w12, w5
+    ror w9, w9, #14
+    eor x0, x0, x9
+    add w9, w28, w24
+    ror w9, w9, #25
+    eor x2, x2, x9
+    add w9, w2, w28
+    ror w9, w9, #23
+    eor x13, x13, x9
+    add w9, w13, w2
+    ror w9, w9, #19
+    eor x24, x24, x9
+    add w9, w24, w13
+    ror w9, w9, #14
+    eor x28, x28, x9
+    add w9, w19, w20
+    ror w9, w9, #25
+    eor x14, x14, x9
+    add w9, w14, w19
+    ror w9, w9, #23
+    eor x25, x25, x9
+    add w9, w25, w14
+    ror w9, w9, #19
+    eor x20, x20, x9
+    add w9, w20, w25
+    ror w9, w9, #14
+    eor x19, x19, x9
+    add w9, w11, w14
+    ror w9, w9, #25
+    eor x12, x12, x9
+    add w9, w12, w11
+    ror w9, w9, #23
+    eor x13, x13, x9
+    add w9, w13, w12
+    ror w9, w9, #19
+    eor x14, x14, x9
+    add w9, w14, w13
+    ror w9, w9, #14
+    eor x11, x11, x9
+    add w9, w0, w15
+    ror w9, w9, #25
+    eor x24, x24, x9
+    add w9, w24, w0
+    ror w9, w9, #23
+    eor x25, x25, x9
+    add w9, w25, w24
+    ror w9, w9, #19
+    eor x15, x15, x9
+    add w9, w15, w25
+    ror w9, w9, #14
+    eor x0, x0, x9
+    add w9, w28, w27
+    ror w9, w9, #25
+    eor x20, x20, x9
+    add w9, w20, w28
+    ror w9, w9, #23
+    eor x26, x26, x9
+    add w9, w26, w20
+    ror w9, w9, #19
+    eor x27, x27, x9
+    add w9, w27, w26
+    ror w9, w9, #14
+    eor x28, x28, x9
+    add w9, w19, w2
+    ror w9, w9, #25
+    eor x4, x4, x9
+    add w9, w4, w19
+    ror w9, w9, #23
+    eor x5, x5, x9
+    add w9, w5, w4
+    ror w9, w9, #19
+    eor x2, x2, x9
+    add w9, w2, w5
+    ror w9, w9, #14
+    eor x19, x19, x9
+    add x21, x21, #2
+    cmp x21, #20
+    b.lo .Lnvol_secretbox_detached_neon.L4
+.Lnvol_secretbox_detached_neon.L5:
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    add w9, w11, w9
+    add w11, w12, w8
+    add w12, w13, w17
+    add w13, w14, w22
+    add w14, w15, w23
+    movz w15, #25710
+    movk w15, #13088, lsl #16
+    add w15, w0, w15
+    ldr x16, [sp, #256]
+    add w0, w24, w16
+    add w10, w25, w10
+    add w8, w26, #0
+    add w17, w27, #0
+    movz w21, #11570
+    movk w21, #31074, lsl #16
+    add w21, w28, w21
+    add w1, w20, w1
+    add w3, w4, w3
+    add w4, w5, w6
+    add w2, w2, w7
+    movz w5, #25972
+    movk w5, #27424, lsl #16
+    add w5, w19, w5
+    lsl x11, x11, #32
+    orr x9, x9, x11
+    lsl x11, x13, #32
+    orr x11, x12, x11
+    movz x12, #65535
+    movk x12, #4095, lsl #16
+    movk x12, #4092, lsl #32
+    and x19, x9, x12
+    lsr x9, x9, #44
+    lsl x12, x11, #20
+    orr x9, x9, x12
+    movz x12, #65535
+    movk x12, #65472, lsl #16
+    movk x12, #4095, lsl #32
+    and x20, x9, x12
+    lsr x9, x11, #24
+    movz x11, #64527
+    movk x11, #65535, lsl #16
+    movk x11, #15, lsl #32
+    and x22, x9, x11
+    lsl x9, x15, #32
+    orr x23, x14, x9
+    lsl x9, x10, #32
+    orr x24, x0, x9
+    ldr x16, [sp, #208]
+    cmp x16, #32
+    b.lo .Lnvol_secretbox_detached_neon.L6
+    ldr x10, [sp, #160]
+    ldr x11, [sp, #192]
+    ldr w9, [x11]
+    eor x9, x9, x8
+    str w9, [x10]
+    ldr w9, [x11, #4]
+    eor x9, x9, x17
+    str w9, [x10, #4]
+    ldr w9, [x11, #8]
+    eor x9, x9, x21
+    str w9, [x10, #8]
+    ldr w9, [x11, #12]
+    eor x9, x9, x1
+    str w9, [x10, #12]
+    ldr w9, [x11, #16]
+    eor x9, x9, x3
+    str w9, [x10, #16]
+    ldr w9, [x11, #20]
+    eor x9, x9, x4
+    str w9, [x10, #20]
+    ldr w9, [x11, #24]
+    eor x9, x9, x2
+    str w9, [x10, #24]
+    ldr w9, [x11, #28]
+    eor x9, x9, x5
+    str w9, [x10, #28]
+    b .Lnvol_secretbox_detached_neon.L7
+.Lnvol_secretbox_detached_neon.L6:
+    ldr x11, [sp, #160]
+    ldr x12, [sp, #192]
+    ldr x13, [sp, #208]
+    cmp x13, #0
+    b.ls .Lnvol_secretbox_detached_neon.L8
+    ldrb w9, [x12]
+    and x10, x8, #255
+    eor x9, x9, x10
+    strb w9, [x11]
+.Lnvol_secretbox_detached_neon.L8:
+    cmp x13, #1
+    b.ls .Lnvol_secretbox_detached_neon.L10
+    ldrb w9, [x12, #1]
+    lsr x10, x8, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #1]
+.Lnvol_secretbox_detached_neon.L10:
+    cmp x13, #2
+    b.ls .Lnvol_secretbox_detached_neon.L12
+    ldrb w9, [x12, #2]
+    lsr x10, x8, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #2]
+.Lnvol_secretbox_detached_neon.L12:
+    cmp x13, #3
+    b.ls .Lnvol_secretbox_detached_neon.L14
+    ldrb w9, [x12, #3]
+    lsr x10, x8, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #3]
+.Lnvol_secretbox_detached_neon.L14:
+    cmp x13, #4
+    b.ls .Lnvol_secretbox_detached_neon.L16
+    ldrb w9, [x12, #4]
+    and x10, x17, #255
+    eor x9, x9, x10
+    strb w9, [x11, #4]
+.Lnvol_secretbox_detached_neon.L16:
+    cmp x13, #5
+    b.ls .Lnvol_secretbox_detached_neon.L18
+    ldrb w9, [x12, #5]
+    lsr x10, x17, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #5]
+.Lnvol_secretbox_detached_neon.L18:
+    cmp x13, #6
+    b.ls .Lnvol_secretbox_detached_neon.L20
+    ldrb w9, [x12, #6]
+    lsr x10, x17, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #6]
+.Lnvol_secretbox_detached_neon.L20:
+    cmp x13, #7
+    b.ls .Lnvol_secretbox_detached_neon.L22
+    ldrb w9, [x12, #7]
+    lsr x10, x17, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #7]
+.Lnvol_secretbox_detached_neon.L22:
+    cmp x13, #8
+    b.ls .Lnvol_secretbox_detached_neon.L24
+    ldrb w9, [x12, #8]
+    and x10, x21, #255
+    eor x9, x9, x10
+    strb w9, [x11, #8]
+.Lnvol_secretbox_detached_neon.L24:
+    cmp x13, #9
+    b.ls .Lnvol_secretbox_detached_neon.L26
+    ldrb w9, [x12, #9]
+    lsr x10, x21, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #9]
+.Lnvol_secretbox_detached_neon.L26:
+    cmp x13, #10
+    b.ls .Lnvol_secretbox_detached_neon.L28
+    ldrb w9, [x12, #10]
+    lsr x10, x21, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #10]
+.Lnvol_secretbox_detached_neon.L28:
+    cmp x13, #11
+    b.ls .Lnvol_secretbox_detached_neon.L30
+    ldrb w9, [x12, #11]
+    lsr x10, x21, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #11]
+.Lnvol_secretbox_detached_neon.L30:
+    cmp x13, #12
+    b.ls .Lnvol_secretbox_detached_neon.L32
+    ldrb w9, [x12, #12]
+    and x10, x1, #255
+    eor x9, x9, x10
+    strb w9, [x11, #12]
+.Lnvol_secretbox_detached_neon.L32:
+    cmp x13, #13
+    b.ls .Lnvol_secretbox_detached_neon.L34
+    ldrb w9, [x12, #13]
+    lsr x10, x1, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #13]
+.Lnvol_secretbox_detached_neon.L34:
+    cmp x13, #14
+    b.ls .Lnvol_secretbox_detached_neon.L36
+    ldrb w9, [x12, #14]
+    lsr x10, x1, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #14]
+.Lnvol_secretbox_detached_neon.L36:
+    cmp x13, #15
+    b.ls .Lnvol_secretbox_detached_neon.L38
+    ldrb w9, [x12, #15]
+    lsr x10, x1, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #15]
+.Lnvol_secretbox_detached_neon.L38:
+    cmp x13, #16
+    b.ls .Lnvol_secretbox_detached_neon.L40
+    ldrb w9, [x12, #16]
+    and x10, x3, #255
+    eor x9, x9, x10
+    strb w9, [x11, #16]
+.Lnvol_secretbox_detached_neon.L40:
+    cmp x13, #17
+    b.ls .Lnvol_secretbox_detached_neon.L42
+    ldrb w9, [x12, #17]
+    lsr x10, x3, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #17]
+.Lnvol_secretbox_detached_neon.L42:
+    cmp x13, #18
+    b.ls .Lnvol_secretbox_detached_neon.L44
+    ldrb w9, [x12, #18]
+    lsr x10, x3, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #18]
+.Lnvol_secretbox_detached_neon.L44:
+    cmp x13, #19
+    b.ls .Lnvol_secretbox_detached_neon.L46
+    ldrb w9, [x12, #19]
+    lsr x10, x3, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #19]
+.Lnvol_secretbox_detached_neon.L46:
+    cmp x13, #20
+    b.ls .Lnvol_secretbox_detached_neon.L48
+    ldrb w9, [x12, #20]
+    and x10, x4, #255
+    eor x9, x9, x10
+    strb w9, [x11, #20]
+.Lnvol_secretbox_detached_neon.L48:
+    cmp x13, #21
+    b.ls .Lnvol_secretbox_detached_neon.L50
+    ldrb w9, [x12, #21]
+    lsr x10, x4, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #21]
+.Lnvol_secretbox_detached_neon.L50:
+    cmp x13, #22
+    b.ls .Lnvol_secretbox_detached_neon.L52
+    ldrb w9, [x12, #22]
+    lsr x10, x4, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #22]
+.Lnvol_secretbox_detached_neon.L52:
+    cmp x13, #23
+    b.ls .Lnvol_secretbox_detached_neon.L54
+    ldrb w9, [x12, #23]
+    lsr x10, x4, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #23]
+.Lnvol_secretbox_detached_neon.L54:
+    cmp x13, #24
+    b.ls .Lnvol_secretbox_detached_neon.L56
+    ldrb w9, [x12, #24]
+    and x10, x2, #255
+    eor x9, x9, x10
+    strb w9, [x11, #24]
+.Lnvol_secretbox_detached_neon.L56:
+    cmp x13, #25
+    b.ls .Lnvol_secretbox_detached_neon.L58
+    ldrb w9, [x12, #25]
+    lsr x10, x2, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #25]
+.Lnvol_secretbox_detached_neon.L58:
+    cmp x13, #26
+    b.ls .Lnvol_secretbox_detached_neon.L60
+    ldrb w9, [x12, #26]
+    lsr x10, x2, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #26]
+.Lnvol_secretbox_detached_neon.L60:
+    cmp x13, #27
+    b.ls .Lnvol_secretbox_detached_neon.L62
+    ldrb w9, [x12, #27]
+    lsr x10, x2, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #27]
+.Lnvol_secretbox_detached_neon.L62:
+    cmp x13, #28
+    b.ls .Lnvol_secretbox_detached_neon.L64
+    ldrb w9, [x12, #28]
+    and x10, x5, #255
+    eor x9, x9, x10
+    strb w9, [x11, #28]
+.Lnvol_secretbox_detached_neon.L64:
+    cmp x13, #29
+    b.ls .Lnvol_secretbox_detached_neon.L66
+    ldrb w9, [x12, #29]
+    lsr x10, x5, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #29]
+.Lnvol_secretbox_detached_neon.L66:
+    cmp x13, #30
+    b.ls .Lnvol_secretbox_detached_neon.L68
+    ldrb w9, [x12, #30]
+    lsr x10, x5, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #30]
+.Lnvol_secretbox_detached_neon.L68:
+    cmp x13, #31
+    b.ls .Lnvol_secretbox_detached_neon.L70
+    ldrb w9, [x12, #31]
+    lsr x10, x5, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #31]
+.Lnvol_secretbox_detached_neon.L70:
+.Lnvol_secretbox_detached_neon.L7:
+    movz w0, #0
+    ldr x16, [sp, #208]
+    cmp x16, #32
+    b.ls .Lnvol_secretbox_detached_neon.L72
+    ldr x16, [sp, #160]
+    add x0, x16, #32
+    ldr x16, [sp, #192]
+    add x1, x16, #32
+    ldr x16, [sp, #208]
+    sub x2, x16, #32
+    orr w5, wzr, #1
+    movz w6, #1044
+    ldr x3, [sp, #240]
+    ldr x4, [sp, #224]
+    bl L.nvol_salsa_core_neon
+.Lnvol_secretbox_detached_neon.L72:
+    movz w9, #20
+    mul x9, x20, x9
+    movz w10, #20
+    mul x10, x22, x10
+    movz w11, #0
+    movz w12, #0
+    movz w13, #0
+    ldr x14, [sp, #160]
+    ldr x15, [sp, #208]
+    cmp x15, #128
+    b.lo .Lnvol_secretbox_detached_neon.L75
+    mov x1, x19
+    mov x2, x20
+    mov x3, x22
+    mul x4, x1, x19
+    umulh x5, x1, x19
+    mul x6, x2, x10
+    umulh x7, x2, x10
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x21, #0
+    eor x21, x8, x21
+    and x6, x6, x21
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    mul x6, x3, x9
+    umulh x7, x3, x9
+    add x8, x4, x6
+    add x7, x5, x7
+    and x17, x4, x6
+    orr x6, x4, x6
+    movn x21, #0
+    eor x21, x8, x21
+    and x6, x6, x21
+    orr x6, x17, x6
+    lsr x6, x6, #63
+    add x5, x7, x6
+    mov x4, x8
+    mul x6, x1, x20
+    umulh x7, x1, x20
+    mul x8, x2, x19
+    umulh x17, x2, x19
+    add x21, x6, x8
+    add x17, x7, x17
+    and x25, x6, x8
+    orr x8, x6, x8
+    movn x26, #0
+    eor x26, x21, x26
+    and x8, x8, x26
+    orr x8, x25, x8
+    lsr x8, x8, #63
+    add x7, x17, x8
+    mov x6, x21
+    mul x8, x3, x10
+    umulh x17, x3, x10
+    add x21, x6, x8
+    add x17, x7, x17
+    and x25, x6, x8
+    orr x8, x6, x8
+    movn x26, #0
+    eor x26, x21, x26
+    and x8, x8, x26
+    orr x8, x25, x8
+    lsr x8, x8, #63
+    add x7, x17, x8
+    mov x6, x21
+    mul x8, x1, x22
+    umulh x17, x1, x22
+    mul x21, x2, x20
+    umulh x25, x2, x20
+    add x26, x8, x21
+    add x25, x17, x25
+    and x27, x8, x21
+    orr x21, x8, x21
+    movn x28, #0
+    eor x28, x26, x28
+    and x21, x21, x28
+    orr x21, x27, x21
+    lsr x21, x21, #63
+    add x17, x25, x21
+    mov x8, x26
+    mul x21, x3, x19
+    umulh x25, x3, x19
+    add x26, x8, x21
+    add x25, x17, x25
+    and x27, x8, x21
+    orr x21, x8, x21
+    movn x28, #0
+    eor x28, x26, x28
+    and x21, x21, x28
+    orr x21, x27, x21
+    lsr x21, x21, #63
+    add x17, x25, x21
+    mov x8, x26
+    lsr x21, x4, #44
+    lsl x5, x5, #20
+    orr x5, x21, x5
+    and x1, x4, #17592186044415
+    add x4, x6, x5
+    and x21, x6, x5
+    orr x25, x6, x5
+    movn x26, #0
+    eor x26, x4, x26
+    and x25, x25, x26
+    orr x21, x21, x25
+    lsr x21, x21, #63
+    add x7, x7, x21
+    mov x6, x4
+    lsr x4, x6, #44
+    lsl x7, x7, #20
+    orr x5, x4, x7
+    and x2, x6, #17592186044415
+    add x4, x8, x5
+    and x6, x8, x5
+    orr x7, x8, x5
+    movn x21, #0
+    eor x21, x4, x21
+    and x7, x7, x21
+    orr x6, x6, x7
+    lsr x6, x6, #63
+    add x17, x17, x6
+    mov x8, x4
+    lsr x4, x8, #42
+    lsl x6, x17, #22
+    orr x5, x4, x6
+    and x3, x8, #4398046511103
+    movz w4, #5
+    mul x4, x5, x4
+    add x1, x1, x4
+    lsr x5, x1, #44
+    and x1, x1, #17592186044415
+    add x2, x2, x5
+    lsr x4, x20, #34
+    lsl x5, x22, #10
+    add x4, x4, x5
+    and x5, x19, #67108863
+    lsr x6, x19, #26
+    lsl x7, x20, #18
+    orr x6, x6, x7
+    and x6, x6, #67108863
+    lsr x7, x20, #8
+    and x7, x7, #67108863
+    and x8, x4, #67108863
+    lsr x4, x4, #26
+    lsr x17, x2, #34
+    lsl x3, x3, #10
+    add x3, x17, x3
+    and x17, x1, #67108863
+    lsr x1, x1, #26
+    lsl x21, x2, #18
+    orr x1, x1, x21
+    and x1, x1, #67108863
+    lsr x2, x2, #8
+    and x2, x2, #67108863
+    and x21, x3, #67108863
+    lsr x3, x3, #26
+    dup v0.4s, w17
+    dup v1.4s, w1
+    dup v2.4s, w2
+    dup v3.4s, w21
+    dup v4.4s, w3
+    dup v5.4s, w17
+    dup v6.4s, w5
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w1
+    dup v7.4s, w6
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w2
+    dup v16.4s, w7
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w21
+    dup v17.4s, w8
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w3
+    dup v18.4s, w4
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #160]
+    ldr q17, [sp, #160]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #192]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #208]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w1, wzr, #67108863
+    fmov d26, x1
+    orr w1, wzr, #67108863
+    mov v26.d[1], x1
+    movn w1, #0
+    fmov d27, x1
+    movz w1, #0
+    mov v27.d[1], x1
+    orr w1, wzr, #1
+    lsl w1, w1, #24
+    dup v28.4s, w1
+    and v28.16b, v28.16b, v26.16b
+    lsr x1, x12, #34
+    lsl x13, x13, #10
+    add x13, x1, x13
+    and x1, x11, #67108863
+    lsr x11, x11, #26
+    lsl x2, x12, #18
+    orr x11, x11, x2
+    and x11, x11, #67108863
+    lsr x12, x12, #8
+    and x12, x12, #67108863
+    and x2, x13, #67108863
+    lsr x13, x13, #26
+    dup v29.4s, w1
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w11
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w12
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w2
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w13
+    and v27.16b, v10.16b, v27.16b
+    cmp x15, #64
+    b.lo .Lnvol_secretbox_detached_neon.L78
+.Lnvol_secretbox_detached_neon.L77:
+    ldr q10, [x14]
+    ldr q11, [x14, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x14, x14, #32
+    sub x15, x15, #32
+    cmp x15, #64
+    b.hs .Lnvol_secretbox_detached_neon.L77
+.Lnvol_secretbox_detached_neon.L78:
+    ldr q0, [x14]
+    ldr q1, [x14, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #192]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #208]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #160]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x14, x14, #32
+    sub x15, x15, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x11, v4.d[0]
+    umov x12, v4.d[1]
+    add x11, x11, x12
+    umov x12, v0.d[0]
+    umov x13, v0.d[1]
+    add x12, x12, x13
+    umov x13, v1.d[0]
+    umov x1, v1.d[1]
+    add x13, x13, x1
+    umov x1, v2.d[0]
+    umov x2, v2.d[1]
+    add x1, x1, x2
+    umov x2, v3.d[0]
+    umov x3, v3.d[1]
+    add x2, x2, x3
+    lsr x3, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x3
+    lsr x3, x12, #26
+    and x12, x12, #67108863
+    add x13, x13, x3
+    lsr x3, x13, #26
+    and x13, x13, #67108863
+    add x1, x1, x3
+    lsr x3, x1, #26
+    and x1, x1, #67108863
+    add x2, x2, x3
+    lsr x3, x2, #26
+    and x2, x2, #67108863
+    movz w4, #5
+    mul x4, x3, x4
+    add x11, x11, x4
+    lsr x3, x11, #26
+    and x11, x11, #67108863
+    add x12, x12, x3
+    lsl x12, x12, #26
+    add x11, x11, x12
+    lsr x12, x11, #44
+    lsl x13, x13, #8
+    add x12, x12, x13
+    lsl x13, x1, #34
+    add x13, x12, x13
+    and x11, x11, #17592186044415
+    and x12, x13, #17592186044415
+    lsr x13, x13, #44
+    lsl x1, x2, #16
+    add x13, x13, x1
+.Lnvol_secretbox_detached_neon.L75:
+    cmp x15, #16
+    b.lo .Lnvol_secretbox_detached_neon.L80
+    nop
+.Lnvol_secretbox_detached_neon.L79:
+    ldr x1, [x14]
+    ldr x2, [x14, #8]
+    and x3, x1, #17592186044415
+    add x11, x11, x3
+    lsr x1, x1, #44
+    lsl x3, x2, #20
+    orr x1, x1, x3
+    and x1, x1, #17592186044415
+    add x12, x12, x1
+    lsr x1, x2, #24
+    and x1, x1, #4398046511103
+    orr w2, wzr, #1
+    lsl x2, x2, #40
+    orr x1, x1, x2
+    add x13, x13, x1
+    mul x1, x11, x19
+    umulh x2, x11, x19
+    mul x3, x12, x10
+    umulh x4, x12, x10
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x13, x9
+    umulh x4, x13, x9
+    add x5, x1, x3
+    add x4, x2, x4
+    and x6, x1, x3
+    orr x3, x1, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x1, x5
+    mul x3, x11, x20
+    umulh x4, x11, x20
+    mul x5, x12, x19
+    umulh x6, x12, x19
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x13, x10
+    umulh x6, x13, x10
+    add x7, x3, x5
+    add x6, x4, x6
+    and x8, x3, x5
+    orr x5, x3, x5
+    movn x17, #0
+    eor x17, x7, x17
+    and x5, x5, x17
+    orr x5, x8, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x11, x22
+    umulh x6, x11, x22
+    mul x7, x12, x20
+    umulh x8, x12, x20
+    add x17, x5, x7
+    add x8, x6, x8
+    and x21, x5, x7
+    orr x7, x5, x7
+    movn x25, #0
+    eor x25, x17, x25
+    and x7, x7, x25
+    orr x7, x21, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    mul x7, x13, x19
+    umulh x8, x13, x19
+    add x17, x5, x7
+    add x8, x6, x8
+    and x21, x5, x7
+    orr x7, x5, x7
+    movn x25, #0
+    eor x25, x17, x25
+    and x7, x7, x25
+    orr x7, x21, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x5, x17
+    lsr x7, x1, #44
+    lsl x2, x2, #20
+    orr x2, x7, x2
+    and x11, x1, #17592186044415
+    add x1, x3, x2
+    and x7, x3, x2
+    orr x8, x3, x2
+    movn x17, #0
+    eor x17, x1, x17
+    and x8, x8, x17
+    orr x7, x7, x8
+    lsr x7, x7, #63
+    add x4, x4, x7
+    mov x3, x1
+    lsr x1, x3, #44
+    lsl x4, x4, #20
+    orr x2, x1, x4
+    and x12, x3, #17592186044415
+    add x1, x5, x2
+    and x3, x5, x2
+    orr x4, x5, x2
+    movn x7, #0
+    eor x7, x1, x7
+    and x4, x4, x7
+    orr x3, x3, x4
+    lsr x3, x3, #63
+    add x6, x6, x3
+    mov x5, x1
+    lsr x1, x5, #42
+    lsl x3, x6, #22
+    orr x2, x1, x3
+    and x13, x5, #4398046511103
+    movz w1, #5
+    mul x1, x2, x1
+    add x11, x11, x1
+    lsr x2, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x2
+    add x14, x14, #16
+    sub x15, x15, #16
+    cmp x15, #16
+    b.hs .Lnvol_secretbox_detached_neon.L79
+.Lnvol_secretbox_detached_neon.L80:
+    cmp x15, #0
+    b.ls .Lnvol_secretbox_detached_neon.L81
+    movz w1, #0
+    movz w2, #0
+    movz w3, #0
+    cmp x3, x15
+    b.hs .Lnvol_secretbox_detached_neon.L84
+    nop
+    nop
+.Lnvol_secretbox_detached_neon.L83:
+    ldrb w4, [x14, x3]
+    cmp x3, #8
+    b.hs .Lnvol_secretbox_detached_neon.L85
+    lsl x5, x3, #3
+    lsl x4, x4, x5
+    orr x1, x1, x4
+    b .Lnvol_secretbox_detached_neon.L86
+.Lnvol_secretbox_detached_neon.L85:
+    sub x5, x3, #8
+    lsl x5, x5, #3
+    lsl x4, x4, x5
+    orr x2, x2, x4
+.Lnvol_secretbox_detached_neon.L86:
+    add x3, x3, #1
+    cmp x3, x15
+    b.lo .Lnvol_secretbox_detached_neon.L83
+.Lnvol_secretbox_detached_neon.L84:
+    cmp x15, #8
+    b.hs .Lnvol_secretbox_detached_neon.L87
+    orr w14, wzr, #1
+    lsl x15, x15, #3
+    lsl x14, x14, x15
+    orr x1, x1, x14
+    b .Lnvol_secretbox_detached_neon.L88
+.Lnvol_secretbox_detached_neon.L87:
+    orr w14, wzr, #1
+    sub x15, x15, #8
+    lsl x15, x15, #3
+    lsl x14, x14, x15
+    orr x2, x2, x14
+.Lnvol_secretbox_detached_neon.L88:
+    and x14, x1, #17592186044415
+    add x11, x11, x14
+    lsr x14, x1, #44
+    lsl x15, x2, #20
+    orr x14, x14, x15
+    and x14, x14, #17592186044415
+    add x12, x12, x14
+    lsr x14, x2, #24
+    and x14, x14, #4398046511103
+    movz w15, #0
+    lsl x15, x15, #40
+    orr x14, x14, x15
+    add x13, x13, x14
+    mul x14, x11, x19
+    umulh x15, x11, x19
+    mul x1, x12, x10
+    umulh x2, x12, x10
+    add x3, x14, x1
+    add x2, x15, x2
+    and x4, x14, x1
+    orr x1, x14, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x15, x2, x1
+    mov x14, x3
+    mul x1, x13, x9
+    umulh x9, x13, x9
+    add x2, x14, x1
+    add x9, x15, x9
+    and x3, x14, x1
+    orr x1, x14, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x15, x9, x1
+    mov x14, x2
+    mul x9, x11, x20
+    umulh x1, x11, x20
+    mul x2, x12, x19
+    umulh x3, x12, x19
+    add x4, x9, x2
+    add x3, x1, x3
+    and x5, x9, x2
+    orr x2, x9, x2
+    movn x6, #0
+    eor x6, x4, x6
+    and x2, x2, x6
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x9, x4
+    mul x2, x13, x10
+    umulh x10, x13, x10
+    add x3, x9, x2
+    add x10, x1, x10
+    and x4, x9, x2
+    orr x2, x9, x2
+    movn x5, #0
+    eor x5, x3, x5
+    and x2, x2, x5
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x1, x10, x2
+    mov x9, x3
+    mul x10, x11, x22
+    umulh x2, x11, x22
+    mul x3, x12, x20
+    umulh x4, x12, x20
+    add x5, x10, x3
+    add x4, x2, x4
+    and x6, x10, x3
+    orr x3, x10, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x10, x5
+    mul x3, x13, x19
+    umulh x4, x13, x19
+    add x5, x10, x3
+    add x4, x2, x4
+    and x6, x10, x3
+    orr x3, x10, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x10, x5
+    lsr x3, x14, #44
+    lsl x15, x15, #20
+    orr x15, x3, x15
+    and x11, x14, #17592186044415
+    add x14, x9, x15
+    and x3, x9, x15
+    orr x4, x9, x15
+    movn x5, #0
+    eor x5, x14, x5
+    and x4, x4, x5
+    orr x3, x3, x4
+    lsr x3, x3, #63
+    add x1, x1, x3
+    mov x9, x14
+    lsr x14, x9, #44
+    lsl x1, x1, #20
+    orr x15, x14, x1
+    and x12, x9, #17592186044415
+    add x9, x10, x15
+    and x14, x10, x15
+    orr x1, x10, x15
+    movn x3, #0
+    eor x3, x9, x3
+    and x1, x1, x3
+    orr x14, x14, x1
+    lsr x14, x14, #63
+    add x2, x2, x14
+    mov x10, x9
+    lsr x9, x10, #42
+    lsl x14, x2, #22
+    orr x15, x9, x14
+    and x13, x10, #4398046511103
+    movz w9, #5
+    mul x9, x15, x9
+    add x11, x11, x9
+    lsr x15, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x15
+.Lnvol_secretbox_detached_neon.L81:
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    lsr x9, x13, #42
+    and x13, x13, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x11, x11, x10
+    lsr x9, x11, #44
+    and x11, x11, #17592186044415
+    add x12, x12, x9
+    lsr x9, x12, #44
+    and x12, x12, #17592186044415
+    add x13, x13, x9
+    add x9, x11, #5
+    lsr x10, x9, #44
+    add x10, x12, x10
+    lsr x14, x10, #44
+    add x14, x13, x14
+    orr x15, xzr, #4398046511104
+    sub x14, x14, x15
+    lsr x15, x14, #63
+    sub x15, x15, #1
+    movn x1, #0
+    eor x1, x15, x1
+    and x2, x11, x1
+    and x9, x9, #17592186044415
+    and x9, x9, x15
+    orr x11, x2, x9
+    and x9, x12, x1
+    and x10, x10, #17592186044415
+    and x10, x10, x15
+    orr x12, x9, x10
+    and x9, x13, x1
+    and x10, x14, x15
+    orr x13, x9, x10
+    lsl x9, x12, #44
+    orr x9, x11, x9
+    lsr x10, x12, #20
+    lsl x11, x13, #24
+    orr x10, x10, x11
+    add x11, x9, x23
+    add x10, x10, x24
+    and x12, x9, x23
+    orr x9, x9, x23
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #176]
+    str x11, [x16]
+    ldr x16, [sp, #176]
+    str x9, [x16, #8]
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #272
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_secretbox_detached_neon, .-nvol_secretbox_detached_neon
+
+    nop
+    nop
 .globl nvol_secretbox_detached_core
 .type nvol_secretbox_detached_core, %function
 .hidden nvol_secretbox_detached_core
 nvol_secretbox_detached_core:
 L.nvol_secretbox_detached_core:
 .cfi_startproc
-    b L.nvol_secretbox_detached_scalar
+    b L.nvol_secretbox_detached_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_detached_core, .-nvol_secretbox_detached_core
@@ -34548,7 +48531,7 @@ L.nvol_secretbox_detached_core:
 nvol_secretbox_detached:
 L.nvol_secretbox_detached:
 .cfi_startproc
-    b L.nvol_secretbox_detached_scalar
+    b L.nvol_secretbox_detached_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_detached, .-nvol_secretbox_detached
@@ -35662,13 +49645,1743 @@ L.nvol_secretbox_open_detached_scalar:
 .size nvol_secretbox_open_detached_scalar, .-nvol_secretbox_open_detached_scalar
 
     nop
+.globl nvol_secretbox_open_detached_neon
+.type nvol_secretbox_open_detached_neon, %function
+.hidden nvol_secretbox_open_detached_neon
+nvol_secretbox_open_detached_neon:
+L.nvol_secretbox_open_detached_neon:
+.cfi_startproc
+    stp x29, x30, [sp, #-416]!
+.cfi_def_cfa_offset 416
+.cfi_offset 29, -416
+.cfi_offset 30, -408
+    stp x19, x20, [sp, #16]
+.cfi_offset 19, -400
+.cfi_offset 20, -392
+    stp x21, x22, [sp, #32]
+.cfi_offset 21, -384
+.cfi_offset 22, -376
+    stp x23, x24, [sp, #48]
+.cfi_offset 23, -368
+.cfi_offset 24, -360
+    stp x25, x26, [sp, #64]
+.cfi_offset 25, -352
+.cfi_offset 26, -344
+    stp x27, x28, [sp, #80]
+.cfi_offset 27, -336
+.cfi_offset 28, -328
+    str d8, [sp, #96]
+.cfi_offset 72, -320
+    str d9, [sp, #104]
+.cfi_offset 73, -312
+    str d10, [sp, #112]
+.cfi_offset 74, -304
+    str d11, [sp, #120]
+.cfi_offset 75, -296
+    str d12, [sp, #128]
+.cfi_offset 76, -288
+    str d13, [sp, #136]
+.cfi_offset 77, -280
+    str d14, [sp, #144]
+.cfi_offset 78, -272
+    str d15, [sp, #152]
+.cfi_offset 79, -264
+    str x0, [sp, #160]
+    str x1, [sp, #176]
+    str x2, [sp, #192]
+    str x3, [sp, #208]
+    str x4, [sp, #224]
+    mov x1, x4
+    str x5, [sp, #240]
+    mov x0, x5
+    ldr w9, [x0]
+    ldr w10, [x0, #4]
+    ldr w11, [x0, #8]
+    ldr w12, [x0, #12]
+    ldr w13, [x0, #16]
+    ldr w14, [x0, #20]
+    ldr w15, [x0, #24]
+    ldr w0, [x0, #28]
+    ldr w3, [x1]
+    ldr w6, [x1, #4]
+    ldr w7, [x1, #8]
+    ldr w8, [x1, #12]
+    movz w17, #30821
+    movk w17, #24944, lsl #16
+    movz w21, #25710
+    movk w21, #13088, lsl #16
+    movz w22, #11570
+    movk w22, #31074, lsl #16
+    movz w23, #25972
+    movk w23, #27424, lsl #16
+    movz w24, #0
+    cmp x24, #20
+    b.hs .Lnvol_secretbox_open_detached_neon.L3
+    nop
+.Lnvol_secretbox_open_detached_neon.L2:
+    add w25, w17, w14
+    ror w25, w25, #25
+    eor x12, x12, x25
+    add w25, w12, w17
+    ror w25, w25, #23
+    eor x7, x7, x25
+    add w25, w7, w12
+    ror w25, w25, #19
+    eor x14, x14, x25
+    add w25, w14, w7
+    ror w25, w25, #14
+    eor x17, x17, x25
+    add w25, w21, w9
+    ror w25, w25, #25
+    eor x8, x8, x25
+    add w25, w8, w21
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w8
+    ror w25, w25, #19
+    eor x9, x9, x25
+    add w25, w9, w15
+    ror w25, w25, #14
+    eor x21, x21, x25
+    add w25, w22, w3
+    ror w25, w25, #25
+    eor x0, x0, x25
+    add w25, w0, w22
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w0
+    ror w25, w25, #19
+    eor x3, x3, x25
+    add w25, w3, w10
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w13
+    ror w25, w25, #25
+    eor x11, x11, x25
+    add w25, w11, w23
+    ror w25, w25, #23
+    eor x6, x6, x25
+    add w25, w6, w11
+    ror w25, w25, #19
+    eor x13, x13, x25
+    add w25, w13, w6
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add w25, w17, w11
+    ror w25, w25, #25
+    eor x9, x9, x25
+    add w25, w9, w17
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w9
+    ror w25, w25, #19
+    eor x11, x11, x25
+    add w25, w11, w10
+    ror w25, w25, #14
+    eor x17, x17, x25
+    add w25, w21, w12
+    ror w25, w25, #25
+    eor x3, x3, x25
+    add w25, w3, w21
+    ror w25, w25, #23
+    eor x6, x6, x25
+    add w25, w6, w3
+    ror w25, w25, #19
+    eor x12, x12, x25
+    add w25, w12, w6
+    ror w25, w25, #14
+    eor x21, x21, x25
+    add w25, w22, w8
+    ror w25, w25, #25
+    eor x13, x13, x25
+    add w25, w13, w22
+    ror w25, w25, #23
+    eor x7, x7, x25
+    add w25, w7, w13
+    ror w25, w25, #19
+    eor x8, x8, x25
+    add w25, w8, w7
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w0
+    ror w25, w25, #25
+    eor x14, x14, x25
+    add w25, w14, w23
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w14
+    ror w25, w25, #19
+    eor x0, x0, x25
+    add w25, w0, w15
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add x24, x24, #2
+    cmp x24, #20
+    b.lo .Lnvol_secretbox_open_detached_neon.L2
+.Lnvol_secretbox_open_detached_neon.L3:
+    ldr w16, [x1, #16]
+    str x16, [sp, #256]
+    ldr w10, [x1, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    mov x12, x17
+    mov x13, x21
+    mov x14, x22
+    mov x15, x23
+    movz w0, #25710
+    movk w0, #13088, lsl #16
+    mov x24, x16
+    mov x25, x10
+    movz w26, #0
+    movz w27, #0
+    movz w28, #11570
+    movk w28, #31074, lsl #16
+    mov x4, x3
+    mov x5, x6
+    mov x2, x7
+    mov x1, x8
+    movz w19, #25972
+    movk w19, #27424, lsl #16
+    movz w20, #0
+    cmp x20, #20
+    b.hs .Lnvol_secretbox_open_detached_neon.L5
+    nop
+.Lnvol_secretbox_open_detached_neon.L4:
+    add w9, w11, w5
+    ror w9, w9, #25
+    eor x15, x15, x9
+    add w9, w15, w11
+    ror w9, w9, #23
+    eor x26, x26, x9
+    add w9, w26, w15
+    ror w9, w9, #19
+    eor x5, x5, x9
+    add w9, w5, w26
+    ror w9, w9, #14
+    eor x11, x11, x9
+    add w9, w0, w12
+    ror w9, w9, #25
+    eor x27, x27, x9
+    add w9, w27, w0
+    ror w9, w9, #23
+    eor x2, x2, x9
+    add w9, w2, w27
+    ror w9, w9, #19
+    eor x12, x12, x9
+    add w9, w12, w2
+    ror w9, w9, #14
+    eor x0, x0, x9
+    add w9, w28, w24
+    ror w9, w9, #25
+    eor x1, x1, x9
+    add w9, w1, w28
+    ror w9, w9, #23
+    eor x13, x13, x9
+    add w9, w13, w1
+    ror w9, w9, #19
+    eor x24, x24, x9
+    add w9, w24, w13
+    ror w9, w9, #14
+    eor x28, x28, x9
+    add w9, w19, w4
+    ror w9, w9, #25
+    eor x14, x14, x9
+    add w9, w14, w19
+    ror w9, w9, #23
+    eor x25, x25, x9
+    add w9, w25, w14
+    ror w9, w9, #19
+    eor x4, x4, x9
+    add w9, w4, w25
+    ror w9, w9, #14
+    eor x19, x19, x9
+    add w9, w11, w14
+    ror w9, w9, #25
+    eor x12, x12, x9
+    add w9, w12, w11
+    ror w9, w9, #23
+    eor x13, x13, x9
+    add w9, w13, w12
+    ror w9, w9, #19
+    eor x14, x14, x9
+    add w9, w14, w13
+    ror w9, w9, #14
+    eor x11, x11, x9
+    add w9, w0, w15
+    ror w9, w9, #25
+    eor x24, x24, x9
+    add w9, w24, w0
+    ror w9, w9, #23
+    eor x25, x25, x9
+    add w9, w25, w24
+    ror w9, w9, #19
+    eor x15, x15, x9
+    add w9, w15, w25
+    ror w9, w9, #14
+    eor x0, x0, x9
+    add w9, w28, w27
+    ror w9, w9, #25
+    eor x4, x4, x9
+    add w9, w4, w28
+    ror w9, w9, #23
+    eor x26, x26, x9
+    add w9, w26, w4
+    ror w9, w9, #19
+    eor x27, x27, x9
+    add w9, w27, w26
+    ror w9, w9, #14
+    eor x28, x28, x9
+    add w9, w19, w1
+    ror w9, w9, #25
+    eor x5, x5, x9
+    add w9, w5, w19
+    ror w9, w9, #23
+    eor x2, x2, x9
+    add w9, w2, w5
+    ror w9, w9, #19
+    eor x1, x1, x9
+    add w9, w1, w2
+    ror w9, w9, #14
+    eor x19, x19, x9
+    add x20, x20, #2
+    cmp x20, #20
+    b.lo .Lnvol_secretbox_open_detached_neon.L4
+.Lnvol_secretbox_open_detached_neon.L5:
+    movz w9, #30821
+    movk w9, #24944, lsl #16
+    add w9, w11, w9
+    add w11, w12, w17
+    add w12, w13, w21
+    add w13, w14, w22
+    add w14, w15, w23
+    movz w15, #25710
+    movk w15, #13088, lsl #16
+    add w15, w0, w15
+    ldr x16, [sp, #256]
+    add w0, w24, w16
+    add w10, w25, w10
+    add w17, w26, #0
+    add w20, w27, #0
+    movz w21, #11570
+    movk w21, #31074, lsl #16
+    add w16, w28, w21
+    str x16, [sp, #256]
+    add w16, w4, w3
+    str x16, [sp, #272]
+    add w16, w5, w6
+    str x16, [sp, #288]
+    add w16, w2, w7
+    str x16, [sp, #304]
+    add w16, w1, w8
+    str x16, [sp, #320]
+    movz w5, #25972
+    movk w5, #27424, lsl #16
+    add w16, w19, w5
+    str x16, [sp, #336]
+    lsl x11, x11, #32
+    orr x9, x9, x11
+    lsl x11, x13, #32
+    orr x11, x12, x11
+    movz x12, #65535
+    movk x12, #4095, lsl #16
+    movk x12, #4092, lsl #32
+    and x12, x9, x12
+    lsr x9, x9, #44
+    lsl x13, x11, #20
+    orr x9, x9, x13
+    movz x13, #65535
+    movk x13, #65472, lsl #16
+    movk x13, #4095, lsl #32
+    and x9, x9, x13
+    lsr x11, x11, #24
+    movz x13, #64527
+    movk x13, #65535, lsl #16
+    movk x13, #15, lsl #32
+    and x11, x11, x13
+    lsl x13, x15, #32
+    orr x13, x14, x13
+    lsl x10, x10, #32
+    orr x16, x0, x10
+    str x16, [sp, #352]
+    movz w14, #20
+    mul x14, x9, x14
+    movz w15, #20
+    mul x15, x11, x15
+    movz w0, #0
+    movz w6, #0
+    movz w7, #0
+    ldr x8, [sp, #176]
+    ldr x19, [sp, #208]
+    cmp x19, #128
+    b.lo .Lnvol_secretbox_open_detached_neon.L6
+    mov x22, x12
+    mov x23, x9
+    mov x24, x11
+    mul x25, x22, x12
+    umulh x26, x22, x12
+    mul x27, x23, x15
+    umulh x28, x23, x15
+    add x10, x25, x27
+    add x28, x26, x28
+    and x5, x25, x27
+    orr x27, x25, x27
+    movn x1, #0
+    eor x1, x10, x1
+    and x1, x27, x1
+    orr x1, x5, x1
+    lsr x1, x1, #63
+    add x26, x28, x1
+    mov x25, x10
+    mul x10, x24, x14
+    umulh x1, x24, x14
+    add x5, x25, x10
+    add x1, x26, x1
+    and x27, x25, x10
+    orr x10, x25, x10
+    movn x28, #0
+    eor x28, x5, x28
+    and x10, x10, x28
+    orr x10, x27, x10
+    lsr x10, x10, #63
+    add x26, x1, x10
+    mov x25, x5
+    mul x10, x22, x9
+    umulh x1, x22, x9
+    mul x5, x23, x12
+    umulh x27, x23, x12
+    add x28, x10, x5
+    add x27, x1, x27
+    and x2, x10, x5
+    orr x5, x10, x5
+    movn x4, #0
+    eor x4, x28, x4
+    and x4, x5, x4
+    orr x2, x2, x4
+    lsr x2, x2, #63
+    add x1, x27, x2
+    mov x10, x28
+    mul x2, x24, x15
+    umulh x4, x24, x15
+    add x5, x10, x2
+    add x4, x1, x4
+    and x27, x10, x2
+    orr x2, x10, x2
+    movn x28, #0
+    eor x28, x5, x28
+    and x2, x2, x28
+    orr x2, x27, x2
+    lsr x2, x2, #63
+    add x1, x4, x2
+    mov x10, x5
+    mul x2, x22, x11
+    umulh x4, x22, x11
+    mul x5, x23, x9
+    umulh x27, x23, x9
+    add x28, x2, x5
+    add x27, x4, x27
+    and x3, x2, x5
+    orr x5, x2, x5
+    movn x21, #0
+    eor x21, x28, x21
+    and x5, x5, x21
+    orr x3, x3, x5
+    lsr x3, x3, #63
+    add x4, x27, x3
+    mov x2, x28
+    mul x3, x24, x12
+    umulh x5, x24, x12
+    add x21, x2, x3
+    add x5, x4, x5
+    and x27, x2, x3
+    orr x3, x2, x3
+    movn x28, #0
+    eor x28, x21, x28
+    and x3, x3, x28
+    orr x3, x27, x3
+    lsr x3, x3, #63
+    add x4, x5, x3
+    mov x2, x21
+    lsr x3, x25, #44
+    lsl x5, x26, #20
+    orr x3, x3, x5
+    and x22, x25, #17592186044415
+    add x5, x10, x3
+    and x21, x10, x3
+    orr x25, x10, x3
+    movn x26, #0
+    eor x26, x5, x26
+    and x25, x25, x26
+    orr x21, x21, x25
+    lsr x21, x21, #63
+    add x1, x1, x21
+    mov x10, x5
+    lsr x5, x10, #44
+    lsl x1, x1, #20
+    orr x3, x5, x1
+    and x23, x10, #17592186044415
+    add x10, x2, x3
+    and x1, x2, x3
+    orr x5, x2, x3
+    movn x21, #0
+    eor x21, x10, x21
+    and x5, x5, x21
+    orr x1, x1, x5
+    lsr x1, x1, #63
+    add x4, x4, x1
+    mov x2, x10
+    lsr x10, x2, #42
+    lsl x1, x4, #22
+    orr x3, x10, x1
+    and x24, x2, #4398046511103
+    movz w10, #5
+    mul x10, x3, x10
+    add x22, x22, x10
+    lsr x3, x22, #44
+    and x22, x22, #17592186044415
+    add x23, x23, x3
+    lsr x10, x9, #34
+    lsl x1, x11, #10
+    add x10, x10, x1
+    and x1, x12, #67108863
+    lsr x2, x12, #26
+    lsl x3, x9, #18
+    orr x2, x2, x3
+    and x2, x2, #67108863
+    lsr x3, x9, #8
+    and x3, x3, #67108863
+    and x4, x10, #67108863
+    lsr x10, x10, #26
+    lsr x5, x23, #34
+    lsl x21, x24, #10
+    add x5, x5, x21
+    and x21, x22, #67108863
+    lsr x22, x22, #26
+    lsl x24, x23, #18
+    orr x22, x22, x24
+    and x22, x22, #67108863
+    lsr x23, x23, #8
+    and x23, x23, #67108863
+    and x24, x5, #67108863
+    lsr x5, x5, #26
+    dup v0.4s, w21
+    dup v1.4s, w22
+    dup v2.4s, w23
+    dup v3.4s, w24
+    dup v4.4s, w5
+    dup v5.4s, w21
+    dup v6.4s, w1
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w22
+    dup v7.4s, w2
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w23
+    dup v16.4s, w3
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w24
+    dup v17.4s, w4
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w5
+    dup v18.4s, w10
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #368]
+    ldr q17, [sp, #368]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #384]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #400]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w10, wzr, #67108863
+    fmov d26, x10
+    orr w10, wzr, #67108863
+    mov v26.d[1], x10
+    movn w10, #0
+    fmov d27, x10
+    movz w10, #0
+    mov v27.d[1], x10
+    orr w10, wzr, #1
+    lsl w10, w10, #24
+    dup v28.4s, w10
+    and v28.16b, v28.16b, v26.16b
+    lsr x10, x6, #34
+    lsl x1, x7, #10
+    add x10, x10, x1
+    and x1, x0, #67108863
+    lsr x0, x0, #26
+    lsl x2, x6, #18
+    orr x0, x0, x2
+    and x0, x0, #67108863
+    lsr x2, x6, #8
+    and x2, x2, #67108863
+    and x3, x10, #67108863
+    lsr x10, x10, #26
+    dup v29.4s, w1
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w0
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w2
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w3
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w10
+    and v27.16b, v10.16b, v27.16b
+    cmp x19, #64
+    b.lo .Lnvol_secretbox_open_detached_neon.L9
+    nop
+.Lnvol_secretbox_open_detached_neon.L8:
+    ldr q10, [x8]
+    ldr q11, [x8, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x8, x8, #32
+    sub x19, x19, #32
+    cmp x19, #64
+    b.hs .Lnvol_secretbox_open_detached_neon.L8
+.Lnvol_secretbox_open_detached_neon.L9:
+    ldr q0, [x8]
+    ldr q1, [x8, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #400]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #384]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #400]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #368]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x8, x8, #32
+    sub x19, x19, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x10, v4.d[0]
+    umov x0, v4.d[1]
+    add x10, x10, x0
+    umov x0, v0.d[0]
+    umov x1, v0.d[1]
+    add x0, x0, x1
+    umov x1, v1.d[0]
+    umov x2, v1.d[1]
+    add x1, x1, x2
+    umov x2, v2.d[0]
+    umov x3, v2.d[1]
+    add x2, x2, x3
+    umov x3, v3.d[0]
+    umov x4, v3.d[1]
+    add x3, x3, x4
+    lsr x4, x10, #26
+    and x10, x10, #67108863
+    add x0, x0, x4
+    lsr x4, x0, #26
+    and x0, x0, #67108863
+    add x1, x1, x4
+    lsr x4, x1, #26
+    and x1, x1, #67108863
+    add x2, x2, x4
+    lsr x4, x2, #26
+    and x2, x2, #67108863
+    add x3, x3, x4
+    lsr x4, x3, #26
+    and x3, x3, #67108863
+    movz w5, #5
+    mul x5, x4, x5
+    add x10, x10, x5
+    lsr x4, x10, #26
+    and x10, x10, #67108863
+    add x0, x0, x4
+    lsl x0, x0, #26
+    add x10, x10, x0
+    lsr x0, x10, #44
+    lsl x1, x1, #8
+    add x0, x0, x1
+    lsl x1, x2, #34
+    add x1, x0, x1
+    and x0, x10, #17592186044415
+    and x6, x1, #17592186044415
+    lsr x10, x1, #44
+    lsl x1, x3, #16
+    add x7, x10, x1
+.Lnvol_secretbox_open_detached_neon.L6:
+    cmp x19, #16
+    b.lo .Lnvol_secretbox_open_detached_neon.L11
+    nop
+.Lnvol_secretbox_open_detached_neon.L10:
+    ldr x10, [x8]
+    ldr x1, [x8, #8]
+    and x2, x10, #17592186044415
+    add x0, x0, x2
+    lsr x10, x10, #44
+    lsl x2, x1, #20
+    orr x10, x10, x2
+    and x10, x10, #17592186044415
+    add x6, x6, x10
+    lsr x10, x1, #24
+    and x10, x10, #4398046511103
+    orr w1, wzr, #1
+    lsl x1, x1, #40
+    orr x10, x10, x1
+    add x7, x7, x10
+    mul x10, x0, x12
+    umulh x1, x0, x12
+    mul x2, x6, x15
+    umulh x3, x6, x15
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x21, #0
+    eor x21, x4, x21
+    and x2, x2, x21
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    mul x2, x7, x14
+    umulh x3, x7, x14
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x21, #0
+    eor x21, x4, x21
+    and x2, x2, x21
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    mul x2, x0, x9
+    umulh x3, x0, x9
+    mul x4, x6, x12
+    umulh x5, x6, x12
+    add x21, x2, x4
+    add x5, x3, x5
+    and x22, x2, x4
+    orr x4, x2, x4
+    movn x23, #0
+    eor x23, x21, x23
+    and x4, x4, x23
+    orr x4, x22, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x21
+    mul x4, x7, x15
+    umulh x5, x7, x15
+    add x21, x2, x4
+    add x5, x3, x5
+    and x22, x2, x4
+    orr x4, x2, x4
+    movn x23, #0
+    eor x23, x21, x23
+    and x4, x4, x23
+    orr x4, x22, x4
+    lsr x4, x4, #63
+    add x3, x5, x4
+    mov x2, x21
+    mul x4, x0, x11
+    umulh x5, x0, x11
+    mul x21, x6, x9
+    umulh x22, x6, x9
+    add x23, x4, x21
+    add x22, x5, x22
+    and x24, x4, x21
+    orr x21, x4, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x5, x22, x21
+    mov x4, x23
+    mul x21, x7, x12
+    umulh x22, x7, x12
+    add x23, x4, x21
+    add x22, x5, x22
+    and x24, x4, x21
+    orr x21, x4, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x5, x22, x21
+    mov x4, x23
+    lsr x21, x10, #44
+    lsl x1, x1, #20
+    orr x1, x21, x1
+    and x0, x10, #17592186044415
+    add x10, x2, x1
+    and x21, x2, x1
+    orr x22, x2, x1
+    movn x23, #0
+    eor x23, x10, x23
+    and x22, x22, x23
+    orr x21, x21, x22
+    lsr x21, x21, #63
+    add x3, x3, x21
+    mov x2, x10
+    lsr x10, x2, #44
+    lsl x3, x3, #20
+    orr x1, x10, x3
+    and x6, x2, #17592186044415
+    add x10, x4, x1
+    and x2, x4, x1
+    orr x3, x4, x1
+    movn x21, #0
+    eor x21, x10, x21
+    and x3, x3, x21
+    orr x2, x2, x3
+    lsr x2, x2, #63
+    add x5, x5, x2
+    mov x4, x10
+    lsr x10, x4, #42
+    lsl x2, x5, #22
+    orr x1, x10, x2
+    and x7, x4, #4398046511103
+    movz w10, #5
+    mul x10, x1, x10
+    add x0, x0, x10
+    lsr x1, x0, #44
+    and x0, x0, #17592186044415
+    add x6, x6, x1
+    add x8, x8, #16
+    sub x19, x19, #16
+    cmp x19, #16
+    b.hs .Lnvol_secretbox_open_detached_neon.L10
+.Lnvol_secretbox_open_detached_neon.L11:
+    cmp x19, #0
+    b.ls .Lnvol_secretbox_open_detached_neon.L12
+    movz w10, #0
+    movz w1, #0
+    movz w2, #0
+    cmp x2, x19
+    b.hs .Lnvol_secretbox_open_detached_neon.L15
+    nop
+    nop
+.Lnvol_secretbox_open_detached_neon.L14:
+    ldrb w3, [x8, x2]
+    cmp x2, #8
+    b.hs .Lnvol_secretbox_open_detached_neon.L16
+    lsl x4, x2, #3
+    lsl x3, x3, x4
+    orr x10, x10, x3
+    b .Lnvol_secretbox_open_detached_neon.L17
+.Lnvol_secretbox_open_detached_neon.L16:
+    sub x4, x2, #8
+    lsl x4, x4, #3
+    lsl x3, x3, x4
+    orr x1, x1, x3
+.Lnvol_secretbox_open_detached_neon.L17:
+    add x2, x2, #1
+    cmp x2, x19
+    b.lo .Lnvol_secretbox_open_detached_neon.L14
+.Lnvol_secretbox_open_detached_neon.L15:
+    cmp x19, #8
+    b.hs .Lnvol_secretbox_open_detached_neon.L18
+    orr w2, wzr, #1
+    lsl x3, x19, #3
+    lsl x2, x2, x3
+    orr x10, x10, x2
+    b .Lnvol_secretbox_open_detached_neon.L19
+.Lnvol_secretbox_open_detached_neon.L18:
+    orr w2, wzr, #1
+    sub x3, x19, #8
+    lsl x3, x3, #3
+    lsl x2, x2, x3
+    orr x1, x1, x2
+.Lnvol_secretbox_open_detached_neon.L19:
+    and x2, x10, #17592186044415
+    add x0, x0, x2
+    lsr x10, x10, #44
+    lsl x2, x1, #20
+    orr x10, x10, x2
+    and x10, x10, #17592186044415
+    add x6, x6, x10
+    lsr x10, x1, #24
+    and x10, x10, #4398046511103
+    movz w1, #0
+    lsl x1, x1, #40
+    orr x10, x10, x1
+    add x7, x7, x10
+    mul x10, x0, x12
+    umulh x1, x0, x12
+    mul x2, x6, x15
+    umulh x3, x6, x15
+    add x4, x10, x2
+    add x3, x1, x3
+    and x5, x10, x2
+    orr x2, x10, x2
+    movn x8, #0
+    eor x8, x4, x8
+    and x2, x2, x8
+    orr x2, x5, x2
+    lsr x2, x2, #63
+    add x1, x3, x2
+    mov x10, x4
+    mul x2, x7, x14
+    umulh x14, x7, x14
+    add x3, x10, x2
+    add x14, x1, x14
+    and x4, x10, x2
+    orr x2, x10, x2
+    movn x5, #0
+    eor x5, x3, x5
+    and x2, x2, x5
+    orr x2, x4, x2
+    lsr x2, x2, #63
+    add x1, x14, x2
+    mov x10, x3
+    mul x14, x0, x9
+    umulh x2, x0, x9
+    mul x3, x6, x12
+    umulh x4, x6, x12
+    add x5, x14, x3
+    add x4, x2, x4
+    and x8, x14, x3
+    orr x3, x14, x3
+    movn x19, #0
+    eor x19, x5, x19
+    and x3, x3, x19
+    orr x3, x8, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x14, x5
+    mul x3, x7, x15
+    umulh x15, x7, x15
+    add x4, x14, x3
+    add x15, x2, x15
+    and x5, x14, x3
+    orr x3, x14, x3
+    movn x8, #0
+    eor x8, x4, x8
+    and x3, x3, x8
+    orr x3, x5, x3
+    lsr x3, x3, #63
+    add x2, x15, x3
+    mov x14, x4
+    mul x15, x0, x11
+    umulh x11, x0, x11
+    mul x3, x6, x9
+    umulh x9, x6, x9
+    add x4, x15, x3
+    add x9, x11, x9
+    and x5, x15, x3
+    orr x3, x15, x3
+    movn x8, #0
+    eor x8, x4, x8
+    and x3, x3, x8
+    orr x3, x5, x3
+    lsr x3, x3, #63
+    add x11, x9, x3
+    mov x15, x4
+    mul x9, x7, x12
+    umulh x12, x7, x12
+    add x3, x15, x9
+    add x12, x11, x12
+    and x4, x15, x9
+    orr x9, x15, x9
+    movn x5, #0
+    eor x5, x3, x5
+    and x9, x9, x5
+    orr x9, x4, x9
+    lsr x9, x9, #63
+    add x11, x12, x9
+    mov x15, x3
+    lsr x9, x10, #44
+    lsl x12, x1, #20
+    orr x9, x9, x12
+    and x0, x10, #17592186044415
+    add x10, x14, x9
+    and x12, x14, x9
+    orr x1, x14, x9
+    movn x3, #0
+    eor x3, x10, x3
+    and x1, x1, x3
+    orr x12, x12, x1
+    lsr x12, x12, #63
+    add x2, x2, x12
+    mov x14, x10
+    lsr x10, x14, #44
+    lsl x12, x2, #20
+    orr x9, x10, x12
+    and x6, x14, #17592186044415
+    add x10, x15, x9
+    and x12, x15, x9
+    orr x14, x15, x9
+    movn x1, #0
+    eor x1, x10, x1
+    and x14, x14, x1
+    orr x12, x12, x14
+    lsr x12, x12, #63
+    add x11, x11, x12
+    mov x15, x10
+    lsr x10, x15, #42
+    lsl x11, x11, #22
+    orr x9, x10, x11
+    and x7, x15, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x6, x6, x9
+.Lnvol_secretbox_open_detached_neon.L12:
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    lsr x9, x7, #42
+    and x7, x7, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x6, x6, x9
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    lsr x9, x7, #42
+    and x7, x7, #4398046511103
+    movz w10, #5
+    mul x10, x9, x10
+    add x0, x0, x10
+    lsr x9, x0, #44
+    and x0, x0, #17592186044415
+    add x6, x6, x9
+    lsr x9, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x9
+    add x9, x0, #5
+    lsr x10, x9, #44
+    add x10, x6, x10
+    lsr x11, x10, #44
+    add x11, x7, x11
+    orr x12, xzr, #4398046511104
+    sub x11, x11, x12
+    lsr x12, x11, #63
+    sub x12, x12, #1
+    movn x14, #0
+    eor x14, x12, x14
+    and x15, x0, x14
+    and x9, x9, #17592186044415
+    and x9, x9, x12
+    orr x0, x15, x9
+    and x9, x6, x14
+    and x10, x10, #17592186044415
+    and x10, x10, x12
+    orr x6, x9, x10
+    and x9, x7, x14
+    and x10, x11, x12
+    orr x7, x9, x10
+    lsl x9, x6, #44
+    orr x9, x0, x9
+    lsr x10, x6, #20
+    lsl x11, x7, #24
+    orr x10, x10, x11
+    add x11, x9, x13
+    ldr x16, [sp, #352]
+    add x10, x10, x16
+    and x12, x9, x13
+    orr x9, x9, x13
+    movn x13, #0
+    eor x13, x11, x13
+    and x9, x9, x13
+    orr x9, x12, x9
+    lsr x9, x9, #63
+    add x9, x10, x9
+    ldr x16, [sp, #192]
+    ldr x10, [x16]
+    eor x10, x11, x10
+    ldr x16, [sp, #192]
+    ldr x11, [x16, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x19, x9, #1
+    ldr x16, [sp, #208]
+    cmp x16, #32
+    b.lo .Lnvol_secretbox_open_detached_neon.L20
+    ldr x10, [sp, #160]
+    ldr x11, [sp, #176]
+    ldr w9, [x11]
+    eor x9, x9, x17
+    str w9, [x10]
+    ldr w9, [x11, #4]
+    eor x9, x9, x20
+    str w9, [x10, #4]
+    ldr w9, [x11, #8]
+    ldr x16, [sp, #256]
+    eor x9, x9, x16
+    str w9, [x10, #8]
+    ldr w9, [x11, #12]
+    ldr x16, [sp, #272]
+    eor x9, x9, x16
+    str w9, [x10, #12]
+    ldr w9, [x11, #16]
+    ldr x16, [sp, #288]
+    eor x9, x9, x16
+    str w9, [x10, #16]
+    ldr w9, [x11, #20]
+    ldr x16, [sp, #304]
+    eor x9, x9, x16
+    str w9, [x10, #20]
+    ldr w9, [x11, #24]
+    ldr x16, [sp, #320]
+    eor x9, x9, x16
+    str w9, [x10, #24]
+    ldr w9, [x11, #28]
+    ldr x16, [sp, #336]
+    eor x9, x9, x16
+    str w9, [x10, #28]
+    b .Lnvol_secretbox_open_detached_neon.L21
+.Lnvol_secretbox_open_detached_neon.L20:
+    ldr x11, [sp, #160]
+    ldr x12, [sp, #176]
+    ldr x13, [sp, #208]
+    ldr x14, [sp, #256]
+    ldr x15, [sp, #272]
+    ldr x0, [sp, #288]
+    ldr x1, [sp, #304]
+    ldr x2, [sp, #320]
+    ldr x3, [sp, #336]
+    cmp x13, #0
+    b.ls .Lnvol_secretbox_open_detached_neon.L22
+    ldrb w9, [x12]
+    and x10, x17, #255
+    eor x9, x9, x10
+    strb w9, [x11]
+.Lnvol_secretbox_open_detached_neon.L22:
+    cmp x13, #1
+    b.ls .Lnvol_secretbox_open_detached_neon.L24
+    ldrb w9, [x12, #1]
+    lsr x10, x17, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #1]
+.Lnvol_secretbox_open_detached_neon.L24:
+    cmp x13, #2
+    b.ls .Lnvol_secretbox_open_detached_neon.L26
+    ldrb w9, [x12, #2]
+    lsr x10, x17, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #2]
+.Lnvol_secretbox_open_detached_neon.L26:
+    cmp x13, #3
+    b.ls .Lnvol_secretbox_open_detached_neon.L28
+    ldrb w9, [x12, #3]
+    lsr x10, x17, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #3]
+.Lnvol_secretbox_open_detached_neon.L28:
+    cmp x13, #4
+    b.ls .Lnvol_secretbox_open_detached_neon.L30
+    ldrb w9, [x12, #4]
+    and x10, x20, #255
+    eor x9, x9, x10
+    strb w9, [x11, #4]
+.Lnvol_secretbox_open_detached_neon.L30:
+    cmp x13, #5
+    b.ls .Lnvol_secretbox_open_detached_neon.L32
+    ldrb w9, [x12, #5]
+    lsr x10, x20, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #5]
+.Lnvol_secretbox_open_detached_neon.L32:
+    cmp x13, #6
+    b.ls .Lnvol_secretbox_open_detached_neon.L34
+    ldrb w9, [x12, #6]
+    lsr x10, x20, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #6]
+.Lnvol_secretbox_open_detached_neon.L34:
+    cmp x13, #7
+    b.ls .Lnvol_secretbox_open_detached_neon.L36
+    ldrb w9, [x12, #7]
+    lsr x10, x20, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #7]
+.Lnvol_secretbox_open_detached_neon.L36:
+    cmp x13, #8
+    b.ls .Lnvol_secretbox_open_detached_neon.L38
+    ldrb w9, [x12, #8]
+    and x10, x14, #255
+    eor x9, x9, x10
+    strb w9, [x11, #8]
+.Lnvol_secretbox_open_detached_neon.L38:
+    cmp x13, #9
+    b.ls .Lnvol_secretbox_open_detached_neon.L40
+    ldrb w9, [x12, #9]
+    lsr x10, x14, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #9]
+.Lnvol_secretbox_open_detached_neon.L40:
+    cmp x13, #10
+    b.ls .Lnvol_secretbox_open_detached_neon.L42
+    ldrb w9, [x12, #10]
+    lsr x10, x14, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #10]
+.Lnvol_secretbox_open_detached_neon.L42:
+    cmp x13, #11
+    b.ls .Lnvol_secretbox_open_detached_neon.L44
+    ldrb w9, [x12, #11]
+    lsr x10, x14, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #11]
+.Lnvol_secretbox_open_detached_neon.L44:
+    cmp x13, #12
+    b.ls .Lnvol_secretbox_open_detached_neon.L46
+    ldrb w9, [x12, #12]
+    and x10, x15, #255
+    eor x9, x9, x10
+    strb w9, [x11, #12]
+.Lnvol_secretbox_open_detached_neon.L46:
+    cmp x13, #13
+    b.ls .Lnvol_secretbox_open_detached_neon.L48
+    ldrb w9, [x12, #13]
+    lsr x10, x15, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #13]
+.Lnvol_secretbox_open_detached_neon.L48:
+    cmp x13, #14
+    b.ls .Lnvol_secretbox_open_detached_neon.L50
+    ldrb w9, [x12, #14]
+    lsr x10, x15, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #14]
+.Lnvol_secretbox_open_detached_neon.L50:
+    cmp x13, #15
+    b.ls .Lnvol_secretbox_open_detached_neon.L52
+    ldrb w9, [x12, #15]
+    lsr x10, x15, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #15]
+.Lnvol_secretbox_open_detached_neon.L52:
+    cmp x13, #16
+    b.ls .Lnvol_secretbox_open_detached_neon.L54
+    ldrb w9, [x12, #16]
+    and x10, x0, #255
+    eor x9, x9, x10
+    strb w9, [x11, #16]
+.Lnvol_secretbox_open_detached_neon.L54:
+    cmp x13, #17
+    b.ls .Lnvol_secretbox_open_detached_neon.L56
+    ldrb w9, [x12, #17]
+    lsr x10, x0, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #17]
+.Lnvol_secretbox_open_detached_neon.L56:
+    cmp x13, #18
+    b.ls .Lnvol_secretbox_open_detached_neon.L58
+    ldrb w9, [x12, #18]
+    lsr x10, x0, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #18]
+.Lnvol_secretbox_open_detached_neon.L58:
+    cmp x13, #19
+    b.ls .Lnvol_secretbox_open_detached_neon.L60
+    ldrb w9, [x12, #19]
+    lsr x10, x0, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #19]
+.Lnvol_secretbox_open_detached_neon.L60:
+    cmp x13, #20
+    b.ls .Lnvol_secretbox_open_detached_neon.L62
+    ldrb w9, [x12, #20]
+    and x10, x1, #255
+    eor x9, x9, x10
+    strb w9, [x11, #20]
+.Lnvol_secretbox_open_detached_neon.L62:
+    cmp x13, #21
+    b.ls .Lnvol_secretbox_open_detached_neon.L64
+    ldrb w9, [x12, #21]
+    lsr x10, x1, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #21]
+.Lnvol_secretbox_open_detached_neon.L64:
+    cmp x13, #22
+    b.ls .Lnvol_secretbox_open_detached_neon.L66
+    ldrb w9, [x12, #22]
+    lsr x10, x1, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #22]
+.Lnvol_secretbox_open_detached_neon.L66:
+    cmp x13, #23
+    b.ls .Lnvol_secretbox_open_detached_neon.L68
+    ldrb w9, [x12, #23]
+    lsr x10, x1, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #23]
+.Lnvol_secretbox_open_detached_neon.L68:
+    cmp x13, #24
+    b.ls .Lnvol_secretbox_open_detached_neon.L70
+    ldrb w9, [x12, #24]
+    and x10, x2, #255
+    eor x9, x9, x10
+    strb w9, [x11, #24]
+.Lnvol_secretbox_open_detached_neon.L70:
+    cmp x13, #25
+    b.ls .Lnvol_secretbox_open_detached_neon.L72
+    ldrb w9, [x12, #25]
+    lsr x10, x2, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #25]
+.Lnvol_secretbox_open_detached_neon.L72:
+    cmp x13, #26
+    b.ls .Lnvol_secretbox_open_detached_neon.L74
+    ldrb w9, [x12, #26]
+    lsr x10, x2, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #26]
+.Lnvol_secretbox_open_detached_neon.L74:
+    cmp x13, #27
+    b.ls .Lnvol_secretbox_open_detached_neon.L76
+    ldrb w9, [x12, #27]
+    lsr x10, x2, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #27]
+.Lnvol_secretbox_open_detached_neon.L76:
+    cmp x13, #28
+    b.ls .Lnvol_secretbox_open_detached_neon.L78
+    ldrb w9, [x12, #28]
+    and x10, x3, #255
+    eor x9, x9, x10
+    strb w9, [x11, #28]
+.Lnvol_secretbox_open_detached_neon.L78:
+    cmp x13, #29
+    b.ls .Lnvol_secretbox_open_detached_neon.L80
+    ldrb w9, [x12, #29]
+    lsr x10, x3, #8
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #29]
+.Lnvol_secretbox_open_detached_neon.L80:
+    cmp x13, #30
+    b.ls .Lnvol_secretbox_open_detached_neon.L82
+    ldrb w9, [x12, #30]
+    lsr x10, x3, #16
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #30]
+.Lnvol_secretbox_open_detached_neon.L82:
+    cmp x13, #31
+    b.ls .Lnvol_secretbox_open_detached_neon.L84
+    ldrb w9, [x12, #31]
+    lsr x10, x3, #24
+    and x10, x10, #255
+    eor x9, x9, x10
+    strb w9, [x11, #31]
+.Lnvol_secretbox_open_detached_neon.L84:
+.Lnvol_secretbox_open_detached_neon.L21:
+    movz w0, #0
+    ldr x16, [sp, #208]
+    cmp x16, #32
+    b.ls .Lnvol_secretbox_open_detached_neon.L86
+    ldr x16, [sp, #160]
+    add x0, x16, #32
+    ldr x16, [sp, #176]
+    add x1, x16, #32
+    ldr x16, [sp, #208]
+    sub x2, x16, #32
+    orr w5, wzr, #1
+    movz w6, #1044
+    ldr x3, [sp, #240]
+    ldr x4, [sp, #224]
+    bl L.nvol_salsa_core_neon
+.Lnvol_secretbox_open_detached_neon.L86:
+    movz w9, #0
+    sub x9, x9, x19
+    and x10, x9, #255
+    movz w11, #0
+    add x12, x11, #8
+    ldr x16, [sp, #208]
+    cmp x12, x16
+    b.hi .Lnvol_secretbox_open_detached_neon.L90
+    ldr x13, [sp, #160]
+    ldr x14, [sp, #208]
+    nop
+    nop
+.Lnvol_secretbox_open_detached_neon.L89:
+    ldr x12, [x13, x11]
+    and x12, x12, x9
+    str x12, [x13, x11]
+    add x11, x11, #8
+    add x12, x11, #8
+    cmp x12, x14
+    b.ls .Lnvol_secretbox_open_detached_neon.L89
+.Lnvol_secretbox_open_detached_neon.L90:
+    ldr x16, [sp, #208]
+    cmp x11, x16
+    b.hs .Lnvol_secretbox_open_detached_neon.L92
+    ldr x12, [sp, #160]
+    ldr x13, [sp, #208]
+.Lnvol_secretbox_open_detached_neon.L91:
+    ldrb w9, [x12, x11]
+    and x9, x9, x10
+    strb w9, [x12, x11]
+    add x11, x11, #1
+    cmp x11, x13
+    b.lo .Lnvol_secretbox_open_detached_neon.L91
+.Lnvol_secretbox_open_detached_neon.L92:
+    eor x9, x19, #1
+    orr x0, x9, x0
+    ldp x19, x20, [sp, #16]
+.cfi_restore 19
+.cfi_restore 20
+    ldp x21, x22, [sp, #32]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #48]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #64]
+.cfi_restore 25
+.cfi_restore 26
+    ldp x27, x28, [sp, #80]
+.cfi_restore 27
+.cfi_restore 28
+    ldr d8, [sp, #96]
+.cfi_restore 72
+    ldr d9, [sp, #104]
+.cfi_restore 73
+    ldr d10, [sp, #112]
+.cfi_restore 74
+    ldr d11, [sp, #120]
+.cfi_restore 75
+    ldr d12, [sp, #128]
+.cfi_restore 76
+    ldr d13, [sp, #136]
+.cfi_restore 77
+    ldr d14, [sp, #144]
+.cfi_restore 78
+    ldr d15, [sp, #152]
+.cfi_restore 79
+    ldp x29, x30, [sp], #416
+.cfi_restore 29
+.cfi_restore 30
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_secretbox_open_detached_neon, .-nvol_secretbox_open_detached_neon
+
+    nop
 .globl nvol_secretbox_open_detached_core
 .type nvol_secretbox_open_detached_core, %function
 .hidden nvol_secretbox_open_detached_core
 nvol_secretbox_open_detached_core:
 L.nvol_secretbox_open_detached_core:
 .cfi_startproc
-    b L.nvol_secretbox_open_detached_scalar
+    b L.nvol_secretbox_open_detached_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_open_detached_core, .-nvol_secretbox_open_detached_core
@@ -35680,7 +51393,7 @@ L.nvol_secretbox_open_detached_core:
 nvol_secretbox_open_detached:
 L.nvol_secretbox_open_detached:
 .cfi_startproc
-    b L.nvol_secretbox_open_detached_scalar
+    b L.nvol_secretbox_open_detached_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_open_detached, .-nvol_secretbox_open_detached
@@ -36409,13 +52122,1346 @@ L.nvol_secretbox_verify_scalar:
 .size nvol_secretbox_verify_scalar, .-nvol_secretbox_verify_scalar
 
     nop
+.globl nvol_secretbox_verify_neon
+.type nvol_secretbox_verify_neon, %function
+.hidden nvol_secretbox_verify_neon
+nvol_secretbox_verify_neon:
+L.nvol_secretbox_verify_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-192]!
+.cfi_def_cfa_offset 192
+.cfi_offset 19, -192
+.cfi_offset 20, -184
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -176
+.cfi_offset 22, -168
+    stp x23, x24, [sp, #32]
+.cfi_offset 23, -160
+.cfi_offset 24, -152
+    stp x25, x26, [sp, #48]
+.cfi_offset 25, -144
+.cfi_offset 26, -136
+    str x27, [sp, #64]
+.cfi_offset 27, -128
+    str d8, [sp, #80]
+.cfi_offset 72, -112
+    str d9, [sp, #88]
+.cfi_offset 73, -104
+    str d10, [sp, #96]
+.cfi_offset 74, -96
+    str d11, [sp, #104]
+.cfi_offset 75, -88
+    str d12, [sp, #112]
+.cfi_offset 76, -80
+    str d13, [sp, #120]
+.cfi_offset 77, -72
+    str d14, [sp, #128]
+.cfi_offset 78, -64
+    str d15, [sp, #136]
+.cfi_offset 79, -56
+    ldr w9, [x4]
+    ldr w10, [x4, #4]
+    ldr w11, [x4, #8]
+    ldr w12, [x4, #12]
+    ldr w13, [x4, #16]
+    ldr w14, [x4, #20]
+    ldr w15, [x4, #24]
+    ldr w4, [x4, #28]
+    ldr w5, [x3]
+    ldr w6, [x3, #4]
+    ldr w7, [x3, #8]
+    ldr w8, [x3, #12]
+    movz w16, #30821
+    movk w16, #24944, lsl #16
+    movz w17, #25710
+    movk w17, #13088, lsl #16
+    movz w19, #11570
+    movk w19, #31074, lsl #16
+    movz w20, #25972
+    movk w20, #27424, lsl #16
+    movz w21, #0
+    cmp x21, #20
+    b.hs .Lnvol_secretbox_verify_neon.L3
+.Lnvol_secretbox_verify_neon.L2:
+    add w22, w16, w14
+    ror w22, w22, #25
+    eor x12, x12, x22
+    add w22, w12, w16
+    ror w22, w22, #23
+    eor x7, x7, x22
+    add w22, w7, w12
+    ror w22, w22, #19
+    eor x14, x14, x22
+    add w22, w14, w7
+    ror w22, w22, #14
+    eor x16, x16, x22
+    add w22, w17, w9
+    ror w22, w22, #25
+    eor x8, x8, x22
+    add w22, w8, w17
+    ror w22, w22, #23
+    eor x15, x15, x22
+    add w22, w15, w8
+    ror w22, w22, #19
+    eor x9, x9, x22
+    add w22, w9, w15
+    ror w22, w22, #14
+    eor x17, x17, x22
+    add w22, w19, w5
+    ror w22, w22, #25
+    eor x4, x4, x22
+    add w22, w4, w19
+    ror w22, w22, #23
+    eor x10, x10, x22
+    add w22, w10, w4
+    ror w22, w22, #19
+    eor x5, x5, x22
+    add w22, w5, w10
+    ror w22, w22, #14
+    eor x19, x19, x22
+    add w22, w20, w13
+    ror w22, w22, #25
+    eor x11, x11, x22
+    add w22, w11, w20
+    ror w22, w22, #23
+    eor x6, x6, x22
+    add w22, w6, w11
+    ror w22, w22, #19
+    eor x13, x13, x22
+    add w22, w13, w6
+    ror w22, w22, #14
+    eor x20, x20, x22
+    add w22, w16, w11
+    ror w22, w22, #25
+    eor x9, x9, x22
+    add w22, w9, w16
+    ror w22, w22, #23
+    eor x10, x10, x22
+    add w22, w10, w9
+    ror w22, w22, #19
+    eor x11, x11, x22
+    add w22, w11, w10
+    ror w22, w22, #14
+    eor x16, x16, x22
+    add w22, w17, w12
+    ror w22, w22, #25
+    eor x5, x5, x22
+    add w22, w5, w17
+    ror w22, w22, #23
+    eor x6, x6, x22
+    add w22, w6, w5
+    ror w22, w22, #19
+    eor x12, x12, x22
+    add w22, w12, w6
+    ror w22, w22, #14
+    eor x17, x17, x22
+    add w22, w19, w8
+    ror w22, w22, #25
+    eor x13, x13, x22
+    add w22, w13, w19
+    ror w22, w22, #23
+    eor x7, x7, x22
+    add w22, w7, w13
+    ror w22, w22, #19
+    eor x8, x8, x22
+    add w22, w8, w7
+    ror w22, w22, #14
+    eor x19, x19, x22
+    add w22, w20, w4
+    ror w22, w22, #25
+    eor x14, x14, x22
+    add w22, w14, w20
+    ror w22, w22, #23
+    eor x15, x15, x22
+    add w22, w15, w14
+    ror w22, w22, #19
+    eor x4, x4, x22
+    add w22, w4, w15
+    ror w22, w22, #14
+    eor x20, x20, x22
+    add x21, x21, #2
+    cmp x21, #20
+    b.lo .Lnvol_secretbox_verify_neon.L2
+.Lnvol_secretbox_verify_neon.L3:
+    ldr w9, [x3, #16]
+    ldr w10, [x3, #20]
+    movz w11, #30821
+    movk w11, #24944, lsl #16
+    mov x12, x16
+    mov x13, x17
+    mov x14, x19
+    mov x15, x20
+    movz w3, #25710
+    movk w3, #13088, lsl #16
+    mov x4, x9
+    mov x21, x10
+    movz w22, #0
+    movz w23, #0
+    movz w24, #11570
+    movk w24, #31074, lsl #16
+    movz w25, #25972
+    movk w25, #27424, lsl #16
+    movz w26, #0
+    cmp x26, #20
+    b.hs .Lnvol_secretbox_verify_neon.L5
+.Lnvol_secretbox_verify_neon.L4:
+    add w27, w11, w6
+    ror w27, w27, #25
+    eor x15, x15, x27
+    add w27, w15, w11
+    ror w27, w27, #23
+    eor x22, x22, x27
+    add w27, w22, w15
+    ror w27, w27, #19
+    eor x6, x6, x27
+    add w27, w6, w22
+    ror w27, w27, #14
+    eor x11, x11, x27
+    add w27, w3, w12
+    ror w27, w27, #25
+    eor x23, x23, x27
+    add w27, w23, w3
+    ror w27, w27, #23
+    eor x7, x7, x27
+    add w27, w7, w23
+    ror w27, w27, #19
+    eor x12, x12, x27
+    add w27, w12, w7
+    ror w27, w27, #14
+    eor x3, x3, x27
+    add w27, w24, w4
+    ror w27, w27, #25
+    eor x8, x8, x27
+    add w27, w8, w24
+    ror w27, w27, #23
+    eor x13, x13, x27
+    add w27, w13, w8
+    ror w27, w27, #19
+    eor x4, x4, x27
+    add w27, w4, w13
+    ror w27, w27, #14
+    eor x24, x24, x27
+    add w27, w25, w5
+    ror w27, w27, #25
+    eor x14, x14, x27
+    add w27, w14, w25
+    ror w27, w27, #23
+    eor x21, x21, x27
+    add w27, w21, w14
+    ror w27, w27, #19
+    eor x5, x5, x27
+    add w27, w5, w21
+    ror w27, w27, #14
+    eor x25, x25, x27
+    add w27, w11, w14
+    ror w27, w27, #25
+    eor x12, x12, x27
+    add w27, w12, w11
+    ror w27, w27, #23
+    eor x13, x13, x27
+    add w27, w13, w12
+    ror w27, w27, #19
+    eor x14, x14, x27
+    add w27, w14, w13
+    ror w27, w27, #14
+    eor x11, x11, x27
+    add w27, w3, w15
+    ror w27, w27, #25
+    eor x4, x4, x27
+    add w27, w4, w3
+    ror w27, w27, #23
+    eor x21, x21, x27
+    add w27, w21, w4
+    ror w27, w27, #19
+    eor x15, x15, x27
+    add w27, w15, w21
+    ror w27, w27, #14
+    eor x3, x3, x27
+    add w27, w24, w23
+    ror w27, w27, #25
+    eor x5, x5, x27
+    add w27, w5, w24
+    ror w27, w27, #23
+    eor x22, x22, x27
+    add w27, w22, w5
+    ror w27, w27, #19
+    eor x23, x23, x27
+    add w27, w23, w22
+    ror w27, w27, #14
+    eor x24, x24, x27
+    add w27, w25, w8
+    ror w27, w27, #25
+    eor x6, x6, x27
+    add w27, w6, w25
+    ror w27, w27, #23
+    eor x7, x7, x27
+    add w27, w7, w6
+    ror w27, w27, #19
+    eor x8, x8, x27
+    add w27, w8, w7
+    ror w27, w27, #14
+    eor x25, x25, x27
+    add x26, x26, #2
+    cmp x26, #20
+    b.lo .Lnvol_secretbox_verify_neon.L4
+.Lnvol_secretbox_verify_neon.L5:
+    movz w5, #30821
+    movk w5, #24944, lsl #16
+    add w11, w11, w5
+    add w12, w12, w16
+    add w13, w13, w17
+    add w14, w14, w19
+    add w15, w15, w20
+    movz w5, #25710
+    movk w5, #13088, lsl #16
+    add w3, w3, w5
+    add w9, w4, w9
+    add w10, w21, w10
+    lsl x12, x12, #32
+    orr x11, x11, x12
+    lsl x12, x14, #32
+    orr x12, x13, x12
+    movz x13, #65535
+    movk x13, #4095, lsl #16
+    movk x13, #4092, lsl #32
+    and x13, x11, x13
+    lsr x11, x11, #44
+    lsl x14, x12, #20
+    orr x11, x11, x14
+    movz x14, #65535
+    movk x14, #65472, lsl #16
+    movk x14, #4095, lsl #32
+    and x11, x11, x14
+    lsr x12, x12, #24
+    movz x14, #64527
+    movk x14, #65535, lsl #16
+    movk x14, #15, lsl #32
+    and x12, x12, x14
+    lsl x14, x3, #32
+    orr x14, x15, x14
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    movz w10, #20
+    mul x10, x11, x10
+    movz w15, #20
+    mul x15, x12, x15
+    movz w3, #0
+    movz w4, #0
+    movz w5, #0
+    cmp x2, #128
+    b.lo .Lnvol_secretbox_verify_neon.L6
+    mov x6, x13
+    mov x7, x11
+    mov x8, x12
+    mul x16, x6, x13
+    umulh x17, x6, x13
+    mul x19, x7, x15
+    umulh x20, x7, x15
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    mul x19, x8, x10
+    umulh x20, x8, x10
+    add x21, x16, x19
+    add x20, x17, x20
+    and x22, x16, x19
+    orr x19, x16, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x16, x21
+    mul x19, x6, x11
+    umulh x20, x6, x11
+    mul x21, x7, x13
+    umulh x22, x7, x13
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    mul x21, x8, x15
+    umulh x22, x8, x15
+    add x23, x19, x21
+    add x22, x20, x22
+    and x24, x19, x21
+    orr x21, x19, x21
+    movn x25, #0
+    eor x25, x23, x25
+    and x21, x21, x25
+    orr x21, x24, x21
+    lsr x21, x21, #63
+    add x20, x22, x21
+    mov x19, x23
+    mul x21, x6, x12
+    umulh x22, x6, x12
+    mul x23, x7, x11
+    umulh x24, x7, x11
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    mul x23, x8, x13
+    umulh x24, x8, x13
+    add x25, x21, x23
+    add x24, x22, x24
+    and x26, x21, x23
+    orr x23, x21, x23
+    movn x27, #0
+    eor x27, x25, x27
+    and x23, x23, x27
+    orr x23, x26, x23
+    lsr x23, x23, #63
+    add x22, x24, x23
+    mov x21, x25
+    lsr x23, x16, #44
+    lsl x17, x17, #20
+    orr x17, x23, x17
+    and x6, x16, #17592186044415
+    add x16, x19, x17
+    and x23, x19, x17
+    orr x24, x19, x17
+    movn x25, #0
+    eor x25, x16, x25
+    and x24, x24, x25
+    orr x23, x23, x24
+    lsr x23, x23, #63
+    add x20, x20, x23
+    mov x19, x16
+    lsr x16, x19, #44
+    lsl x20, x20, #20
+    orr x17, x16, x20
+    and x7, x19, #17592186044415
+    add x16, x21, x17
+    and x19, x21, x17
+    orr x20, x21, x17
+    movn x23, #0
+    eor x23, x16, x23
+    and x20, x20, x23
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x22, x22, x19
+    mov x21, x16
+    lsr x16, x21, #42
+    lsl x19, x22, #22
+    orr x17, x16, x19
+    and x8, x21, #4398046511103
+    movz w16, #5
+    mul x16, x17, x16
+    add x6, x6, x16
+    lsr x17, x6, #44
+    and x6, x6, #17592186044415
+    add x7, x7, x17
+    lsr x16, x11, #34
+    lsl x17, x12, #10
+    add x16, x16, x17
+    and x17, x13, #67108863
+    lsr x19, x13, #26
+    lsl x20, x11, #18
+    orr x19, x19, x20
+    and x19, x19, #67108863
+    lsr x20, x11, #8
+    and x20, x20, #67108863
+    and x21, x16, #67108863
+    lsr x16, x16, #26
+    lsr x22, x7, #34
+    lsl x8, x8, #10
+    add x8, x22, x8
+    and x22, x6, #67108863
+    lsr x6, x6, #26
+    lsl x23, x7, #18
+    orr x6, x6, x23
+    and x6, x6, #67108863
+    lsr x7, x7, #8
+    and x7, x7, #67108863
+    and x23, x8, #67108863
+    lsr x8, x8, #26
+    dup v0.4s, w22
+    dup v1.4s, w6
+    dup v2.4s, w7
+    dup v3.4s, w23
+    dup v4.4s, w8
+    dup v5.4s, w22
+    dup v6.4s, w17
+    zip1 v5.2d, v5.2d, v6.2d
+    dup v6.4s, w6
+    dup v7.4s, w19
+    zip1 v6.2d, v6.2d, v7.2d
+    dup v7.4s, w7
+    dup v16.4s, w20
+    zip1 v7.2d, v7.2d, v16.2d
+    dup v16.4s, w23
+    dup v17.4s, w21
+    zip1 v16.2d, v16.2d, v17.2d
+    dup v17.4s, w8
+    dup v18.4s, w16
+    zip1 v31.2d, v17.2d, v18.2d
+    str q31, [sp, #144]
+    ldr q17, [sp, #144]
+    shl v18.2d, v1.2d, #2
+    add v18.2d, v1.2d, v18.2d
+    shl v19.2d, v2.2d, #2
+    add v19.2d, v2.2d, v19.2d
+    shl v20.2d, v3.2d, #2
+    add v20.2d, v3.2d, v20.2d
+    shl v21.2d, v4.2d, #2
+    add v21.2d, v4.2d, v21.2d
+    shl v22.2d, v6.2d, #2
+    add v31.2d, v6.2d, v22.2d
+    str q31, [sp, #160]
+    shl v23.2d, v7.2d, #2
+    add v31.2d, v7.2d, v23.2d
+    str q31, [sp, #176]
+    shl v24.2d, v16.2d, #2
+    add v24.2d, v16.2d, v24.2d
+    shl v25.2d, v17.2d, #2
+    add v25.2d, v17.2d, v25.2d
+    orr w6, wzr, #67108863
+    fmov d26, x6
+    orr w6, wzr, #67108863
+    mov v26.d[1], x6
+    movn w6, #0
+    fmov d27, x6
+    movz w6, #0
+    mov v27.d[1], x6
+    orr w6, wzr, #1
+    lsl w6, w6, #24
+    dup v28.4s, w6
+    and v28.16b, v28.16b, v26.16b
+    lsr x6, x4, #34
+    lsl x5, x5, #10
+    add x5, x6, x5
+    and x6, x3, #67108863
+    lsr x3, x3, #26
+    lsl x7, x4, #18
+    orr x3, x3, x7
+    and x3, x3, #67108863
+    lsr x4, x4, #8
+    and x4, x4, #67108863
+    and x7, x5, #67108863
+    lsr x5, x5, #26
+    dup v29.4s, w6
+    and v29.16b, v29.16b, v27.16b
+    dup v30.4s, w3
+    and v30.16b, v30.16b, v27.16b
+    dup v8.4s, w4
+    and v8.16b, v8.16b, v27.16b
+    dup v9.4s, w7
+    and v9.16b, v9.16b, v27.16b
+    dup v10.4s, w5
+    and v27.16b, v10.16b, v27.16b
+    cmp x2, #64
+    b.lo .Lnvol_secretbox_verify_neon.L9
+    nop
+.Lnvol_secretbox_verify_neon.L8:
+    ldr q10, [x1]
+    ldr q11, [x1, #16]
+    zip1 v12.2d, v10.2d, v11.2d
+    zip2 v10.2d, v10.2d, v11.2d
+    ushr v11.2d, v29.2d, #26
+    add v11.2d, v30.2d, v11.2d
+    ushr v13.2d, v11.2d, #26
+    add v13.2d, v8.2d, v13.2d
+    ushr v14.2d, v13.2d, #26
+    add v14.2d, v9.2d, v14.2d
+    ushr v15.2d, v14.2d, #26
+    add v15.2d, v27.2d, v15.2d
+    ushr v22.2d, v15.2d, #26
+    and v17.16b, v29.16b, v26.16b
+    shl v23.2d, v22.2d, #2
+    add v22.2d, v22.2d, v23.2d
+    add v17.2d, v17.2d, v22.2d
+    ushr v22.2d, v17.2d, #26
+    and v17.16b, v17.16b, v26.16b
+    and v23.16b, v12.16b, v26.16b
+    add v17.2d, v17.2d, v23.2d
+    and v23.16b, v11.16b, v26.16b
+    add v22.2d, v23.2d, v22.2d
+    ushr v23.2d, v12.2d, #26
+    and v23.16b, v23.16b, v26.16b
+    add v22.2d, v22.2d, v23.2d
+    and v23.16b, v13.16b, v26.16b
+    ushr v11.2d, v12.2d, #52
+    shl v12.2d, v10.2d, #12
+    orr v11.16b, v11.16b, v12.16b
+    and v11.16b, v11.16b, v26.16b
+    add v23.2d, v23.2d, v11.2d
+    and v11.16b, v14.16b, v26.16b
+    ushr v12.2d, v10.2d, #14
+    and v12.16b, v12.16b, v26.16b
+    add v11.2d, v11.2d, v12.2d
+    and v12.16b, v15.16b, v26.16b
+    ushr v10.2d, v10.2d, #40
+    orr v10.16b, v10.16b, v28.16b
+    add v10.2d, v12.2d, v10.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v0.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v18.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v29.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v1.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v19.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v30.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v2.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v20.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v8.2d, v12.2d, v13.2d
+    xtn v12.2s, v17.2d
+    xtn v13.2s, v3.2d
+    umull v12.2d, v12.2s, v13.2s
+    xtn v13.2s, v22.2d
+    xtn v14.2s, v2.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v23.2d
+    xtn v14.2s, v1.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v11.2d
+    xtn v14.2s, v0.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v12.2d, v12.2d, v13.2d
+    xtn v13.2s, v10.2d
+    xtn v14.2s, v21.2d
+    umull v13.2d, v13.2s, v14.2s
+    add v9.2d, v12.2d, v13.2d
+    xtn v17.2s, v17.2d
+    xtn v12.2s, v4.2d
+    umull v17.2d, v17.2s, v12.2s
+    xtn v22.2s, v22.2d
+    xtn v12.2s, v3.2d
+    umull v22.2d, v22.2s, v12.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v23.2d
+    xtn v23.2s, v2.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v11.2d
+    xtn v23.2s, v1.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v17.2d, v17.2d, v22.2d
+    xtn v22.2s, v10.2d
+    xtn v23.2s, v0.2d
+    umull v22.2d, v22.2s, v23.2s
+    add v27.2d, v17.2d, v22.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    cmp x2, #64
+    b.hs .Lnvol_secretbox_verify_neon.L8
+.Lnvol_secretbox_verify_neon.L9:
+    ldr q0, [x1]
+    ldr q1, [x1, #16]
+    zip1 v2.2d, v0.2d, v1.2d
+    zip2 v0.2d, v0.2d, v1.2d
+    ushr v1.2d, v29.2d, #26
+    add v1.2d, v30.2d, v1.2d
+    ushr v3.2d, v1.2d, #26
+    add v3.2d, v8.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    add v4.2d, v9.2d, v4.2d
+    ushr v17.2d, v4.2d, #26
+    add v17.2d, v27.2d, v17.2d
+    ushr v18.2d, v17.2d, #26
+    and v19.16b, v29.16b, v26.16b
+    shl v20.2d, v18.2d, #2
+    add v18.2d, v18.2d, v20.2d
+    add v18.2d, v19.2d, v18.2d
+    ushr v19.2d, v18.2d, #26
+    and v18.16b, v18.16b, v26.16b
+    and v20.16b, v2.16b, v26.16b
+    add v18.2d, v18.2d, v20.2d
+    and v1.16b, v1.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    ushr v19.2d, v2.2d, #26
+    and v19.16b, v19.16b, v26.16b
+    add v1.2d, v1.2d, v19.2d
+    and v3.16b, v3.16b, v26.16b
+    ushr v2.2d, v2.2d, #52
+    shl v19.2d, v0.2d, #12
+    orr v2.16b, v2.16b, v19.16b
+    and v2.16b, v2.16b, v26.16b
+    add v2.2d, v3.2d, v2.2d
+    and v3.16b, v4.16b, v26.16b
+    ushr v4.2d, v0.2d, #14
+    and v4.16b, v4.16b, v26.16b
+    add v3.2d, v3.2d, v4.2d
+    and v4.16b, v17.16b, v26.16b
+    ushr v0.2d, v0.2d, #40
+    orr v0.16b, v0.16b, v28.16b
+    add v0.2d, v4.2d, v0.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v5.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    ldr q31, [sp, #176]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #160]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v29.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v6.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    ldr q31, [sp, #176]
+    xtn v19.2s, v31.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v30.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v7.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v24.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v8.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    xtn v17.2s, v16.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v17.2s, v1.2d
+    xtn v19.2s, v7.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v2.2d
+    xtn v19.2s, v6.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v3.2d
+    xtn v19.2s, v5.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v4.2d, v4.2d, v17.2d
+    xtn v17.2s, v0.2d
+    xtn v19.2s, v25.2d
+    umull v17.2d, v17.2s, v19.2s
+    add v9.2d, v4.2d, v17.2d
+    xtn v4.2s, v18.2d
+    ldr q31, [sp, #144]
+    xtn v17.2s, v31.2d
+    umull v4.2d, v4.2s, v17.2s
+    xtn v1.2s, v1.2d
+    xtn v16.2s, v16.2d
+    umull v1.2d, v1.2s, v16.2s
+    add v1.2d, v4.2d, v1.2d
+    xtn v2.2s, v2.2d
+    xtn v4.2s, v7.2d
+    umull v2.2d, v2.2s, v4.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v2.2s, v3.2d
+    xtn v3.2s, v6.2d
+    umull v2.2d, v2.2s, v3.2s
+    add v1.2d, v1.2d, v2.2d
+    xtn v0.2s, v0.2d
+    xtn v2.2s, v5.2d
+    umull v0.2d, v0.2s, v2.2s
+    add v27.2d, v1.2d, v0.2d
+    add x1, x1, #32
+    sub x2, x2, #32
+    ushr v0.2d, v29.2d, #26
+    add v0.2d, v30.2d, v0.2d
+    ushr v1.2d, v0.2d, #26
+    add v1.2d, v8.2d, v1.2d
+    ushr v2.2d, v1.2d, #26
+    add v2.2d, v9.2d, v2.2d
+    ushr v3.2d, v2.2d, #26
+    add v3.2d, v27.2d, v3.2d
+    ushr v4.2d, v3.2d, #26
+    and v5.16b, v29.16b, v26.16b
+    shl v6.2d, v4.2d, #2
+    add v4.2d, v4.2d, v6.2d
+    add v4.2d, v5.2d, v4.2d
+    ushr v5.2d, v4.2d, #26
+    and v4.16b, v4.16b, v26.16b
+    and v0.16b, v0.16b, v26.16b
+    add v0.2d, v0.2d, v5.2d
+    and v1.16b, v1.16b, v26.16b
+    and v2.16b, v2.16b, v26.16b
+    and v3.16b, v3.16b, v26.16b
+    umov x3, v4.d[0]
+    umov x4, v4.d[1]
+    add x3, x3, x4
+    umov x4, v0.d[0]
+    umov x5, v0.d[1]
+    add x4, x4, x5
+    umov x5, v1.d[0]
+    umov x6, v1.d[1]
+    add x5, x5, x6
+    umov x6, v2.d[0]
+    umov x7, v2.d[1]
+    add x6, x6, x7
+    umov x7, v3.d[0]
+    umov x8, v3.d[1]
+    add x7, x7, x8
+    lsr x8, x3, #26
+    and x3, x3, #67108863
+    add x4, x4, x8
+    lsr x8, x4, #26
+    and x4, x4, #67108863
+    add x5, x5, x8
+    lsr x8, x5, #26
+    and x5, x5, #67108863
+    add x6, x6, x8
+    lsr x8, x6, #26
+    and x6, x6, #67108863
+    add x7, x7, x8
+    lsr x8, x7, #26
+    and x7, x7, #67108863
+    movz w16, #5
+    mul x16, x8, x16
+    add x3, x3, x16
+    lsr x8, x3, #26
+    and x3, x3, #67108863
+    add x4, x4, x8
+    lsl x4, x4, #26
+    add x3, x3, x4
+    lsr x4, x3, #44
+    lsl x5, x5, #8
+    add x4, x4, x5
+    lsl x5, x6, #34
+    add x5, x4, x5
+    and x3, x3, #17592186044415
+    and x4, x5, #17592186044415
+    lsr x5, x5, #44
+    lsl x6, x7, #16
+    add x5, x5, x6
+.Lnvol_secretbox_verify_neon.L6:
+    cmp x2, #16
+    b.lo .Lnvol_secretbox_verify_neon.L11
+    nop
+.Lnvol_secretbox_verify_neon.L10:
+    ldr x6, [x1]
+    ldr x7, [x1, #8]
+    and x8, x6, #17592186044415
+    add x3, x3, x8
+    lsr x6, x6, #44
+    lsl x8, x7, #20
+    orr x6, x6, x8
+    and x6, x6, #17592186044415
+    add x4, x4, x6
+    lsr x6, x7, #24
+    and x6, x6, #4398046511103
+    orr w7, wzr, #1
+    lsl x7, x7, #40
+    orr x6, x6, x7
+    add x5, x5, x6
+    mul x6, x3, x13
+    umulh x7, x3, x13
+    mul x8, x4, x15
+    umulh x16, x4, x15
+    add x17, x6, x8
+    add x16, x7, x16
+    and x19, x6, x8
+    orr x8, x6, x8
+    movn x20, #0
+    eor x20, x17, x20
+    and x8, x8, x20
+    orr x8, x19, x8
+    lsr x8, x8, #63
+    add x7, x16, x8
+    mov x6, x17
+    mul x8, x5, x10
+    umulh x16, x5, x10
+    add x17, x6, x8
+    add x16, x7, x16
+    and x19, x6, x8
+    orr x8, x6, x8
+    movn x20, #0
+    eor x20, x17, x20
+    and x8, x8, x20
+    orr x8, x19, x8
+    lsr x8, x8, #63
+    add x7, x16, x8
+    mov x6, x17
+    mul x8, x3, x11
+    umulh x16, x3, x11
+    mul x17, x4, x13
+    umulh x19, x4, x13
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x5, x15
+    umulh x19, x5, x15
+    add x20, x8, x17
+    add x19, x16, x19
+    and x21, x8, x17
+    orr x17, x8, x17
+    movn x22, #0
+    eor x22, x20, x22
+    and x17, x17, x22
+    orr x17, x21, x17
+    lsr x17, x17, #63
+    add x16, x19, x17
+    mov x8, x20
+    mul x17, x3, x12
+    umulh x19, x3, x12
+    mul x20, x4, x11
+    umulh x21, x4, x11
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    mul x20, x5, x13
+    umulh x21, x5, x13
+    add x22, x17, x20
+    add x21, x19, x21
+    and x23, x17, x20
+    orr x20, x17, x20
+    movn x24, #0
+    eor x24, x22, x24
+    and x20, x20, x24
+    orr x20, x23, x20
+    lsr x20, x20, #63
+    add x19, x21, x20
+    mov x17, x22
+    lsr x20, x6, #44
+    lsl x7, x7, #20
+    orr x7, x20, x7
+    and x3, x6, #17592186044415
+    add x6, x8, x7
+    and x20, x8, x7
+    orr x21, x8, x7
+    movn x22, #0
+    eor x22, x6, x22
+    and x21, x21, x22
+    orr x20, x20, x21
+    lsr x20, x20, #63
+    add x16, x16, x20
+    mov x8, x6
+    lsr x6, x8, #44
+    lsl x16, x16, #20
+    orr x7, x6, x16
+    and x4, x8, #17592186044415
+    add x6, x17, x7
+    and x8, x17, x7
+    orr x16, x17, x7
+    movn x20, #0
+    eor x20, x6, x20
+    and x16, x16, x20
+    orr x8, x8, x16
+    lsr x8, x8, #63
+    add x19, x19, x8
+    mov x17, x6
+    lsr x6, x17, #42
+    lsl x8, x19, #22
+    orr x7, x6, x8
+    and x5, x17, #4398046511103
+    movz w6, #5
+    mul x6, x7, x6
+    add x3, x3, x6
+    lsr x7, x3, #44
+    and x3, x3, #17592186044415
+    add x4, x4, x7
+    add x1, x1, #16
+    sub x2, x2, #16
+    cmp x2, #16
+    b.hs .Lnvol_secretbox_verify_neon.L10
+.Lnvol_secretbox_verify_neon.L11:
+    cmp x2, #0
+    b.ls .Lnvol_secretbox_verify_neon.L12
+    movz w6, #0
+    movz w7, #0
+    movz w8, #0
+    cmp x8, x2
+    b.hs .Lnvol_secretbox_verify_neon.L15
+.Lnvol_secretbox_verify_neon.L14:
+    ldrb w16, [x1, x8]
+    cmp x8, #8
+    b.hs .Lnvol_secretbox_verify_neon.L16
+    lsl x17, x8, #3
+    lsl x16, x16, x17
+    orr x6, x6, x16
+    b .Lnvol_secretbox_verify_neon.L17
+.Lnvol_secretbox_verify_neon.L16:
+    sub x17, x8, #8
+    lsl x17, x17, #3
+    lsl x16, x16, x17
+    orr x7, x7, x16
+.Lnvol_secretbox_verify_neon.L17:
+    add x8, x8, #1
+    cmp x8, x2
+    b.lo .Lnvol_secretbox_verify_neon.L14
+.Lnvol_secretbox_verify_neon.L15:
+    cmp x2, #8
+    b.hs .Lnvol_secretbox_verify_neon.L18
+    orr w1, wzr, #1
+    lsl x2, x2, #3
+    lsl x1, x1, x2
+    orr x6, x6, x1
+    b .Lnvol_secretbox_verify_neon.L19
+.Lnvol_secretbox_verify_neon.L18:
+    orr w1, wzr, #1
+    sub x2, x2, #8
+    lsl x2, x2, #3
+    lsl x1, x1, x2
+    orr x7, x7, x1
+.Lnvol_secretbox_verify_neon.L19:
+    and x1, x6, #17592186044415
+    add x3, x3, x1
+    lsr x1, x6, #44
+    lsl x2, x7, #20
+    orr x1, x1, x2
+    and x1, x1, #17592186044415
+    add x4, x4, x1
+    lsr x1, x7, #24
+    and x1, x1, #4398046511103
+    movz w2, #0
+    lsl x2, x2, #40
+    orr x1, x1, x2
+    add x5, x5, x1
+    mul x1, x3, x13
+    umulh x2, x3, x13
+    mul x6, x4, x15
+    umulh x7, x4, x15
+    add x8, x1, x6
+    add x7, x2, x7
+    and x16, x1, x6
+    orr x6, x1, x6
+    movn x17, #0
+    eor x17, x8, x17
+    and x6, x6, x17
+    orr x6, x16, x6
+    lsr x6, x6, #63
+    add x2, x7, x6
+    mov x1, x8
+    mul x6, x5, x10
+    umulh x10, x5, x10
+    add x7, x1, x6
+    add x10, x2, x10
+    and x8, x1, x6
+    orr x6, x1, x6
+    movn x16, #0
+    eor x16, x7, x16
+    and x6, x6, x16
+    orr x6, x8, x6
+    lsr x6, x6, #63
+    add x2, x10, x6
+    mov x1, x7
+    mul x10, x3, x11
+    umulh x6, x3, x11
+    mul x7, x4, x13
+    umulh x8, x4, x13
+    add x16, x10, x7
+    add x8, x6, x8
+    and x17, x10, x7
+    orr x7, x10, x7
+    movn x19, #0
+    eor x19, x16, x19
+    and x7, x7, x19
+    orr x7, x17, x7
+    lsr x7, x7, #63
+    add x6, x8, x7
+    mov x10, x16
+    mul x7, x5, x15
+    umulh x15, x5, x15
+    add x8, x10, x7
+    add x15, x6, x15
+    and x16, x10, x7
+    orr x7, x10, x7
+    movn x17, #0
+    eor x17, x8, x17
+    and x7, x7, x17
+    orr x7, x16, x7
+    lsr x7, x7, #63
+    add x6, x15, x7
+    mov x10, x8
+    mul x15, x3, x12
+    umulh x12, x3, x12
+    mul x7, x4, x11
+    umulh x11, x4, x11
+    add x8, x15, x7
+    add x11, x12, x11
+    and x16, x15, x7
+    orr x7, x15, x7
+    movn x17, #0
+    eor x17, x8, x17
+    and x7, x7, x17
+    orr x7, x16, x7
+    lsr x7, x7, #63
+    add x12, x11, x7
+    mov x15, x8
+    mul x11, x5, x13
+    umulh x13, x5, x13
+    add x7, x15, x11
+    add x13, x12, x13
+    and x8, x15, x11
+    orr x11, x15, x11
+    movn x16, #0
+    eor x16, x7, x16
+    and x11, x11, x16
+    orr x11, x8, x11
+    lsr x11, x11, #63
+    add x12, x13, x11
+    mov x15, x7
+    lsr x11, x1, #44
+    lsl x13, x2, #20
+    orr x11, x11, x13
+    and x3, x1, #17592186044415
+    add x13, x10, x11
+    and x1, x10, x11
+    orr x2, x10, x11
+    movn x7, #0
+    eor x7, x13, x7
+    and x2, x2, x7
+    orr x1, x1, x2
+    lsr x1, x1, #63
+    add x6, x6, x1
+    mov x10, x13
+    lsr x13, x10, #44
+    lsl x1, x6, #20
+    orr x11, x13, x1
+    and x4, x10, #17592186044415
+    add x10, x15, x11
+    and x13, x15, x11
+    orr x1, x15, x11
+    movn x2, #0
+    eor x2, x10, x2
+    and x1, x1, x2
+    orr x13, x13, x1
+    lsr x13, x13, #63
+    add x12, x12, x13
+    mov x15, x10
+    lsr x10, x15, #42
+    lsl x12, x12, #22
+    orr x11, x10, x12
+    and x5, x15, #4398046511103
+    movz w10, #5
+    mul x10, x11, x10
+    add x3, x3, x10
+    lsr x11, x3, #44
+    and x3, x3, #17592186044415
+    add x4, x4, x11
+.Lnvol_secretbox_verify_neon.L12:
+    lsr x10, x4, #44
+    and x4, x4, #17592186044415
+    add x5, x5, x10
+    lsr x10, x5, #42
+    and x5, x5, #4398046511103
+    movz w11, #5
+    mul x11, x10, x11
+    add x3, x3, x11
+    lsr x10, x3, #44
+    and x3, x3, #17592186044415
+    add x4, x4, x10
+    lsr x10, x4, #44
+    and x4, x4, #17592186044415
+    add x5, x5, x10
+    lsr x10, x5, #42
+    and x5, x5, #4398046511103
+    movz w11, #5
+    mul x11, x10, x11
+    add x3, x3, x11
+    lsr x10, x3, #44
+    and x3, x3, #17592186044415
+    add x4, x4, x10
+    lsr x10, x4, #44
+    and x4, x4, #17592186044415
+    add x5, x5, x10
+    add x10, x3, #5
+    lsr x11, x10, #44
+    add x11, x4, x11
+    lsr x12, x11, #44
+    add x12, x5, x12
+    orr x13, xzr, #4398046511104
+    sub x12, x12, x13
+    lsr x13, x12, #63
+    sub x13, x13, #1
+    movn x15, #0
+    eor x15, x13, x15
+    and x1, x3, x15
+    and x10, x10, #17592186044415
+    and x10, x10, x13
+    orr x3, x1, x10
+    and x10, x4, x15
+    and x11, x11, #17592186044415
+    and x11, x11, x13
+    orr x4, x10, x11
+    and x10, x5, x15
+    and x11, x12, x13
+    orr x5, x10, x11
+    lsl x10, x4, #44
+    orr x10, x3, x10
+    lsr x11, x4, #20
+    lsl x12, x5, #24
+    orr x11, x11, x12
+    add x12, x10, x14
+    add x9, x11, x9
+    and x11, x10, x14
+    orr x10, x10, x14
+    movn x13, #0
+    eor x13, x12, x13
+    and x10, x10, x13
+    orr x10, x11, x10
+    lsr x10, x10, #63
+    add x9, x9, x10
+    ldr x10, [x0]
+    eor x10, x12, x10
+    ldr x11, [x0, #8]
+    eor x9, x9, x11
+    orr x9, x10, x9
+    movz w10, #0
+    sub x10, x10, x9
+    orr x9, x9, x10
+    lsr x9, x9, #63
+    eor x0, x9, #1
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x23, x24, [sp, #32]
+.cfi_restore 23
+.cfi_restore 24
+    ldp x25, x26, [sp, #48]
+.cfi_restore 25
+.cfi_restore 26
+    ldr x27, [sp, #64]
+.cfi_restore 27
+    ldr d8, [sp, #80]
+.cfi_restore 72
+    ldr d9, [sp, #88]
+.cfi_restore 73
+    ldr d10, [sp, #96]
+.cfi_restore 74
+    ldr d11, [sp, #104]
+.cfi_restore 75
+    ldr d12, [sp, #112]
+.cfi_restore 76
+    ldr d13, [sp, #120]
+.cfi_restore 77
+    ldr d14, [sp, #128]
+.cfi_restore 78
+    ldr d15, [sp, #136]
+.cfi_restore 79
+    ldp x19, x20, [sp], #192
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_secretbox_verify_neon, .-nvol_secretbox_verify_neon
+
+    nop
 .globl nvol_secretbox_verify_core
 .type nvol_secretbox_verify_core, %function
 .hidden nvol_secretbox_verify_core
 nvol_secretbox_verify_core:
 L.nvol_secretbox_verify_core:
 .cfi_startproc
-    b L.nvol_secretbox_verify_scalar
+    b L.nvol_secretbox_verify_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_verify_core, .-nvol_secretbox_verify_core
@@ -36427,7 +53473,7 @@ L.nvol_secretbox_verify_core:
 nvol_secretbox_verify:
 L.nvol_secretbox_verify:
 .cfi_startproc
-    b L.nvol_secretbox_verify_scalar
+    b L.nvol_secretbox_verify_neon
     ret
 .cfi_endproc
 .size nvol_secretbox_verify, .-nvol_secretbox_verify

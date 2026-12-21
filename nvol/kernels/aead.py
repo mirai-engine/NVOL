@@ -112,7 +112,7 @@ def _mac(b, r, s, sk0, sk1, ad, adlen, c, clen, isa):
     for src, n, vec in ((ad, adlen, False), (c, clen, True)):
         p, left = b.var("p", src), b.var("left", n)
         if vec and isa:
-            pp._absorb_avx2(b, r, s, h, p, left, Const(1, U32))
+            pp._absorb_vec(b, isa, r, s, h, p, left, Const(1, U32))
         pp._absorb(b, r, s, h, p, left, one)
         with b.if_(left > 0):
             t0, t1 = _partial(b, p, left)
@@ -155,7 +155,7 @@ def core(kind, x, isa=None) -> Function:
         c, tag, m, mlen, ad, adlen, nonce, key = ps
         # (the core returns 0; its result is the function's, which keeps the call: the IR
         # takes every expression as pure and drops a let nobody reads)
-        if isa:
+        if isa == "avx2":                # NEON: the scalar key stream, the vector MAC alone
             r, sk0, sk1, ks = _otk_rows(b, key, nonce, x)
             res = _cipher_rest(b, c, m, mlen, key, nonce, x, ks)
         else:
@@ -172,7 +172,7 @@ def core(kind, x, isa=None) -> Function:
     else:
         m, c, clen, tag, ad, adlen, nonce, key = ps
     ks = None
-    if isa and kind == DEC:
+    if isa == "avx2" and kind == DEC:
         r, sk0, sk1, ks = _otk_rows(b, key, nonce, x)
     else:
         r, sk0, sk1 = _otk(b, key, nonce, x)
@@ -206,8 +206,8 @@ def _dispatch(kind, x, arch) -> Function:
     name = _name(x, kind)
     b = Builder(f"{name}_core", RET[kind], ct=True, secret=SECRET[kind], doc=f"{name} of this CPU")
     ps = _params(b, kind)
-    if arch != "x86_64":
-        b.ret(Call(f"{name}_scalar", ps, RET[kind]))
+    if arch != "x86_64":                # NEON is aarch64's baseline: its MAC (PENDING C4b)
+        b.ret(Call(f"{name}_neon", ps, RET[kind]))
         return b.build()
     f = b.build()
     f.ifunc = [(prim("cpu_avx2"), f"{name}_avx2"), (None, f"{name}_scalar")]
@@ -250,7 +250,7 @@ def public(kind, x) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    vec = ("avx2",) if arch == "x86_64" else ()
+    vec = ("avx2",) if arch == "x86_64" else ("neon",)
     for x in (False, True):
         for kind in (ENC, DEC, VER):
             mod.functions += [core(kind, x)] + [core(kind, x, i) for i in vec]

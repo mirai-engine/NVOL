@@ -90,7 +90,7 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | AEGIS-128L and AEGIS-256 (encrypt, decrypt; 16- or 32-byte tags) | libsodium | ✅ tested (draft -18, Wycheproof) and constant time in three layers; not measured yet |
 | BLAKE3 (hash, keyed_hash, derive_key, extendable output; hash_many SSE2/SSSE3/NEON 4-way, AVX2 8-way) | BLAKE3 | ✅ tested (test_vectors.json); not measured yet |
 | BLAKE2b and BLAKE2s (incremental, keyed, salt and personalization; scalar) | libsodium | ✅ tested (BLAKE2's KAT); the vector forms and the measurement open |
-| Poly1305 (scalar radix 2^64, AVX2 radix 2^26) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
+| Poly1305 (scalar radix 2^44, AVX2 radix 2^26 4-way, NEON 2-way) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
 | ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
 | `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
 | All of the above on NEON (aarch64) | `memchr` / `aho-corasick` on aarch64 | ✅ tested (QEMU); performance not measured on ARM hardware |
