@@ -122,6 +122,9 @@ alone is not enough.
     reach every family, so it runs the whole suite: once before the merge to `main`, not for
     each commit.
   - The verify's own target is about an hour for the whole suite (PENDING 54).
+  - The family verify is for work on one machine. `--changed` (the steps the changed files
+    reach) stays as it is: it suits bulk work spread over several real machines, each running
+    its share of the steps.
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.

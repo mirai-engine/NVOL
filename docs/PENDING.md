@@ -1316,7 +1316,8 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
     of the constant-time functions cached by a hash of their IR (today `check` compiles each
     one per ABI on every run: 981 s with the AES fallback, against 204 s before it); the steps
     spread between the VPS and WSL/Windows. Red check: a changed IR must miss the cache;
-    (e) `--changed` mapping a kernel's files to its family, and shared code to the whole suite.
+    (e) `--changed` unchanged: it stays the mode for bulk work spread over several real
+    machines (each one a share of the steps); `--family` is the mode for one machine.
 
 ### Aside
 
