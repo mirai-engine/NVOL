@@ -82,6 +82,9 @@ section below.
    - C10: GLOSSARY section 8 and the integration note done; open the parity of each language
      against the asm and the measurements of every phase C family (an idle i5-7400).
    - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
+2b. **Phase O, the rest:** the asm case generators of the 13 phase O functions
+   (`test_every_function_tested`, A9), then O5-O8, then the fluid gallery's O9-O13: each one
+   measured first, then designed by the maintainer.
 3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
    merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
    `feat/json-stage2-strings`, `feat/utf8-validation`.
@@ -1107,6 +1110,120 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
 | O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
+| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design |
+| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design |
+| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design |
+| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design |
+| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design |
+
+#### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
+
+These were found by reading the CPU loops of mirai's fluid gallery work and choosing the ones that
+fit NVOL's rule of the same bits on every path. None is measured yet. The first step of each is
+to measure its share with `mirai bench`; the design of each kernel is the maintainer's (no
+kernel is written before it). References are to mirai's sources as they stand in that work
+(`audio/`, `plugins/physics/runtime/sim/`). The sizes are mirai's: `NETWORK_LINES = 16`,
+`CHUNK_FRAMES = 256`, `BANDS = 3`, `EQ_STAGES = BANDS + 2`, `SHALLOW_CELLS = 32`, VOF grids
+up to 32 x 64 x 32.
+
+**O9, FWHT of 16** (`audio/reverb_network.odin`, `hadamard`). The feedback delay network
+mixes its 16 lines once per sample by s times the orthonormal Hadamard matrix of 16, as four
+stages of sums and differences, then a quarter:
+
+```odin
+for half:=1;half<16;half*=2 {
+    for i in 0..<16 {
+        if i&half!=0 {continue}
+        a,b:=s[i],s[i+half]
+        s[i],s[i+half]=a+b,a-b
+    }
+}
+for &x in s {x*=0.25}
+```
+
+- Same bits: sums and differences in a fixed order, and ×0.25 is exact (a power of two), so
+  every path gives the scalar bits with no extra care.
+- Form: one transform of 16 f32 values is 4 f32x4 (SSE2, NEON) or 2 f32x8 (AVX2). Stages 1 and
+  2 work inside a register (shuffles); stages 4 and 8 go between registers. The stages are the
+  butterflies of O2 without twiddles.
+- A batch form (many transforms at once) does not apply: the network needs each sample's
+  output before the next one.
+
+**O10, biquad bank** (`audio/direct.odin`, `eq_stages`). Each cascade of N = 3 to 5 stages, in
+transposed direct form II, runs in place over a chunk:
+
+```odin
+y:=f[k].b0*x+s[k].z1
+s[k].z1=f[k].b1*x-f[k].a1*y+s[k].z2
+s[k].z2=f[k].b2*x-f[k].a2*y
+x=y
+```
+
+- It is recursive in time but independent across filters. The reverb runs 16 of them (one per
+  line, `net.counts[i]` stages each) over the same 256 samples; formants and bands do the same
+  per voice.
+- Form: one lane per filter, the samples in a structure of arrays.
+- Same bits: one rounding per operation, no fusing (O1's `vmulf32`/`vaddf32`/`vsubf32`), in
+  the scalar's order.
+- To design: lanes with fewer stages than their neighbours. An identity stage (b0 = 1, the
+  rest 0) gives x back except for the sign of a zero (-0 + 0 = +0), so either the stage counts
+  are grouped, or the sign of zero is declared not to matter.
+
+**O11, VOF mollifier** (`fluid_vof_forces.odin`, `vof_mollify`). c~ of each non-solid cell is the
+sum of its 27 neighbours, weighted (2-|di|)(2-|dj|)(2-|dk|), over 64. A solid neighbour takes the
+first non-solid one of (di,dj,dk), (0,dj,dk), (di,dj,0), (0,dj,0), else the cell itself. The
+order of the sum is dk, then dj, then di, each from -1 to 1.
+
+- Same bits: the separable form ([1 2 1] three times) adds in another order and gives other
+  bits. Lanes go along i, each lane keeping the 27-term order.
+- The wall rule is a choice per neighbour. It can be resolved first into a padded field of
+  mirrored values, so the kernel reads straight neighbours.
+- It is part of the cost of the Capillary forces, +52 % per VOF step against None, as measured
+  in mirai.
+
+**O12, red-black Gauss-Seidel** (`fluid_vof_multigrid.odin`, `vof_relax`, `vof_operate`,
+`vof_residual_at`). For each listed cell c of one colour:
+
+q_c = (r_c + Σ_side w_side q_neighbour) / (e_c + Σ_side w_side)
+
+```odin
+total,sum:=l.e[c],l.r[c]
+for side in 0..<6 {
+    weight:=l.w[c][side]
+    if weight==0 {continue}
+    total+=weight
+    sum+=weight*l.q[c+stride[side]]
+}
+if total>0 {l.q[c]=sum/total}
+```
+
+- Cells of one colour do not depend on each other, so lanes go over consecutive listed cells,
+  with a gather of the six neighbours (strides ±1, ±n, ±n·m).
+- Same bits: skipping a zero weight is not the same as adding 0·q. That differs for the sign
+  of a zero, and for an infinite or NaN q. So either the lanes mask the skipped sides, or the
+  maintainer decides the difference does not matter. The division is IEEE, correctly rounded
+  on every path.
+- `vof_operate` (out = A v) and `vof_residual_at` are the same stencil without the division.
+- To design: the gather (AVX2 has `vgatherdps`; SSE2 and NEON emulate it), or a dense layout of
+  the level instead of the list.
+
+**O13, shallow sheet** (`fluid_shallow.odin`, `shallow_minmod`, `shallow_velocity`, the
+loops of `shallow_step`; Kurganov & Petrova 2007, eqs. 3.18 and 3.24):
+
+```odin
+// minmod(theta*back, middle, theta*ahead): the least in size when all three agree in sign, else 0
+a,b,c:=SHALLOW_THETA*back,middle,SHALLOW_THETA*ahead
+if a>0 && b>0 && c>0 {return min(a,b,c)}
+if a<0 && b<0 && c<0 {return max(a,b,c)}
+return 0
+// velocity: q/h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps)
+```
+
+- Lanes go along a row of 32 cells. Both branches are computed and blended by masks.
+- Same bits: `sqrt` and `/` are correctly rounded on every path, and h·h·h·h keeps its order.
+  min and max of signed zeros and NaN must follow Odin's `min`/`max`, not the instruction's
+  operand order.
+- It is the smallest gain of the five (a 32 x 32 grid). It goes last.
 
 ### Audit 2026-12-03 (A1-A45)
 
