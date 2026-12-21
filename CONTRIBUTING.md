@@ -98,6 +98,11 @@ alone is not enough.
   not archive the variant. Archiving is for code that is wrong or replaced, not for a correct
   variant that is slower here. The tree does not meet this rule yet; the gaps are item 52 of
   [docs/PENDING.md](docs/PENDING.md).
+- No SIMD algorithm is delegated to a language's library. A kernel is NVOL's own, in the IR,
+  for every language, even when that language's standard or official library has the same
+  algorithm. A fix or a regression upstream changes nothing here. Upstream's state is never a
+  reason to drop, skip or stop maintaining one of NVOL's kernels. This is
+  [docs/DESIGN.md](docs/DESIGN.md) principle 6.
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.

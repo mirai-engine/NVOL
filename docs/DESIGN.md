@@ -25,6 +25,15 @@ architectures, and **prove with tests** that they all meet the same contract.
    - Its own bar was the best of GCC, Clang and MSVC on NVOL's C. At maturity every row is
      equal or better in instructions, or a listed deviation with its measured cause
      (`docs/PENDING.md`, item 17).
+6. **Independent of each language's own libraries.** NVOL owns its SIMD algorithms, and it
+   does not delegate them to the standard or official library of any language. Examples are
+   Odin's `core:crypto`, Rust's `std::arch` wrappers beyond the bare intrinsics, and a C
+   runtime's `memchr`. An upstream bug does not change NVOL's kernels, and neither does an
+   upstream fix. NVOL's version is never a stopgap until upstream improves (for example,
+   odin-lang/Odin#7780 in `core:crypto`'s AVX2 ChaCha20). NVOL depends on a language only
+   through its compiler, which the parity log (`docs/PARITY.md`) measures against NVOL's own
+   assembly. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("No SIMD algorithm is
+   delegated to a language's library") applies this principle.
 
 ## Architecture
 
