@@ -138,29 +138,29 @@ NVOL_API size_t nvol_secretbox_detached(uint8_t *c, uint8_t *tag, const uint8_t 
 NVOL_API uint32_t nvol_secretbox_open_detached(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
-/* 1 when this CPU runs NVOL's AES functions (x86-64: AES-NI, PCLMULQDQ and SSSE3; aarch64: the AES and PMULL extensions), else 0 (they return 2) */
+/* 1 when this CPU runs NVOL's AES functions on its AES instructions (x86-64: AES-NI, PCLMULQDQ and SSSE3; aarch64: the AES and PMULL extensions), 0 when they run on the constant-time bitsliced fallback (every AES function works either way) */
 NVOL_API uint32_t nvol_aes_available(void);
-/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+/* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0. */
 NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key);
-/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
+/* rk[0..240) = the 15 round keys of AES-256 (FIPS 197 5.2) from key[0..32), as nvol_aes_ctr_xor takes them. Returns 0. */
 NVOL_API size_t nvol_aes256_expand(uint8_t *rk, const uint8_t *key);
-/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds; 2, with nothing written, when the CPU has no AES-NI. */
+/* out[0..len) = msg[0..len) XOR AES-CTR (SP 800-38A 6.5) from the 16-byte counter block ctr, incremented as one 128-bit big-endian integer (B.1, m = 128), under the round keys rk of nvol_aes128_expand (rounds 10) or nvol_aes256_expand (rounds 14). Returns 0; 1, with nothing written, for other rounds. */
 NVOL_API size_t nvol_aes_ctr_xor(uint8_t *out, const uint8_t *msg, size_t len_, const uint8_t *rk, uint32_t rounds, const uint8_t *ctr);
-/* st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* st[0..512) = the AES-128-GCM state of key[0..16): the round keys and the powers of H (or, without the CPU's AES and carry-less multiply, the constant-time fallback's H). Returns 0. */
 NVOL_API size_t nvol_aes128gcm_init(uint8_t *st, const uint8_t *key);
-/* AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-128-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad). */
 NVOL_API size_t nvol_aes128gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
-/* AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-128-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros. */
 NVOL_API size_t nvol_aes128gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
-/* AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-128-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths). */
 NVOL_API uint32_t nvol_aes128gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
-/* st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H. Returns 0; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* st[0..512) = the AES-256-GCM state of key[0..32): the round keys and the powers of H (or, without the CPU's AES and carry-less multiply, the constant-time fallback's H). Returns 0. */
 NVOL_API size_t nvol_aes256gcm_init(uint8_t *st, const uint8_t *key);
-/* AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-256-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; 1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, 2^61 of ad). */
 NVOL_API size_t nvol_aes256gcm_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
-/* AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-256-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m all zeros. */
 NVOL_API size_t nvol_aes256gcm_decrypt(uint8_t *m, const uint8_t *c, size_t clen, const uint8_t *tag, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
-/* AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ. */
+/* AES-256-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also past the lengths). */
 NVOL_API uint32_t nvol_aes256gcm_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *ad, size_t adlen, const uint8_t *iv, const uint8_t *st);
 /* st[0..768) = the XTS-AES-128 state of key[0..32) (key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
 NVOL_API size_t nvol_aes128xts_init(uint8_t *st, const uint8_t *key);

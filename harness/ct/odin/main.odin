@@ -180,7 +180,7 @@ main :: proc() {
 		nvol_ct_public(&key[0], 32)
 		nvol_ct_public(&m[0], N)
 	}
-	// AES: driver.c's cases (each key expanded, CTR there and back; 2 without AES-NI)
+	// AES: driver.c's cases (each key expanded, CTR there and back; the fallback without AES-NI)
 	avail := nvol.nvol_aes_available()
 	for bits in ([]int{128, 256}) {
 		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
@@ -198,7 +198,7 @@ main :: proc() {
 			r2 := nvol.nvol_aes_ctr_xor(&d[0], &c[0], N, &rk[0], rounds, &ctr[0])
 			nvol_ct_public(&d[0], N)
 			nvol_ct_public(&m[0], N)
-			ok := avail != 0 ? (e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])) : (e == 2 && r1 == 2 && r2 == 2)
+			ok := e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])
 			if !ok { failures += 1; fmt.eprintln("FAIL aes", bits, "n=", n, "avail=", avail, e, r1, r2) }
 			nvol_ct_public(&key[0], 32)
 			nvol_ct_public(&rk[0], 240)
@@ -206,7 +206,7 @@ main :: proc() {
 		}
 	}
 	// AES-GCM: driver.c's cases (seal, verify and open back; a changed tag refused with zeros;
-	// 2 without AES-NI)
+	// the fallback without AES-NI)
 	for bits in ([]int{128, 256}) {
 		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
 			a := n % 40
@@ -238,7 +238,7 @@ main :: proc() {
 				nvol_ct_public(&m[0], N)
 				zero := true
 				for i in 0 ..< n { zero &&= d[i] == 0 }
-				ok := avail == 0 ? (e == 2 && r == 2 && v == 2 && o == 2) : bad == 1 ? (e == 0 && r == 0 && v == 0 && o == 1 && zero) : (e == 0 && r == 0 && v == 1 && o == 0 && string(d[:n]) == string(m[:n]))
+				ok := bad == 1 ? (e == 0 && r == 0 && v == 0 && o == 1 && zero) : (e == 0 && r == 0 && v == 1 && o == 0 && string(d[:n]) == string(m[:n]))
 				if !ok { failures += 1; fmt.eprintln("FAIL aes-gcm", bits, "n=", n, "bad=", bad, e, r, v, o) }
 				nvol_ct_secret(&m[0], N)
 			}
@@ -247,7 +247,7 @@ main :: proc() {
 			nvol_ct_public(&m[0], N)
 		}
 	}
-	// AES-XTS: driver.c's cases (each length encrypted and decrypted back; 2 without AES-NI)
+	// AES-XTS: driver.c's cases (each length encrypted and decrypted back; the fallback without AES-NI)
 	for bits in ([]int{128, 256}) {
 		for n in ([]int{16, 17, 31, 32, 127, 128, 129, 150, 300, 1031}) {
 			xkey: [64]u8
@@ -267,15 +267,15 @@ main :: proc() {
 			r2 := dec(&d[0], &c[0], N, &xtw[0], &xst[0])
 			nvol_ct_public(&d[0], N)
 			nvol_ct_public(&m[0], N)
-			ok := avail != 0 ? (e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])) : (e == 2 && r1 == 2 && r2 == 2)
+			ok := e == 0 && r1 == 0 && r2 == 0 && string(d[:n]) == string(m[:n])
 			if !ok { failures += 1; fmt.eprintln("FAIL aes-xts", bits, "n=", n, "avail=", avail, e, r1, r2) }
 			nvol_ct_public(&xkey[0], 64)
 			nvol_ct_public(&xst[0], 768)
 			nvol_ct_public(&c[0], N)
 		}
 	}
-	// AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; 2 without
-	// AES-NI)
+	// AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; the
+	// fallback without AES-NI)
 	for wide in 0 ..< 2 {
 		for n, li in ([]int{0, 1, 15, 16, 17, 31, 32, 33, 300, 1031}) {
 			a := n % 40
@@ -302,7 +302,7 @@ main :: proc() {
 				nvol_ct_public(&m[0], N)
 				zero := true
 				for i in 0 ..< n { zero &&= d[i] == 0 }
-				ok := avail == 0 ? (r == 2 && o == 2) : bad == 1 ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && string(d[:n]) == string(m[:n]))
+				ok := bad == 1 ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && string(d[:n]) == string(m[:n]))
 				if !ok { failures += 1; fmt.eprintln("FAIL aegis", wide, "n=", n, "bad=", bad, r, o) }
 				nvol_ct_secret(&m[0], N)
 			}

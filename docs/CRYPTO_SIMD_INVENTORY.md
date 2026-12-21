@@ -170,7 +170,7 @@ derive-key outputs.
 |---|---|---|---|
 | Tag comparison | `crypto_verify_16/32`, constant time (SSE2 on volatile values, or an OR-accumulate) | returns the computed tag; the caller compares it | constant time, checked by the three layers of C1 |
 | Bad tag on decryption | ChaCha20-Poly1305: verified before decrypting, output zeroed; AES-GCM: decrypted in one pass, then output filled with 0xd0; AEGIS: output zeroed | the caller compares the tag | no plaintext released: verify first where the algorithm allows (ChaCha20-Poly1305), otherwise wipe the output (GCM, AEGIS) |
-| No hardware AES | GCM unavailable (`is_available() == 0`); AEGIS falls back to table AES | needs AES-NI for every type | unavailable, as libsodium's GCM; a constant-time bitsliced fallback is a later item (table AES is not constant time) |
+| No hardware AES | GCM unavailable (`is_available() == 0`); AEGIS falls back to table AES | needs AES-NI for every type | a constant-time bitsliced fallback for every AES family (`nvol/kernels/aes_ct.py`; table AES is not constant time) |
 | Nonces | caller's | caller's | caller's; NVOL generates none |
 
 ## What the references need from each architecture

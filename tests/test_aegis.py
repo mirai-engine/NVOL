@@ -1,5 +1,6 @@
 """AEGIS-128L and AEGIS-256 (nvol/kernels/aegis.py): the interpreter, and every native backend
-(the `native` fixture) with AES-NI and without it (the test hook's 3), against the oracle
+(the `native` fixture) with AES-NI and without it (the test hook's 3: no AES-NI, so the
+bitsliced constant-time fallback of nvol/kernels/aes_ct.py), against the oracle
 (nvol/oracle_crypto.py aegis128l_seal/open, aegis256_seal/open), the draft's vectors
 (draft-irtf-cfrg-aegis-aead-18, both tag lengths, the failing ones refused) and Wycheproof's.
 
@@ -58,12 +59,20 @@ def test_interpreter():
                     r = Interpreter(mod, mem, {}).call(f"nvol_{alg}_decrypt", [0x80000, 0x10000, n, 0x90000, tl, 0x100000,
                                                                                a, 0x300000, 0x200000])
                     assert (r, mem.region(0x80000)[:n]) == ((1, bytes(n)) if bad else (0, m)), (alg, n, a, tl, bad)
-    # without the CPU's AES (cpu_aes false) every function returns 2
-    a64 = mods["aarch64"]
-    mem = Memory(bytes(64), 0x10000)
-    mem.add(bytes(64), 0x20000)
-    assert Interpreter(a64, mem, {"aes": False}).call("nvol_aegis256_encrypt", [0x20000, 0x20000, 16, 0x10000, 0, 0x10000, 0,
-                                                                    0x10000, 0x10000]) == 2
+    # without the CPU's AES (cpu_aes false) the same functions run the bitsliced fallback
+    rng = random.Random(9)
+    for mod in mods.values():
+        for alg, (kl, seal, _) in ALGS.items():
+            for n, a, tl in ((0, 0, 16), (77, 40, 32), (130, 17, 16)):
+                k, nn, m, ad = rng.randbytes(kl), rng.randbytes(kl), rng.randbytes(n), rng.randbytes(a)
+                mem = Memory(m, 0x10000)
+                for base, d in ((0x80000, bytes(n)), (0x90000, bytes(32)), (0x100000, ad), (0x200000, k),
+                                (0x300000, nn)):
+                    mem.add(d, base)
+                r = Interpreter(mod, mem, {"aes": False}).call(f"nvol_{alg}_encrypt", [
+                    0x80000, 0x90000, tl, 0x10000, n, 0x100000, a, 0x300000, 0x200000])
+                ct, tag = seal(k, nn, ad, m, tl)
+                assert r == 0 and mem.region(0x80000)[:n] == ct and mem.region(0x90000)[:tl] == tag, (alg, n, a, tl)
 
 
 # ---- native ----
@@ -78,7 +87,6 @@ def lib(native, request):
         f.argtypes, f.restype = [P, P, SZ, P, U32, P, SZ, P, P], SZ      # m, c, clen, tag, taglen, ad, adlen, nonce, key
     hook = {"aesni": 0, "none": 3}.get(request.param, -1)
     L.nvol_test_set_avx2(hook)
-    L.aes = hook != 3
     yield L
     L.nvol_test_set_avx2(-1)
 
@@ -99,12 +107,6 @@ def _open(L, alg, key, nonce, ad, c, tag):
     return r, m.raw[:len(c)]
 
 
-def _refused(L):
-    """Without AES-NI (the test hook's 3) a test has no vector to check: encrypt returns 2 and
-    writes nothing (not a skip: verify.sh fails on skips, audit A12)."""
-    assert _seal(L, "aegis128l", bytes(16), bytes(16), b"", bytes(40), 16) == (2, bytes(40), bytes(16))
-
-
 def test_against_oracle(lib):
     rng = random.Random(3)
     for alg, (kl, seal, _) in ALGS.items():
@@ -113,10 +115,6 @@ def test_against_oracle(lib):
                 a = rng.choice(ADS)
                 k, nn, m, ad = rng.randbytes(kl), rng.randbytes(kl), rng.randbytes(n), rng.randbytes(a)
                 r, c, tag = _seal(lib, alg, k, nn, ad, m, tl)
-                if not lib.aes:
-                    assert r == 2 and c == bytes(n) and tag == bytes(tl), "wrote while unavailable"
-                    assert _open(lib, alg, k, nn, ad, c, tag) == (2, b"\x55" * n)
-                    continue
                 assert (r, c, tag) == (0, *seal(k, nn, ad, m, tl)), (alg, n, a, tl)
                 assert _open(lib, alg, k, nn, ad, c, tag) == (0, m), (alg, n, a, tl)
                 for t2, c2 in ((bytes([tag[0] ^ 1]) + tag[1:], c),
@@ -135,8 +133,6 @@ def test_taglen_refused(lib):
 
 
 def test_draft_vectors(lib):
-    if not lib.aes:
-        return _refused(lib)
     d = _load("aegis-18.json")
     ran = 0
     for alg in ALGS:
@@ -155,8 +151,6 @@ def test_draft_vectors(lib):
 
 
 def test_wycheproof(lib):
-    if not lib.aes:
-        return _refused(lib)
     ran = 0
     for alg, f in (("aegis128l", "aegis128L_test.json"), ("aegis256", "aegis256_test.json")):
         for g in _load(os.path.join("wycheproof", f))["testGroups"]:
@@ -174,8 +168,6 @@ def test_wycheproof(lib):
 
 
 def test_in_place(lib):
-    if not lib.aes:
-        return _refused(lib)
     rng = random.Random(5)
     for alg, (kl, seal, _) in ALGS.items():
         k, nn = rng.randbytes(kl), rng.randbytes(kl)

@@ -74,6 +74,7 @@ section below.
    - C4b: NEON Poly1305 done 2026-12-21; `secretbox` (XSalsa20-Poly1305) done but for the
      measurement.
    - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES done 2026-12-21.
+     C5c, the constant-time AES fallback, done 2026-12-21.
    - C6: GHASH and AES-GCM done but for the measurement.
    - C7: AES-XTS done but for the measurement.
    - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
@@ -1047,11 +1048,25 @@ mostly new primitives, in the current style (each primitive names its lane width
   writes nothing (the test hook's 3 forces it). Tested against the oracle, FIPS 197's key
   expansions, SP 800-38A's CTR and CAVP's ECB known answers through CTR (`tests/test_aes.py`),
   test_prims, test_asm, the Rust, Odin and C++ harnesses and the three constant-time layers.
-  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400), and the bitsliced
-  fallback (no AES-NI), unscheduled.
+  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400). The bitsliced
+  fallback is C5c.
+- **C5c. The constant-time AES fallback.** **Done 2026-12-21** (`nvol/kernels/aes_ct.py`):
+  without the CPU's AES (`cpu_aes` false: no AES-NI, PCLMULQDQ or SSSE3; no ARMv8 AES or PMULL)
+  every AES, GCM, XTS and AEGIS function runs a bitsliced fallback instead of returning 2, in
+  scalar u64 words on any CPU and backend. It follows BearSSL's `aes_ct64`: four blocks in
+  eight words; interleave and ortho; Boyar and Peralta's 113-gate S-box; the inverse S-box
+  through A^-1 around the same circuit; InvMixColumns as MixColumns cubed. GHASH is
+  `ghash_ctmul64`. Each public function has one cipher site, inside a single loop, which keeps
+  the IR small: GCM's ct core takes about 20 s to compile to asm, XTS decryption 36 s. The
+  formats do not change: the same round keys; GCM's H at offset 496 of the state. Tested in the
+  interpreter on both architectures against the oracle; through the native suites with the
+  test hook's "no AES" (FIPS 197, SP 800-38A, CAVP, Wycheproof, IEEE 1619, the AEGIS draft);
+  in the Rust, Odin and C++ harnesses; and in the three constant-time layers (the IR check, the
+  asm check, and valgrind, whose hook 3 now runs the fallback). Not measured: it is the slow
+  path, and ChaCha20-Poly1305 is the faster choice on such CPUs.
 - **C5b. ARMv8 AES:** `aese`/`aesmc` lowerings of `aes_enc` (aese with a zero key, aesmc, then
-  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reports AES
-  unavailable (every AES function returns 2). Tested under QEMU, not measured. **Done
+  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reported AES
+  unavailable (every AES function returned 2; since C5c the fallback runs instead). Tested under QEMU, not measured. **Done
   2026-12-21** (`nvol/aesni.py`, the `neon_aes` ISA): every AES primitive and pclmul's four
   forms (pmull, pmull2, ext for a high lane) in C, Rust, Odin and NVOL's A64 assembly; cpu_aes
   is HWCAP_AES and HWCAP_PMULL on Linux, true on Apple, false elsewhere; the AES, GCM, XTS and

@@ -170,7 +170,7 @@ int nvol_cpu_avx2_pclmul(void) {
 #include <arm_neon.h>
 /* ARMv8 AES and PMULL (the neon_aes functions, nvol/aesni.py): the kernel's HWCAP_AES and
    HWCAP_PMULL on Linux; every Apple arm64 CPU has both; any other system reports them
-   unavailable (the AES functions return 2) */
+   missing (the AES functions run the constant-time fallback) */
 #if defined(__clang__)
 #  define NVOL_TARGET_NEON_AES __attribute__((target("aes")))
 #elif defined(__GNUC__)

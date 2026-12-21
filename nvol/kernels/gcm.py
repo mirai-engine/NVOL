@@ -3,16 +3,15 @@
 the plaintext are secret; the lengths, the IV, the associated data and the ciphertext are public.
 
   nvol_aes128gcm_init(st[512], key[16])         the state of AES-128-GCM: the round keys and
-  nvol_aes256gcm_init(st[512], key[32])         H^1..H^8; 0, or 2 unavailable
+  nvol_aes256gcm_init(st[512], key[32])         H^1..H^8; 0
   nvol_aes{128,256}gcm_encrypt(c, tag, m, mlen, ad, adlen, iv12, st)
                                                 c = m encrypted, tag = its 16-byte tag;
-                                                0, 1 for a length past SP 800-38D's limits,
-                                                2 unavailable
+                                                0, 1 for a length past SP 800-38D's limits
   nvol_aes{128,256}gcm_decrypt(m, c, clen, tag, ad, adlen, iv12, st)
                                                 0 and m decrypted when the tag matches; 1 and
-                                                m all zeros when it does not; 2 unavailable
+                                                m all zeros when it does not
   nvol_aes{128,256}gcm_verify(tag, c, clen, ad, adlen, iv12, st)
-                                                1 when the tag matches, else 0 (2 unavailable)
+                                                1 when the tag matches, else 0
 
 The state: rk[0, 240) the round keys (nvol_aes_expand_aes), then H^1..H^8 at [240, 368) and
 their Karatsuba halves (lo ^ hi of each power, in the low 8 bytes) at [368, 496), the powers in
@@ -38,7 +37,8 @@ The oracle is nvol/oracle_crypto.py (ghash, aes_gcm_seal, aes_gcm_open).
 from __future__ import annotations
 
 from ..ir import MPTR, PTR, U8, U32, U64, USIZE, Builder, Call, Const, Function, Module, lor, prim
-from .aes import UNAVAILABLE, _cipher, isa_of
+from . import aes_ct
+from .aes import _cipher, isa_of
 
 STATE = 512
 HT, HK = 240, 368             # the powers of H and their Karatsuba halves
@@ -371,10 +371,99 @@ def _ctr(b, out, inp, length, st, rounds, iv):
     return r
 
 
-def _unavailable(b, arch):
-    with b.if_(prim("cpu_aes").cast(U32).eq(0)):
-        b.ret(Const(UNAVAILABLE, b.ret_ty))
-    return False
+# ---- the constant-time fallback (no AES-NI, PCLMULQDQ; no ARMv8 AES, PMULL) ----
+HCT = 496                     # the fallback's H (16 bytes, big-endian) in the state's unused tail
+
+
+def _init_ct() -> Function:
+    b = Builder("nvol_gcm_init_ct", USIZE, ct=True, secret=("st", "key"), noinline=True,
+                doc="AES-GCM state, constant-time fallback: the round keys, then H at 496")
+    st, key, nk = b.param("st", MPTR), b.param("key", PTR), b.param("nk", U32)
+    res = b.var("res", Const(0, USIZE))
+    b.set(res, Call("nvol_aes_expand_ct", [st, key, nk], USIZE))
+    z = Const(0, U32)
+    q = aes_ct.load4(b, [[z] * 4] * 4, "hq")
+    aes_ct.encrypt4(b, q, st, nk + 6)                        # H = AES_K(0^128)
+    w = aes_ct.store4(b, q, "hs")[0]
+    for k in range(4):
+        b.store32(st + HCT + 4 * k, w[k].cast(U32))
+    b.ret(res)
+    return b.build()
+
+
+def _ghash_ct(b, y, hk, data, length):
+    """y (y1, y0) folded with data[0..length), zero-padded, block by block (aes_ct.ghash_block)."""
+    p, left = b.var("cgp", data), b.var("cgn", length)
+    y1, y0 = y
+    with b.while_(left >= 16):
+        b.set(y1, y1 ^ prim("bswap64", prim("load64", p)))
+        b.set(y0, y0 ^ prim("bswap64", prim("load64", p + 8)))
+        aes_ct.ghash_block(b, y, hk, "cg")
+        b.set(p, p + 16)
+        b.set(left, left - 16)
+    with b.if_(left > 0):
+        w = [b.var("cw0", Const(0, U64)), b.var("cw1", Const(0, U64))]
+        for at in range(15):
+            with b.if_(left > at):
+                byte = (p + at if at else p).load8().cast(U64)
+                b.set(w[at // 8], w[at // 8] | (byte << 8 * (at % 8) if at % 8 else byte))
+        b.set(y1, y1 ^ prim("bswap64", w[0]))
+        b.set(y0, y0 ^ prim("bswap64", w[1]))
+        aes_ct.ghash_block(b, y, hk, "cp")
+
+
+def _ct_core(kind, bits) -> Function:
+    """seal: out = inp encrypted, its tag stored; open: out = inp decrypted (the ciphertext hashed
+    first: in place works), 1 when the tag matches; check: 1 when it matches, nothing written."""
+    nr = 6 + bits // 32
+    b = Builder(f"nvol_gcm_{kind}_ct{bits}", U64, ct=True, secret=("out", "inp", "st") if kind != "check" else ("st",),
+                noinline=True, doc=f"AES-{bits}-GCM {kind}, constant-time fallback (bitsliced AES, ghash_ctmul64)")
+    if kind == "check":
+        tag, inp, n = b.param("tag", PTR), b.param("inp", PTR), b.param("len", USIZE)
+        out = None
+    else:
+        out, tag = b.param("out", MPTR), b.param("tag", PTR if kind == "open" else MPTR)
+        inp, n = b.param("inp", PTR), b.param("len", USIZE)
+    ad, adlen, iv, st = b.param("ad", PTR), b.param("adlen", USIZE), b.param("iv", PTR), b.param("st", PTR)
+    h1 = b.let("ch1", prim("bswap64", prim("load64", st + HCT)))
+    h0 = b.let("ch0", prim("bswap64", prim("load64", st + HCT + 8)))
+    hk = aes_ct.ghash_key(b, h1, h0, "ck")
+    y = (b.var("cy1", Const(0, U64)), b.var("cy0", Const(0, U64)))
+    _ghash_ct(b, y, hk, ad, adlen)
+    hi = b.let("chi", prim("bswap64", prim("load64", iv)))
+    lo = b.let("clo", prim("bswap64", prim("load32u", iv + 8).cast(U64) | Const(2 << 56, U64)))
+    cr = b.var("ccr", Const(0, USIZE))
+    if kind == "seal":
+        b.set(cr, Call("nvol_aes_ctr_xor_ct", [out, inp, n, st, Const(nr, U32), hi, lo], USIZE))
+        _ghash_ct(b, y, hk, out, n)
+    else:
+        _ghash_ct(b, y, hk, inp, n)
+        if kind == "open":
+            b.set(cr, Call("nvol_aes_ctr_xor_ct", [out, inp, n, st, Const(nr, U32), hi, lo], USIZE))
+    y1, y0 = y
+    b.set(y1, y1 ^ (adlen.cast(U64) << 3))
+    b.set(y0, y0 ^ (n.cast(U64) << 3))
+    aes_ct.ghash_block(b, y, hk, "cl")
+    j = [prim("load32u", iv), prim("load32u", iv + 4), prim("load32u", iv + 8), Const(1 << 24, U32)]  # IV || 1
+    z = Const(0, U32)
+    q = aes_ct.load4(b, [j, [z] * 4, [z] * 4, [z] * 4], "jq")
+    aes_ct.encrypt4(b, q, st, Const(nr, U32))
+    e = aes_ct.store4(b, q, "js")[0]
+    t0 = b.let("ct0", prim("bswap64", y1) ^ (e[0] | (e[1] << 32)))
+    t1 = b.let("ct1", prim("bswap64", y0) ^ (e[2] | (e[3] << 32)))
+    if kind == "seal":
+        b.store64(tag, t0)
+        b.store64(tag + 8, t1)
+        b.ret(cr.cast(U64))                                      # 0
+        return b.build()
+    d = b.let("cd", (t0 ^ prim("load64", tag)) | (t1 ^ prim("load64", tag + 8)))
+    b.ret((((d | Const(0, U64).wsub(d)) >> 63) ^ 1) | cr.cast(U64))   # 1 when d == 0 (cr is 0)
+    return b.build()
+
+
+def _hw(b):
+    return prim("cpu_aes").cast(U32).ne(0)
+
 
 
 def _too_long(text, adlen):
@@ -385,13 +474,15 @@ def init(bits, arch) -> Function:
     nk = bits // 32
     b = Builder(f"nvol_aes{bits}gcm_init", USIZE, public=True, ct=True, secret=("st", "key"),
                 doc=f"st[0..{STATE}) = the AES-{bits}-GCM state of key[0..{4 * nk}): the round keys "
-                    "and the powers of H. Returns 0; 2, with nothing written, when the CPU has no "
-                    "AES-NI with PCLMULQDQ.")
+                    "and the powers of H (or, without the CPU's AES and carry-less multiply, the "
+                    "constant-time fallback's H). Returns 0.")
     st, key = b.param("st", MPTR), b.param("key", PTR)
-    if not _unavailable(b, arch):
-        res = b.var("res", Const(0, USIZE))
+    res = b.var("res", Const(0, USIZE))
+    with b.if_(_hw(b)):
         b.set(res, Call("nvol_gcm_init_aes", [st, key, Const(nk, U32)], USIZE))
-        b.ret(res)
+    with b.else_():
+        b.set(res, Call("nvol_gcm_init_ct", [st, key, Const(nk, U32)], USIZE))
+    b.ret(res)
     return b.build()
 
 
@@ -401,15 +492,16 @@ def encrypt(bits, arch) -> Function:
                 doc=f"AES-{bits}-GCM (SP 800-38D), 96-bit IV: c[0..mlen) = m encrypted, tag[0..16) its "
                     "tag over ad[0..adlen) and c, under the state of nvol_aes{bits}gcm_init. Returns 0; "
                     "1, with nothing written, past the standard's lengths (2^36 - 32 bytes of text, "
-                    "2^61 of ad); 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.")
+                    "2^61 of ad).")
     c, tag, m, mlen = b.param("c", MPTR), b.param("tag", MPTR), b.param("m", PTR), b.param("mlen", USIZE)
     ad, adlen, iv, st = b.param("ad", PTR), b.param("adlen", USIZE), b.param("iv", PTR), b.param("st", PTR)
     with b.if_(_too_long(mlen, adlen)):
         b.ret(Const(1, USIZE))
-    if _unavailable(b, arch):
-        return b.build()
     t = b.var("tr", Const(0, U64))
-    b.set(t, Call(f"nvol_gcm_seal_aes{bits}", [c, tag, m, mlen, ad, adlen, iv, st], U64))
+    with b.if_(_hw(b)):
+        b.set(t, Call(f"nvol_gcm_seal_aes{bits}", [c, tag, m, mlen, ad, adlen, iv, st], U64))
+    with b.else_():
+        b.set(t, Call(f"nvol_gcm_seal_ct{bits}", [c, tag, m, mlen, ad, adlen, iv, st], U64))
     b.ret(t.cast(USIZE))                                       # 0
     return b.build()
 
@@ -419,7 +511,7 @@ def decrypt(bits, arch) -> Function:
     b = Builder(f"nvol_aes{bits}gcm_decrypt", USIZE, public=True, ct=True, secret=("m", "st"),
                 doc=f"AES-{bits}-GCM: checks tag[0..16) over ad and c[0..clen), then m[0..clen) = c "
                     "decrypted. Returns 0; 1 when the tag does not match (or past the lengths), m "
-                    "all zeros; 2, with nothing written, when the CPU has no AES-NI with PCLMULQDQ.")
+                    "all zeros.")
     m, c, clen, tag = b.param("m", MPTR), b.param("c", PTR), b.param("clen", USIZE), b.param("tag", PTR)
     ad, adlen, iv, st = b.param("ad", PTR), b.param("adlen", USIZE), b.param("iv", PTR), b.param("st", PTR)
     with b.if_(_too_long(clen, adlen)):
@@ -428,11 +520,12 @@ def decrypt(bits, arch) -> Function:
             b.store8(m + i, Const(0, U8))
             b.set(i, i + 1)
         b.ret(Const(1, USIZE))
-    if _unavailable(b, arch):
-        return b.build()
     ok = b.var("ok", Const(0, U64))
     # one pass: the plaintext written while the tag is computed, then masked by the check
-    b.set(ok, Call(f"nvol_gcm_open_aes{bits}", [m, tag, c, clen, ad, adlen, iv, st], U64))
+    with b.if_(_hw(b)):
+        b.set(ok, Call(f"nvol_gcm_open_aes{bits}", [m, tag, c, clen, ad, adlen, iv, st], U64))
+    with b.else_():
+        b.set(ok, Call(f"nvol_gcm_open_ct{bits}", [m, tag, c, clen, ad, adlen, iv, st], U64))
     cr = b.let("cr0", Const(0, USIZE))
     # all ones when the tag matched, through barrier64 (nvol/kernels/aead.py)
     keep = b.let("keep", prim("barrier64", Const(0, U64).wsub(ok)))
@@ -452,15 +545,16 @@ def verify(bits, arch) -> Function:
     rounds = Const(6 + bits // 32, U32)
     b = Builder(f"nvol_aes{bits}gcm_verify", U32, public=True, ct=True, secret=("st",),
                 doc=f"AES-{bits}-GCM: 1 when tag[0..16) is the tag of ad and c[0..clen), else 0 (also "
-                    "past the lengths); 2 when the CPU has no AES-NI with PCLMULQDQ.")
+                    "past the lengths).")
     tag, c, clen = b.param("tag", PTR), b.param("c", PTR), b.param("clen", USIZE)
     ad, adlen, iv, st = b.param("ad", PTR), b.param("adlen", USIZE), b.param("iv", PTR), b.param("st", PTR)
     with b.if_(_too_long(clen, adlen)):
         b.ret(Const(0, U32))
-    if _unavailable(b, arch):
-        return b.build()
     ok = b.var("ok", Const(0, U64))
-    b.set(ok, Call("nvol_gcm_check_aes", [tag, st, iv, ad, adlen, c, clen, rounds], U64))
+    with b.if_(_hw(b)):
+        b.set(ok, Call("nvol_gcm_check_aes", [tag, st, iv, ad, adlen, c, clen, rounds], U64))
+    with b.else_():
+        b.set(ok, Call(f"nvol_gcm_check_ct{bits}", [tag, c, clen, ad, adlen, iv, st], U64))
     b.ret(ok.cast(U32))
     return b.build()
 
@@ -469,5 +563,6 @@ def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
     mod.functions += [_init_core(arch), _mac_core(arch, True)]
     mod.functions += [_seal_core(arch, bits, dec) for bits in (128, 256) for dec in (False, True)]
+    mod.functions += [_init_ct()] + [_ct_core(k, bits) for bits in (128, 256) for k in ("seal", "open", "check")]
     for bits in (128, 256):
         mod.functions += [init(bits, arch), encrypt(bits, arch), decrypt(bits, arch), verify(bits, arch)]

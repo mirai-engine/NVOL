@@ -109,9 +109,12 @@ NVOL generates no nonces, keys or random numbers. The caller provides them.
   (no size_t reaches it).
 - **Without AES-NI** (or PCLMULQDQ or SSSE3) on x86-64, or without the AES and PMULL
   extensions on aarch64 (Linux's HWCAP_AES and HWCAP_PMULL; every Apple CPU has them; any
-  other aarch64 system is taken to lack them), every AES, GCM, XTS and AEGIS function returns 2
-  and writes nothing (`nvol_aes_available` says which), as libsodium's
-  `crypto_aead_aes256gcm_is_available` reports.
+  other aarch64 system is taken to lack them), every AES, GCM, XTS and AEGIS function runs a
+  constant-time bitsliced fallback (`nvol/kernels/aes_ct.py`: scalar u64 words, four blocks a
+  step, BearSSL's `aes_ct64` layout and `ghash_ctmul64`), with the same results and the same
+  key schedule and state formats; `nvol_aes_available` says which path runs (1 the CPU's AES,
+  0 the fallback). libsodium instead reports its AES-GCM unavailable, and its AEGIS falls back
+  to table AES, which is not constant time.
 
 
 ## 5. Using the API from Odin and C
@@ -126,7 +129,8 @@ Poly1305's 64) are the caller's memory, aligned to 1. A minimal AES-256-GCM seal
 import nvol "nvol:odin"
 
 st: [512]u8
-if nvol.nvol_aes_available() == 0 { /* fall back: ChaCha20-Poly1305 */ }
+// without AES-NI or ARMv8 AES this runs the slower constant-time fallback
+// (nvol_aes_available() == 0); ChaCha20-Poly1305 is the faster choice there
 _ = nvol.nvol_aes256gcm_init(&st[0], &key[0])
 r := nvol.nvol_aes256gcm_encrypt(&c[0], &tag[0], &m[0], uint(len(m)), &ad[0], uint(len(ad)), &iv[0], &st[0])
 ```
@@ -137,11 +141,11 @@ and in C:
 #include "nvol.h"
 uint8_t st[512];
 nvol_aes256gcm_init(st, key);
-size_t r = nvol_aes256gcm_encrypt(c, tag, m, mlen, ad, adlen, iv, st);   /* 0, 1 or 2 */
+size_t r = nvol_aes256gcm_encrypt(c, tag, m, mlen, ad, adlen, iv, st);   /* 0 or 1 */
 ```
 
 The return values follow one rule: 0 success, 1 refused (a bad tag, a length out of range; for
-decryption the output is all zeros), 2 unavailable on this CPU; a verify returns 1 for a match.
+decryption the output is all zeros); a verify returns 1 for a match.
 Wipe keys and states with `nvol_wipe` when done. Odin's `core:crypto` ChaCha20 with AVX2 breaks
 under `-debug` and `-o:none` (odin-lang/Odin#7780, `docs/AUDIT_ODIN_CHACHA20.md`); NVOL's Odin
 output is tested at `-o:speed` and `-o:none` (a `-debug` build is `-o:none`; `harness/verify.sh`

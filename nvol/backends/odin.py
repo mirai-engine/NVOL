@@ -229,7 +229,7 @@ FOREIGN = {
 @AES_FOREIGN@	}
 
 	// cpu_aes: the kernel's HWCAP_AES and HWCAP_PMULL (getauxval) on Linux, as the C does; every
-	// Apple arm64 CPU has both; any other system reports them unavailable
+	// Apple arm64 CPU has both; any other system reports them missing
 	when ODIN_OS == .Linux {
 		foreign import nvol_libc "system:c"
 		@(private, default_calling_convention = "c")

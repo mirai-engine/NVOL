@@ -21,6 +21,10 @@ derived work lives.
   - aho-corasick's Teddy follows the algorithm of Intel's Hyperscan.
 - **bstr 1.13** (MIT or Apache-2.0; © 2018-2019 Andrew Gallant),
   <https://github.com/BurntSushi/bstr>. `nvol/kernels/ascii.py`: the `first_non_ascii` scan.
+- **BearSSL** (MIT; © 2016 Thomas Pornin), <https://bearssl.org/>.
+  `nvol/kernels/aes_ct.py`: the constant-time AES fallback's bitsliced layout and steps
+  (`aes_ct64`: interleave, ortho, the bit-plane round functions and key schedule) and GHASH
+  without carry-less multiply (`ghash_ctmul64`). The S-box circuit is Boyar and Peralta's.
 
 ## Test data
 
