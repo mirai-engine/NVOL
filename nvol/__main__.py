@@ -399,6 +399,9 @@ def main(argv=None) -> int:
     ch = sub.add_parser("check")
     ch.add_argument("--cases", type=int, default=30)
     ch.add_argument("--seed", type=int, default=0)
+    ch.add_argument("--kernels", default=",".join(ALL),
+                    help="only these kernels (with what they need), as gen --kernels: "
+                         "verify.sh --family checks one family this way")
     sub.add_parser("list")
     a = ap.parse_args(argv)
 
@@ -411,7 +414,7 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "check":
         from .kernels import build_modules
-        return max(check(m, a.cases, a.seed) for m in build_modules().values())
+        return max(check(m, a.cases, a.seed) for m in build_modules(a.kernels.split(",")).values())
     from .kernels import build_modules
     if a.arch == "all":
         if a.isa:

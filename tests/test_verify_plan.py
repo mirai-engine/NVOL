@@ -52,3 +52,29 @@ def test_shared_change_runs_whole_suites(files):
 
 def test_docs_reach_no_step():
     assert plan("docs/PENDING.md", "README.md") == ([], "none (the whole suites)")
+
+
+def family_plan(name):
+    out = subprocess.run([BASH, "harness/verify.sh", "--family", name, "--plan"], cwd=ROOT,
+                         capture_output=True, text=True,
+                         env={**os.environ, "PYTEST_K": ""})
+    lines = dict(l.split(":", 1) for l in out.stdout.splitlines() if ":" in l)
+    return out.returncode, lines
+
+
+def test_every_family_has_a_plan():
+    """--family (PENDING 54): every kernel family maps to its kernels, which build on their own
+    and include it, and to a pytest scope that names it and keeps generated_sync. A family
+    missing from the table would fail its own verify, not pass it untested."""
+    from nvol.kernels import ALL, build_modules
+    for name in ALL:
+        rc, lines = family_plan(name)
+        assert rc == 0, name
+        kernels = lines["kernels"].strip().split(",")
+        assert name in kernels, (name, kernels)
+        assert set(kernels) <= set(ALL), (name, kernels)
+        build_modules(kernels)
+        scope = lines["scope"].strip()
+        assert "generated_sync" in scope, (name, scope)
+    rc, _ = family_plan("no-such-family")
+    assert rc == 2
