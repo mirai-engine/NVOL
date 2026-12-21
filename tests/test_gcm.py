@@ -37,42 +37,43 @@ def _load(name):
 
 def test_interpreter():
     mods = build_modules(["aes", "gcm"])
-    mod = mods["x86_64"]
-    rng = random.Random(1)
-    for bits in (128, 256):
-        k = rng.randbytes(bits // 8)
-        mem = Memory(k, 0x10000)
-        mem.add(bytes(STATE), 0x20000)
-        assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_init", [0x20000, 0x10000]) == 0
-        st = mem.region(0x20000)
-        for n, a in ((0, 0), (15, 20), (129, 1), (300, 129)):
-            iv, m, ad = rng.randbytes(12), rng.randbytes(n), rng.randbytes(a)
-            ct, tag = oc.aes_gcm_seal(k, iv, ad, m)
-            mem = Memory(m, 0x10000)
-            for base, d in ((0x80000, bytes(n)), (0x90000, bytes(16)), (0x100000, ad),
-                            (0x200000, st), (0x300000, iv)):
-                mem.add(d, base)
-            r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_encrypt", [
-                0x80000, 0x90000, 0x10000, n, 0x100000, a, 0x300000, 0x200000])
-            assert r == 0 and mem.region(0x80000)[:n] == ct and mem.region(0x90000) == tag, (bits, n, a)
-            for bad in (0, 1):
-                t = bytes([tag[0] ^ bad]) + tag[1:]
-                mem = Memory(ct, 0x10000)
-                for base, d in ((0x80000, bytes(n)), (0x90000, t), (0x100000, ad),
+    for mod in mods.values():          # AES-NI on x86_64, ARMv8 AES on aarch64
+        rng = random.Random(1)
+        for bits in (128, 256):
+            k = rng.randbytes(bits // 8)
+            mem = Memory(k, 0x10000)
+            mem.add(bytes(STATE), 0x20000)
+            assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_init", [0x20000, 0x10000]) == 0
+            st = mem.region(0x20000)
+            for n, a in ((0, 0), (15, 20), (129, 1), (300, 129)):
+                iv, m, ad = rng.randbytes(12), rng.randbytes(n), rng.randbytes(a)
+                ct, tag = oc.aes_gcm_seal(k, iv, ad, m)
+                mem = Memory(m, 0x10000)
+                for base, d in ((0x80000, bytes(n)), (0x90000, bytes(16)), (0x100000, ad),
                                 (0x200000, st), (0x300000, iv)):
                     mem.add(d, base)
-                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_decrypt", [
-                    0x80000, 0x10000, n, 0x90000, 0x100000, a, 0x300000, 0x200000])
-                assert (r, mem.region(0x80000)[:n]) == ((1, bytes(n)) if bad else (0, m)), (bits, n, a, bad)
+                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_encrypt", [
+                    0x80000, 0x90000, 0x10000, n, 0x100000, a, 0x300000, 0x200000])
+                assert r == 0 and mem.region(0x80000)[:n] == ct and mem.region(0x90000) == tag, (bits, n, a)
+                for bad in (0, 1):
+                    t = bytes([tag[0] ^ bad]) + tag[1:]
+                    mem = Memory(ct, 0x10000)
+                    for base, d in ((0x80000, bytes(n)), (0x90000, t), (0x100000, ad),
+                                    (0x200000, st), (0x300000, iv)):
+                        mem.add(d, base)
+                    r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_decrypt", [
+                        0x80000, 0x10000, n, 0x90000, 0x100000, a, 0x300000, 0x200000])
+                    assert (r, mem.region(0x80000)[:n]) == ((1, bytes(n)) if bad else (0, m)), (bits, n, a, bad)
+    # without the CPU's AES (cpu_aes false) every function returns 2
     a64 = mods["aarch64"]
     mem = Memory(bytes(32), 0x10000)
     mem.add(bytes(STATE), 0x20000)
-    assert Interpreter(a64, mem, {}).call("nvol_aes256gcm_init", [0x20000, 0x10000]) == 2
+    assert Interpreter(a64, mem, {"aes": False}).call("nvol_aes256gcm_init", [0x20000, 0x10000]) == 2
 
 
 # ---- native ----
 
-@pytest.fixture(params=list(paths({"aesni": 0, "none": 3})))
+@pytest.fixture(params=list(paths({"aesni": 0, "none": 3}, {"armv8": -1, "none": 3})))
 def lib(native, request):
     L = native._lib
     for bits in (128, 256):
@@ -86,7 +87,7 @@ def lib(native, request):
         f.argtypes, f.restype = [P, P, SZ, P, SZ, P, P], U32
     hook = {"aesni": 0, "none": 3}.get(request.param, -1)
     L.nvol_test_set_avx2(hook)
-    L.aes = not A64 and hook != 3
+    L.aes = hook != 3
     yield L
     L.nvol_test_set_avx2(-1)
 

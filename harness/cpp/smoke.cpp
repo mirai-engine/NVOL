@@ -546,6 +546,9 @@ int main() {
     // every x86 path through the header's test hook: SSE2, SSSE3, AVX2, SSE4.2 (audit A24)
     for (int hook : {3, 0, 1, 2}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
     nvol::raw::nvol_test_set_avx2(-1);
+#elif defined(NVOL_TESTING) && (defined(__aarch64__) || defined(_M_ARM64))
+    // aarch64: without AES and PMULL (the AES families return 2), then autodetect
+    for (int hook : {3, -1}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
 #else
     all();
 #endif

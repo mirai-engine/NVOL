@@ -25,7 +25,8 @@ from nvol.interp import Interpreter, Memory  # noqa: E402
 from nvol.isa import ISAS  # noqa: E402
 
 SRC, OUT = 64, 32
-NEED = {None: 0, "sse2": 0, "neon": 0, "ssse3": 1, "sse42": 2, "avx2": 3, "aes": 4}
+NEED = {None: 0, "sse2": 0, "neon": 0, "ssse3": 1, "sse42": 2, "avx2": 3, "aes": 4, "neon_aes": 0}
+# neon_aes: QEMU (odin-a64) has ARMv8 AES and PMULL; the runner on aarch64 checks nothing
 CPU = ["cpu_ssse3", "cpu_sse42", "cpu_avx2", "cpu_aes"]     # NEED 1, 2, 3, 4
 
 

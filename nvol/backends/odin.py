@@ -132,8 +132,9 @@ X86_32.update(_lanes.odin_rot_pshufb(32))
 # AES-NI (nvol/aesni.py): SSSE3 and PCLMULQDQ plus the AES round instructions
 from .. import aesni as _aesni  # noqa: E402
 X86_16_AES = {**X86_16_SSSE3, **_aesni.odin_lowerings()}
+NEON_16_AES = {**NEON_16, **_aesni.odin_neon_lowerings()}     # ARMv8 AES and PMULL (C5b)
 LOWER = {"sse2": X86_16, "ssse3": X86_16_SSSE3, "sse42": X86_16_SSE42, "avx2": X86_32, "neon": NEON_16,
-         "aes": X86_16_AES}
+         "aes": X86_16_AES, "neon_aes": NEON_16_AES}
 SCALAR = {
     "first_offset": "uint(intrinsics.count_trailing_zeros({0}))",
     "last_offset": "uint(31 - intrinsics.count_leading_zeros({0}))",
@@ -225,10 +226,38 @@ FOREIGN = {
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
+@AES_FOREIGN@	}
+
+	// cpu_aes: the kernel's HWCAP_AES and HWCAP_PMULL (getauxval) on Linux, as the C does; every
+	// Apple arm64 CPU has both; any other system reports them unavailable
+	when ODIN_OS == .Linux {
+		foreign import nvol_libc "system:c"
+		@(private, default_calling_convention = "c")
+		foreign nvol_libc {
+			@(link_name = "getauxval") nvol_getauxval :: proc(type: uint) -> uint ---
+		}
+	}
+	@(private) nvol_test_avx2_override := -1
+	@(private) nvol_cpu_bits := -1          // 1 AES and PMULL
+	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override == 3 { return false }      // the test hook's "no AES"
+		v := nvol_cpu_bits
+		if v < 0 {
+			v = 0
+			when ODIN_OS == .Linux {
+				h := nvol_getauxval(16)                           // AT_HWCAP
+				if h & (1 << 3) != 0 && h & (1 << 4) != 0 { v = 1 }
+			} else when ODIN_OS == .Darwin {
+				v = 1
+			}
+			nvol_cpu_bits = v
+		}
+		return v == 1
 	}
 """,
 }
 FOREIGN["x86_64"] = FOREIGN["x86_64"].replace("@AES_FOREIGN@", _aesni.ODIN_FOREIGN)
+FOREIGN["aarch64"] = FOREIGN["aarch64"].replace("@AES_FOREIGN@", _aesni.ODIN_NEON_FOREIGN)
 FOREIGN["x86_64"] = FOREIGN["x86_64"].replace(
     "\t@(private) nvol_test_avx2_override := -1\n",
     "".join(f"\t{d}\n" for d in _lanes.odin_rot_masks()) + "\t@(private) nvol_test_avx2_override := -1\n")
@@ -380,6 +409,8 @@ class OdinPrinter(Printer):
                 feat = "sse4.2,ssse3"
             elif feat == "aes":
                 feat = "aes,pclmul,ssse3"
+            elif feat == "neon_aes":
+                feat = "aes"
             attrs.append(f'enable_target_feature="{feat}"')
         if f.doc:
             self.line(f"// {f.doc}")
@@ -443,14 +474,13 @@ class OdinPrinter(Printer):
             for f in mod.functions:
                 self.function(f)
             self.line("// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), "
-                      "1 = force AVX2, 2 = force SSE4.2 without AVX2 (x86 only)")
+                      "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = SSE2 alone (no AES); on "
+                      "aarch64 3 = no AES and PMULL")
             self.line('nvol_test_set_avx2 :: proc "contextless" (v: int) {')
+            self.line("	nvol_test_avx2_override = v")
             if arch == "x86_64":
-                self.line("	nvol_test_avx2_override = v")
                 for n in self.ifunc_names:
                     self.line(f"	{n}_ptr = {n}_resolve")
-            else:
-                self.line("	_ = v")
             self.line("}")
             self.depth = 0
         self.out += ["}", ""]

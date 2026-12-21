@@ -31,7 +31,8 @@ mod tests {
 
     /// Runs `f` once per x86 path this CPU can take, forced through the generated module's test
     /// hook (built with `--cfg nvol_testing`, as verify's rust step does): SSE2 alone, SSE2/SSSE3,
-    /// SSE4.2 without AVX2, AVX2; then back to autodetect. Without the hook, or off x86, once.
+    /// SSE4.2 without AVX2, AVX2; then back to autodetect. On aarch64: without AES and PMULL
+    /// (3), then autodetect (the AES families' two paths). Without the hook, once.
     /// The hook is global, so a lock keeps two tests from forcing paths at the same time (audit A24).
     fn paths(mut f: impl FnMut()) {
         #[cfg(all(nvol_testing, target_arch = "x86_64"))]
@@ -49,7 +50,18 @@ mod tests {
             }
             raw::nvol_test_set_avx2(-1);
         }
-        #[cfg(not(all(nvol_testing, target_arch = "x86_64")))]
+        #[cfg(all(nvol_testing, target_arch = "aarch64"))]
+        {
+            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            for h in [3, -1] {
+                eprintln!("test hook: {h}");
+                raw::nvol_test_set_avx2(h);
+                f();
+            }
+            raw::nvol_test_set_avx2(-1);
+        }
+        #[cfg(not(all(nvol_testing, any(target_arch = "x86_64", target_arch = "aarch64"))))]
         f();
     }
 

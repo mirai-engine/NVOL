@@ -24,7 +24,7 @@ The oracle is nvol/oracle_crypto.py (aegis128l_seal, aegis128l_open, aegis256_se
 from __future__ import annotations
 
 from ..ir import MPTR, PTR, U8, U32, U64, USIZE, Builder, Call, Const, Function, Module, land, lor, prim
-from .aes import UNAVAILABLE
+from .aes import UNAVAILABLE, isa_of
 
 C0 = bytes.fromhex("000101020305080d1522375990e97962")
 C1 = bytes.fromhex("db3d18556dc22ff12011314273b528dd")
@@ -94,9 +94,9 @@ def _store_tail(b, v, out, left, vecs):
             b.store8(out + at if at else out, ((k >> 8 * (at % 8) if at % 8 else k) & 0xFF).cast(U8))
 
 
-def _core(v, dec) -> Function:
+def _core(v, arch, dec) -> Function:
     op = "dec" if dec else "enc"
-    b = Builder(f"nvol_{v.name}_{op}_aes", U64, isa="aes", ct=True,
+    b = Builder(f"nvol_{v.name}_{op}_aes", U64, isa=isa_of(arch), ct=True,
                 secret=("out", "key") + (() if dec else ("inp",)), noinline=True,
                 doc=f"{v.name.upper()} {'decryption (returns 1 when the tag matches)' if dec else 'encryption'}")
     out, inp, length = b.param("out", MPTR), b.param("inp", PTR), b.param("len", USIZE)
@@ -205,9 +205,6 @@ def encrypt(v, arch) -> Function:
     nonce, key = b.param("nonce", PTR), b.param("key", PTR)
     with b.if_(_bad_taglen(taglen)):
         b.ret(Const(1, USIZE))
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     r = b.var("r", Const(0, U64))
@@ -224,9 +221,6 @@ def decrypt(v, arch) -> Function:
     m, c, clen = b.param("m", MPTR), b.param("c", PTR), b.param("clen", USIZE)
     tag, taglen = b.param("tag", PTR), b.param("taglen", U32)
     ad, adlen, nonce, key = b.param("ad", PTR), b.param("adlen", USIZE), b.param("nonce", PTR), b.param("key", PTR)
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     ok = b.var("ok", Const(0, U64))
@@ -248,6 +242,5 @@ def decrypt(v, arch) -> Function:
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
     for v in (_V(True), _V(False)):
-        if arch == "x86_64":
-            mod.functions += [_core(v, False), _core(v, True)]
+        mod.functions += [_core(v, arch, False), _core(v, arch, True)]
         mod.functions += [encrypt(v, arch), decrypt(v, arch)]

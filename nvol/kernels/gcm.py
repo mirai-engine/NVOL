@@ -33,7 +33,7 @@ The oracle is nvol/oracle_crypto.py (ghash, aes_gcm_seal, aes_gcm_open).
 from __future__ import annotations
 
 from ..ir import MPTR, PTR, U8, U32, U64, USIZE, Builder, Call, Const, Function, Module, lor, prim
-from .aes import UNAVAILABLE, _cipher
+from .aes import UNAVAILABLE, _cipher, isa_of
 
 STATE = 512
 HT, HK = 240, 368             # the powers of H and their Karatsuba halves
@@ -117,8 +117,8 @@ def _ghash(b, acc, st, bs, data, length):
         b.set(acc, _mul(b, y, h1, k1))
 
 
-def _init_core() -> Function:
-    b = Builder("nvol_gcm_init_aes", USIZE, isa="aes", ct=True, secret=("st", "key"), noinline=True,
+def _init_core(arch) -> Function:
+    b = Builder("nvol_gcm_init_aes", USIZE, isa=isa_of(arch), ct=True, secret=("st", "key"), noinline=True,
                 doc="AES-GCM state: the round keys, then H^1..H^8 and their Karatsuba halves")
     st, key, nk = b.param("st", MPTR), b.param("key", PTR), b.param("nk", U32)
     res = b.var("res", Const(0, USIZE))
@@ -139,11 +139,11 @@ def _init_core() -> Function:
     return b.build()
 
 
-def _mac_core(check) -> Function:
+def _mac_core(arch, check) -> Function:
     """The tag of (ad, c) under st and iv: stored at tag (nvol_gcm_tag_aes, returns 0), or
     compared with tag (nvol_gcm_check_aes: 1 when equal, else 0)."""
     name = "nvol_gcm_check_aes" if check else "nvol_gcm_tag_aes"
-    b = Builder(name, U64, isa="aes", ct=True, secret=("st",), noinline=True,
+    b = Builder(name, U64, isa=isa_of(arch), ct=True, secret=("st",), noinline=True,
                 doc="AES-GCM's tag (GHASH of ad, c and the lengths, xor AES(J0)) "
                     + ("compared with tag: 1 when equal" if check else "stored at tag"))
     tag, st, iv = b.param("tag", PTR if check else MPTR), b.param("st", PTR), b.param("iv", PTR)
@@ -180,9 +180,6 @@ def _ctr(b, out, inp, length, st, rounds, iv):
 
 
 def _unavailable(b, arch):
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, b.ret_ty))
-        return True
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, b.ret_ty))
     return False
@@ -278,7 +275,6 @@ def verify(bits, arch) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    if arch == "x86_64":
-        mod.functions += [_init_core(), _mac_core(False), _mac_core(True)]
+    mod.functions += [_init_core(arch), _mac_core(arch, False), _mac_core(arch, True)]
     for bits in (128, 256):
         mod.functions += [init(bits, arch), encrypt(bits, arch), decrypt(bits, arch), verify(bits, arch)]

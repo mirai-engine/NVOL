@@ -138,7 +138,7 @@ NVOL_API size_t nvol_secretbox_detached(uint8_t *c, uint8_t *tag, const uint8_t 
 NVOL_API uint32_t nvol_secretbox_open_detached(uint8_t *m, const uint8_t *c, const uint8_t *tag, size_t clen, const uint8_t *nonce, const uint8_t *key);
 /* 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce. */
 NVOL_API uint32_t nvol_secretbox_verify(const uint8_t *tag, const uint8_t *c, size_t clen, const uint8_t *nonce, const uint8_t *key);
-/* 1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 (they return 2) */
+/* 1 when this CPU runs NVOL's AES functions (x86-64: AES-NI, PCLMULQDQ and SSSE3; aarch64: the AES and PMULL extensions), else 0 (they return 2) */
 NVOL_API uint32_t nvol_aes_available(void);
 /* rk[0..176) = the 11 round keys of AES-128 (FIPS 197 5.2) from key[0..16), as nvol_aes_ctr_xor takes them. Returns 0; 2, with nothing written, when the CPU has no AES-NI. */
 NVOL_API size_t nvol_aes128_expand(uint8_t *rk, const uint8_t *key);

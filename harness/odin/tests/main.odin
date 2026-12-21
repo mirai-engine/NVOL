@@ -547,12 +547,19 @@ poly1305_tests :: proc() {
 }
 
 main :: proc() {
-	rounds := 4 when ODIN_ARCH == .amd64 else 1
+	rounds := 4 when ODIN_ARCH == .amd64 else 2
 	HOOK := [4]int{1, 0, 2, 3}                  // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2, SSE2 alone
 	NAME := [4]string{"avx2", "sse2/ssse3", "sse4.2", "sse2"}
 	for r in 0..<rounds {
-		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) }
-		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
+		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) } else { nvol.nvol_test_set_avx2(-1 if r == 0 else 3) }
+		path := NAME[r] when ODIN_ARCH == .amd64 else ("neon" if r == 0 else "neon, no aes")
+		if ODIN_ARCH == .arm64 && r == 1 {      // the hook's "no AES and PMULL": the AES families return 2
+			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+			continue
+		}
 		if r == 3 {                             // SSE2 alone: only ChaCha and Salsa20 have a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)

@@ -19,7 +19,8 @@ table: no index depends on the key. CTR runs 8 blocks a step (the counter blocks
 u64, byte-swapped), each round's key loaded once for the 8; then one block at a time, then the
 last partial block byte by byte. Without AES-NI the functions return 2 and write nothing, as
 libsodium's crypto_aead_aes256gcm_is_available reports; a constant-time bitsliced fallback is a
-later item. aarch64 reports unavailable until its ARMv8 crypto lowering (PENDING C5b).
+later item. On aarch64 the same cores run on ARMv8 AES (the neon_aes ISA, PENDING C5b), where
+cpu_aes is HWCAP_AES and HWCAP_PMULL.
 The oracle is nvol/oracle_crypto.py (key_expansion, aes_ctr).
 """
 from __future__ import annotations
@@ -27,13 +28,19 @@ from __future__ import annotations
 from ..ir import MPTR, PTR, U8, U32, U64, USIZE, Builder, Call, Const, Function, Module, land, prim
 
 UNAVAILABLE = 2
+
+
+def isa_of(arch) -> str:
+    """The AES ISA of an architecture: AES-NI on x86-64, ARMv8 AES on aarch64 (nvol/isa.py)."""
+    return "aes" if arch == "x86_64" else "neon_aes"
+
 STEP = 8                      # blocks a CTR step
 
 
-def _expand_core() -> Function:
+def _expand_core(arch) -> Function:
     """rk[0 .. 16 (nr + 1)) from key[0 .. 4 nk), nk 4 or 8 (FIPS 197 5.2, Algorithm 2), words in
     the little-endian order load32u reads them: RotWord is rotr32_8, Rcon goes in the low byte."""
-    b = Builder("nvol_aes_expand_aes", USIZE, isa="aes", ct=True, secret=("key", "rk"), noinline=True,
+    b = Builder("nvol_aes_expand_aes", USIZE, isa=isa_of(arch), ct=True, secret=("key", "rk"), noinline=True,
                 doc="AES key expansion, nk words of key (4 or 8)")
     rk, key, nk = b.param("rk", MPTR), b.param("key", PTR), b.param("nk", U32)
     n = b.let("n", nk.cast(USIZE))
@@ -88,8 +95,8 @@ def _cipher(b, blocks, rk, rounds):
         b.set(x, prim("aes_enclast", x, kl))
 
 
-def _ctr_core() -> Function:
-    b = Builder("nvol_aes_ctr_xor_aes", USIZE, isa="aes", ct=True, secret=("out", "msg", "rk"),
+def _ctr_core(arch) -> Function:
+    b = Builder("nvol_aes_ctr_xor_aes", USIZE, isa=isa_of(arch), ct=True, secret=("out", "msg", "rk"),
                 noinline=True, doc=f"AES-CTR, {STEP} blocks at a time")
     out, msg, length = b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE)
     rk, rounds = b.param("rk", PTR), b.param("rounds", U32)
@@ -130,9 +137,9 @@ def _ctr_core() -> Function:
 
 def available(arch) -> Function:
     b = Builder("nvol_aes_available", U32, public=True,
-                doc="1 when this CPU runs NVOL's AES functions (AES-NI, PCLMULQDQ and SSSE3), else 0 "
-                    "(they return 2)")
-    b.ret(prim("cpu_aes").cast(U32) if arch == "x86_64" else Const(0, U32))
+                doc="1 when this CPU runs NVOL's AES functions (x86-64: AES-NI, PCLMULQDQ and SSSE3; "
+                    "aarch64: the AES and PMULL extensions), else 0 (they return 2)")
+    b.ret(prim("cpu_aes").cast(U32))
     return b.build()
 
 
@@ -143,9 +150,6 @@ def expand(bits, arch) -> Function:
                     f"from key[0..{4 * nk}), as nvol_aes_ctr_xor takes them. Returns 0; 2, with "
                     "nothing written, when the CPU has no AES-NI.")
     rk, key = b.param("rk", MPTR), b.param("key", PTR)
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     b.ret(Call("nvol_aes_expand_aes", [rk, key, Const(nk, U32)], USIZE))
@@ -163,9 +167,6 @@ def ctr(arch) -> Function:
     rk, rounds, c = b.param("rk", PTR), b.param("rounds", U32), b.param("ctr", PTR)
     with b.if_(land(rounds.ne(10), rounds.ne(14))):
         b.ret(Const(1, USIZE))
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     b.ret(Call("nvol_aes_ctr_xor_aes", [out, msg, length, rk, rounds, prim("bswap64", prim("load64", c)),
@@ -175,6 +176,5 @@ def ctr(arch) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    if arch == "x86_64":
-        mod.functions += [_expand_core(), _ctr_core()]
+    mod.functions += [_expand_core(arch), _ctr_core(arch)]
     mod.functions += [available(arch), expand(128, arch), expand(256, arch), ctr(arch)]

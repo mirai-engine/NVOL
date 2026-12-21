@@ -26,7 +26,7 @@ The oracle is nvol/oracle_crypto.py (xts_encrypt, xts_decrypt).
 from __future__ import annotations
 
 from ..ir import MPTR, PTR, U8, U32, U64, USIZE, Builder, Call, Const, Function, Module, lor, prim
-from .aes import UNAVAILABLE, _cipher
+from .aes import UNAVAILABLE, _cipher, isa_of
 
 STATE = 768
 DK, K2 = 240, 480
@@ -50,8 +50,8 @@ def _decipher(b, blocks, dk, rounds):
         b.set(x, prim("aes_declast", x, kl))
 
 
-def _init_core() -> Function:
-    b = Builder("nvol_xts_init_aes", USIZE, isa="aes", ct=True, secret=("st", "key"), noinline=True,
+def _init_core(arch) -> Function:
+    b = Builder("nvol_xts_init_aes", USIZE, isa=isa_of(arch), ct=True, secret=("st", "key"), noinline=True,
                 doc="AES-XTS state: key 1's encryption and decryption round keys, key 2's")
     st, key, nk = b.param("st", MPTR), b.param("key", PTR), b.param("nk", U32)
     res = b.var("res", Const(0, USIZE))
@@ -88,9 +88,9 @@ def _xex(b, blocks, tw, st, rounds, dec):
         b.set(x, prim("vxor", x, t))
 
 
-def _core(dec) -> Function:
+def _core(arch, dec) -> Function:
     name = f"nvol_xts_{'decrypt' if dec else 'encrypt'}_aes"
-    b = Builder(name, USIZE, isa="aes", ct=True, secret=("out", "inp", "st"), noinline=True,
+    b = Builder(name, USIZE, isa=isa_of(arch), ct=True, secret=("out", "inp", "st"), noinline=True,
                 doc=f"AES-XTS {'decryption' if dec else 'encryption'} of one data unit, {STEP} blocks a step")
     out, inp, length = b.param("out", MPTR), b.param("inp", PTR), b.param("len", USIZE)
     tweak, st, rounds = b.param("tweak", PTR), b.param("st", PTR), b.param("rounds", U32)
@@ -159,9 +159,6 @@ def init(bits, arch) -> Function:
                     "(key 1 || key 2, which must differ). Returns 0; 2, with nothing written, when "
                     "the CPU has no AES-NI.")
     st, key = b.param("st", MPTR), b.param("key", PTR)
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     res = b.var("res", Const(0, USIZE))
@@ -181,9 +178,6 @@ def crypt(bits, arch, dec) -> Function:
     tweak, st = b.param("tweak", PTR), b.param("st", PTR)
     with b.if_(lor(length < 16, length > Const(MAX_LEN, USIZE))):
         b.ret(Const(1, USIZE))
-    if arch != "x86_64":
-        b.ret(Const(UNAVAILABLE, USIZE))
-        return b.build()
     with b.if_(prim("cpu_aes").cast(U32).eq(0)):
         b.ret(Const(UNAVAILABLE, USIZE))
     res = b.var("res", Const(0, USIZE))
@@ -194,7 +188,6 @@ def crypt(bits, arch, dec) -> Function:
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    if arch == "x86_64":
-        mod.functions += [_init_core(), _core(False), _core(True)]
+    mod.functions += [_init_core(arch), _core(arch, False), _core(arch, True)]
     for bits in (128, 256):
         mod.functions += [init(bits, arch), crypt(bits, arch, False), crypt(bits, arch, True)]

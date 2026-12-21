@@ -42,32 +42,33 @@ def _key(rng, bits):
 
 def test_interpreter():
     mods = build_modules(["aes", "xts"])
-    mod = mods["x86_64"]
-    rng = random.Random(1)
-    for bits in (128, 256):
-        k = _key(rng, bits)
-        mem = Memory(k, 0x10000)
-        mem.add(bytes(STATE), 0x20000)
-        assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_init", [0x20000, 0x10000]) == 0
-        st = mem.region(0x20000)
-        for n in (16, 17, 31, 129, 150):
-            tw, m = rng.randbytes(16), rng.randbytes(n)
-            for dec, f in ((0, oc.xts_encrypt), (1, oc.xts_decrypt)):
-                mem = Memory(m, 0x10000)
-                for base, d in ((0x80000, bytes(n)), (0x200000, st), (0x300000, tw)):
-                    mem.add(d, base)
-                op = "decrypt" if dec else "encrypt"
-                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_{op}", [0x80000, 0x10000, n, 0x300000, 0x200000])
-                assert r == 0 and mem.region(0x80000)[:n] == f(k, tw, m), (bits, n, op)
+    for mod in mods.values():          # AES-NI on x86_64, ARMv8 AES on aarch64
+        rng = random.Random(1)
+        for bits in (128, 256):
+            k = _key(rng, bits)
+            mem = Memory(k, 0x10000)
+            mem.add(bytes(STATE), 0x20000)
+            assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_init", [0x20000, 0x10000]) == 0
+            st = mem.region(0x20000)
+            for n in (16, 17, 31, 129, 150):
+                tw, m = rng.randbytes(16), rng.randbytes(n)
+                for dec, f in ((0, oc.xts_encrypt), (1, oc.xts_decrypt)):
+                    mem = Memory(m, 0x10000)
+                    for base, d in ((0x80000, bytes(n)), (0x200000, st), (0x300000, tw)):
+                        mem.add(d, base)
+                    op = "decrypt" if dec else "encrypt"
+                    r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_{op}", [0x80000, 0x10000, n, 0x300000, 0x200000])
+                    assert r == 0 and mem.region(0x80000)[:n] == f(k, tw, m), (bits, n, op)
+    # without the CPU's AES (cpu_aes false) every function returns 2
     a64 = mods["aarch64"]
     mem = Memory(bytes(64), 0x10000)
     mem.add(bytes(STATE), 0x20000)
-    assert Interpreter(a64, mem, {}).call("nvol_aes256xts_init", [0x20000, 0x10000]) == 2
+    assert Interpreter(a64, mem, {"aes": False}).call("nvol_aes256xts_init", [0x20000, 0x10000]) == 2
 
 
 # ---- native ----
 
-@pytest.fixture(params=list(paths({"aesni": 0, "none": 3})))
+@pytest.fixture(params=list(paths({"aesni": 0, "none": 3}, {"armv8": -1, "none": 3})))
 def lib(native, request):
     L = native._lib
     for bits in (128, 256):
@@ -78,7 +79,7 @@ def lib(native, request):
             f.argtypes, f.restype = [P, P, SZ, P, P], SZ
     hook = {"aesni": 0, "none": 3}.get(request.param, -1)
     L.nvol_test_set_avx2(hook)
-    L.aes = not A64 and hook != 3
+    L.aes = hook != 3
     yield L
     L.nvol_test_set_avx2(-1)
 

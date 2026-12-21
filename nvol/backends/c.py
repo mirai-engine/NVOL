@@ -186,6 +186,33 @@ X86_PRELUDE = X86_PRELUDE.replace("NVOL_ROTL32_ASM", _rotl32_defs(_ROTL32_ASM)) 
 
 ARM_PRELUDE = r"""
 #include <arm_neon.h>
+/* ARMv8 AES and PMULL (the neon_aes functions, nvol/aesni.py): the kernel's HWCAP_AES and
+   HWCAP_PMULL on Linux; every Apple arm64 CPU has both; any other system reports them
+   unavailable (the AES functions return 2) */
+#if defined(__clang__)
+#  define NVOL_TARGET_NEON_AES __attribute__((target("aes")))
+#elif defined(__GNUC__)
+#  define NVOL_TARGET_NEON_AES __attribute__((target("+aes")))
+#else
+#  define NVOL_TARGET_NEON_AES
+#endif
+#if defined(__linux__)
+#  include <sys/auxv.h>
+static int nvol_cpu_aes_detect(void) {
+    unsigned long h = getauxval(AT_HWCAP);
+    return (h & (1ul << 3)) != 0 && (h & (1ul << 4)) != 0;      /* HWCAP_AES, HWCAP_PMULL */
+}
+#elif defined(__APPLE__)
+static int nvol_cpu_aes_detect(void) { return 1; }
+#else
+static int nvol_cpu_aes_detect(void) { return 0; }
+#endif
+static int nvol_cpu_aes_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
+    return v;
+}
 """.strip("\n")
 
 ARCH_GUARD = {"x86_64": "defined(__x86_64__) || defined(_M_X64)",
@@ -193,7 +220,7 @@ ARCH_GUARD = {"x86_64": "defined(__x86_64__) || defined(_M_X64)",
 ARCH_PRELUDE = {"x86_64": X86_PRELUDE, "aarch64": ARM_PRELUDE}
 
 
-CPP_OPEN = ['// the headers the prelude includes, first at global scope: inside the namespaces below their', "// include guards make the prelude's own #includes empty", '#include <stddef.h>', '#include <stdint.h>', '#include <string.h>', '#if defined(_MSC_VER) && !defined(__clang__)', '#  include <intrin.h>', '#endif', '#if defined(__x86_64__) || defined(_M_X64)', '#  include <immintrin.h>', '#elif defined(__aarch64__) || defined(_M_ARM64)', '#  include <arm_neon.h>', '#endif', '#ifndef NVOL_VISITOR_DEFINED', '#define NVOL_VISITOR_DEFINED', '/* visitor kernels (_visit): fn(ctx, chunk, mask) for every chunk with candidates; non-zero stops */', 'typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_t mask); void *ctx; } nvol_visitor;', '#endif', '', '// Every unit compiled with the same ISA flags shares one copy of each function (inline). A', '// unit compiled with more (-mavx2, /arch:AVX2) gets its own, in another inline namespace:', "// otherwise the linker may keep that unit's AVX-encoded copy of a baseline entry, resolver", '// or helper for every unit, and a CPU without AVX2 faults on the path made for it (audit', "// A8). Highway's HWY_NAMESPACE does the same.", '#ifndef NVOL_TU_TAG', '#  if defined(__AVX512F__)', '#    define NVOL_TU_TAG tu_avx512', '#  elif defined(__AVX2__)', '#    define NVOL_TU_TAG tu_avx2', '#  elif defined(__AVX__)', '#    define NVOL_TU_TAG tu_avx', '#  elif defined(__SSE4_2__)', '#    define NVOL_TU_TAG tu_sse42', '#  elif defined(__SSSE3__)', '#    define NVOL_TU_TAG tu_ssse3', '#  else', '#    define NVOL_TU_TAG tu_base', '#  endif', '#endif', '', 'namespace nvol {', 'inline namespace NVOL_TU_TAG {', 'namespace raw {', '']
+CPP_OPEN = ['// the headers the prelude includes, first at global scope: inside the namespaces below their', "// include guards make the prelude's own #includes empty", '#include <stddef.h>', '#include <stdint.h>', '#include <string.h>', '#if defined(_MSC_VER) && !defined(__clang__)', '#  include <intrin.h>', '#endif', '#if defined(__x86_64__) || defined(_M_X64)', '#  include <immintrin.h>', '#elif defined(__aarch64__) || defined(_M_ARM64)', '#  include <arm_neon.h>', '#  if defined(__linux__)', '#    include <sys/auxv.h>', '#  endif', '#endif', '#ifndef NVOL_VISITOR_DEFINED', '#define NVOL_VISITOR_DEFINED', '/* visitor kernels (_visit): fn(ctx, chunk, mask) for every chunk with candidates; non-zero stops */', 'typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_t mask); void *ctx; } nvol_visitor;', '#endif', '', '// Every unit compiled with the same ISA flags shares one copy of each function (inline). A', '// unit compiled with more (-mavx2, /arch:AVX2) gets its own, in another inline namespace:', "// otherwise the linker may keep that unit's AVX-encoded copy of a baseline entry, resolver", '// or helper for every unit, and a CPU without AVX2 faults on the path made for it (audit', "// A8). Highway's HWY_NAMESPACE does the same.", '#ifndef NVOL_TU_TAG', '#  if defined(__AVX512F__)', '#    define NVOL_TU_TAG tu_avx512', '#  elif defined(__AVX2__)', '#    define NVOL_TU_TAG tu_avx2', '#  elif defined(__AVX__)', '#    define NVOL_TU_TAG tu_avx', '#  elif defined(__SSE4_2__)', '#    define NVOL_TU_TAG tu_sse42', '#  elif defined(__SSSE3__)', '#    define NVOL_TU_TAG tu_ssse3', '#  else', '#    define NVOL_TU_TAG tu_base', '#  endif', '#endif', '', 'namespace nvol {', 'inline namespace NVOL_TU_TAG {', 'namespace raw {', '']
 
 
 def _cpp(prelude: str) -> str:
@@ -213,8 +240,9 @@ def _cpp(prelude: str) -> str:
 
 
 def _asm(prelude: str) -> str:
-    """The x86 prelude when the kernels are assembly (`asm_kernels`): the resolvers in the
-    assembly call the cached CPU checks, so they get external linkage."""
+    """An architecture's prelude when the kernels are assembly (`asm_kernels`): the resolvers
+    and the AES functions in the assembly call the cached CPU checks, so they get external
+    linkage."""
     out = []
     for line in prelude.splitlines():
         if line.startswith(("static inline int nvol_cpu_", "static inline NVOL_UNUSED int nvol_cpu_")):
@@ -258,8 +286,8 @@ class CPrinter(Printer):
             if testing_hook:
                 self.out += ["#ifdef NVOL_TESTING",
                              "/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), "
-                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) "
-                             "(x86 only) */",
+                             "1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); "
+                             "on aarch64 3 = no AES and PMULL, anything else = autodetect */",
                              "NVOL_API void nvol_test_set_avx2(int v) {"]
                 if arch == "x86_64":
                     self.out.append("    nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;")
@@ -269,7 +297,7 @@ class CPrinter(Printer):
                     self.out.append("    nvol_cpu_aes_cache = v == 3 ? 0 : -1;")
                     self.out += [f"    {f.name}_ptr = {f.name}_resolve;" for f in self.ifuncs]
                 else:
-                    self.out.append("    (void)v;")
+                    self.out.append("    nvol_cpu_aes_cache = v == 3 ? 0 : -1;")
                 self.out += ["}", "#endif"]
         self.out += ["#else", '#  error "NVOL: unsupported architecture (x86_64 and aarch64 are generated)"',
                      "#endif", ""]
@@ -521,7 +549,7 @@ class CPrinter(Printer):
         h += ["#ifdef __cplusplus", "}", "#endif", "#endif /* NVOL_H */", ""]
         self.out = [LICENSE, '#include "nvol.h"', COMMON_PRELUDE]
         for i, (arch, _) in enumerate(self.mods.items()):
-            pre = _asm(ARCH_PRELUDE[arch]) if arch in self.asm and arch == "x86_64" else ARCH_PRELUDE[arch]
+            pre = _asm(ARCH_PRELUDE[arch]) if arch in self.asm else ARCH_PRELUDE[arch]
             self.out += [f"#{'if' if i == 0 else 'elif'} {ARCH_GUARD[arch]}", pre]
         self.out += ["#endif", ""]
         self.arch_blocks(testing_hook=True)

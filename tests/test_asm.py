@@ -53,7 +53,13 @@ CASES = 300
 A64_CC = shlex.split(os.environ.get("NVOL_A64_CC", "clang --target=aarch64-alpine-linux-musl"))
 
 MOD = build_modules()[ARCH]
-CPU_C = "int prims_cpu_has(const char *isa) { (void)isa; return 1; }\n" if A64 else test_prims.CPU_C + """
+CPU_C = """#include <sys/auxv.h>
+int prims_cpu_has(const char *isa) { (void)isa; return 1; }
+int nvol_cpu_aes(void) {     /* the C glue's check (nvol/backends/c.py): HWCAP_AES, HWCAP_PMULL */
+    unsigned long h = getauxval(AT_HWCAP);
+    return (h & (1ul << 3)) && (h & (1ul << 4));
+}
+""" if A64 else test_prims.CPU_C + """
 int nvol_cpu_avx2(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 int nvol_cpu_ssse3(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 int nvol_cpu_sse42(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
