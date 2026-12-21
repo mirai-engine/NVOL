@@ -1101,7 +1101,19 @@ mostly new primitives, in the current style (each primitive names its lane width
   every harness and the constant-time layers (the hasher itself is not marked: its control
   flow depends only on lengths). Open: the measurement against the BLAKE3 crate's C/asm (an
   idle i5-7400), and parent nodes through hash_many (the reference compresses whole subtrees
-  wide; NVOL merges parents one at a time) if the measurement asks for it.
+  wide; NVOL merges parents one at a time) if the measurement asks for it. **Parents wide,
+  2026-12-21:** measured first (WSL, the machine ~20 % busy, GCC, MB/s at 64 B / 1 KiB /
+  16 KiB / 1 MiB): the reference 517/947/3383/3482, NVOL's C 392/646/1040/2348. Three causes,
+  three changes: the AVX2 hash_many sent what was left under 8 chunks to the scalar loop (now
+  to SSSE3's 4-way); the parents ran one at a time (now 16-chunk groups whose parents go
+  through the wide parent compression); the last chunk always stayed in the chunk state, 16
+  sequential compressions (now a group that ends the input pushes its two children and
+  finalize makes the root from them); and the buffer and output copies went byte by byte (now
+  8 bytes at a time). After: 442/637/2756/2704 against 515/958/3405/3493. Left under, recorded:
+  the single compression (1 KiB, 64 B: the reference's SSE4.1 rows against NVOL's scalar
+  words) and hash_many itself (GCC keeps the message vectors on the stack: 283 stack
+  references in the AVX2 core). Interleaving the four G functions step by step was measured
+  slower (64 B 7.8 -> 14.7 cycles a byte, 1 MiB 1.16 -> 1.23) and left out.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
   (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar. **Scalar done
   2026-12-20** (`nvol/kernels/blake2.py`): incremental, keyed, salt and personalization,

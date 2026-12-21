@@ -72,6 +72,30 @@ def _interp_hash(mod, mode, key, ctx, data, outlen, splits=(None,)):
     return mem.region(OUT)[:outlen]
 
 
+@pytest.mark.parametrize("arch, cpu", [("x86_64", {}), ("x86_64", {"avx2": False}), ("aarch64", {})])
+def test_interpreter_groups(arch, cpu):
+    """16 aligned chunks hashed wide with their parents (update's group): pushed as one value
+    when more input follows, as the two children when the group ends the input (finalize then
+    makes the root from the stack); split updates on both sides of a group."""
+    mod = build_modules(["blake3"])[arch]
+    rng = random.Random(7)
+    for n, splits in ((16 << 10, [16 << 10]), (16 << 10, [5000, (16 << 10) - 5000]),
+                      (32 << 10, [16 << 10, 16 << 10]), (17 << 10, [16 << 10, 1 << 10]),
+                      (16 << 10, [16 << 10, 0])):
+        m = rng.randbytes(n)
+        mem = Memory(m + bytes(8), 0x100000)
+        mem.add(bytes(STATE), 0x10000)
+        mem.add(bytes(64), 0x20000)
+        it = Interpreter(mod, mem, cpu)
+        it.call("nvol_blake3_init", [0x10000])
+        at = 0
+        for k in splits:
+            it.call("nvol_blake3_update", [0x10000, 0x100000 + at, k])
+            at += k
+        it.call("nvol_blake3_finalize", [0x10000, 0x20000, 64])
+        assert mem.region(0x20000)[:64] == oc.blake3(m, 64), (arch, cpu, n, splits)
+
+
 def test_interpreter_many():
     """The AVX2 core's 8-chunk step (the interpreter takes the AVX2 path) at 9 and 17 chunks,
     whole and split."""

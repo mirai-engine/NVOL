@@ -544,10 +544,10 @@ def _blake3(rng, c, name):
             args.append(_ptr(c.region(_blake3_state(rng)), 0))
         elif k == "out":
             size = {"nvol_blake3_compress": 32, "nvol_blake3_compress_xof": 64}.get(name, outlen)
-            size = 32 * nchunks if "many" in name else size
+            size = 32 * nchunks if "many" in name or "parents" in name else size
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k == "inp":
-            size = 1024 * nchunks if "many" in name else n
+            size = 1024 * nchunks if "many" in name else 64 * nchunks if "parents" in name else n
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k in ("cv", "key"):
             args.append(_ptr(c.region(_bytes(rng, 32, list(range(256)))), 0))
