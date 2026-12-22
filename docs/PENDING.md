@@ -5,9 +5,9 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-20, during the audit's fixes (A24, A16 and A26 closed; heavy verifies now run on the VPS) ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
-on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
-wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
+Last review: 2026-12-22, with phase C waiting only for its measurement and PR 1 (phase O)
+audited ("Pending at a glance" below). Before it: 2026-12-20, during the audit's fixes, and
+2026-11-26, after grepper's speed phase closed. Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
 closed (item 25 stays open on hardware), and 2026-11-21, when item 15 closed and the
 simdjson phase was added. Items 1-15 keep their numbers; the pending items continue from 16,
@@ -61,43 +61,47 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-20)
+### Pending at a glance (regenerated 2026-12-22)
 
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **Done 2026-12-20:** the audit (A1-A45; A41 won't be done) and the verify's length
-   (verify-1 to verify-4, below).
-2. **Phase C, cryptography, the rest:**
-   - C3x: the asm allocator's spill choice: done 2026-12-21 but for the measurement.
-   - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
-   - C4b: NEON Poly1305 done 2026-12-21; `secretbox` (XSalsa20-Poly1305) done but for the
-     measurement.
-   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES done 2026-12-21.
-     C5c, the constant-time AES fallback, done 2026-12-21.
-   - C6: GHASH and AES-GCM done but for the measurement.
-   - C7: AES-XTS done but for the measurement.
-   - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
-   - C9: BLAKE3 done but for the measurement.
-   - C9b: BLAKE2b and BLAKE2s done in scalar, but for the measurement; their vector row forms
-     are open.
-   - C10: GLOSSARY section 8 and the integration note done; open the parity of each language
-     against the asm and the measurements of every phase C family (an idle i5-7400).
-   - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
-3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
-   merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
+**Up to the stop (line 9):**
+
+1. **Phase C, cryptography: close it.** Every kernel is written and the full verify is green
+   (`a705ca0`, `overall: OK`, Odin dev-2026-12). Left:
+   - the final measurement, on an idle i5-7400 (about an hour): every family against
+     libsodium, intel-ipsec-mb and BLAKE3, and each language against the asm (C10);
+   - BLAKE2's message schedule by shuffles of loaded vectors (C9b), the known cause of its gap:
+     done or recorded as a gap, once measured;
+   - its report, the parity rows, and each gap recorded with its cause. The provisional gaps:
+     AES-128-GCM, BLAKE3, BLAKE2 and AEGIS's asm. The AES fallback has not been measured;
+   - `feat/crypto-rest` merged to `main`.
+2. **PR 1, phase O** (`feat/oceanography`: f32 and i16 lanes, the batched FFT, the 13 x 13
+   correlation, and an Odin package that builds next to `core:crypto`), after line 1. What it
+   needs before the merge is in [its section](#pr-1-phase-o-audited-2026-12-22).
+3. **The verify by family** (item 54): the parts left, and the full run back to about an hour
+   (12138 s today, 6230 s of them `asm-a64`).
+4. **Phase 6's rest:** 37b's open items, then 38. It starts with the maintainer's merge of five
+   branches: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
    `feat/json-stage2-strings`, `feat/utf8-validation`.
-4. **Phases 7 and 8** (items 39-45).
-5. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
-6. **Phase 9, regenerated** (items 46-51).
-7. **grepper:** paused for phase C; its features F1-F11, G1 and M1 are done; it resumes at its `docs/DEBT.md` M2. Its asks
-   of NVOL are G2, G4 and G6 below.
-8. **Objective: NVOL in place of other projects' SIMD** (after the list above; not optional).
-   The target projects are kept in the maintainer's notes, not in this repository, apart from
-   the cryptography references already used by phase C (libsodium, intel-ipsec-mb, BLAKE3).
-9. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
-   cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
-   the vectorised ChaCha20, and the rest), in the docs next to each kernel.
+5. **Phases 7 and 8** (items 39-45).
+6. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
+7. **Phase 9** (items 46-51).
+8. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository).
+9. **Stop.** The maintainer takes SIMD algorithms from parallel projects into NVOL. Phase O's
+   open kernels (O5-O13, on PR 1's branch) are of this kind.
+
+**After the stop:**
+
+10. The rest of grepper; its asks of NVOL are G2, G3, G4 and G6 below.
+11. Every variant of each algorithm, and their names and headers (items 52 and 53).
+12. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
+    kept in the maintainer's notes, not in this repository, apart from the cryptography
+    references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
+13. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+    cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
+    the vectorised ChaCha20, and the rest), in the docs next to each kernel.
 
 Blocked by hardware or third parties, unchanged: item 25 and 2.12 (native Linux, AMD, real
 ARM), 2.1b (reporting to Odin).
@@ -1282,6 +1286,37 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
 50. 2.8: CI on GitHub Actions running `harness/verify.sh`, with NASM, and MSVC on Windows.
 51. 2.9: formal verification of primitives (z3), and of their asm templates.
 
+### PR 1, phase O (audited 2026-12-22)
+
+[PR 1](https://github.com/mirai-engine/NVOL/pull/1), `feat/oceanography` at `eb89fec`, comes from
+a parallel project (mirai's water). It was read whole; the checks below ran on this machine. The
+kernels and their oracles raised no objection. It is not ready to merge yet:
+
+- **O-a. pytest fails at its tip.** `test_every_function_tested` (audit A9) lists 13 functions
+  with no asm case generator: `nvol_fft_complex_batch`, `nvol_conv13_f32` and their Q15 forms,
+  each path. The PR's green verify is from before `main` was merged into it (`a92fdf5`); after
+  that merge only `nvol check` and `odin check` were run. Its PENDING already lists the generators.
+- **O-b. It conflicts with `feat/crypto-rest`** (a dry-run merge): by hand in `nvol/aesni.py`,
+  `nvol/asm/a64.py`, `nvol/asm/ctcheck.py`, `nvol/backends/odin.py` and `tests/test_prims.py`.
+  The hunks are additions of both sides, except the AES-NI declarations, where the PR's are the
+  ones to keep. `generated/` is regenerated, never merged by hand.
+- **O-c. One more intrinsic to wrap once they are joined.** `harness/odin/coexist` against
+  `feat/crypto-rest`'s package fails on arm64 for `llvm.aarch64.neon.pmull64` (NVOL returns
+  V16, `core:simd/arm` an int8x16_t), which the PR could not see: the ARMv8 AES is not on
+  `main`. The other redeclarations are the ones the PR already fixes.
+- **O-d. No `--family` for its kernels.** `family_kernels` in `harness/verify.sh` has no entry
+  for `fft`, `fft16`, `conv` and `conv16`, so `test_every_family_has_a_plan` would fail.
+- **O-e. The full verify** on the joined tree, since it touches the IR's primitives, the
+  backends and the assembler.
+
+**Until it is merged, the Odin package of `main` and `feat/crypto-rest` does not build in a
+program that also imports `core:crypto`'s AES** (`odin check`: 8 redeclarations on x86-64, 2 on
+arm64). The PR's own package passes on the four targets with `-vet`.
+
+Checked and dropped: the PR fences the whole C file with `#pragma GCC optimize
+("fp-contract=off")`. With GCC 13.2 `-O2` on x86-64, all 254 functions come out the same with and
+without it.
+
 ### Every variant of each SIMD algorithm (a rule since 2026-12-21, not yet met)
 
 52. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Every SIMD algorithm keeps all of its
@@ -1305,25 +1340,23 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
     unique identifier.
     It goes with item 52.
 
-### The verify by algorithm family (a rule since 2026-12-21, not yet met)
+### The verify by algorithm family (a rule since 2026-12-21, partly met)
 
 54. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Tests and benchmarks go by algorithm
-    family") is recorded but not yet applied. Today `--changed` narrows only the pytest-driven
-    steps (pytest, c-clang, c-msvc, asm-sysv, asm-a64) through `PYTEST_K`; the Rust, Odin and
-    C++ harnesses, the `ct` drivers and `check` still run every kernel, and the scoped run does
-    not close an item (verify-4). It needs:
-    (a) `bash harness/verify.sh --family <name>`: every step, each narrowed to the family's
-    kernels (a family-to-kernels table next to `kernel_terms`, shared by the steps);
-    (b) a family filter in the Rust, Odin and C++ harnesses, the `ct` drivers (valgrind) and
-    `python -m nvol check` (the IR and asm ct checks per function);
-    (c) one benchmark per family in every language (`harness/parity`, `harness/crypto-e2e`),
-    side by side;
-    (d) the whole suite back to about an hour: the time of each step measured; the asm compile
-    of the constant-time functions cached by a hash of their IR (today `check` compiles each
-    one per ABI on every run: 981 s with the AES fallback, against 204 s before it); the steps
-    spread between the VPS and WSL/Windows. Red check: a changed IR must miss the cache;
-    (e) `--changed` unchanged: it stays the mode for bulk work spread over several real
-    machines (each one a share of the steps); `--family` is the mode for one machine.
+    family"):
+    - ~~(a)~~ **done 2026-12-21** (`a705ca0`): `bash harness/verify.sh --family <name>`, with a
+      family-to-kernels table; `python -m nvol check --kernels`;
+    - (b) open: the Rust, Odin and C++ harnesses and the `ct` drivers (valgrind) still run
+      every kernel under `--family`;
+    - (c) open: one benchmark per family in every language (`harness/parity`,
+      `harness/crypto-e2e`), side by side;
+    - (d) open: the whole suite back to about an hour. The full run of `a705ca0` on the VPS, one
+      step after another, took 12138 s: `asm-a64` 6230 (QEMU), `pytest` 1762, `c-clang` 1719,
+      `asm-sysv` 1147, `ct` 483, `check` 321, the other six 476. So `asm-a64` comes first. Then the
+      asm of the constant-time functions cached by a hash of their IR (red check: a changed IR
+      must miss the cache), and the steps spread between the VPS and WSL/Windows;
+    - (e) settled: `--changed` stays the mode for bulk work spread over several real machines
+      (each one a share of the steps); `--family` is the mode for one machine.
 
 ### Aside
 
@@ -1338,42 +1371,23 @@ decision). 3.2 is done (`harness/c/compile_commands.py`).
 than the reference); 1.1e (b) and (c) (documented limits: needles of up to 4 GiB, state read
 as little-endian). The detail of both is in Done.
 
-### Order from phase 6 on
+### Order of the work
 
-The maintainer's order, recorded 2026-11-24 and changed 2026-11-24 (grepper ahead of the rest
-of phase 6) and 2026-11-28 (the cryptography phase after grepper's features):
+The order in force is the one of "Pending at a glance", set by the maintainer on 2026-12-21. Two
+rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
 
-1. **grepper** (the port of ripgrep to Odin), with NVOL as a git submodule of its repository:
-   public, MIT, in the maintainer's name, in technical English, with a skill for agent
-   sessions (all done). Its speed phase closed 2026-11-25; its features F1-F11 are next.
-2. **Phase C, SIMD cryptography** (above), after grepper's features. It absorbs extra A.
-3. **Phase 6 to the end, without forcing it:** what 37b has left, then 38. Anything found
-   pending inside the phase is resolved first; it closes only with no debts and nothing
-   pending.
-4. **Phase 7, then phase 8.**
-5. **Extra B:** the P-384 field and Odin's `fe_sqrt`.
-6. **Phase 9, regenerated.** The project will be more mature by then, so the phase will
-   likely gain items.
-7. **The rest of this file**, including the projects below.
+- phase 6 closes without forcing it: anything found pending inside the phase is resolved first,
+  and it closes only with no debts;
+- phase 9 is regenerated when it starts, and will likely gain items.
 
-### Where it stands (2026-11-26)
+### Where it stands (2026-12-22)
 
-- **Step 1, grepper, in progress.** grepper pins NVOL `0b25227` (on `main`; `main` is at
-  `d33e7f1`, documentation commits later). Its speed phase closed on 2026-11-25 (grepper
-  `af6e113`) without asking NVOL for a kernel: the literal sets past Teddy went to
-  aho-corasick's automata, scalar, in grepper (G1), and the page faults of a mapped file were
-  measured and left as they are (G5). Left of it: P6, the full benchmark on a quiet host (a
-  debt while the maintainer works in parallel), P12b (the full DFA under a tiny
-  `--dfa-size-limit`) and P9 (a hang to watch). Next in grepper: its features F1-F11.
-- **Phase 6, paused at 37b** on `feat/json-stage1-sse` (the maintainer's call, 2026-11-24).
-  What 37b has left is listed under it. Then 38.
-- **Branches waiting for the merge to `main`** (the maintainer's approval, per the
-  `feat/<kind>` rule; none is merged yet): `feat/ir-mask64` (33), `feat/clmul` (34),
-  `feat/json-stage1` (35), `feat/utf8-validation` (36), `feat/json-numbers` and
-  `feat/json-stage2-strings` (37), `feat/json-stage1-sse` (37b). Until they are merged,
-  grepper cannot use their kernels (G3).
-- **This file on `main` against the branches.** It is regenerated on `main`; the copy on
-  `feat/json-stage1-sse` is the one it was built from. At the merge, `main`'s copy is kept.
+- **Phase C** is on `feat/crypto-rest`, ahead of `main`, waiting for the measurement.
+- **Phase 6** is paused at 37b on `feat/json-stage1-sse`. Its five branches (line 4 of the
+  glance) are not on `main`; `feat/ir-mask64` (33) and `feat/clmul` (34) are.
+- **This file on `main` against the branches.** At a merge, the newest glance is kept, and the
+  sections only a branch has (phase O's, on PR 1) are added.
+- **grepper** is paused at its `docs/DEBT.md` M2; its features F1-F11, G1 and M1 are done.
 
 ### What grepper asks of NVOL (2026-11-26)
 
