@@ -1110,21 +1110,22 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
 | O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
-| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design |
-| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design |
-| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design |
-| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design |
-| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design |
+| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
+| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
+| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design; measured: 14-17 % of a step with Capillary ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
+| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design; measured: 58-60 % of a Minimal step, 34 % of a Complete one ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
+| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
 
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 
 These were found by reading the CPU loops of mirai's fluid gallery work and choosing the ones that
-fit NVOL's rule of the same bits on every path. None is measured yet. The first step of each is
-to measure its share with `mirai bench`; the design of each kernel is the maintainer's (no
-kernel is written before it). References are to mirai's sources as they stand in that work
-(`audio/`, `plugins/physics/runtime/sim/`). The sizes are mirai's: `NETWORK_LINES = 16`,
-`CHUNK_FRAMES = 256`, `BANDS = 3`, `EQ_STAGES = BANDS + 2`, `SHALLOW_CELLS = 32`, VOF grids
-up to 32 x 64 x 32.
+fit NVOL's rule of the same bits on every path. Each one's share of its step was measured on
+2026-12-21 ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md): the time,
+share and noise of each, by the gallery's bench tests); the design of each kernel is the
+maintainer's (no kernel is written before it). References are to mirai's sources as they stand in
+that work (`audio/`, `plugins/physics/runtime/sim/`). The sizes are mirai's: `NETWORK_LINES = 16`,
+`CHUNK_FRAMES = 256`, `BANDS = 3`, `EQ_STAGES = BANDS + 2`, `SHALLOW_CELLS = 32`, VOF grids up to
+32 x 64 x 32.
 
 **O9, FWHT of 16** (`audio/reverb_network.odin`, `hadamard`). The feedback delay network
 mixes its 16 lines once per sample by s times the orthonormal Hadamard matrix of 16, as four
@@ -1148,6 +1149,8 @@ for &x in s {x*=0.25}
   butterflies of O2 without twiddles.
 - A batch form (many transforms at once) does not apply: the network needs each sample's
   output before the next one.
+- Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): 10 % of a
+  chunk of 64 voices with the network, 50 ns a sample (53 ns alone); the Plate model runs none.
 
 **O10, biquad bank** (`audio/direct.odin`, `eq_stages`). Each cascade of N = 3 to 5 stages, in
 transposed direct form II, runs in place over a chunk:
@@ -1168,6 +1171,9 @@ x=y
 - To design: lanes with fewer stages than their neighbours. An identity stage (b0 = 1, the
   rest 0) gives x back except for the sign of a zero (-0 + 0 = +0), so either the stage counts
   are grouped, or the sign of zero is declared not to matter.
+- Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): the
+  network's 16 cascades 19 % of its chunk (24 µs), the EQ of 64 far or occluded voices 32-34 %
+  (95-104 µs); a cascade of 3 stages 1.39 µs over 256 frames alone, one of 4 or 5 stages 3.37 µs.
 
 **O11, VOF mollifier** (`fluid_vof_forces.odin`, `vof_mollify`). c~ of each non-solid cell is the
 sum of its 27 neighbours, weighted (2-|di|)(2-|dj|)(2-|dk|), over 64. A solid neighbour takes the
@@ -1180,6 +1186,8 @@ order of the sum is dk, then dj, then di, each from -1 to 1.
   mirrored values, so the kernel reads straight neighbours.
 - It is part of the cost of the Capillary forces, +52 % per VOF step against None, as measured
   in mirai.
+- Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): 14-17 % of
+  a step with Capillary (none without), one call a substep, ~105 ns a cell.
 
 **O12, red-black Gauss-Seidel** (`fluid_vof_multigrid.odin`, `vof_relax`, `vof_operate`,
 `vof_residual_at`). For each listed cell c of one colour:
@@ -1206,6 +1214,10 @@ if total>0 {l.q[c]=sum/total}
 - `vof_operate` (out = A v) and `vof_residual_at` are the same stencil without the division.
 - To design: the gather (AVX2 has `vgatherdps`; SSE2 and NEON emulate it), or a dense layout of
   the level instead of the list.
+- Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): the
+  largest of the five. Minimal's `vof_relax_pressure` (the same stencil over faces) takes 58-60 % of
+  a step without forces, 32-34 % with Capillary, at 14 ns a cell; Complete's `vof_relax` 23 %,
+  `vof_residual_at` 6.6 %, `vof_operate` 4.5 %; `vof_viscous` 17-22 % with Capillary.
 
 **O13, shallow sheet** (`fluid_shallow.odin`, `shallow_minmod`, `shallow_velocity`, the
 loops of `shallow_step`; Kurganov & Petrova 2007, eqs. 3.18 and 3.24):
@@ -1224,6 +1236,9 @@ return 0
   min and max of signed zeros and NaN must follow Odin's `min`/`max`, not the instruction's
   operand order.
 - It is the smallest gain of the five (a 32 x 32 grid). It goes last.
+- Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): the minmod
+  34 % of a shallow step (47 % with its slopes), the velocity 4 %; but the step is 0.55 ms a tray,
+  the least in absolute time.
 
 ### Audit 2026-12-03 (A1-A45)
 
