@@ -5,7 +5,7 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-23, with phase C measured and closed. Before it: 2026-12-22, with PR 1
+Last review: 2026-12-23, after phase 6's branches were merged. Before it: 2026-12-22, with PR 1
 (phase O) audited ("Pending at a glance" below); 2026-12-20, during the audit's fixes, and
 2026-11-26, after grepper's speed phase closed. Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
@@ -61,40 +61,49 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-23)
+### Pending at a glance (regenerated 2026-12-23, after the merge of phase 6's branches)
 
-The whole project's pending work, in the maintainer's order. The detail of each line is in its
-section below.
+Only what is open, in the maintainer's order. The detail of each line is in its section below.
+Closed on 2026-12-23 and on `main`: phase C (cryptography), PR 1 (phase O's first kernels), the
+faster verify (item 54), and what was done of phase 6 (items 33-37 and part of 37b).
 
-1. ~~**Phase C, cryptography**~~: **closed 2026-12-23**. Measured in every language against
-   libsodium, intel-ipsec-mb, BLAKE3 and BLAKE2
-   ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the gaps left are item 55.
-2. ~~**PR 1, phase O**~~ (f32 and i16 lanes, the batched FFT, the 13 x 13 correlation, an Odin
-   package that builds next to `core:crypto`): **fixed and joined 2026-12-23**
-   ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9.
-3. ~~**The verify by family**~~ (item 54): **closed 2026-12-23**. The full run on the VPS takes
-   3558 s (12138 before).
-4. **Phase 6's rest:** 37b's open items, then 38. Its five branches (one chain, whose tip is
-   `feat/json-stage1-sse`) are merged with the maintainer's approval of 2026-12-23.
-5. **Phases 7 and 8** (items 39-45).
-6. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
-7. **Phase 9** (items 46-51).
-8. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository).
-9. **Phase O's open kernels** (O5-O13). The design of the audio and fluid ones (O9-O13) is the
-   maintainer's to approve before they are written.
-10. The rest of grepper; its asks of NVOL are G2, G3, G4 and G6 below.
-11. Every variant of each algorithm, and their names and headers (items 52 and 53).
-12. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
+1. **Phase 6's rest.**
+   - **37b:** the asm's stage 1 against GCC (GCC takes 19 % fewer cycles on AVX2 and 28 % fewer on the
+     SSE path, from 4 KiB): the shared `vperm2i128` in UTF-8's shifts, the spilled general registers,
+     `x & (x - 1)` without BMI1. Then each language's deviation explained in PARITY, the NEON
+     stage 1 under QEMU, and the docs (the benchmark document, and `SIMDJSON_SIMD_INVENTORY.md`,
+     whose NVOL column still says that nothing covers stage 1).
+   - **38:** simdjson end to end with NVOL's kernels, its tests and its corpus.
+2. **Phases 7 and 8.** 39 (`PrefilterState` in u32), 40 (reverse `memmem`), 41 (`FinderBuilder`
+   options, Teddy `LeftmostLongest`), 42 (Shift-Or), 43 (wasm32); 44 (a faster `count` in C,
+   `memmem_init`), 45 (AVX-512, correctness only, under Intel SDE).
+3. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
+4. **Phase 9.** 46 (IR type checker, tests of the passes, aliasing, page boundaries, Rust's
+   primitives), 47 (atomics in the C and Odin dispatch, Rust `no_std`), 48 (the glue inside the
+   IR), 49 (zero-copy Python), 50 (CI), 51 (formal verification). The phase is regenerated when it
+   starts.
+5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
+   current `main`, is no longer blocked.
+6. **Phase O's open kernels:** O5 (transposition), O6 (real FFT), O7 (f64 sin/cos), O8
+   (f32 <-> Q15), and O9-O13 (audio and fluid), whose design the maintainer approves before they
+   are written.
+7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
+8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
+9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
     kept in the maintainer's notes, not in this repository, apart from the cryptography
     references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
-13. **Back to what is still under its reference**, after every objective: cryptography's gaps
-    (item 55) and any other kernel left slower than its bar.
-14. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+10. **Back to what is still under its reference**, after every objective: item 55 (cryptography,
+    and 55 (g2): the asm of `conv13_q15` and the 1024-point f32 FFT in Rust and Odin) and any
+    other kernel left slower than its bar.
+11. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
     cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
     the vectorised ChaCha20, and the rest), in the docs next to each kernel.
 
-Blocked by hardware or third parties, unchanged: item 25 and 2.12 (native Linux, AMD, real
-ARM), 2.1b (reporting to Odin).
+Waiting for a decision of the maintainer: what the wrappers return when `first_non_ascii` finds
+nothing (item 29).
+
+Blocked by hardware or third parties: item 25 and 2.12 (native Linux, AMD, real ARM), 2.1b
+(reporting to Odin).
 
 ### Done: phases 0-3 up to item 16
 
@@ -1556,7 +1565,7 @@ rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
   and it closes only with no debts;
 - phase 9 is regenerated when it starts, and will likely gain items.
 
-### Where it stands (2026-12-22)
+### Where it stands (2026-12-23)
 
 - **Phase C** is closed and on `main` (2026-12-23).
 - **Phase 6** is at 37b, with everything done so far on `main` (2026-12-23).
@@ -1576,7 +1585,7 @@ grepper's rule: every SIMD step it needs is an NVOL kernel, written and tested h
 | G3 | F2 and `--json`'s text check | UTF-8 validation | done (36), on `main` since the merge of 2026-12-23 |
 | G4 | F6: PCRE2's features on grepper's own engine (decision D1: nothing external) | whatever SIMD steps the ported features need (look-around, backreferences) | unknown until the features are ported; each one asked here when it appears |
 | ~~G5~~ | P0: whole-file scans of a mapped file pay its page faults | none | **closed 2026-11-25, no kernel:** grepper already scans a mapped file as fast as rg or faster; `PrefetchVirtualMemory` cost +12 % on Windows and `posix_madvise` changed nothing on Linux (grepper's PARITY, P0) |
-| G6 | all of the above | the submodule moved from `0b25227` to the `main` that holds the merged phase 6 | after the merge |
+| G6 | all of the above | the submodule moved from `0b25227` to the `main` that holds the merged phase 6 | unblocked 2026-12-23, not done |
 
 ### After the work list: NVOL in place of other projects' SIMD
 
@@ -1603,17 +1612,17 @@ arithmetic) are the first step of that group.
 | 1.1c | P2 | **Shift-Or (`arch/all/shiftor.rs`)** | The selector in memchr 2.8.3's `memmem/searcher.rs` does not use it, so it is not needed for parity. Only if it is to be offered as a standalone algorithm. |
 | 1.1d | P2 | **`FinderBuilder` with a custom *ranker* and `PrefilterConfig::None`** | memchr allows changing the rarity table and disabling the Two-Way prefilter. NVOL always uses the default table and the prefilter enabled, which is what `regex-automata` does (`Finder::new`). |
 | 1.1e | P2 | **Documented edge differences in `memmem`** | (a) `PrefilterState` uses `usize` instead of a saturated `u32`: it only differs with more than 4 GiB skipped in one call (item 39). (b) and (c) are closed with no action (see Done). |
-| 1.2a | P2 | **Teddy `find_iter` over ~64 B haystacks** | With few bytes, the remainders of < 16 + m - 1 bytes fall to the slow path (`nvol_teddy_slow`, direct search) instead of aho-corasick's multi-pattern Rabin-Karp. It gives the same result; in `tedbench` it swung between −6 % and +27 % between runs (the +27.1 % is in `2026-11-18-teddy-i5-7400-windows.md`; the −6 % run was not saved in any report). Measure the slow path separately and, if needed, port the 64-bucket RK. |
+| ~~1.2a~~ | — | ~~**Teddy `find_iter` over ~64 B haystacks**~~ (closed 2026-11-22, item 27) | |
 | 1.2b | P2 | **Teddy `MatchKind::LeftmostLongest`** | Only LeftmostFirst exists, which is what `regex-automata` uses. LeftmostLongest changes the order of the patterns (by length) at construction. |
 | 1.2c | P2 | ~~**Fat Teddy with a 1-byte mask: unreachable**~~ **(left in place by decision, 2026-11-22)** | Fat requires > 32 patterns, and mask 1 with > 16 patterns is rejected, the same as in aho-corasick: `nvol_teddy_fat_avx2_1` is generated but never chosen. The maintainer's decision: it stays in the tree, unused, listed in [archive/](../archive/README.md) as code kept in place (implementations are archived, not deleted: CONTRIBUTING). Removing it was measured first: `.text` 189808 → 185392 bytes (−4416), Teddy and memmem rows within noise. Allowing mask 1 with Fat for 17-64 one-byte patterns is not taken: build would return a searcher where aho-corasick returns none, which breaks a stated parity point. |
-| 1.5 | P1 | **`first_non_ascii` without a benchmark against `bstr`** | It is tested but not measured; add `bstr = "=1.13.0"` to the harness. Also, bstr returns `len` when there are no non-ASCII bytes and NVOL returns `NONE`: documented; decide whether each language's wrapper should imitate bstr. |
-| 1.6 | P1 | **Byte-by-byte fallback below 16 bytes** | memchr uses SWAR (one `usize` at a time) in `arch/all/memchr.rs`. The 16 B benchmarks already put us on par or better, but 1-15 B still needs measuring, and SWAR needs porting for platforms without SIMD. |
+| ~~1.5~~ | — | ~~**`first_non_ascii` without a benchmark against `bstr`**~~ (measured and closed 2026-11-22, item 29) | Left: what each language's wrapper returns when there is no non-ASCII byte, the maintainer's decision. |
+| ~~1.6~~ | — | ~~**Byte-by-byte fallback below 16 bytes**~~ (closed 2026-11-22 with the SWAR kernel, item 28) | |
 | 1.7a | P1 | **NEON: performance unmeasured on real hardware** | Result parity is tested on aarch64 under QEMU (`harness/run-aarch64.sh`), but QEMU cannot measure speed. `bench`, `membench` and `tedbench` still need to run on an ARM64 machine (Apple M*, Graviton, Raspberry Pi 5, Windows on ARM). |
 | 1.7b | P2 | **wasm32 simd128** | memchr and aho-corasick do not use it on native ripgrep's path; it does exist in memchr (`arch/wasm32`). Add it as an ISA if grepper is wanted in WASM. |
 | 1.8 | P2 | **AVX-512 / AVX10** | memchr does not use it; it would be "better than ripgrep". It requires 64-bit masks (today `MASK` is u32). |
 | 1.9 | P2 | **An even faster `count`** | Tested (item 15): two accumulators in the kernel lower the asm (140 → 131 cycles at 4 KiB AVX2) and Clang (136 → 123), but make GCC worse (SSE2: 264 → 307 cycles), so it was discarded. The asm reassociates the subtractions in pairs in the lowering, like GCC. It remains to see how to give the C the same without losing with GCC (item 44). |
-| 1.13 | P1 | **ugrep: UTF-8 validation** | The only part of ugrep's SIMD that NVOL does not cover ([inventory](UGREP_SIMD_INVENTORY.md)): `isutf8` (ASCII path + sequence validation). `first_non_ascii` covers the ASCII path; a validation kernel is missing (e.g. Keiser-Lemire's, nibble tables as in `byteset`). AVX-512BW stays out until there is hardware (1.8). |
-| 1.17 | P1 | **simdjson: block-to-mask kernels (phase 6, items 33-38)** | No simdjson routine has an equivalent in NVOL ([inventory](SIMDJSON_SIMD_INVENTORY.md)): all of them turn 64 B blocks (with guaranteed padding) into 64-bit masks. Missing: a per-block membership mask (one `pshufb` when possible, Muła otherwise), equality masks for several bytes, UTF-8 validation (1.13) and 8 digits to integer (`prefix_xor` is done: 34). The first two and `prefix_xor` cover stage 1. |
+| ~~1.13~~ | — | ~~**ugrep: UTF-8 validation**~~ (the kernel is `nvol_utf8_valid`, item 36, on `main` since 2026-12-23) | AVX-512BW stays out until there is hardware (1.8). |
+| 1.17 | P1 | **simdjson (phase 6, items 33-38)** | The kernels are on `main` since 2026-12-23: stage 1, UTF-8 validation, eight digits, the string copy. Left: 37b's open items and the end-to-end measurement (38). |
 | 1.11 | P2 | **`memmem_init` can be 2× faster** | Inlined by LTO, building a 40 B Finder took 114 ns in one binary and 301 ns in another; now it is `noinline` and takes ~230 ns (memchr: ~240-255 ns). See what LLVM did in the 114 ns case (did it vectorize the rarity scan or the byteset?) and bring it into the IR. |
 
 ## 2. Generator (IR, interpreter, backends)
