@@ -26,6 +26,8 @@ clone BLAKE3         1.8.8          https://github.com/BLAKE3-team/BLAKE3.git   
 # BLAKE2's reference and SSE code (oracle-diff.sh compiles sse/ itself): no release tag since
 # 20190724, so master at its last commit
 clone BLAKE2         master         https://github.com/BLAKE2/BLAKE2.git         ed1974ea83433eba7b2d95c5dcd9ac33cb847913
+# BearSSL's bitsliced AES (bench-fallback.sh): master at its last commit
+clone BearSSL        master         https://www.bearssl.org/git/BearSSL          7bea48e5e850ab4cafbe68d3765cdaba13a86d6f
 
 if [ ! -f "$W/libsodium/src/libsodium/.libs/libsodium.a" ]; then
   (cd "$W/libsodium" && ./configure --disable-shared --enable-static CFLAGS="-O3 -march=native" \

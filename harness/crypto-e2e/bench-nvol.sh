@@ -17,4 +17,4 @@ nasm -f elf64 "$G/nasm/nvol_x86_64_sysv.asm" -o "$W/nvol-nasm.o"
 gcc -O2 -march=native -DNVOL_LIB='"nvol-asm"' -o "$W/bench-nvol-asm" "$HERE/bench.c" -I"$G/nasm" "$G/nasm/nvol.c" \
   "$W/nvol-nasm.o" "${REFS[@]}"
 "$W/bench-nvol-c" "${1:-}"
-"$W/bench-nvol-asm" "${1:-}" | grep -v "^#\|^op" | grep nvol-asm
+NVOL_ONLY=1 "$W/bench-nvol-asm" "${1:-}" | grep -v "^#\|^op"

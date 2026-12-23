@@ -1,14 +1,22 @@
 // Phase C (docs/CRYPTO_SIMD_INVENTORY.md): single-buffer throughput of libsodium, intel-ipsec-mb
-// and BLAKE3 on this machine, built by setup.sh. Each row is the best of 15 runs; a run repeats
-// the operation until 20 ms have passed. Columns: op, library, size, MB/s (10^6 bytes per
-// second), cycles per byte at the TSC rate. ipsec-mb rows for CTR, ChaCha20 and Poly1305 go
-// through the job API (one submit and flush per call: it has no direct API for them).
+// and BLAKE3 on this machine, built by setup.sh. Each row is the best of 15 batches; a batch
+// repeats the operation, with no clock read inside, a number of times found first to take 5 ms.
+// Columns: op, library, size, MB/s (10^6 bytes per second, of the wall clock), cycles per byte.
+// The cycles are the core's own, in user mode (perf_event_open: they do not depend on the
+// frequency, and the kernel's are left out), or the TSC's where the kernel gives no counter: the
+// comment lines say which. INSNS=1 in the environment counts instructions instead. Until 2026-12-23 every call was timed on its own (about 25 ns of
+// clock_gettime in each) and the cycles were the TSC's: older 64-byte rows read higher.
+// ipsec-mb rows for CTR, ChaCha20 and Poly1305 go through the job API (one submit and flush per
+// call: it has no direct API for them).
 #define _GNU_SOURCE
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
+#include <linux/perf_event.h>
+#include <sys/syscall.h>
 #include <x86intrin.h>
 #include <sodium.h>
 #include <intel-ipsec-mb.h>
@@ -24,16 +32,42 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 
 typedef void (*op_fn)(void);
 
+// the core's user-mode cycles; -1 when the kernel gives no counter
+static int perf_fd = -1;
+static void perf_open(void) {
+    struct perf_event_attr a;
+    memset(&a, 0, sizeof a);
+    a.type = PERF_TYPE_HARDWARE; a.size = sizeof a; a.config = getenv("INSNS") ? PERF_COUNT_HW_INSTRUCTIONS : PERF_COUNT_HW_CPU_CYCLES;
+    a.exclude_kernel = 1; a.exclude_hv = 1;
+    perf_fd = (int)syscall(SYS_perf_event_open, &a, 0, -1, -1, 0);
+}
+static uint64_t cycles(void) {
+    uint64_t v;
+    if (perf_fd >= 0 && read(perf_fd, &v, 8) == 8) return v;
+    return __rdtsc();
+}
+
 static void row(const char *op, const char *lib, op_fn f) {
-    double best = 1e30;
+    double best = 1e30, bestc = 1e30;
+    long n = 1;
     f();
-    for (int r = 0; r < 15; r++) {
-        long n = 0; double t0 = now(), t;
-        do { f(); n++; t = now(); } while (t - t0 < 0.02);
-        double per = (t - t0) / n;
-        if (per < best) best = per;
+    for (;;) {                      // the calls that take 5 ms
+        double t0 = now();
+        for (long i = 0; i < n; i++) f();
+        double t = now() - t0;
+        if (t >= 0.005) break;
+        n = t < 0.0005 ? n * 8 : (long)(n * 0.0055 / t) + 1;
     }
-    printf("%-22s %-10s %8zu %9.1f %7.3f\n", op, lib, len, len / best / 1e6, best * tsc_ghz * 1e9 / len);
+    for (int r = 0; r < 15; r++) {
+        double t0 = now();
+        uint64_t c0 = cycles();
+        for (long i = 0; i < n; i++) f();
+        uint64_t c1 = cycles();
+        double t = (now() - t0) / n, c = (double)(c1 - c0) / n;
+        if (t < best) best = t;
+        if (c < bestc) bestc = c;
+    }
+    printf("%-22s %-10s %8zu %9.1f %7.3f\n", op, lib, len, len / best / 1e6, bestc / len);
     fflush(stdout);
 }
 
@@ -100,24 +134,22 @@ int blake2s(void *out, size_t outlen, const void *in, size_t inlen, const void *
 static void r_blake2s(void) { blake2s(tag, 32, src, len, NULL, 0); }
 #endif
 
-// ---- NVOL (bench-nvol.sh: -DNVOL_LIB="nvol-c" with the generated C, or "nvol-asm" with NVOL's
-// assembly and its C glue; bench-langs.sh: -DNVOL_PROTOS with every language's ChaCha20 and
-// XChaCha20, Poly1305 and the two AEADs' encrypt, exported as C symbols)
+// BearSSL's bitsliced constant-time AES (bench-fallback.sh): the reference of NVOL's fallback
+#ifdef BEARSSL_REF
+#include "bearssl_block.h"
+static br_aes_ct64_ctr_keys br128, br256;
+static void bs_ctr128(void) { memcpy(dst, src, len); br_aes_ct64_ctr_run(&br128, nonce, 0, dst, len); }
+static void bs_ctr256(void) { memcpy(dst, src, len); br_aes_ct64_ctr_run(&br256, nonce, 0, dst, len); }
+#endif
+
+// ---- NVOL (-DNVOL_LIB="name"): the generated C ("nvol-c"), NVOL's assembly and its C glue
+// ("nvol-asm") from bench-nvol.sh, and every language from bench-langs.sh, whose shims
+// (langs/gen_exports.py) export the C API. NVOL_ONLY=1 in the environment leaves the references out.
 #ifdef NVOL_LIB
-#ifdef NVOL_PROTOS
-size_t nvol_chacha20_ietf_xor(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key,
-                              const uint8_t *nonce, uint32_t counter);
-size_t nvol_xchacha20_xor(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key,
-                          const uint8_t *nonce, uint64_t counter);
-size_t nvol_poly1305(uint8_t *out, const uint8_t *msg, size_t len, const uint8_t *key);
-size_t nvol_chacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen,
-                                           const uint8_t *ad, size_t adlen, const uint8_t *nonce,
-                                           const uint8_t *key);
-size_t nvol_xchacha20_poly1305_ietf_encrypt(uint8_t *c, uint8_t *tag, const uint8_t *m, size_t mlen,
-                                            const uint8_t *ad, size_t adlen, const uint8_t *nonce,
-                                            const uint8_t *key);
-#else
 #include "nvol.h"
+#ifdef NVOL_TESTING
+void nvol_test_set_avx2(int v);      // the test hook: in nvol.c, not in the header
+#endif
 static void n_chacha12(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0, 12); }
 static void n_chacha8(void) { nvol_chacha_ietf_xor(dst, src, len, key, nonce, 0, 8); }
 // phase C's later families (C3b-C9b); the AES states made once in main
@@ -137,7 +169,6 @@ static void n_aegis256(void) { nvol_aegis256_encrypt(dst, tag, 16, src, len, NUL
 static void n_blake3(void) { nvol_blake3_init(st_b3); nvol_blake3_update(st_b3, src, len); nvol_blake3_finalize(st_b3, tag, 32); }
 static void n_blake2b(void) { nvol_blake2b_init(st_b2, 32, NULL, 0); nvol_blake2b_update(st_b2, src, len); nvol_blake2b_final(st_b2, tag); }
 static void n_blake2s(void) { nvol_blake2s_init(st_b2, 32, NULL, 0); nvol_blake2s_update(st_b2, src, len); nvol_blake2s_final(st_b2, tag); }
-#endif
 static void n_chacha20(void) { nvol_chacha20_ietf_xor(dst, src, len, key, nonce, 0); }
 static void n_xchacha20(void) { nvol_xchacha20_xor(dst, src, len, key, nonce, 0); }
 static void n_poly1305(void) { nvol_poly1305(tag, src, len, key); }
@@ -148,6 +179,7 @@ static void n_xchachapoly(void) { nvol_xchacha20_poly1305_ietf_encrypt(dst, tag,
 int main(int argc, char **argv) {
     if (sodium_init() < 0) return 1;
     { double t0 = now(); uint64_t c0 = __rdtsc(); while (now() - t0 < 0.2) {} tsc_ghz = (__rdtsc() - c0) / (now() - t0) / 1e9; }
+    perf_open();
     mgr = alloc_mb_mgr(0);
     IMB_ARCH arch;
     init_mb_mgr_auto(mgr, &arch);
@@ -155,7 +187,13 @@ int main(int argc, char **argv) {
     printf("# TSC %.3f GHz; ipsec-mb arch %d (%s), %s; libsodium %s; BLAKE3 %s\n", tsc_ghz, (int)arch,
            arch < 5 ? an[arch] : "?", imb_get_version_str(), sodium_version_string(), blake3_version());
     printf("# aes256gcm available in libsodium: %d\n", crypto_aead_aes256gcm_is_available());
+    printf("# cycles: %s\n", perf_fd < 0 ? "TSC" : getenv("INSNS") ? "INSTRUCTIONS (INSNS=1), user mode" : "core, user mode (perf_event_open)");
     printf("%-22s %-10s %8s %9s %7s\n", "op", "lib", "bytes", "MB/s", "cyc/B");
+#if defined(NVOL_LIB) && defined(NVOL_TESTING)
+    // NVOL_PATH: nvol_test_set_avx2's argument (3: no AES-NI, the bitsliced fallback)
+    if (getenv("NVOL_PATH")) nvol_test_set_avx2(atoi(getenv("NVOL_PATH")));
+#endif
+    int refs = !getenv("NVOL_ONLY");
     for (int i = 0; i < 32; i++) key[i] = i * 7 + 1;
     for (int i = 0; i < 24; i++) nonce[i] = i * 3 + 2;
     crypto_aead_aes256gcm_beforenm(&gcm_st, key);
@@ -163,7 +201,7 @@ int main(int argc, char **argv) {
     IMB_AES256_GCM_PRE(mgr, key, &gk256);
     IMB_AES_KEYEXP_128(mgr, key, ek128, dk128);
     IMB_AES_KEYEXP_256(mgr, key, ek256, dk256);
-#if defined(NVOL_LIB) && !defined(NVOL_PROTOS)
+#ifdef NVOL_LIB
     {   /* XTS takes two keys: key 1 the bench key, key 2 its bytes reversed (they must differ) */
         uint8_t k2[64];
         for (int i = 0; i < 32; i++) { k2[i] = key[i]; k2[32 + i] = key[31 - i]; }
@@ -177,6 +215,10 @@ int main(int argc, char **argv) {
         }
     }
 #endif
+#ifdef BEARSSL_REF
+    br_aes_ct64_ctr_init(&br128, key, 16);
+    br_aes_ct64_ctr_init(&br256, key, 32);
+#endif
     size_t sizes[] = {64, 1024, 16384, 1 << 20};
     src = aligned_alloc(64, 1 << 20); dst = aligned_alloc(64, (1 << 20) + 64);
     for (size_t i = 0; i < (1 << 20); i++) src[i] = (uint8_t)(i * 131 + 7);
@@ -184,45 +226,48 @@ int main(int argc, char **argv) {
     for (int s = 0; s < 4; s++) {
         len = sizes[s];
 #define ROW(op, lib, f) if (!*only || strstr(op, only)) row(op, lib, f)
-        ROW("chacha20", "libsodium", s_chacha20);
-        ROW("chacha20", "ipsec-mb", i_chacha20);
-        ROW("xchacha20", "libsodium", s_xchacha20);
+#define REF(op, lib, f) if (refs && (!*only || strstr(op, only))) row(op, lib, f)
+        REF("chacha20", "libsodium", s_chacha20);
+        REF("chacha20", "ipsec-mb", i_chacha20);
+        REF("xchacha20", "libsodium", s_xchacha20);
 #ifdef NVOL_LIB
         ROW("chacha20", NVOL_LIB, n_chacha20);
         ROW("xchacha20", NVOL_LIB, n_xchacha20);
-#ifndef NVOL_PROTOS
         ROW("chacha12", NVOL_LIB, n_chacha12);
         ROW("chacha8", NVOL_LIB, n_chacha8);
 #endif
-#endif
-        ROW("poly1305", "libsodium", s_poly1305);
-        ROW("poly1305", "ipsec-mb", i_poly1305);
+        REF("poly1305", "libsodium", s_poly1305);
+        REF("poly1305", "ipsec-mb", i_poly1305);
 #ifdef NVOL_LIB
         ROW("poly1305", NVOL_LIB, n_poly1305);
 #endif
-        ROW("chacha20-poly1305", "libsodium", s_chachapoly);
-        ROW("chacha20-poly1305", "ipsec-mb", i_chachapoly);
-        ROW("xchacha20-poly1305", "libsodium", s_xchachapoly);
+        REF("chacha20-poly1305", "libsodium", s_chachapoly);
+        REF("chacha20-poly1305", "ipsec-mb", i_chachapoly);
+        REF("xchacha20-poly1305", "libsodium", s_xchachapoly);
 #ifdef NVOL_LIB
         ROW("chacha20-poly1305", NVOL_LIB, n_chachapoly);
         ROW("xchacha20-poly1305", NVOL_LIB, n_xchachapoly);
 #endif
-        ROW("aes128-ctr", "ipsec-mb", i_ctr128);
-        ROW("aes256-ctr", "ipsec-mb", i_ctr256);
-        ROW("aes128-gcm", "ipsec-mb", i_gcm128);
-        ROW("aes256-gcm", "libsodium", s_gcm256);
-        ROW("aes256-gcm", "ipsec-mb", i_gcm256);
-        ROW("aegis128l", "libsodium", s_aegis128l);
-        ROW("aegis256", "libsodium", s_aegis256);
-        ROW("blake3", "BLAKE3", b_blake3);
-        ROW("blake2b (context)", "libsodium", s_blake2b);
-        ROW("salsa20", "libsodium", s_salsa20);
-        ROW("xsalsa20", "libsodium", s_xsalsa20);
-        ROW("secretbox", "libsodium", s_secretbox);
-#ifdef BLAKE2_REF
-        ROW("blake2s", "BLAKE2-sse", r_blake2s);
+        REF("aes128-ctr", "ipsec-mb", i_ctr128);
+        REF("aes256-ctr", "ipsec-mb", i_ctr256);
+        REF("aes128-gcm", "ipsec-mb", i_gcm128);
+        REF("aes256-gcm", "libsodium", s_gcm256);
+        REF("aes256-gcm", "ipsec-mb", i_gcm256);
+        REF("aegis128l", "libsodium", s_aegis128l);
+        REF("aegis256", "libsodium", s_aegis256);
+        REF("blake3", "BLAKE3", b_blake3);
+        REF("blake2b (context)", "libsodium", s_blake2b);
+        REF("salsa20", "libsodium", s_salsa20);
+        REF("xsalsa20", "libsodium", s_xsalsa20);
+        REF("secretbox", "libsodium", s_secretbox);
+#ifdef BEARSSL_REF
+        REF("aes128-ctr", "BearSSL", bs_ctr128);
+        REF("aes256-ctr", "BearSSL", bs_ctr256);
 #endif
-#if defined(NVOL_LIB) && !defined(NVOL_PROTOS)
+#ifdef BLAKE2_REF
+        REF("blake2s", "BLAKE2-sse", r_blake2s);
+#endif
+#ifdef NVOL_LIB
         ROW("salsa20", NVOL_LIB, n_salsa20);
         ROW("xsalsa20", NVOL_LIB, n_xsalsa20);
         ROW("secretbox", NVOL_LIB, n_secretbox);
