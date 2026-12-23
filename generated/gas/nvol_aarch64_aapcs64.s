@@ -36679,257 +36679,230 @@ L.nvol_xchacha20_poly1305_ietf_verify:
 nvol_salsa_core_neon:
 L.nvol_salsa_core_neon:
 .cfi_startproc
-    stp x19, x20, [sp, #-320]!
-.cfi_def_cfa_offset 320
-.cfi_offset 19, -320
-.cfi_offset 20, -312
+    stp x19, x20, [sp, #-192]!
+.cfi_def_cfa_offset 192
+.cfi_offset 19, -192
+.cfi_offset 20, -184
     stp x21, x22, [sp, #16]
-.cfi_offset 21, -304
-.cfi_offset 22, -296
+.cfi_offset 21, -176
+.cfi_offset 22, -168
     stp x23, x24, [sp, #32]
-.cfi_offset 23, -288
-.cfi_offset 24, -280
-    stp x25, x26, [sp, #48]
-.cfi_offset 25, -272
-.cfi_offset 26, -264
-    stp x27, x28, [sp, #64]
-.cfi_offset 27, -256
-.cfi_offset 28, -248
-    str d8, [sp, #80]
-.cfi_offset 72, -240
-    str d9, [sp, #88]
-.cfi_offset 73, -232
-    str d10, [sp, #96]
-.cfi_offset 74, -224
-    str d11, [sp, #104]
-.cfi_offset 75, -216
-    str d12, [sp, #112]
-.cfi_offset 76, -208
-    str d13, [sp, #120]
-.cfi_offset 77, -200
-    str d14, [sp, #128]
-.cfi_offset 78, -192
-    str d15, [sp, #136]
-.cfi_offset 79, -184
+.cfi_offset 23, -160
+.cfi_offset 24, -152
+    str x25, [sp, #48]
+.cfi_offset 25, -144
+    str d8, [sp, #64]
+.cfi_offset 72, -128
+    str d9, [sp, #72]
+.cfi_offset 73, -120
+    str d10, [sp, #80]
+.cfi_offset 74, -112
+    str d11, [sp, #88]
+.cfi_offset 75, -104
+    str d12, [sp, #96]
+.cfi_offset 76, -96
+    str d13, [sp, #104]
+.cfi_offset 77, -88
+    str d14, [sp, #112]
+.cfi_offset 78, -80
+    str d15, [sp, #120]
+.cfi_offset 79, -72
     mov w6, w6
-    ldr w16, [x3]
-    str x16, [sp, #144]
-    ldr w16, [x3, #4]
-    str x16, [sp, #160]
-    ldr w16, [x3, #8]
-    str x16, [sp, #176]
+    ldr w9, [x3]
+    ldr w10, [x3, #4]
+    ldr w11, [x3, #8]
     ldr w12, [x3, #12]
-    ldr w16, [x3, #16]
-    str x16, [sp, #192]
-    ldr w16, [x3, #20]
-    str x16, [sp, #208]
-    ldr w16, [x3, #24]
-    str x16, [sp, #224]
-    ldr w16, [x3, #28]
-    str x16, [sp, #240]
+    ldr w13, [x3, #16]
+    ldr w14, [x3, #20]
+    ldr w15, [x3, #24]
+    ldr w3, [x3, #28]
     and x7, x5, #4294967295
     lsr x5, x5, #32
     movz w8, #0
-    movz w17, #0
-    and x19, x6, #255
-    and x20, x6, #512
-    cbz x20, .Lnvol_salsa_core_neon.L2
+    movz w16, #0
+    and x17, x6, #255
+    and x19, x6, #512
+    cbz x19, .Lnvol_salsa_core_neon.L2
     ldr w8, [x4]
-    ldr w17, [x4, #4]
+    ldr w16, [x4, #4]
 .Lnvol_salsa_core_neon.L2:
     and x6, x6, #1024
     cbz x6, .Lnvol_salsa_core_neon.L4
     ldr w6, [x4]
     ldr w8, [x4, #4]
-    ldr w17, [x4, #8]
-    ldr w20, [x4, #12]
-    movz w21, #30821
-    movk w21, #24944, lsl #16
-    ldr x9, [sp, #144]
-    ldr x10, [sp, #160]
-    ldr x11, [sp, #176]
-    movz w22, #25710
-    movk w22, #13088, lsl #16
-    movz w23, #11570
-    movk w23, #31074, lsl #16
-    ldr x13, [sp, #192]
-    ldr x14, [sp, #208]
-    ldr x15, [sp, #224]
-    mov x3, x16
-    movz w24, #25972
-    movk w24, #27424, lsl #16
-    movz w25, #0
-    cmp x25, #20
+    ldr w16, [x4, #8]
+    ldr w19, [x4, #12]
+    movz w20, #30821
+    movk w20, #24944, lsl #16
+    movz w21, #25710
+    movk w21, #13088, lsl #16
+    movz w22, #11570
+    movk w22, #31074, lsl #16
+    movz w23, #25972
+    movk w23, #27424, lsl #16
+    movz w24, #0
+    cmp x24, #20
     b.hs .Lnvol_salsa_core_neon.L7
     nop
-    nop
 .Lnvol_salsa_core_neon.L6:
-    add w26, w21, w14
-    ror w26, w26, #25
-    eor x12, x12, x26
-    add w26, w12, w21
-    ror w26, w26, #23
-    eor x17, x17, x26
-    add w26, w17, w12
-    ror w26, w26, #19
-    eor x14, x14, x26
-    add w26, w14, w17
-    ror w26, w26, #14
-    eor x21, x21, x26
-    add w26, w22, w9
-    ror w26, w26, #25
-    eor x20, x20, x26
-    add w26, w20, w22
-    ror w26, w26, #23
-    eor x15, x15, x26
-    add w26, w15, w20
-    ror w26, w26, #19
-    eor x9, x9, x26
-    add w26, w9, w15
-    ror w26, w26, #14
-    eor x22, x22, x26
-    add w26, w23, w6
-    ror w26, w26, #25
-    eor x3, x3, x26
-    add w26, w3, w23
-    ror w26, w26, #23
-    eor x10, x10, x26
-    add w26, w10, w3
-    ror w26, w26, #19
-    eor x6, x6, x26
-    add w26, w6, w10
-    ror w26, w26, #14
-    eor x23, x23, x26
-    add w26, w24, w13
-    ror w26, w26, #25
-    eor x11, x11, x26
-    add w26, w11, w24
-    ror w26, w26, #23
-    eor x8, x8, x26
-    add w26, w8, w11
-    ror w26, w26, #19
-    eor x13, x13, x26
-    add w26, w13, w8
-    ror w26, w26, #14
-    eor x24, x24, x26
-    add w26, w21, w11
-    ror w26, w26, #25
-    eor x9, x9, x26
-    add w26, w9, w21
-    ror w26, w26, #23
-    eor x10, x10, x26
-    add w26, w10, w9
-    ror w26, w26, #19
-    eor x11, x11, x26
-    add w26, w11, w10
-    ror w26, w26, #14
-    eor x21, x21, x26
-    add w26, w22, w12
-    ror w26, w26, #25
-    eor x6, x6, x26
-    add w26, w6, w22
-    ror w26, w26, #23
-    eor x8, x8, x26
-    add w26, w8, w6
-    ror w26, w26, #19
-    eor x12, x12, x26
-    add w26, w12, w8
-    ror w26, w26, #14
-    eor x22, x22, x26
-    add w26, w23, w20
-    ror w26, w26, #25
-    eor x13, x13, x26
-    add w26, w13, w23
-    ror w26, w26, #23
-    eor x17, x17, x26
-    add w26, w17, w13
-    ror w26, w26, #19
-    eor x20, x20, x26
-    add w26, w20, w17
-    ror w26, w26, #14
-    eor x23, x23, x26
-    add w26, w24, w3
-    ror w26, w26, #25
-    eor x14, x14, x26
-    add w26, w14, w24
-    ror w26, w26, #23
-    eor x15, x15, x26
-    add w26, w15, w14
-    ror w26, w26, #19
-    eor x3, x3, x26
-    add w26, w3, w15
-    ror w26, w26, #14
-    eor x24, x24, x26
-    add x25, x25, #2
-    cmp x25, #20
+    add w25, w20, w14
+    ror w25, w25, #25
+    eor x12, x12, x25
+    add w25, w12, w20
+    ror w25, w25, #23
+    eor x16, x16, x25
+    add w25, w16, w12
+    ror w25, w25, #19
+    eor x14, x14, x25
+    add w25, w14, w16
+    ror w25, w25, #14
+    eor x20, x20, x25
+    add w25, w21, w9
+    ror w25, w25, #25
+    eor x19, x19, x25
+    add w25, w19, w21
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w19
+    ror w25, w25, #19
+    eor x9, x9, x25
+    add w25, w9, w15
+    ror w25, w25, #14
+    eor x21, x21, x25
+    add w25, w22, w6
+    ror w25, w25, #25
+    eor x3, x3, x25
+    add w25, w3, w22
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w3
+    ror w25, w25, #19
+    eor x6, x6, x25
+    add w25, w6, w10
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w13
+    ror w25, w25, #25
+    eor x11, x11, x25
+    add w25, w11, w23
+    ror w25, w25, #23
+    eor x8, x8, x25
+    add w25, w8, w11
+    ror w25, w25, #19
+    eor x13, x13, x25
+    add w25, w13, w8
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add w25, w20, w11
+    ror w25, w25, #25
+    eor x9, x9, x25
+    add w25, w9, w20
+    ror w25, w25, #23
+    eor x10, x10, x25
+    add w25, w10, w9
+    ror w25, w25, #19
+    eor x11, x11, x25
+    add w25, w11, w10
+    ror w25, w25, #14
+    eor x20, x20, x25
+    add w25, w21, w12
+    ror w25, w25, #25
+    eor x6, x6, x25
+    add w25, w6, w21
+    ror w25, w25, #23
+    eor x8, x8, x25
+    add w25, w8, w6
+    ror w25, w25, #19
+    eor x12, x12, x25
+    add w25, w12, w8
+    ror w25, w25, #14
+    eor x21, x21, x25
+    add w25, w22, w19
+    ror w25, w25, #25
+    eor x13, x13, x25
+    add w25, w13, w22
+    ror w25, w25, #23
+    eor x16, x16, x25
+    add w25, w16, w13
+    ror w25, w25, #19
+    eor x19, x19, x25
+    add w25, w19, w16
+    ror w25, w25, #14
+    eor x22, x22, x25
+    add w25, w23, w3
+    ror w25, w25, #25
+    eor x14, x14, x25
+    add w25, w14, w23
+    ror w25, w25, #23
+    eor x15, x15, x25
+    add w25, w15, w14
+    ror w25, w25, #19
+    eor x3, x3, x25
+    add w25, w3, w15
+    ror w25, w25, #14
+    eor x23, x23, x25
+    add x24, x24, #2
+    cmp x24, #20
     b.lo .Lnvol_salsa_core_neon.L6
 .Lnvol_salsa_core_neon.L7:
-    str x21, [sp, #144]
-    str x22, [sp, #160]
-    str x23, [sp, #176]
-    mov x12, x24
-    str x6, [sp, #192]
-    str x8, [sp, #208]
-    str x17, [sp, #224]
-    str x20, [sp, #240]
+    mov x9, x20
+    mov x10, x21
+    mov x11, x22
+    mov x12, x23
+    mov x13, x6
+    mov x14, x8
+    mov x15, x16
+    mov x3, x19
     ldr w8, [x4, #16]
-    ldr w17, [x4, #20]
+    ldr w16, [x4, #20]
 .Lnvol_salsa_core_neon.L4:
     movz w4, #30821
     movk w4, #24944, lsl #16
     dup v31.4s, w4
-    str q31, [sp, #256]
-    ldr x16, [sp, #144]
-    dup v31.4s, w16
-    str q31, [sp, #272]
-    ldr x16, [sp, #160]
-    dup v31.4s, w16
-    str q31, [sp, #288]
-    ldr x16, [sp, #176]
-    dup v3.4s, w16
+    str q31, [sp, #128]
+    dup v31.4s, w9
+    str q31, [sp, #144]
+    dup v31.4s, w10
+    str q31, [sp, #160]
+    dup v3.4s, w11
     dup v4.4s, w12
     movz w4, #25710
     movk w4, #13088, lsl #16
     dup v5.4s, w4
     dup v6.4s, w8
-    dup v7.4s, w17
+    dup v7.4s, w16
     movz w4, #11570
     movk w4, #31074, lsl #16
     dup v16.4s, w4
-    ldr x16, [sp, #192]
-    dup v17.4s, w16
-    ldr x16, [sp, #208]
-    dup v18.4s, w16
-    ldr x16, [sp, #224]
-    dup v19.4s, w16
-    ldr x16, [sp, #240]
-    dup v20.4s, w16
+    dup v17.4s, w13
+    dup v18.4s, w14
+    dup v19.4s, w15
+    dup v20.4s, w3
     movz w4, #25972
     movk w4, #27424, lsl #16
     dup v21.4s, w4
     orr x4, xzr, #4294967296
     fmov d31, x4
-    str q31, [sp, #304]
+    str q31, [sp, #176]
     movz x4, #2
     movk x4, #3, lsl #32
-    ldr q31, [sp, #304]
+    ldr q31, [sp, #176]
     mov v31.d[1], x4
-    str q31, [sp, #304]
+    str q31, [sp, #176]
     cmp x2, #256
     b.lo .Lnvol_salsa_core_neon.L9
     orr w4, wzr, #4294967292
     cmp x7, x4
     b.hi .Lnvol_salsa_core_neon.L9
     nop
-    nop
 .Lnvol_salsa_core_neon.L8:
     dup v23.4s, w7
-    ldr q31, [sp, #304]
+    ldr q31, [sp, #176]
     add v23.4s, v23.4s, v31.4s
     dup v24.4s, w5
-    ldr q25, [sp, #256]
-    ldr q26, [sp, #272]
-    ldr q27, [sp, #288]
+    ldr q25, [sp, #128]
+    ldr q26, [sp, #144]
+    ldr q27, [sp, #160]
     mov v28.16b, v3.16b
     mov v29.16b, v4.16b
     mov v30.16b, v5.16b
@@ -36944,7 +36917,7 @@ L.nvol_salsa_core_neon:
     mov v22.16b, v20.16b
     mov v0.16b, v21.16b
     movz w4, #0
-    cmp x4, x19
+    cmp x4, x17
     b.hs .Lnvol_salsa_core_neon.L11
     nop
 .Lnvol_salsa_core_neon.L10:
@@ -37077,14 +37050,14 @@ L.nvol_salsa_core_neon:
     sri v2.4s, v1.4s, #14
     eor v0.16b, v0.16b, v2.16b
     add x4, x4, #2
-    cmp x4, x19
+    cmp x4, x17
     b.lo .Lnvol_salsa_core_neon.L10
 .Lnvol_salsa_core_neon.L11:
-    ldr q31, [sp, #256]
+    ldr q31, [sp, #128]
     add v1.4s, v25.4s, v31.4s
-    ldr q31, [sp, #272]
+    ldr q31, [sp, #144]
     add v2.4s, v26.4s, v31.4s
-    ldr q31, [sp, #288]
+    ldr q31, [sp, #160]
     add v25.4s, v27.4s, v31.4s
     add v26.4s, v28.4s, v3.4s
     zip1 v27.4s, v1.4s, v2.4s
@@ -37196,215 +37169,234 @@ L.nvol_salsa_core_neon:
     b.ls .Lnvol_salsa_core_neon.L8
 .Lnvol_salsa_core_neon.L14:
 .Lnvol_salsa_core_neon.L9:
+    movn w4, #0
+    fmov d0, x4
+    movn w4, #0
+    mov v0.d[1], x4
+    movz x4, #30821
+    movk x4, #24944, lsl #16
+    movk x4, #25710, lsl #32
+    movk x4, #13088, lsl #48
+    fmov d1, x4
+    movz x4, #11570
+    movk x4, #31074, lsl #16
+    movk x4, #25972, lsl #32
+    movk x4, #27424, lsl #48
+    mov v1.d[1], x4
+    dup v2.4s, w14
+    dup v3.4s, w9
+    zip1 v2.4s, v2.4s, v3.4s
+    dup v3.4s, w8
+    dup v4.4s, w13
+    zip1 v3.4s, v3.4s, v4.4s
+    zip1 v2.2d, v2.2d, v3.2d
     cmp x2, #64
     b.lo .Lnvol_salsa_core_neon.L16
     nop
-    nop
 .Lnvol_salsa_core_neon.L15:
-    movz w4, #30821
-    movk w4, #24944, lsl #16
-    ldr x6, [sp, #144]
-    ldr x20, [sp, #160]
-    ldr x21, [sp, #176]
-    mov x22, x12
-    movz w23, #25710
-    movk w23, #13088, lsl #16
-    mov x24, x8
-    mov x25, x17
-    mov x26, x7
-    mov x27, x5
-    movz w28, #11570
-    movk w28, #31074, lsl #16
-    ldr x13, [sp, #192]
-    ldr x14, [sp, #208]
-    ldr x15, [sp, #224]
-    ldr x3, [sp, #240]
-    movz w9, #25972
-    movk w9, #27424, lsl #16
-    movz w10, #0
-    cmp x10, x19
+    dup v3.4s, w12
+    dup v4.4s, w5
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w3
+    dup v5.4s, w11
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w7
+    dup v5.4s, w15
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w10
+    dup v6.4s, w16
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, x17
     b.hs .Lnvol_salsa_core_neon.L18
     nop
 .Lnvol_salsa_core_neon.L17:
-    add w11, w4, w14
-    ror w11, w11, #25
-    eor x22, x22, x11
-    add w11, w22, w4
-    ror w11, w11, #23
-    eor x26, x26, x11
-    add w11, w26, w22
-    ror w11, w11, #19
-    eor x14, x14, x11
-    add w11, w14, w26
-    ror w11, w11, #14
-    eor x4, x4, x11
-    add w11, w23, w6
-    ror w11, w11, #25
-    eor x27, x27, x11
-    add w11, w27, w23
-    ror w11, w11, #23
-    eor x15, x15, x11
-    add w11, w15, w27
-    ror w11, w11, #19
-    eor x6, x6, x11
-    add w11, w6, w15
-    ror w11, w11, #14
-    eor x23, x23, x11
-    add w11, w28, w24
-    ror w11, w11, #25
-    eor x3, x3, x11
-    add w11, w3, w28
-    ror w11, w11, #23
-    eor x20, x20, x11
-    add w11, w20, w3
-    ror w11, w11, #19
-    eor x24, x24, x11
-    add w11, w24, w20
-    ror w11, w11, #14
-    eor x28, x28, x11
-    add w11, w9, w13
-    ror w11, w11, #25
-    eor x21, x21, x11
-    add w11, w21, w9
-    ror w11, w11, #23
-    eor x25, x25, x11
-    add w11, w25, w21
-    ror w11, w11, #19
-    eor x13, x13, x11
-    add w11, w13, w25
-    ror w11, w11, #14
-    eor x9, x9, x11
-    add w11, w4, w21
-    ror w11, w11, #25
-    eor x6, x6, x11
-    add w11, w6, w4
-    ror w11, w11, #23
-    eor x20, x20, x11
-    add w11, w20, w6
-    ror w11, w11, #19
-    eor x21, x21, x11
-    add w11, w21, w20
-    ror w11, w11, #14
-    eor x4, x4, x11
-    add w11, w23, w22
-    ror w11, w11, #25
-    eor x24, x24, x11
-    add w11, w24, w23
-    ror w11, w11, #23
-    eor x25, x25, x11
-    add w11, w25, w24
-    ror w11, w11, #19
-    eor x22, x22, x11
-    add w11, w22, w25
-    ror w11, w11, #14
-    eor x23, x23, x11
-    add w11, w28, w27
-    ror w11, w11, #25
-    eor x13, x13, x11
-    add w11, w13, w28
-    ror w11, w11, #23
-    eor x26, x26, x11
-    add w11, w26, w13
-    ror w11, w11, #19
-    eor x27, x27, x11
-    add w11, w27, w26
-    ror w11, w11, #14
-    eor x28, x28, x11
-    add w11, w9, w3
-    ror w11, w11, #25
-    eor x14, x14, x11
-    add w11, w14, w9
-    ror w11, w11, #23
-    eor x15, x15, x11
-    add w11, w15, w14
-    ror w11, w11, #19
-    eor x3, x3, x11
-    add w11, w3, w15
-    ror w11, w11, #14
-    eor x9, x9, x11
-    add x10, x10, #2
-    cmp x10, x19
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x13, #1284
+    movk x13, #1798, lsl #16
+    movk x13, #2312, lsl #32
+    movk x13, #2826, lsl #48
+    fmov d17, x13
+    movz x13, #3340
+    movk x13, #3854, lsl #16
+    movk x13, #256, lsl #32
+    movk x13, #770, lsl #48
+    mov v17.d[1], x13
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x13, #3340
+    movk x13, #3854, lsl #16
+    movk x13, #256, lsl #32
+    movk x13, #770, lsl #48
+    fmov d18, x13
+    movz x13, #1284
+    movk x13, #1798, lsl #16
+    movk x13, #2312, lsl #32
+    movk x13, #2826, lsl #48
+    mov v18.d[1], x13
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x13, #2312
+    movk x13, #2826, lsl #16
+    movk x13, #3340, lsl #32
+    movk x13, #3854, lsl #48
+    fmov d18, x13
+    movz x13, #256
+    movk x13, #770, lsl #16
+    movk x13, #1284, lsl #32
+    movk x13, #1798, lsl #48
+    mov v18.d[1], x13
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x13, #1284
+    movk x13, #1798, lsl #16
+    movk x13, #2312, lsl #32
+    movk x13, #2826, lsl #48
+    fmov d17, x13
+    movz x13, #3340
+    movk x13, #3854, lsl #16
+    movk x13, #256, lsl #32
+    movk x13, #770, lsl #48
+    mov v17.d[1], x13
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x13, #3340
+    movk x13, #3854, lsl #16
+    movk x13, #256, lsl #32
+    movk x13, #770, lsl #48
+    fmov d18, x13
+    movz x13, #1284
+    movk x13, #1798, lsl #16
+    movk x13, #2312, lsl #32
+    movk x13, #2826, lsl #48
+    mov v18.d[1], x13
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x13, #2312
+    movk x13, #2826, lsl #16
+    movk x13, #3340, lsl #32
+    movk x13, #3854, lsl #48
+    fmov d18, x13
+    movz x13, #256
+    movk x13, #770, lsl #16
+    movk x13, #1284, lsl #32
+    movk x13, #1798, lsl #48
+    mov v18.d[1], x13
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, x17
     b.lo .Lnvol_salsa_core_neon.L17
 .Lnvol_salsa_core_neon.L18:
-    movz w10, #30821
-    movk w10, #24944, lsl #16
-    add w10, w4, w10
-    ldr x16, [sp, #144]
-    add w11, w6, w16
-    ldr x16, [sp, #160]
-    add w4, w20, w16
-    ldr x16, [sp, #176]
-    add w6, w21, w16
-    add w20, w22, w12
-    movz w21, #25710
-    movk w21, #13088, lsl #16
-    add w21, w23, w21
-    add w22, w24, w8
-    add w23, w25, w17
-    add w24, w26, w7
-    add w25, w27, w5
-    movz w26, #11570
-    movk w26, #31074, lsl #16
-    add w26, w28, w26
-    ldr x16, [sp, #192]
-    add w13, w13, w16
-    ldr x16, [sp, #208]
-    add w14, w14, w16
-    ldr x16, [sp, #224]
-    add w15, w15, w16
-    ldr x16, [sp, #240]
-    add w3, w3, w16
-    movz w27, #25972
-    movk w27, #27424, lsl #16
-    add w9, w9, w27
-    ldr w27, [x1]
-    eor x10, x27, x10
-    str w10, [x0]
-    ldr w10, [x1, #4]
-    eor x10, x10, x11
-    str w10, [x0, #4]
-    ldr w10, [x1, #8]
-    eor x10, x10, x4
-    str w10, [x0, #8]
-    ldr w10, [x1, #12]
-    eor x10, x10, x6
-    str w10, [x0, #12]
-    ldr w10, [x1, #16]
-    eor x10, x10, x20
-    str w10, [x0, #16]
-    ldr w10, [x1, #20]
-    eor x10, x10, x21
-    str w10, [x0, #20]
-    ldr w10, [x1, #24]
-    eor x10, x10, x22
-    str w10, [x0, #24]
-    ldr w10, [x1, #28]
-    eor x10, x10, x23
-    str w10, [x0, #28]
-    ldr w10, [x1, #32]
-    eor x10, x10, x24
-    str w10, [x0, #32]
-    ldr w10, [x1, #36]
-    eor x10, x10, x25
-    str w10, [x0, #36]
-    ldr w10, [x1, #40]
-    eor x10, x10, x26
-    str w10, [x0, #40]
-    ldr w10, [x1, #44]
-    eor x10, x10, x13
-    str w10, [x0, #44]
-    ldr w10, [x1, #48]
-    eor x10, x10, x14
-    str w10, [x0, #48]
-    ldr w10, [x1, #52]
-    eor x10, x10, x15
-    str w10, [x0, #52]
-    ldr w10, [x1, #56]
-    eor x10, x10, x3
-    str w10, [x0, #56]
-    ldr w10, [x1, #60]
-    eor x9, x10, x9
-    str w9, [x0, #60]
+    add v5.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v6.4s, v16.4s, v2.4s
+    eor v7.16b, v5.16b, v6.16b
+    and v7.16b, v7.16b, v0.16b
+    eor v7.16b, v7.16b, v6.16b
+    eor v16.16b, v4.16b, v3.16b
+    and v16.16b, v16.16b, v0.16b
+    eor v16.16b, v16.16b, v3.16b
+    eor v3.16b, v3.16b, v5.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v3.16b, v3.16b, v5.16b
+    eor v5.16b, v6.16b, v4.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v4.16b, v5.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v5.16b, {v16.16b}, v5.16b
+    zip1 v5.2d, v7.2d, v5.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d6, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v6.d[1], x9
+    tbl v6.16b, {v4.16b}, v6.16b
+    zip1 v6.2d, v3.2d, v6.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d17, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v17.d[1], x9
+    tbl v7.16b, {v7.16b}, v17.16b
+    zip1 v7.2d, v16.2d, v7.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d16, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v16.d[1], x9
+    tbl v3.16b, {v3.16b}, v16.16b
+    zip1 v3.2d, v4.2d, v3.2d
+    ldr q4, [x1]
+    eor v4.16b, v4.16b, v5.16b
+    str q4, [x0]
+    ldr q4, [x1, #16]
+    eor v4.16b, v4.16b, v6.16b
+    str q4, [x0, #16]
+    ldr q4, [x1, #32]
+    eor v4.16b, v4.16b, v7.16b
+    str q4, [x0, #32]
+    ldr q4, [x1, #48]
+    eor v3.16b, v4.16b, v3.16b
+    str q3, [x0, #48]
     add x0, x0, #64
     add x1, x1, #64
     sub x2, x2, #64
@@ -37420,659 +37412,710 @@ L.nvol_salsa_core_neon:
 .Lnvol_salsa_core_neon.L16:
     cmp x2, #0
     b.ls .Lnvol_salsa_core_neon.L21
-    movz w9, #30821
-    movk w9, #24944, lsl #16
-    ldr x10, [sp, #144]
-    ldr x11, [sp, #160]
-    ldr x13, [sp, #176]
-    mov x14, x12
-    movz w15, #25710
-    movk w15, #13088, lsl #16
-    mov x3, x8
-    mov x4, x17
-    mov x6, x7
-    mov x20, x5
-    movz w21, #11570
-    movk w21, #31074, lsl #16
-    ldr x22, [sp, #192]
-    ldr x23, [sp, #208]
-    ldr x24, [sp, #224]
-    ldr x25, [sp, #240]
-    movz w26, #25972
-    movk w26, #27424, lsl #16
-    movz w27, #0
-    cmp x27, x19
+    dup v3.4s, w12
+    dup v4.4s, w5
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w3
+    dup v5.4s, w11
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w7
+    dup v5.4s, w15
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w10
+    dup v6.4s, w16
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, x17
     b.hs .Lnvol_salsa_core_neon.L24
     nop
-    nop
 .Lnvol_salsa_core_neon.L23:
-    add w28, w9, w23
-    ror w28, w28, #25
-    eor x14, x14, x28
-    add w28, w14, w9
-    ror w28, w28, #23
-    eor x6, x6, x28
-    add w28, w6, w14
-    ror w28, w28, #19
-    eor x23, x23, x28
-    add w28, w23, w6
-    ror w28, w28, #14
-    eor x9, x9, x28
-    add w28, w15, w10
-    ror w28, w28, #25
-    eor x20, x20, x28
-    add w28, w20, w15
-    ror w28, w28, #23
-    eor x24, x24, x28
-    add w28, w24, w20
-    ror w28, w28, #19
-    eor x10, x10, x28
-    add w28, w10, w24
-    ror w28, w28, #14
-    eor x15, x15, x28
-    add w28, w21, w3
-    ror w28, w28, #25
-    eor x25, x25, x28
-    add w28, w25, w21
-    ror w28, w28, #23
-    eor x11, x11, x28
-    add w28, w11, w25
-    ror w28, w28, #19
-    eor x3, x3, x28
-    add w28, w3, w11
-    ror w28, w28, #14
-    eor x21, x21, x28
-    add w28, w26, w22
-    ror w28, w28, #25
-    eor x13, x13, x28
-    add w28, w13, w26
-    ror w28, w28, #23
-    eor x4, x4, x28
-    add w28, w4, w13
-    ror w28, w28, #19
-    eor x22, x22, x28
-    add w28, w22, w4
-    ror w28, w28, #14
-    eor x26, x26, x28
-    add w28, w9, w13
-    ror w28, w28, #25
-    eor x10, x10, x28
-    add w28, w10, w9
-    ror w28, w28, #23
-    eor x11, x11, x28
-    add w28, w11, w10
-    ror w28, w28, #19
-    eor x13, x13, x28
-    add w28, w13, w11
-    ror w28, w28, #14
-    eor x9, x9, x28
-    add w28, w15, w14
-    ror w28, w28, #25
-    eor x3, x3, x28
-    add w28, w3, w15
-    ror w28, w28, #23
-    eor x4, x4, x28
-    add w28, w4, w3
-    ror w28, w28, #19
-    eor x14, x14, x28
-    add w28, w14, w4
-    ror w28, w28, #14
-    eor x15, x15, x28
-    add w28, w21, w20
-    ror w28, w28, #25
-    eor x22, x22, x28
-    add w28, w22, w21
-    ror w28, w28, #23
-    eor x6, x6, x28
-    add w28, w6, w22
-    ror w28, w28, #19
-    eor x20, x20, x28
-    add w28, w20, w6
-    ror w28, w28, #14
-    eor x21, x21, x28
-    add w28, w26, w25
-    ror w28, w28, #25
-    eor x23, x23, x28
-    add w28, w23, w26
-    ror w28, w28, #23
-    eor x24, x24, x28
-    add w28, w24, w23
-    ror w28, w28, #19
-    eor x25, x25, x28
-    add w28, w25, w24
-    ror w28, w28, #14
-    eor x26, x26, x28
-    add x27, x27, #2
-    cmp x27, x19
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, x17
     b.lo .Lnvol_salsa_core_neon.L23
 .Lnvol_salsa_core_neon.L24:
-    movz w19, #30821
-    movk w19, #24944, lsl #16
-    add w9, w9, w19
-    ldr x16, [sp, #144]
-    add w10, w10, w16
-    ldr x16, [sp, #160]
-    add w11, w11, w16
-    ldr x16, [sp, #176]
-    add w13, w13, w16
-    add w12, w14, w12
-    movz w14, #25710
-    movk w14, #13088, lsl #16
-    add w14, w15, w14
-    add w15, w3, w8
-    add w3, w4, w17
-    add w4, w6, w7
-    add w5, w20, w5
-    movz w6, #11570
-    movk w6, #31074, lsl #16
-    add w6, w21, w6
-    ldr x16, [sp, #192]
-    add w7, w22, w16
-    ldr x16, [sp, #208]
-    add w8, w23, w16
-    ldr x16, [sp, #224]
-    add w17, w24, w16
-    ldr x16, [sp, #240]
-    add w19, w25, w16
-    movz w20, #25972
-    movk w20, #27424, lsl #16
-    add w20, w26, w20
+    add v1.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v2.4s, v16.4s, v2.4s
+    eor v5.16b, v1.16b, v2.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v5.16b, v5.16b, v2.16b
+    eor v6.16b, v4.16b, v3.16b
+    and v6.16b, v6.16b, v0.16b
+    eor v6.16b, v6.16b, v3.16b
+    eor v3.16b, v3.16b, v1.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v1.16b, v3.16b, v1.16b
+    eor v2.16b, v2.16b, v4.16b
+    and v0.16b, v2.16b, v0.16b
+    eor v0.16b, v0.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d2, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v2.d[1], x9
+    tbl v2.16b, {v6.16b}, v2.16b
+    zip1 v2.2d, v5.2d, v2.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d3, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v3.d[1], x9
+    tbl v3.16b, {v0.16b}, v3.16b
+    zip1 v3.2d, v1.2d, v3.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d4, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v4.d[1], x9
+    tbl v4.16b, {v5.16b}, v4.16b
+    zip1 v4.2d, v6.2d, v4.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v1.16b, {v1.16b}, v5.16b
+    zip1 v0.2d, v0.2d, v1.2d
+    umov x9, v2.d[0]
     cmp x2, #0
     b.ls .Lnvol_salsa_core_neon.L25
-    ldrb w21, [x1]
-    and x22, x9, #255
-    eor x21, x21, x22
-    strb w21, [x0]
+    ldrb w10, [x1]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0]
 .Lnvol_salsa_core_neon.L25:
     cmp x2, #1
     b.ls .Lnvol_salsa_core_neon.L27
-    ldrb w21, [x1, #1]
-    lsr x22, x9, #8
-    and x22, x22, #255
-    eor x21, x21, x22
-    strb w21, [x0, #1]
+    ldrb w10, [x1, #1]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #1]
 .Lnvol_salsa_core_neon.L27:
     cmp x2, #2
     b.ls .Lnvol_salsa_core_neon.L29
-    ldrb w21, [x1, #2]
-    lsr x22, x9, #16
-    and x22, x22, #255
-    eor x21, x21, x22
-    strb w21, [x0, #2]
+    ldrb w10, [x1, #2]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #2]
 .Lnvol_salsa_core_neon.L29:
     cmp x2, #3
     b.ls .Lnvol_salsa_core_neon.L31
-    ldrb w21, [x1, #3]
-    lsr x9, x9, #24
-    and x9, x9, #255
-    eor x9, x21, x9
-    strb w9, [x0, #3]
+    ldrb w10, [x1, #3]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #3]
 .Lnvol_salsa_core_neon.L31:
     cmp x2, #4
     b.ls .Lnvol_salsa_core_neon.L33
-    ldrb w9, [x1, #4]
-    and x21, x10, #255
-    eor x9, x9, x21
-    strb w9, [x0, #4]
+    ldrb w10, [x1, #4]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #4]
 .Lnvol_salsa_core_neon.L33:
     cmp x2, #5
     b.ls .Lnvol_salsa_core_neon.L35
-    ldrb w9, [x1, #5]
-    lsr x21, x10, #8
-    and x21, x21, #255
-    eor x9, x9, x21
-    strb w9, [x0, #5]
+    ldrb w10, [x1, #5]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #5]
 .Lnvol_salsa_core_neon.L35:
     cmp x2, #6
     b.ls .Lnvol_salsa_core_neon.L37
-    ldrb w9, [x1, #6]
-    lsr x21, x10, #16
-    and x21, x21, #255
-    eor x9, x9, x21
-    strb w9, [x0, #6]
+    ldrb w10, [x1, #6]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #6]
 .Lnvol_salsa_core_neon.L37:
     cmp x2, #7
     b.ls .Lnvol_salsa_core_neon.L39
-    ldrb w9, [x1, #7]
-    lsr x10, x10, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #7]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #7]
 .Lnvol_salsa_core_neon.L39:
+    umov x9, v2.d[1]
     cmp x2, #8
     b.ls .Lnvol_salsa_core_neon.L41
-    ldrb w9, [x1, #8]
-    and x10, x11, #255
-    eor x9, x9, x10
-    strb w9, [x0, #8]
+    ldrb w10, [x1, #8]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #8]
 .Lnvol_salsa_core_neon.L41:
     cmp x2, #9
     b.ls .Lnvol_salsa_core_neon.L43
-    ldrb w9, [x1, #9]
-    lsr x10, x11, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #9]
+    ldrb w10, [x1, #9]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #9]
 .Lnvol_salsa_core_neon.L43:
     cmp x2, #10
     b.ls .Lnvol_salsa_core_neon.L45
-    ldrb w9, [x1, #10]
-    lsr x10, x11, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #10]
+    ldrb w10, [x1, #10]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #10]
 .Lnvol_salsa_core_neon.L45:
     cmp x2, #11
     b.ls .Lnvol_salsa_core_neon.L47
-    ldrb w9, [x1, #11]
-    lsr x10, x11, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #11]
+    ldrb w10, [x1, #11]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #11]
 .Lnvol_salsa_core_neon.L47:
     cmp x2, #12
     b.ls .Lnvol_salsa_core_neon.L49
-    ldrb w9, [x1, #12]
-    and x10, x13, #255
-    eor x9, x9, x10
-    strb w9, [x0, #12]
+    ldrb w10, [x1, #12]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #12]
 .Lnvol_salsa_core_neon.L49:
     cmp x2, #13
     b.ls .Lnvol_salsa_core_neon.L51
-    ldrb w9, [x1, #13]
-    lsr x10, x13, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #13]
+    ldrb w10, [x1, #13]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #13]
 .Lnvol_salsa_core_neon.L51:
     cmp x2, #14
     b.ls .Lnvol_salsa_core_neon.L53
-    ldrb w9, [x1, #14]
-    lsr x10, x13, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #14]
+    ldrb w10, [x1, #14]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #14]
 .Lnvol_salsa_core_neon.L53:
     cmp x2, #15
     b.ls .Lnvol_salsa_core_neon.L55
-    ldrb w9, [x1, #15]
-    lsr x10, x13, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #15]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #15]
 .Lnvol_salsa_core_neon.L55:
+    umov x9, v3.d[0]
     cmp x2, #16
     b.ls .Lnvol_salsa_core_neon.L57
-    ldrb w9, [x1, #16]
-    and x10, x12, #255
-    eor x9, x9, x10
-    strb w9, [x0, #16]
+    ldrb w10, [x1, #16]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #16]
 .Lnvol_salsa_core_neon.L57:
     cmp x2, #17
     b.ls .Lnvol_salsa_core_neon.L59
-    ldrb w9, [x1, #17]
-    lsr x10, x12, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #17]
+    ldrb w10, [x1, #17]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #17]
 .Lnvol_salsa_core_neon.L59:
     cmp x2, #18
     b.ls .Lnvol_salsa_core_neon.L61
-    ldrb w9, [x1, #18]
-    lsr x10, x12, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #18]
+    ldrb w10, [x1, #18]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #18]
 .Lnvol_salsa_core_neon.L61:
     cmp x2, #19
     b.ls .Lnvol_salsa_core_neon.L63
-    ldrb w9, [x1, #19]
-    lsr x10, x12, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #19]
+    ldrb w10, [x1, #19]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #19]
 .Lnvol_salsa_core_neon.L63:
     cmp x2, #20
     b.ls .Lnvol_salsa_core_neon.L65
-    ldrb w9, [x1, #20]
-    and x10, x14, #255
-    eor x9, x9, x10
-    strb w9, [x0, #20]
+    ldrb w10, [x1, #20]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #20]
 .Lnvol_salsa_core_neon.L65:
     cmp x2, #21
     b.ls .Lnvol_salsa_core_neon.L67
-    ldrb w9, [x1, #21]
-    lsr x10, x14, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #21]
+    ldrb w10, [x1, #21]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #21]
 .Lnvol_salsa_core_neon.L67:
     cmp x2, #22
     b.ls .Lnvol_salsa_core_neon.L69
-    ldrb w9, [x1, #22]
-    lsr x10, x14, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #22]
+    ldrb w10, [x1, #22]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #22]
 .Lnvol_salsa_core_neon.L69:
     cmp x2, #23
     b.ls .Lnvol_salsa_core_neon.L71
-    ldrb w9, [x1, #23]
-    lsr x10, x14, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #23]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #23]
 .Lnvol_salsa_core_neon.L71:
+    umov x9, v3.d[1]
     cmp x2, #24
     b.ls .Lnvol_salsa_core_neon.L73
-    ldrb w9, [x1, #24]
-    and x10, x15, #255
-    eor x9, x9, x10
-    strb w9, [x0, #24]
+    ldrb w10, [x1, #24]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #24]
 .Lnvol_salsa_core_neon.L73:
     cmp x2, #25
     b.ls .Lnvol_salsa_core_neon.L75
-    ldrb w9, [x1, #25]
-    lsr x10, x15, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #25]
+    ldrb w10, [x1, #25]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #25]
 .Lnvol_salsa_core_neon.L75:
     cmp x2, #26
     b.ls .Lnvol_salsa_core_neon.L77
-    ldrb w9, [x1, #26]
-    lsr x10, x15, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #26]
+    ldrb w10, [x1, #26]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #26]
 .Lnvol_salsa_core_neon.L77:
     cmp x2, #27
     b.ls .Lnvol_salsa_core_neon.L79
-    ldrb w9, [x1, #27]
-    lsr x10, x15, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #27]
+    ldrb w10, [x1, #27]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #27]
 .Lnvol_salsa_core_neon.L79:
     cmp x2, #28
     b.ls .Lnvol_salsa_core_neon.L81
-    ldrb w9, [x1, #28]
-    and x10, x3, #255
-    eor x9, x9, x10
-    strb w9, [x0, #28]
+    ldrb w10, [x1, #28]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #28]
 .Lnvol_salsa_core_neon.L81:
     cmp x2, #29
     b.ls .Lnvol_salsa_core_neon.L83
-    ldrb w9, [x1, #29]
-    lsr x10, x3, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #29]
+    ldrb w10, [x1, #29]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #29]
 .Lnvol_salsa_core_neon.L83:
     cmp x2, #30
     b.ls .Lnvol_salsa_core_neon.L85
-    ldrb w9, [x1, #30]
-    lsr x10, x3, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #30]
+    ldrb w10, [x1, #30]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #30]
 .Lnvol_salsa_core_neon.L85:
     cmp x2, #31
     b.ls .Lnvol_salsa_core_neon.L87
-    ldrb w9, [x1, #31]
-    lsr x10, x3, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #31]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #31]
 .Lnvol_salsa_core_neon.L87:
+    umov x9, v4.d[0]
     cmp x2, #32
     b.ls .Lnvol_salsa_core_neon.L89
-    ldrb w9, [x1, #32]
-    and x10, x4, #255
-    eor x9, x9, x10
-    strb w9, [x0, #32]
+    ldrb w10, [x1, #32]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #32]
 .Lnvol_salsa_core_neon.L89:
     cmp x2, #33
     b.ls .Lnvol_salsa_core_neon.L91
-    ldrb w9, [x1, #33]
-    lsr x10, x4, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #33]
+    ldrb w10, [x1, #33]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #33]
 .Lnvol_salsa_core_neon.L91:
     cmp x2, #34
     b.ls .Lnvol_salsa_core_neon.L93
-    ldrb w9, [x1, #34]
-    lsr x10, x4, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #34]
+    ldrb w10, [x1, #34]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #34]
 .Lnvol_salsa_core_neon.L93:
     cmp x2, #35
     b.ls .Lnvol_salsa_core_neon.L95
-    ldrb w9, [x1, #35]
-    lsr x10, x4, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #35]
+    ldrb w10, [x1, #35]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #35]
 .Lnvol_salsa_core_neon.L95:
     cmp x2, #36
     b.ls .Lnvol_salsa_core_neon.L97
-    ldrb w9, [x1, #36]
-    and x10, x5, #255
-    eor x9, x9, x10
-    strb w9, [x0, #36]
+    ldrb w10, [x1, #36]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #36]
 .Lnvol_salsa_core_neon.L97:
     cmp x2, #37
     b.ls .Lnvol_salsa_core_neon.L99
-    ldrb w9, [x1, #37]
-    lsr x10, x5, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #37]
+    ldrb w10, [x1, #37]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #37]
 .Lnvol_salsa_core_neon.L99:
     cmp x2, #38
     b.ls .Lnvol_salsa_core_neon.L101
-    ldrb w9, [x1, #38]
-    lsr x10, x5, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #38]
+    ldrb w10, [x1, #38]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #38]
 .Lnvol_salsa_core_neon.L101:
     cmp x2, #39
     b.ls .Lnvol_salsa_core_neon.L103
-    ldrb w9, [x1, #39]
-    lsr x10, x5, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #39]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #39]
 .Lnvol_salsa_core_neon.L103:
+    umov x9, v4.d[1]
     cmp x2, #40
     b.ls .Lnvol_salsa_core_neon.L105
-    ldrb w9, [x1, #40]
-    and x10, x6, #255
-    eor x9, x9, x10
-    strb w9, [x0, #40]
+    ldrb w10, [x1, #40]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #40]
 .Lnvol_salsa_core_neon.L105:
     cmp x2, #41
     b.ls .Lnvol_salsa_core_neon.L107
-    ldrb w9, [x1, #41]
-    lsr x10, x6, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #41]
+    ldrb w10, [x1, #41]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #41]
 .Lnvol_salsa_core_neon.L107:
     cmp x2, #42
     b.ls .Lnvol_salsa_core_neon.L109
-    ldrb w9, [x1, #42]
-    lsr x10, x6, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #42]
+    ldrb w10, [x1, #42]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #42]
 .Lnvol_salsa_core_neon.L109:
     cmp x2, #43
     b.ls .Lnvol_salsa_core_neon.L111
-    ldrb w9, [x1, #43]
-    lsr x10, x6, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #43]
+    ldrb w10, [x1, #43]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #43]
 .Lnvol_salsa_core_neon.L111:
     cmp x2, #44
     b.ls .Lnvol_salsa_core_neon.L113
-    ldrb w9, [x1, #44]
-    and x10, x7, #255
-    eor x9, x9, x10
-    strb w9, [x0, #44]
+    ldrb w10, [x1, #44]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #44]
 .Lnvol_salsa_core_neon.L113:
     cmp x2, #45
     b.ls .Lnvol_salsa_core_neon.L115
-    ldrb w9, [x1, #45]
-    lsr x10, x7, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #45]
+    ldrb w10, [x1, #45]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #45]
 .Lnvol_salsa_core_neon.L115:
     cmp x2, #46
     b.ls .Lnvol_salsa_core_neon.L117
-    ldrb w9, [x1, #46]
-    lsr x10, x7, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #46]
+    ldrb w10, [x1, #46]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #46]
 .Lnvol_salsa_core_neon.L117:
     cmp x2, #47
     b.ls .Lnvol_salsa_core_neon.L119
-    ldrb w9, [x1, #47]
-    lsr x10, x7, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #47]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #47]
 .Lnvol_salsa_core_neon.L119:
+    umov x9, v0.d[0]
     cmp x2, #48
     b.ls .Lnvol_salsa_core_neon.L121
-    ldrb w9, [x1, #48]
-    and x10, x8, #255
-    eor x9, x9, x10
-    strb w9, [x0, #48]
+    ldrb w10, [x1, #48]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #48]
 .Lnvol_salsa_core_neon.L121:
     cmp x2, #49
     b.ls .Lnvol_salsa_core_neon.L123
-    ldrb w9, [x1, #49]
-    lsr x10, x8, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #49]
+    ldrb w10, [x1, #49]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #49]
 .Lnvol_salsa_core_neon.L123:
     cmp x2, #50
     b.ls .Lnvol_salsa_core_neon.L125
-    ldrb w9, [x1, #50]
-    lsr x10, x8, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #50]
+    ldrb w10, [x1, #50]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #50]
 .Lnvol_salsa_core_neon.L125:
     cmp x2, #51
     b.ls .Lnvol_salsa_core_neon.L127
-    ldrb w9, [x1, #51]
-    lsr x10, x8, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #51]
+    ldrb w10, [x1, #51]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #51]
 .Lnvol_salsa_core_neon.L127:
     cmp x2, #52
     b.ls .Lnvol_salsa_core_neon.L129
-    ldrb w9, [x1, #52]
-    and x10, x17, #255
-    eor x9, x9, x10
-    strb w9, [x0, #52]
+    ldrb w10, [x1, #52]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #52]
 .Lnvol_salsa_core_neon.L129:
     cmp x2, #53
     b.ls .Lnvol_salsa_core_neon.L131
-    ldrb w9, [x1, #53]
-    lsr x10, x17, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #53]
+    ldrb w10, [x1, #53]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #53]
 .Lnvol_salsa_core_neon.L131:
     cmp x2, #54
     b.ls .Lnvol_salsa_core_neon.L133
-    ldrb w9, [x1, #54]
-    lsr x10, x17, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #54]
+    ldrb w10, [x1, #54]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #54]
 .Lnvol_salsa_core_neon.L133:
     cmp x2, #55
     b.ls .Lnvol_salsa_core_neon.L135
-    ldrb w9, [x1, #55]
-    lsr x10, x17, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #55]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #55]
 .Lnvol_salsa_core_neon.L135:
+    umov x9, v0.d[1]
     cmp x2, #56
     b.ls .Lnvol_salsa_core_neon.L137
-    ldrb w9, [x1, #56]
-    and x10, x19, #255
-    eor x9, x9, x10
-    strb w9, [x0, #56]
+    ldrb w10, [x1, #56]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x0, #56]
 .Lnvol_salsa_core_neon.L137:
     cmp x2, #57
     b.ls .Lnvol_salsa_core_neon.L139
-    ldrb w9, [x1, #57]
-    lsr x10, x19, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #57]
+    ldrb w10, [x1, #57]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #57]
 .Lnvol_salsa_core_neon.L139:
     cmp x2, #58
     b.ls .Lnvol_salsa_core_neon.L141
-    ldrb w9, [x1, #58]
-    lsr x10, x19, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #58]
+    ldrb w10, [x1, #58]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #58]
 .Lnvol_salsa_core_neon.L141:
     cmp x2, #59
     b.ls .Lnvol_salsa_core_neon.L143
-    ldrb w9, [x1, #59]
-    lsr x10, x19, #24
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #59]
+    ldrb w10, [x1, #59]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #59]
 .Lnvol_salsa_core_neon.L143:
     cmp x2, #60
     b.ls .Lnvol_salsa_core_neon.L145
-    ldrb w9, [x1, #60]
-    and x10, x20, #255
-    eor x9, x9, x10
-    strb w9, [x0, #60]
+    ldrb w10, [x1, #60]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #60]
 .Lnvol_salsa_core_neon.L145:
     cmp x2, #61
     b.ls .Lnvol_salsa_core_neon.L147
-    ldrb w9, [x1, #61]
-    lsr x10, x20, #8
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #61]
+    ldrb w10, [x1, #61]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #61]
 .Lnvol_salsa_core_neon.L147:
     cmp x2, #62
     b.ls .Lnvol_salsa_core_neon.L149
-    ldrb w9, [x1, #62]
-    lsr x10, x20, #16
-    and x10, x10, #255
-    eor x9, x9, x10
-    strb w9, [x0, #62]
+    ldrb w10, [x1, #62]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x0, #62]
 .Lnvol_salsa_core_neon.L149:
     cmp x2, #63
     b.ls .Lnvol_salsa_core_neon.L151
-    ldrb w9, [x1, #63]
-    lsr x10, x20, #24
-    and x10, x10, #255
-    eor x9, x9, x10
+    ldrb w10, [x1, #63]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
     strb w9, [x0, #63]
 .Lnvol_salsa_core_neon.L151:
+    movz w2, #0
 .Lnvol_salsa_core_neon.L21:
     movz w0, #0
     ldp x21, x22, [sp, #16]
@@ -38081,29 +38124,25 @@ L.nvol_salsa_core_neon:
     ldp x23, x24, [sp, #32]
 .cfi_restore 23
 .cfi_restore 24
-    ldp x25, x26, [sp, #48]
+    ldr x25, [sp, #48]
 .cfi_restore 25
-.cfi_restore 26
-    ldp x27, x28, [sp, #64]
-.cfi_restore 27
-.cfi_restore 28
-    ldr d8, [sp, #80]
+    ldr d8, [sp, #64]
 .cfi_restore 72
-    ldr d9, [sp, #88]
+    ldr d9, [sp, #72]
 .cfi_restore 73
-    ldr d10, [sp, #96]
+    ldr d10, [sp, #80]
 .cfi_restore 74
-    ldr d11, [sp, #104]
+    ldr d11, [sp, #88]
 .cfi_restore 75
-    ldr d12, [sp, #112]
+    ldr d12, [sp, #96]
 .cfi_restore 76
-    ldr d13, [sp, #120]
+    ldr d13, [sp, #104]
 .cfi_restore 77
-    ldr d14, [sp, #128]
+    ldr d14, [sp, #112]
 .cfi_restore 78
-    ldr d15, [sp, #136]
+    ldr d15, [sp, #120]
 .cfi_restore 79
-    ldp x19, x20, [sp], #320
+    ldp x19, x20, [sp], #192
 .cfi_restore 19
 .cfi_restore 20
 .cfi_def_cfa_offset 0
@@ -38111,7 +38150,6 @@ L.nvol_salsa_core_neon:
 .cfi_endproc
 .size nvol_salsa_core_neon, .-nvol_salsa_core_neon
 
-    nop
     nop
     nop
 .globl nvol_salsa_core
@@ -38417,41 +38455,41 @@ L.nvol_hsalsa20:
 nvol_secretbox_detached_neon:
 L.nvol_secretbox_detached_neon:
 .cfi_startproc
-    stp x29, x30, [sp, #-272]!
-.cfi_def_cfa_offset 272
-.cfi_offset 29, -272
-.cfi_offset 30, -264
+    stp x29, x30, [sp, #-288]!
+.cfi_def_cfa_offset 288
+.cfi_offset 29, -288
+.cfi_offset 30, -280
     stp x19, x20, [sp, #16]
-.cfi_offset 19, -256
-.cfi_offset 20, -248
+.cfi_offset 19, -272
+.cfi_offset 20, -264
     stp x21, x22, [sp, #32]
-.cfi_offset 21, -240
-.cfi_offset 22, -232
+.cfi_offset 21, -256
+.cfi_offset 22, -248
     stp x23, x24, [sp, #48]
-.cfi_offset 23, -224
-.cfi_offset 24, -216
+.cfi_offset 23, -240
+.cfi_offset 24, -232
     stp x25, x26, [sp, #64]
-.cfi_offset 25, -208
-.cfi_offset 26, -200
+.cfi_offset 25, -224
+.cfi_offset 26, -216
     stp x27, x28, [sp, #80]
-.cfi_offset 27, -192
-.cfi_offset 28, -184
+.cfi_offset 27, -208
+.cfi_offset 28, -200
     str d8, [sp, #96]
-.cfi_offset 72, -176
+.cfi_offset 72, -192
     str d9, [sp, #104]
-.cfi_offset 73, -168
+.cfi_offset 73, -184
     str d10, [sp, #112]
-.cfi_offset 74, -160
+.cfi_offset 74, -176
     str d11, [sp, #120]
-.cfi_offset 75, -152
+.cfi_offset 75, -168
     str d12, [sp, #128]
-.cfi_offset 76, -144
+.cfi_offset 76, -160
     str d13, [sp, #136]
-.cfi_offset 77, -136
+.cfi_offset 77, -152
     str d14, [sp, #144]
-.cfi_offset 78, -128
+.cfi_offset 78, -144
     str d15, [sp, #152]
-.cfi_offset 79, -120
+.cfi_offset 79, -136
     str x0, [sp, #160]
     str x1, [sp, #176]
     str x2, [sp, #192]
@@ -38603,8 +38641,8 @@ L.nvol_secretbox_detached_neon:
     movz w28, #11570
     movk w28, #31074, lsl #16
     mov x20, x1
-    mov x4, x3
-    mov x5, x6
+    mov x5, x3
+    mov x4, x6
     mov x2, x7
     movz w19, #25972
     movk w19, #27424, lsl #16
@@ -38613,7 +38651,7 @@ L.nvol_secretbox_detached_neon:
     b.hs .Lnvol_secretbox_detached_neon.L5
     nop
 .Lnvol_secretbox_detached_neon.L4:
-    add w9, w11, w4
+    add w9, w11, w5
     ror w9, w9, #25
     eor x15, x15, x9
     add w9, w15, w11
@@ -38621,8 +38659,8 @@ L.nvol_secretbox_detached_neon:
     eor x26, x26, x9
     add w9, w26, w15
     ror w9, w9, #19
-    eor x4, x4, x9
-    add w9, w4, w26
+    eor x5, x5, x9
+    add w9, w5, w26
     ror w9, w9, #14
     eor x11, x11, x9
     add w9, w0, w12
@@ -38630,11 +38668,11 @@ L.nvol_secretbox_detached_neon:
     eor x27, x27, x9
     add w9, w27, w0
     ror w9, w9, #23
-    eor x5, x5, x9
-    add w9, w5, w27
+    eor x4, x4, x9
+    add w9, w4, w27
     ror w9, w9, #19
     eor x12, x12, x9
-    add w9, w12, w5
+    add w9, w12, w4
     ror w9, w9, #14
     eor x0, x0, x9
     add w9, w28, w24
@@ -38699,14 +38737,14 @@ L.nvol_secretbox_detached_neon:
     eor x28, x28, x9
     add w9, w19, w2
     ror w9, w9, #25
-    eor x4, x4, x9
-    add w9, w4, w19
-    ror w9, w9, #23
     eor x5, x5, x9
-    add w9, w5, w4
+    add w9, w5, w19
+    ror w9, w9, #23
+    eor x4, x4, x9
+    add w9, w4, w5
     ror w9, w9, #19
     eor x2, x2, x9
-    add w9, w2, w5
+    add w9, w2, w4
     ror w9, w9, #14
     eor x19, x19, x9
     add x21, x21, #2
@@ -38726,18 +38764,18 @@ L.nvol_secretbox_detached_neon:
     ldr x16, [sp, #256]
     add w0, w24, w16
     add w10, w25, w10
-    add w8, w26, #0
-    add w17, w27, #0
-    movz w21, #11570
-    movk w21, #31074, lsl #16
-    add w21, w28, w21
-    add w1, w20, w1
-    add w3, w4, w3
-    add w4, w5, w6
+    add w21, w26, #0
+    add w24, w27, #0
+    movz w25, #11570
+    movk w25, #31074, lsl #16
+    add w25, w28, w25
+    add w20, w20, w1
+    add w5, w5, w3
+    add w4, w4, w6
     add w2, w2, w7
-    movz w5, #25972
-    movk w5, #27424, lsl #16
-    add w5, w19, w5
+    movz w26, #25972
+    movk w26, #27424, lsl #16
+    add w19, w19, w26
     lsl x11, x11, #32
     orr x9, x9, x11
     lsl x11, x13, #32
@@ -38745,42 +38783,44 @@ L.nvol_secretbox_detached_neon:
     movz x12, #65535
     movk x12, #4095, lsl #16
     movk x12, #4092, lsl #32
-    and x19, x9, x12
+    and x26, x9, x12
     lsr x9, x9, #44
     lsl x12, x11, #20
     orr x9, x9, x12
     movz x12, #65535
     movk x12, #65472, lsl #16
     movk x12, #4095, lsl #32
-    and x20, x9, x12
+    and x27, x9, x12
     lsr x9, x11, #24
     movz x11, #64527
     movk x11, #65535, lsl #16
     movk x11, #15, lsl #32
-    and x22, x9, x11
+    and x28, x9, x11
     lsl x9, x15, #32
-    orr x23, x14, x9
+    orr x16, x14, x9
+    str x16, [sp, #256]
     lsl x9, x10, #32
-    orr x24, x0, x9
+    orr x16, x0, x9
+    str x16, [sp, #272]
     ldr x16, [sp, #208]
     cmp x16, #32
     b.lo .Lnvol_secretbox_detached_neon.L6
     ldr x10, [sp, #160]
     ldr x11, [sp, #192]
     ldr w9, [x11]
-    eor x9, x9, x8
+    eor x9, x9, x21
     str w9, [x10]
     ldr w9, [x11, #4]
-    eor x9, x9, x17
+    eor x9, x9, x24
     str w9, [x10, #4]
     ldr w9, [x11, #8]
-    eor x9, x9, x21
+    eor x9, x9, x25
     str w9, [x10, #8]
     ldr w9, [x11, #12]
-    eor x9, x9, x1
+    eor x9, x9, x20
     str w9, [x10, #12]
     ldr w9, [x11, #16]
-    eor x9, x9, x3
+    eor x9, x9, x5
     str w9, [x10, #16]
     ldr w9, [x11, #20]
     eor x9, x9, x4
@@ -38789,7 +38829,7 @@ L.nvol_secretbox_detached_neon:
     eor x9, x9, x2
     str w9, [x10, #24]
     ldr w9, [x11, #28]
-    eor x9, x9, x5
+    eor x9, x9, x19
     str w9, [x10, #28]
     b .Lnvol_secretbox_detached_neon.L7
 .Lnvol_secretbox_detached_neon.L6:
@@ -38799,14 +38839,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #0
     b.ls .Lnvol_secretbox_detached_neon.L8
     ldrb w9, [x12]
-    and x10, x8, #255
+    and x10, x21, #255
     eor x9, x9, x10
     strb w9, [x11]
 .Lnvol_secretbox_detached_neon.L8:
     cmp x13, #1
     b.ls .Lnvol_secretbox_detached_neon.L10
     ldrb w9, [x12, #1]
-    lsr x10, x8, #8
+    lsr x10, x21, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #1]
@@ -38814,7 +38854,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #2
     b.ls .Lnvol_secretbox_detached_neon.L12
     ldrb w9, [x12, #2]
-    lsr x10, x8, #16
+    lsr x10, x21, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #2]
@@ -38822,7 +38862,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #3
     b.ls .Lnvol_secretbox_detached_neon.L14
     ldrb w9, [x12, #3]
-    lsr x10, x8, #24
+    lsr x10, x21, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #3]
@@ -38830,14 +38870,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #4
     b.ls .Lnvol_secretbox_detached_neon.L16
     ldrb w9, [x12, #4]
-    and x10, x17, #255
+    and x10, x24, #255
     eor x9, x9, x10
     strb w9, [x11, #4]
 .Lnvol_secretbox_detached_neon.L16:
     cmp x13, #5
     b.ls .Lnvol_secretbox_detached_neon.L18
     ldrb w9, [x12, #5]
-    lsr x10, x17, #8
+    lsr x10, x24, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #5]
@@ -38845,7 +38885,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #6
     b.ls .Lnvol_secretbox_detached_neon.L20
     ldrb w9, [x12, #6]
-    lsr x10, x17, #16
+    lsr x10, x24, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #6]
@@ -38853,7 +38893,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #7
     b.ls .Lnvol_secretbox_detached_neon.L22
     ldrb w9, [x12, #7]
-    lsr x10, x17, #24
+    lsr x10, x24, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #7]
@@ -38861,14 +38901,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #8
     b.ls .Lnvol_secretbox_detached_neon.L24
     ldrb w9, [x12, #8]
-    and x10, x21, #255
+    and x10, x25, #255
     eor x9, x9, x10
     strb w9, [x11, #8]
 .Lnvol_secretbox_detached_neon.L24:
     cmp x13, #9
     b.ls .Lnvol_secretbox_detached_neon.L26
     ldrb w9, [x12, #9]
-    lsr x10, x21, #8
+    lsr x10, x25, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #9]
@@ -38876,7 +38916,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #10
     b.ls .Lnvol_secretbox_detached_neon.L28
     ldrb w9, [x12, #10]
-    lsr x10, x21, #16
+    lsr x10, x25, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #10]
@@ -38884,7 +38924,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #11
     b.ls .Lnvol_secretbox_detached_neon.L30
     ldrb w9, [x12, #11]
-    lsr x10, x21, #24
+    lsr x10, x25, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #11]
@@ -38892,14 +38932,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #12
     b.ls .Lnvol_secretbox_detached_neon.L32
     ldrb w9, [x12, #12]
-    and x10, x1, #255
+    and x10, x20, #255
     eor x9, x9, x10
     strb w9, [x11, #12]
 .Lnvol_secretbox_detached_neon.L32:
     cmp x13, #13
     b.ls .Lnvol_secretbox_detached_neon.L34
     ldrb w9, [x12, #13]
-    lsr x10, x1, #8
+    lsr x10, x20, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #13]
@@ -38907,7 +38947,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #14
     b.ls .Lnvol_secretbox_detached_neon.L36
     ldrb w9, [x12, #14]
-    lsr x10, x1, #16
+    lsr x10, x20, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #14]
@@ -38915,7 +38955,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #15
     b.ls .Lnvol_secretbox_detached_neon.L38
     ldrb w9, [x12, #15]
-    lsr x10, x1, #24
+    lsr x10, x20, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #15]
@@ -38923,14 +38963,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #16
     b.ls .Lnvol_secretbox_detached_neon.L40
     ldrb w9, [x12, #16]
-    and x10, x3, #255
+    and x10, x5, #255
     eor x9, x9, x10
     strb w9, [x11, #16]
 .Lnvol_secretbox_detached_neon.L40:
     cmp x13, #17
     b.ls .Lnvol_secretbox_detached_neon.L42
     ldrb w9, [x12, #17]
-    lsr x10, x3, #8
+    lsr x10, x5, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #17]
@@ -38938,7 +38978,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #18
     b.ls .Lnvol_secretbox_detached_neon.L44
     ldrb w9, [x12, #18]
-    lsr x10, x3, #16
+    lsr x10, x5, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #18]
@@ -38946,7 +38986,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #19
     b.ls .Lnvol_secretbox_detached_neon.L46
     ldrb w9, [x12, #19]
-    lsr x10, x3, #24
+    lsr x10, x5, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #19]
@@ -39016,14 +39056,14 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #28
     b.ls .Lnvol_secretbox_detached_neon.L64
     ldrb w9, [x12, #28]
-    and x10, x5, #255
+    and x10, x19, #255
     eor x9, x9, x10
     strb w9, [x11, #28]
 .Lnvol_secretbox_detached_neon.L64:
     cmp x13, #29
     b.ls .Lnvol_secretbox_detached_neon.L66
     ldrb w9, [x12, #29]
-    lsr x10, x5, #8
+    lsr x10, x19, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #29]
@@ -39031,7 +39071,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #30
     b.ls .Lnvol_secretbox_detached_neon.L68
     ldrb w9, [x12, #30]
-    lsr x10, x5, #16
+    lsr x10, x19, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #30]
@@ -39039,7 +39079,7 @@ L.nvol_secretbox_detached_neon:
     cmp x13, #31
     b.ls .Lnvol_secretbox_detached_neon.L70
     ldrb w9, [x12, #31]
-    lsr x10, x5, #24
+    lsr x10, x19, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #31]
@@ -39049,6 +39089,971 @@ L.nvol_secretbox_detached_neon:
     ldr x16, [sp, #208]
     cmp x16, #32
     b.ls .Lnvol_secretbox_detached_neon.L72
+    ldr x15, [sp, #208]
+    ldr x10, [sp, #224]
+    cmp x15, #544
+    b.hs .Lnvol_secretbox_detached_neon.L72
+    ldr w9, [x10, #16]
+    ldr w10, [x10, #20]
+    orr w11, wzr, #1
+    movz w12, #0
+    ldr x16, [sp, #160]
+    add x13, x16, #32
+    ldr x16, [sp, #192]
+    add x14, x16, #32
+    sub x15, x15, #32
+    movn w2, #0
+    fmov d0, x2
+    movn w2, #0
+    mov v0.d[1], x2
+    movz x2, #30821
+    movk x2, #24944, lsl #16
+    movk x2, #25710, lsl #32
+    movk x2, #13088, lsl #48
+    fmov d1, x2
+    movz x2, #11570
+    movk x2, #31074, lsl #16
+    movk x2, #25972, lsl #32
+    movk x2, #27424, lsl #48
+    mov v1.d[1], x2
+    dup v2.4s, w3
+    dup v3.4s, w8
+    zip1 v2.4s, v2.4s, v3.4s
+    dup v3.4s, w9
+    dup v4.4s, w1
+    zip1 v3.4s, v3.4s, v4.4s
+    zip1 v2.2d, v2.2d, v3.2d
+    cmp x15, #64
+    b.lo .Lnvol_secretbox_detached_neon.L75
+    nop
+.Lnvol_secretbox_detached_neon.L74:
+    dup v3.4s, w23
+    dup v4.4s, w12
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w7
+    dup v5.4s, w22
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w11
+    dup v5.4s, w6
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w17
+    dup v6.4s, w10
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, #20
+    b.hs .Lnvol_secretbox_detached_neon.L77
+    nop
+.Lnvol_secretbox_detached_neon.L76:
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x1, #1284
+    movk x1, #1798, lsl #16
+    movk x1, #2312, lsl #32
+    movk x1, #2826, lsl #48
+    fmov d17, x1
+    movz x1, #3340
+    movk x1, #3854, lsl #16
+    movk x1, #256, lsl #32
+    movk x1, #770, lsl #48
+    mov v17.d[1], x1
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x1, #3340
+    movk x1, #3854, lsl #16
+    movk x1, #256, lsl #32
+    movk x1, #770, lsl #48
+    fmov d18, x1
+    movz x1, #1284
+    movk x1, #1798, lsl #16
+    movk x1, #2312, lsl #32
+    movk x1, #2826, lsl #48
+    mov v18.d[1], x1
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x1, #2312
+    movk x1, #2826, lsl #16
+    movk x1, #3340, lsl #32
+    movk x1, #3854, lsl #48
+    fmov d18, x1
+    movz x1, #256
+    movk x1, #770, lsl #16
+    movk x1, #1284, lsl #32
+    movk x1, #1798, lsl #48
+    mov v18.d[1], x1
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x1, #1284
+    movk x1, #1798, lsl #16
+    movk x1, #2312, lsl #32
+    movk x1, #2826, lsl #48
+    fmov d17, x1
+    movz x1, #3340
+    movk x1, #3854, lsl #16
+    movk x1, #256, lsl #32
+    movk x1, #770, lsl #48
+    mov v17.d[1], x1
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x1, #3340
+    movk x1, #3854, lsl #16
+    movk x1, #256, lsl #32
+    movk x1, #770, lsl #48
+    fmov d18, x1
+    movz x1, #1284
+    movk x1, #1798, lsl #16
+    movk x1, #2312, lsl #32
+    movk x1, #2826, lsl #48
+    mov v18.d[1], x1
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x1, #2312
+    movk x1, #2826, lsl #16
+    movk x1, #3340, lsl #32
+    movk x1, #3854, lsl #48
+    fmov d18, x1
+    movz x1, #256
+    movk x1, #770, lsl #16
+    movk x1, #1284, lsl #32
+    movk x1, #1798, lsl #48
+    mov v18.d[1], x1
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, #20
+    b.lo .Lnvol_secretbox_detached_neon.L76
+.Lnvol_secretbox_detached_neon.L77:
+    add v5.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v6.4s, v16.4s, v2.4s
+    eor v7.16b, v5.16b, v6.16b
+    and v7.16b, v7.16b, v0.16b
+    eor v7.16b, v7.16b, v6.16b
+    eor v16.16b, v4.16b, v3.16b
+    and v16.16b, v16.16b, v0.16b
+    eor v16.16b, v16.16b, v3.16b
+    eor v3.16b, v3.16b, v5.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v3.16b, v3.16b, v5.16b
+    eor v5.16b, v6.16b, v4.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v4.16b, v5.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v5.16b, {v16.16b}, v5.16b
+    zip1 v5.2d, v7.2d, v5.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d6, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v6.d[1], x9
+    tbl v6.16b, {v4.16b}, v6.16b
+    zip1 v6.2d, v3.2d, v6.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d17, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v17.d[1], x9
+    tbl v7.16b, {v7.16b}, v17.16b
+    zip1 v7.2d, v16.2d, v7.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d16, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v16.d[1], x9
+    tbl v3.16b, {v3.16b}, v16.16b
+    zip1 v3.2d, v4.2d, v3.2d
+    ldr q4, [x14]
+    eor v4.16b, v4.16b, v5.16b
+    str q4, [x13]
+    ldr q4, [x14, #16]
+    eor v4.16b, v4.16b, v6.16b
+    str q4, [x13, #16]
+    ldr q4, [x14, #32]
+    eor v4.16b, v4.16b, v7.16b
+    str q4, [x13, #32]
+    ldr q4, [x14, #48]
+    eor v3.16b, v4.16b, v3.16b
+    str q3, [x13, #48]
+    add x13, x13, #64
+    add x14, x14, #64
+    sub x15, x15, #64
+    add w11, w11, #1
+    cmp x11, #1
+    b.hs .Lnvol_secretbox_detached_neon.L78
+    orr w9, wzr, #1
+    cbz x9, .Lnvol_secretbox_detached_neon.L78
+    add w12, w12, #1
+.Lnvol_secretbox_detached_neon.L78:
+    cmp x15, #64
+    b.hs .Lnvol_secretbox_detached_neon.L74
+.Lnvol_secretbox_detached_neon.L75:
+    cmp x15, #0
+    b.ls .Lnvol_secretbox_detached_neon.L80
+    dup v3.4s, w23
+    dup v4.4s, w12
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w7
+    dup v5.4s, w22
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w11
+    dup v5.4s, w6
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w17
+    dup v6.4s, w10
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, #20
+    b.hs .Lnvol_secretbox_detached_neon.L83
+    nop
+.Lnvol_secretbox_detached_neon.L82:
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, #20
+    b.lo .Lnvol_secretbox_detached_neon.L82
+.Lnvol_secretbox_detached_neon.L83:
+    add v1.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v2.4s, v16.4s, v2.4s
+    eor v5.16b, v1.16b, v2.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v5.16b, v5.16b, v2.16b
+    eor v6.16b, v4.16b, v3.16b
+    and v6.16b, v6.16b, v0.16b
+    eor v6.16b, v6.16b, v3.16b
+    eor v3.16b, v3.16b, v1.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v1.16b, v3.16b, v1.16b
+    eor v2.16b, v2.16b, v4.16b
+    and v0.16b, v2.16b, v0.16b
+    eor v0.16b, v0.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d2, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v2.d[1], x9
+    tbl v2.16b, {v6.16b}, v2.16b
+    zip1 v2.2d, v5.2d, v2.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d3, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v3.d[1], x9
+    tbl v3.16b, {v0.16b}, v3.16b
+    zip1 v3.2d, v1.2d, v3.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d4, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v4.d[1], x9
+    tbl v4.16b, {v5.16b}, v4.16b
+    zip1 v4.2d, v6.2d, v4.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v1.16b, {v1.16b}, v5.16b
+    zip1 v0.2d, v0.2d, v1.2d
+    umov x9, v2.d[0]
+    cmp x15, #0
+    b.ls .Lnvol_secretbox_detached_neon.L84
+    ldrb w10, [x14]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13]
+.Lnvol_secretbox_detached_neon.L84:
+    cmp x15, #1
+    b.ls .Lnvol_secretbox_detached_neon.L86
+    ldrb w10, [x14, #1]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #1]
+.Lnvol_secretbox_detached_neon.L86:
+    cmp x15, #2
+    b.ls .Lnvol_secretbox_detached_neon.L88
+    ldrb w10, [x14, #2]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #2]
+.Lnvol_secretbox_detached_neon.L88:
+    cmp x15, #3
+    b.ls .Lnvol_secretbox_detached_neon.L90
+    ldrb w10, [x14, #3]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #3]
+.Lnvol_secretbox_detached_neon.L90:
+    cmp x15, #4
+    b.ls .Lnvol_secretbox_detached_neon.L92
+    ldrb w10, [x14, #4]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #4]
+.Lnvol_secretbox_detached_neon.L92:
+    cmp x15, #5
+    b.ls .Lnvol_secretbox_detached_neon.L94
+    ldrb w10, [x14, #5]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #5]
+.Lnvol_secretbox_detached_neon.L94:
+    cmp x15, #6
+    b.ls .Lnvol_secretbox_detached_neon.L96
+    ldrb w10, [x14, #6]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #6]
+.Lnvol_secretbox_detached_neon.L96:
+    cmp x15, #7
+    b.ls .Lnvol_secretbox_detached_neon.L98
+    ldrb w10, [x14, #7]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #7]
+.Lnvol_secretbox_detached_neon.L98:
+    umov x9, v2.d[1]
+    cmp x15, #8
+    b.ls .Lnvol_secretbox_detached_neon.L100
+    ldrb w10, [x14, #8]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #8]
+.Lnvol_secretbox_detached_neon.L100:
+    cmp x15, #9
+    b.ls .Lnvol_secretbox_detached_neon.L102
+    ldrb w10, [x14, #9]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #9]
+.Lnvol_secretbox_detached_neon.L102:
+    cmp x15, #10
+    b.ls .Lnvol_secretbox_detached_neon.L104
+    ldrb w10, [x14, #10]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #10]
+.Lnvol_secretbox_detached_neon.L104:
+    cmp x15, #11
+    b.ls .Lnvol_secretbox_detached_neon.L106
+    ldrb w10, [x14, #11]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #11]
+.Lnvol_secretbox_detached_neon.L106:
+    cmp x15, #12
+    b.ls .Lnvol_secretbox_detached_neon.L108
+    ldrb w10, [x14, #12]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #12]
+.Lnvol_secretbox_detached_neon.L108:
+    cmp x15, #13
+    b.ls .Lnvol_secretbox_detached_neon.L110
+    ldrb w10, [x14, #13]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #13]
+.Lnvol_secretbox_detached_neon.L110:
+    cmp x15, #14
+    b.ls .Lnvol_secretbox_detached_neon.L112
+    ldrb w10, [x14, #14]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #14]
+.Lnvol_secretbox_detached_neon.L112:
+    cmp x15, #15
+    b.ls .Lnvol_secretbox_detached_neon.L114
+    ldrb w10, [x14, #15]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #15]
+.Lnvol_secretbox_detached_neon.L114:
+    umov x9, v3.d[0]
+    cmp x15, #16
+    b.ls .Lnvol_secretbox_detached_neon.L116
+    ldrb w10, [x14, #16]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #16]
+.Lnvol_secretbox_detached_neon.L116:
+    cmp x15, #17
+    b.ls .Lnvol_secretbox_detached_neon.L118
+    ldrb w10, [x14, #17]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #17]
+.Lnvol_secretbox_detached_neon.L118:
+    cmp x15, #18
+    b.ls .Lnvol_secretbox_detached_neon.L120
+    ldrb w10, [x14, #18]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #18]
+.Lnvol_secretbox_detached_neon.L120:
+    cmp x15, #19
+    b.ls .Lnvol_secretbox_detached_neon.L122
+    ldrb w10, [x14, #19]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #19]
+.Lnvol_secretbox_detached_neon.L122:
+    cmp x15, #20
+    b.ls .Lnvol_secretbox_detached_neon.L124
+    ldrb w10, [x14, #20]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #20]
+.Lnvol_secretbox_detached_neon.L124:
+    cmp x15, #21
+    b.ls .Lnvol_secretbox_detached_neon.L126
+    ldrb w10, [x14, #21]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #21]
+.Lnvol_secretbox_detached_neon.L126:
+    cmp x15, #22
+    b.ls .Lnvol_secretbox_detached_neon.L128
+    ldrb w10, [x14, #22]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #22]
+.Lnvol_secretbox_detached_neon.L128:
+    cmp x15, #23
+    b.ls .Lnvol_secretbox_detached_neon.L130
+    ldrb w10, [x14, #23]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #23]
+.Lnvol_secretbox_detached_neon.L130:
+    umov x9, v3.d[1]
+    cmp x15, #24
+    b.ls .Lnvol_secretbox_detached_neon.L132
+    ldrb w10, [x14, #24]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #24]
+.Lnvol_secretbox_detached_neon.L132:
+    cmp x15, #25
+    b.ls .Lnvol_secretbox_detached_neon.L134
+    ldrb w10, [x14, #25]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #25]
+.Lnvol_secretbox_detached_neon.L134:
+    cmp x15, #26
+    b.ls .Lnvol_secretbox_detached_neon.L136
+    ldrb w10, [x14, #26]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #26]
+.Lnvol_secretbox_detached_neon.L136:
+    cmp x15, #27
+    b.ls .Lnvol_secretbox_detached_neon.L138
+    ldrb w10, [x14, #27]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #27]
+.Lnvol_secretbox_detached_neon.L138:
+    cmp x15, #28
+    b.ls .Lnvol_secretbox_detached_neon.L140
+    ldrb w10, [x14, #28]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #28]
+.Lnvol_secretbox_detached_neon.L140:
+    cmp x15, #29
+    b.ls .Lnvol_secretbox_detached_neon.L142
+    ldrb w10, [x14, #29]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #29]
+.Lnvol_secretbox_detached_neon.L142:
+    cmp x15, #30
+    b.ls .Lnvol_secretbox_detached_neon.L144
+    ldrb w10, [x14, #30]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #30]
+.Lnvol_secretbox_detached_neon.L144:
+    cmp x15, #31
+    b.ls .Lnvol_secretbox_detached_neon.L146
+    ldrb w10, [x14, #31]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #31]
+.Lnvol_secretbox_detached_neon.L146:
+    umov x9, v4.d[0]
+    cmp x15, #32
+    b.ls .Lnvol_secretbox_detached_neon.L148
+    ldrb w10, [x14, #32]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #32]
+.Lnvol_secretbox_detached_neon.L148:
+    cmp x15, #33
+    b.ls .Lnvol_secretbox_detached_neon.L150
+    ldrb w10, [x14, #33]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #33]
+.Lnvol_secretbox_detached_neon.L150:
+    cmp x15, #34
+    b.ls .Lnvol_secretbox_detached_neon.L152
+    ldrb w10, [x14, #34]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #34]
+.Lnvol_secretbox_detached_neon.L152:
+    cmp x15, #35
+    b.ls .Lnvol_secretbox_detached_neon.L154
+    ldrb w10, [x14, #35]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #35]
+.Lnvol_secretbox_detached_neon.L154:
+    cmp x15, #36
+    b.ls .Lnvol_secretbox_detached_neon.L156
+    ldrb w10, [x14, #36]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #36]
+.Lnvol_secretbox_detached_neon.L156:
+    cmp x15, #37
+    b.ls .Lnvol_secretbox_detached_neon.L158
+    ldrb w10, [x14, #37]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #37]
+.Lnvol_secretbox_detached_neon.L158:
+    cmp x15, #38
+    b.ls .Lnvol_secretbox_detached_neon.L160
+    ldrb w10, [x14, #38]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #38]
+.Lnvol_secretbox_detached_neon.L160:
+    cmp x15, #39
+    b.ls .Lnvol_secretbox_detached_neon.L162
+    ldrb w10, [x14, #39]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #39]
+.Lnvol_secretbox_detached_neon.L162:
+    umov x9, v4.d[1]
+    cmp x15, #40
+    b.ls .Lnvol_secretbox_detached_neon.L164
+    ldrb w10, [x14, #40]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #40]
+.Lnvol_secretbox_detached_neon.L164:
+    cmp x15, #41
+    b.ls .Lnvol_secretbox_detached_neon.L166
+    ldrb w10, [x14, #41]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #41]
+.Lnvol_secretbox_detached_neon.L166:
+    cmp x15, #42
+    b.ls .Lnvol_secretbox_detached_neon.L168
+    ldrb w10, [x14, #42]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #42]
+.Lnvol_secretbox_detached_neon.L168:
+    cmp x15, #43
+    b.ls .Lnvol_secretbox_detached_neon.L170
+    ldrb w10, [x14, #43]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #43]
+.Lnvol_secretbox_detached_neon.L170:
+    cmp x15, #44
+    b.ls .Lnvol_secretbox_detached_neon.L172
+    ldrb w10, [x14, #44]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #44]
+.Lnvol_secretbox_detached_neon.L172:
+    cmp x15, #45
+    b.ls .Lnvol_secretbox_detached_neon.L174
+    ldrb w10, [x14, #45]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #45]
+.Lnvol_secretbox_detached_neon.L174:
+    cmp x15, #46
+    b.ls .Lnvol_secretbox_detached_neon.L176
+    ldrb w10, [x14, #46]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #46]
+.Lnvol_secretbox_detached_neon.L176:
+    cmp x15, #47
+    b.ls .Lnvol_secretbox_detached_neon.L178
+    ldrb w10, [x14, #47]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #47]
+.Lnvol_secretbox_detached_neon.L178:
+    umov x9, v0.d[0]
+    cmp x15, #48
+    b.ls .Lnvol_secretbox_detached_neon.L180
+    ldrb w10, [x14, #48]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #48]
+.Lnvol_secretbox_detached_neon.L180:
+    cmp x15, #49
+    b.ls .Lnvol_secretbox_detached_neon.L182
+    ldrb w10, [x14, #49]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #49]
+.Lnvol_secretbox_detached_neon.L182:
+    cmp x15, #50
+    b.ls .Lnvol_secretbox_detached_neon.L184
+    ldrb w10, [x14, #50]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #50]
+.Lnvol_secretbox_detached_neon.L184:
+    cmp x15, #51
+    b.ls .Lnvol_secretbox_detached_neon.L186
+    ldrb w10, [x14, #51]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #51]
+.Lnvol_secretbox_detached_neon.L186:
+    cmp x15, #52
+    b.ls .Lnvol_secretbox_detached_neon.L188
+    ldrb w10, [x14, #52]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #52]
+.Lnvol_secretbox_detached_neon.L188:
+    cmp x15, #53
+    b.ls .Lnvol_secretbox_detached_neon.L190
+    ldrb w10, [x14, #53]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #53]
+.Lnvol_secretbox_detached_neon.L190:
+    cmp x15, #54
+    b.ls .Lnvol_secretbox_detached_neon.L192
+    ldrb w10, [x14, #54]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #54]
+.Lnvol_secretbox_detached_neon.L192:
+    cmp x15, #55
+    b.ls .Lnvol_secretbox_detached_neon.L194
+    ldrb w10, [x14, #55]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #55]
+.Lnvol_secretbox_detached_neon.L194:
+    umov x9, v0.d[1]
+    cmp x15, #56
+    b.ls .Lnvol_secretbox_detached_neon.L196
+    ldrb w10, [x14, #56]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x13, #56]
+.Lnvol_secretbox_detached_neon.L196:
+    cmp x15, #57
+    b.ls .Lnvol_secretbox_detached_neon.L198
+    ldrb w10, [x14, #57]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #57]
+.Lnvol_secretbox_detached_neon.L198:
+    cmp x15, #58
+    b.ls .Lnvol_secretbox_detached_neon.L200
+    ldrb w10, [x14, #58]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #58]
+.Lnvol_secretbox_detached_neon.L200:
+    cmp x15, #59
+    b.ls .Lnvol_secretbox_detached_neon.L202
+    ldrb w10, [x14, #59]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #59]
+.Lnvol_secretbox_detached_neon.L202:
+    cmp x15, #60
+    b.ls .Lnvol_secretbox_detached_neon.L204
+    ldrb w10, [x14, #60]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #60]
+.Lnvol_secretbox_detached_neon.L204:
+    cmp x15, #61
+    b.ls .Lnvol_secretbox_detached_neon.L206
+    ldrb w10, [x14, #61]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #61]
+.Lnvol_secretbox_detached_neon.L206:
+    cmp x15, #62
+    b.ls .Lnvol_secretbox_detached_neon.L208
+    ldrb w10, [x14, #62]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x13, #62]
+.Lnvol_secretbox_detached_neon.L208:
+    cmp x15, #63
+    b.ls .Lnvol_secretbox_detached_neon.L210
+    ldrb w10, [x14, #63]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x13, #63]
+.Lnvol_secretbox_detached_neon.L210:
+    movz w15, #0
+.Lnvol_secretbox_detached_neon.L80:
+.Lnvol_secretbox_detached_neon.L72:
+    ldr x16, [sp, #208]
+    cmp x16, #544
+    b.lo .Lnvol_secretbox_detached_neon.L212
     ldr x16, [sp, #160]
     add x0, x16, #32
     ldr x16, [sp, #192]
@@ -39060,32 +40065,33 @@ L.nvol_secretbox_detached_neon:
     ldr x3, [sp, #240]
     ldr x4, [sp, #224]
     bl L.nvol_salsa_core_neon
-.Lnvol_secretbox_detached_neon.L72:
+.Lnvol_secretbox_detached_neon.L212:
     movz w9, #20
-    mul x9, x20, x9
+    mul x9, x27, x9
     movz w10, #20
-    mul x10, x22, x10
+    mul x10, x28, x10
     movz w11, #0
     movz w12, #0
     movz w13, #0
     ldr x14, [sp, #160]
     ldr x15, [sp, #208]
     cmp x15, #128
-    b.lo .Lnvol_secretbox_detached_neon.L75
-    mov x1, x19
-    mov x2, x20
-    mov x3, x22
-    mul x4, x1, x19
-    umulh x5, x1, x19
+    b.lo .Lnvol_secretbox_detached_neon.L215
+    mov x24, x28
+    mov x1, x26
+    mov x2, x27
+    mov x3, x24
+    mul x4, x1, x26
+    umulh x5, x1, x26
     mul x6, x2, x10
     umulh x7, x2, x10
     add x8, x4, x6
     add x7, x5, x7
     and x17, x4, x6
     orr x6, x4, x6
-    movn x21, #0
-    eor x21, x8, x21
-    and x6, x6, x21
+    movn x19, #0
+    eor x19, x8, x19
+    and x6, x6, x19
     orr x6, x17, x6
     lsr x6, x6, #63
     add x5, x7, x6
@@ -39096,82 +40102,82 @@ L.nvol_secretbox_detached_neon:
     add x7, x5, x7
     and x17, x4, x6
     orr x6, x4, x6
-    movn x21, #0
-    eor x21, x8, x21
-    and x6, x6, x21
+    movn x19, #0
+    eor x19, x8, x19
+    and x6, x6, x19
     orr x6, x17, x6
     lsr x6, x6, #63
     add x5, x7, x6
     mov x4, x8
-    mul x6, x1, x20
-    umulh x7, x1, x20
-    mul x8, x2, x19
-    umulh x17, x2, x19
-    add x21, x6, x8
+    mul x6, x1, x27
+    umulh x7, x1, x27
+    mul x8, x2, x26
+    umulh x17, x2, x26
+    add x19, x6, x8
     add x17, x7, x17
-    and x25, x6, x8
+    and x20, x6, x8
     orr x8, x6, x8
-    movn x26, #0
-    eor x26, x21, x26
-    and x8, x8, x26
-    orr x8, x25, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
     lsr x8, x8, #63
     add x7, x17, x8
-    mov x6, x21
+    mov x6, x19
     mul x8, x3, x10
     umulh x17, x3, x10
-    add x21, x6, x8
+    add x19, x6, x8
     add x17, x7, x17
-    and x25, x6, x8
+    and x20, x6, x8
     orr x8, x6, x8
-    movn x26, #0
-    eor x26, x21, x26
-    and x8, x8, x26
-    orr x8, x25, x8
+    movn x21, #0
+    eor x21, x19, x21
+    and x8, x8, x21
+    orr x8, x20, x8
     lsr x8, x8, #63
     add x7, x17, x8
-    mov x6, x21
-    mul x8, x1, x22
-    umulh x17, x1, x22
-    mul x21, x2, x20
-    umulh x25, x2, x20
-    add x26, x8, x21
-    add x25, x17, x25
-    and x27, x8, x21
-    orr x21, x8, x21
-    movn x28, #0
-    eor x28, x26, x28
-    and x21, x21, x28
-    orr x21, x27, x21
-    lsr x21, x21, #63
-    add x17, x25, x21
-    mov x8, x26
-    mul x21, x3, x19
-    umulh x25, x3, x19
-    add x26, x8, x21
-    add x25, x17, x25
-    and x27, x8, x21
-    orr x21, x8, x21
-    movn x28, #0
-    eor x28, x26, x28
-    and x21, x21, x28
-    orr x21, x27, x21
-    lsr x21, x21, #63
-    add x17, x25, x21
-    mov x8, x26
-    lsr x21, x4, #44
+    mov x6, x19
+    mul x8, x1, x24
+    umulh x17, x1, x24
+    mul x19, x2, x27
+    umulh x20, x2, x27
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    mul x19, x3, x26
+    umulh x20, x3, x26
+    add x21, x8, x19
+    add x20, x17, x20
+    and x22, x8, x19
+    orr x19, x8, x19
+    movn x23, #0
+    eor x23, x21, x23
+    and x19, x19, x23
+    orr x19, x22, x19
+    lsr x19, x19, #63
+    add x17, x20, x19
+    mov x8, x21
+    lsr x19, x4, #44
     lsl x5, x5, #20
-    orr x5, x21, x5
+    orr x5, x19, x5
     and x1, x4, #17592186044415
     add x4, x6, x5
-    and x21, x6, x5
-    orr x25, x6, x5
-    movn x26, #0
-    eor x26, x4, x26
-    and x25, x25, x26
-    orr x21, x21, x25
-    lsr x21, x21, #63
-    add x7, x7, x21
+    and x19, x6, x5
+    orr x20, x6, x5
+    movn x21, #0
+    eor x21, x4, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x7, x7, x19
     mov x6, x4
     lsr x4, x6, #44
     lsl x7, x7, #20
@@ -39180,9 +40186,9 @@ L.nvol_secretbox_detached_neon:
     add x4, x8, x5
     and x6, x8, x5
     orr x7, x8, x5
-    movn x21, #0
-    eor x21, x4, x21
-    and x7, x7, x21
+    movn x19, #0
+    eor x19, x4, x19
+    and x7, x7, x19
     orr x6, x6, x7
     lsr x6, x6, #63
     add x17, x17, x6
@@ -39197,15 +40203,15 @@ L.nvol_secretbox_detached_neon:
     lsr x5, x1, #44
     and x1, x1, #17592186044415
     add x2, x2, x5
-    lsr x4, x20, #34
-    lsl x5, x22, #10
+    lsr x4, x27, #34
+    lsl x5, x24, #10
     add x4, x4, x5
-    and x5, x19, #67108863
-    lsr x6, x19, #26
-    lsl x7, x20, #18
+    and x5, x26, #67108863
+    lsr x6, x26, #26
+    lsl x7, x27, #18
     orr x6, x6, x7
     and x6, x6, #67108863
-    lsr x7, x20, #8
+    lsr x7, x27, #8
     and x7, x7, #67108863
     and x8, x4, #67108863
     lsr x4, x4, #26
@@ -39214,17 +40220,17 @@ L.nvol_secretbox_detached_neon:
     add x3, x17, x3
     and x17, x1, #67108863
     lsr x1, x1, #26
-    lsl x21, x2, #18
-    orr x1, x1, x21
+    lsl x19, x2, #18
+    orr x1, x1, x19
     and x1, x1, #67108863
     lsr x2, x2, #8
     and x2, x2, #67108863
-    and x21, x3, #67108863
+    and x19, x3, #67108863
     lsr x3, x3, #26
     dup v0.4s, w17
     dup v1.4s, w1
     dup v2.4s, w2
-    dup v3.4s, w21
+    dup v3.4s, w19
     dup v4.4s, w3
     dup v5.4s, w17
     dup v6.4s, w5
@@ -39235,7 +40241,7 @@ L.nvol_secretbox_detached_neon:
     dup v7.4s, w2
     dup v16.4s, w7
     zip1 v7.2d, v7.2d, v16.2d
-    dup v16.4s, w21
+    dup v16.4s, w19
     dup v17.4s, w8
     zip1 v16.2d, v16.2d, v17.2d
     dup v17.4s, w3
@@ -39296,8 +40302,9 @@ L.nvol_secretbox_detached_neon:
     dup v10.4s, w13
     and v27.16b, v10.16b, v27.16b
     cmp x15, #64
-    b.lo .Lnvol_secretbox_detached_neon.L78
-.Lnvol_secretbox_detached_neon.L77:
+    b.lo .Lnvol_secretbox_detached_neon.L218
+    nop
+.Lnvol_secretbox_detached_neon.L217:
     ldr q10, [x14]
     ldr q11, [x14, #16]
     zip1 v12.2d, v10.2d, v11.2d
@@ -39436,8 +40443,8 @@ L.nvol_secretbox_detached_neon:
     add x14, x14, #32
     sub x15, x15, #32
     cmp x15, #64
-    b.hs .Lnvol_secretbox_detached_neon.L77
-.Lnvol_secretbox_detached_neon.L78:
+    b.hs .Lnvol_secretbox_detached_neon.L217
+.Lnvol_secretbox_detached_neon.L218:
     ldr q0, [x14]
     ldr q1, [x14, #16]
     zip1 v2.2d, v0.2d, v1.2d
@@ -39646,11 +40653,13 @@ L.nvol_secretbox_detached_neon:
     lsr x13, x13, #44
     lsl x1, x2, #16
     add x13, x13, x1
-.Lnvol_secretbox_detached_neon.L75:
+.Lnvol_secretbox_detached_neon.L215:
     cmp x15, #16
-    b.lo .Lnvol_secretbox_detached_neon.L80
+    b.lo .Lnvol_secretbox_detached_neon.L220
+    mov x21, x28
     nop
-.Lnvol_secretbox_detached_neon.L79:
+    nop
+.Lnvol_secretbox_detached_neon.L219:
     ldr x1, [x14]
     ldr x2, [x14, #8]
     and x3, x1, #17592186044415
@@ -39666,8 +40675,8 @@ L.nvol_secretbox_detached_neon:
     lsl x2, x2, #40
     orr x1, x1, x2
     add x13, x13, x1
-    mul x1, x11, x19
-    umulh x2, x11, x19
+    mul x1, x11, x26
+    umulh x2, x11, x26
     mul x3, x12, x10
     umulh x4, x12, x10
     add x5, x1, x3
@@ -39694,10 +40703,10 @@ L.nvol_secretbox_detached_neon:
     lsr x3, x3, #63
     add x2, x4, x3
     mov x1, x5
-    mul x3, x11, x20
-    umulh x4, x11, x20
-    mul x5, x12, x19
-    umulh x6, x12, x19
+    mul x3, x11, x27
+    umulh x4, x11, x27
+    mul x5, x12, x26
+    umulh x6, x12, x26
     add x7, x3, x5
     add x6, x4, x6
     and x8, x3, x5
@@ -39722,31 +40731,31 @@ L.nvol_secretbox_detached_neon:
     lsr x5, x5, #63
     add x4, x6, x5
     mov x3, x7
-    mul x5, x11, x22
-    umulh x6, x11, x22
-    mul x7, x12, x20
-    umulh x8, x12, x20
+    mul x5, x11, x21
+    umulh x6, x11, x21
+    mul x7, x12, x27
+    umulh x8, x12, x27
     add x17, x5, x7
     add x8, x6, x8
-    and x21, x5, x7
+    and x19, x5, x7
     orr x7, x5, x7
-    movn x25, #0
-    eor x25, x17, x25
-    and x7, x7, x25
-    orr x7, x21, x7
+    movn x20, #0
+    eor x20, x17, x20
+    and x7, x7, x20
+    orr x7, x19, x7
     lsr x7, x7, #63
     add x6, x8, x7
     mov x5, x17
-    mul x7, x13, x19
-    umulh x8, x13, x19
+    mul x7, x13, x26
+    umulh x8, x13, x26
     add x17, x5, x7
     add x8, x6, x8
-    and x21, x5, x7
+    and x19, x5, x7
     orr x7, x5, x7
-    movn x25, #0
-    eor x25, x17, x25
-    and x7, x7, x25
-    orr x7, x21, x7
+    movn x20, #0
+    eor x20, x17, x20
+    and x7, x7, x20
+    orr x7, x19, x7
     lsr x7, x7, #63
     add x6, x8, x7
     mov x5, x17
@@ -39791,49 +40800,47 @@ L.nvol_secretbox_detached_neon:
     add x14, x14, #16
     sub x15, x15, #16
     cmp x15, #16
-    b.hs .Lnvol_secretbox_detached_neon.L79
-.Lnvol_secretbox_detached_neon.L80:
+    b.hs .Lnvol_secretbox_detached_neon.L219
+.Lnvol_secretbox_detached_neon.L220:
     cmp x15, #0
-    b.ls .Lnvol_secretbox_detached_neon.L81
+    b.ls .Lnvol_secretbox_detached_neon.L221
     movz w1, #0
     movz w2, #0
     movz w3, #0
     cmp x3, x15
-    b.hs .Lnvol_secretbox_detached_neon.L84
-    nop
-    nop
-.Lnvol_secretbox_detached_neon.L83:
+    b.hs .Lnvol_secretbox_detached_neon.L224
+.Lnvol_secretbox_detached_neon.L223:
     ldrb w4, [x14, x3]
     cmp x3, #8
-    b.hs .Lnvol_secretbox_detached_neon.L85
+    b.hs .Lnvol_secretbox_detached_neon.L225
     lsl x5, x3, #3
     lsl x4, x4, x5
     orr x1, x1, x4
-    b .Lnvol_secretbox_detached_neon.L86
-.Lnvol_secretbox_detached_neon.L85:
+    b .Lnvol_secretbox_detached_neon.L226
+.Lnvol_secretbox_detached_neon.L225:
     sub x5, x3, #8
     lsl x5, x5, #3
     lsl x4, x4, x5
     orr x2, x2, x4
-.Lnvol_secretbox_detached_neon.L86:
+.Lnvol_secretbox_detached_neon.L226:
     add x3, x3, #1
     cmp x3, x15
-    b.lo .Lnvol_secretbox_detached_neon.L83
-.Lnvol_secretbox_detached_neon.L84:
+    b.lo .Lnvol_secretbox_detached_neon.L223
+.Lnvol_secretbox_detached_neon.L224:
     cmp x15, #8
-    b.hs .Lnvol_secretbox_detached_neon.L87
+    b.hs .Lnvol_secretbox_detached_neon.L227
     orr w14, wzr, #1
     lsl x15, x15, #3
     lsl x14, x14, x15
     orr x1, x1, x14
-    b .Lnvol_secretbox_detached_neon.L88
-.Lnvol_secretbox_detached_neon.L87:
+    b .Lnvol_secretbox_detached_neon.L228
+.Lnvol_secretbox_detached_neon.L227:
     orr w14, wzr, #1
     sub x15, x15, #8
     lsl x15, x15, #3
     lsl x14, x14, x15
     orr x2, x2, x14
-.Lnvol_secretbox_detached_neon.L88:
+.Lnvol_secretbox_detached_neon.L228:
     and x14, x1, #17592186044415
     add x11, x11, x14
     lsr x14, x1, #44
@@ -39847,8 +40854,8 @@ L.nvol_secretbox_detached_neon:
     lsl x15, x15, #40
     orr x14, x14, x15
     add x13, x13, x14
-    mul x14, x11, x19
-    umulh x15, x11, x19
+    mul x14, x11, x26
+    umulh x15, x11, x26
     mul x1, x12, x10
     umulh x2, x12, x10
     add x3, x14, x1
@@ -39875,10 +40882,10 @@ L.nvol_secretbox_detached_neon:
     lsr x1, x1, #63
     add x15, x9, x1
     mov x14, x2
-    mul x9, x11, x20
-    umulh x1, x11, x20
-    mul x2, x12, x19
-    umulh x3, x12, x19
+    mul x9, x11, x27
+    umulh x1, x11, x27
+    mul x2, x12, x26
+    umulh x3, x12, x26
     add x4, x9, x2
     add x3, x1, x3
     and x5, x9, x2
@@ -39903,10 +40910,10 @@ L.nvol_secretbox_detached_neon:
     lsr x2, x2, #63
     add x1, x10, x2
     mov x9, x3
-    mul x10, x11, x22
-    umulh x2, x11, x22
-    mul x3, x12, x20
-    umulh x4, x12, x20
+    mul x10, x11, x28
+    umulh x2, x11, x28
+    mul x3, x12, x27
+    umulh x4, x12, x27
     add x5, x10, x3
     add x4, x2, x4
     and x6, x10, x3
@@ -39918,8 +40925,8 @@ L.nvol_secretbox_detached_neon:
     lsr x3, x3, #63
     add x2, x4, x3
     mov x10, x5
-    mul x3, x13, x19
-    umulh x4, x13, x19
+    mul x3, x13, x26
+    umulh x4, x13, x26
     add x5, x10, x3
     add x4, x2, x4
     and x6, x10, x3
@@ -39969,7 +40976,7 @@ L.nvol_secretbox_detached_neon:
     lsr x15, x11, #44
     and x11, x11, #17592186044415
     add x12, x12, x15
-.Lnvol_secretbox_detached_neon.L81:
+.Lnvol_secretbox_detached_neon.L221:
     lsr x9, x12, #44
     and x12, x12, #17592186044415
     add x13, x13, x9
@@ -40022,10 +41029,14 @@ L.nvol_secretbox_detached_neon:
     lsr x10, x12, #20
     lsl x11, x13, #24
     orr x10, x10, x11
-    add x11, x9, x23
-    add x10, x10, x24
-    and x12, x9, x23
-    orr x9, x9, x23
+    ldr x16, [sp, #256]
+    add x11, x9, x16
+    ldr x16, [sp, #272]
+    add x10, x10, x16
+    ldr x16, [sp, #256]
+    and x12, x9, x16
+    ldr x16, [sp, #256]
+    orr x9, x9, x16
     movn x13, #0
     eor x13, x11, x13
     and x9, x9, x13
@@ -40067,7 +41078,7 @@ L.nvol_secretbox_detached_neon:
 .cfi_restore 78
     ldr d15, [sp, #152]
 .cfi_restore 79
-    ldp x29, x30, [sp], #272
+    ldp x29, x30, [sp], #288
 .cfi_restore 29
 .cfi_restore 30
 .cfi_def_cfa_offset 0
@@ -40108,41 +41119,42 @@ L.nvol_secretbox_detached:
 nvol_secretbox_open_detached_neon:
 L.nvol_secretbox_open_detached_neon:
 .cfi_startproc
-    stp x29, x30, [sp, #-416]!
-.cfi_def_cfa_offset 416
-.cfi_offset 29, -416
-.cfi_offset 30, -408
+    sub sp, sp, #560
+.cfi_def_cfa_offset 560
+    stp x29, x30, [sp]
+.cfi_offset 29, -560
+.cfi_offset 30, -552
     stp x19, x20, [sp, #16]
-.cfi_offset 19, -400
-.cfi_offset 20, -392
+.cfi_offset 19, -544
+.cfi_offset 20, -536
     stp x21, x22, [sp, #32]
-.cfi_offset 21, -384
-.cfi_offset 22, -376
+.cfi_offset 21, -528
+.cfi_offset 22, -520
     stp x23, x24, [sp, #48]
-.cfi_offset 23, -368
-.cfi_offset 24, -360
+.cfi_offset 23, -512
+.cfi_offset 24, -504
     stp x25, x26, [sp, #64]
-.cfi_offset 25, -352
-.cfi_offset 26, -344
+.cfi_offset 25, -496
+.cfi_offset 26, -488
     stp x27, x28, [sp, #80]
-.cfi_offset 27, -336
-.cfi_offset 28, -328
+.cfi_offset 27, -480
+.cfi_offset 28, -472
     str d8, [sp, #96]
-.cfi_offset 72, -320
+.cfi_offset 72, -464
     str d9, [sp, #104]
-.cfi_offset 73, -312
+.cfi_offset 73, -456
     str d10, [sp, #112]
-.cfi_offset 74, -304
+.cfi_offset 74, -448
     str d11, [sp, #120]
-.cfi_offset 75, -296
+.cfi_offset 75, -440
     str d12, [sp, #128]
-.cfi_offset 76, -288
+.cfi_offset 76, -432
     str d13, [sp, #136]
-.cfi_offset 77, -280
+.cfi_offset 77, -424
     str d14, [sp, #144]
-.cfi_offset 78, -272
+.cfi_offset 78, -416
     str d15, [sp, #152]
-.cfi_offset 79, -264
+.cfi_offset 79, -408
     str x0, [sp, #160]
     str x1, [sp, #176]
     str x2, [sp, #192]
@@ -40163,485 +41175,523 @@ L.nvol_secretbox_open_detached_neon:
     ldr w6, [x1, #4]
     ldr w7, [x1, #8]
     ldr w8, [x1, #12]
-    movz w17, #30821
-    movk w17, #24944, lsl #16
-    movz w21, #25710
-    movk w21, #13088, lsl #16
-    movz w22, #11570
-    movk w22, #31074, lsl #16
-    movz w23, #25972
-    movk w23, #27424, lsl #16
-    movz w24, #0
-    cmp x24, #20
+    movz w16, #30821
+    movk w16, #24944, lsl #16
+    str x16, [sp, #256]
+    movz w22, #25710
+    movk w22, #13088, lsl #16
+    str x3, [sp, #272]
+    str x6, [sp, #288]
+    str x7, [sp, #304]
+    movz w23, #11570
+    movk w23, #31074, lsl #16
+    movz w24, #25972
+    movk w24, #27424, lsl #16
+    movz w25, #0
+    cmp x25, #20
     b.hs .Lnvol_secretbox_open_detached_neon.L3
     nop
+    nop
 .Lnvol_secretbox_open_detached_neon.L2:
-    add w25, w17, w14
-    ror w25, w25, #25
-    eor x12, x12, x25
-    add w25, w12, w17
-    ror w25, w25, #23
-    eor x7, x7, x25
-    add w25, w7, w12
-    ror w25, w25, #19
-    eor x14, x14, x25
-    add w25, w14, w7
-    ror w25, w25, #14
-    eor x17, x17, x25
-    add w25, w21, w9
-    ror w25, w25, #25
-    eor x8, x8, x25
-    add w25, w8, w21
-    ror w25, w25, #23
-    eor x15, x15, x25
-    add w25, w15, w8
-    ror w25, w25, #19
-    eor x9, x9, x25
-    add w25, w9, w15
-    ror w25, w25, #14
-    eor x21, x21, x25
-    add w25, w22, w3
-    ror w25, w25, #25
-    eor x0, x0, x25
-    add w25, w0, w22
-    ror w25, w25, #23
-    eor x10, x10, x25
-    add w25, w10, w0
-    ror w25, w25, #19
-    eor x3, x3, x25
-    add w25, w3, w10
-    ror w25, w25, #14
-    eor x22, x22, x25
-    add w25, w23, w13
-    ror w25, w25, #25
-    eor x11, x11, x25
-    add w25, w11, w23
-    ror w25, w25, #23
-    eor x6, x6, x25
-    add w25, w6, w11
-    ror w25, w25, #19
-    eor x13, x13, x25
-    add w25, w13, w6
-    ror w25, w25, #14
-    eor x23, x23, x25
-    add w25, w17, w11
-    ror w25, w25, #25
-    eor x9, x9, x25
-    add w25, w9, w17
-    ror w25, w25, #23
-    eor x10, x10, x25
-    add w25, w10, w9
-    ror w25, w25, #19
-    eor x11, x11, x25
-    add w25, w11, w10
-    ror w25, w25, #14
-    eor x17, x17, x25
-    add w25, w21, w12
-    ror w25, w25, #25
-    eor x3, x3, x25
-    add w25, w3, w21
-    ror w25, w25, #23
-    eor x6, x6, x25
-    add w25, w6, w3
-    ror w25, w25, #19
-    eor x12, x12, x25
-    add w25, w12, w6
-    ror w25, w25, #14
-    eor x21, x21, x25
-    add w25, w22, w8
-    ror w25, w25, #25
-    eor x13, x13, x25
-    add w25, w13, w22
-    ror w25, w25, #23
-    eor x7, x7, x25
-    add w25, w7, w13
-    ror w25, w25, #19
-    eor x8, x8, x25
-    add w25, w8, w7
-    ror w25, w25, #14
-    eor x22, x22, x25
-    add w25, w23, w0
-    ror w25, w25, #25
-    eor x14, x14, x25
-    add w25, w14, w23
-    ror w25, w25, #23
-    eor x15, x15, x25
-    add w25, w15, w14
-    ror w25, w25, #19
-    eor x0, x0, x25
-    add w25, w0, w15
-    ror w25, w25, #14
-    eor x23, x23, x25
-    add x24, x24, #2
-    cmp x24, #20
+    ldr x16, [sp, #256]
+    add w26, w16, w14
+    ror w26, w26, #25
+    eor x12, x12, x26
+    ldr x16, [sp, #256]
+    add w26, w12, w16
+    ror w26, w26, #23
+    ldr x16, [sp, #304]
+    eor x16, x16, x26
+    str x16, [sp, #304]
+    add w26, w16, w12
+    ror w26, w26, #19
+    eor x14, x14, x26
+    add w26, w14, w16
+    ror w26, w26, #14
+    ldr x16, [sp, #256]
+    eor x16, x16, x26
+    str x16, [sp, #256]
+    add w26, w22, w9
+    ror w26, w26, #25
+    eor x8, x8, x26
+    add w26, w8, w22
+    ror w26, w26, #23
+    eor x15, x15, x26
+    add w26, w15, w8
+    ror w26, w26, #19
+    eor x9, x9, x26
+    add w26, w9, w15
+    ror w26, w26, #14
+    eor x22, x22, x26
+    ldr x16, [sp, #272]
+    add w26, w23, w16
+    ror w26, w26, #25
+    eor x0, x0, x26
+    add w26, w0, w23
+    ror w26, w26, #23
+    eor x10, x10, x26
+    add w26, w10, w0
+    ror w26, w26, #19
+    ldr x16, [sp, #272]
+    eor x16, x16, x26
+    str x16, [sp, #272]
+    add w26, w16, w10
+    ror w26, w26, #14
+    eor x23, x23, x26
+    add w26, w24, w13
+    ror w26, w26, #25
+    eor x11, x11, x26
+    add w26, w11, w24
+    ror w26, w26, #23
+    ldr x16, [sp, #288]
+    eor x16, x16, x26
+    str x16, [sp, #288]
+    add w26, w16, w11
+    ror w26, w26, #19
+    eor x13, x13, x26
+    add w26, w13, w16
+    ror w26, w26, #14
+    eor x24, x24, x26
+    ldr x16, [sp, #256]
+    add w26, w16, w11
+    ror w26, w26, #25
+    eor x9, x9, x26
+    ldr x16, [sp, #256]
+    add w26, w9, w16
+    ror w26, w26, #23
+    eor x10, x10, x26
+    add w26, w10, w9
+    ror w26, w26, #19
+    eor x11, x11, x26
+    add w26, w11, w10
+    ror w26, w26, #14
+    ldr x16, [sp, #256]
+    eor x16, x16, x26
+    str x16, [sp, #256]
+    add w26, w22, w12
+    ror w26, w26, #25
+    ldr x16, [sp, #272]
+    eor x16, x16, x26
+    str x16, [sp, #272]
+    add w26, w16, w22
+    ror w26, w26, #23
+    ldr x16, [sp, #288]
+    eor x16, x16, x26
+    str x16, [sp, #288]
+    ldr x17, [sp, #272]
+    add w26, w16, w17
+    ror w26, w26, #19
+    eor x12, x12, x26
+    add w26, w12, w16
+    ror w26, w26, #14
+    eor x22, x22, x26
+    add w26, w23, w8
+    ror w26, w26, #25
+    eor x13, x13, x26
+    add w26, w13, w23
+    ror w26, w26, #23
+    ldr x16, [sp, #304]
+    eor x16, x16, x26
+    str x16, [sp, #304]
+    add w26, w16, w13
+    ror w26, w26, #19
+    eor x8, x8, x26
+    add w26, w8, w16
+    ror w26, w26, #14
+    eor x23, x23, x26
+    add w26, w24, w0
+    ror w26, w26, #25
+    eor x14, x14, x26
+    add w26, w14, w24
+    ror w26, w26, #23
+    eor x15, x15, x26
+    add w26, w15, w14
+    ror w26, w26, #19
+    eor x0, x0, x26
+    add w26, w0, w15
+    ror w26, w26, #14
+    eor x24, x24, x26
+    add x25, x25, #2
+    cmp x25, #20
     b.lo .Lnvol_secretbox_open_detached_neon.L2
 .Lnvol_secretbox_open_detached_neon.L3:
-    ldr w16, [x1, #16]
-    str x16, [sp, #256]
-    ldr w10, [x1, #20]
-    movz w11, #30821
-    movk w11, #24944, lsl #16
-    mov x12, x17
-    mov x13, x21
-    mov x14, x22
-    mov x15, x23
-    movz w0, #25710
-    movk w0, #13088, lsl #16
-    mov x24, x16
-    mov x25, x10
-    movz w26, #0
-    movz w27, #0
-    movz w28, #11570
-    movk w28, #31074, lsl #16
-    mov x4, x3
-    mov x5, x6
-    mov x2, x7
-    mov x1, x8
-    movz w19, #25972
-    movk w19, #27424, lsl #16
-    movz w20, #0
-    cmp x20, #20
-    b.hs .Lnvol_secretbox_open_detached_neon.L5
-    nop
-.Lnvol_secretbox_open_detached_neon.L4:
-    add w9, w11, w5
-    ror w9, w9, #25
-    eor x15, x15, x9
-    add w9, w15, w11
-    ror w9, w9, #23
-    eor x26, x26, x9
-    add w9, w26, w15
-    ror w9, w9, #19
-    eor x5, x5, x9
-    add w9, w5, w26
-    ror w9, w9, #14
-    eor x11, x11, x9
-    add w9, w0, w12
-    ror w9, w9, #25
-    eor x27, x27, x9
-    add w9, w27, w0
-    ror w9, w9, #23
-    eor x2, x2, x9
-    add w9, w2, w27
-    ror w9, w9, #19
-    eor x12, x12, x9
-    add w9, w12, w2
-    ror w9, w9, #14
-    eor x0, x0, x9
-    add w9, w28, w24
-    ror w9, w9, #25
-    eor x1, x1, x9
-    add w9, w1, w28
-    ror w9, w9, #23
-    eor x13, x13, x9
-    add w9, w13, w1
-    ror w9, w9, #19
-    eor x24, x24, x9
-    add w9, w24, w13
-    ror w9, w9, #14
-    eor x28, x28, x9
-    add w9, w19, w4
-    ror w9, w9, #25
-    eor x14, x14, x9
-    add w9, w14, w19
-    ror w9, w9, #23
-    eor x25, x25, x9
-    add w9, w25, w14
-    ror w9, w9, #19
-    eor x4, x4, x9
-    add w9, w4, w25
-    ror w9, w9, #14
-    eor x19, x19, x9
-    add w9, w11, w14
-    ror w9, w9, #25
-    eor x12, x12, x9
-    add w9, w12, w11
-    ror w9, w9, #23
-    eor x13, x13, x9
-    add w9, w13, w12
-    ror w9, w9, #19
-    eor x14, x14, x9
-    add w9, w14, w13
-    ror w9, w9, #14
-    eor x11, x11, x9
-    add w9, w0, w15
-    ror w9, w9, #25
-    eor x24, x24, x9
-    add w9, w24, w0
-    ror w9, w9, #23
-    eor x25, x25, x9
-    add w9, w25, w24
-    ror w9, w9, #19
-    eor x15, x15, x9
-    add w9, w15, w25
-    ror w9, w9, #14
-    eor x0, x0, x9
-    add w9, w28, w27
-    ror w9, w9, #25
-    eor x4, x4, x9
-    add w9, w4, w28
-    ror w9, w9, #23
-    eor x26, x26, x9
-    add w9, w26, w4
-    ror w9, w9, #19
-    eor x27, x27, x9
-    add w9, w27, w26
-    ror w9, w9, #14
-    eor x28, x28, x9
-    add w9, w19, w1
-    ror w9, w9, #25
-    eor x5, x5, x9
-    add w9, w5, w19
-    ror w9, w9, #23
-    eor x2, x2, x9
-    add w9, w2, w5
-    ror w9, w9, #19
-    eor x1, x1, x9
-    add w9, w1, w2
-    ror w9, w9, #14
-    eor x19, x19, x9
-    add x20, x20, #2
-    cmp x20, #20
-    b.lo .Lnvol_secretbox_open_detached_neon.L4
-.Lnvol_secretbox_open_detached_neon.L5:
+    ldr w9, [x1, #16]
+    mov x3, x9
+    ldr w9, [x1, #20]
+    mov x6, x9
     movz w9, #30821
     movk w9, #24944, lsl #16
-    add w9, w11, w9
-    add w11, w12, w17
-    add w12, w13, w21
-    add w13, w14, w22
-    add w14, w15, w23
-    movz w15, #25710
-    movk w15, #13088, lsl #16
-    add w15, w0, w15
+    ldr x10, [sp, #256]
+    mov x11, x22
+    mov x12, x23
+    mov x13, x24
+    movz w14, #25710
+    movk w14, #13088, lsl #16
+    mov x15, x3
+    mov x0, x6
+    movz w25, #0
+    movz w26, #0
+    movz w27, #11570
+    movk w27, #31074, lsl #16
+    ldr x28, [sp, #272]
+    ldr x5, [sp, #288]
+    ldr x4, [sp, #304]
+    mov x2, x8
+    movz w1, #25972
+    movk w1, #27424, lsl #16
+    movz w19, #0
+    cmp x19, #20
+    b.hs .Lnvol_secretbox_open_detached_neon.L5
+.Lnvol_secretbox_open_detached_neon.L4:
+    add w20, w9, w5
+    ror w20, w20, #25
+    eor x13, x13, x20
+    add w20, w13, w9
+    ror w20, w20, #23
+    eor x25, x25, x20
+    add w20, w25, w13
+    ror w20, w20, #19
+    eor x5, x5, x20
+    add w20, w5, w25
+    ror w20, w20, #14
+    eor x9, x9, x20
+    add w20, w14, w10
+    ror w20, w20, #25
+    eor x26, x26, x20
+    add w20, w26, w14
+    ror w20, w20, #23
+    eor x4, x4, x20
+    add w20, w4, w26
+    ror w20, w20, #19
+    eor x10, x10, x20
+    add w20, w10, w4
+    ror w20, w20, #14
+    eor x14, x14, x20
+    add w20, w27, w15
+    ror w20, w20, #25
+    eor x2, x2, x20
+    add w20, w2, w27
+    ror w20, w20, #23
+    eor x11, x11, x20
+    add w20, w11, w2
+    ror w20, w20, #19
+    eor x15, x15, x20
+    add w20, w15, w11
+    ror w20, w20, #14
+    eor x27, x27, x20
+    add w20, w1, w28
+    ror w20, w20, #25
+    eor x12, x12, x20
+    add w20, w12, w1
+    ror w20, w20, #23
+    eor x0, x0, x20
+    add w20, w0, w12
+    ror w20, w20, #19
+    eor x28, x28, x20
+    add w20, w28, w0
+    ror w20, w20, #14
+    eor x1, x1, x20
+    add w20, w9, w12
+    ror w20, w20, #25
+    eor x10, x10, x20
+    add w20, w10, w9
+    ror w20, w20, #23
+    eor x11, x11, x20
+    add w20, w11, w10
+    ror w20, w20, #19
+    eor x12, x12, x20
+    add w20, w12, w11
+    ror w20, w20, #14
+    eor x9, x9, x20
+    add w20, w14, w13
+    ror w20, w20, #25
+    eor x15, x15, x20
+    add w20, w15, w14
+    ror w20, w20, #23
+    eor x0, x0, x20
+    add w20, w0, w15
+    ror w20, w20, #19
+    eor x13, x13, x20
+    add w20, w13, w0
+    ror w20, w20, #14
+    eor x14, x14, x20
+    add w20, w27, w26
+    ror w20, w20, #25
+    eor x28, x28, x20
+    add w20, w28, w27
+    ror w20, w20, #23
+    eor x25, x25, x20
+    add w20, w25, w28
+    ror w20, w20, #19
+    eor x26, x26, x20
+    add w20, w26, w25
+    ror w20, w20, #14
+    eor x27, x27, x20
+    add w20, w1, w2
+    ror w20, w20, #25
+    eor x5, x5, x20
+    add w20, w5, w1
+    ror w20, w20, #23
+    eor x4, x4, x20
+    add w20, w4, w5
+    ror w20, w20, #19
+    eor x2, x2, x20
+    add w20, w2, w4
+    ror w20, w20, #14
+    eor x1, x1, x20
+    add x19, x19, #2
+    cmp x19, #20
+    b.lo .Lnvol_secretbox_open_detached_neon.L4
+.Lnvol_secretbox_open_detached_neon.L5:
+    movz w19, #30821
+    movk w19, #24944, lsl #16
+    add w9, w9, w19
     ldr x16, [sp, #256]
-    add w0, w24, w16
-    add w10, w25, w10
-    add w17, w26, #0
-    add w20, w27, #0
-    movz w21, #11570
-    movk w21, #31074, lsl #16
-    add w16, w28, w21
-    str x16, [sp, #256]
-    add w16, w4, w3
-    str x16, [sp, #272]
-    add w16, w5, w6
-    str x16, [sp, #288]
-    add w16, w2, w7
-    str x16, [sp, #304]
-    add w16, w1, w8
+    add w10, w10, w16
+    add w11, w11, w22
+    add w12, w12, w23
+    add w13, w13, w24
+    movz w19, #25710
+    movk w19, #13088, lsl #16
+    add w14, w14, w19
+    add w15, w15, w3
+    add w0, w0, w6
+    add w16, w25, #0
     str x16, [sp, #320]
-    movz w5, #25972
-    movk w5, #27424, lsl #16
-    add w16, w19, w5
+    add w16, w26, #0
     str x16, [sp, #336]
-    lsl x11, x11, #32
-    orr x9, x9, x11
-    lsl x11, x13, #32
-    orr x11, x12, x11
-    movz x12, #65535
-    movk x12, #4095, lsl #16
-    movk x12, #4092, lsl #32
-    and x12, x9, x12
-    lsr x9, x9, #44
-    lsl x13, x11, #20
-    orr x9, x9, x13
-    movz x13, #65535
-    movk x13, #65472, lsl #16
-    movk x13, #4095, lsl #32
-    and x9, x9, x13
-    lsr x11, x11, #24
-    movz x13, #64527
-    movk x13, #65535, lsl #16
-    movk x13, #15, lsl #32
-    and x11, x11, x13
-    lsl x13, x15, #32
-    orr x13, x14, x13
-    lsl x10, x10, #32
-    orr x16, x0, x10
+    movz w25, #11570
+    movk w25, #31074, lsl #16
+    add w16, w27, w25
     str x16, [sp, #352]
+    ldr x16, [sp, #272]
+    add w17, w28, w16
+    str x17, [sp, #368]
+    ldr x16, [sp, #288]
+    add w17, w5, w16
+    str x17, [sp, #384]
+    ldr x16, [sp, #304]
+    add w17, w4, w16
+    str x17, [sp, #400]
+    add w16, w2, w8
+    str x16, [sp, #416]
+    movz w27, #25972
+    movk w27, #27424, lsl #16
+    add w16, w1, w27
+    str x16, [sp, #432]
+    lsl x10, x10, #32
+    orr x9, x9, x10
+    lsl x10, x12, #32
+    orr x10, x11, x10
+    movz x11, #65535
+    movk x11, #4095, lsl #16
+    movk x11, #4092, lsl #32
+    and x11, x9, x11
+    lsr x9, x9, #44
+    lsl x12, x10, #20
+    orr x9, x9, x12
+    movz x12, #65535
+    movk x12, #65472, lsl #16
+    movk x12, #4095, lsl #32
+    and x9, x9, x12
+    lsr x10, x10, #24
+    movz x12, #64527
+    movk x12, #65535, lsl #16
+    movk x12, #15, lsl #32
+    and x16, x10, x12
+    str x16, [sp, #448]
+    mov x6, x16
+    lsl x12, x14, #32
+    orr x16, x13, x12
+    str x16, [sp, #464]
+    lsl x13, x0, #32
+    orr x16, x15, x13
+    str x16, [sp, #480]
     movz w14, #20
-    mul x14, x9, x14
+    mul x16, x9, x14
+    str x16, [sp, #496]
+    mov x3, x16
     movz w15, #20
-    mul x15, x11, x15
+    mul x15, x6, x15
     movz w0, #0
-    movz w6, #0
-    movz w7, #0
-    ldr x8, [sp, #176]
-    ldr x19, [sp, #208]
-    cmp x19, #128
+    movz w27, #0
+    movz w28, #0
+    ldr x13, [sp, #176]
+    ldr x1, [sp, #208]
+    cmp x1, #128
     b.lo .Lnvol_secretbox_open_detached_neon.L6
-    mov x22, x12
-    mov x23, x9
-    mov x24, x11
-    mul x25, x22, x12
-    umulh x26, x22, x12
-    mul x27, x23, x15
-    umulh x28, x23, x15
-    add x10, x25, x27
-    add x28, x26, x28
-    and x5, x25, x27
-    orr x27, x25, x27
-    movn x1, #0
-    eor x1, x10, x1
-    and x1, x27, x1
-    orr x1, x5, x1
-    lsr x1, x1, #63
-    add x26, x28, x1
-    mov x25, x10
-    mul x10, x24, x14
-    umulh x1, x24, x14
-    add x5, x25, x10
-    add x1, x26, x1
-    and x27, x25, x10
-    orr x10, x25, x10
-    movn x28, #0
-    eor x28, x5, x28
-    and x10, x10, x28
-    orr x10, x27, x10
+    mov x2, x11
+    mov x4, x9
+    mov x5, x6
+    mul x26, x2, x11
+    umulh x25, x2, x11
+    mul x20, x4, x15
+    umulh x19, x4, x15
+    add x12, x26, x20
+    add x19, x25, x19
+    and x14, x26, x20
+    orr x20, x26, x20
+    movn x10, #0
+    eor x10, x12, x10
+    and x10, x20, x10
+    orr x10, x14, x10
     lsr x10, x10, #63
-    add x26, x1, x10
-    mov x25, x5
-    mul x10, x22, x9
-    umulh x1, x22, x9
-    mul x5, x23, x12
-    umulh x27, x23, x12
-    add x28, x10, x5
-    add x27, x1, x27
-    and x2, x10, x5
-    orr x5, x10, x5
-    movn x4, #0
-    eor x4, x28, x4
-    and x4, x5, x4
-    orr x2, x2, x4
-    lsr x2, x2, #63
-    add x1, x27, x2
-    mov x10, x28
-    mul x2, x24, x15
-    umulh x4, x24, x15
-    add x5, x10, x2
-    add x4, x1, x4
-    and x27, x10, x2
-    orr x2, x10, x2
-    movn x28, #0
-    eor x28, x5, x28
-    and x2, x2, x28
-    orr x2, x27, x2
-    lsr x2, x2, #63
-    add x1, x4, x2
-    mov x10, x5
-    mul x2, x22, x11
-    umulh x4, x22, x11
-    mul x5, x23, x9
-    umulh x27, x23, x9
-    add x28, x2, x5
-    add x27, x4, x27
-    and x3, x2, x5
-    orr x5, x2, x5
+    add x25, x19, x10
+    mov x26, x12
+    mul x10, x5, x3
+    umulh x12, x5, x3
+    add x14, x26, x10
+    add x12, x25, x12
+    and x19, x26, x10
+    orr x10, x26, x10
+    movn x20, #0
+    eor x20, x14, x20
+    and x10, x10, x20
+    orr x10, x19, x10
+    lsr x10, x10, #63
+    add x25, x12, x10
+    mov x26, x14
+    mul x10, x2, x9
+    umulh x12, x2, x9
+    mul x14, x4, x11
+    umulh x19, x4, x11
+    add x20, x10, x14
+    add x19, x12, x19
+    and x21, x10, x14
+    orr x14, x10, x14
+    movn x3, #0
+    eor x3, x20, x3
+    and x14, x14, x3
+    orr x14, x21, x14
+    lsr x14, x14, #63
+    add x12, x19, x14
+    mov x10, x20
+    mul x14, x5, x15
+    umulh x3, x5, x15
+    add x19, x10, x14
+    add x3, x12, x3
+    and x20, x10, x14
+    orr x14, x10, x14
     movn x21, #0
-    eor x21, x28, x21
-    and x5, x5, x21
-    orr x3, x3, x5
-    lsr x3, x3, #63
-    add x4, x27, x3
-    mov x2, x28
-    mul x3, x24, x12
-    umulh x5, x24, x12
-    add x21, x2, x3
-    add x5, x4, x5
-    and x27, x2, x3
-    orr x3, x2, x3
-    movn x28, #0
-    eor x28, x21, x28
-    and x3, x3, x28
-    orr x3, x27, x3
-    lsr x3, x3, #63
-    add x4, x5, x3
-    mov x2, x21
-    lsr x3, x25, #44
-    lsl x5, x26, #20
-    orr x3, x3, x5
-    and x22, x25, #17592186044415
-    add x5, x10, x3
-    and x21, x10, x3
-    orr x25, x10, x3
-    movn x26, #0
-    eor x26, x5, x26
-    and x25, x25, x26
-    orr x21, x21, x25
-    lsr x21, x21, #63
-    add x1, x1, x21
-    mov x10, x5
-    lsr x5, x10, #44
-    lsl x1, x1, #20
-    orr x3, x5, x1
-    and x23, x10, #17592186044415
-    add x10, x2, x3
-    and x1, x2, x3
-    orr x5, x2, x3
+    eor x21, x19, x21
+    and x14, x14, x21
+    orr x14, x20, x14
+    lsr x14, x14, #63
+    add x12, x3, x14
+    mov x10, x19
+    mul x14, x2, x6
+    umulh x3, x2, x6
+    mul x19, x4, x9
+    umulh x20, x4, x9
+    add x21, x14, x19
+    add x20, x3, x20
+    and x6, x14, x19
+    orr x19, x14, x19
+    movn x7, #0
+    eor x7, x21, x7
+    and x7, x19, x7
+    orr x6, x6, x7
+    lsr x6, x6, #63
+    add x3, x20, x6
+    mov x14, x21
+    mul x6, x5, x11
+    umulh x7, x5, x11
+    add x19, x14, x6
+    add x7, x3, x7
+    and x20, x14, x6
+    orr x6, x14, x6
     movn x21, #0
-    eor x21, x10, x21
-    and x5, x5, x21
-    orr x1, x1, x5
-    lsr x1, x1, #63
-    add x4, x4, x1
-    mov x2, x10
-    lsr x10, x2, #42
-    lsl x1, x4, #22
-    orr x3, x10, x1
-    and x24, x2, #4398046511103
+    eor x21, x19, x21
+    and x6, x6, x21
+    orr x6, x20, x6
+    lsr x6, x6, #63
+    add x3, x7, x6
+    mov x14, x19
+    lsr x6, x26, #44
+    lsl x7, x25, #20
+    orr x6, x6, x7
+    and x2, x26, #17592186044415
+    add x7, x10, x6
+    and x19, x10, x6
+    orr x20, x10, x6
+    movn x21, #0
+    eor x21, x7, x21
+    and x20, x20, x21
+    orr x19, x19, x20
+    lsr x19, x19, #63
+    add x12, x12, x19
+    mov x10, x7
+    lsr x7, x10, #44
+    lsl x12, x12, #20
+    orr x6, x7, x12
+    and x4, x10, #17592186044415
+    add x10, x14, x6
+    and x12, x14, x6
+    orr x7, x14, x6
+    movn x19, #0
+    eor x19, x10, x19
+    and x7, x7, x19
+    orr x12, x12, x7
+    lsr x12, x12, #63
+    add x3, x3, x12
+    mov x14, x10
+    lsr x10, x14, #42
+    lsl x12, x3, #22
+    orr x6, x10, x12
+    and x5, x14, #4398046511103
     movz w10, #5
-    mul x10, x3, x10
-    add x22, x22, x10
-    lsr x3, x22, #44
-    and x22, x22, #17592186044415
-    add x23, x23, x3
+    mul x10, x6, x10
+    add x2, x2, x10
+    lsr x6, x2, #44
+    and x2, x2, #17592186044415
+    add x4, x4, x6
     lsr x10, x9, #34
-    lsl x1, x11, #10
-    add x10, x10, x1
-    and x1, x12, #67108863
-    lsr x2, x12, #26
+    ldr x16, [sp, #448]
+    lsl x12, x16, #10
+    add x10, x10, x12
+    and x12, x11, #67108863
+    lsr x14, x11, #26
     lsl x3, x9, #18
-    orr x2, x2, x3
-    and x2, x2, #67108863
+    orr x14, x14, x3
+    and x14, x14, #67108863
     lsr x3, x9, #8
     and x3, x3, #67108863
-    and x4, x10, #67108863
+    and x6, x10, #67108863
     lsr x10, x10, #26
-    lsr x5, x23, #34
-    lsl x21, x24, #10
-    add x5, x5, x21
-    and x21, x22, #67108863
-    lsr x22, x22, #26
-    lsl x24, x23, #18
-    orr x22, x22, x24
-    and x22, x22, #67108863
-    lsr x23, x23, #8
-    and x23, x23, #67108863
-    and x24, x5, #67108863
+    lsr x7, x4, #34
+    lsl x5, x5, #10
+    add x5, x7, x5
+    and x7, x2, #67108863
+    lsr x2, x2, #26
+    lsl x19, x4, #18
+    orr x2, x2, x19
+    and x2, x2, #67108863
+    lsr x4, x4, #8
+    and x4, x4, #67108863
+    and x19, x5, #67108863
     lsr x5, x5, #26
-    dup v0.4s, w21
-    dup v1.4s, w22
-    dup v2.4s, w23
-    dup v3.4s, w24
+    dup v0.4s, w7
+    dup v1.4s, w2
+    dup v2.4s, w4
+    dup v3.4s, w19
     dup v4.4s, w5
-    dup v5.4s, w21
-    dup v6.4s, w1
+    dup v5.4s, w7
+    dup v6.4s, w12
     zip1 v5.2d, v5.2d, v6.2d
-    dup v6.4s, w22
-    dup v7.4s, w2
+    dup v6.4s, w2
+    dup v7.4s, w14
     zip1 v6.2d, v6.2d, v7.2d
-    dup v7.4s, w23
+    dup v7.4s, w4
     dup v16.4s, w3
     zip1 v7.2d, v7.2d, v16.2d
-    dup v16.4s, w24
-    dup v17.4s, w4
+    dup v16.4s, w19
+    dup v17.4s, w6
     zip1 v16.2d, v16.2d, v17.2d
     dup v17.4s, w5
     dup v18.4s, w10
     zip1 v31.2d, v17.2d, v18.2d
-    str q31, [sp, #368]
-    ldr q17, [sp, #368]
+    str q31, [sp, #512]
+    ldr q17, [sp, #512]
     shl v18.2d, v1.2d, #2
     add v18.2d, v1.2d, v18.2d
     shl v19.2d, v2.2d, #2
@@ -40652,10 +41702,10 @@ L.nvol_secretbox_open_detached_neon:
     add v21.2d, v4.2d, v21.2d
     shl v22.2d, v6.2d, #2
     add v31.2d, v6.2d, v22.2d
-    str q31, [sp, #384]
+    str q31, [sp, #528]
     shl v23.2d, v7.2d, #2
     add v31.2d, v7.2d, v23.2d
-    str q31, [sp, #400]
+    str q31, [sp, #544]
     shl v24.2d, v16.2d, #2
     add v24.2d, v16.2d, v24.2d
     shl v25.2d, v17.2d, #2
@@ -40672,34 +41722,35 @@ L.nvol_secretbox_open_detached_neon:
     lsl w10, w10, #24
     dup v28.4s, w10
     and v28.16b, v28.16b, v26.16b
-    lsr x10, x6, #34
-    lsl x1, x7, #10
-    add x10, x10, x1
-    and x1, x0, #67108863
-    lsr x0, x0, #26
-    lsl x2, x6, #18
-    orr x0, x0, x2
+    lsr x10, x27, #34
+    lsl x12, x28, #10
+    add x10, x10, x12
+    and x12, x0, #67108863
+    lsr x14, x0, #26
+    lsl x0, x27, #18
+    orr x14, x14, x0
+    and x14, x14, #67108863
+    lsr x0, x27, #8
     and x0, x0, #67108863
-    lsr x2, x6, #8
-    and x2, x2, #67108863
-    and x3, x10, #67108863
+    and x2, x10, #67108863
     lsr x10, x10, #26
-    dup v29.4s, w1
+    dup v29.4s, w12
     and v29.16b, v29.16b, v27.16b
-    dup v30.4s, w0
+    dup v30.4s, w14
     and v30.16b, v30.16b, v27.16b
-    dup v8.4s, w2
+    dup v8.4s, w0
     and v8.16b, v8.16b, v27.16b
-    dup v9.4s, w3
+    dup v9.4s, w2
     and v9.16b, v9.16b, v27.16b
     dup v10.4s, w10
     and v27.16b, v10.16b, v27.16b
-    cmp x19, #64
+    cmp x1, #64
     b.lo .Lnvol_secretbox_open_detached_neon.L9
     nop
+    nop
 .Lnvol_secretbox_open_detached_neon.L8:
-    ldr q10, [x8]
-    ldr q11, [x8, #16]
+    ldr q10, [x13]
+    ldr q11, [x13, #16]
     zip1 v12.2d, v10.2d, v11.2d
     zip2 v10.2d, v10.2d, v11.2d
     ushr v11.2d, v29.2d, #26
@@ -40833,13 +41884,13 @@ L.nvol_secretbox_open_detached_neon:
     xtn v23.2s, v0.2d
     umull v22.2d, v22.2s, v23.2s
     add v27.2d, v17.2d, v22.2d
-    add x8, x8, #32
-    sub x19, x19, #32
-    cmp x19, #64
+    add x13, x13, #32
+    sub x1, x1, #32
+    cmp x1, #64
     b.hs .Lnvol_secretbox_open_detached_neon.L8
 .Lnvol_secretbox_open_detached_neon.L9:
-    ldr q0, [x8]
-    ldr q1, [x8, #16]
+    ldr q0, [x13]
+    ldr q1, [x13, #16]
     zip1 v2.2d, v0.2d, v1.2d
     zip2 v0.2d, v0.2d, v1.2d
     ushr v1.2d, v29.2d, #26
@@ -40890,12 +41941,12 @@ L.nvol_secretbox_open_detached_neon:
     umull v17.2d, v17.2s, v19.2s
     add v4.2d, v4.2d, v17.2d
     xtn v17.2s, v3.2d
-    ldr q31, [sp, #400]
+    ldr q31, [sp, #544]
     xtn v19.2s, v31.2d
     umull v17.2d, v17.2s, v19.2s
     add v4.2d, v4.2d, v17.2d
     xtn v17.2s, v0.2d
-    ldr q31, [sp, #384]
+    ldr q31, [sp, #528]
     xtn v19.2s, v31.2d
     umull v17.2d, v17.2s, v19.2s
     add v29.2d, v4.2d, v17.2d
@@ -40915,7 +41966,7 @@ L.nvol_secretbox_open_detached_neon:
     umull v17.2d, v17.2s, v19.2s
     add v4.2d, v4.2d, v17.2d
     xtn v17.2s, v0.2d
-    ldr q31, [sp, #400]
+    ldr q31, [sp, #544]
     xtn v19.2s, v31.2d
     umull v17.2d, v17.2s, v19.2s
     add v30.2d, v4.2d, v17.2d
@@ -40958,7 +42009,7 @@ L.nvol_secretbox_open_detached_neon:
     umull v17.2d, v17.2s, v19.2s
     add v9.2d, v4.2d, v17.2d
     xtn v4.2s, v18.2d
-    ldr q31, [sp, #368]
+    ldr q31, [sp, #512]
     xtn v17.2s, v31.2d
     umull v4.2d, v4.2s, v17.2s
     xtn v1.2s, v1.2d
@@ -40977,8 +42028,8 @@ L.nvol_secretbox_open_detached_neon:
     xtn v2.2s, v5.2d
     umull v0.2d, v0.2s, v2.2s
     add v27.2d, v1.2d, v0.2d
-    add x8, x8, #32
-    sub x19, x19, #32
+    add x13, x13, #32
+    sub x1, x1, #32
     ushr v0.2d, v29.2d, #26
     add v0.2d, v30.2d, v0.2d
     ushr v1.2d, v0.2d, #26
@@ -41000,433 +42051,440 @@ L.nvol_secretbox_open_detached_neon:
     and v2.16b, v2.16b, v26.16b
     and v3.16b, v3.16b, v26.16b
     umov x10, v4.d[0]
-    umov x0, v4.d[1]
-    add x10, x10, x0
-    umov x0, v0.d[0]
-    umov x1, v0.d[1]
-    add x0, x0, x1
-    umov x1, v1.d[0]
-    umov x2, v1.d[1]
-    add x1, x1, x2
-    umov x2, v2.d[0]
-    umov x3, v2.d[1]
+    umov x12, v4.d[1]
+    add x10, x10, x12
+    umov x12, v0.d[0]
+    umov x14, v0.d[1]
+    add x12, x12, x14
+    umov x14, v1.d[0]
+    umov x0, v1.d[1]
+    add x14, x14, x0
+    umov x0, v2.d[0]
+    umov x2, v2.d[1]
+    add x0, x0, x2
+    umov x2, v3.d[0]
+    umov x3, v3.d[1]
     add x2, x2, x3
-    umov x3, v3.d[0]
-    umov x4, v3.d[1]
-    add x3, x3, x4
-    lsr x4, x10, #26
+    lsr x3, x10, #26
     and x10, x10, #67108863
-    add x0, x0, x4
-    lsr x4, x0, #26
+    add x12, x12, x3
+    lsr x3, x12, #26
+    and x12, x12, #67108863
+    add x14, x14, x3
+    lsr x3, x14, #26
+    and x14, x14, #67108863
+    add x0, x0, x3
+    lsr x3, x0, #26
     and x0, x0, #67108863
-    add x1, x1, x4
-    lsr x4, x1, #26
-    and x1, x1, #67108863
-    add x2, x2, x4
-    lsr x4, x2, #26
+    add x2, x2, x3
+    lsr x3, x2, #26
     and x2, x2, #67108863
-    add x3, x3, x4
-    lsr x4, x3, #26
-    and x3, x3, #67108863
-    movz w5, #5
-    mul x5, x4, x5
-    add x10, x10, x5
-    lsr x4, x10, #26
+    movz w4, #5
+    mul x4, x3, x4
+    add x10, x10, x4
+    lsr x3, x10, #26
     and x10, x10, #67108863
-    add x0, x0, x4
-    lsl x0, x0, #26
-    add x10, x10, x0
-    lsr x0, x10, #44
-    lsl x1, x1, #8
-    add x0, x0, x1
-    lsl x1, x2, #34
-    add x1, x0, x1
+    add x12, x12, x3
+    lsl x12, x12, #26
+    add x10, x10, x12
+    lsr x12, x10, #44
+    lsl x14, x14, #8
+    add x12, x12, x14
+    lsl x14, x0, #34
+    add x12, x12, x14
     and x0, x10, #17592186044415
-    and x6, x1, #17592186044415
-    lsr x10, x1, #44
-    lsl x1, x3, #16
-    add x7, x10, x1
+    and x27, x12, #17592186044415
+    lsr x10, x12, #44
+    lsl x12, x2, #16
+    add x28, x10, x12
 .Lnvol_secretbox_open_detached_neon.L6:
-    cmp x19, #16
+    cmp x1, #16
     b.lo .Lnvol_secretbox_open_detached_neon.L11
+    ldr x21, [sp, #448]
+    ldr x25, [sp, #496]
     nop
 .Lnvol_secretbox_open_detached_neon.L10:
-    ldr x10, [x8]
-    ldr x1, [x8, #8]
-    and x2, x10, #17592186044415
-    add x0, x0, x2
+    ldr x10, [x13]
+    ldr x12, [x13, #8]
+    and x14, x10, #17592186044415
+    add x0, x0, x14
     lsr x10, x10, #44
-    lsl x2, x1, #20
-    orr x10, x10, x2
+    lsl x14, x12, #20
+    orr x10, x10, x14
     and x10, x10, #17592186044415
-    add x6, x6, x10
-    lsr x10, x1, #24
+    add x27, x27, x10
+    lsr x10, x12, #24
     and x10, x10, #4398046511103
-    orr w1, wzr, #1
-    lsl x1, x1, #40
-    orr x10, x10, x1
-    add x7, x7, x10
-    mul x10, x0, x12
-    umulh x1, x0, x12
-    mul x2, x6, x15
-    umulh x3, x6, x15
-    add x4, x10, x2
-    add x3, x1, x3
-    and x5, x10, x2
-    orr x2, x10, x2
-    movn x21, #0
-    eor x21, x4, x21
-    and x2, x2, x21
-    orr x2, x5, x2
-    lsr x2, x2, #63
-    add x1, x3, x2
-    mov x10, x4
-    mul x2, x7, x14
-    umulh x3, x7, x14
-    add x4, x10, x2
-    add x3, x1, x3
-    and x5, x10, x2
-    orr x2, x10, x2
-    movn x21, #0
-    eor x21, x4, x21
-    and x2, x2, x21
-    orr x2, x5, x2
-    lsr x2, x2, #63
-    add x1, x3, x2
-    mov x10, x4
-    mul x2, x0, x9
-    umulh x3, x0, x9
-    mul x4, x6, x12
-    umulh x5, x6, x12
-    add x21, x2, x4
-    add x5, x3, x5
-    and x22, x2, x4
-    orr x4, x2, x4
-    movn x23, #0
-    eor x23, x21, x23
-    and x4, x4, x23
-    orr x4, x22, x4
-    lsr x4, x4, #63
-    add x3, x5, x4
-    mov x2, x21
-    mul x4, x7, x15
-    umulh x5, x7, x15
-    add x21, x2, x4
-    add x5, x3, x5
-    and x22, x2, x4
-    orr x4, x2, x4
-    movn x23, #0
-    eor x23, x21, x23
-    and x4, x4, x23
-    orr x4, x22, x4
-    lsr x4, x4, #63
-    add x3, x5, x4
-    mov x2, x21
-    mul x4, x0, x11
-    umulh x5, x0, x11
-    mul x21, x6, x9
-    umulh x22, x6, x9
-    add x23, x4, x21
-    add x22, x5, x22
-    and x24, x4, x21
-    orr x21, x4, x21
-    movn x25, #0
-    eor x25, x23, x25
-    and x21, x21, x25
-    orr x21, x24, x21
-    lsr x21, x21, #63
-    add x5, x22, x21
-    mov x4, x23
-    mul x21, x7, x12
-    umulh x22, x7, x12
-    add x23, x4, x21
-    add x22, x5, x22
-    and x24, x4, x21
-    orr x21, x4, x21
-    movn x25, #0
-    eor x25, x23, x25
-    and x21, x21, x25
-    orr x21, x24, x21
-    lsr x21, x21, #63
-    add x5, x22, x21
-    mov x4, x23
-    lsr x21, x10, #44
-    lsl x1, x1, #20
-    orr x1, x21, x1
+    orr w12, wzr, #1
+    lsl x12, x12, #40
+    orr x10, x10, x12
+    add x28, x28, x10
+    mul x10, x0, x11
+    umulh x12, x0, x11
+    mul x14, x27, x15
+    umulh x2, x27, x15
+    add x3, x10, x14
+    add x2, x12, x2
+    and x4, x10, x14
+    orr x14, x10, x14
+    movn x5, #0
+    eor x5, x3, x5
+    and x14, x14, x5
+    orr x14, x4, x14
+    lsr x14, x14, #63
+    add x12, x2, x14
+    mov x10, x3
+    mul x14, x28, x25
+    umulh x2, x28, x25
+    add x3, x10, x14
+    add x2, x12, x2
+    and x4, x10, x14
+    orr x14, x10, x14
+    movn x5, #0
+    eor x5, x3, x5
+    and x14, x14, x5
+    orr x14, x4, x14
+    lsr x14, x14, #63
+    add x12, x2, x14
+    mov x10, x3
+    mul x14, x0, x9
+    umulh x2, x0, x9
+    mul x3, x27, x11
+    umulh x4, x27, x11
+    add x5, x14, x3
+    add x4, x2, x4
+    and x6, x14, x3
+    orr x3, x14, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x14, x5
+    mul x3, x28, x15
+    umulh x4, x28, x15
+    add x5, x14, x3
+    add x4, x2, x4
+    and x6, x14, x3
+    orr x3, x14, x3
+    movn x7, #0
+    eor x7, x5, x7
+    and x3, x3, x7
+    orr x3, x6, x3
+    lsr x3, x3, #63
+    add x2, x4, x3
+    mov x14, x5
+    mul x3, x0, x21
+    umulh x4, x0, x21
+    mul x5, x27, x9
+    umulh x6, x27, x9
+    add x7, x3, x5
+    add x6, x4, x6
+    and x19, x3, x5
+    orr x5, x3, x5
+    movn x20, #0
+    eor x20, x7, x20
+    and x5, x5, x20
+    orr x5, x19, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    mul x5, x28, x11
+    umulh x6, x28, x11
+    add x7, x3, x5
+    add x6, x4, x6
+    and x19, x3, x5
+    orr x5, x3, x5
+    movn x20, #0
+    eor x20, x7, x20
+    and x5, x5, x20
+    orr x5, x19, x5
+    lsr x5, x5, #63
+    add x4, x6, x5
+    mov x3, x7
+    lsr x5, x10, #44
+    lsl x12, x12, #20
+    orr x12, x5, x12
     and x0, x10, #17592186044415
-    add x10, x2, x1
-    and x21, x2, x1
-    orr x22, x2, x1
-    movn x23, #0
-    eor x23, x10, x23
-    and x22, x22, x23
-    orr x21, x21, x22
-    lsr x21, x21, #63
-    add x3, x3, x21
-    mov x2, x10
-    lsr x10, x2, #44
-    lsl x3, x3, #20
-    orr x1, x10, x3
-    and x6, x2, #17592186044415
-    add x10, x4, x1
-    and x2, x4, x1
-    orr x3, x4, x1
-    movn x21, #0
-    eor x21, x10, x21
-    and x3, x3, x21
-    orr x2, x2, x3
-    lsr x2, x2, #63
-    add x5, x5, x2
-    mov x4, x10
-    lsr x10, x4, #42
-    lsl x2, x5, #22
-    orr x1, x10, x2
-    and x7, x4, #4398046511103
+    add x10, x14, x12
+    and x5, x14, x12
+    orr x6, x14, x12
+    movn x7, #0
+    eor x7, x10, x7
+    and x6, x6, x7
+    orr x5, x5, x6
+    lsr x5, x5, #63
+    add x2, x2, x5
+    mov x14, x10
+    lsr x10, x14, #44
+    lsl x2, x2, #20
+    orr x12, x10, x2
+    and x27, x14, #17592186044415
+    add x10, x3, x12
+    and x14, x3, x12
+    orr x2, x3, x12
+    movn x5, #0
+    eor x5, x10, x5
+    and x2, x2, x5
+    orr x14, x14, x2
+    lsr x14, x14, #63
+    add x4, x4, x14
+    mov x3, x10
+    lsr x10, x3, #42
+    lsl x14, x4, #22
+    orr x12, x10, x14
+    and x28, x3, #4398046511103
     movz w10, #5
-    mul x10, x1, x10
+    mul x10, x12, x10
     add x0, x0, x10
-    lsr x1, x0, #44
+    lsr x12, x0, #44
     and x0, x0, #17592186044415
-    add x6, x6, x1
-    add x8, x8, #16
-    sub x19, x19, #16
-    cmp x19, #16
+    add x27, x27, x12
+    add x13, x13, #16
+    sub x1, x1, #16
+    cmp x1, #16
     b.hs .Lnvol_secretbox_open_detached_neon.L10
 .Lnvol_secretbox_open_detached_neon.L11:
-    cmp x19, #0
+    cmp x1, #0
     b.ls .Lnvol_secretbox_open_detached_neon.L12
+    ldr x6, [sp, #448]
+    ldr x4, [sp, #496]
     movz w10, #0
-    movz w1, #0
-    movz w2, #0
-    cmp x2, x19
+    movz w12, #0
+    movz w14, #0
+    cmp x14, x1
     b.hs .Lnvol_secretbox_open_detached_neon.L15
     nop
     nop
 .Lnvol_secretbox_open_detached_neon.L14:
-    ldrb w3, [x8, x2]
-    cmp x2, #8
+    ldrb w2, [x13, x14]
+    cmp x14, #8
     b.hs .Lnvol_secretbox_open_detached_neon.L16
-    lsl x4, x2, #3
-    lsl x3, x3, x4
-    orr x10, x10, x3
+    lsl x3, x14, #3
+    lsl x2, x2, x3
+    orr x10, x10, x2
     b .Lnvol_secretbox_open_detached_neon.L17
 .Lnvol_secretbox_open_detached_neon.L16:
-    sub x4, x2, #8
-    lsl x4, x4, #3
-    lsl x3, x3, x4
-    orr x1, x1, x3
-.Lnvol_secretbox_open_detached_neon.L17:
-    add x2, x2, #1
-    cmp x2, x19
-    b.lo .Lnvol_secretbox_open_detached_neon.L14
-.Lnvol_secretbox_open_detached_neon.L15:
-    cmp x19, #8
-    b.hs .Lnvol_secretbox_open_detached_neon.L18
-    orr w2, wzr, #1
-    lsl x3, x19, #3
-    lsl x2, x2, x3
-    orr x10, x10, x2
-    b .Lnvol_secretbox_open_detached_neon.L19
-.Lnvol_secretbox_open_detached_neon.L18:
-    orr w2, wzr, #1
-    sub x3, x19, #8
+    sub x3, x14, #8
     lsl x3, x3, #3
     lsl x2, x2, x3
-    orr x1, x1, x2
+    orr x12, x12, x2
+.Lnvol_secretbox_open_detached_neon.L17:
+    add x14, x14, #1
+    cmp x14, x1
+    b.lo .Lnvol_secretbox_open_detached_neon.L14
+.Lnvol_secretbox_open_detached_neon.L15:
+    cmp x1, #8
+    b.hs .Lnvol_secretbox_open_detached_neon.L18
+    orr w13, wzr, #1
+    lsl x14, x1, #3
+    lsl x13, x13, x14
+    orr x10, x10, x13
+    b .Lnvol_secretbox_open_detached_neon.L19
+.Lnvol_secretbox_open_detached_neon.L18:
+    orr w13, wzr, #1
+    sub x14, x1, #8
+    lsl x14, x14, #3
+    lsl x13, x13, x14
+    orr x12, x12, x13
 .Lnvol_secretbox_open_detached_neon.L19:
-    and x2, x10, #17592186044415
-    add x0, x0, x2
+    and x13, x10, #17592186044415
+    add x0, x0, x13
     lsr x10, x10, #44
-    lsl x2, x1, #20
-    orr x10, x10, x2
+    lsl x13, x12, #20
+    orr x10, x10, x13
     and x10, x10, #17592186044415
-    add x6, x6, x10
-    lsr x10, x1, #24
+    add x27, x27, x10
+    lsr x10, x12, #24
     and x10, x10, #4398046511103
-    movz w1, #0
-    lsl x1, x1, #40
-    orr x10, x10, x1
-    add x7, x7, x10
-    mul x10, x0, x12
-    umulh x1, x0, x12
-    mul x2, x6, x15
-    umulh x3, x6, x15
-    add x4, x10, x2
-    add x3, x1, x3
-    and x5, x10, x2
-    orr x2, x10, x2
-    movn x8, #0
-    eor x8, x4, x8
-    and x2, x2, x8
-    orr x2, x5, x2
-    lsr x2, x2, #63
-    add x1, x3, x2
-    mov x10, x4
-    mul x2, x7, x14
-    umulh x14, x7, x14
-    add x3, x10, x2
-    add x14, x1, x14
-    and x4, x10, x2
-    orr x2, x10, x2
+    movz w12, #0
+    lsl x12, x12, #40
+    orr x10, x10, x12
+    add x28, x28, x10
+    mul x10, x0, x11
+    umulh x12, x0, x11
+    mul x13, x27, x15
+    umulh x14, x27, x15
+    add x1, x10, x13
+    add x14, x12, x14
+    and x2, x10, x13
+    orr x13, x10, x13
+    movn x3, #0
+    eor x3, x1, x3
+    and x13, x13, x3
+    orr x13, x2, x13
+    lsr x13, x13, #63
+    add x12, x14, x13
+    mov x10, x1
+    mul x13, x28, x4
+    umulh x14, x28, x4
+    add x1, x10, x13
+    add x14, x12, x14
+    and x2, x10, x13
+    orr x13, x10, x13
+    movn x3, #0
+    eor x3, x1, x3
+    and x13, x13, x3
+    orr x13, x2, x13
+    lsr x13, x13, #63
+    add x12, x14, x13
+    mov x10, x1
+    mul x13, x0, x9
+    umulh x14, x0, x9
+    mul x1, x27, x11
+    umulh x2, x27, x11
+    add x3, x13, x1
+    add x2, x14, x2
+    and x4, x13, x1
+    orr x1, x13, x1
+    movn x5, #0
+    eor x5, x3, x5
+    and x1, x1, x5
+    orr x1, x4, x1
+    lsr x1, x1, #63
+    add x14, x2, x1
+    mov x13, x3
+    mul x1, x28, x15
+    umulh x15, x28, x15
+    add x2, x13, x1
+    add x15, x14, x15
+    and x3, x13, x1
+    orr x1, x13, x1
+    movn x4, #0
+    eor x4, x2, x4
+    and x1, x1, x4
+    orr x1, x3, x1
+    lsr x1, x1, #63
+    add x14, x15, x1
+    mov x13, x2
+    mul x15, x0, x6
+    umulh x1, x0, x6
+    mul x2, x27, x9
+    umulh x9, x27, x9
+    add x3, x15, x2
+    add x9, x1, x9
+    and x4, x15, x2
+    orr x2, x15, x2
     movn x5, #0
     eor x5, x3, x5
     and x2, x2, x5
     orr x2, x4, x2
     lsr x2, x2, #63
-    add x1, x14, x2
-    mov x10, x3
-    mul x14, x0, x9
-    umulh x2, x0, x9
-    mul x3, x6, x12
-    umulh x4, x6, x12
-    add x5, x14, x3
-    add x4, x2, x4
-    and x8, x14, x3
-    orr x3, x14, x3
-    movn x19, #0
-    eor x19, x5, x19
-    and x3, x3, x19
-    orr x3, x8, x3
-    lsr x3, x3, #63
-    add x2, x4, x3
-    mov x14, x5
-    mul x3, x7, x15
-    umulh x15, x7, x15
-    add x4, x14, x3
-    add x15, x2, x15
-    and x5, x14, x3
-    orr x3, x14, x3
-    movn x8, #0
-    eor x8, x4, x8
-    and x3, x3, x8
-    orr x3, x5, x3
-    lsr x3, x3, #63
-    add x2, x15, x3
-    mov x14, x4
-    mul x15, x0, x11
-    umulh x11, x0, x11
-    mul x3, x6, x9
-    umulh x9, x6, x9
-    add x4, x15, x3
-    add x9, x11, x9
-    and x5, x15, x3
-    orr x3, x15, x3
-    movn x8, #0
-    eor x8, x4, x8
-    and x3, x3, x8
-    orr x3, x5, x3
-    lsr x3, x3, #63
-    add x11, x9, x3
-    mov x15, x4
-    mul x9, x7, x12
-    umulh x12, x7, x12
-    add x3, x15, x9
-    add x12, x11, x12
-    and x4, x15, x9
-    orr x9, x15, x9
-    movn x5, #0
-    eor x5, x3, x5
-    and x9, x9, x5
-    orr x9, x4, x9
-    lsr x9, x9, #63
-    add x11, x12, x9
+    add x1, x9, x2
     mov x15, x3
+    mul x9, x28, x11
+    umulh x11, x28, x11
+    add x2, x15, x9
+    add x11, x1, x11
+    and x3, x15, x9
+    orr x9, x15, x9
+    movn x4, #0
+    eor x4, x2, x4
+    and x9, x9, x4
+    orr x9, x3, x9
+    lsr x9, x9, #63
+    add x1, x11, x9
+    mov x15, x2
     lsr x9, x10, #44
-    lsl x12, x1, #20
-    orr x9, x9, x12
+    lsl x11, x12, #20
+    orr x9, x9, x11
     and x0, x10, #17592186044415
-    add x10, x14, x9
-    and x12, x14, x9
-    orr x1, x14, x9
-    movn x3, #0
-    eor x3, x10, x3
-    and x1, x1, x3
-    orr x12, x12, x1
-    lsr x12, x12, #63
-    add x2, x2, x12
-    mov x14, x10
-    lsr x10, x14, #44
-    lsl x12, x2, #20
-    orr x9, x10, x12
-    and x6, x14, #17592186044415
+    add x10, x13, x9
+    and x11, x13, x9
+    orr x12, x13, x9
+    movn x2, #0
+    eor x2, x10, x2
+    and x12, x12, x2
+    orr x11, x11, x12
+    lsr x11, x11, #63
+    add x14, x14, x11
+    mov x13, x10
+    lsr x10, x13, #44
+    lsl x11, x14, #20
+    orr x9, x10, x11
+    and x27, x13, #17592186044415
     add x10, x15, x9
-    and x12, x15, x9
-    orr x14, x15, x9
-    movn x1, #0
-    eor x1, x10, x1
-    and x14, x14, x1
-    orr x12, x12, x14
-    lsr x12, x12, #63
-    add x11, x11, x12
+    and x11, x15, x9
+    orr x12, x15, x9
+    movn x13, #0
+    eor x13, x10, x13
+    and x12, x12, x13
+    orr x11, x11, x12
+    lsr x11, x11, #63
+    add x1, x1, x11
     mov x15, x10
     lsr x10, x15, #42
-    lsl x11, x11, #22
+    lsl x11, x1, #22
     orr x9, x10, x11
-    and x7, x15, #4398046511103
+    and x28, x15, #4398046511103
     movz w10, #5
     mul x10, x9, x10
     add x0, x0, x10
     lsr x9, x0, #44
     and x0, x0, #17592186044415
-    add x6, x6, x9
+    add x27, x27, x9
 .Lnvol_secretbox_open_detached_neon.L12:
-    lsr x9, x6, #44
-    and x6, x6, #17592186044415
-    add x7, x7, x9
-    lsr x9, x7, #42
-    and x7, x7, #4398046511103
+    lsr x9, x27, #44
+    and x27, x27, #17592186044415
+    add x28, x28, x9
+    lsr x9, x28, #42
+    and x28, x28, #4398046511103
     movz w10, #5
     mul x10, x9, x10
     add x0, x0, x10
     lsr x9, x0, #44
     and x0, x0, #17592186044415
-    add x6, x6, x9
-    lsr x9, x6, #44
-    and x6, x6, #17592186044415
-    add x7, x7, x9
-    lsr x9, x7, #42
-    and x7, x7, #4398046511103
+    add x27, x27, x9
+    lsr x9, x27, #44
+    and x27, x27, #17592186044415
+    add x28, x28, x9
+    lsr x9, x28, #42
+    and x28, x28, #4398046511103
     movz w10, #5
     mul x10, x9, x10
     add x0, x0, x10
     lsr x9, x0, #44
     and x0, x0, #17592186044415
-    add x6, x6, x9
-    lsr x9, x6, #44
-    and x6, x6, #17592186044415
-    add x7, x7, x9
+    add x27, x27, x9
+    lsr x9, x27, #44
+    and x27, x27, #17592186044415
+    add x28, x28, x9
     add x9, x0, #5
     lsr x10, x9, #44
-    add x10, x6, x10
+    add x10, x27, x10
     lsr x11, x10, #44
-    add x11, x7, x11
+    add x11, x28, x11
     orr x12, xzr, #4398046511104
     sub x11, x11, x12
     lsr x12, x11, #63
     sub x12, x12, #1
-    movn x14, #0
-    eor x14, x12, x14
-    and x15, x0, x14
+    movn x13, #0
+    eor x13, x12, x13
+    and x14, x0, x13
     and x9, x9, #17592186044415
     and x9, x9, x12
-    orr x0, x15, x9
-    and x9, x6, x14
+    orr x0, x14, x9
+    and x9, x27, x13
     and x10, x10, #17592186044415
     and x10, x10, x12
-    orr x6, x9, x10
-    and x9, x7, x14
+    orr x27, x9, x10
+    and x9, x28, x13
     and x10, x11, x12
-    orr x7, x9, x10
-    lsl x9, x6, #44
+    orr x28, x9, x10
+    lsl x9, x27, #44
     orr x9, x0, x9
-    lsr x10, x6, #20
-    lsl x11, x7, #24
+    lsr x10, x27, #20
+    lsl x11, x28, #24
     orr x10, x10, x11
-    add x11, x9, x13
-    ldr x16, [sp, #352]
+    ldr x16, [sp, #464]
+    add x11, x9, x16
+    ldr x16, [sp, #480]
     add x10, x10, x16
-    and x12, x9, x13
-    orr x9, x9, x13
+    ldr x16, [sp, #464]
+    and x12, x9, x16
+    ldr x16, [sp, #464]
+    orr x9, x9, x16
     movn x13, #0
     eor x13, x11, x13
     and x9, x9, x13
@@ -41451,33 +42509,35 @@ L.nvol_secretbox_open_detached_neon:
     ldr x10, [sp, #160]
     ldr x11, [sp, #176]
     ldr w9, [x11]
-    eor x9, x9, x17
+    ldr x16, [sp, #320]
+    eor x9, x9, x16
     str w9, [x10]
     ldr w9, [x11, #4]
-    eor x9, x9, x20
+    ldr x16, [sp, #336]
+    eor x9, x9, x16
     str w9, [x10, #4]
     ldr w9, [x11, #8]
-    ldr x16, [sp, #256]
+    ldr x16, [sp, #352]
     eor x9, x9, x16
     str w9, [x10, #8]
     ldr w9, [x11, #12]
-    ldr x16, [sp, #272]
+    ldr x16, [sp, #368]
     eor x9, x9, x16
     str w9, [x10, #12]
     ldr w9, [x11, #16]
-    ldr x16, [sp, #288]
+    ldr x16, [sp, #384]
     eor x9, x9, x16
     str w9, [x10, #16]
     ldr w9, [x11, #20]
-    ldr x16, [sp, #304]
+    ldr x16, [sp, #400]
     eor x9, x9, x16
     str w9, [x10, #20]
     ldr w9, [x11, #24]
-    ldr x16, [sp, #320]
+    ldr x16, [sp, #416]
     eor x9, x9, x16
     str w9, [x10, #24]
     ldr w9, [x11, #28]
-    ldr x16, [sp, #336]
+    ldr x16, [sp, #432]
     eor x9, x9, x16
     str w9, [x10, #28]
     b .Lnvol_secretbox_open_detached_neon.L21
@@ -41485,23 +42545,25 @@ L.nvol_secretbox_open_detached_neon:
     ldr x11, [sp, #160]
     ldr x12, [sp, #176]
     ldr x13, [sp, #208]
-    ldr x14, [sp, #256]
-    ldr x15, [sp, #272]
-    ldr x0, [sp, #288]
-    ldr x1, [sp, #304]
-    ldr x2, [sp, #320]
-    ldr x3, [sp, #336]
+    ldr x14, [sp, #320]
+    ldr x15, [sp, #336]
+    ldr x0, [sp, #352]
+    ldr x1, [sp, #368]
+    ldr x2, [sp, #384]
+    ldr x3, [sp, #400]
+    ldr x4, [sp, #416]
+    ldr x5, [sp, #432]
     cmp x13, #0
     b.ls .Lnvol_secretbox_open_detached_neon.L22
     ldrb w9, [x12]
-    and x10, x17, #255
+    and x10, x14, #255
     eor x9, x9, x10
     strb w9, [x11]
 .Lnvol_secretbox_open_detached_neon.L22:
     cmp x13, #1
     b.ls .Lnvol_secretbox_open_detached_neon.L24
     ldrb w9, [x12, #1]
-    lsr x10, x17, #8
+    lsr x10, x14, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #1]
@@ -41509,7 +42571,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #2
     b.ls .Lnvol_secretbox_open_detached_neon.L26
     ldrb w9, [x12, #2]
-    lsr x10, x17, #16
+    lsr x10, x14, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #2]
@@ -41517,7 +42579,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #3
     b.ls .Lnvol_secretbox_open_detached_neon.L28
     ldrb w9, [x12, #3]
-    lsr x10, x17, #24
+    lsr x10, x14, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #3]
@@ -41525,14 +42587,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #4
     b.ls .Lnvol_secretbox_open_detached_neon.L30
     ldrb w9, [x12, #4]
-    and x10, x20, #255
+    and x10, x15, #255
     eor x9, x9, x10
     strb w9, [x11, #4]
 .Lnvol_secretbox_open_detached_neon.L30:
     cmp x13, #5
     b.ls .Lnvol_secretbox_open_detached_neon.L32
     ldrb w9, [x12, #5]
-    lsr x10, x20, #8
+    lsr x10, x15, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #5]
@@ -41540,7 +42602,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #6
     b.ls .Lnvol_secretbox_open_detached_neon.L34
     ldrb w9, [x12, #6]
-    lsr x10, x20, #16
+    lsr x10, x15, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #6]
@@ -41548,7 +42610,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #7
     b.ls .Lnvol_secretbox_open_detached_neon.L36
     ldrb w9, [x12, #7]
-    lsr x10, x20, #24
+    lsr x10, x15, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #7]
@@ -41556,14 +42618,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #8
     b.ls .Lnvol_secretbox_open_detached_neon.L38
     ldrb w9, [x12, #8]
-    and x10, x14, #255
+    and x10, x0, #255
     eor x9, x9, x10
     strb w9, [x11, #8]
 .Lnvol_secretbox_open_detached_neon.L38:
     cmp x13, #9
     b.ls .Lnvol_secretbox_open_detached_neon.L40
     ldrb w9, [x12, #9]
-    lsr x10, x14, #8
+    lsr x10, x0, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #9]
@@ -41571,7 +42633,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #10
     b.ls .Lnvol_secretbox_open_detached_neon.L42
     ldrb w9, [x12, #10]
-    lsr x10, x14, #16
+    lsr x10, x0, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #10]
@@ -41579,7 +42641,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #11
     b.ls .Lnvol_secretbox_open_detached_neon.L44
     ldrb w9, [x12, #11]
-    lsr x10, x14, #24
+    lsr x10, x0, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #11]
@@ -41587,14 +42649,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #12
     b.ls .Lnvol_secretbox_open_detached_neon.L46
     ldrb w9, [x12, #12]
-    and x10, x15, #255
+    and x10, x1, #255
     eor x9, x9, x10
     strb w9, [x11, #12]
 .Lnvol_secretbox_open_detached_neon.L46:
     cmp x13, #13
     b.ls .Lnvol_secretbox_open_detached_neon.L48
     ldrb w9, [x12, #13]
-    lsr x10, x15, #8
+    lsr x10, x1, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #13]
@@ -41602,7 +42664,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #14
     b.ls .Lnvol_secretbox_open_detached_neon.L50
     ldrb w9, [x12, #14]
-    lsr x10, x15, #16
+    lsr x10, x1, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #14]
@@ -41610,7 +42672,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #15
     b.ls .Lnvol_secretbox_open_detached_neon.L52
     ldrb w9, [x12, #15]
-    lsr x10, x15, #24
+    lsr x10, x1, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #15]
@@ -41618,14 +42680,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #16
     b.ls .Lnvol_secretbox_open_detached_neon.L54
     ldrb w9, [x12, #16]
-    and x10, x0, #255
+    and x10, x2, #255
     eor x9, x9, x10
     strb w9, [x11, #16]
 .Lnvol_secretbox_open_detached_neon.L54:
     cmp x13, #17
     b.ls .Lnvol_secretbox_open_detached_neon.L56
     ldrb w9, [x12, #17]
-    lsr x10, x0, #8
+    lsr x10, x2, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #17]
@@ -41633,7 +42695,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #18
     b.ls .Lnvol_secretbox_open_detached_neon.L58
     ldrb w9, [x12, #18]
-    lsr x10, x0, #16
+    lsr x10, x2, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #18]
@@ -41641,7 +42703,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #19
     b.ls .Lnvol_secretbox_open_detached_neon.L60
     ldrb w9, [x12, #19]
-    lsr x10, x0, #24
+    lsr x10, x2, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #19]
@@ -41649,14 +42711,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #20
     b.ls .Lnvol_secretbox_open_detached_neon.L62
     ldrb w9, [x12, #20]
-    and x10, x1, #255
+    and x10, x3, #255
     eor x9, x9, x10
     strb w9, [x11, #20]
 .Lnvol_secretbox_open_detached_neon.L62:
     cmp x13, #21
     b.ls .Lnvol_secretbox_open_detached_neon.L64
     ldrb w9, [x12, #21]
-    lsr x10, x1, #8
+    lsr x10, x3, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #21]
@@ -41664,7 +42726,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #22
     b.ls .Lnvol_secretbox_open_detached_neon.L66
     ldrb w9, [x12, #22]
-    lsr x10, x1, #16
+    lsr x10, x3, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #22]
@@ -41672,7 +42734,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #23
     b.ls .Lnvol_secretbox_open_detached_neon.L68
     ldrb w9, [x12, #23]
-    lsr x10, x1, #24
+    lsr x10, x3, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #23]
@@ -41680,14 +42742,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #24
     b.ls .Lnvol_secretbox_open_detached_neon.L70
     ldrb w9, [x12, #24]
-    and x10, x2, #255
+    and x10, x4, #255
     eor x9, x9, x10
     strb w9, [x11, #24]
 .Lnvol_secretbox_open_detached_neon.L70:
     cmp x13, #25
     b.ls .Lnvol_secretbox_open_detached_neon.L72
     ldrb w9, [x12, #25]
-    lsr x10, x2, #8
+    lsr x10, x4, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #25]
@@ -41695,7 +42757,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #26
     b.ls .Lnvol_secretbox_open_detached_neon.L74
     ldrb w9, [x12, #26]
-    lsr x10, x2, #16
+    lsr x10, x4, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #26]
@@ -41703,7 +42765,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #27
     b.ls .Lnvol_secretbox_open_detached_neon.L76
     ldrb w9, [x12, #27]
-    lsr x10, x2, #24
+    lsr x10, x4, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #27]
@@ -41711,14 +42773,14 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #28
     b.ls .Lnvol_secretbox_open_detached_neon.L78
     ldrb w9, [x12, #28]
-    and x10, x3, #255
+    and x10, x5, #255
     eor x9, x9, x10
     strb w9, [x11, #28]
 .Lnvol_secretbox_open_detached_neon.L78:
     cmp x13, #29
     b.ls .Lnvol_secretbox_open_detached_neon.L80
     ldrb w9, [x12, #29]
-    lsr x10, x3, #8
+    lsr x10, x5, #8
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #29]
@@ -41726,7 +42788,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #30
     b.ls .Lnvol_secretbox_open_detached_neon.L82
     ldrb w9, [x12, #30]
-    lsr x10, x3, #16
+    lsr x10, x5, #16
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #30]
@@ -41734,7 +42796,7 @@ L.nvol_secretbox_open_detached_neon:
     cmp x13, #31
     b.ls .Lnvol_secretbox_open_detached_neon.L84
     ldrb w9, [x12, #31]
-    lsr x10, x3, #24
+    lsr x10, x5, #24
     and x10, x10, #255
     eor x9, x9, x10
     strb w9, [x11, #31]
@@ -41744,6 +42806,974 @@ L.nvol_secretbox_open_detached_neon:
     ldr x16, [sp, #208]
     cmp x16, #32
     b.ls .Lnvol_secretbox_open_detached_neon.L86
+    ldr x4, [sp, #208]
+    ldr x14, [sp, #224]
+    cmp x4, #544
+    b.hs .Lnvol_secretbox_open_detached_neon.L86
+    ldr x9, [sp, #256]
+    ldr x10, [sp, #272]
+    ldr x11, [sp, #288]
+    ldr x12, [sp, #304]
+    ldr w13, [x14, #16]
+    ldr w14, [x14, #20]
+    orr w15, wzr, #1
+    movz w1, #0
+    ldr x16, [sp, #160]
+    add x2, x16, #32
+    ldr x16, [sp, #176]
+    add x3, x16, #32
+    sub x4, x4, #32
+    movn w5, #0
+    fmov d0, x5
+    movn w5, #0
+    mov v0.d[1], x5
+    movz x5, #30821
+    movk x5, #24944, lsl #16
+    movk x5, #25710, lsl #32
+    movk x5, #13088, lsl #48
+    fmov d1, x5
+    movz x5, #11570
+    movk x5, #31074, lsl #16
+    movk x5, #25972, lsl #32
+    movk x5, #27424, lsl #48
+    mov v1.d[1], x5
+    dup v2.4s, w11
+    dup v3.4s, w9
+    zip1 v2.4s, v2.4s, v3.4s
+    dup v3.4s, w13
+    dup v4.4s, w10
+    zip1 v3.4s, v3.4s, v4.4s
+    zip1 v2.2d, v2.2d, v3.2d
+    cmp x4, #64
+    b.lo .Lnvol_secretbox_open_detached_neon.L89
+.Lnvol_secretbox_open_detached_neon.L88:
+    dup v3.4s, w24
+    dup v4.4s, w1
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w8
+    dup v5.4s, w23
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w15
+    dup v5.4s, w12
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w22
+    dup v6.4s, w14
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, #20
+    b.hs .Lnvol_secretbox_open_detached_neon.L91
+    nop
+.Lnvol_secretbox_open_detached_neon.L90:
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, #20
+    b.lo .Lnvol_secretbox_open_detached_neon.L90
+.Lnvol_secretbox_open_detached_neon.L91:
+    add v5.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v6.4s, v16.4s, v2.4s
+    eor v7.16b, v5.16b, v6.16b
+    and v7.16b, v7.16b, v0.16b
+    eor v7.16b, v7.16b, v6.16b
+    eor v16.16b, v4.16b, v3.16b
+    and v16.16b, v16.16b, v0.16b
+    eor v16.16b, v16.16b, v3.16b
+    eor v3.16b, v3.16b, v5.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v3.16b, v3.16b, v5.16b
+    eor v5.16b, v6.16b, v4.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v4.16b, v5.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v5.16b, {v16.16b}, v5.16b
+    zip1 v5.2d, v7.2d, v5.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d6, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v6.d[1], x9
+    tbl v6.16b, {v4.16b}, v6.16b
+    zip1 v6.2d, v3.2d, v6.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d17, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v17.d[1], x9
+    tbl v7.16b, {v7.16b}, v17.16b
+    zip1 v7.2d, v16.2d, v7.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d16, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v16.d[1], x9
+    tbl v3.16b, {v3.16b}, v16.16b
+    zip1 v3.2d, v4.2d, v3.2d
+    ldr q4, [x3]
+    eor v4.16b, v4.16b, v5.16b
+    str q4, [x2]
+    ldr q4, [x3, #16]
+    eor v4.16b, v4.16b, v6.16b
+    str q4, [x2, #16]
+    ldr q4, [x3, #32]
+    eor v4.16b, v4.16b, v7.16b
+    str q4, [x2, #32]
+    ldr q4, [x3, #48]
+    eor v3.16b, v4.16b, v3.16b
+    str q3, [x2, #48]
+    add x2, x2, #64
+    add x3, x3, #64
+    sub x4, x4, #64
+    add w15, w15, #1
+    cmp x15, #1
+    b.hs .Lnvol_secretbox_open_detached_neon.L92
+    orr w9, wzr, #1
+    cbz x9, .Lnvol_secretbox_open_detached_neon.L92
+    add w1, w1, #1
+.Lnvol_secretbox_open_detached_neon.L92:
+    cmp x4, #64
+    b.hs .Lnvol_secretbox_open_detached_neon.L88
+.Lnvol_secretbox_open_detached_neon.L89:
+    cmp x4, #0
+    b.ls .Lnvol_secretbox_open_detached_neon.L94
+    dup v3.4s, w24
+    dup v4.4s, w1
+    zip1 v3.4s, v3.4s, v4.4s
+    dup v4.4s, w8
+    dup v5.4s, w23
+    zip1 v4.4s, v4.4s, v5.4s
+    zip1 v3.2d, v3.2d, v4.2d
+    dup v4.4s, w15
+    dup v5.4s, w12
+    zip1 v4.4s, v4.4s, v5.4s
+    dup v5.4s, w22
+    dup v6.4s, w14
+    zip1 v5.4s, v5.4s, v6.4s
+    zip1 v4.2d, v4.2d, v5.2d
+    mov v5.16b, v1.16b
+    mov v6.16b, v3.16b
+    mov v7.16b, v4.16b
+    mov v16.16b, v2.16b
+    movz w9, #0
+    cmp x9, #20
+    b.hs .Lnvol_secretbox_open_detached_neon.L97
+    nop
+.Lnvol_secretbox_open_detached_neon.L96:
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add v17.4s, v5.4s, v16.4s
+    shl v18.4s, v17.4s, #7
+    sri v18.4s, v17.4s, #25
+    eor v6.16b, v6.16b, v18.16b
+    add v17.4s, v6.4s, v5.4s
+    shl v18.4s, v17.4s, #9
+    sri v18.4s, v17.4s, #23
+    eor v7.16b, v7.16b, v18.16b
+    add v17.4s, v7.4s, v6.4s
+    shl v18.4s, v17.4s, #13
+    sri v18.4s, v17.4s, #19
+    eor v16.16b, v16.16b, v18.16b
+    add v17.4s, v16.4s, v7.4s
+    shl v18.4s, v17.4s, #18
+    sri v18.4s, v17.4s, #14
+    eor v5.16b, v5.16b, v18.16b
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    fmov d17, x10
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    mov v17.d[1], x10
+    tbl v17.16b, {v16.16b}, v17.16b
+    movz x10, #3340
+    movk x10, #3854, lsl #16
+    movk x10, #256, lsl #32
+    movk x10, #770, lsl #48
+    fmov d18, x10
+    movz x10, #1284
+    movk x10, #1798, lsl #16
+    movk x10, #2312, lsl #32
+    movk x10, #2826, lsl #48
+    mov v18.d[1], x10
+    tbl v16.16b, {v6.16b}, v18.16b
+    movz x10, #2312
+    movk x10, #2826, lsl #16
+    movk x10, #3340, lsl #32
+    movk x10, #3854, lsl #48
+    fmov d18, x10
+    movz x10, #256
+    movk x10, #770, lsl #16
+    movk x10, #1284, lsl #32
+    movk x10, #1798, lsl #48
+    mov v18.d[1], x10
+    tbl v7.16b, {v7.16b}, v18.16b
+    mov v6.16b, v17.16b
+    add x9, x9, #2
+    cmp x9, #20
+    b.lo .Lnvol_secretbox_open_detached_neon.L96
+.Lnvol_secretbox_open_detached_neon.L97:
+    add v1.4s, v5.4s, v1.4s
+    add v3.4s, v6.4s, v3.4s
+    add v4.4s, v7.4s, v4.4s
+    add v2.4s, v16.4s, v2.4s
+    eor v5.16b, v1.16b, v2.16b
+    and v5.16b, v5.16b, v0.16b
+    eor v5.16b, v5.16b, v2.16b
+    eor v6.16b, v4.16b, v3.16b
+    and v6.16b, v6.16b, v0.16b
+    eor v6.16b, v6.16b, v3.16b
+    eor v3.16b, v3.16b, v1.16b
+    and v3.16b, v3.16b, v0.16b
+    eor v1.16b, v3.16b, v1.16b
+    eor v2.16b, v2.16b, v4.16b
+    and v0.16b, v2.16b, v0.16b
+    eor v0.16b, v0.16b, v4.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d2, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v2.d[1], x9
+    tbl v2.16b, {v6.16b}, v2.16b
+    zip1 v2.2d, v5.2d, v2.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d3, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v3.d[1], x9
+    tbl v3.16b, {v0.16b}, v3.16b
+    zip1 v3.2d, v1.2d, v3.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d4, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v4.d[1], x9
+    tbl v4.16b, {v5.16b}, v4.16b
+    zip1 v4.2d, v6.2d, v4.2d
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d5, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v5.d[1], x9
+    tbl v1.16b, {v1.16b}, v5.16b
+    zip1 v0.2d, v0.2d, v1.2d
+    umov x9, v2.d[0]
+    cmp x4, #0
+    b.ls .Lnvol_secretbox_open_detached_neon.L98
+    ldrb w10, [x3]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2]
+.Lnvol_secretbox_open_detached_neon.L98:
+    cmp x4, #1
+    b.ls .Lnvol_secretbox_open_detached_neon.L100
+    ldrb w10, [x3, #1]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #1]
+.Lnvol_secretbox_open_detached_neon.L100:
+    cmp x4, #2
+    b.ls .Lnvol_secretbox_open_detached_neon.L102
+    ldrb w10, [x3, #2]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #2]
+.Lnvol_secretbox_open_detached_neon.L102:
+    cmp x4, #3
+    b.ls .Lnvol_secretbox_open_detached_neon.L104
+    ldrb w10, [x3, #3]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #3]
+.Lnvol_secretbox_open_detached_neon.L104:
+    cmp x4, #4
+    b.ls .Lnvol_secretbox_open_detached_neon.L106
+    ldrb w10, [x3, #4]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #4]
+.Lnvol_secretbox_open_detached_neon.L106:
+    cmp x4, #5
+    b.ls .Lnvol_secretbox_open_detached_neon.L108
+    ldrb w10, [x3, #5]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #5]
+.Lnvol_secretbox_open_detached_neon.L108:
+    cmp x4, #6
+    b.ls .Lnvol_secretbox_open_detached_neon.L110
+    ldrb w10, [x3, #6]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #6]
+.Lnvol_secretbox_open_detached_neon.L110:
+    cmp x4, #7
+    b.ls .Lnvol_secretbox_open_detached_neon.L112
+    ldrb w10, [x3, #7]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #7]
+.Lnvol_secretbox_open_detached_neon.L112:
+    umov x9, v2.d[1]
+    cmp x4, #8
+    b.ls .Lnvol_secretbox_open_detached_neon.L114
+    ldrb w10, [x3, #8]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #8]
+.Lnvol_secretbox_open_detached_neon.L114:
+    cmp x4, #9
+    b.ls .Lnvol_secretbox_open_detached_neon.L116
+    ldrb w10, [x3, #9]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #9]
+.Lnvol_secretbox_open_detached_neon.L116:
+    cmp x4, #10
+    b.ls .Lnvol_secretbox_open_detached_neon.L118
+    ldrb w10, [x3, #10]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #10]
+.Lnvol_secretbox_open_detached_neon.L118:
+    cmp x4, #11
+    b.ls .Lnvol_secretbox_open_detached_neon.L120
+    ldrb w10, [x3, #11]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #11]
+.Lnvol_secretbox_open_detached_neon.L120:
+    cmp x4, #12
+    b.ls .Lnvol_secretbox_open_detached_neon.L122
+    ldrb w10, [x3, #12]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #12]
+.Lnvol_secretbox_open_detached_neon.L122:
+    cmp x4, #13
+    b.ls .Lnvol_secretbox_open_detached_neon.L124
+    ldrb w10, [x3, #13]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #13]
+.Lnvol_secretbox_open_detached_neon.L124:
+    cmp x4, #14
+    b.ls .Lnvol_secretbox_open_detached_neon.L126
+    ldrb w10, [x3, #14]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #14]
+.Lnvol_secretbox_open_detached_neon.L126:
+    cmp x4, #15
+    b.ls .Lnvol_secretbox_open_detached_neon.L128
+    ldrb w10, [x3, #15]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #15]
+.Lnvol_secretbox_open_detached_neon.L128:
+    umov x9, v3.d[0]
+    cmp x4, #16
+    b.ls .Lnvol_secretbox_open_detached_neon.L130
+    ldrb w10, [x3, #16]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #16]
+.Lnvol_secretbox_open_detached_neon.L130:
+    cmp x4, #17
+    b.ls .Lnvol_secretbox_open_detached_neon.L132
+    ldrb w10, [x3, #17]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #17]
+.Lnvol_secretbox_open_detached_neon.L132:
+    cmp x4, #18
+    b.ls .Lnvol_secretbox_open_detached_neon.L134
+    ldrb w10, [x3, #18]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #18]
+.Lnvol_secretbox_open_detached_neon.L134:
+    cmp x4, #19
+    b.ls .Lnvol_secretbox_open_detached_neon.L136
+    ldrb w10, [x3, #19]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #19]
+.Lnvol_secretbox_open_detached_neon.L136:
+    cmp x4, #20
+    b.ls .Lnvol_secretbox_open_detached_neon.L138
+    ldrb w10, [x3, #20]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #20]
+.Lnvol_secretbox_open_detached_neon.L138:
+    cmp x4, #21
+    b.ls .Lnvol_secretbox_open_detached_neon.L140
+    ldrb w10, [x3, #21]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #21]
+.Lnvol_secretbox_open_detached_neon.L140:
+    cmp x4, #22
+    b.ls .Lnvol_secretbox_open_detached_neon.L142
+    ldrb w10, [x3, #22]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #22]
+.Lnvol_secretbox_open_detached_neon.L142:
+    cmp x4, #23
+    b.ls .Lnvol_secretbox_open_detached_neon.L144
+    ldrb w10, [x3, #23]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #23]
+.Lnvol_secretbox_open_detached_neon.L144:
+    umov x9, v3.d[1]
+    cmp x4, #24
+    b.ls .Lnvol_secretbox_open_detached_neon.L146
+    ldrb w10, [x3, #24]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #24]
+.Lnvol_secretbox_open_detached_neon.L146:
+    cmp x4, #25
+    b.ls .Lnvol_secretbox_open_detached_neon.L148
+    ldrb w10, [x3, #25]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #25]
+.Lnvol_secretbox_open_detached_neon.L148:
+    cmp x4, #26
+    b.ls .Lnvol_secretbox_open_detached_neon.L150
+    ldrb w10, [x3, #26]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #26]
+.Lnvol_secretbox_open_detached_neon.L150:
+    cmp x4, #27
+    b.ls .Lnvol_secretbox_open_detached_neon.L152
+    ldrb w10, [x3, #27]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #27]
+.Lnvol_secretbox_open_detached_neon.L152:
+    cmp x4, #28
+    b.ls .Lnvol_secretbox_open_detached_neon.L154
+    ldrb w10, [x3, #28]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #28]
+.Lnvol_secretbox_open_detached_neon.L154:
+    cmp x4, #29
+    b.ls .Lnvol_secretbox_open_detached_neon.L156
+    ldrb w10, [x3, #29]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #29]
+.Lnvol_secretbox_open_detached_neon.L156:
+    cmp x4, #30
+    b.ls .Lnvol_secretbox_open_detached_neon.L158
+    ldrb w10, [x3, #30]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #30]
+.Lnvol_secretbox_open_detached_neon.L158:
+    cmp x4, #31
+    b.ls .Lnvol_secretbox_open_detached_neon.L160
+    ldrb w10, [x3, #31]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #31]
+.Lnvol_secretbox_open_detached_neon.L160:
+    umov x9, v4.d[0]
+    cmp x4, #32
+    b.ls .Lnvol_secretbox_open_detached_neon.L162
+    ldrb w10, [x3, #32]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #32]
+.Lnvol_secretbox_open_detached_neon.L162:
+    cmp x4, #33
+    b.ls .Lnvol_secretbox_open_detached_neon.L164
+    ldrb w10, [x3, #33]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #33]
+.Lnvol_secretbox_open_detached_neon.L164:
+    cmp x4, #34
+    b.ls .Lnvol_secretbox_open_detached_neon.L166
+    ldrb w10, [x3, #34]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #34]
+.Lnvol_secretbox_open_detached_neon.L166:
+    cmp x4, #35
+    b.ls .Lnvol_secretbox_open_detached_neon.L168
+    ldrb w10, [x3, #35]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #35]
+.Lnvol_secretbox_open_detached_neon.L168:
+    cmp x4, #36
+    b.ls .Lnvol_secretbox_open_detached_neon.L170
+    ldrb w10, [x3, #36]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #36]
+.Lnvol_secretbox_open_detached_neon.L170:
+    cmp x4, #37
+    b.ls .Lnvol_secretbox_open_detached_neon.L172
+    ldrb w10, [x3, #37]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #37]
+.Lnvol_secretbox_open_detached_neon.L172:
+    cmp x4, #38
+    b.ls .Lnvol_secretbox_open_detached_neon.L174
+    ldrb w10, [x3, #38]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #38]
+.Lnvol_secretbox_open_detached_neon.L174:
+    cmp x4, #39
+    b.ls .Lnvol_secretbox_open_detached_neon.L176
+    ldrb w10, [x3, #39]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #39]
+.Lnvol_secretbox_open_detached_neon.L176:
+    umov x9, v4.d[1]
+    cmp x4, #40
+    b.ls .Lnvol_secretbox_open_detached_neon.L178
+    ldrb w10, [x3, #40]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #40]
+.Lnvol_secretbox_open_detached_neon.L178:
+    cmp x4, #41
+    b.ls .Lnvol_secretbox_open_detached_neon.L180
+    ldrb w10, [x3, #41]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #41]
+.Lnvol_secretbox_open_detached_neon.L180:
+    cmp x4, #42
+    b.ls .Lnvol_secretbox_open_detached_neon.L182
+    ldrb w10, [x3, #42]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #42]
+.Lnvol_secretbox_open_detached_neon.L182:
+    cmp x4, #43
+    b.ls .Lnvol_secretbox_open_detached_neon.L184
+    ldrb w10, [x3, #43]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #43]
+.Lnvol_secretbox_open_detached_neon.L184:
+    cmp x4, #44
+    b.ls .Lnvol_secretbox_open_detached_neon.L186
+    ldrb w10, [x3, #44]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #44]
+.Lnvol_secretbox_open_detached_neon.L186:
+    cmp x4, #45
+    b.ls .Lnvol_secretbox_open_detached_neon.L188
+    ldrb w10, [x3, #45]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #45]
+.Lnvol_secretbox_open_detached_neon.L188:
+    cmp x4, #46
+    b.ls .Lnvol_secretbox_open_detached_neon.L190
+    ldrb w10, [x3, #46]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #46]
+.Lnvol_secretbox_open_detached_neon.L190:
+    cmp x4, #47
+    b.ls .Lnvol_secretbox_open_detached_neon.L192
+    ldrb w10, [x3, #47]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #47]
+.Lnvol_secretbox_open_detached_neon.L192:
+    umov x9, v0.d[0]
+    cmp x4, #48
+    b.ls .Lnvol_secretbox_open_detached_neon.L194
+    ldrb w10, [x3, #48]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #48]
+.Lnvol_secretbox_open_detached_neon.L194:
+    cmp x4, #49
+    b.ls .Lnvol_secretbox_open_detached_neon.L196
+    ldrb w10, [x3, #49]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #49]
+.Lnvol_secretbox_open_detached_neon.L196:
+    cmp x4, #50
+    b.ls .Lnvol_secretbox_open_detached_neon.L198
+    ldrb w10, [x3, #50]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #50]
+.Lnvol_secretbox_open_detached_neon.L198:
+    cmp x4, #51
+    b.ls .Lnvol_secretbox_open_detached_neon.L200
+    ldrb w10, [x3, #51]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #51]
+.Lnvol_secretbox_open_detached_neon.L200:
+    cmp x4, #52
+    b.ls .Lnvol_secretbox_open_detached_neon.L202
+    ldrb w10, [x3, #52]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #52]
+.Lnvol_secretbox_open_detached_neon.L202:
+    cmp x4, #53
+    b.ls .Lnvol_secretbox_open_detached_neon.L204
+    ldrb w10, [x3, #53]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #53]
+.Lnvol_secretbox_open_detached_neon.L204:
+    cmp x4, #54
+    b.ls .Lnvol_secretbox_open_detached_neon.L206
+    ldrb w10, [x3, #54]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #54]
+.Lnvol_secretbox_open_detached_neon.L206:
+    cmp x4, #55
+    b.ls .Lnvol_secretbox_open_detached_neon.L208
+    ldrb w10, [x3, #55]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #55]
+.Lnvol_secretbox_open_detached_neon.L208:
+    umov x9, v0.d[1]
+    cmp x4, #56
+    b.ls .Lnvol_secretbox_open_detached_neon.L210
+    ldrb w10, [x3, #56]
+    and x11, x9, #255
+    eor x10, x10, x11
+    strb w10, [x2, #56]
+.Lnvol_secretbox_open_detached_neon.L210:
+    cmp x4, #57
+    b.ls .Lnvol_secretbox_open_detached_neon.L212
+    ldrb w10, [x3, #57]
+    lsr x11, x9, #8
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #57]
+.Lnvol_secretbox_open_detached_neon.L212:
+    cmp x4, #58
+    b.ls .Lnvol_secretbox_open_detached_neon.L214
+    ldrb w10, [x3, #58]
+    lsr x11, x9, #16
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #58]
+.Lnvol_secretbox_open_detached_neon.L214:
+    cmp x4, #59
+    b.ls .Lnvol_secretbox_open_detached_neon.L216
+    ldrb w10, [x3, #59]
+    lsr x11, x9, #24
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #59]
+.Lnvol_secretbox_open_detached_neon.L216:
+    cmp x4, #60
+    b.ls .Lnvol_secretbox_open_detached_neon.L218
+    ldrb w10, [x3, #60]
+    lsr x11, x9, #32
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #60]
+.Lnvol_secretbox_open_detached_neon.L218:
+    cmp x4, #61
+    b.ls .Lnvol_secretbox_open_detached_neon.L220
+    ldrb w10, [x3, #61]
+    lsr x11, x9, #40
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #61]
+.Lnvol_secretbox_open_detached_neon.L220:
+    cmp x4, #62
+    b.ls .Lnvol_secretbox_open_detached_neon.L222
+    ldrb w10, [x3, #62]
+    lsr x11, x9, #48
+    and x11, x11, #255
+    eor x10, x10, x11
+    strb w10, [x2, #62]
+.Lnvol_secretbox_open_detached_neon.L222:
+    cmp x4, #63
+    b.ls .Lnvol_secretbox_open_detached_neon.L224
+    ldrb w10, [x3, #63]
+    lsr x9, x9, #56
+    and x9, x9, #255
+    eor x9, x10, x9
+    strb w9, [x2, #63]
+.Lnvol_secretbox_open_detached_neon.L224:
+    movz w4, #0
+.Lnvol_secretbox_open_detached_neon.L94:
+.Lnvol_secretbox_open_detached_neon.L86:
+    ldr x16, [sp, #208]
+    cmp x16, #544
+    b.lo .Lnvol_secretbox_open_detached_neon.L226
     ldr x16, [sp, #160]
     add x0, x16, #32
     ldr x16, [sp, #176]
@@ -41755,7 +43785,7 @@ L.nvol_secretbox_open_detached_neon:
     ldr x3, [sp, #240]
     ldr x4, [sp, #224]
     bl L.nvol_salsa_core_neon
-.Lnvol_secretbox_open_detached_neon.L86:
+.Lnvol_secretbox_open_detached_neon.L226:
     movz w9, #0
     sub x9, x9, x19
     and x10, x9, #255
@@ -41763,35 +43793,36 @@ L.nvol_secretbox_open_detached_neon:
     add x12, x11, #8
     ldr x16, [sp, #208]
     cmp x12, x16
-    b.hi .Lnvol_secretbox_open_detached_neon.L90
+    b.hi .Lnvol_secretbox_open_detached_neon.L230
     ldr x13, [sp, #160]
     ldr x14, [sp, #208]
-    nop
-    nop
-.Lnvol_secretbox_open_detached_neon.L89:
+.Lnvol_secretbox_open_detached_neon.L229:
     ldr x12, [x13, x11]
     and x12, x12, x9
     str x12, [x13, x11]
     add x11, x11, #8
     add x12, x11, #8
     cmp x12, x14
-    b.ls .Lnvol_secretbox_open_detached_neon.L89
-.Lnvol_secretbox_open_detached_neon.L90:
+    b.ls .Lnvol_secretbox_open_detached_neon.L229
+.Lnvol_secretbox_open_detached_neon.L230:
     ldr x16, [sp, #208]
     cmp x11, x16
-    b.hs .Lnvol_secretbox_open_detached_neon.L92
+    b.hs .Lnvol_secretbox_open_detached_neon.L232
     ldr x12, [sp, #160]
     ldr x13, [sp, #208]
-.Lnvol_secretbox_open_detached_neon.L91:
+.Lnvol_secretbox_open_detached_neon.L231:
     ldrb w9, [x12, x11]
     and x9, x9, x10
     strb w9, [x12, x11]
     add x11, x11, #1
     cmp x11, x13
-    b.lo .Lnvol_secretbox_open_detached_neon.L91
-.Lnvol_secretbox_open_detached_neon.L92:
+    b.lo .Lnvol_secretbox_open_detached_neon.L231
+.Lnvol_secretbox_open_detached_neon.L232:
     eor x9, x19, #1
     orr x0, x9, x0
+    ldp x29, x30, [sp]
+.cfi_restore 29
+.cfi_restore 30
     ldp x19, x20, [sp, #16]
 .cfi_restore 19
 .cfi_restore 20
@@ -41823,15 +43854,12 @@ L.nvol_secretbox_open_detached_neon:
 .cfi_restore 78
     ldr d15, [sp, #152]
 .cfi_restore 79
-    ldp x29, x30, [sp], #416
-.cfi_restore 29
-.cfi_restore 30
+    add sp, sp, #560
 .cfi_def_cfa_offset 0
     ret
 .cfi_endproc
 .size nvol_secretbox_open_detached_neon, .-nvol_secretbox_open_detached_neon
 
-    nop
 .globl nvol_secretbox_open_detached_core
 .type nvol_secretbox_open_detached_core, %function
 .hidden nvol_secretbox_open_detached_core

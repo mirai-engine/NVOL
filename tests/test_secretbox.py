@@ -21,8 +21,9 @@ P = ctypes.c_void_p
 SZ = ctypes.c_size_t
 PATHS = paths({"scalar": 0, "avx2": 1})
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crypto")
-LENS = [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 95, 96, 97, 255, 256, 257, 288, 289, 511, 512,
-        544, 545, 1023, 1031, 2049]
+LENS = [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 95, 96, 97, 255, 256, 257, 288, 289, 480, 511, 512,
+        543, 544, 545,         # 32 + SHORT: the inline tail against the core
+        1023, 1031, 2049]
 x = bytes.fromhex
 FAMILIES = ["ct", "chacha", "poly1305", "salsa", "secretbox"]
 

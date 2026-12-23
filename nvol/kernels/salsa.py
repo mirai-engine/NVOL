@@ -14,8 +14,10 @@ The cores, one per ISA, all `(out, msg, len, key, nonce, counter, mode)` as ChaC
 rounds plus one layout flag (SALSA, XSALSA). The scalar loop runs one block at a time and a last
 partial block byte by byte. The SSE2 and NEON cores run 4 blocks a step, AVX2 8: each vector
 holds one state word of every block (word i of block j in u32 lane j), as libsodium's xmm6 and
-AVX2 Salsa20 code does, then a 4x4 u32 transpose puts each block back in order. Their tail runs
-the scalar loop inline. x86 dispatches on AVX2, else SSE2 (the rotations by 7, 9, 13 and 18 are
+AVX2 Salsa20 code does, then a 4x4 u32 transpose puts each block back in order. Below that step
+they run one block (two on AVX2) with the state's four diagonals in four vectors (_row_loop, as
+Bernstein's SSE2 code and libsodium's for its last blocks), the last partial block too. The scalar
+loop takes only the blocks where the counter's low word wraps on AVX2. x86 dispatches on AVX2, else SSE2 (the rotations by 7, 9, 13 and 18 are
 not byte moves, so SSSE3's pshufb adds nothing); aarch64 runs NEON.
 
 The public functions take the key, nonce and counter as libsodium's _xor_ic functions do and
@@ -27,7 +29,7 @@ from __future__ import annotations
 
 from ..ir import MPTR, PTR, U32, U64, U8, USIZE, VOID, Builder, Call, Const, Function, Module, land, prim
 from ..isa import ISA, ISAS
-from .chacha import SIGMA, SECRET, _Scalar, _Vector, _load32, _next_counter, refuse_wrap
+from .chacha import SIGMA, SECRET, _Scalar, _Vector, _load32, _next_counter, refuse_wrap, row
 
 # the column round, then the row round: (y0, y1, y2, y3) of each quarter round (sections 4-5)
 COLUMNS = ((0, 4, 8, 12), (5, 9, 13, 1), (10, 14, 2, 6), (15, 3, 7, 11))
@@ -110,6 +112,94 @@ def _scalar_loop(b, o, p, left, k, n6, n7, c8, c9, rounds):
                     b.store8(o + at if at else o, (p + at if at else p).load8() ^ ks)
 
 
+# the state's diagonals, the words of each row vector: a quarter round's y0, y1, y2, y3 in the
+# columns; turning the last three (pshufd) gives the rows' (y1 and y3 trade places)
+DIAGONALS = ((0, 5, 10, 15), (4, 9, 14, 3), (8, 13, 2, 7), (12, 1, 6, 11))
+
+
+def _row_block(b, start, rounds, odd):
+    """The rounds on a state held as its four diagonals (a block's in each 128-bit lane), and the
+    final addition: the key stream's words 0-3, 4-7, 8-11, 12-15. odd: the mask of u32 lanes 0
+    and 2 of each 128-bit lane."""
+    y = [b.var(f"y{i}", v) for i, v in enumerate(start)]
+    a, bb, c, d = y
+    r = b.var("rr", Const(0, U32))
+    with b.while_(r < rounds):
+        for _ in range(2):                          # the columns, then the rows
+            for t, s, u, n in ((bb, a, d, 7), (c, bb, a, 9), (d, c, bb, 13), (a, d, c, 18)):
+                b.set(t, prim("vxor", t, prim(f"vrotl32_{n}", prim("vadd32", s, u))))
+            turned = b.let("yt", prim("vshuf32_39", d))
+            b.set(d, prim("vshuf32_93", bb))
+            b.set(c, prim("vshuf32_4e", c))
+            b.set(bb, turned)
+        b.set(r, r + 2)
+    a, bb, c, d = (b.let(f"w{i}", prim("vadd32", x, s)) for i, (x, s) in enumerate(zip(y, start)))
+
+    def pick(name, x, z):                           # lanes 0 and 2 of x, 1 and 3 of z
+        return b.let(name, prim("vxor", prim("vand", prim("vxor", x, z), odd), z))
+
+    def halves(x, z):                               # the low half of x, the high half of z
+        return prim("unpacklo64", x, prim("vshuf32_4e", z))
+
+    ad, cb, ba, dc = pick("wad", a, d), pick("wcb", c, bb), pick("wba", bb, a), pick("wdc", d, c)
+    return [b.let("wr", v) for v in (halves(ad, cb), halves(ba, dc), halves(cb, ad), halves(dc, ba))]
+
+
+def _row_loop(b, isa, o, p, left, k, n6, n7, c8, c9, rounds):
+    """The rest of the message a block (two on AVX2) at a time, the last partial block byte by
+    byte. On AVX2 not across a 2^32 wrap of word 8 (the high lane would need the carry): the
+    scalar loop takes that block and what follows it."""
+    two = isa.bytes == 32
+    vc = "vconst32x8" if two else "vconst32x4"
+    odd = b.let("odd", prim(vc, *[Const(0xFFFFFFFF if i % 2 == 0 else 0, U32) for i in range(isa.bytes // 4)]))
+    inc = b.let("qinc", prim(vc, *[Const(int(i == 4), U32) for i in range(8)])) if two else None
+    w = _input(k, n6, n7, c8, c9)
+    q0 = b.let("q0", prim(vc, *[w[i] for i in DIAGONALS[0]] * (2 if two else 1)))
+    q3 = b.let("q3", row([w[i] for i in DIAGONALS[3]]))
+
+    def stream():
+        q1, q2 = (b.let(n, row([w[i] for i in DIAGONALS[j]])) for j, n in ((1, "q1"), (2, "q2")))
+        if two:
+            q2 = b.let("q2", prim("vadd32", q2, inc))
+        return _row_block(b, [q0, q1, q2, q3], rounds, odd)
+
+    def put(at, v):
+        b.store_vec(o + at if at else o, prim("vxor", prim("load_u", p + at if at else p), v))
+
+    def advance():
+        b.set(o, o + 64)
+        b.set(p, p + 64)
+        b.set(left, left - 64)
+        _next_counter(b, c8, c9, Const(1, U32).ne(0), 1)
+
+    nowrap = c8 <= Const(0xFFFFFFFE, U32)
+    with b.while_(land(left >= 64, nowrap) if two else left >= 64):
+        z = stream()
+        if two:                     # the low lanes are block 0, the high lanes block 1
+            put(0, prim("vperm128_20", z[0], z[1]))
+            put(32, prim("vperm128_20", z[2], z[3]))
+            with b.if_(left >= 128):
+                put(64, prim("vperm128_31", z[0], z[1]))
+                put(96, prim("vperm128_31", z[2], z[3]))
+                advance()
+        else:
+            for i in range(4):
+                put(16 * i, z[i])
+        advance()
+    with b.if_(land(land(left > 0, left < 64), nowrap) if two else left > 0):
+        z = stream()
+        for i in range(8):
+            ks = b.let("ks", prim(f"lane64_{i % 2}", z[i // 2]))
+            for j in range(8):
+                at = 8 * i + j
+                with b.if_(left > at):
+                    kb = ((ks >> 8 * j if j else ks) & 0xFF).cast(U8)
+                    b.store8(o + at if at else o, (p + at if at else p).load8() ^ kb)
+        b.set(left, Const(0, USIZE))
+    if two:
+        _scalar_loop(b, o, p, left, k, n6, n7, c8, c9, rounds)
+
+
 def _params(b):
     return (b.param("out", MPTR), b.param("msg", PTR), b.param("len", USIZE), b.param("key", PTR),
             b.param("nonce", PTR), b.param("counter", U64), b.param("mode", U32))
@@ -127,7 +217,7 @@ def core_vector(isa: ISA) -> Function:
     fixed = {i: b.let(f"s{i}", prim("vsplat32", w)) for i, w in enumerate(words) if i not in (8, 9)}
     inc = b.let("inc", prim("vconst32x8", *range(8)) if B == 8 else prim("vconst32x4", *range(4)))
     step = 64 * B
-    # a step whose low counter word would wrap in a lane goes to the scalar loop (it carries)
+    # a step whose low counter word would wrap in a lane goes to the row loop, a block at a time
     with b.while_(land(left >= step, c8 <= Const(0xFFFFFFFF - (B - 1), U32))):
         v8 = b.let("v8", prim("vadd32", prim("vsplat32", c8), inc))
         v9 = b.let("v9", prim("vsplat32", c9))
@@ -163,7 +253,7 @@ def core_vector(isa: ISA) -> Function:
         b.set(p, p + step)
         b.set(left, left - step)
         _next_counter(b, c8, c9, Const(1, U32).ne(0), B)
-    _scalar_loop(b, o, p, left, k, n6, n7, c8, c9, rounds)
+    _row_loop(b, isa, o, p, left, k, n6, n7, c8, c9, rounds)
     b.ret(Const(0, USIZE))
     return b.build()
 
