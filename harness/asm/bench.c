@@ -5,7 +5,8 @@
  *
  *     bench OP SIZE N PATH [time]
  *     OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
- *         byteset byteset_not pair teddy
+ *         byteset byteset_not pair teddy; fft fft_q15 (16 transforms of SIZE points, a power
+ *         of two up to 1024) conv13 conv13_q15 (a SIZE x SIZE output, a multiple of 16 up to 256)
  *     PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2, 2 SSE4.2 without AVX2 (the test hook)
  *     time: run the N calls 9 times and print the best nanoseconds per call
  *
@@ -55,6 +56,18 @@ static nvol_memmem_finder fin, fin2;
 static uint8_t blob[4096];
 static nvol_teddy ted;
 
+/* the transforms: zeros (their time does not depend on the data) and a real bit reversal */
+enum { WORK = 1 << 19 };
+ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
+static uint32_t reverse[1024];
+
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6); }
+
+static int transform_size_ok(const char *op, size_t size) {
+    if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
+    return size >= 16 && size <= 256 && size % 16 == 0;
+}
+
 static size_t run(const char *op, size_t size, size_t n) {
     volatile size_t sink = 0;
     const uint8_t *h = buf, *e = buf + size;
@@ -74,7 +87,12 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "teddy")) {
         nvol_teddy_match m;
         for (i = 0; i < n; i++) sink += (size_t)nvol_teddy_find_in(&ted, h, 0, size, &m);
-    } else {
+    }
+    else if (!strcmp(op, "fft"))        for (i = 0; i < n; i++) sink += nvol_fft_complex_batch(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
+    else if (!strcmp(op, "fft_q15"))    for (i = 0; i < n; i++) sink += nvol_fft_complex_batch_q15(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
+    else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(work_out, work_in, taps, size, size);
+    else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(work_out, work_in, taps, size, size);
+    else {
         fprintf(stderr, "unknown op %s\n", op);
         exit(2);
     }
@@ -88,7 +106,9 @@ int main(int argc, char **argv) {
     }
     const char *op = argv[1];
     size_t size = strtoul(argv[2], 0, 10), n = strtoul(argv[3], 0, 10);
-    if (size > (1 << 20)) return 2;
+    if (size > (1 << 20) || (is_transform(op) && !transform_size_ok(op, size))) return 2;
+    for (size_t i = 0; i < 1024 && is_transform(op); i++)      /* log2(size) bits reversed */
+        for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) reverse[i] |= (uint32_t)r;
     nvol_test_set_avx2(atoi(argv[4]));
     for (size_t i = 0; i < sizeof buf; i++) buf[i] = (uint8_t)('a' + i % 8);   /* a..h */
     memset(spaces, ' ', sizeof spaces);

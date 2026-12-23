@@ -1,10 +1,12 @@
 #!/bin/sh
 # Parity of each language backend against NVOL's own assembly (PENDING item 19): the same
-# operations, sizes and inputs as harness/asm/bench.c, counted per call with perf stat
+# operations, sizes and inputs as harness/asm/bench.c, counted per call by count.c (user mode)
 # ((count with N calls - count with 0 calls) / N; instructions exact, cycles best of R).
 #
 #   sh harness/parity/parity.sh [ops] [sizes] [paths]       (Linux; WSL Arch has every tool)
-#   defaults: every operation; 16 64 256 4096 65536; paths "1 0" (AVX2, SSE2/SSSE3)
+#   defaults: every search operation; 16 64 256 4096 65536; paths "1 0" (AVX2, SSE2/SSSE3)
+#   also fft fft_q15 conv13 conv13_q15, whose sizes are bench.c's (harness/bench-family.sh
+#   gives each family its operations and sizes)
 #   env: W (work dir, default /tmp/nvol-parity), R (default 5), BUILDS, MD=1 (markdown table)
 #
 # Builds: asm (NASM object + the C glue, gcc), gcc and clang (generated/c), gxx and clangxx
@@ -21,6 +23,8 @@ OPS=${1:-"memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memm
 SIZES=${2:-"16 64 256 4096 65536"}
 PATHS=${3:-"1 0"}
 mkdir -p "$W"
+gcc -O2 -Wall -Wextra -Werror -o "$W/count" "$ROOT/harness/parity/count.c"
+"$W/count" true >/dev/null || { echo "no hardware counters here (perf_event_open)" >&2; exit 1; }
 B="$ROOT/harness/asm/bench.c"
 for b in $BUILDS; do
     case $b in
@@ -40,8 +44,7 @@ hooked() { case $1 in asm|gcc|clang|odin) return 0 ;; esac; return 1; }
 run() {     # build op size n path -> "instructions cycles"
     b=$1; shift
     if [ "$b" = rust ]; then set -- "$1" "$2" "$3"; fi       # parbench OP SIZE N (no hook)
-    perf stat -x, -e instructions,cycles "$W/bench-$b" "$@" 2>&1 >/dev/null |
-        awk -F, '$3 ~ /instructions/ {i = $1} $3 ~ /cycles/ {c = $1} END {print i, c}'
+    "$W/count" "$W/bench-$b" "$@"
 }
 best() {
     i=0
@@ -53,7 +56,11 @@ OUT="$W/parity.txt"
 : > "$OUT"
 for op in $OPS; do
     for size in $SIZES; do
-        n=$((33554432 / (size + 64)))
+        case $op in            # calls per run: about the same work for every row
+            fft*) n=$((16777216 / (size * 16))) ;;
+            conv13*) n=$((33554432 / (size * size * 16))) ;;
+            *) n=$((33554432 / (size + 64))) ;;
+        esac
         for path in $PATHS; do
             for b in $BUILDS; do
                 if [ "$path" != 1 ] && ! hooked "$b"; then continue; fi

@@ -3,7 +3,7 @@
 # test hook's path 3) next to BearSSL's aes_ct64, the implementation it comes from: bench.c with
 # the generated C and with NVOL's assembly. Linux (WSL) only, after setup.sh.
 #
-#   bash harness/crypto-e2e/bench-fallback.sh [substring]      # default aes
+#   bash harness/crypto-e2e/bench-fallback.sh [operations]     # default 'aes*'
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 G="$(cd "$HERE/../.." && pwd)/generated"
@@ -19,5 +19,5 @@ for b in c nasm; do
   if [ $b = nasm ]; then nasm -f elf64 "$G/nasm/nvol_x86_64_sysv.asm" -o "$W/fallback-k.o"; obj=("$W/fallback-k.o"); fi
   gcc -O2 -march=native -DNVOL_TESTING -DNVOL_LIB="\"fallback-$b\"" -o "$W/bench-fallback-$b" "$HERE/bench.c" -I"$G/$b" "$G/$b/nvol.c" "${obj[@]}" "${REFS[@]}"
 done
-NVOL_PATH=3 $PIN "$W/bench-fallback-c" "${1:-aes}" | grep -v ipsec-mb
-NVOL_ONLY=1 NVOL_PATH=3 $PIN "$W/bench-fallback-nasm" "${1:-aes}" | grep -v "^#\|^op"
+NVOL_PATH=3 $PIN "$W/bench-fallback-c" "${1:-aes*}" | grep -v ipsec-mb
+NVOL_ONLY=1 NVOL_PATH=3 $PIN "$W/bench-fallback-nasm" "${1:-aes*}" | grep -v "^#\|^op"

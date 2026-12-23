@@ -112,3 +112,11 @@ def test_family_rust_filters_match_tests():
             if f in ("tests::fft", "tests::conv", "tests::fixed", "tests::ct"):     # not in Rust's harness
                 continue
             assert any(f in t for t in tests), (name, f)
+
+
+def test_every_family_has_a_benchmark():
+    """harness/bench-family.sh knows every family of --family (PENDING 54 c)."""
+    from nvol.kernels import ALL
+    with open(os.path.join(ROOT, "harness/bench-family.sh"), encoding="utf-8") as fh:
+        known = set(re.findall(r"(?m)^    (\w+)\) ", fh.read()))
+    assert known == set(ALL), known ^ set(ALL)

@@ -12,7 +12,7 @@
 # there). Linux (WSL) only, after setup.sh.
 #
 #   bash harness/crypto-e2e/bench-langs.sh [builds]       default: all of the above
-#   env: OP (the rows whose op contains it; default all), REPEAT (default 1), CPU (pin to it)
+#   env: OP (operations separated by spaces, `aes*` for a prefix; default all), REPEAT (default 1), CPU (pin to it)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 G="$(cd "$HERE/../.." && pwd)/generated"

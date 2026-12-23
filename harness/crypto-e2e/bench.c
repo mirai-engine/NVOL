@@ -176,6 +176,20 @@ static void n_chachapoly(void) { nvol_chacha20_poly1305_ietf_encrypt(dst, tag, s
 static void n_xchachapoly(void) { nvol_xchacha20_poly1305_ietf_encrypt(dst, tag, src, len, NULL, 0, nonce, key); }
 #endif
 
+/* `only`: operations separated by spaces (`aes*`: every one that starts with aes), or empty for
+ * all. An op's name ends at its first space ("blake2b (context)"). */
+static int wanted(const char *op, const char *only) {
+    size_t n = strcspn(op, " ");
+    if (!*only) return 1;
+    for (const char *p = only; *p; p += strspn(p, " ")) {
+        size_t m = strcspn(p, " ");
+        if (!m) continue;
+        if (p[m - 1] == '*' ? !strncmp(p, op, m - 1) : m == n && !strncmp(p, op, n)) return 1;
+        p += m;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (sodium_init() < 0) return 1;
     { double t0 = now(); uint64_t c0 = __rdtsc(); while (now() - t0 < 0.2) {} tsc_ghz = (__rdtsc() - c0) / (now() - t0) / 1e9; }
@@ -225,8 +239,8 @@ int main(int argc, char **argv) {
     const char *only = argc > 1 ? argv[1] : "";
     for (int s = 0; s < 4; s++) {
         len = sizes[s];
-#define ROW(op, lib, f) if (!*only || strstr(op, only)) row(op, lib, f)
-#define REF(op, lib, f) if (refs && (!*only || strstr(op, only))) row(op, lib, f)
+#define ROW(op, lib, f) if (wanted(op, only)) row(op, lib, f)
+#define REF(op, lib, f) if (refs && wanted(op, only)) row(op, lib, f)
         REF("chacha20", "libsodium", s_chacha20);
         REF("chacha20", "ipsec-mb", i_chacha20);
         REF("xchacha20", "libsodium", s_xchacha20);

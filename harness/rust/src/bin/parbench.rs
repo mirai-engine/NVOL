@@ -4,7 +4,7 @@
 //!     parbench OP SIZE N
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//!     byteset byteset_not pair teddy
+//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15 (bench.c's sizes)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
 //! Every call scans the whole buffer (nothing matches), as in bench.c.
 use nvol_harness::nvol;
@@ -35,6 +35,19 @@ fn main() {
     let fin2 = nvol::memmem::Finder::new(b"zq");                // ugrep's -c zq
     let ted = nvol::packed::Searcher::new(["foo", "bar", "quux", "zebra", "xylo", "jump", "wizard", "yoyo"])
         .expect("teddy");
+    // the transforms: bench.c's zeros and bit reversal
+    let transform = op.starts_with("fft") || op.starts_with("conv13");
+    let fft = op.starts_with("fft");
+    if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
+                      else { size % 16 == 0 && (16..=256).contains(&size) }) {
+        std::process::exit(2);
+    }
+    let (mut work_in, mut work_out) = (vec![0u64; 1 << 16], vec![0u64; 1 << 16]);
+    let taps = [0u64; 13 * 13 / 2 + 1];
+    let bits = size.trailing_zeros();
+    let reverse: Vec<u32> = if fft { (0..size as u32).map(|i| i.reverse_bits() >> (32 - bits)).collect() } else { vec![] };
+    let (wi, wo) = (work_in.as_mut_ptr() as *mut u8, work_out.as_mut_ptr() as *mut u8);
+    let (tp, rp) = (taps.as_ptr() as *const u8, reverse.as_ptr() as *const u8);
     let mut sink = 0usize;
     let (p, e) = (h.as_ptr(), unsafe { h.as_ptr().add(size) });
     let (sp, se) = (spaces.as_ptr(), unsafe { spaces.as_ptr().add(size) });
@@ -59,6 +72,10 @@ fn main() {
         "byteset_not" => times!(unsafe { nvol::raw::nvol_find_not_byteset_raw(ws.as_ptr(), black_box(sp), se) } as usize),
         "pair" => times!(unsafe { nvol::raw::nvol_find_byteset_pair_raw(pair.as_ptr(), black_box(p), e) } as usize),
         "teddy" => times!(ted.find(black_box(h)).map_or(size, |m| m.start)),
+        "fft" => times!(unsafe { nvol::raw::nvol_fft_complex_batch(black_box(wi), size, 16, rp, wo, 0) }),
+        "fft_q15" => times!(unsafe { nvol::raw::nvol_fft_complex_batch_q15(black_box(wi), size, 16, rp, wo, 0) }),
+        "conv13" => times!(unsafe { nvol::raw::nvol_conv13_f32(black_box(wo), wi, tp, size, size) }),
+        "conv13_q15" => times!(unsafe { nvol::raw::nvol_conv13_q15(black_box(wo), wi, tp, size, size) }),
         _ => {
             eprintln!("unknown op {op}");
             std::process::exit(2);

@@ -3,7 +3,7 @@
 # (-DNVOL_LIB="nvol-c", GCC -O2 -march=native as bench) and with NVOL's assembly (System V,
 # NASM) and its C glue (-DNVOL_LIB="nvol-asm"). Linux (WSL) only, after setup.sh.
 #
-#   bash harness/crypto-e2e/bench-nvol.sh [substring]      # e.g. chacha
+#   bash harness/crypto-e2e/bench-nvol.sh [operations]     # e.g. 'chacha*'
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 G="$(cd "$HERE/../.." && pwd)/generated"

@@ -4,7 +4,7 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15 (bench.c's sizes)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
 package parbench
@@ -12,12 +12,18 @@ package parbench
 import "base:intrinsics"
 import "core:os"
 import "core:strconv"
+import "core:strings"
 import nvol "nvol:odin"
 
 buf: [(1 << 20) + 64]u8
 spaces: [(1 << 20) + 64]u8
 cls, ws: [nvol.BYTESET_CLASS_BYTES]u8
 pair: [nvol.BYTESET_PAIR_BYTES]u8
+
+// the transforms: bench.c's zeros and bit reversal
+work_in, work_out: [1 << 16]u64
+taps: [13 * 13 / 2 + 1]u64
+reverse: [1024]u32
 
 main :: proc() {
 	if len(os.args) != 5 { os.exit(2) }
@@ -39,6 +45,17 @@ main :: proc() {
 	h := buf[:size]
 	p, e := raw_data(h), ([^]u8)(&buf[size])
 	sp, se := ([^]u8)(&spaces[0]), ([^]u8)(&spaces[size])
+	fft, conv := strings.has_prefix(op, "fft"), strings.has_prefix(op, "conv13")
+	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
+	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
+	if fft {
+		for i in 0 ..< size {
+			b, r := 1, size >> 1
+			for r > 0 { if i & b != 0 { reverse[i] |= u32(r) }; b <<= 1; r >>= 1 }
+		}
+	}
+	wi, wo := ([^]u8)(&work_in[0]), ([^]u8)(&work_out[0])
+	tp, rp := ([^]u8)(&taps[0]), ([^]u8)(&reverse[0])
 	sink := 0
 	switch op {
 	case "memchr":          for _ in 0..<n { i, _ := nvol.memchr('z', h); sink += i }
@@ -54,6 +71,10 @@ main :: proc() {
 	case "byteset_not":     for _ in 0..<n { sink += int(uintptr(nvol.nvol_find_not_byteset_raw(&ws[0], sp, se))) }
 	case "pair":            for _ in 0..<n { sink += int(uintptr(nvol.nvol_find_byteset_pair_raw(&pair[0], p, e))) }
 	case "teddy":           for _ in 0..<n { m, _ := nvol.teddy_find(&ted, h); sink += m.start }
+	case "fft":             for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch(wi, uint(size), 16, rp, wo, 0)) }
+	case "fft_q15":         for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch_q15(wi, uint(size), 16, rp, wo, 0)) }
+	case "conv13":          for _ in 0..<n { sink += int(nvol.nvol_conv13_f32(wo, wi, tp, uint(size), uint(size))) }
+	case "conv13_q15":      for _ in 0..<n { sink += int(nvol.nvol_conv13_q15(wo, wi, tp, uint(size), uint(size))) }
 	case:                   os.exit(2)
 	}
 	// the result is used, so no call is dropped
