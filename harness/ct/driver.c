@@ -462,6 +462,16 @@ static void blake2_cases(void) {
     }
 }
 
+/* NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty */
+static int want(const char *name) {
+    const char *v = getenv("NVOL_CASES");
+    size_t n = strlen(name);
+    if (!v || !*v) return 1;
+    for (const char *p = v; (p = strstr(p, name)); p += n)
+        if ((p == v || p[-1] == ' ') && (p[n] == 0 || p[n] == ' ')) return 1;
+    return 0;
+}
+
 int main(void) {
     if (!nvol_ct_under_valgrind()) { fputs("not under valgrind: the check would prove nothing\n", stderr); return 2; }
 #ifdef NVOL_TESTING
@@ -469,31 +479,31 @@ int main(void) {
     static const int paths[] = {3, 0, 1};
     for (int pi = 0; pi < 3; pi++) {
         nvol_test_set_avx2(paths[pi]);
-        chacha_cases();
-        salsa_cases();
-        poly1305_cases();
-        aead_cases();
-        aes_cases();
-        gcm_cases();
-        xts_cases();
-        aegis_cases();
-        blake3_cases();
-        blake2_cases();
-        secretbox_cases();
+        if (want("chacha")) chacha_cases();
+        if (want("salsa")) salsa_cases();
+        if (want("poly1305")) poly1305_cases();
+        if (want("aead")) aead_cases();
+        if (want("aes")) aes_cases();
+        if (want("gcm")) gcm_cases();
+        if (want("xts")) xts_cases();
+        if (want("aegis")) aegis_cases();
+        if (want("blake3")) blake3_cases();
+        if (want("blake2")) blake2_cases();
+        if (want("secretbox")) secretbox_cases();
     }
     nvol_test_set_avx2(-1);
 #else
-    chacha_cases();
-    salsa_cases();
-    poly1305_cases();
-    aead_cases();
-    secretbox_cases();
-    aes_cases();
-    gcm_cases();
-    xts_cases();
-    aegis_cases();
-    blake3_cases();
-    blake2_cases();
+    if (want("chacha")) chacha_cases();
+    if (want("salsa")) salsa_cases();
+    if (want("poly1305")) poly1305_cases();
+    if (want("aead")) aead_cases();
+    if (want("secretbox")) secretbox_cases();
+    if (want("aes")) aes_cases();
+    if (want("gcm")) gcm_cases();
+    if (want("xts")) xts_cases();
+    if (want("aegis")) aegis_cases();
+    if (want("blake3")) blake3_cases();
+    if (want("blake2")) blake2_cases();
 #endif
     static uint8_t a[1100], b[1100], w[1200];
     static const size_t lens[] = {0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1024};

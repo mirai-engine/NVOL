@@ -188,6 +188,35 @@ family_kernels() {
     esac
 }
 
+# a family -> the cases of the Rust, Odin, C++ and ct harnesses its change reaches (NVOL_CASES),
+# as kernel_terms does for pytest. `ct` is ct_eq and wipe: the ct drivers always run them
+family_cases() {
+    case $1 in
+        memchr|count|ascii) echo "search" ;;
+        chacha)    echo "chacha salsa secretbox aead ct" ;;
+        poly1305)  echo "poly1305 secretbox aead ct" ;;
+        aead|secretbox) echo "$1 ct" ;;
+        salsa)     echo "salsa secretbox ct" ;;
+        aes)       echo "aes gcm xts aegis" ;;
+        fft16)     echo "fft fixed" ;;
+        conv16)    echo "conv fixed" ;;
+        *)         echo "$1" ;;
+    esac
+}
+
+# NVOL_CASES -> cargo test's filters (a test runs when its name contains one of them)
+rust_filters() {
+    local c
+    for c in ${NVOL_CASES:-}; do
+        case $c in
+            search) echo "positional_ count_saturation random_vs iterators_vs" ;;
+            memmem|teddy|byteset) echo "tests::${c}_vs" ;;
+            gcm|xts) echo "tests::aes_$c" ;;
+            *) echo "tests::$c" ;;
+        esac
+    done | tr '\n' ' '
+}
+
 # files (stdin) -> a -k expression, or nothing when any file is shared (the IR, the backends,
 # the asm, the interpreter, the harness, conftest, test_prims): then every suite runs whole.
 # generated/ scopes only with a kernel change, which is what regenerated it.
@@ -217,16 +246,20 @@ SELECTED=""
 SCOPE=""
 FAMILY=""
 NVOL_KERNELS=""
+export NVOL_CASES=""      # --family alone sets it: one inherited would narrow a full run
 if [ $# -gt 0 ] && [ "$1" = --family ]; then
     FAMILY=${2:-}
     NVOL_KERNELS=$(family_kernels "$FAMILY") && SCOPE=$(kernel_terms "$FAMILY") || {
         echo "--family: unknown family '$FAMILY' (one of: memchr count ascii memmem teddy byteset ct"
-        echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2)"; exit 2; }
+        echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2 fft fft16 conv conv16)"; exit 2; }
     [ -n "${PYTEST_K:-}" ] && { echo "--family sets PYTEST_K itself; unset it"; exit 2; }
     SCOPE="($SCOPE) or generated_sync"
+    export NVOL_CASES; NVOL_CASES=$(family_cases "$FAMILY")
     if [ "${3:-}" = --plan ]; then
         echo "kernels: $NVOL_KERNELS"
         echo "scope: $SCOPE"
+        echo "cases: $NVOL_CASES"
+        echo "rust: $(rust_filters)"
         exit 0
     fi
     PYTEST_K=$SCOPE
@@ -282,7 +315,7 @@ export PYTEST_K
 # a pytest skip fails its step unless its reason is one the step expects (tests/conftest.py,
 # audit A12): a missing assembler or compiler must not pass as "ok"
 export NVOL_STRICT_SKIPS=1
-WSLENV="${WSLENV:+$WSLENV:}PYTEST_K/u:NVOL_STRICT_SKIPS/u:NVOL_ALLOWED_SKIPS/u"     # into WSL for run-sysv.sh and run-a64.sh
+WSLENV="${WSLENV:+$WSLENV:}PYTEST_K/u:NVOL_STRICT_SKIPS/u:NVOL_ALLOWED_SKIPS/u:NVOL_CASES/u"     # into WSL for its scripts
 export WSLENV
 if [ -z "${QEMU:-}" ]; then
     if command -v qemu-aarch64 >/dev/null 2>&1; then QEMU=qemu-aarch64
@@ -360,12 +393,12 @@ linux_sh() {
 cpp_a64() { need_qemu && linux_sh "$ROOT/harness/cpp/run-aarch64.sh"; }
 
 # --cfg nvol_testing: the test hook, so every x86 path runs (audit A24)
-rust_native() { (cd "$ROOT/harness/rust" && RUSTFLAGS="${RUSTFLAGS:-} --cfg nvol_testing" cargo test --release); }
+rust_native() { (cd "$ROOT/harness/rust" && RUSTFLAGS="${RUSTFLAGS:-} --cfg nvol_testing" cargo test --release -- $(rust_filters)); }
 
 need_qemu() {
     if [ -z "${QEMU:-}" ]; then echo "no qemu-aarch64 and no WSL (set QEMU)"; return 1; fi
 }
-rust_a64() { need_qemu && bash "$ROOT/harness/run-aarch64.sh"; }
+rust_a64() { need_qemu && bash "$ROOT/harness/run-aarch64.sh" $(rust_filters); }
 asm_win() {
     local syntax d ext
     for syntax in nasm masm gas; do

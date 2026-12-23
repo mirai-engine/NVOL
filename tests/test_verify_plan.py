@@ -2,6 +2,7 @@
 (verify-1). A scope that is too narrow would let a change through untested, so each case says
 which suites must be in it, and which changes must keep the whole suites."""
 import os
+import re
 import pathlib
 import shutil
 import subprocess
@@ -78,3 +79,36 @@ def test_every_family_has_a_plan():
         assert "generated_sync" in scope, (name, scope)
     rc, _ = family_plan("no-such-family")
     assert rc == 2
+
+
+# the harnesses that take NVOL_CASES, and the families each one has no case for
+HARNESSES = {
+    "harness/odin/tests/main.odin": {"ct"},
+    "harness/cpp/smoke.cpp": {"search", "memmem", "teddy", "fft", "conv", "fixed", "ct"},
+    "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
+    "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
+    "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
+}
+
+
+def test_family_cases_exist_in_every_harness():
+    """The case names --family passes (NVOL_CASES) are the ones each harness asks for: a name
+    only one side knows would leave a family untested, or a case that no family reaches."""
+    from nvol.kernels import ALL
+    cases = {c for name in ALL for c in family_plan(name)[1]["cases"].split()}
+    for path, absent in HARNESSES.items():
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            asked = set(re.findall(r'want\("(\w+)"\)', fh.read()))
+        assert asked == cases - absent, (path, asked ^ (cases - absent))
+
+
+def test_family_rust_filters_match_tests():
+    """Every cargo filter of a family is part of the name of a test of the Rust harness."""
+    from nvol.kernels import ALL
+    with open(os.path.join(ROOT, "harness/rust/src/lib.rs"), encoding="utf-8") as fh:
+        tests = ["tests::" + t for t in re.findall(r"#\[test\]\s+fn (\w+)", fh.read())]
+    for name in ALL:
+        for f in family_plan(name)[1]["rust"].split():
+            if f in ("tests::fft", "tests::conv", "tests::fixed", "tests::ct"):     # not in Rust's harness
+                continue
+            assert any(f in t for t in tests), (name, f)

@@ -1,5 +1,6 @@
 // C++ smoke test for the generated header-only nvol.hpp
 #include "../../generated/cpp/nvol.hpp"
+#include <cstdlib>
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
@@ -505,19 +506,25 @@ static void byteset() {
     }
 }
 
+// NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty
+static bool want(const std::string &name) {
+    const char *v = std::getenv("NVOL_CASES");
+    return !v || !*v || (" " + std::string(v) + " ").find(" " + name + " ") != std::string::npos;
+}
+
 static void all() {
-    chacha();
-    salsa();
-    poly1305();
-    aead();
-    aes();
-    aes_gcm();
-    aes_xts();
-    aegis();
-    blake3();
-    blake2();
-    secretbox();
-    byteset();
+    if (want("chacha")) chacha();
+    if (want("salsa")) salsa();
+    if (want("poly1305")) poly1305();
+    if (want("aead")) aead();
+    if (want("aes")) aes();
+    if (want("gcm")) aes_gcm();
+    if (want("xts")) aes_xts();
+    if (want("aegis")) aegis();
+    if (want("blake3")) blake3();
+    if (want("blake2")) blake2();
+    if (want("secretbox")) secretbox();
+    if (want("byteset")) byteset();
 }
 
 int main() {

@@ -30,6 +30,12 @@ fn eq(a: &[u8], b: &[u8]) -> u32 {
     }
 }
 
+/// NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty.
+fn want(name: &str) -> bool {
+    let v = std::env::var("NVOL_CASES").unwrap_or_default();
+    v.is_empty() || v.split(' ').any(|c| c == name)
+}
+
 fn main() {
     if unsafe { nvol_ct_under_valgrind() } == 0 {
         eprintln!("not under valgrind: the check would prove nothing");
@@ -68,6 +74,7 @@ fn main() {
     // ChaCha: driver.c's cases (round trips with the key and the message secret, the
     // deterministic stream against the IETF stream of zeros, RFC 8439 A.1 #1)
     for &n in &[0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031] {
+        if !want("chacha") { break; }
         let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
         let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
         let m: Vec<u8> = (0..n).map(|_| rnd()).collect();
@@ -117,6 +124,7 @@ fn main() {
     // Salsa20: driver.c's cases (round trips with the key and the message secret, XSalsa20
     // against Salsa20 under HSalsa20's subkey)
     for &n in &[0usize, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031] {
+        if !want("salsa") { break; }
         let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
         let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
         let m: Vec<u8> = (0..n).map(|_| rnd()).collect();
@@ -158,6 +166,7 @@ fn main() {
     // XSalsa20-Poly1305: driver.c's cases (seal, verify and open back; a changed tag refused
     // with zeros)
     for &n in &[0usize, 1, 31, 32, 33, 255, 300, 1031] {
+        if !want("secretbox") { break; }
         let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
         let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();
         let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
@@ -188,6 +197,7 @@ fn main() {
     // AES: driver.c's cases (each key expanded, CTR there and back; the fallback without AES-NI)
     let avail = unsafe { nvol_aes_available() };
     for &bits in &[128u32, 256] {
+        if !want("aes") { break; }
         for &n in &[0usize, 1, 15, 16, 17, 127, 128, 129, 300, 1031] {
             let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
             let ctr: Vec<u8> = (0..16).map(|_| rnd()).collect();
@@ -214,6 +224,7 @@ fn main() {
     // AES-GCM: driver.c's cases (seal, verify and open back; a changed tag refused with zeros;
     // the fallback without AES-NI)
     for &bits in &[128u32, 256] {
+        if !want("gcm") { break; }
         for &n in &[0usize, 1, 15, 16, 17, 127, 128, 129, 300, 1031] {
             let a = n % 40;
             let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
@@ -252,6 +263,7 @@ fn main() {
     }
     // AES-XTS: driver.c's cases (each length encrypted and decrypted back; the fallback without AES-NI)
     for &bits in &[128u32, 256] {
+        if !want("xts") { break; }
         for &n in &[16usize, 17, 31, 32, 127, 128, 129, 150, 300, 1031] {
             let key: Vec<u8> = (0..64).map(|_| rnd()).collect();
             let tw: Vec<u8> = (0..16).map(|_| rnd()).collect();
@@ -282,6 +294,7 @@ fn main() {
     // AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; the
     // fallback without AES-NI)
     for wide in 0..2 {
+        if !want("aegis") { break; }
         for (li, &n) in [0usize, 1, 15, 16, 17, 31, 32, 33, 300, 1031].iter().enumerate() {
             let a = n % 40;
             let tl: u32 = if li & 1 == 1 { 32 } else { 16 };
@@ -316,6 +329,7 @@ fn main() {
     }
     // BLAKE3: driver.c's cases (keyed_hash of secret data, whole against fed 100 bytes at a time)
     for &n in &[0usize, 1, 64, 65, 1024, 1025, 4097, 9 * 1024 + 5] {
+        if !want("blake3") { break; }
         let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
         let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
         let (mut st, mut a, mut b) = (vec![0u8; 2176], [0u8; 64], [0u8; 64]);
@@ -340,6 +354,7 @@ fn main() {
     // BLAKE2b and BLAKE2s: driver.c's cases (keyed hashing of secret data, whole against fed 7
     // bytes at a time)
     for big in [true, false] {
+        if !want("blake2") { break; }
         let half = if big { 64usize } else { 32 };
         for &n in &[0usize, 1, 63, 64, 65, 128, 129, 1000] {
             let key: Vec<u8> = (0..half).map(|_| rnd()).collect();
@@ -371,6 +386,7 @@ fn main() {
     // Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
     // secret)
     for &n in &[0usize, 1, 15, 16, 17, 33, 64, 255, 1031] {
+        if !want("poly1305") { break; }
         let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
         let m: Vec<u8> = (0..n + 1).map(|_| rnd()).collect();
         let (whole, mut t1, mut t2, mut st) = (n - n % 16, [0u8; 16], [0u8; 16], [0u8; 64]);
@@ -393,6 +409,7 @@ fn main() {
     // ChaCha20-Poly1305 and XChaCha20-Poly1305: driver.c's cases (a round trip; a changed tag
     // refused with the output zeroed, on the same branch-free path)
     for &n in &[0usize, 1, 17, 64, 255, 300, 1031] {
+        if !want("aead") { break; }
         for x in [false, true] {
             let key: Vec<u8> = (0..32).map(|_| rnd()).collect();
             let nonce: Vec<u8> = (0..24).map(|_| rnd()).collect();

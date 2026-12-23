@@ -4,6 +4,7 @@ package ct
 
 import "core:fmt"
 import "core:os"
+import "core:strings"
 import nvol "nvol:odin"
 
 foreign import poison "libpoison.a"
@@ -25,6 +26,14 @@ eq :: proc(a, b: []u8) -> u32 {
 	nvol_ct_public(raw_data(a), n)
 	nvol_ct_public(raw_data(b), n)
 	return r
+}
+
+// NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty
+want :: proc(name: string) -> bool {
+	v := os.get_env("NVOL_CASES", context.temp_allocator)
+	if v == "" { return true }
+	for c in strings.split_iterator(&v, " ") { if c == name { return true } }
+	return false
 }
 
 main :: proc() {
@@ -67,6 +76,7 @@ main :: proc() {
 	key, nonce: [32]u8
 	m, c, d, z: [1100]u8
 	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031}) {
+		if !want("chacha") { break }
 		for i in 0 ..< 32 { key[i] = rnd() }
 		for i in 0 ..< 24 { nonce[i] = rnd() }
 		for i in 0 ..< n { m[i] = rnd() }
@@ -114,6 +124,7 @@ main :: proc() {
 	// Salsa20: driver.c's cases (round trips with the key and the message secret, XSalsa20
 	// against Salsa20 under HSalsa20's subkey)
 	for n in ([]int{0, 1, 63, 64, 65, 255, 256, 257, 511, 512, 513, 1031}) {
+		if !want("salsa") { break }
 		for i in 0 ..< 32 { key[i] = rnd() }
 		for i in 0 ..< 24 { nonce[i] = rnd() }
 		for i in 0 ..< n { m[i] = rnd() }
@@ -153,6 +164,7 @@ main :: proc() {
 	// XSalsa20-Poly1305: driver.c's cases (seal, verify and open back; a changed tag refused
 	// with zeros)
 	for n in ([]int{0, 1, 31, 32, 33, 255, 300, 1031}) {
+		if !want("secretbox") { break }
 		for i in 0 ..< 32 { key[i] = rnd() }
 		for i in 0 ..< 24 { nonce[i] = rnd() }
 		for i in 0 ..< n { m[i] = rnd() }
@@ -183,6 +195,7 @@ main :: proc() {
 	// AES: driver.c's cases (each key expanded, CTR there and back; the fallback without AES-NI)
 	avail := nvol.nvol_aes_available()
 	for bits in ([]int{128, 256}) {
+		if !want("aes") { break }
 		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
 			rk: [240]u8
 			ctr: [16]u8
@@ -208,6 +221,7 @@ main :: proc() {
 	// AES-GCM: driver.c's cases (seal, verify and open back; a changed tag refused with zeros;
 	// the fallback without AES-NI)
 	for bits in ([]int{128, 256}) {
+		if !want("gcm") { break }
 		for n in ([]int{0, 1, 15, 16, 17, 127, 128, 129, 300, 1031}) {
 			a := n % 40
 			gst: [512]u8
@@ -249,6 +263,7 @@ main :: proc() {
 	}
 	// AES-XTS: driver.c's cases (each length encrypted and decrypted back; the fallback without AES-NI)
 	for bits in ([]int{128, 256}) {
+		if !want("xts") { break }
 		for n in ([]int{16, 17, 31, 32, 127, 128, 129, 150, 300, 1031}) {
 			xkey: [64]u8
 			xst: [768]u8
@@ -277,6 +292,7 @@ main :: proc() {
 	// AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; the
 	// fallback without AES-NI)
 	for wide in 0 ..< 2 {
+		if !want("aegis") { break }
 		for n, li in ([]int{0, 1, 15, 16, 17, 31, 32, 33, 300, 1031}) {
 			a := n % 40
 			tl := u32(32 if li & 1 == 1 else 16)
@@ -312,6 +328,7 @@ main :: proc() {
 	}
 	// BLAKE3: driver.c's cases (keyed_hash of secret data, whole against fed 100 bytes at a time)
 	for n in ([]int{0, 1, 64, 65, 1024, 1025}) {
+		if !want("blake3") { break }
 		bkey: [32]u8
 		bst: [2176]u8
 		ba, bb: [64]u8
@@ -336,6 +353,7 @@ main :: proc() {
 	// BLAKE2b and BLAKE2s: driver.c's cases (keyed hashing of secret data, whole against fed 7
 	// bytes at a time)
 	for big in 0 ..< 2 {
+		if !want("blake2") { break }
 		half := 64 if big == 1 else 32
 		for n in ([]int{0, 1, 63, 64, 65, 128, 129, 1000}) {
 			b2key: [64]u8
@@ -364,6 +382,7 @@ main :: proc() {
 	// Poly1305: driver.c's cases (the one-shot tag equals the incremental one, key and message
 	// secret)
 	for n in ([]int{0, 1, 15, 16, 17, 33, 64, 255, 1031}) {
+		if !want("poly1305") { break }
 		for i in 0 ..< 32 { key[i] = rnd() }
 		for i in 0 ..< n { m[i] = rnd() }
 		N := uint(n)
@@ -388,6 +407,7 @@ main :: proc() {
 	// refused with the output zeroed, on the same branch-free path)
 	ad: [20]u8
 	for n in ([]int{0, 1, 17, 64, 255, 300, 1031}) {
+		if !want("aead") { break }
 		for x in ([]bool{false, true}) {
 			for i in 0 ..< 32 { key[i] = rnd() }
 			for i in 0 ..< 24 { nonce[i] = rnd() }

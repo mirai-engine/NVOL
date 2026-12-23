@@ -10,6 +10,7 @@ import "base:intrinsics"
 import "core:fmt"
 import "core:math"
 import "core:os"
+import "core:strings"
 import nvol "nvol:odin"
 
 Rng :: struct { s: u64 }
@@ -547,6 +548,14 @@ poly1305_tests :: proc() {
 	}
 }
 
+// NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty
+want :: proc(name: string) -> bool {
+	v := os.get_env("NVOL_CASES", context.temp_allocator)
+	if v == "" { return true }
+	for c in strings.split_iterator(&v, " ") { if c == name { return true } }
+	return false
+}
+
 main :: proc() {
 	rounds := 4 when ODIN_ARCH == .amd64 else 2
 	HOOK := [4]int{1, 0, 2, 3}                  // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2, SSE2 alone
@@ -555,48 +564,48 @@ main :: proc() {
 		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) } else { nvol.nvol_test_set_avx2(-1 if r == 0 else 3) }
 		path := NAME[r] when ODIN_ARCH == .amd64 else ("neon" if r == 0 else "neon, no aes")
 		if ODIN_ARCH == .arm64 && r == 1 {      // the hook's "no AES and PMULL": the AES families run the fallback
-			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
-			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
-			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
-			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+			if want("aes") { aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0) }
+			if want("gcm") { gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0) }
+			if want("xts") { xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0) }
+			if want("aegis") { aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0) }
 			continue
 		}
 		if r == 3 {                             // SSE2 alone: only ChaCha and Salsa20 have a core for it (Teddy needs SSSE3)
-			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
-			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
-			poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
-			aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
-			fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
-			conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
-			fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
-			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
-			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
-			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
-			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
-			blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
-			blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
-			secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
+			if want("chacha") { chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0) }
+			if want("salsa") { salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0) }
+			if want("poly1305") { poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0) }
+			if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
+			if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
+			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
+			if want("aes") { aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0) }
+			if want("gcm") { gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0) }
+			if want("xts") { xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0) }
+			if want("aegis") { aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0) }
+			if want("blake3") { blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0) }
+			if want("blake2") { blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0) }
+			if want("secretbox") { secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0) }
 			continue
 		}
-		positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0)
-		iterators(); fmt.printfln("[%v] iterators ok=%v", path, failures == 0)
-		memmem_tests(); fmt.printfln("[%v] memmem ok=%v", path, failures == 0)
-		teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0)
-		byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0)
-		chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
-		salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
-		poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0)
-		aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0)
-		fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0)
-		conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0)
-		fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0)
-		aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
-		gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
-		xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
-		aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
-		blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0)
-		blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0)
-		secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0)
+		if want("search") { positional(); fmt.printfln("[%v] positional ok=%v", path, failures == 0) }
+		if want("search") { iterators(); fmt.printfln("[%v] iterators ok=%v", path, failures == 0) }
+		if want("memmem") { memmem_tests(); fmt.printfln("[%v] memmem ok=%v", path, failures == 0) }
+		if want("teddy") { teddy_tests(); fmt.printfln("[%v] teddy ok=%v", path, failures == 0) }
+		if want("byteset") { byteset_tests(); fmt.printfln("[%v] byteset ok=%v", path, failures == 0) }
+		if want("chacha") { chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0) }
+		if want("salsa") { salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0) }
+		if want("poly1305") { poly1305_tests(); fmt.printfln("[%v] poly1305 ok=%v", path, failures == 0) }
+		if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
+		if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
+		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
+		if want("aes") { aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0) }
+		if want("gcm") { gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0) }
+		if want("xts") { xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0) }
+		if want("aegis") { aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0) }
+		if want("blake3") { blake3_tests(); fmt.printfln("[%v] blake3 ok=%v", path, failures == 0) }
+		if want("blake2") { blake2_tests(); fmt.printfln("[%v] blake2 ok=%v", path, failures == 0) }
+		if want("secretbox") { secretbox_tests(); fmt.printfln("[%v] secretbox ok=%v", path, failures == 0) }
 	}
 	nvol.nvol_test_set_avx2(-1)
 	if failures > 0 { fmt.eprintln(failures, "failures"); os.exit(1) }

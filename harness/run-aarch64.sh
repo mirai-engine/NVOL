@@ -16,7 +16,7 @@ QEMU=${QEMU:-qemu-aarch64}
 if [[ "$QEMU" == wsl* ]]; then
     win=$(cygpath -w "$exe" 2>/dev/null || echo "$exe")
     path=$(echo "$win" | sed -E 's#^([A-Za-z]):#/mnt/\L\1#; s#\\#/#g')
-    MSYS_NO_PATHCONV=1 $QEMU "$path" --test-threads=4
+    MSYS_NO_PATHCONV=1 $QEMU "$path" --test-threads=4 "$@"
 else
-    $QEMU "$exe" --test-threads=4
+    $QEMU "$exe" --test-threads=4 "$@"
 fi
