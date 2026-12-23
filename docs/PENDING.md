@@ -1375,7 +1375,7 @@ if total>0 {l.q[c]=sum/total}
    away +0. This costs 11 % against multiplying by the zero.
 4. **The division stays** (`divps`, IEEE). A reciprocal kept from the setup would give other bits.
 5. **Paths:** 8 lanes on AVX2; 4 on SSE2 and NEON.
-6. **New primitives:** f32 division, an f32 comparison (= 0, > 0) and a select on f32 lanes. The
+6. **New primitives:** f32 division and an f32 comparison (= 0, > 0). `vand` and `vandnot` select. The
    phase has only sums, differences and products of f32 today.
 7. **What is kept.** The list with gathers and the dense rows lose here. They stay in
    `harness/odin/gsbench`, runnable, since a CPU with a faster gather could change the order.
