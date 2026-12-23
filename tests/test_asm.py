@@ -46,7 +46,7 @@ from nvol.asm.masm import find_ml64
 from nvol.interp import UB, Interpreter, Memory
 from nvol.isa import ISAS
 from nvol.kernels import build_modules
-from nvol.__main__ import json_cases, utf8_cases
+from nvol.__main__ import digit_cases, json_cases, string_cases, utf8_cases
 from nvol.kernels.byteset import CLASS_BYTES, PAIR_BYTES
 from nvol.kernels.memmem import STATE_WORDS
 from nvol.kernels.teddy import STATE_BYTES as TEDDY_STATE
@@ -481,6 +481,16 @@ def _gen(rng, name, maxlen):
         st = c.region(b"".join(w.to_bytes(8, "little") for w in state).ljust(JSON_STATE, b"\0"))
         h, o = c.region(data), c.region(bytes(4 * len(data)))
         return c, [_ptr(st, 0), _ptr(h, 0), len(data) // 64, rng.randrange(1 << 20), _ptr(o, 0)]
+    if name.startswith("nvol_json_copy_and_find"):
+        data = next(string_cases(rng, 1))
+        at, to = rng.randrange(64), rng.randrange(64)
+        return c, [_ptr(c.region(bytes(at) + data), at), _ptr(c.region(b"\xab" * (to + 48)), to)]
+    if name.startswith(("nvol_parse_eight_digits", "nvol_is_eight_digits")):
+        data = next(digit_cases(rng, 1))
+        if name.startswith("nvol_parse"):       # its contract: eight digits
+            data = bytes(0x30 + rng.randrange(10) for _ in range(8))
+        at = rng.randrange(16)
+        return c, [_ptr(c.region(bytes(at) + data), at)]
     if name.startswith("nvol_utf8_valid"):
         data = next(utf8_cases(rng, 1))
         return c, [_ptr(c.region(data), 0), len(data)]
