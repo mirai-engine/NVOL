@@ -67,7 +67,7 @@ def _cases(mod, f, rng):
         elif name in tp.INT16_VEC or name == "vsplat16":     # i16 lanes: their contracts
             src = tp.i16_operands(rng, V)
         elif name in tp.FLOAT_PRIMS or name == "muladd":      # f32 lanes: finite operands
-            src = tp.finite_f32(rng, (3 if name == "muladd" else 2) * V // 4)
+            src = tp.float_operands(rng, name, V)
         elif lane:
             src = bytes(rng.getrandbits(8) for _ in range(2 * V)) if rng.random() < 0.7 else tp._vectors(rng, 2 * V)
         else:

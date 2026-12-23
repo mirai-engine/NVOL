@@ -37,7 +37,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
          "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
-         "aesdeclast", "addps", "subps", "mulps", "psubusb", "pandn"}
+         "aesdeclast", "addps", "subps", "mulps", "divps", "cmpps", "psubusb", "pandn"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 # general-register operations whose second operand may be memory (_memsrc)
@@ -669,6 +669,10 @@ class X86Lower(Lower):
             a = self.gen(e.args[0])
             b = self.gen(e.args[1])
             return self.vop(VBIN[n], a, b)
+        if n in _floats.X86_CMP:           # cmpps a, b, predicate (nvol/floats.py)
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            pred, swap = _floats.X86_CMP[n]
+            return self.vop("cmpps", b if swap else a, a if swap else b, imm=pred)
         if n in _aesni.CLMUL:              # pclmulqdq a, b, imm (nvol/aesni.py)
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             return self.vop("pclmulqdq", a, b, imm=_aesni.CLMUL[n], w=128)

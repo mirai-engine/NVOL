@@ -892,7 +892,7 @@ def test_primitive(primlib, name):
         elif prim in test_prims.INT16_VEC or prim == "vsplat16":    # i16 lanes: their contracts
             src = test_prims.i16_operands(rng, V)
         elif prim in test_prims.FLOAT_PRIMS or prim == "muladd":     # f32 lanes: finite operands
-            src = test_prims.finite_f32(rng, (3 if prim == "muladd" else 2) * V // 4)
+            src = test_prims.float_operands(rng, prim, V)
         elif prim in test_prims.MASK_ONLY:
             src = test_prims._masks(rng, 64 if prim.startswith("bmask64") else 2 * V)
         else:
