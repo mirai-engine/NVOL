@@ -220,6 +220,10 @@ int main(int argc, char **argv) {
                 std::string m;                  // a piece of the file, or a made document, whole or not
                 if (rnd(4) == 0) m = mutate(doc, 4096);
                 else { make(m, 5); if (rnd(3) == 0) m = mutate(m, m.size()); }
+                if (rnd(8) == 0) {              // whole blocks, the last byte opening a code point
+                    m.resize((m.size() / 64 + 1) * 64, ' ');
+                    m.back() = "\xc3\xe2\xf0"[rnd(3)];
+                }
                 h = hash(h, all(p, q, m));
                 dom::element e;
                 (p.parse(padded_string(m)).get(e) ? bad : ok)++;

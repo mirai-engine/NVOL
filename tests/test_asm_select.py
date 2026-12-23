@@ -2,12 +2,11 @@
 result is the same without them, only slower (PENDING 37b)."""
 import pytest
 
-import gencache
-
 from nvol import ir
 from nvol.asm import compile_function, x86
 from nvol.asm.mir import PHYS, RSP, Imm, Ins, Lab, Mem, Reg
 from nvol.ir import Builder
+from nvol.kernels import build_modules
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
 
@@ -66,7 +65,11 @@ def test_lea_becomes_add_when_every_path_writes_the_flags_first():
 
 @pytest.fixture(scope="module", params=["sysv", "win64"])
 def code(request):
-    return gencache.machine_code(request.param)
+    """Stage 1's kernels alone: the whole library's code (gencache.machine_code) is 400 MB of
+    objects in every pytest worker that loads it."""
+    mod = build_modules(["utf8", "json"])["x86_64"]
+    return {f.name: compile_function(f, request.param, None, mod) for f in mod.functions
+            if f.name.startswith("nvol_json_index_") and f.isa}
 
 
 def _count(code, op):
