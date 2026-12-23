@@ -133,7 +133,12 @@ Adding a language = writing a printer (~150 lines) + the lowering table.
   SSE4.2, then the base), the same in the interpreter and in the four backends. The test
   hook `nvol_test_set_avx2` accepts -1 (autodetect), 0 (base: SSE2/SSSE3, neither AVX2 nor
   SSE4.2), 1 (AVX2), 2 (SSE4.2 without AVX2) and 3 (SSE2 alone, no SSSE3: ChaCha's SSE2
-  core).
+  core). It exists only in a build for the tests: `NVOL_TESTING` in C, C++ and Odin
+  (`-define:NVOL_TESTING=true`), `--cfg nvol_testing` in Rust.
+- What the dispatch remembers (the CPU's features, the chosen functions) is shared by every
+  thread. Rust and Odin keep it in relaxed atomics: each thread that finds it empty computes the
+  same value, so no order is needed. `harness/odin/race` makes the first call of the Odin package
+  from eight threads under ThreadSanitizer. C still uses plain variables (PENDING 2.6).
 - `StoreVec` (unaligned vector store) and `nvol_copy_until_byteset`: copies to `dst`
   while it searches and returns the first member or `end`, in a single pass (the string copy loop
   of a JSON parser or writer). It writes whole vectors: `dst` needs room for

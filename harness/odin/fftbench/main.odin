@@ -1,7 +1,7 @@
 // The batched FFT (nvol/kernels/fft.py) against the scalar loop it replaces: mirai's
 // fft_complex (std/math/fft.odin, copied verbatim in harness/odin/tests), transform by
 // transform. Run:
-//   odin run harness/odin/fftbench -collection:nvol=generated -o:speed
+//   odin run harness/odin/fftbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
 // For each size, `count` transforms of m complex f32; times in ns per transform, best of 9:
 //   scalar        mirai's fft_complex on each interleaved sequence
 //   avx2, sse2    nvol_fft_complex_batch forced to that path, data already in the batch layout
