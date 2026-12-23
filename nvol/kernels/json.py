@@ -190,13 +190,13 @@ def _block(b, isa, st, masks):
 STEP, STEP_UNTIL = 4, 24
 
 
-def _write_indexes(b, bits, base, out, n):
+def _write_indexes(b, bits, base, tail):
     """One u32 per set bit, lowest first, as simdjson's bit_indexer::write: the slots past the
-    count get base + 64 (tzcnt of 0; out holds 64 per block, so they stay inside it) and n moves
-    by the count."""
+    count get base + 64 (tzcnt of 0; out holds 64 per block, so they stay inside it) and the
+    output pointer, its `tail`, moves by the count."""
     with b.if_(bits.ne(0)):
         cnt = b.let("cnt", prim("popcnt64", bits))
-        o = b.let("o", out + (n << 2))
+        o = b.let("o", tail)
 
         def write(i):
             # past the count bits is 0 and the slot is discarded: ctz64_lax, as simdjson's
@@ -219,7 +219,7 @@ def _write_indexes(b, bits, base, out, n):
                         b.set(bits, bits & bits.wsub(1))
                         b.set(i, i + 1)
         stepped(0)
-        b.set(n, n + cnt)
+        b.set(tail, tail + (cnt << 2))
 
 
 def kernel(isa: ISA | None) -> Function:
@@ -235,7 +235,7 @@ def kernel(isa: ISA | None) -> Function:
     blk = b.var("blk", blocks)
     base = b.var("base", idx)
     end = b.let("end", blocks + (nblocks << 6))
-    n = b.var("n", 0)
+    tail = b.var("tail", out)
     k = _consts(b, isa) if isa else None
     u = {"err": b.var("uerr", prim("load64", state + 32), U64),
          "inc": b.var("uinc", prim("load64", state + 40), U64)}
@@ -272,18 +272,18 @@ def kernel(isa: ISA | None) -> Function:
         # masks of both blocks at once outnumber the registers (GCC spilled 6 compares)
         bits1 = scan(blk)
         bits2 = scan(blk + 64)
-        _write_indexes(b, prev, pbase, out, n)
-        _write_indexes(b, bits1, base, out, n)
+        _write_indexes(b, prev, pbase, tail)
+        _write_indexes(b, bits1, base, tail)
         b.set(prev, bits2)
         b.set(pbase, base + 64)
         b.set(blk, blk + 128)
         b.set(base, base + 128)
     with b.if_(blk < end):              # an odd last block
         bits = scan(blk)
-        _write_indexes(b, prev, pbase, out, n)
+        _write_indexes(b, prev, pbase, tail)
         b.set(prev, bits)
         b.set(pbase, base)
-    _write_indexes(b, prev, pbase, out, n)
+    _write_indexes(b, prev, pbase, tail)
     for k, v in enumerate(st):
         b.store64(state + 8 * k if k else state, v)
     if isa:
@@ -295,7 +295,7 @@ def kernel(isa: ISA | None) -> Function:
         b.store64(state + 40, u["inc"])
         for j in (1, 2, 3):
             b.store8(state + (STATE_BYTES - j), u[f"p{j}"].cast(U8))
-    b.ret(n)
+    b.ret((tail - out) >> 2)
     return b.build()
 
 

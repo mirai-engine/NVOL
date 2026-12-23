@@ -59297,7 +59297,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
     const uint8_t *blk = blocks;
     size_t base = idx;
     const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
-    size_t n = ((size_t)0u);
+    uint8_t *tail = out;
     uint64_t uerr = nvol_load64((state + ((size_t)32u)));
     uint64_t uinc = nvol_load64((state + ((size_t)40u)));
     uint64_t p1 = ((uint64_t)((*((state + ((size_t)79u))))));
@@ -59479,7 +59479,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
         uinc = ((uint64_t)(((((*(((blk + ((size_t)64u)) + ((size_t)63u)))) > 191u) || ((*(((blk + ((size_t)64u)) + ((size_t)62u)))) > 223u)) || ((*(((blk + ((size_t)64u)) + ((size_t)61u)))) > 239u))));
         if (prev != UINT64_C(0)) {
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o = (out + (n << ((size_t)2u)));
+            uint8_t *const o = tail;
             nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -59546,11 +59546,11 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
                     }
                 }
             }
-            n = (n + cnt);
+            tail = (tail + (cnt << ((size_t)2u)));
         }
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
-            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            uint8_t *const o1 = tail;
             nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
             sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
             nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
@@ -59617,7 +59617,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
                     }
                 }
             }
-            n = (n + cnt1);
+            tail = (tail + (cnt1 << ((size_t)2u)));
         }
         prev = sbits1;
         pbase = (base + ((size_t)64u));
@@ -59712,7 +59712,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
         uinc = ((uint64_t)(((((*((blk + ((size_t)63u)))) > 191u) || ((*((blk + ((size_t)62u)))) > 223u)) || ((*((blk + ((size_t)61u)))) > 239u))));
         if (prev != UINT64_C(0)) {
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            uint8_t *const o2 = tail;
             nvol_store32(o2, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -59779,14 +59779,14 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
                     }
                 }
             }
-            n = (n + cnt2);
+            tail = (tail + (cnt2 << ((size_t)2u)));
         }
         prev = sbits2;
         pbase = base;
     }
     if (prev != UINT64_C(0)) {
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
-        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        uint8_t *const o3 = tail;
         nvol_store32(o3, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
         prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
         nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -59853,7 +59853,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
                 }
             }
         }
-        n = (n + cnt3);
+        tail = (tail + (cnt3 << ((size_t)2u)));
     }
     nvol_store64(state, nie);
     nvol_store64((state + ((size_t)8u)), pis);
@@ -59864,7 +59864,7 @@ NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks,
     nvol_store8((state + ((size_t)79u)), (uint8_t)(((uint8_t)(p1))));
     nvol_store8((state + ((size_t)78u)), (uint8_t)(((uint8_t)(p2))));
     nvol_store8((state + ((size_t)77u)), (uint8_t)(((uint8_t)(p3))));
-    return n;
+    return (((size_t)(tail - out)) >> ((size_t)2u));
 }
 
 /* stage 1, ssse3 masks */
@@ -59876,7 +59876,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
     const uint8_t *blk = blocks;
     size_t base = idx;
     const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
-    size_t n = ((size_t)0u);
+    uint8_t *tail = out;
     const __m128i ws_table = _mm_setr_epi8((char)32u, (char)100u, (char)100u, (char)100u, (char)17u, (char)100u, (char)113u, (char)2u, (char)100u, (char)9u, (char)10u, (char)112u, (char)100u, (char)13u, (char)100u, (char)100u);
     const __m128i op_table = _mm_setr_epi8((char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)58u, (char)123u, (char)44u, (char)125u, (char)0u, (char)0u);
     const __m128i k_bs = _mm_set1_epi8((char)92u);
@@ -60007,7 +60007,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
         uprev = in_7;
         if (prev != UINT64_C(0)) {
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o = (out + (n << ((size_t)2u)));
+            uint8_t *const o = tail;
             nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60074,11 +60074,11 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
                     }
                 }
             }
-            n = (n + cnt);
+            tail = (tail + (cnt << ((size_t)2u)));
         }
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
-            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            uint8_t *const o1 = tail;
             nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
             sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
             nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
@@ -60145,7 +60145,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
                     }
                 }
             }
-            n = (n + cnt1);
+            tail = (tail + (cnt1 << ((size_t)2u)));
         }
         prev = sbits1;
         pbase = (base + ((size_t)64u));
@@ -60208,7 +60208,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
         uprev = in_11;
         if (prev != UINT64_C(0)) {
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            uint8_t *const o2 = tail;
             nvol_store32(o2, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60275,14 +60275,14 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
                     }
                 }
             }
-            n = (n + cnt2);
+            tail = (tail + (cnt2 << ((size_t)2u)));
         }
         prev = sbits2;
         pbase = base;
     }
     if (prev != UINT64_C(0)) {
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
-        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        uint8_t *const o3 = tail;
         nvol_store32(o3, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
         prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
         nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60349,7 +60349,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
                 }
             }
         }
-        n = (n + cnt3);
+        tail = (tail + (cnt3 << ((size_t)2u)));
     }
     nvol_store64(state, nie);
     nvol_store64((state + ((size_t)8u)), pis);
@@ -60358,7 +60358,7 @@ NVOL_TARGET_SSSE3 NVOL_INLINE size_t nvol_json_index_ssse3(uint8_t *state, const
     nvol_store64((state + ((size_t)32u)), (uerr | ((uint64_t)((!(_mm_movemask_epi8(_mm_cmpeq_epi8(verr, _mm_setzero_si128())) == 0xFFFF))))));
     nvol_store64((state + ((size_t)40u)), ((uint64_t)((!(_mm_movemask_epi8(_mm_cmpeq_epi8(vinc, _mm_setzero_si128())) == 0xFFFF)))));
     _mm_storeu_si128((__m128i *)((state + ((size_t)64u))), uprev);
-    return n;
+    return (((size_t)(tail - out)) >> ((size_t)2u));
 }
 
 /* stage 1, sse42 masks */
@@ -60370,7 +60370,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
     const uint8_t *blk = blocks;
     size_t base = idx;
     const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
-    size_t n = ((size_t)0u);
+    uint8_t *tail = out;
     const __m128i ws_table = _mm_setr_epi8((char)32u, (char)100u, (char)100u, (char)100u, (char)17u, (char)100u, (char)113u, (char)2u, (char)100u, (char)9u, (char)10u, (char)112u, (char)100u, (char)13u, (char)100u, (char)100u);
     const __m128i op_table = _mm_setr_epi8((char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)58u, (char)123u, (char)44u, (char)125u, (char)0u, (char)0u);
     const __m128i k_bs = _mm_set1_epi8((char)92u);
@@ -60487,7 +60487,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
         uprev = in_7;
         if (prev != UINT64_C(0)) {
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o = (out + (n << ((size_t)2u)));
+            uint8_t *const o = tail;
             nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60554,11 +60554,11 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
                     }
                 }
             }
-            n = (n + cnt);
+            tail = (tail + (cnt << ((size_t)2u)));
         }
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
-            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            uint8_t *const o1 = tail;
             nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
             sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
             nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
@@ -60625,7 +60625,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
                     }
                 }
             }
-            n = (n + cnt1);
+            tail = (tail + (cnt1 << ((size_t)2u)));
         }
         prev = sbits1;
         pbase = (base + ((size_t)64u));
@@ -60681,7 +60681,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
         uprev = in_11;
         if (prev != UINT64_C(0)) {
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            uint8_t *const o2 = tail;
             nvol_store32(o2, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60748,14 +60748,14 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
                     }
                 }
             }
-            n = (n + cnt2);
+            tail = (tail + (cnt2 << ((size_t)2u)));
         }
         prev = sbits2;
         pbase = base;
     }
     if (prev != UINT64_C(0)) {
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
-        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        uint8_t *const o3 = tail;
         nvol_store32(o3, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
         prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
         nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -60822,7 +60822,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
                 }
             }
         }
-        n = (n + cnt3);
+        tail = (tail + (cnt3 << ((size_t)2u)));
     }
     nvol_store64(state, nie);
     nvol_store64((state + ((size_t)8u)), pis);
@@ -60831,7 +60831,7 @@ NVOL_TARGET_SSE4_2_PCLMUL NVOL_INLINE size_t nvol_json_index_sse42(uint8_t *stat
     nvol_store64((state + ((size_t)32u)), (uerr | ((uint64_t)((!(_mm_movemask_epi8(_mm_cmpeq_epi8(verr, _mm_setzero_si128())) == 0xFFFF))))));
     nvol_store64((state + ((size_t)40u)), ((uint64_t)((!(_mm_movemask_epi8(_mm_cmpeq_epi8(vinc, _mm_setzero_si128())) == 0xFFFF)))));
     _mm_storeu_si128((__m128i *)((state + ((size_t)64u))), uprev);
-    return n;
+    return (((size_t)(tail - out)) >> ((size_t)2u));
 }
 
 /* stage 1, avx2 masks */
@@ -60843,7 +60843,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
     const uint8_t *blk = blocks;
     size_t base = idx;
     const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
-    size_t n = ((size_t)0u);
+    uint8_t *tail = out;
     const __m256i ws_table = _mm256_setr_epi8((char)32u, (char)100u, (char)100u, (char)100u, (char)17u, (char)100u, (char)113u, (char)2u, (char)100u, (char)9u, (char)10u, (char)112u, (char)100u, (char)13u, (char)100u, (char)100u, (char)32u, (char)100u, (char)100u, (char)100u, (char)17u, (char)100u, (char)113u, (char)2u, (char)100u, (char)9u, (char)10u, (char)112u, (char)100u, (char)13u, (char)100u, (char)100u);
     const __m256i op_table = _mm256_setr_epi8((char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)58u, (char)123u, (char)44u, (char)125u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)0u, (char)58u, (char)123u, (char)44u, (char)125u, (char)0u, (char)0u);
     const __m256i k_bs = _mm256_set1_epi8((char)92u);
@@ -60944,7 +60944,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
         uprev = in_3;
         if (prev != UINT64_C(0)) {
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o = (out + (n << ((size_t)2u)));
+            uint8_t *const o = tail;
             nvol_store32(o, ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
@@ -61011,11 +61011,11 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
                     }
                 }
             }
-            n = (n + cnt);
+            tail = (tail + (cnt << ((size_t)2u)));
         }
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
-            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            uint8_t *const o1 = tail;
             nvol_store32(o1, ((uint32_t)((base + ((size_t)_tzcnt_u64(sbits))))));
             sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
             nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)_tzcnt_u64(sbits))))));
@@ -61082,7 +61082,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
                     }
                 }
             }
-            n = (n + cnt1);
+            tail = (tail + (cnt1 << ((size_t)2u)));
         }
         prev = sbits1;
         pbase = (base + ((size_t)64u));
@@ -61130,7 +61130,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
         uprev = in_5;
         if (prev != UINT64_C(0)) {
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            uint8_t *const o2 = tail;
             nvol_store32(o2, ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
@@ -61197,14 +61197,14 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
                     }
                 }
             }
-            n = (n + cnt2);
+            tail = (tail + (cnt2 << ((size_t)2u)));
         }
         prev = sbits2;
         pbase = base;
     }
     if (prev != UINT64_C(0)) {
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
-        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        uint8_t *const o3 = tail;
         nvol_store32(o3, ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
         prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
         nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)_tzcnt_u64(prev))))));
@@ -61271,7 +61271,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
                 }
             }
         }
-        n = (n + cnt3);
+        tail = (tail + (cnt3 << ((size_t)2u)));
     }
     nvol_store64(state, nie);
     nvol_store64((state + ((size_t)8u)), pis);
@@ -61280,7 +61280,7 @@ NVOL_TARGET_AVX2_BMI1 NVOL_INLINE size_t nvol_json_index_avx2(uint8_t *state, co
     nvol_store64((state + ((size_t)32u)), (uerr | ((uint64_t)((!(_mm256_testz_si256(verr, verr) != 0))))));
     nvol_store64((state + ((size_t)40u)), ((uint64_t)((!(_mm256_testz_si256(vinc, vinc) != 0)))));
     _mm256_storeu_si256((__m256i *)((state + ((size_t)48u))), uprev);
-    return n;
+    return (((size_t)(tail - out)) >> ((size_t)2u));
 }
 
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t * state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t * out);
@@ -102544,7 +102544,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
     const uint8_t *blk = blocks;
     size_t base = idx;
     const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
-    size_t n = ((size_t)0u);
+    uint8_t *tail = out;
     const uint8x16_t ws_table = vcombine_u8(vcreate_u8((uint64_t)(32u) | (uint64_t)(100u) << 8 | (uint64_t)(100u) << 16 | (uint64_t)(100u) << 24 | (uint64_t)(17u) << 32 | (uint64_t)(100u) << 40 | (uint64_t)(113u) << 48 | (uint64_t)(2u) << 56), vcreate_u8((uint64_t)(100u) | (uint64_t)(9u) << 8 | (uint64_t)(10u) << 16 | (uint64_t)(112u) << 24 | (uint64_t)(100u) << 32 | (uint64_t)(13u) << 40 | (uint64_t)(100u) << 48 | (uint64_t)(100u) << 56));
     const uint8x16_t op_table = vcombine_u8(vcreate_u8((uint64_t)(0u) | (uint64_t)(0u) << 8 | (uint64_t)(0u) << 16 | (uint64_t)(0u) << 24 | (uint64_t)(0u) << 32 | (uint64_t)(0u) << 40 | (uint64_t)(0u) << 48 | (uint64_t)(0u) << 56), vcreate_u8((uint64_t)(0u) | (uint64_t)(0u) << 8 | (uint64_t)(58u) << 16 | (uint64_t)(123u) << 24 | (uint64_t)(44u) << 32 | (uint64_t)(125u) << 40 | (uint64_t)(0u) << 48 | (uint64_t)(0u) << 56));
     const uint8x16_t k_bs = vdupq_n_u8((uint8_t)(92u));
@@ -102684,7 +102684,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
         uprev = in_7;
         if (prev != UINT64_C(0)) {
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o = (out + (n << ((size_t)2u)));
+            uint8_t *const o = tail;
             nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -102751,11 +102751,11 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
                     }
                 }
             }
-            n = (n + cnt);
+            tail = (tail + (cnt << ((size_t)2u)));
         }
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
-            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            uint8_t *const o1 = tail;
             nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
             sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
             nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
@@ -102822,7 +102822,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
                     }
                 }
             }
-            n = (n + cnt1);
+            tail = (tail + (cnt1 << ((size_t)2u)));
         }
         prev = sbits1;
         pbase = (base + ((size_t)64u));
@@ -102889,7 +102889,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
         uprev = in_11;
         if (prev != UINT64_C(0)) {
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
-            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            uint8_t *const o2 = tail;
             nvol_store32(o2, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
             prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
             nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -102956,14 +102956,14 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
                     }
                 }
             }
-            n = (n + cnt2);
+            tail = (tail + (cnt2 << ((size_t)2u)));
         }
         prev = sbits2;
         pbase = base;
     }
     if (prev != UINT64_C(0)) {
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
-        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        uint8_t *const o3 = tail;
         nvol_store32(o3, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
         prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
         nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
@@ -103030,7 +103030,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
                 }
             }
         }
-        n = (n + cnt3);
+        tail = (tail + (cnt3 << ((size_t)2u)));
     }
     nvol_store64(state, nie);
     nvol_store64((state + ((size_t)8u)), pis);
@@ -103039,7 +103039,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
     nvol_store64((state + ((size_t)32u)), (uerr | ((uint64_t)((!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(verr, verr)), 0) == 0))))));
     nvol_store64((state + ((size_t)40u)), ((uint64_t)((!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(vinc, vinc)), 0) == 0)))));
     vst1q_u8((state + ((size_t)64u)), uprev);
-    return n;
+    return (((size_t)(tail - out)) >> ((size_t)2u));
 }
 
 /* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */

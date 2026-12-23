@@ -60,7 +60,7 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
         "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
-        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0)}
+        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0), "andn": (2, 1, 0)}
 _ALU = {"add", "sub", "and", "or", "xor", "cmp"}
 
 

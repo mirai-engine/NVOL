@@ -137294,7 +137294,7 @@ L.nvol_json_index_neon:
     mov x14, x3
     lsl x15, x2, #6
     add x15, x1, x15
-    movz w5, #0
+    mov x5, x4
     adrp x6, NVOL_K0
     add x6, x6, :lo12:NVOL_K0
     ldr q0, [x6]
@@ -137838,9 +137838,347 @@ L.nvol_json_index_neon:
     uqsub v25.16b, v29.16b, v22.16b
 .Lnvol_json_index_neon.L11:
     mov v23.16b, v29.16b
-    cbnz x7, .Lnvol_json_index_neon.Lrare7
+    cbz x7, .Lnvol_json_index_neon.L12
+    fmov d26, x7
+    cnt v26.8b, v26.8b
+    addv b26, v26.8b
+    umov w16, v26.b[0]
+    mov x17, x5
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #4]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #8]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #12]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #4
+    b.ls .Lnvol_json_index_neon.L14
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #16]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #20]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #24]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #28]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #8
+    b.ls .Lnvol_json_index_neon.L16
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #32]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #36]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #40]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #44]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #12
+    b.ls .Lnvol_json_index_neon.L18
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #48]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #52]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #56]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #60]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #16
+    b.ls .Lnvol_json_index_neon.L20
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #64]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #68]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #72]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #76]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #20
+    b.ls .Lnvol_json_index_neon.L22
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #80]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #84]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #88]
+    sub x19, x7, #1
+    and x7, x7, x19
+    rbit x19, x7
+    clz x19, x19
+    add x19, x3, x19
+    str w19, [x17, #92]
+    sub x19, x7, #1
+    and x7, x7, x19
+    cmp x16, #24
+    b.hi .Lnvol_json_index_neon.Lrare1
+.Lnvol_json_index_neon.L24:
+.Lnvol_json_index_neon.L22:
+.Lnvol_json_index_neon.L20:
+.Lnvol_json_index_neon.L18:
+.Lnvol_json_index_neon.L16:
+.Lnvol_json_index_neon.L14:
+    lsl x3, x16, #2
+    add x5, x5, x3
 .Lnvol_json_index_neon.L12:
-    cbnz x2, .Lnvol_json_index_neon.Lrare14
+    cbz x2, .Lnvol_json_index_neon.L28
+    fmov d26, x2
+    cnt v26.8b, v26.8b
+    addv b26, v26.8b
+    umov w3, v26.b[0]
+    mov x7, x5
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #4]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #8]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #12]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #4
+    b.ls .Lnvol_json_index_neon.L30
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #16]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #20]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #24]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #28]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #8
+    b.ls .Lnvol_json_index_neon.L32
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #32]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #36]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #40]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #44]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #12
+    b.ls .Lnvol_json_index_neon.L34
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #48]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #52]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #56]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #60]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #16
+    b.ls .Lnvol_json_index_neon.L36
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #64]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #68]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #72]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #76]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #20
+    b.ls .Lnvol_json_index_neon.L38
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #80]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #84]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #88]
+    sub x16, x2, #1
+    and x2, x2, x16
+    rbit x16, x2
+    clz x16, x16
+    add x16, x14, x16
+    str w16, [x7, #92]
+    sub x16, x2, #1
+    and x2, x2, x16
+    cmp x3, #24
+    b.hi .Lnvol_json_index_neon.Lrare2
+.Lnvol_json_index_neon.L40:
+.Lnvol_json_index_neon.L38:
+.Lnvol_json_index_neon.L36:
+.Lnvol_json_index_neon.L34:
+.Lnvol_json_index_neon.L32:
+.Lnvol_json_index_neon.L30:
+    lsl x2, x3, #2
+    add x5, x5, x2
 .Lnvol_json_index_neon.L28:
     mov x7, x8
     add x3, x14, #64
@@ -138108,8 +138446,7 @@ L.nvol_json_index_neon:
     cnt v0.8b, v0.8b
     addv b0, v0.8b
     umov w15, v0.b[0]
-    lsl x1, x5, #2
-    add x1, x4, x1
+    mov x1, x5
     rbit x2, x7
     clz x2, x2
     add x2, x3, x2
@@ -138269,6 +138606,7 @@ L.nvol_json_index_neon:
     orr w2, wzr, #24
     cmp x2, x15
     b.hs .Lnvol_json_index_neon.L65
+    nop
 .Lnvol_json_index_neon.L64:
     lsl x8, x2, #2
     rbit x16, x7
@@ -138287,6 +138625,7 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L56:
 .Lnvol_json_index_neon.L54:
 .Lnvol_json_index_neon.L52:
+    lsl x15, x15, #2
     add x5, x5, x15
 .Lnvol_json_index_neon.L50:
     mov x7, x13
@@ -138297,8 +138636,7 @@ L.nvol_json_index_neon:
     cnt v0.8b, v0.8b
     addv b0, v0.8b
     umov w13, v0.b[0]
-    lsl x14, x5, #2
-    add x14, x4, x14
+    mov x14, x5
     rbit x15, x7
     clz x15, x15
     add x15, x3, x15
@@ -138477,6 +138815,7 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L72:
 .Lnvol_json_index_neon.L70:
 .Lnvol_json_index_neon.L68:
+    lsl x13, x13, #2
     add x5, x5, x13
 .Lnvol_json_index_neon.L66:
     str x9, [x0]
@@ -138497,7 +138836,8 @@ L.nvol_json_index_neon:
     eor w9, w9, #1
     str x9, [x0, #40]
     str q23, [x0, #64]
-    mov x0, x5
+    sub x9, x5, x4
+    lsr x0, x9, #2
 .cfi_remember_state
     ldp x21, x22, [sp, #16]
 .cfi_restore 21
@@ -138541,190 +138881,10 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L27:
     b .Lnvol_json_index_neon.L24
 .Lnvol_json_index_neon.Lrare2:
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #80]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #84]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #88]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #92]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #24
-    b.hi .Lnvol_json_index_neon.Lrare1
-.Lnvol_json_index_neon.L24:
-    b .Lnvol_json_index_neon.L22
-.Lnvol_json_index_neon.Lrare3:
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #64]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #68]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #72]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #76]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #20
-    b.hi .Lnvol_json_index_neon.Lrare2
-.Lnvol_json_index_neon.L22:
-    b .Lnvol_json_index_neon.L20
-.Lnvol_json_index_neon.Lrare4:
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #48]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #52]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #56]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #60]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #16
-    b.hi .Lnvol_json_index_neon.Lrare3
-.Lnvol_json_index_neon.L20:
-    b .Lnvol_json_index_neon.L18
-.Lnvol_json_index_neon.Lrare5:
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #32]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #36]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #40]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #44]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #12
-    b.hi .Lnvol_json_index_neon.Lrare4
-.Lnvol_json_index_neon.L18:
-    b .Lnvol_json_index_neon.L16
-.Lnvol_json_index_neon.Lrare6:
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #16]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #20]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #24]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #28]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #8
-    b.hi .Lnvol_json_index_neon.Lrare5
-.Lnvol_json_index_neon.L16:
-    b .Lnvol_json_index_neon.L14
-.Lnvol_json_index_neon.Lrare7:
-    fmov d26, x7
-    cnt v26.8b, v26.8b
-    addv b26, v26.8b
-    umov w16, v26.b[0]
-    lsl x17, x5, #2
-    add x17, x4, x17
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #4]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #8]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
-    clz x19, x19
-    add x19, x3, x19
-    str w19, [x17, #12]
-    sub x19, x7, #1
-    and x7, x7, x19
-    cmp x16, #4
-    b.hi .Lnvol_json_index_neon.Lrare6
-.Lnvol_json_index_neon.L14:
-    add x5, x5, x16
-    b .Lnvol_json_index_neon.L12
-.Lnvol_json_index_neon.Lrare8:
     orr w16, wzr, #24
     cmp x16, x3
     b.hs .Lnvol_json_index_neon.L43
+    nop
     nop
 .Lnvol_json_index_neon.L42:
     lsl x17, x16, #2
@@ -138739,190 +138899,10 @@ L.nvol_json_index_neon:
     b.lo .Lnvol_json_index_neon.L42
 .Lnvol_json_index_neon.L43:
     b .Lnvol_json_index_neon.L40
-.Lnvol_json_index_neon.Lrare9:
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #80]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #84]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #88]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #92]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #24
-    b.hi .Lnvol_json_index_neon.Lrare8
-.Lnvol_json_index_neon.L40:
-    b .Lnvol_json_index_neon.L38
-.Lnvol_json_index_neon.Lrare10:
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #64]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #68]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #72]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #76]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #20
-    b.hi .Lnvol_json_index_neon.Lrare9
-.Lnvol_json_index_neon.L38:
-    b .Lnvol_json_index_neon.L36
-.Lnvol_json_index_neon.Lrare11:
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #48]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #52]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #56]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #60]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #16
-    b.hi .Lnvol_json_index_neon.Lrare10
-.Lnvol_json_index_neon.L36:
-    b .Lnvol_json_index_neon.L34
-.Lnvol_json_index_neon.Lrare12:
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #32]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #36]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #40]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #44]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #12
-    b.hi .Lnvol_json_index_neon.Lrare11
-.Lnvol_json_index_neon.L34:
-    b .Lnvol_json_index_neon.L32
-.Lnvol_json_index_neon.Lrare13:
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #16]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #20]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #24]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #28]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #8
-    b.hi .Lnvol_json_index_neon.Lrare12
-.Lnvol_json_index_neon.L32:
-    b .Lnvol_json_index_neon.L30
-.Lnvol_json_index_neon.Lrare14:
-    fmov d26, x2
-    cnt v26.8b, v26.8b
-    addv b26, v26.8b
-    umov w3, v26.b[0]
-    lsl x7, x5, #2
-    add x7, x4, x7
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #4]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #8]
-    sub x16, x2, #1
-    and x2, x2, x16
-    rbit x16, x2
-    clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #12]
-    sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #4
-    b.hi .Lnvol_json_index_neon.Lrare13
-.Lnvol_json_index_neon.L30:
-    add x5, x5, x3
-    b .Lnvol_json_index_neon.L28
 .cfi_endproc
 .size nvol_json_index_neon, .-nvol_json_index_neon
 
+    nop
 .globl nvol_json_index_raw
 .type nvol_json_index_raw, %function
 nvol_json_index_raw:

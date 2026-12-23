@@ -389,13 +389,27 @@ class X86Lower(Lower):
                 self.mov(d, a)
                 self.emit("sub", [Reg(d, 64), s], defs=[d], uses=[d] + regs_in(s))
             return d
-        if op == "and" and "bmi1" in self.f.features and e.ty in (ir.U64, ir.USIZE) and isinstance(e.b, ir.Bin)                 and e.b.op in ("sub", "wsub") and isinstance(e.b.b, ir.Const)                 and _const_value(e.b.b) == 1 and (e.b.a is e.a or e.b.a == e.a):
-            # x & (x - 1), the indexer's clear_lowest_bit: blsr with BMI1, as GCC and simdjson's
-            # haswell (mov + sub + and before)
+        if op == "and" and e.ty in (ir.U64, ir.USIZE) and isinstance(e.b, ir.Bin) \
+                and e.b.op in ("sub", "wsub") and isinstance(e.b.b, ir.Const) \
+                and _const_value(e.b.b) == 1 and (e.b.a is e.a or e.b.a == e.a):
+            # x & (x - 1), the indexer's clear_lowest_bit: blsr with BMI1 (GCC, simdjson's
+            # haswell), else lea + and (GCC; two copies, a sub and the and before)
             a = self.gen(e.a)
             d = self.new()
-            self.emit("blsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            if "bmi1" in self.f.features:
+                self.emit("blsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            else:
+                self.emit("lea", [Reg(d, 64), Mem(a, disp=-1)], defs=[d], uses=[a])
+                self.emit("and", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[d, a])
             return d
+        if op == "and" and "bmi1" in self.f.features and e.ty in (ir.U64, ir.USIZE):
+            # y & ~x: andn with BMI1 (not + and, and the copy before them, otherwise)
+            for n, y in ((e.b, e.a), (e.a, e.b)):
+                if _is_not64(n) and not isinstance(y, ir.Const):
+                    a, b = self.gen(n.a), self.gen(y)
+                    d = self.new()
+                    self.emit("andn", [Reg(d, 64), Reg(a, 64), Reg(b, 64)], defs=[d], uses=[a, b])
+                    return d
         if op in ("and", "or", "xor"):
             # a u32 constant operand in a 32-bit instruction (its imm32 is the whole value; the
             # write zero-extends), and x ^ all-ones as `not`: SWAR masks such as 0x80808080 or
@@ -697,9 +711,11 @@ class X86Lower(Lower):
         if n in ("shin1", "shin2", "shin3"):
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             if self.wide:     # alignr(a, permute2x128(b, a, 0x21), k): across the 128-bit lanes
-                t = self.new("v")
-                self.emit("vperm2i128", [Reg(t, 256), Reg(b, 256), Reg(a, 256), Imm(0x21)],
-                          defs=[t], uses=[b, a])
+                t = self.perm_of(a, b)
+                if t is None:
+                    t = self.new("v")
+                    self.emit("vperm2i128", [Reg(t, 256), Reg(b, 256), Reg(a, 256), Imm(0x21)],
+                              defs=[t], uses=[b, a])
                 return self.vop("palignr", a, t, imm=SHIN[n])
             return self.vop("palignr", a, b, imm=SHIN[n])
         if n in ("hshin1", "hshin2", "hshin3"):
@@ -864,6 +880,20 @@ class X86Lower(Lower):
         d = self.new("v")
         self.emit(self._v("pshufd"), [Reg(d, self.vw), Reg(a, self.vw), Imm(imm)], defs=[d], uses=[a])
         return d
+
+    def perm_of(self, a: VReg, b: VReg):
+        """The vperm2i128(b, a, 0x21) this block already computed, when neither a nor b was
+        written since: UTF-8's prev1..3 shift the same pair (simdjson's prev<N> share it too)."""
+        for i in range(len(self.code) - 1, -1, -1):
+            ins = self.code[i]
+            if ins.op == "label" or ins.op in TERMINATORS or ins.op in CONDJUMPS:
+                return None
+            if ins.op == "vperm2i128" and ins.uses == [b, a] and ins.args[3].v == 0x21:
+                t = ins.defs[0]
+                return None if any(t in later.defs for later in self.code[i + 1:]) else t
+            if a in ins.defs or b in ins.defs:
+                return None
+        return None
 
     def lane64(self, a: VReg, k: int, w: int = None) -> VReg:
         """64-bit lane k of a vector (lanes 2 and 3 only in 256-bit vectors)."""
@@ -1051,6 +1081,15 @@ class X86Lower(Lower):
             self.emit("vpsubb", [Reg(dst, w), Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
         else:
             self.emit("psubb", [Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
+
+
+M64 = (1 << 64) - 1
+
+
+def _is_not64(e) -> bool:
+    """x ^ all-ones, on 64 bits."""
+    return isinstance(e, ir.Bin) and e.op == "xor" and isinstance(e.b, ir.Const) \
+        and _const_value(e.b) & M64 == M64
 
 
 def _fold_loads(code: list, vex: bool) -> list:
@@ -1391,7 +1430,60 @@ def _peephole(code: list) -> list:
                 out[k] = Ins(op, [ins.args[0], Imm(v)], ins.defs, ins.uses, ins.clobbers)
     res = jump_cleanup(out)
     # (with the labels gone, more stores and reloads of a slot share a block)
-    return copy_back([ins for ins in reloads(res, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS) if not _identity(ins)])
+    res = copy_back([ins for ins in reloads(res, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS) if not _identity(ins)])
+    return _lea_to_add(res)
+
+
+# instructions that write every flag a later one could read; readers are the conditional jumps,
+# cmovCC, setCC, adc and sbb. A shift is neither: by cl it leaves the flags alone when cl is 0
+_WRITES_FLAGS = {"add", "sub", "and", "or", "xor", "cmp", "test", "vptest", "popcnt", "blsr", "andn"}
+
+
+def _flags_dead(code: list, i: int, at: dict) -> bool:
+    """No instruction reached from code[i] reads the flags before something writes them."""
+    seen, todo = set(), [i]
+    while todo:
+        k = todo.pop()
+        while k < len(code):
+            if k in seen:
+                break
+            seen.add(k)
+            ins = code[k]
+            if ins.op in CONDJUMPS or ins.op.startswith(("cmov", "set")) or ins.op in ("adc", "sbb"):
+                return False
+            if ins.op in _WRITES_FLAGS or ins.op in ("ret", "tailjmp", "tailcall", "call", "callind"):
+                break
+            if ins.op == "jmp":
+                if not isinstance(ins.args[0], Lab) or ins.args[0].name not in at:
+                    return False
+                k = at[ins.args[0].name]
+                continue
+            k += 1
+    return True
+
+
+def _lea_to_add(code: list) -> list:
+    """`lea r, [r + x]` (and [x + r], [r + k]) as `add r, x` where the flags are dead: Skylake
+    runs a two-part lea on ports 1 and 5 only, an add on 0, 1, 5 and 6, and it is a byte shorter
+    (GCC writes the add too). In simdjson's bit indexer ports 1 and 5 are the ones the tzcnt,
+    popcnt, blsr and shuffles need."""
+    at = {ins.args[0].name: i for i, ins in enumerate(code) if ins.op == "label"}
+    out = list(code)
+    for i, ins in enumerate(code):
+        if ins.op != "lea" or ins.args[0].w != 64:
+            continue
+        d, m = ins.args[0].r, ins.args[1]
+        if m.sym is not None or m.spill is not None or m.arg is not None or m.scale != 1 or d is RSP:
+            continue
+        if m.index is None and m.base == d and m.disp:
+            op, src = ("sub", Imm(-m.disp)) if m.disp == 128 else ("add", Imm(m.disp))
+        elif m.index is not None and not m.disp and d in (m.base, m.index):
+            op, src = "add", Reg(m.index if m.base == d else m.base, 64)
+        else:
+            continue
+        if _flags_dead(code, i + 1, at):
+            out[i] = Ins(op, [ins.args[0], src], ins.defs, ins.uses, ins.clobbers)
+    return out
 
 
 def _identity(ins: Ins) -> bool:

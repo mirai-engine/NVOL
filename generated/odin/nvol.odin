@@ -59321,7 +59321,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		uerr: u64 = intrinsics.unaligned_load((^u64)(state[uint(32):]))
 		uinc: u64 = intrinsics.unaligned_load((^u64)(state[uint(40):]))
 		p1: u64 = u64(state[uint(79):][0])
@@ -59503,7 +59503,7 @@ when ODIN_ARCH == .amd64 {
 			uinc = u64((((blk[uint(64):][uint(63):][0] > u8(191)) || (blk[uint(64):][uint(62):][0] > u8(223))) || (blk[uint(64):][uint(61):][0] > u8(239))))
 			if (prev != u64(0)) {
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -59570,11 +59570,11 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
 				sbits = (sbits & (sbits - u64(1)))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
@@ -59641,7 +59641,7 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
 			pbase = (base + uint(64))
@@ -59736,7 +59736,7 @@ when ODIN_ARCH == .amd64 {
 			uinc = u64((((blk[uint(63):][0] > u8(191)) || (blk[uint(62):][0] > u8(223))) || (blk[uint(61):][0] > u8(239))))
 			if (prev != u64(0)) {
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
+				o2: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -59803,14 +59803,14 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
 			pbase = base
 		}
 		if (prev != u64(0)) {
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
+			o3: [^]u8 = tail
 			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 			prev = (prev & (prev - u64(1)))
 			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -59877,7 +59877,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -59888,7 +59888,7 @@ when ODIN_ARCH == .amd64 {
 		state[uint(79):][0] = u8(u8(p1))
 		state[uint(78):][0] = u8(u8(p2))
 		state[uint(77):][0] = u8(u8(p3))
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, ssse3 masks
@@ -59901,7 +59901,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -60032,7 +60032,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_7
 			if (prev != u64(0)) {
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60099,11 +60099,11 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
 				sbits = (sbits & (sbits - u64(1)))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
@@ -60170,7 +60170,7 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
 			pbase = (base + uint(64))
@@ -60233,7 +60233,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_11
 			if (prev != u64(0)) {
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
+				o2: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60300,14 +60300,14 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
 			pbase = base
 		}
 		if (prev != u64(0)) {
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
+			o3: [^]u8 = tail
 			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 			prev = (prev & (prev - u64(1)))
 			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60374,7 +60374,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -60383,7 +60383,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, sse42 masks
@@ -60396,7 +60396,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -60513,7 +60513,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_7
 			if (prev != u64(0)) {
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60580,11 +60580,11 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
 				sbits = (sbits & (sbits - u64(1)))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
@@ -60651,7 +60651,7 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
 			pbase = (base + uint(64))
@@ -60707,7 +60707,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_11
 			if (prev != u64(0)) {
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
+				o2: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60774,14 +60774,14 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
 			pbase = base
 		}
 		if (prev != u64(0)) {
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
+			o3: [^]u8 = tail
 			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 			prev = (prev & (prev - u64(1)))
 			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -60848,7 +60848,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -60857,7 +60857,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, avx2 masks
@@ -60870,7 +60870,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V32 = V32{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100), u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V32 = V32{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V32 = V32(u8(92))
@@ -60971,7 +60971,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_3
 			if (prev != u64(0)) {
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -61038,11 +61038,11 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
 				sbits = (sbits & (sbits - u64(1)))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
@@ -61109,7 +61109,7 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
 			pbase = (base + uint(64))
@@ -61157,7 +61157,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_5
 			if (prev != u64(0)) {
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
+				o2: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -61224,14 +61224,14 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
 			pbase = base
 		}
 		if (prev != u64(0)) {
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
+			o3: [^]u8 = tail
 			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 			prev = (prev & (prev - u64(1)))
 			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -61298,7 +61298,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -61307,7 +61307,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V32)(state[uint(48):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string.
@@ -102762,7 +102762,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -102902,7 +102902,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_7
 			if (prev != u64(0)) {
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -102969,11 +102969,11 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
 				sbits = (sbits & (sbits - u64(1)))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
@@ -103040,7 +103040,7 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
 			pbase = (base + uint(64))
@@ -103107,7 +103107,7 @@ when ODIN_ARCH == .amd64 {
 			uprev = in_11
 			if (prev != u64(0)) {
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
+				o2: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 				prev = (prev & (prev - u64(1)))
 				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -103174,14 +103174,14 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
 			pbase = base
 		}
 		if (prev != u64(0)) {
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
+			o3: [^]u8 = tail
 			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
 			prev = (prev & (prev - u64(1)))
 			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
@@ -103248,7 +103248,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -103257,7 +103257,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string.
