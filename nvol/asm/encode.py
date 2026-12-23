@@ -180,7 +180,7 @@ def length(ins) -> int:
         return _legacy(2, a, a[0].w == 64, modrm=False)
     if op == "mul":                                 # F7 /4
         return _legacy(1, a, a[0].w == 64)
-    if op in ("shl", "shr", "rol", "ror"):
+    if op in ("shl", "shr", "sar", "rol", "ror"):
         dst, n = a
         if isinstance(n, Imm):
             return _legacy(1, [dst], dst.w == 64, imm=0 if n.v == 1 else 1)

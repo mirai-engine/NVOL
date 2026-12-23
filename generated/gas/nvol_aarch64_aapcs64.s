@@ -137265,68 +137265,76 @@ L.nvol_conv13_q15:
 nvol_json_index_neon:
 L.nvol_json_index_neon:
 .cfi_startproc
-    stp x19, x20, [sp, #-96]!
-.cfi_def_cfa_offset 96
-.cfi_offset 19, -96
-.cfi_offset 20, -88
-    stp x21, x22, [sp, #16]
-.cfi_offset 21, -80
-.cfi_offset 22, -72
+    stp x19, x20, [sp, #-192]!
+.cfi_def_cfa_offset 192
+.cfi_offset 19, -192
+.cfi_offset 20, -184
+    str x21, [sp, #16]
+.cfi_offset 21, -176
     str d8, [sp, #32]
-.cfi_offset 72, -64
+.cfi_offset 72, -160
     str d9, [sp, #40]
-.cfi_offset 73, -56
+.cfi_offset 73, -152
     str d10, [sp, #48]
-.cfi_offset 74, -48
+.cfi_offset 74, -144
     str d11, [sp, #56]
-.cfi_offset 75, -40
+.cfi_offset 75, -136
     str d12, [sp, #64]
-.cfi_offset 76, -32
+.cfi_offset 76, -128
     str d13, [sp, #72]
-.cfi_offset 77, -24
+.cfi_offset 77, -120
     str d14, [sp, #80]
-.cfi_offset 78, -16
+.cfi_offset 78, -112
+    str d15, [sp, #88]
+.cfi_offset 79, -104
     ldr x9, [x0]
     ldr x10, [x0, #8]
     ldr x11, [x0, #16]
     ldr x12, [x0, #24]
     mov x13, x1
-    mov x14, x3
-    lsl x15, x2, #6
-    add x15, x1, x15
-    mov x5, x4
-    adrp x6, NVOL_K0
-    add x6, x6, :lo12:NVOL_K0
-    ldr q0, [x6]
-    adrp x6, NVOL_K1
-    add x6, x6, :lo12:NVOL_K1
-    ldr q1, [x6]
+    lsl x14, x2, #6
+    add x14, x1, x14
+    mov x15, x4
+    adrp x5, NVOL_K0
+    add x5, x5, :lo12:NVOL_K0
+    ldr q0, [x5]
+    adrp x5, NVOL_K1
+    add x5, x5, :lo12:NVOL_K1
+    ldr q1, [x5]
     movi v2.16b, #92
     movi v3.16b, #34
     movi v4.16b, #32
     movi v5.16b, #31
     movi v6.16b, #15
-    ldr x6, [x0, #32]
-    adrp x7, NVOL_K2
-    add x7, x7, :lo12:NVOL_K2
-    ldr q7, [x7]
-    adrp x7, NVOL_K3
-    add x7, x7, :lo12:NVOL_K3
-    ldr q16, [x7]
-    adrp x7, NVOL_K4
-    add x7, x7, :lo12:NVOL_K4
-    ldr q17, [x7]
+    ldr x5, [x0, #32]
+    adrp x6, NVOL_K2
+    add x6, x6, :lo12:NVOL_K2
+    ldr q7, [x6]
+    adrp x6, NVOL_K3
+    add x6, x6, :lo12:NVOL_K3
+    ldr q16, [x6]
+    adrp x6, NVOL_K4
+    add x6, x6, :lo12:NVOL_K4
+    ldr q17, [x6]
     movi v18.16b, #15
     movi v19.16b, #96
-    movi v20.16b, #112
-    movi v21.16b, #128
-    adrp x7, NVOL_K5
-    add x7, x7, :lo12:NVOL_K5
-    ldr q22, [x7]
-    ldr q23, [x0, #64]
-    movi v24.16b, #0
-    uqsub v25.16b, v23.16b, v22.16b
-    movz w7, #0
+    movi v31.16b, #112
+    str q31, [sp, #96]
+    movi v31.16b, #128
+    str q31, [sp, #112]
+    adrp x6, NVOL_K5
+    add x6, x6, :lo12:NVOL_K5
+    ldr q31, [x6]
+    str q31, [sp, #128]
+    ldr q31, [x0, #64]
+    str q31, [sp, #144]
+    movi v31.16b, #0
+    str q31, [sp, #160]
+    ldr q31, [sp, #144]
+    ldr q30, [sp, #128]
+    uqsub v29.16b, v31.16b, v30.16b
+    str q29, [sp, #176]
+    movz w6, #0
     lsr x2, x2, #1
     lsl x2, x2, #7
     add x1, x1, x2
@@ -137337,138 +137345,306 @@ L.nvol_json_index_neon:
     ldr q26, [x13]
     ldr q27, [x13, #16]
     ldr q28, [x13, #32]
-    ldr q29, [x13, #48]
-    and v30.16b, v26.16b, v6.16b
-    and v31.16b, v27.16b, v6.16b
-    and v8.16b, v28.16b, v6.16b
-    and v9.16b, v29.16b, v6.16b
+    ldr q8, [x13, #48]
+    and v9.16b, v26.16b, v6.16b
+    and v10.16b, v27.16b, v6.16b
+    and v11.16b, v28.16b, v6.16b
+    and v12.16b, v8.16b, v6.16b
     movz x2, #513
     movk x2, #2052, lsl #16
     movk x2, #8208, lsl #32
     movk x2, #32832, lsl #48
-    dup v10.2d, x2
-    cmeq v11.16b, v26.16b, v2.16b
-    and v11.16b, v11.16b, v10.16b
-    cmeq v12.16b, v27.16b, v2.16b
-    and v12.16b, v12.16b, v10.16b
-    cmeq v13.16b, v28.16b, v2.16b
-    and v13.16b, v13.16b, v10.16b
-    cmeq v14.16b, v29.16b, v2.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x2, d10
+    dup v13.2d, x2
+    cmeq v14.16b, v26.16b, v2.16b
+    and v14.16b, v14.16b, v13.16b
+    cmeq v15.16b, v27.16b, v2.16b
+    and v15.16b, v15.16b, v13.16b
+    cmeq v22.16b, v28.16b, v2.16b
+    and v22.16b, v22.16b, v13.16b
+    cmeq v20.16b, v8.16b, v2.16b
+    and v20.16b, v20.16b, v13.16b
+    addp v13.16b, v14.16b, v15.16b
+    addp v20.16b, v22.16b, v20.16b
+    addp v20.16b, v13.16b, v20.16b
+    addp v20.16b, v20.16b, v20.16b
+    fmov x2, d20
+    movz x7, #513
+    movk x7, #2052, lsl #16
+    movk x7, #8208, lsl #32
+    movk x7, #32832, lsl #48
+    dup v20.2d, x7
+    cmeq v22.16b, v26.16b, v3.16b
+    and v22.16b, v22.16b, v20.16b
+    cmeq v13.16b, v27.16b, v3.16b
+    and v13.16b, v13.16b, v20.16b
+    cmeq v14.16b, v28.16b, v3.16b
+    and v14.16b, v14.16b, v20.16b
+    cmeq v15.16b, v8.16b, v3.16b
+    and v20.16b, v15.16b, v20.16b
+    addp v22.16b, v22.16b, v13.16b
+    addp v20.16b, v14.16b, v20.16b
+    addp v20.16b, v22.16b, v20.16b
+    addp v20.16b, v20.16b, v20.16b
+    fmov x7, d20
     movz x8, #513
     movk x8, #2052, lsl #16
     movk x8, #8208, lsl #32
     movk x8, #32832, lsl #48
-    dup v10.2d, x8
-    cmeq v11.16b, v26.16b, v3.16b
-    and v11.16b, v11.16b, v10.16b
-    cmeq v12.16b, v27.16b, v3.16b
-    and v12.16b, v12.16b, v10.16b
-    cmeq v13.16b, v28.16b, v3.16b
-    and v13.16b, v13.16b, v10.16b
-    cmeq v14.16b, v29.16b, v3.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x8, d10
+    dup v20.2d, x8
+    tbl v22.16b, {v0.16b}, v9.16b
+    cmeq v22.16b, v22.16b, v26.16b
+    and v22.16b, v22.16b, v20.16b
+    tbl v13.16b, {v0.16b}, v10.16b
+    cmeq v13.16b, v13.16b, v27.16b
+    and v13.16b, v13.16b, v20.16b
+    tbl v14.16b, {v0.16b}, v11.16b
+    cmeq v14.16b, v14.16b, v28.16b
+    and v14.16b, v14.16b, v20.16b
+    tbl v15.16b, {v0.16b}, v12.16b
+    cmeq v15.16b, v15.16b, v8.16b
+    and v20.16b, v15.16b, v20.16b
+    addp v22.16b, v22.16b, v13.16b
+    addp v20.16b, v14.16b, v20.16b
+    addp v20.16b, v22.16b, v20.16b
+    addp v20.16b, v20.16b, v20.16b
+    fmov x8, d20
     movz x16, #513
     movk x16, #2052, lsl #16
     movk x16, #8208, lsl #32
     movk x16, #32832, lsl #48
-    dup v10.2d, x16
-    tbl v11.16b, {v0.16b}, v30.16b
-    cmeq v11.16b, v11.16b, v26.16b
-    and v11.16b, v11.16b, v10.16b
-    tbl v12.16b, {v0.16b}, v31.16b
-    cmeq v12.16b, v12.16b, v27.16b
-    and v12.16b, v12.16b, v10.16b
-    tbl v13.16b, {v0.16b}, v8.16b
-    cmeq v13.16b, v13.16b, v28.16b
-    and v13.16b, v13.16b, v10.16b
-    tbl v14.16b, {v0.16b}, v9.16b
-    cmeq v14.16b, v14.16b, v29.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x16, d10
+    dup v20.2d, x16
+    tbl v22.16b, {v1.16b}, v9.16b
+    orr v9.16b, v26.16b, v4.16b
+    cmeq v22.16b, v22.16b, v9.16b
+    and v22.16b, v22.16b, v20.16b
+    tbl v9.16b, {v1.16b}, v10.16b
+    orr v10.16b, v27.16b, v4.16b
+    cmeq v9.16b, v9.16b, v10.16b
+    and v9.16b, v9.16b, v20.16b
+    tbl v10.16b, {v1.16b}, v11.16b
+    orr v11.16b, v28.16b, v4.16b
+    cmeq v10.16b, v10.16b, v11.16b
+    and v10.16b, v10.16b, v20.16b
+    tbl v11.16b, {v1.16b}, v12.16b
+    orr v12.16b, v8.16b, v4.16b
+    cmeq v11.16b, v11.16b, v12.16b
+    and v20.16b, v11.16b, v20.16b
+    addp v22.16b, v22.16b, v9.16b
+    addp v20.16b, v10.16b, v20.16b
+    addp v20.16b, v22.16b, v20.16b
+    addp v20.16b, v20.16b, v20.16b
+    fmov x16, d20
     movz x17, #513
     movk x17, #2052, lsl #16
     movk x17, #8208, lsl #32
     movk x17, #32832, lsl #48
-    dup v10.2d, x17
-    tbl v30.16b, {v1.16b}, v30.16b
-    orr v11.16b, v26.16b, v4.16b
-    cmeq v30.16b, v30.16b, v11.16b
-    and v30.16b, v30.16b, v10.16b
-    tbl v31.16b, {v1.16b}, v31.16b
-    orr v11.16b, v27.16b, v4.16b
-    cmeq v31.16b, v31.16b, v11.16b
-    and v31.16b, v31.16b, v10.16b
-    tbl v8.16b, {v1.16b}, v8.16b
-    orr v11.16b, v28.16b, v4.16b
-    cmeq v8.16b, v8.16b, v11.16b
-    and v8.16b, v8.16b, v10.16b
-    tbl v9.16b, {v1.16b}, v9.16b
-    orr v11.16b, v29.16b, v4.16b
-    cmeq v9.16b, v9.16b, v11.16b
-    and v9.16b, v9.16b, v10.16b
-    addp v30.16b, v30.16b, v31.16b
-    addp v31.16b, v8.16b, v9.16b
-    addp v30.16b, v30.16b, v31.16b
-    addp v30.16b, v30.16b, v30.16b
-    fmov x17, d30
-    movz x19, #513
-    movk x19, #2052, lsl #16
-    movk x19, #8208, lsl #32
-    movk x19, #32832, lsl #48
-    dup v30.2d, x19
-    umin v31.16b, v26.16b, v5.16b
-    cmeq v31.16b, v31.16b, v26.16b
-    and v31.16b, v31.16b, v30.16b
-    umin v8.16b, v27.16b, v5.16b
-    cmeq v8.16b, v8.16b, v27.16b
-    and v8.16b, v8.16b, v30.16b
-    umin v9.16b, v28.16b, v5.16b
-    cmeq v9.16b, v9.16b, v28.16b
-    and v9.16b, v9.16b, v30.16b
-    umin v10.16b, v29.16b, v5.16b
-    cmeq v10.16b, v10.16b, v29.16b
-    and v30.16b, v10.16b, v30.16b
-    addp v31.16b, v31.16b, v8.16b
-    addp v30.16b, v9.16b, v30.16b
-    addp v30.16b, v31.16b, v30.16b
-    addp v30.16b, v30.16b, v30.16b
-    fmov x19, d30
-    mov x20, x9
+    dup v20.2d, x17
+    umin v22.16b, v26.16b, v5.16b
+    cmeq v22.16b, v22.16b, v26.16b
+    and v22.16b, v22.16b, v20.16b
+    umin v9.16b, v27.16b, v5.16b
+    cmeq v9.16b, v9.16b, v27.16b
+    and v9.16b, v9.16b, v20.16b
+    umin v10.16b, v28.16b, v5.16b
+    cmeq v10.16b, v10.16b, v28.16b
+    and v10.16b, v10.16b, v20.16b
+    umin v11.16b, v8.16b, v5.16b
+    cmeq v11.16b, v11.16b, v8.16b
+    and v20.16b, v11.16b, v20.16b
+    addp v22.16b, v22.16b, v9.16b
+    addp v20.16b, v10.16b, v20.16b
+    addp v20.16b, v22.16b, v20.16b
+    addp v20.16b, v20.16b, v20.16b
+    fmov x17, d20
+    mov x19, x9
     cbz x2, .Lnvol_json_index_neon.L4
-    movn x20, #0
-    eor x20, x9, x20
-    and x20, x2, x20
-    lsl x21, x20, #1
-    orr x21, x21, #12297829382473034410
-    sub x20, x21, x20
-    eor x21, x20, #12297829382473034410
-    orr x20, x2, x9
-    eor x20, x21, x20
-    and x2, x21, x2
+    movn x19, #0
+    eor x19, x9, x19
+    and x19, x2, x19
+    lsl x20, x19, #1
+    orr x20, x20, #12297829382473034410
+    sub x19, x20, x19
+    eor x20, x19, #12297829382473034410
+    orr x19, x2, x9
+    eor x19, x20, x19
+    and x2, x20, x2
     lsr x9, x2, #63
     b .Lnvol_json_index_neon.L5
 .Lnvol_json_index_neon.L4:
     movz w9, #0
 .Lnvol_json_index_neon.L5:
     movn x2, #0
-    eor x2, x20, x2
+    eor x2, x19, x2
+    and x2, x7, x2
+    mov x7, x2
+    lsl x19, x7, #1
+    eor x7, x7, x19
+    lsl x19, x7, #2
+    eor x7, x7, x19
+    lsl x19, x7, #4
+    eor x7, x7, x19
+    lsl x19, x7, #8
+    eor x7, x7, x19
+    lsl x19, x7, #16
+    eor x7, x7, x19
+    lsl x19, x7, #32
+    eor x7, x7, x19
+    eor x7, x7, x10
+    movz w19, #0
+    lsr x20, x7, #63
+    sub x10, x19, x20
+    orr x8, x16, x8
+    orr x19, x8, x2
+    movn x20, #0
+    eor x19, x19, x20
+    lsl x20, x19, #1
+    add x20, x20, x11
+    lsr x11, x19, #63
+    orr x8, x8, x20
+    movn x19, #0
+    eor x8, x8, x19
+    orr x8, x16, x8
+    eor x2, x7, x2
+    movn x16, #0
+    eor x2, x2, x16
     and x2, x8, x2
-    mov x8, x2
+    and x7, x17, x7
+    orr x12, x12, x7
+    ldr q20, [x13, #64]
+    ldr q22, [x13, #80]
+    ldr q9, [x13, #96]
+    ldr q10, [x13, #112]
+    and v11.16b, v20.16b, v6.16b
+    and v12.16b, v22.16b, v6.16b
+    and v13.16b, v9.16b, v6.16b
+    and v14.16b, v10.16b, v6.16b
+    movz x7, #513
+    movk x7, #2052, lsl #16
+    movk x7, #8208, lsl #32
+    movk x7, #32832, lsl #48
+    dup v15.2d, x7
+    cmeq v21.16b, v20.16b, v2.16b
+    and v21.16b, v21.16b, v15.16b
+    cmeq v25.16b, v22.16b, v2.16b
+    and v25.16b, v25.16b, v15.16b
+    cmeq v23.16b, v9.16b, v2.16b
+    and v23.16b, v23.16b, v15.16b
+    cmeq v24.16b, v10.16b, v2.16b
+    and v24.16b, v24.16b, v15.16b
+    addp v21.16b, v21.16b, v25.16b
+    addp v23.16b, v23.16b, v24.16b
+    addp v21.16b, v21.16b, v23.16b
+    addp v21.16b, v21.16b, v21.16b
+    fmov x7, d21
+    movz x8, #513
+    movk x8, #2052, lsl #16
+    movk x8, #8208, lsl #32
+    movk x8, #32832, lsl #48
+    dup v21.2d, x8
+    cmeq v23.16b, v20.16b, v3.16b
+    and v23.16b, v23.16b, v21.16b
+    cmeq v24.16b, v22.16b, v3.16b
+    and v24.16b, v24.16b, v21.16b
+    cmeq v25.16b, v9.16b, v3.16b
+    and v25.16b, v25.16b, v21.16b
+    cmeq v15.16b, v10.16b, v3.16b
+    and v21.16b, v15.16b, v21.16b
+    addp v23.16b, v23.16b, v24.16b
+    addp v21.16b, v25.16b, v21.16b
+    addp v21.16b, v23.16b, v21.16b
+    addp v21.16b, v21.16b, v21.16b
+    fmov x8, d21
+    movz x16, #513
+    movk x16, #2052, lsl #16
+    movk x16, #8208, lsl #32
+    movk x16, #32832, lsl #48
+    dup v21.2d, x16
+    tbl v23.16b, {v0.16b}, v11.16b
+    cmeq v23.16b, v23.16b, v20.16b
+    and v23.16b, v23.16b, v21.16b
+    tbl v24.16b, {v0.16b}, v12.16b
+    cmeq v24.16b, v24.16b, v22.16b
+    and v24.16b, v24.16b, v21.16b
+    tbl v25.16b, {v0.16b}, v13.16b
+    cmeq v25.16b, v25.16b, v9.16b
+    and v25.16b, v25.16b, v21.16b
+    tbl v15.16b, {v0.16b}, v14.16b
+    cmeq v15.16b, v15.16b, v10.16b
+    and v21.16b, v15.16b, v21.16b
+    addp v23.16b, v23.16b, v24.16b
+    addp v21.16b, v25.16b, v21.16b
+    addp v21.16b, v23.16b, v21.16b
+    addp v21.16b, v21.16b, v21.16b
+    fmov x16, d21
+    movz x17, #513
+    movk x17, #2052, lsl #16
+    movk x17, #8208, lsl #32
+    movk x17, #32832, lsl #48
+    dup v21.2d, x17
+    tbl v23.16b, {v1.16b}, v11.16b
+    orr v24.16b, v20.16b, v4.16b
+    cmeq v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v21.16b
+    tbl v24.16b, {v1.16b}, v12.16b
+    orr v25.16b, v22.16b, v4.16b
+    cmeq v24.16b, v24.16b, v25.16b
+    and v24.16b, v24.16b, v21.16b
+    tbl v25.16b, {v1.16b}, v13.16b
+    orr v11.16b, v9.16b, v4.16b
+    cmeq v25.16b, v25.16b, v11.16b
+    and v25.16b, v25.16b, v21.16b
+    tbl v11.16b, {v1.16b}, v14.16b
+    orr v12.16b, v10.16b, v4.16b
+    cmeq v11.16b, v11.16b, v12.16b
+    and v21.16b, v11.16b, v21.16b
+    addp v23.16b, v23.16b, v24.16b
+    addp v21.16b, v25.16b, v21.16b
+    addp v21.16b, v23.16b, v21.16b
+    addp v21.16b, v21.16b, v21.16b
+    fmov x17, d21
+    movz x19, #513
+    movk x19, #2052, lsl #16
+    movk x19, #8208, lsl #32
+    movk x19, #32832, lsl #48
+    dup v21.2d, x19
+    umin v23.16b, v20.16b, v5.16b
+    cmeq v23.16b, v23.16b, v20.16b
+    and v23.16b, v23.16b, v21.16b
+    umin v24.16b, v22.16b, v5.16b
+    cmeq v24.16b, v24.16b, v22.16b
+    and v24.16b, v24.16b, v21.16b
+    umin v25.16b, v9.16b, v5.16b
+    cmeq v25.16b, v25.16b, v9.16b
+    and v25.16b, v25.16b, v21.16b
+    umin v11.16b, v10.16b, v5.16b
+    cmeq v11.16b, v11.16b, v10.16b
+    and v21.16b, v11.16b, v21.16b
+    addp v23.16b, v23.16b, v24.16b
+    addp v21.16b, v25.16b, v21.16b
+    addp v21.16b, v23.16b, v21.16b
+    addp v21.16b, v21.16b, v21.16b
+    fmov x19, d21
+    mov x20, x9
+    cbz x7, .Lnvol_json_index_neon.L6
+    movn x20, #0
+    eor x20, x9, x20
+    and x20, x7, x20
+    lsl x21, x20, #1
+    orr x21, x21, #12297829382473034410
+    sub x20, x21, x20
+    eor x21, x20, #12297829382473034410
+    orr x20, x7, x9
+    eor x20, x21, x20
+    and x7, x21, x7
+    lsr x9, x7, #63
+    b .Lnvol_json_index_neon.L7
+.Lnvol_json_index_neon.L6:
+    movz w9, #0
+.Lnvol_json_index_neon.L7:
+    movn x7, #0
+    eor x7, x20, x7
+    and x7, x8, x7
+    mov x8, x7
     lsl x20, x8, #1
     eor x8, x8, x20
     lsl x20, x8, #2
@@ -137486,690 +137662,551 @@ L.nvol_json_index_neon:
     lsr x21, x8, #63
     sub x10, x20, x21
     orr x16, x17, x16
+    orr x20, x16, x7
+    movn x21, #0
+    eor x20, x20, x21
+    lsl x21, x20, #1
+    add x21, x21, x11
+    lsr x11, x20, #63
+    orr x16, x16, x21
     movn x20, #0
     eor x16, x16, x20
-    movn x20, #0
-    eor x20, x2, x20
-    and x20, x16, x20
-    lsl x21, x20, #1
-    orr x21, x21, x11
-    lsr x11, x20, #63
-    movn x20, #0
-    eor x20, x21, x20
-    and x16, x16, x20
     orr x16, x17, x16
-    eor x2, x8, x2
+    eor x7, x8, x7
     movn x17, #0
-    eor x2, x2, x17
-    and x2, x16, x2
+    eor x7, x7, x17
+    and x7, x16, x7
     and x8, x19, x8
     orr x12, x12, x8
-    orr v30.16b, v26.16b, v27.16b
-    orr v31.16b, v28.16b, v29.16b
-    orr v30.16b, v30.16b, v31.16b
-    sshr v30.16b, v30.16b, #7
-    shrn v30.8b, v30.8h, #4
-    fmov x8, d30
+    orr v21.16b, v26.16b, v27.16b
+    orr v23.16b, v28.16b, v8.16b
+    orr v21.16b, v21.16b, v23.16b
+    sshr v21.16b, v21.16b, #7
+    shrn v21.8b, v21.8h, #4
+    fmov x8, d21
     and x8, x8, #9838263505978427528
-    cbnz x8, .Lnvol_json_index_neon.L6
-    orr v24.16b, v24.16b, v25.16b
-    b .Lnvol_json_index_neon.L7
-.Lnvol_json_index_neon.L6:
-    ext v25.16b, v23.16b, v26.16b, #15
-    ushr v30.16b, v25.16b, #4
-    tbl v30.16b, {v7.16b}, v30.16b
-    and v25.16b, v25.16b, v18.16b
-    tbl v25.16b, {v16.16b}, v25.16b
-    and v25.16b, v30.16b, v25.16b
-    ushr v30.16b, v26.16b, #4
-    tbl v30.16b, {v17.16b}, v30.16b
-    and v25.16b, v25.16b, v30.16b
-    ext v30.16b, v23.16b, v26.16b, #14
-    uqsub v30.16b, v30.16b, v19.16b
-    ext v23.16b, v23.16b, v26.16b, #13
-    uqsub v23.16b, v23.16b, v20.16b
-    orr v23.16b, v30.16b, v23.16b
-    and v23.16b, v23.16b, v21.16b
-    eor v23.16b, v23.16b, v25.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v26.16b, v27.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v27.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v26.16b, v27.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v26.16b, v27.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v27.16b, v28.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v28.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v27.16b, v28.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v27.16b, v28.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v28.16b, v29.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v29.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v28.16b, v29.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v28.16b, v29.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    uqsub v25.16b, v29.16b, v22.16b
-.Lnvol_json_index_neon.L7:
-    mov v23.16b, v29.16b
-    ldr q26, [x13, #64]
-    ldr q27, [x13, #80]
-    ldr q28, [x13, #96]
-    ldr q29, [x13, #112]
-    and v30.16b, v26.16b, v6.16b
-    and v31.16b, v27.16b, v6.16b
-    and v8.16b, v28.16b, v6.16b
-    and v9.16b, v29.16b, v6.16b
-    movz x8, #513
-    movk x8, #2052, lsl #16
-    movk x8, #8208, lsl #32
-    movk x8, #32832, lsl #48
-    dup v10.2d, x8
-    cmeq v11.16b, v26.16b, v2.16b
-    and v11.16b, v11.16b, v10.16b
-    cmeq v12.16b, v27.16b, v2.16b
-    and v12.16b, v12.16b, v10.16b
-    cmeq v13.16b, v28.16b, v2.16b
-    and v13.16b, v13.16b, v10.16b
-    cmeq v14.16b, v29.16b, v2.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x8, d10
-    movz x16, #513
-    movk x16, #2052, lsl #16
-    movk x16, #8208, lsl #32
-    movk x16, #32832, lsl #48
-    dup v10.2d, x16
-    cmeq v11.16b, v26.16b, v3.16b
-    and v11.16b, v11.16b, v10.16b
-    cmeq v12.16b, v27.16b, v3.16b
-    and v12.16b, v12.16b, v10.16b
-    cmeq v13.16b, v28.16b, v3.16b
-    and v13.16b, v13.16b, v10.16b
-    cmeq v14.16b, v29.16b, v3.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x16, d10
-    movz x17, #513
-    movk x17, #2052, lsl #16
-    movk x17, #8208, lsl #32
-    movk x17, #32832, lsl #48
-    dup v10.2d, x17
-    tbl v11.16b, {v0.16b}, v30.16b
-    cmeq v11.16b, v11.16b, v26.16b
-    and v11.16b, v11.16b, v10.16b
-    tbl v12.16b, {v0.16b}, v31.16b
-    cmeq v12.16b, v12.16b, v27.16b
-    and v12.16b, v12.16b, v10.16b
-    tbl v13.16b, {v0.16b}, v8.16b
-    cmeq v13.16b, v13.16b, v28.16b
-    and v13.16b, v13.16b, v10.16b
-    tbl v14.16b, {v0.16b}, v9.16b
-    cmeq v14.16b, v14.16b, v29.16b
-    and v10.16b, v14.16b, v10.16b
-    addp v11.16b, v11.16b, v12.16b
-    addp v10.16b, v13.16b, v10.16b
-    addp v10.16b, v11.16b, v10.16b
-    addp v10.16b, v10.16b, v10.16b
-    fmov x17, d10
-    movz x19, #513
-    movk x19, #2052, lsl #16
-    movk x19, #8208, lsl #32
-    movk x19, #32832, lsl #48
-    dup v10.2d, x19
-    tbl v30.16b, {v1.16b}, v30.16b
-    orr v11.16b, v26.16b, v4.16b
-    cmeq v30.16b, v30.16b, v11.16b
-    and v30.16b, v30.16b, v10.16b
-    tbl v31.16b, {v1.16b}, v31.16b
-    orr v11.16b, v27.16b, v4.16b
-    cmeq v31.16b, v31.16b, v11.16b
-    and v31.16b, v31.16b, v10.16b
-    tbl v8.16b, {v1.16b}, v8.16b
-    orr v11.16b, v28.16b, v4.16b
-    cmeq v8.16b, v8.16b, v11.16b
-    and v8.16b, v8.16b, v10.16b
-    tbl v9.16b, {v1.16b}, v9.16b
-    orr v11.16b, v29.16b, v4.16b
-    cmeq v9.16b, v9.16b, v11.16b
-    and v9.16b, v9.16b, v10.16b
-    addp v30.16b, v30.16b, v31.16b
-    addp v31.16b, v8.16b, v9.16b
-    addp v30.16b, v30.16b, v31.16b
-    addp v30.16b, v30.16b, v30.16b
-    fmov x19, d30
-    movz x20, #513
-    movk x20, #2052, lsl #16
-    movk x20, #8208, lsl #32
-    movk x20, #32832, lsl #48
-    dup v30.2d, x20
-    umin v31.16b, v26.16b, v5.16b
-    cmeq v31.16b, v31.16b, v26.16b
-    and v31.16b, v31.16b, v30.16b
-    umin v8.16b, v27.16b, v5.16b
-    cmeq v8.16b, v8.16b, v27.16b
-    and v8.16b, v8.16b, v30.16b
-    umin v9.16b, v28.16b, v5.16b
-    cmeq v9.16b, v9.16b, v28.16b
-    and v9.16b, v9.16b, v30.16b
-    umin v10.16b, v29.16b, v5.16b
-    cmeq v10.16b, v10.16b, v29.16b
-    and v30.16b, v10.16b, v30.16b
-    addp v31.16b, v31.16b, v8.16b
-    addp v30.16b, v9.16b, v30.16b
-    addp v30.16b, v31.16b, v30.16b
-    addp v30.16b, v30.16b, v30.16b
-    fmov x20, d30
-    mov x21, x9
-    cbz x8, .Lnvol_json_index_neon.L8
-    movn x21, #0
-    eor x21, x9, x21
-    and x21, x8, x21
-    lsl x22, x21, #1
-    orr x22, x22, #12297829382473034410
-    sub x21, x22, x21
-    eor x22, x21, #12297829382473034410
-    orr x21, x8, x9
-    eor x21, x22, x21
-    and x8, x22, x8
-    lsr x9, x8, #63
+    cbnz x8, .Lnvol_json_index_neon.L8
+    ldr q31, [sp, #160]
+    ldr q30, [sp, #176]
+    orr v31.16b, v31.16b, v30.16b
+    str q31, [sp, #160]
     b .Lnvol_json_index_neon.L9
 .Lnvol_json_index_neon.L8:
-    movz w9, #0
+    ldr q25, [sp, #96]
+    ldr q11, [sp, #112]
+    ldr q24, [sp, #144]
+    ext v21.16b, v24.16b, v26.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v26.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v24.16b, v26.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v24.16b, v24.16b, v26.16b, #13
+    uqsub v24.16b, v24.16b, v25.16b
+    orr v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v11.16b
+    eor v21.16b, v23.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v21.16b
+    str q31, [sp, #160]
+    ext v21.16b, v26.16b, v27.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v27.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v26.16b, v27.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v24.16b, v26.16b, v27.16b, #13
+    uqsub v24.16b, v24.16b, v25.16b
+    orr v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v11.16b
+    eor v21.16b, v23.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v21.16b
+    str q31, [sp, #160]
+    ext v21.16b, v27.16b, v28.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v28.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v27.16b, v28.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v24.16b, v27.16b, v28.16b, #13
+    uqsub v24.16b, v24.16b, v25.16b
+    orr v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v11.16b
+    eor v21.16b, v23.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v21.16b
+    str q31, [sp, #160]
+    ext v21.16b, v28.16b, v8.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v8.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v28.16b, v8.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v24.16b, v28.16b, v8.16b, #13
+    uqsub v24.16b, v24.16b, v25.16b
+    orr v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v11.16b
+    eor v21.16b, v23.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v21.16b
+    str q31, [sp, #160]
+    ldr q31, [sp, #128]
+    uqsub v30.16b, v8.16b, v31.16b
+    str q30, [sp, #176]
 .Lnvol_json_index_neon.L9:
-    movn x8, #0
-    eor x8, x21, x8
-    and x8, x16, x8
-    mov x16, x8
-    lsl x21, x16, #1
-    eor x16, x16, x21
-    lsl x21, x16, #2
-    eor x16, x16, x21
-    lsl x21, x16, #4
-    eor x16, x16, x21
-    lsl x21, x16, #8
-    eor x16, x16, x21
-    lsl x21, x16, #16
-    eor x16, x16, x21
-    lsl x21, x16, #32
-    eor x16, x16, x21
-    eor x16, x16, x10
-    movz w21, #0
-    lsr x22, x16, #63
-    sub x10, x21, x22
-    orr x17, x19, x17
-    movn x21, #0
-    eor x17, x17, x21
-    movn x21, #0
-    eor x21, x8, x21
-    and x21, x17, x21
-    lsl x22, x21, #1
-    orr x22, x22, x11
-    lsr x11, x21, #63
-    movn x21, #0
-    eor x21, x22, x21
-    and x17, x17, x21
-    orr x17, x19, x17
-    eor x8, x16, x8
-    movn x19, #0
-    eor x8, x8, x19
-    and x8, x17, x8
-    and x16, x20, x16
-    orr x12, x12, x16
-    orr v30.16b, v26.16b, v27.16b
-    orr v31.16b, v28.16b, v29.16b
-    orr v30.16b, v30.16b, v31.16b
-    sshr v30.16b, v30.16b, #7
-    shrn v30.8b, v30.8h, #4
-    fmov x16, d30
-    and x16, x16, #9838263505978427528
-    cbnz x16, .Lnvol_json_index_neon.L10
-    orr v24.16b, v24.16b, v25.16b
-    b .Lnvol_json_index_neon.L11
-.Lnvol_json_index_neon.L10:
-    ext v25.16b, v23.16b, v26.16b, #15
-    ushr v30.16b, v25.16b, #4
-    tbl v30.16b, {v7.16b}, v30.16b
-    and v25.16b, v25.16b, v18.16b
-    tbl v25.16b, {v16.16b}, v25.16b
-    and v25.16b, v30.16b, v25.16b
-    ushr v30.16b, v26.16b, #4
-    tbl v30.16b, {v17.16b}, v30.16b
-    and v25.16b, v25.16b, v30.16b
-    ext v30.16b, v23.16b, v26.16b, #14
-    uqsub v30.16b, v30.16b, v19.16b
-    ext v23.16b, v23.16b, v26.16b, #13
-    uqsub v23.16b, v23.16b, v20.16b
-    orr v23.16b, v30.16b, v23.16b
-    and v23.16b, v23.16b, v21.16b
-    eor v23.16b, v23.16b, v25.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v26.16b, v27.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v27.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v26.16b, v27.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v26.16b, v27.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v27.16b, v28.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v28.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v27.16b, v28.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v27.16b, v28.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    ext v23.16b, v28.16b, v29.16b, #15
-    ushr v25.16b, v23.16b, #4
-    tbl v25.16b, {v7.16b}, v25.16b
-    and v23.16b, v23.16b, v18.16b
-    tbl v23.16b, {v16.16b}, v23.16b
-    and v23.16b, v25.16b, v23.16b
-    ushr v25.16b, v29.16b, #4
-    tbl v25.16b, {v17.16b}, v25.16b
-    and v23.16b, v23.16b, v25.16b
-    ext v25.16b, v28.16b, v29.16b, #14
-    uqsub v25.16b, v25.16b, v19.16b
-    ext v26.16b, v28.16b, v29.16b, #13
-    uqsub v26.16b, v26.16b, v20.16b
-    orr v25.16b, v25.16b, v26.16b
-    and v25.16b, v25.16b, v21.16b
-    eor v23.16b, v25.16b, v23.16b
-    orr v24.16b, v24.16b, v23.16b
-    uqsub v25.16b, v29.16b, v22.16b
-.Lnvol_json_index_neon.L11:
-    mov v23.16b, v29.16b
-    cbz x7, .Lnvol_json_index_neon.L12
-    fmov d26, x7
-    cnt v26.8b, v26.8b
-    addv b26, v26.8b
-    umov w16, v26.b[0]
-    mov x17, x5
-    rbit x19, x7
+    str q8, [sp, #144]
+    cbz x6, .Lnvol_json_index_neon.L10
+    sub x8, x3, #64
+    fmov d21, x6
+    cnt v21.8b, v21.8b
+    addv b21, v21.8b
+    umov w16, v21.b[0]
+    mov x17, x15
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #4]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #8]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #12]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #4
-    b.ls .Lnvol_json_index_neon.L14
-    rbit x19, x7
+    b.ls .Lnvol_json_index_neon.L12
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #16]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #20]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #24]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #28]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #8
-    b.ls .Lnvol_json_index_neon.L16
-    rbit x19, x7
+    b.ls .Lnvol_json_index_neon.L14
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #32]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #36]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #40]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #44]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #12
-    b.ls .Lnvol_json_index_neon.L18
-    rbit x19, x7
+    b.ls .Lnvol_json_index_neon.L16
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #48]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #52]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #56]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #60]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #16
-    b.ls .Lnvol_json_index_neon.L20
-    rbit x19, x7
+    b.ls .Lnvol_json_index_neon.L18
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #64]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #68]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #72]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #76]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #20
-    b.ls .Lnvol_json_index_neon.L22
-    rbit x19, x7
+    b.ls .Lnvol_json_index_neon.L20
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #80]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #84]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #88]
-    sub x19, x7, #1
-    and x7, x7, x19
-    rbit x19, x7
+    sub x19, x6, #1
+    and x6, x19, x6
+    rbit x19, x6
     clz x19, x19
-    add x19, x3, x19
+    add x19, x8, x19
     str w19, [x17, #92]
-    sub x19, x7, #1
-    and x7, x7, x19
+    sub x19, x6, #1
+    and x6, x19, x6
     cmp x16, #24
     b.hi .Lnvol_json_index_neon.Lrare1
-.Lnvol_json_index_neon.L24:
 .Lnvol_json_index_neon.L22:
 .Lnvol_json_index_neon.L20:
 .Lnvol_json_index_neon.L18:
 .Lnvol_json_index_neon.L16:
 .Lnvol_json_index_neon.L14:
-    lsl x3, x16, #2
-    add x5, x5, x3
 .Lnvol_json_index_neon.L12:
+    lsl x6, x16, #2
+    add x15, x15, x6
+.Lnvol_json_index_neon.L10:
+    orr v21.16b, v20.16b, v22.16b
+    orr v23.16b, v9.16b, v10.16b
+    orr v21.16b, v21.16b, v23.16b
+    sshr v21.16b, v21.16b, #7
+    shrn v21.8b, v21.8h, #4
+    fmov x6, d21
+    and x6, x6, #9838263505978427528
+    cbnz x6, .Lnvol_json_index_neon.L26
+    ldr q31, [sp, #160]
+    ldr q30, [sp, #176]
+    orr v31.16b, v31.16b, v30.16b
+    str q31, [sp, #160]
+    b .Lnvol_json_index_neon.L27
+.Lnvol_json_index_neon.L26:
+    ldr q25, [sp, #96]
+    ldr q26, [sp, #112]
+    ldr q24, [sp, #144]
+    ext v21.16b, v24.16b, v20.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v20.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v24.16b, v20.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v24.16b, v24.16b, v20.16b, #13
+    uqsub v24.16b, v24.16b, v25.16b
+    orr v23.16b, v23.16b, v24.16b
+    and v23.16b, v23.16b, v26.16b
+    eor v21.16b, v23.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v21.16b
+    str q31, [sp, #160]
+    ext v21.16b, v20.16b, v22.16b, #15
+    ushr v23.16b, v21.16b, #4
+    tbl v23.16b, {v7.16b}, v23.16b
+    and v21.16b, v21.16b, v18.16b
+    tbl v21.16b, {v16.16b}, v21.16b
+    and v21.16b, v23.16b, v21.16b
+    ushr v23.16b, v22.16b, #4
+    tbl v23.16b, {v17.16b}, v23.16b
+    and v21.16b, v21.16b, v23.16b
+    ext v23.16b, v20.16b, v22.16b, #14
+    uqsub v23.16b, v23.16b, v19.16b
+    ext v20.16b, v20.16b, v22.16b, #13
+    uqsub v20.16b, v20.16b, v25.16b
+    orr v20.16b, v23.16b, v20.16b
+    and v20.16b, v20.16b, v26.16b
+    eor v20.16b, v20.16b, v21.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v20.16b
+    str q31, [sp, #160]
+    ext v20.16b, v22.16b, v9.16b, #15
+    ushr v21.16b, v20.16b, #4
+    tbl v21.16b, {v7.16b}, v21.16b
+    and v20.16b, v20.16b, v18.16b
+    tbl v20.16b, {v16.16b}, v20.16b
+    and v20.16b, v21.16b, v20.16b
+    ushr v21.16b, v9.16b, #4
+    tbl v21.16b, {v17.16b}, v21.16b
+    and v20.16b, v20.16b, v21.16b
+    ext v21.16b, v22.16b, v9.16b, #14
+    uqsub v21.16b, v21.16b, v19.16b
+    ext v22.16b, v22.16b, v9.16b, #13
+    uqsub v22.16b, v22.16b, v25.16b
+    orr v21.16b, v21.16b, v22.16b
+    and v21.16b, v21.16b, v26.16b
+    eor v20.16b, v21.16b, v20.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v20.16b
+    str q31, [sp, #160]
+    ext v20.16b, v9.16b, v10.16b, #15
+    ushr v21.16b, v20.16b, #4
+    tbl v21.16b, {v7.16b}, v21.16b
+    and v20.16b, v20.16b, v18.16b
+    tbl v20.16b, {v16.16b}, v20.16b
+    and v20.16b, v21.16b, v20.16b
+    ushr v21.16b, v10.16b, #4
+    tbl v21.16b, {v17.16b}, v21.16b
+    and v20.16b, v20.16b, v21.16b
+    ext v21.16b, v9.16b, v10.16b, #14
+    uqsub v21.16b, v21.16b, v19.16b
+    ext v22.16b, v9.16b, v10.16b, #13
+    uqsub v22.16b, v22.16b, v25.16b
+    orr v21.16b, v21.16b, v22.16b
+    and v21.16b, v21.16b, v26.16b
+    eor v20.16b, v21.16b, v20.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v20.16b
+    str q31, [sp, #160]
+    ldr q31, [sp, #128]
+    uqsub v30.16b, v10.16b, v31.16b
+    str q30, [sp, #176]
+.Lnvol_json_index_neon.L27:
+    str q10, [sp, #144]
     cbz x2, .Lnvol_json_index_neon.L28
-    fmov d26, x2
-    cnt v26.8b, v26.8b
-    addv b26, v26.8b
-    umov w3, v26.b[0]
-    mov x7, x5
+    fmov d20, x2
+    cnt v20.8b, v20.8b
+    addv b20, v20.8b
+    umov w6, v20.b[0]
+    mov x8, x15
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7]
+    add x16, x3, x16
+    str w16, [x8]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #4]
+    add x16, x3, x16
+    str w16, [x8, #4]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #8]
+    add x16, x3, x16
+    str w16, [x8, #8]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #12]
+    add x16, x3, x16
+    str w16, [x8, #12]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #4
+    and x2, x16, x2
+    cmp x6, #4
     b.ls .Lnvol_json_index_neon.L30
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #16]
+    add x16, x3, x16
+    str w16, [x8, #16]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #20]
+    add x16, x3, x16
+    str w16, [x8, #20]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #24]
+    add x16, x3, x16
+    str w16, [x8, #24]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #28]
+    add x16, x3, x16
+    str w16, [x8, #28]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #8
+    and x2, x16, x2
+    cmp x6, #8
     b.ls .Lnvol_json_index_neon.L32
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #32]
+    add x16, x3, x16
+    str w16, [x8, #32]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #36]
+    add x16, x3, x16
+    str w16, [x8, #36]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #40]
+    add x16, x3, x16
+    str w16, [x8, #40]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #44]
+    add x16, x3, x16
+    str w16, [x8, #44]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #12
+    and x2, x16, x2
+    cmp x6, #12
     b.ls .Lnvol_json_index_neon.L34
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #48]
+    add x16, x3, x16
+    str w16, [x8, #48]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #52]
+    add x16, x3, x16
+    str w16, [x8, #52]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #56]
+    add x16, x3, x16
+    str w16, [x8, #56]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #60]
+    add x16, x3, x16
+    str w16, [x8, #60]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #16
+    and x2, x16, x2
+    cmp x6, #16
     b.ls .Lnvol_json_index_neon.L36
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #64]
+    add x16, x3, x16
+    str w16, [x8, #64]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #68]
+    add x16, x3, x16
+    str w16, [x8, #68]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #72]
+    add x16, x3, x16
+    str w16, [x8, #72]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #76]
+    add x16, x3, x16
+    str w16, [x8, #76]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #20
+    and x2, x16, x2
+    cmp x6, #20
     b.ls .Lnvol_json_index_neon.L38
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #80]
+    add x16, x3, x16
+    str w16, [x8, #80]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #84]
+    add x16, x3, x16
+    str w16, [x8, #84]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #88]
+    add x16, x3, x16
+    str w16, [x8, #88]
     sub x16, x2, #1
-    and x2, x2, x16
+    and x2, x16, x2
     rbit x16, x2
     clz x16, x16
-    add x16, x14, x16
-    str w16, [x7, #92]
+    add x16, x3, x16
+    str w16, [x8, #92]
     sub x16, x2, #1
-    and x2, x2, x16
-    cmp x3, #24
+    and x2, x16, x2
+    cmp x6, #24
     b.hi .Lnvol_json_index_neon.Lrare2
 .Lnvol_json_index_neon.L40:
 .Lnvol_json_index_neon.L38:
@@ -138177,81 +138214,82 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L34:
 .Lnvol_json_index_neon.L32:
 .Lnvol_json_index_neon.L30:
-    lsl x2, x3, #2
-    add x5, x5, x2
+    lsl x2, x6, #2
+    add x15, x15, x2
 .Lnvol_json_index_neon.L28:
-    mov x7, x8
-    add x3, x14, #64
+    mov x6, x7
     add x13, x13, #128
-    add x14, x14, #128
+    add x3, x3, #128
     cmp x13, x1
     b.lo .Lnvol_json_index_neon.L2
 .Lnvol_json_index_neon.L3:
-    cmp x13, x15
+    cmp x13, x14
     b.hs .Lnvol_json_index_neon.L44
-    ldr q26, [x13]
-    ldr q27, [x13, #16]
-    ldr q28, [x13, #32]
-    ldr q29, [x13, #48]
-    and v30.16b, v26.16b, v6.16b
-    and v31.16b, v27.16b, v6.16b
-    and v8.16b, v28.16b, v6.16b
-    and v6.16b, v29.16b, v6.16b
+    ldr q10, [sp, #96]
+    ldr q11, [sp, #112]
+    ldr q20, [x13]
+    ldr q21, [x13, #16]
+    ldr q22, [x13, #32]
+    ldr q23, [x13, #48]
+    and v24.16b, v20.16b, v6.16b
+    and v25.16b, v21.16b, v6.16b
+    and v26.16b, v22.16b, v6.16b
+    and v6.16b, v23.16b, v6.16b
     movz x13, #513
     movk x13, #2052, lsl #16
     movk x13, #8208, lsl #32
     movk x13, #32832, lsl #48
-    dup v9.2d, x13
-    cmeq v10.16b, v26.16b, v2.16b
-    and v10.16b, v10.16b, v9.16b
-    cmeq v11.16b, v27.16b, v2.16b
-    and v11.16b, v11.16b, v9.16b
-    cmeq v12.16b, v28.16b, v2.16b
-    and v12.16b, v12.16b, v9.16b
-    cmeq v2.16b, v29.16b, v2.16b
-    and v2.16b, v2.16b, v9.16b
-    addp v9.16b, v10.16b, v11.16b
-    addp v2.16b, v12.16b, v2.16b
+    dup v27.2d, x13
+    cmeq v28.16b, v20.16b, v2.16b
+    and v28.16b, v28.16b, v27.16b
+    cmeq v8.16b, v21.16b, v2.16b
+    and v8.16b, v8.16b, v27.16b
+    cmeq v9.16b, v22.16b, v2.16b
+    and v9.16b, v9.16b, v27.16b
+    cmeq v2.16b, v23.16b, v2.16b
+    and v2.16b, v2.16b, v27.16b
+    addp v27.16b, v28.16b, v8.16b
     addp v2.16b, v9.16b, v2.16b
+    addp v2.16b, v27.16b, v2.16b
     addp v2.16b, v2.16b, v2.16b
     fmov x13, d2
-    movz x15, #513
-    movk x15, #2052, lsl #16
-    movk x15, #8208, lsl #32
-    movk x15, #32832, lsl #48
-    dup v2.2d, x15
-    cmeq v9.16b, v26.16b, v3.16b
-    and v9.16b, v9.16b, v2.16b
-    cmeq v10.16b, v27.16b, v3.16b
-    and v10.16b, v10.16b, v2.16b
-    cmeq v11.16b, v28.16b, v3.16b
-    and v11.16b, v11.16b, v2.16b
-    cmeq v3.16b, v29.16b, v3.16b
+    movz x14, #513
+    movk x14, #2052, lsl #16
+    movk x14, #8208, lsl #32
+    movk x14, #32832, lsl #48
+    dup v2.2d, x14
+    cmeq v27.16b, v20.16b, v3.16b
+    and v27.16b, v27.16b, v2.16b
+    cmeq v28.16b, v21.16b, v3.16b
+    and v28.16b, v28.16b, v2.16b
+    cmeq v8.16b, v22.16b, v3.16b
+    and v8.16b, v8.16b, v2.16b
+    cmeq v3.16b, v23.16b, v3.16b
     and v2.16b, v3.16b, v2.16b
-    addp v3.16b, v9.16b, v10.16b
-    addp v2.16b, v11.16b, v2.16b
+    addp v3.16b, v27.16b, v28.16b
+    addp v2.16b, v8.16b, v2.16b
     addp v2.16b, v3.16b, v2.16b
     addp v2.16b, v2.16b, v2.16b
-    fmov x15, d2
+    fmov x14, d2
     movz x1, #513
     movk x1, #2052, lsl #16
     movk x1, #8208, lsl #32
     movk x1, #32832, lsl #48
     dup v2.2d, x1
-    tbl v3.16b, {v0.16b}, v30.16b
-    cmeq v3.16b, v3.16b, v26.16b
+    tbl v3.16b, {v0.16b}, v24.16b
+    cmeq v3.16b, v3.16b, v20.16b
     and v3.16b, v3.16b, v2.16b
-    tbl v9.16b, {v0.16b}, v31.16b
-    cmeq v9.16b, v9.16b, v27.16b
-    and v9.16b, v9.16b, v2.16b
-    tbl v10.16b, {v0.16b}, v8.16b
-    cmeq v10.16b, v10.16b, v28.16b
-    and v10.16b, v10.16b, v2.16b
+    tbl v27.16b, {v0.16b}, v25.16b
+    cmeq v27.16b, v27.16b, v21.16b
+    and v27.16b, v27.16b, v2.16b
+    tbl v28.16b, {v0.16b}, v26.16b
+    cmeq v28.16b, v28.16b, v22.16b
+    and v28.16b, v28.16b, v2.16b
     tbl v0.16b, {v0.16b}, v6.16b
-    cmeq v0.16b, v0.16b, v29.16b
+    cmeq v0.16b, v0.16b, v23.16b
     and v0.16b, v0.16b, v2.16b
-    addp v2.16b, v3.16b, v9.16b
-    addp v0.16b, v10.16b, v0.16b
+    addp v2.16b, v3.16b, v27.16b
+    addp v0.16b, v28.16b, v0.16b
     addp v0.16b, v2.16b, v0.16b
     addp v0.16b, v0.16b, v0.16b
     fmov x1, d0
@@ -138260,363 +138298,375 @@ L.nvol_json_index_neon:
     movk x2, #8208, lsl #32
     movk x2, #32832, lsl #48
     dup v0.2d, x2
-    tbl v2.16b, {v1.16b}, v30.16b
-    orr v3.16b, v26.16b, v4.16b
+    tbl v2.16b, {v1.16b}, v24.16b
+    orr v3.16b, v20.16b, v4.16b
     cmeq v2.16b, v2.16b, v3.16b
     and v2.16b, v2.16b, v0.16b
-    tbl v3.16b, {v1.16b}, v31.16b
-    orr v30.16b, v27.16b, v4.16b
-    cmeq v3.16b, v3.16b, v30.16b
+    tbl v3.16b, {v1.16b}, v25.16b
+    orr v24.16b, v21.16b, v4.16b
+    cmeq v3.16b, v3.16b, v24.16b
     and v3.16b, v3.16b, v0.16b
-    tbl v30.16b, {v1.16b}, v8.16b
-    orr v31.16b, v28.16b, v4.16b
-    cmeq v30.16b, v30.16b, v31.16b
-    and v30.16b, v30.16b, v0.16b
+    tbl v24.16b, {v1.16b}, v26.16b
+    orr v25.16b, v22.16b, v4.16b
+    cmeq v24.16b, v24.16b, v25.16b
+    and v24.16b, v24.16b, v0.16b
     tbl v1.16b, {v1.16b}, v6.16b
-    orr v4.16b, v29.16b, v4.16b
+    orr v4.16b, v23.16b, v4.16b
     cmeq v1.16b, v1.16b, v4.16b
     and v0.16b, v1.16b, v0.16b
     addp v1.16b, v2.16b, v3.16b
-    addp v0.16b, v30.16b, v0.16b
+    addp v0.16b, v24.16b, v0.16b
     addp v0.16b, v1.16b, v0.16b
     addp v0.16b, v0.16b, v0.16b
     fmov x2, d0
-    movz x8, #513
-    movk x8, #2052, lsl #16
-    movk x8, #8208, lsl #32
-    movk x8, #32832, lsl #48
-    dup v0.2d, x8
-    umin v1.16b, v26.16b, v5.16b
-    cmeq v1.16b, v1.16b, v26.16b
+    movz x7, #513
+    movk x7, #2052, lsl #16
+    movk x7, #8208, lsl #32
+    movk x7, #32832, lsl #48
+    dup v0.2d, x7
+    umin v1.16b, v20.16b, v5.16b
+    cmeq v1.16b, v1.16b, v20.16b
     and v1.16b, v1.16b, v0.16b
-    umin v2.16b, v27.16b, v5.16b
-    cmeq v2.16b, v2.16b, v27.16b
+    umin v2.16b, v21.16b, v5.16b
+    cmeq v2.16b, v2.16b, v21.16b
     and v2.16b, v2.16b, v0.16b
-    umin v3.16b, v28.16b, v5.16b
-    cmeq v3.16b, v3.16b, v28.16b
+    umin v3.16b, v22.16b, v5.16b
+    cmeq v3.16b, v3.16b, v22.16b
     and v3.16b, v3.16b, v0.16b
-    umin v4.16b, v29.16b, v5.16b
-    cmeq v4.16b, v4.16b, v29.16b
+    umin v4.16b, v23.16b, v5.16b
+    cmeq v4.16b, v4.16b, v23.16b
     and v0.16b, v4.16b, v0.16b
     addp v1.16b, v1.16b, v2.16b
     addp v0.16b, v3.16b, v0.16b
     addp v0.16b, v1.16b, v0.16b
     addp v0.16b, v0.16b, v0.16b
-    fmov x8, d0
-    mov x16, x9
+    fmov x7, d0
+    mov x8, x9
     cbz x13, .Lnvol_json_index_neon.L46
-    movn x16, #0
-    eor x16, x9, x16
-    and x16, x13, x16
-    lsl x17, x16, #1
-    orr x17, x17, #12297829382473034410
-    sub x16, x17, x16
-    eor x17, x16, #12297829382473034410
-    orr x16, x13, x9
-    eor x16, x17, x16
-    and x13, x17, x13
+    movn x8, #0
+    eor x8, x9, x8
+    and x8, x13, x8
+    lsl x16, x8, #1
+    orr x16, x16, #12297829382473034410
+    sub x8, x16, x8
+    eor x16, x8, #12297829382473034410
+    orr x8, x13, x9
+    eor x8, x16, x8
+    and x13, x16, x13
     lsr x9, x13, #63
     b .Lnvol_json_index_neon.L47
 .Lnvol_json_index_neon.L46:
     movz w9, #0
 .Lnvol_json_index_neon.L47:
     movn x13, #0
-    eor x13, x16, x13
-    and x13, x15, x13
-    mov x15, x13
-    lsl x16, x15, #1
-    eor x15, x15, x16
-    lsl x16, x15, #2
-    eor x15, x15, x16
-    lsl x16, x15, #4
-    eor x15, x15, x16
-    lsl x16, x15, #8
-    eor x15, x15, x16
-    lsl x16, x15, #16
-    eor x15, x15, x16
-    lsl x16, x15, #32
-    eor x15, x15, x16
-    eor x15, x15, x10
-    movz w16, #0
-    lsr x17, x15, #63
-    sub x10, x16, x17
+    eor x13, x8, x13
+    and x13, x14, x13
+    mov x14, x13
+    lsl x8, x14, #1
+    eor x14, x14, x8
+    lsl x8, x14, #2
+    eor x14, x14, x8
+    lsl x8, x14, #4
+    eor x14, x14, x8
+    lsl x8, x14, #8
+    eor x14, x14, x8
+    lsl x8, x14, #16
+    eor x14, x14, x8
+    lsl x8, x14, #32
+    eor x14, x14, x8
+    eor x14, x14, x10
+    movz w8, #0
+    lsr x16, x14, #63
+    sub x10, x8, x16
     orr x1, x2, x1
+    orr x8, x1, x13
     movn x16, #0
-    eor x1, x1, x16
-    movn x16, #0
-    eor x16, x13, x16
-    and x16, x1, x16
-    lsl x17, x16, #1
-    orr x17, x17, x11
-    lsr x11, x16, #63
-    movn x16, #0
-    eor x16, x17, x16
-    and x1, x1, x16
+    eor x8, x8, x16
+    lsl x16, x8, #1
+    add x16, x16, x11
+    lsr x11, x8, #63
+    orr x1, x1, x16
+    movn x8, #0
+    eor x1, x1, x8
     orr x1, x2, x1
-    eor x13, x15, x13
+    eor x13, x14, x13
     movn x2, #0
     eor x13, x13, x2
     and x13, x1, x13
-    and x15, x8, x15
-    orr x12, x12, x15
-    orr v0.16b, v26.16b, v27.16b
-    orr v1.16b, v28.16b, v29.16b
+    and x14, x7, x14
+    orr x12, x12, x14
+    orr v0.16b, v20.16b, v21.16b
+    orr v1.16b, v22.16b, v23.16b
     orr v0.16b, v0.16b, v1.16b
     sshr v0.16b, v0.16b, #7
     shrn v0.8b, v0.8h, #4
-    fmov x15, d0
-    and x15, x15, #9838263505978427528
-    cbnz x15, .Lnvol_json_index_neon.L48
-    orr v24.16b, v24.16b, v25.16b
+    fmov x14, d0
+    and x14, x14, #9838263505978427528
+    cbnz x14, .Lnvol_json_index_neon.L48
+    ldr q31, [sp, #160]
+    ldr q30, [sp, #176]
+    orr v31.16b, v31.16b, v30.16b
+    str q31, [sp, #160]
     b .Lnvol_json_index_neon.L49
 .Lnvol_json_index_neon.L48:
-    ext v0.16b, v23.16b, v26.16b, #15
+    ldr q2, [sp, #144]
+    ext v0.16b, v2.16b, v20.16b, #15
     ushr v1.16b, v0.16b, #4
     tbl v1.16b, {v7.16b}, v1.16b
     and v0.16b, v0.16b, v18.16b
     tbl v0.16b, {v16.16b}, v0.16b
     and v0.16b, v1.16b, v0.16b
-    ushr v1.16b, v26.16b, #4
+    ushr v1.16b, v20.16b, #4
     tbl v1.16b, {v17.16b}, v1.16b
     and v0.16b, v0.16b, v1.16b
-    ext v1.16b, v23.16b, v26.16b, #14
+    ext v1.16b, v2.16b, v20.16b, #14
     uqsub v1.16b, v1.16b, v19.16b
-    ext v2.16b, v23.16b, v26.16b, #13
-    uqsub v2.16b, v2.16b, v20.16b
+    ext v2.16b, v2.16b, v20.16b, #13
+    uqsub v2.16b, v2.16b, v10.16b
     orr v1.16b, v1.16b, v2.16b
-    and v1.16b, v1.16b, v21.16b
+    and v1.16b, v1.16b, v11.16b
     eor v0.16b, v1.16b, v0.16b
-    orr v24.16b, v24.16b, v0.16b
-    ext v0.16b, v26.16b, v27.16b, #15
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v0.16b
+    str q31, [sp, #160]
+    ext v0.16b, v20.16b, v21.16b, #15
     ushr v1.16b, v0.16b, #4
     tbl v1.16b, {v7.16b}, v1.16b
     and v0.16b, v0.16b, v18.16b
     tbl v0.16b, {v16.16b}, v0.16b
     and v0.16b, v1.16b, v0.16b
-    ushr v1.16b, v27.16b, #4
+    ushr v1.16b, v21.16b, #4
     tbl v1.16b, {v17.16b}, v1.16b
     and v0.16b, v0.16b, v1.16b
-    ext v1.16b, v26.16b, v27.16b, #14
+    ext v1.16b, v20.16b, v21.16b, #14
     uqsub v1.16b, v1.16b, v19.16b
-    ext v2.16b, v26.16b, v27.16b, #13
-    uqsub v2.16b, v2.16b, v20.16b
+    ext v2.16b, v20.16b, v21.16b, #13
+    uqsub v2.16b, v2.16b, v10.16b
     orr v1.16b, v1.16b, v2.16b
-    and v1.16b, v1.16b, v21.16b
+    and v1.16b, v1.16b, v11.16b
     eor v0.16b, v1.16b, v0.16b
-    orr v24.16b, v24.16b, v0.16b
-    ext v0.16b, v27.16b, v28.16b, #15
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v0.16b
+    str q31, [sp, #160]
+    ext v0.16b, v21.16b, v22.16b, #15
     ushr v1.16b, v0.16b, #4
     tbl v1.16b, {v7.16b}, v1.16b
     and v0.16b, v0.16b, v18.16b
     tbl v0.16b, {v16.16b}, v0.16b
     and v0.16b, v1.16b, v0.16b
-    ushr v1.16b, v28.16b, #4
+    ushr v1.16b, v22.16b, #4
     tbl v1.16b, {v17.16b}, v1.16b
     and v0.16b, v0.16b, v1.16b
-    ext v1.16b, v27.16b, v28.16b, #14
+    ext v1.16b, v21.16b, v22.16b, #14
     uqsub v1.16b, v1.16b, v19.16b
-    ext v2.16b, v27.16b, v28.16b, #13
-    uqsub v2.16b, v2.16b, v20.16b
+    ext v2.16b, v21.16b, v22.16b, #13
+    uqsub v2.16b, v2.16b, v10.16b
     orr v1.16b, v1.16b, v2.16b
-    and v1.16b, v1.16b, v21.16b
+    and v1.16b, v1.16b, v11.16b
     eor v0.16b, v1.16b, v0.16b
-    orr v24.16b, v24.16b, v0.16b
-    ext v0.16b, v28.16b, v29.16b, #15
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v0.16b
+    str q31, [sp, #160]
+    ext v0.16b, v22.16b, v23.16b, #15
     ushr v1.16b, v0.16b, #4
     tbl v1.16b, {v7.16b}, v1.16b
     and v0.16b, v0.16b, v18.16b
     tbl v0.16b, {v16.16b}, v0.16b
     and v0.16b, v1.16b, v0.16b
-    ushr v1.16b, v29.16b, #4
+    ushr v1.16b, v23.16b, #4
     tbl v1.16b, {v17.16b}, v1.16b
     and v0.16b, v0.16b, v1.16b
-    ext v1.16b, v28.16b, v29.16b, #14
+    ext v1.16b, v22.16b, v23.16b, #14
     uqsub v1.16b, v1.16b, v19.16b
-    ext v2.16b, v28.16b, v29.16b, #13
-    uqsub v2.16b, v2.16b, v20.16b
+    ext v2.16b, v22.16b, v23.16b, #13
+    uqsub v2.16b, v2.16b, v10.16b
     orr v1.16b, v1.16b, v2.16b
-    and v1.16b, v1.16b, v21.16b
+    and v1.16b, v1.16b, v11.16b
     eor v0.16b, v1.16b, v0.16b
-    orr v24.16b, v24.16b, v0.16b
-    uqsub v25.16b, v29.16b, v22.16b
+    ldr q31, [sp, #160]
+    orr v31.16b, v31.16b, v0.16b
+    str q31, [sp, #160]
+    ldr q31, [sp, #128]
+    uqsub v30.16b, v23.16b, v31.16b
+    str q30, [sp, #176]
 .Lnvol_json_index_neon.L49:
-    mov v23.16b, v29.16b
-    cbz x7, .Lnvol_json_index_neon.L50
-    fmov d0, x7
+    str q23, [sp, #144]
+    cbz x6, .Lnvol_json_index_neon.L50
+    sub x14, x3, #64
+    fmov d0, x6
     cnt v0.8b, v0.8b
     addv b0, v0.8b
-    umov w15, v0.b[0]
-    mov x1, x5
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #4]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #8]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #12]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #4
+    umov w1, v0.b[0]
+    mov x2, x15
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #4]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #8]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #12]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #4
     b.ls .Lnvol_json_index_neon.L52
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #16]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #20]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #24]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #28]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #8
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #16]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #20]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #24]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #28]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #8
     b.ls .Lnvol_json_index_neon.L54
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #32]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #36]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #40]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #44]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #12
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #32]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #36]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #40]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #44]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #12
     b.ls .Lnvol_json_index_neon.L56
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #48]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #52]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #56]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #60]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #16
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #48]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #52]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #56]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #60]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #16
     b.ls .Lnvol_json_index_neon.L58
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #64]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #68]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #72]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #76]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #20
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #64]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #68]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #72]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #76]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #20
     b.ls .Lnvol_json_index_neon.L60
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #80]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #84]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #88]
-    sub x2, x7, #1
-    and x7, x7, x2
-    rbit x2, x7
-    clz x2, x2
-    add x2, x3, x2
-    str w2, [x1, #92]
-    sub x2, x7, #1
-    and x7, x7, x2
-    cmp x15, #24
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #80]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #84]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #88]
+    sub x7, x6, #1
+    and x6, x7, x6
+    rbit x7, x6
+    clz x7, x7
+    add x7, x14, x7
+    str w7, [x2, #92]
+    sub x7, x6, #1
+    and x6, x7, x6
+    cmp x1, #24
     b.ls .Lnvol_json_index_neon.L62
-    orr w2, wzr, #24
-    cmp x2, x15
+    orr w7, wzr, #24
+    cmp x7, x1
     b.hs .Lnvol_json_index_neon.L65
-    nop
 .Lnvol_json_index_neon.L64:
-    lsl x8, x2, #2
-    rbit x16, x7
+    lsl x8, x7, #2
+    rbit x16, x6
     clz x16, x16
-    add x16, x3, x16
-    str w16, [x1, x8]
-    sub x8, x7, #1
-    and x7, x7, x8
-    add x2, x2, #1
-    cmp x2, x15
+    add x16, x14, x16
+    str w16, [x2, x8]
+    sub x8, x6, #1
+    and x6, x8, x6
+    add x7, x7, #1
+    cmp x7, x1
     b.lo .Lnvol_json_index_neon.L64
 .Lnvol_json_index_neon.L65:
 .Lnvol_json_index_neon.L62:
@@ -138625,188 +138675,188 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L56:
 .Lnvol_json_index_neon.L54:
 .Lnvol_json_index_neon.L52:
-    lsl x15, x15, #2
-    add x5, x5, x15
+    lsl x14, x1, #2
+    add x15, x15, x14
 .Lnvol_json_index_neon.L50:
-    mov x7, x13
-    mov x3, x14
+    mov x6, x13
+    add x3, x3, #64
 .Lnvol_json_index_neon.L44:
-    cbz x7, .Lnvol_json_index_neon.L66
-    fmov d0, x7
+    cbz x6, .Lnvol_json_index_neon.L66
+    sub x13, x3, #64
+    fmov d0, x6
     cnt v0.8b, v0.8b
     addv b0, v0.8b
-    umov w13, v0.b[0]
-    mov x14, x5
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #4]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #8]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #12]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #4
-    b.ls .Lnvol_json_index_neon.L68
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #16]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #20]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #24]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #28]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #8
-    b.ls .Lnvol_json_index_neon.L70
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #32]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #36]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #40]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #44]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #12
-    b.ls .Lnvol_json_index_neon.L72
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #48]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #52]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #56]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #60]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #16
-    b.ls .Lnvol_json_index_neon.L74
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #64]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #68]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #72]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #76]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #20
-    b.ls .Lnvol_json_index_neon.L76
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #80]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #84]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #88]
-    sub x15, x7, #1
-    and x7, x7, x15
-    rbit x15, x7
-    clz x15, x15
-    add x15, x3, x15
-    str w15, [x14, #92]
-    sub x15, x7, #1
-    and x7, x7, x15
-    cmp x13, #24
-    b.ls .Lnvol_json_index_neon.L78
-    orr w15, wzr, #24
-    cmp x15, x13
-    b.hs .Lnvol_json_index_neon.L81
-    nop
-.Lnvol_json_index_neon.L80:
-    lsl x1, x15, #2
-    rbit x2, x7
+    umov w14, v0.b[0]
+    mov x1, x15
+    rbit x2, x6
     clz x2, x2
-    add x2, x3, x2
-    str w2, [x14, x1]
-    sub x1, x7, #1
-    and x7, x7, x1
-    add x15, x15, #1
-    cmp x15, x13
+    add x2, x13, x2
+    str w2, [x1]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #4]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #8]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #12]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #4
+    b.ls .Lnvol_json_index_neon.L68
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #16]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #20]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #24]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #28]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #8
+    b.ls .Lnvol_json_index_neon.L70
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #32]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #36]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #40]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #44]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #12
+    b.ls .Lnvol_json_index_neon.L72
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #48]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #52]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #56]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #60]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #16
+    b.ls .Lnvol_json_index_neon.L74
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #64]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #68]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #72]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #76]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #20
+    b.ls .Lnvol_json_index_neon.L76
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #80]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #84]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #88]
+    sub x2, x6, #1
+    and x6, x2, x6
+    rbit x2, x6
+    clz x2, x2
+    add x2, x13, x2
+    str w2, [x1, #92]
+    sub x2, x6, #1
+    and x6, x2, x6
+    cmp x14, #24
+    b.ls .Lnvol_json_index_neon.L78
+    orr w2, wzr, #24
+    cmp x2, x14
+    b.hs .Lnvol_json_index_neon.L81
+.Lnvol_json_index_neon.L80:
+    lsl x3, x2, #2
+    rbit x7, x6
+    clz x7, x7
+    add x7, x13, x7
+    str w7, [x1, x3]
+    sub x3, x6, #1
+    and x6, x3, x6
+    add x2, x2, #1
+    cmp x2, x14
     b.lo .Lnvol_json_index_neon.L80
 .Lnvol_json_index_neon.L81:
 .Lnvol_json_index_neon.L78:
@@ -138815,33 +138865,35 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.L72:
 .Lnvol_json_index_neon.L70:
 .Lnvol_json_index_neon.L68:
-    lsl x13, x13, #2
-    add x5, x5, x13
+    lsl x13, x14, #2
+    add x15, x15, x13
 .Lnvol_json_index_neon.L66:
     str x9, [x0]
     str x10, [x0, #8]
     str x11, [x0, #16]
     str x12, [x0, #24]
-    umaxp v0.16b, v24.16b, v24.16b
+    ldr q31, [sp, #160]
+    umaxp v0.16b, v31.16b, v31.16b
     fmov x9, d0
     cmp x9, #0
     cset w9, eq
     eor w9, w9, #1
-    orr x9, x6, x9
+    orr x9, x5, x9
     str x9, [x0, #32]
-    umaxp v0.16b, v25.16b, v25.16b
+    ldr q31, [sp, #176]
+    umaxp v0.16b, v31.16b, v31.16b
     fmov x9, d0
     cmp x9, #0
     cset w9, eq
     eor w9, w9, #1
     str x9, [x0, #40]
-    str q23, [x0, #64]
-    sub x9, x5, x4
+    ldr q31, [sp, #144]
+    str q31, [x0, #64]
+    sub x9, x15, x4
     lsr x0, x9, #2
 .cfi_remember_state
-    ldp x21, x22, [sp, #16]
+    ldr x21, [sp, #16]
 .cfi_restore 21
-.cfi_restore 22
     ldr d8, [sp, #32]
 .cfi_restore 72
     ldr d9, [sp, #40]
@@ -138856,7 +138908,9 @@ L.nvol_json_index_neon:
 .cfi_restore 77
     ldr d14, [sp, #80]
 .cfi_restore 78
-    ldp x19, x20, [sp], #96
+    ldr d15, [sp, #88]
+.cfi_restore 79
+    ldp x19, x20, [sp], #192
 .cfi_restore 19
 .cfi_restore 20
 .cfi_def_cfa_offset 0
@@ -138865,37 +138919,35 @@ L.nvol_json_index_neon:
 .Lnvol_json_index_neon.Lrare1:
     orr w19, wzr, #24
     cmp x19, x16
-    b.hs .Lnvol_json_index_neon.L27
+    b.hs .Lnvol_json_index_neon.L25
     nop
-.Lnvol_json_index_neon.L26:
+.Lnvol_json_index_neon.L24:
     lsl x20, x19, #2
-    rbit x21, x7
+    rbit x21, x6
     clz x21, x21
-    add x21, x3, x21
+    add x21, x8, x21
     str w21, [x17, x20]
-    sub x20, x7, #1
-    and x7, x7, x20
+    sub x20, x6, #1
+    and x6, x20, x6
     add x19, x19, #1
     cmp x19, x16
-    b.lo .Lnvol_json_index_neon.L26
-.Lnvol_json_index_neon.L27:
-    b .Lnvol_json_index_neon.L24
+    b.lo .Lnvol_json_index_neon.L24
+.Lnvol_json_index_neon.L25:
+    b .Lnvol_json_index_neon.L22
 .Lnvol_json_index_neon.Lrare2:
     orr w16, wzr, #24
-    cmp x16, x3
+    cmp x16, x6
     b.hs .Lnvol_json_index_neon.L43
-    nop
-    nop
 .Lnvol_json_index_neon.L42:
     lsl x17, x16, #2
     rbit x19, x2
     clz x19, x19
-    add x19, x14, x19
-    str w19, [x7, x17]
+    add x19, x3, x19
+    str w19, [x8, x17]
     sub x17, x2, #1
-    and x2, x2, x17
+    and x2, x17, x2
     add x16, x16, #1
-    cmp x16, x3
+    cmp x16, x6
     b.lo .Lnvol_json_index_neon.L42
 .Lnvol_json_index_neon.L43:
     b .Lnvol_json_index_neon.L40

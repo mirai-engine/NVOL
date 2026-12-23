@@ -31,7 +31,7 @@ from .abi import ABIS
 from .mir import CONDJUMPS, JUMPS, Lab, Mem, Reg
 
 # x86-64: every opcode the lowering emits, by what it does to the flags
-X86_FLAGS = {"add", "and", "bsf", "bsr", "bt", "cmp", "imul", "or", "popcnt", "shl", "shr",
+X86_FLAGS = {"add", "and", "bsf", "bsr", "bt", "cmp", "imul", "or", "popcnt", "sar", "shl", "shr",
              "sub", "test", "xor", "pcmpistri", "vptest", "rol", "ror", "mul"}
 X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movdqu", "movq",
             "movsxd", "movzx", "not", "pop", "push", "ret", "vzeroupper",

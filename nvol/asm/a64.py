@@ -390,6 +390,10 @@ class A64Lower(Lower):
             if n in ("first_offset", "last_offset") and self.isa is not None and self.isa.mask_bits == 64:
                 d = self.op3("lsr", d, Imm(2))     # 4 mask bits per byte lane
             return d
+        if n == "blsr64":
+            a = self.gen(e.args[0])
+            t = self.op3("sub", a, Imm(1))
+            return self.op3("and", t, a)
         if n in ("popcnt", "popcnt64"):     # cnt + addv count all 64 bits of the register
             return self.popcnt(self.gen(e.args[0]))
         if n.startswith("cpu_"):            # the C glue's cached CPU checks (cpu_aes)

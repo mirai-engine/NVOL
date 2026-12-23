@@ -36,7 +36,9 @@ VEC2_TO_SCALAR = {"sse42": ["skip_set16"]}
 BLOCK = {"ssse3": ["bmask64x4"], "avx2": ["bmask64x2"]}
 # u64 -> usize, inside an ISA function: the assembly picks popcnt by the ISA (SSE4.2 and AVX2
 # have it; below, a byte table), which the ISA-less fuzzer never reaches
-U64_TO_SCALAR = {"ssse3": ["popcnt64", "tzcnt64", "ctz64_lax"], "avx2": ["popcnt64", "prefix_xor64", "tzcnt64", "ctz64_lax"]}
+U64_TO_SCALAR = {"ssse3": ["popcnt64", "tzcnt64", "ctz64_lax", "blsr64"],
+                 "avx2": ["popcnt64", "prefix_xor64", "tzcnt64", "ctz64_lax", "blsr64"]}
+BMI1 = ("tzcnt64", "ctz64_lax", "blsr64")       # their lowerings under the bmi1 feature
 # u32 -> usize (audit A16: never tested on their own)
 U32_TO_SCALAR = {"ssse3": ["first_offset", "last_offset", "popcnt"], "avx2": ["first_offset", "last_offset", "popcnt"]}
 # primitives whose result at 0 is unspecified: tested on non-zero inputs only
@@ -139,8 +141,9 @@ def _fn_block(isa, name):
     return b.build()
 
 
-def _fn_u64(isa, name):
-    b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
+def _fn_u64(isa, name, features=()):
+    b = ir.Builder("_".join(("t", isa) + features + (name,)), ir.VOID, isa=isa, public=True,
+                   features=features)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
     b.store64(out, ir.prim(name, ir.prim("load64", src)).cast(ir.U64))
     return b.build()
@@ -364,6 +367,7 @@ def _module():
         mod.functions += [_fn_u64(isa, n) for n in names]
     for isa, names in U32_TO_SCALAR.items():
         mod.functions += [_fn_u32(isa, n) for n in names]
+    mod.functions += [_fn_u64("avx2", n, ("bmi1",)) for n in BMI1]
     mod.functions += [_fn_store32(isa) for isa, names in STORES.items() if names]
     mod.functions += [_fn_load(isa, n) for isa, names in LOADS.items() for n in names]
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
@@ -391,7 +395,7 @@ def neon_module():
     mod.functions += [_fn_vec("neon", n) for n in NEON_VEC]
     mod.functions += [_fn_scalar("neon", n) for n in NEON_SCALAR]
     mod.functions.append(_fn_block("neon", "bmask64x4"))
-    mod.functions += [_fn_u64("neon", n) for n in ("popcnt64", "tzcnt64", "ctz64_lax")]
+    mod.functions += [_fn_u64("neon", n) for n in ("popcnt64", "tzcnt64", "ctz64_lax", "blsr64")]
     mod.functions += [_fn_vtable16("neon"), _fn_vtail3("neon")]
     mod.functions.append(_fn_store32("neon"))
     mod.functions.append(_fn_prefix_xor("neon"))
@@ -573,7 +577,7 @@ def test_lowerings_match_reference(built, isa):
     rng = random.Random(11)
     V = ISAS[isa].bytes
     if isa == "neon":
-        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "tzcnt64", "ctz64_lax", "vtable16", "vtail3",
+        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "tzcnt64", "ctz64_lax", "blsr64", "vtable16", "vtail3",
                                           "store32", "prefix_xor"] + NEON_U32
     else:
         names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)
@@ -666,6 +670,27 @@ def test_cpu_avx2_pclmul_bmi1(built):
     cfn(bytes(8), ctypes.addressof(out))
     assert out[0] == (bool(lib.prims_cpu_has(b"avx2")) and bool(lib.prims_cpu_has(b"pclmul"))
                       and bool(lib.prims_cpu_has(b"bmi1")))
+
+
+@pytest.mark.skipif(A64, reason="x86-64 only")
+def test_bmi1_lowerings(built):
+    """tzcnt64, ctz64_lax and blsr64 in a function with BMI1, 0 and one-bit values included."""
+    mod, lib = built
+    _skip_unless(lib, "bmi1")
+    rng = random.Random(23)
+    for name in BMI1:
+        f = mod.fn(f"t_avx2_bmi1_{name}")
+        cfn = getattr(lib, f.name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for x in [0, 1, 1 << 63, (1 << 64) - 1] + [1 << rng.randrange(64) for _ in range(20)] \
+                + [rng.getrandbits(64) for _ in range(200)]:
+            out = (ctypes.c_uint8 * 8)()
+            cfn(x.to_bytes(8, "little"), ctypes.addressof(out))
+            mem = Memory(x.to_bytes(8, "little"), 0x1000)
+            mem.add(bytes(8), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (name, hex(x), bytes(out).hex())
 
 
 def test_prefix_xor_reference():

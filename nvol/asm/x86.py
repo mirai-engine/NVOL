@@ -394,14 +394,7 @@ class X86Lower(Lower):
                 and _const_value(e.b.b) == 1 and (e.b.a is e.a or e.b.a == e.a):
             # x & (x - 1), the indexer's clear_lowest_bit: blsr with BMI1 (GCC, simdjson's
             # haswell), else lea + and (GCC; two copies, a sub and the and before)
-            a = self.gen(e.a)
-            d = self.new()
-            if "bmi1" in self.f.features:
-                self.emit("blsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
-            else:
-                self.emit("lea", [Reg(d, 64), Mem(a, disp=-1)], defs=[d], uses=[a])
-                self.emit("and", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[d, a])
-            return d
+            return self.clear_lowest(self.gen(e.a))
         if op == "and" and "bmi1" in self.f.features and e.ty in (ir.U64, ir.USIZE):
             # y & ~x: andn with BMI1 (not + and, and the copy before them, otherwise)
             for n, y in ((e.b, e.a), (e.a, e.b)):
@@ -450,6 +443,13 @@ class X86Lower(Lower):
             if op == "shl" and e.ty is ir.U8:
                 self.truncate(d, e.ty)
             return d
+        if op == "wsub" and e.ty is ir.U64 and isinstance(e.a, ir.Const) and _const_value(e.a) == 0 \
+                and isinstance(e.b, ir.Bin) and e.b.op == "shr" and isinstance(e.b.b, ir.Const) \
+                and _const_value(e.b.b) == 63:
+            # 0 - (x >> 63): the top bit in every bit, one sar (as GCC and Clang)
+            d = self.copy(self.gen(e.b.a))
+            self.emit("sar", [Reg(d, 64), Imm(63)], defs=[d], uses=[d])
+            return d
         if op in ("wadd", "wsub", "wmul"):
             d = self.copy(self.gen(e.a))
             if op == "wmul":
@@ -472,6 +472,15 @@ class X86Lower(Lower):
                       defs=[d], uses=[d, b])
             return d
         raise Unsupported(f"{self.f.name}: Bin {op}")
+
+    def clear_lowest(self, a: VReg) -> VReg:
+        d = self.new()
+        if "bmi1" in self.f.features:
+            self.emit("blsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+        else:
+            self.emit("lea", [Reg(d, 64), Mem(a, disp=-1)], defs=[d], uses=[a])
+            self.emit("and", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[d, a])
+        return d
 
     def bool_value(self, e: ir.Expr) -> VReg:
         if isinstance(e, ir.Bin) and e.op in CC:
@@ -514,6 +523,8 @@ class X86Lower(Lower):
             d = self.new()
             self.emit("tzcnt", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
             return d
+        if n == "blsr64":                   # without BMI1, lea + and (GCC's form)
+            return self.clear_lowest(self.gen(e.args[0]))
         if n == "tzcnt64":                  # bsf leaves its destination undefined on 0: cmovz 64
             a = self.gen(e.args[0])
             k = self.const(64)

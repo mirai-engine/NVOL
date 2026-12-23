@@ -287,6 +287,8 @@ _DEFS += [
             "The reference gives 64, as NVOL's builds do on a CPU with BMI1 and on aarch64 "
             "(the tests compare whole output regions); a CPU without BMI1 may give another value",
             lambda c, m: 64 if m & MASK64 == 0 else _first64(c, m)),
+    PrimDef("blsr64", (U64,), U64, "x & (x - 1): the lowest set bit cleared, 0 for 0 (blsr with "
+            "BMI1; simdjson's clear_lowest_bit)", lambda c, m: m & (m - 1) & MASK64 if m & MASK64 else 0),
     PrimDef("last_offset64", (U64,), USIZE, "index of most significant set bit of a u64 (63-lzcnt)",
             lambda c, m: m.bit_length() - 1, pre="mask != 0"),
     PrimDef("popcnt64", (U64,), USIZE, "number of set bits of a u64",
