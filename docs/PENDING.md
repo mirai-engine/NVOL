@@ -5,8 +5,8 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-22, with phase C waiting only for its measurement and PR 1 (phase O)
-audited ("Pending at a glance" below). Before it: 2026-12-20, during the audit's fixes, and
+Last review: 2026-12-23, with phase C measured and closed. Before it: 2026-12-22, with PR 1
+(phase O) audited ("Pending at a glance" below); 2026-12-20, during the audit's fixes, and
 2026-11-26, after grepper's speed phase closed. Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
 closed (item 25 stays open on hardware), and 2026-11-21, when item 15 closed and the
@@ -68,15 +68,9 @@ section below.
 
 **Up to the stop (line 9):**
 
-1. **Phase C, cryptography: close it.** Every kernel is written and the full verify is green
-   (`a705ca0`, `overall: OK`, Odin dev-2026-12). Left:
-   - the final measurement, on an idle i5-7400 (about an hour): every family against
-     libsodium, intel-ipsec-mb and BLAKE3, and each language against the asm (C10);
-   - BLAKE2's message schedule by shuffles of loaded vectors (C9b), the known cause of its gap:
-     done or recorded as a gap, once measured;
-   - its report, the parity rows, and each gap recorded with its cause. The provisional gaps:
-     AES-128-GCM, BLAKE3, BLAKE2 and AEGIS's asm. The AES fallback has not been measured;
-   - `feat/crypto-rest` merged to `main`.
+1. ~~**Phase C, cryptography**~~: **closed 2026-12-23**. Measured in every language against
+   libsodium, intel-ipsec-mb, BLAKE3 and BLAKE2
+   ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the gaps left are item 55.
 2. **PR 1, phase O** (`feat/oceanography`: f32 and i16 lanes, the batched FFT, the 13 x 13
    correlation, and an Odin package that builds next to `core:crypto`), after line 1. What it
    needs before the merge is in [its section](#pr-1-phase-o-audited-2026-12-22).
@@ -95,7 +89,8 @@ section below.
 **After the stop:**
 
 10. The rest of grepper; its asks of NVOL are G2, G3, G4 and G6 below.
-11. Every variant of each algorithm, and their names and headers (items 52 and 53).
+11. Every variant of each algorithm, and their names and headers (items 52 and 53); the crypto
+    gaps (item 55).
 12. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
     kept in the maintainer's notes, not in this repository, apart from the cryptography
     references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
@@ -829,6 +824,10 @@ maintainer's OK.
 
 ### Phase C. SIMD cryptography (libsodium, intel-ipsec-mb, BLAKE3)
 
+**Closed 2026-12-23** ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)): every "but for the
+measurement" and "Open: the measurement" below is done there, and what stays under its reference
+is item 55. ARM is still unmeasured (no hardware).
+
 Added 2026-11-28 by the maintainer, after grepper's features. The maintainer and their lead need
 encryption for connections in two parallel projects: ChaCha20-Poly1305 and AES-GCM above all.
 Odin's AVX2 ChaCha20 bug (odin-lang/Odin#7780; extra A below) keeps one of them on a
@@ -1358,6 +1357,25 @@ without it.
     - (e) settled: `--changed` stays the mode for bulk work spread over several real machines
       (each one a share of the steps); `--family` is the mode for one machine.
 
+### Cryptography under its reference (from phase C's measurement, 2026-12-23)
+
+55. The bar is the best reference on the i5-7400. These rows are under it, each with its cause in
+    [the report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md#the-gaps-and-their-causes), in the
+    order they would pay off:
+    (a) BLAKE3's single compression in row vectors (-31 % at 1 KiB, -8 % at 64 B), as BLAKE2s's
+    rows, with the message schedule by shuffles of loaded vectors;
+    (b) BLAKE2b's rows with the same kind of schedule (-13 to -27 %; C9b), and BLAKE2s's under
+    GCC (-7 %);
+    (c) a VEX form of the `aes` ISA, taken by its own CPU check: AEGIS-128L in Rust, Odin and
+    the asm (-13 to -35 %), and in any C built without `-march=native`;
+    (d) Poly1305 on one short message (-23 to -41 % at 64 B): a scalar path in radix 2^64, which
+    needs an add-with-carry primitive that stays constant time in every backend;
+    (e) the AES fallback's round keys turned into bit planes once per call (-28 %);
+    (f) BLAKE3's AVX2 `hash_many` with fewer stack references (-11 to -23 %);
+    (g) AES-128-GCM's stitched step (-8 to -12 %);
+    (h) causes not found yet: AEGIS-256 (-4 %), Odin's AES-CTR from 16 KiB (-4 to -7 %), and the
+    asm's other rows.
+
 ### Aside
 
 **Settled:** 1.2c (the unreachable Fat Teddy with a 1-byte mask stays in place, unused, by the
@@ -1382,7 +1400,7 @@ rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
 
 ### Where it stands (2026-12-22)
 
-- **Phase C** is on `feat/crypto-rest`, ahead of `main`, waiting for the measurement.
+- **Phase C** is closed and on `main` (2026-12-23).
 - **Phase 6** is paused at 37b on `feat/json-stage1-sse`. Its five branches (line 4 of the
   glance) are not on `main`; `feat/ir-mask64` (33) and `feat/clmul` (34) are.
 - **This file on `main` against the branches.** At a merge, the newest glance is kept, and the
