@@ -84,7 +84,7 @@ def test_every_family_has_a_plan():
 # the harnesses that take NVOL_CASES, and the families each one has no case for
 HARNESSES = {
     "harness/odin/tests/main.odin": {"ct"},
-    "harness/cpp/smoke.cpp": {"search", "memmem", "teddy", "fft", "conv", "fixed", "ct"},
+    "harness/cpp/smoke.cpp": {"search", "memmem", "teddy", "ct"},
     "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
     "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
     "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
@@ -109,7 +109,7 @@ def test_family_rust_filters_match_tests():
         tests = ["tests::" + t for t in re.findall(r"#\[test\]\s+fn (\w+)", fh.read())]
     for name in ALL:
         for f in family_plan(name)[1]["rust"].split():
-            if f in ("tests::fft", "tests::conv", "tests::fixed", "tests::ct"):     # not in Rust's harness
+            if f == "tests::ct":            # not in Rust's harness
                 continue
             assert any(f in t for t in tests), (name, f)
 

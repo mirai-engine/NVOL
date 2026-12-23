@@ -916,6 +916,81 @@ mod tests {
         }
     }) }
 
+    // ---- the batched FFT and the 13x13 correlation, f32 and Q15: a signature of every output
+    // byte against the scalar oracles' (tests/test_transform_signatures.py computes it)
+    const SIGN_FFT: u64 = 0x55f905e927dd84d9;
+    const SIGN_CONV: u64 = 0xdb55e2460d0ff2cf;
+    const SIGN_FFT16: u64 = 0x921370068d33cf1f;
+    const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
+
+    struct Draw(u64);
+    impl Draw {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        fn f32(&mut self, n: usize) -> Vec<u32> { (0..n).map(|_| self.next() as u32 & 0x807F_FFFF | 0x3F00_0000).collect() }
+        fn i16(&mut self, n: usize, most: i64) -> Vec<i16> {
+            (0..n).map(|_| ((self.next() >> 16) % (2 * most as u64 + 1)) as i64 - most).map(|x| x as i16).collect()
+        }
+    }
+
+    fn fnv(h: u64, p: *const u8, n: usize) -> u64 {
+        unsafe { std::slice::from_raw_parts(p, n) }.iter().fold(h, |h, &b| (h ^ b as u64).wrapping_mul(0x100_0000_01B3))
+    }
+
+    type Fft = unsafe fn(*mut u8, usize, usize, *const u8, *const u8, u32) -> usize;
+    fn fft_sign<T>(mut data: impl FnMut(usize) -> (Vec<T>, Vec<T>), kernel: Fft) -> u64 {
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for m in [16usize, 128] {
+            for inverse in [0, 1] {
+                let (mut batch, tw) = data(m);
+                let rev: Vec<u32> = (0..m as u32).map(|i| i.reverse_bits() >> (32 - m.trailing_zeros())).collect();
+                let r = unsafe { kernel(batch.as_mut_ptr() as *mut u8, m, 16, rev.as_ptr() as *const u8, tw.as_ptr() as *const u8, inverse) };
+                assert_eq!(r, 0);
+                h = fnv(h, batch.as_ptr() as *const u8, std::mem::size_of_val(&batch[..]));
+            }
+        }
+        h
+    }
+
+    type Conv = unsafe fn(*mut u8, *const u8, *const u8, usize, usize) -> usize;
+    fn conv_sign<T>(mut data: impl FnMut(usize) -> (Vec<T>, Vec<T>), kernel: Conv) -> u64 {
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for (w, rows) in [(16usize, 3usize), (32, 5)] {
+            let (src, taps) = data((w + 12) * (rows + 12));
+            let mut out = vec![0u32; w * rows];
+            let r = unsafe { kernel(out.as_mut_ptr() as *mut u8, src.as_ptr() as *const u8, taps.as_ptr() as *const u8, w, rows) };
+            assert_eq!(r, 0);
+            h = fnv(h, out.as_ptr() as *const u8, 4 * out.len());
+        }
+        h
+    }
+
+    const SEED: u64 = 0x9E37_79B9_7F4A_7C15;
+
+    #[test]
+    fn fft() { paths(|| {
+        let mut d = Draw(SEED);
+        assert_eq!(fft_sign(|m| (d.f32(32 * m), d.f32(m)), raw::nvol_fft_complex_batch), SIGN_FFT);
+    }) }
+
+    #[test]
+    fn conv() { paths(|| {
+        let mut d = Draw(SEED);
+        assert_eq!(conv_sign(|n| (d.f32(n), d.f32(169)), raw::nvol_conv13_f32), SIGN_CONV);
+    }) }
+
+    #[test]
+    fn fixed() { paths(|| {
+        let mut d = Draw(SEED);
+        assert_eq!(fft_sign(|m| (d.i16(32 * m, 23170), d.i16(m, 32767)), raw::nvol_fft_complex_batch_q15), SIGN_FFT16);
+        let mut d = Draw(SEED);
+        assert_eq!(conv_sign(|n| (d.i16(n, 32767), d.i16(169, 387)), raw::nvol_conv13_q15), SIGN_CONV16);
+    }) }
+
     // ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the
     // longest key), whole and fed 7 bytes at a time
     #[test]

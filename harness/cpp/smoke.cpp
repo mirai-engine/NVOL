@@ -5,6 +5,7 @@
 #include <cassert>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 // ChaCha: a plain reference from RFC 8439 (2.1-2.4) and the original layout
 static std::uint32_t rotl(std::uint32_t x, int n) { return x << n | x >> (32 - n); }
@@ -506,6 +507,85 @@ static void byteset() {
     }
 }
 
+// ---- the batched FFT and the 13x13 correlation, f32 and Q15: a signature of every output byte
+// against the scalar oracles' (tests/test_transform_signatures.py computes it)
+constexpr std::uint64_t SIGN_FFT = 0x55f905e927dd84d9u;
+constexpr std::uint64_t SIGN_CONV = 0xdb55e2460d0ff2cfu;
+constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
+constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
+
+struct Draw {
+    std::uint64_t s = 0x9E3779B97F4A7C15u;
+    std::uint64_t next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; }
+    std::vector<std::uint32_t> f32(std::size_t n) {
+        std::vector<std::uint32_t> v(n);
+        for (auto &x : v) x = (std::uint32_t(next()) & 0x807FFFFFu) | 0x3F000000u;
+        return v;
+    }
+    std::vector<std::int16_t> i16(std::size_t n, int most) {
+        std::vector<std::int16_t> v(n);
+        for (auto &x : v) x = std::int16_t(int((next() >> 16) % std::uint64_t(2 * most + 1)) - most);
+        return v;
+    }
+};
+
+template <class T> static std::uint64_t fnv(std::uint64_t h, const std::vector<T> &v) {
+    auto *p = reinterpret_cast<const std::uint8_t *>(v.data());
+    for (std::size_t i = 0; i < v.size() * sizeof(T); i++) h = (h ^ p[i]) * 0x100000001B3u;
+    return h;
+}
+template <class T> static const std::uint8_t *bytes(const std::vector<T> &v) { return reinterpret_cast<const std::uint8_t *>(v.data()); }
+template <class T> static std::uint8_t *bytes(std::vector<T> &v) { return reinterpret_cast<std::uint8_t *>(v.data()); }
+
+template <class A, class B, class K> static std::uint64_t fft_sign(A data, B twiddle, K kernel) {
+    std::uint64_t h = 0xCBF29CE484222325u;
+    for (std::size_t m : {16, 128})
+        for (std::uint32_t inverse : {0u, 1u}) {
+            auto batch = data(32 * m);
+            const auto tw = twiddle(m);
+            std::vector<std::uint32_t> rev(m);
+            for (std::size_t i = 0; i < m; i++)
+                for (std::size_t b = 1, r = m >> 1; r; b <<= 1, r >>= 1) if (i & b) rev[i] |= std::uint32_t(r);
+            const std::size_t rc = kernel(bytes(batch), m, 16, bytes(std::as_const(rev)), bytes(tw), inverse);
+            assert(rc == 0); (void)rc;
+            h = fnv(h, batch);
+        }
+    return h;
+}
+
+template <class A, class B, class K> static std::uint64_t conv_sign(A source, B taps, K kernel) {
+    std::uint64_t h = 0xCBF29CE484222325u;
+    for (auto [w, rows] : {std::pair<std::size_t, std::size_t>{16, 3}, {32, 5}}) {
+        const auto src = source((w + 12) * (rows + 12));
+        const auto t = taps(169);
+        std::vector<std::uint32_t> out(w * rows);
+        const std::size_t rc = kernel(bytes(out), bytes(src), bytes(t), w, rows);
+        assert(rc == 0); (void)rc;
+        h = fnv(h, out);
+    }
+    return h;
+}
+
+static void fft() {
+    Draw d;
+    auto f = [&](std::size_t n) { return d.f32(n); };
+    assert(fft_sign(f, f, nvol::raw::nvol_fft_complex_batch) == SIGN_FFT);
+}
+
+static void conv() {
+    Draw d;
+    auto f = [&](std::size_t n) { return d.f32(n); };
+    assert(conv_sign(f, f, nvol::raw::nvol_conv13_f32) == SIGN_CONV);
+}
+
+static void fixed() {
+    Draw d, e;
+    assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
+                    nvol::raw::nvol_fft_complex_batch_q15) == SIGN_FFT16);
+    assert(conv_sign([&](std::size_t n) { return e.i16(n, 32767); }, [&](std::size_t n) { return e.i16(n, 387); },
+                     nvol::raw::nvol_conv13_q15) == SIGN_CONV16);
+}
+
 // NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty
 static bool want(const std::string &name) {
     const char *v = std::getenv("NVOL_CASES");
@@ -525,6 +605,9 @@ static void all() {
     if (want("blake2")) blake2();
     if (want("secretbox")) secretbox();
     if (want("byteset")) byteset();
+    if (want("fft")) fft();
+    if (want("conv")) conv();
+    if (want("fixed")) fixed();
 }
 
 int main() {
