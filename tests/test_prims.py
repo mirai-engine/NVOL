@@ -36,7 +36,7 @@ VEC2_TO_SCALAR = {"sse42": ["skip_set16"]}
 BLOCK = {"ssse3": ["bmask64x4"], "avx2": ["bmask64x2"]}
 # u64 -> usize, inside an ISA function: the assembly picks popcnt by the ISA (SSE4.2 and AVX2
 # have it; below, a byte table), which the ISA-less fuzzer never reaches
-U64_TO_SCALAR = {"ssse3": ["popcnt64", "tzcnt64", "ctz64_lax", "blsr64"],
+U64_TO_SCALAR = {"ssse3": ["popcnt64", "tzcnt64", "ctz64_lax", "blsr64", "rbit64", "lzcnt64"],
                  "avx2": ["popcnt64", "prefix_xor64", "tzcnt64", "ctz64_lax", "blsr64"]}
 BMI1 = ("tzcnt64", "ctz64_lax", "blsr64")       # their lowerings under the bmi1 feature
 # u32 -> usize (audit A16: never tested on their own)
@@ -395,7 +395,7 @@ def neon_module():
     mod.functions += [_fn_vec("neon", n) for n in NEON_VEC]
     mod.functions += [_fn_scalar("neon", n) for n in NEON_SCALAR]
     mod.functions.append(_fn_block("neon", "bmask64x4"))
-    mod.functions += [_fn_u64("neon", n) for n in ("popcnt64", "tzcnt64", "ctz64_lax", "blsr64")]
+    mod.functions += [_fn_u64("neon", n) for n in ("popcnt64", "tzcnt64", "ctz64_lax", "blsr64", "rbit64", "lzcnt64")]
     mod.functions += [_fn_vtable16("neon"), _fn_vtail3("neon")]
     mod.functions.append(_fn_store32("neon"))
     mod.functions.append(_fn_prefix_xor("neon"))
@@ -577,7 +577,7 @@ def test_lowerings_match_reference(built, isa):
     rng = random.Random(11)
     V = ISAS[isa].bytes
     if isa == "neon":
-        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "tzcnt64", "ctz64_lax", "blsr64", "vtable16", "vtail3",
+        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "tzcnt64", "ctz64_lax", "blsr64", "rbit64", "lzcnt64", "vtable16", "vtail3",
                                           "store32", "prefix_xor"] + NEON_U32
     else:
         names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)

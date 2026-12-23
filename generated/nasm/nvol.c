@@ -18,6 +18,17 @@ static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScan
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
 static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
+static __forceinline uint32_t nvol_lzcnt64(uint64_t x) { unsigned long i; return _BitScanReverse64(&i, x) ? 63u - (uint32_t)i : 64u; }
+static __forceinline uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(_M_ARM64)
+    return __rbitll(x);
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return _byteswap_uint64(x);
+#  endif
+}
 #  define nvol_blsr64_bmi1(x) ((uint64_t)_blsr_u64(x))
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
@@ -77,6 +88,18 @@ static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) 
 #  endif
 }
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_lzcnt64(uint64_t x) { return x ? (uint32_t)__builtin_clzll(x) : 64u; }
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(__aarch64__)
+    __asm__("rbit %0, %1" : "=r"(x) : "r"(x));
+    return x;
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return (uint64_t)__builtin_bswap64(x);
+#  endif
+}
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)(((unsigned __int128)(a) * (b)) >> 64))
@@ -41301,6 +41324,7 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
     uint8x16_t verr = vdupq_n_u8(0);
     uint8x16_t vinc = vqsubq_u8(uprev, kmax);
     uint64_t prev = UINT64_C(0);
+    const uint64_t top = UINT64_C(9223372036854775808);
     const uint8_t *const end2 = (blocks + ((nblocks >> ((size_t)1u)) << ((size_t)7u)));
     while (blk < end2) {
         const uint8x16_t in_ = vld1q_u8(blk);
@@ -41403,64 +41427,90 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
             const size_t pbase = (base - ((size_t)64u));
             const size_t cnt = ((size_t)nvol_popcnt64(prev));
             uint8_t *const o = tail;
-            nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o + ((size_t)8u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o + ((size_t)12u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
+            prev = nvol_rbit64(prev);
+            const size_t lz = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32(o, ((uint32_t)((pbase + lz))));
+            prev = (prev & ((top >> ((uint64_t)((lz & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz1 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + lz1))));
+            prev = (prev & ((top >> ((uint64_t)((lz1 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz2 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o + ((size_t)8u)), ((uint32_t)((pbase + lz2))));
+            prev = (prev & ((top >> ((uint64_t)((lz2 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz3 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o + ((size_t)12u)), ((uint32_t)((pbase + lz3))));
+            prev = (prev & ((top >> ((uint64_t)((lz3 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
             if (cnt > ((size_t)4u)) {
-                nvol_store32((o + ((size_t)16u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o + ((size_t)20u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o + ((size_t)24u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o + ((size_t)28u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
+                const size_t lz4 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o + ((size_t)16u)), ((uint32_t)((pbase + lz4))));
+                prev = (prev & ((top >> ((uint64_t)((lz4 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz5 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o + ((size_t)20u)), ((uint32_t)((pbase + lz5))));
+                prev = (prev & ((top >> ((uint64_t)((lz5 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz6 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o + ((size_t)24u)), ((uint32_t)((pbase + lz6))));
+                prev = (prev & ((top >> ((uint64_t)((lz6 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz7 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o + ((size_t)28u)), ((uint32_t)((pbase + lz7))));
+                prev = (prev & ((top >> ((uint64_t)((lz7 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                 if (cnt > ((size_t)8u)) {
-                    nvol_store32((o + ((size_t)32u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o + ((size_t)36u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o + ((size_t)40u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o + ((size_t)44u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
+                    const size_t lz8 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o + ((size_t)32u)), ((uint32_t)((pbase + lz8))));
+                    prev = (prev & ((top >> ((uint64_t)((lz8 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz9 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o + ((size_t)36u)), ((uint32_t)((pbase + lz9))));
+                    prev = (prev & ((top >> ((uint64_t)((lz9 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz10 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o + ((size_t)40u)), ((uint32_t)((pbase + lz10))));
+                    prev = (prev & ((top >> ((uint64_t)((lz10 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz11 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o + ((size_t)44u)), ((uint32_t)((pbase + lz11))));
+                    prev = (prev & ((top >> ((uint64_t)((lz11 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                     if (cnt > ((size_t)12u)) {
-                        nvol_store32((o + ((size_t)48u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o + ((size_t)52u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o + ((size_t)56u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o + ((size_t)60u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
+                        const size_t lz12 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o + ((size_t)48u)), ((uint32_t)((pbase + lz12))));
+                        prev = (prev & ((top >> ((uint64_t)((lz12 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz13 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o + ((size_t)52u)), ((uint32_t)((pbase + lz13))));
+                        prev = (prev & ((top >> ((uint64_t)((lz13 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz14 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o + ((size_t)56u)), ((uint32_t)((pbase + lz14))));
+                        prev = (prev & ((top >> ((uint64_t)((lz14 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz15 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o + ((size_t)60u)), ((uint32_t)((pbase + lz15))));
+                        prev = (prev & ((top >> ((uint64_t)((lz15 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                         if (cnt > ((size_t)16u)) {
-                            nvol_store32((o + ((size_t)64u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o + ((size_t)68u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o + ((size_t)72u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o + ((size_t)76u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
+                            const size_t lz16 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o + ((size_t)64u)), ((uint32_t)((pbase + lz16))));
+                            prev = (prev & ((top >> ((uint64_t)((lz16 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz17 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o + ((size_t)68u)), ((uint32_t)((pbase + lz17))));
+                            prev = (prev & ((top >> ((uint64_t)((lz17 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz18 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o + ((size_t)72u)), ((uint32_t)((pbase + lz18))));
+                            prev = (prev & ((top >> ((uint64_t)((lz18 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz19 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o + ((size_t)76u)), ((uint32_t)((pbase + lz19))));
+                            prev = (prev & ((top >> ((uint64_t)((lz19 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                             if (cnt > ((size_t)20u)) {
-                                nvol_store32((o + ((size_t)80u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o + ((size_t)84u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o + ((size_t)88u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o + ((size_t)92u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
+                                const size_t lz20 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o + ((size_t)80u)), ((uint32_t)((pbase + lz20))));
+                                prev = (prev & ((top >> ((uint64_t)((lz20 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz21 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o + ((size_t)84u)), ((uint32_t)((pbase + lz21))));
+                                prev = (prev & ((top >> ((uint64_t)((lz21 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz22 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o + ((size_t)88u)), ((uint32_t)((pbase + lz22))));
+                                prev = (prev & ((top >> ((uint64_t)((lz22 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz23 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o + ((size_t)92u)), ((uint32_t)((pbase + lz23))));
+                                prev = (prev & ((top >> ((uint64_t)((lz23 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                 if (cnt > ((size_t)24u)) {
                                     size_t i = ((size_t)24u);
                                     while (i < cnt) {
-                                        nvol_store32((o + (i << ((size_t)2u))), ((uint32_t)((pbase + ((size_t)nvol_ctz64(prev))))));
-                                        prev = (prev & (prev - 1u));
+                                        const size_t lz24 = ((size_t)nvol_lzcnt64(prev));
+                                        nvol_store32((o + (i << ((size_t)2u))), ((uint32_t)((pbase + lz24))));
+                                        prev = (prev & ((top >> ((uint64_t)((lz24 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                         i = (i + ((size_t)1u));
                                     }
                                 }
@@ -41492,64 +41542,90 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
         if (sbits != UINT64_C(0)) {
             const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
             uint8_t *const o1 = tail;
-            nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-            sbits = (sbits & (sbits - 1u));
-            nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-            sbits = (sbits & (sbits - 1u));
-            nvol_store32((o1 + ((size_t)8u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-            sbits = (sbits & (sbits - 1u));
-            nvol_store32((o1 + ((size_t)12u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-            sbits = (sbits & (sbits - 1u));
+            sbits = nvol_rbit64(sbits);
+            const size_t lz25 = ((size_t)nvol_lzcnt64(sbits));
+            nvol_store32(o1, ((uint32_t)((base + lz25))));
+            sbits = (sbits & ((top >> ((uint64_t)((lz25 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz26 = ((size_t)nvol_lzcnt64(sbits));
+            nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + lz26))));
+            sbits = (sbits & ((top >> ((uint64_t)((lz26 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz27 = ((size_t)nvol_lzcnt64(sbits));
+            nvol_store32((o1 + ((size_t)8u)), ((uint32_t)((base + lz27))));
+            sbits = (sbits & ((top >> ((uint64_t)((lz27 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz28 = ((size_t)nvol_lzcnt64(sbits));
+            nvol_store32((o1 + ((size_t)12u)), ((uint32_t)((base + lz28))));
+            sbits = (sbits & ((top >> ((uint64_t)((lz28 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
             if (cnt1 > ((size_t)4u)) {
-                nvol_store32((o1 + ((size_t)16u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                sbits = (sbits & (sbits - 1u));
-                nvol_store32((o1 + ((size_t)20u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                sbits = (sbits & (sbits - 1u));
-                nvol_store32((o1 + ((size_t)24u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                sbits = (sbits & (sbits - 1u));
-                nvol_store32((o1 + ((size_t)28u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                sbits = (sbits & (sbits - 1u));
+                const size_t lz29 = ((size_t)nvol_lzcnt64(sbits));
+                nvol_store32((o1 + ((size_t)16u)), ((uint32_t)((base + lz29))));
+                sbits = (sbits & ((top >> ((uint64_t)((lz29 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz30 = ((size_t)nvol_lzcnt64(sbits));
+                nvol_store32((o1 + ((size_t)20u)), ((uint32_t)((base + lz30))));
+                sbits = (sbits & ((top >> ((uint64_t)((lz30 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz31 = ((size_t)nvol_lzcnt64(sbits));
+                nvol_store32((o1 + ((size_t)24u)), ((uint32_t)((base + lz31))));
+                sbits = (sbits & ((top >> ((uint64_t)((lz31 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz32 = ((size_t)nvol_lzcnt64(sbits));
+                nvol_store32((o1 + ((size_t)28u)), ((uint32_t)((base + lz32))));
+                sbits = (sbits & ((top >> ((uint64_t)((lz32 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                 if (cnt1 > ((size_t)8u)) {
-                    nvol_store32((o1 + ((size_t)32u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                    sbits = (sbits & (sbits - 1u));
-                    nvol_store32((o1 + ((size_t)36u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                    sbits = (sbits & (sbits - 1u));
-                    nvol_store32((o1 + ((size_t)40u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                    sbits = (sbits & (sbits - 1u));
-                    nvol_store32((o1 + ((size_t)44u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                    sbits = (sbits & (sbits - 1u));
+                    const size_t lz33 = ((size_t)nvol_lzcnt64(sbits));
+                    nvol_store32((o1 + ((size_t)32u)), ((uint32_t)((base + lz33))));
+                    sbits = (sbits & ((top >> ((uint64_t)((lz33 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz34 = ((size_t)nvol_lzcnt64(sbits));
+                    nvol_store32((o1 + ((size_t)36u)), ((uint32_t)((base + lz34))));
+                    sbits = (sbits & ((top >> ((uint64_t)((lz34 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz35 = ((size_t)nvol_lzcnt64(sbits));
+                    nvol_store32((o1 + ((size_t)40u)), ((uint32_t)((base + lz35))));
+                    sbits = (sbits & ((top >> ((uint64_t)((lz35 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz36 = ((size_t)nvol_lzcnt64(sbits));
+                    nvol_store32((o1 + ((size_t)44u)), ((uint32_t)((base + lz36))));
+                    sbits = (sbits & ((top >> ((uint64_t)((lz36 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                     if (cnt1 > ((size_t)12u)) {
-                        nvol_store32((o1 + ((size_t)48u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                        sbits = (sbits & (sbits - 1u));
-                        nvol_store32((o1 + ((size_t)52u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                        sbits = (sbits & (sbits - 1u));
-                        nvol_store32((o1 + ((size_t)56u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                        sbits = (sbits & (sbits - 1u));
-                        nvol_store32((o1 + ((size_t)60u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                        sbits = (sbits & (sbits - 1u));
+                        const size_t lz37 = ((size_t)nvol_lzcnt64(sbits));
+                        nvol_store32((o1 + ((size_t)48u)), ((uint32_t)((base + lz37))));
+                        sbits = (sbits & ((top >> ((uint64_t)((lz37 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz38 = ((size_t)nvol_lzcnt64(sbits));
+                        nvol_store32((o1 + ((size_t)52u)), ((uint32_t)((base + lz38))));
+                        sbits = (sbits & ((top >> ((uint64_t)((lz38 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz39 = ((size_t)nvol_lzcnt64(sbits));
+                        nvol_store32((o1 + ((size_t)56u)), ((uint32_t)((base + lz39))));
+                        sbits = (sbits & ((top >> ((uint64_t)((lz39 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz40 = ((size_t)nvol_lzcnt64(sbits));
+                        nvol_store32((o1 + ((size_t)60u)), ((uint32_t)((base + lz40))));
+                        sbits = (sbits & ((top >> ((uint64_t)((lz40 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                         if (cnt1 > ((size_t)16u)) {
-                            nvol_store32((o1 + ((size_t)64u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                            sbits = (sbits & (sbits - 1u));
-                            nvol_store32((o1 + ((size_t)68u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                            sbits = (sbits & (sbits - 1u));
-                            nvol_store32((o1 + ((size_t)72u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                            sbits = (sbits & (sbits - 1u));
-                            nvol_store32((o1 + ((size_t)76u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                            sbits = (sbits & (sbits - 1u));
+                            const size_t lz41 = ((size_t)nvol_lzcnt64(sbits));
+                            nvol_store32((o1 + ((size_t)64u)), ((uint32_t)((base + lz41))));
+                            sbits = (sbits & ((top >> ((uint64_t)((lz41 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz42 = ((size_t)nvol_lzcnt64(sbits));
+                            nvol_store32((o1 + ((size_t)68u)), ((uint32_t)((base + lz42))));
+                            sbits = (sbits & ((top >> ((uint64_t)((lz42 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz43 = ((size_t)nvol_lzcnt64(sbits));
+                            nvol_store32((o1 + ((size_t)72u)), ((uint32_t)((base + lz43))));
+                            sbits = (sbits & ((top >> ((uint64_t)((lz43 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz44 = ((size_t)nvol_lzcnt64(sbits));
+                            nvol_store32((o1 + ((size_t)76u)), ((uint32_t)((base + lz44))));
+                            sbits = (sbits & ((top >> ((uint64_t)((lz44 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                             if (cnt1 > ((size_t)20u)) {
-                                nvol_store32((o1 + ((size_t)80u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                                sbits = (sbits & (sbits - 1u));
-                                nvol_store32((o1 + ((size_t)84u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                                sbits = (sbits & (sbits - 1u));
-                                nvol_store32((o1 + ((size_t)88u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                                sbits = (sbits & (sbits - 1u));
-                                nvol_store32((o1 + ((size_t)92u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
-                                sbits = (sbits & (sbits - 1u));
+                                const size_t lz45 = ((size_t)nvol_lzcnt64(sbits));
+                                nvol_store32((o1 + ((size_t)80u)), ((uint32_t)((base + lz45))));
+                                sbits = (sbits & ((top >> ((uint64_t)((lz45 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz46 = ((size_t)nvol_lzcnt64(sbits));
+                                nvol_store32((o1 + ((size_t)84u)), ((uint32_t)((base + lz46))));
+                                sbits = (sbits & ((top >> ((uint64_t)((lz46 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz47 = ((size_t)nvol_lzcnt64(sbits));
+                                nvol_store32((o1 + ((size_t)88u)), ((uint32_t)((base + lz47))));
+                                sbits = (sbits & ((top >> ((uint64_t)((lz47 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz48 = ((size_t)nvol_lzcnt64(sbits));
+                                nvol_store32((o1 + ((size_t)92u)), ((uint32_t)((base + lz48))));
+                                sbits = (sbits & ((top >> ((uint64_t)((lz48 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                 if (cnt1 > ((size_t)24u)) {
                                     size_t i1 = ((size_t)24u);
                                     while (i1 < cnt1) {
-                                        nvol_store32((o1 + (i1 << ((size_t)2u))), ((uint32_t)((base + ((size_t)nvol_ctz64(sbits))))));
-                                        sbits = (sbits & (sbits - 1u));
+                                        const size_t lz49 = ((size_t)nvol_lzcnt64(sbits));
+                                        nvol_store32((o1 + (i1 << ((size_t)2u))), ((uint32_t)((base + lz49))));
+                                        sbits = (sbits & ((top >> ((uint64_t)((lz49 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                         i1 = (i1 + ((size_t)1u));
                                     }
                                 }
@@ -41626,64 +41702,90 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
             const size_t pbase1 = (base - ((size_t)64u));
             const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
             uint8_t *const o2 = tail;
-            nvol_store32(o2, ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o2 + ((size_t)8u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o2 + ((size_t)12u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
+            prev = nvol_rbit64(prev);
+            const size_t lz50 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32(o2, ((uint32_t)((pbase1 + lz50))));
+            prev = (prev & ((top >> ((uint64_t)((lz50 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz51 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase1 + lz51))));
+            prev = (prev & ((top >> ((uint64_t)((lz51 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz52 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o2 + ((size_t)8u)), ((uint32_t)((pbase1 + lz52))));
+            prev = (prev & ((top >> ((uint64_t)((lz52 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz53 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o2 + ((size_t)12u)), ((uint32_t)((pbase1 + lz53))));
+            prev = (prev & ((top >> ((uint64_t)((lz53 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
             if (cnt2 > ((size_t)4u)) {
-                nvol_store32((o2 + ((size_t)16u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o2 + ((size_t)20u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o2 + ((size_t)24u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o2 + ((size_t)28u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
+                const size_t lz54 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o2 + ((size_t)16u)), ((uint32_t)((pbase1 + lz54))));
+                prev = (prev & ((top >> ((uint64_t)((lz54 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz55 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o2 + ((size_t)20u)), ((uint32_t)((pbase1 + lz55))));
+                prev = (prev & ((top >> ((uint64_t)((lz55 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz56 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o2 + ((size_t)24u)), ((uint32_t)((pbase1 + lz56))));
+                prev = (prev & ((top >> ((uint64_t)((lz56 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz57 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o2 + ((size_t)28u)), ((uint32_t)((pbase1 + lz57))));
+                prev = (prev & ((top >> ((uint64_t)((lz57 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                 if (cnt2 > ((size_t)8u)) {
-                    nvol_store32((o2 + ((size_t)32u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o2 + ((size_t)36u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o2 + ((size_t)40u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o2 + ((size_t)44u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
+                    const size_t lz58 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o2 + ((size_t)32u)), ((uint32_t)((pbase1 + lz58))));
+                    prev = (prev & ((top >> ((uint64_t)((lz58 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz59 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o2 + ((size_t)36u)), ((uint32_t)((pbase1 + lz59))));
+                    prev = (prev & ((top >> ((uint64_t)((lz59 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz60 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o2 + ((size_t)40u)), ((uint32_t)((pbase1 + lz60))));
+                    prev = (prev & ((top >> ((uint64_t)((lz60 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz61 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o2 + ((size_t)44u)), ((uint32_t)((pbase1 + lz61))));
+                    prev = (prev & ((top >> ((uint64_t)((lz61 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                     if (cnt2 > ((size_t)12u)) {
-                        nvol_store32((o2 + ((size_t)48u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o2 + ((size_t)52u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o2 + ((size_t)56u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o2 + ((size_t)60u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
+                        const size_t lz62 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o2 + ((size_t)48u)), ((uint32_t)((pbase1 + lz62))));
+                        prev = (prev & ((top >> ((uint64_t)((lz62 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz63 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o2 + ((size_t)52u)), ((uint32_t)((pbase1 + lz63))));
+                        prev = (prev & ((top >> ((uint64_t)((lz63 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz64 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o2 + ((size_t)56u)), ((uint32_t)((pbase1 + lz64))));
+                        prev = (prev & ((top >> ((uint64_t)((lz64 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz65 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o2 + ((size_t)60u)), ((uint32_t)((pbase1 + lz65))));
+                        prev = (prev & ((top >> ((uint64_t)((lz65 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                         if (cnt2 > ((size_t)16u)) {
-                            nvol_store32((o2 + ((size_t)64u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o2 + ((size_t)68u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o2 + ((size_t)72u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o2 + ((size_t)76u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
+                            const size_t lz66 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o2 + ((size_t)64u)), ((uint32_t)((pbase1 + lz66))));
+                            prev = (prev & ((top >> ((uint64_t)((lz66 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz67 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o2 + ((size_t)68u)), ((uint32_t)((pbase1 + lz67))));
+                            prev = (prev & ((top >> ((uint64_t)((lz67 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz68 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o2 + ((size_t)72u)), ((uint32_t)((pbase1 + lz68))));
+                            prev = (prev & ((top >> ((uint64_t)((lz68 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz69 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o2 + ((size_t)76u)), ((uint32_t)((pbase1 + lz69))));
+                            prev = (prev & ((top >> ((uint64_t)((lz69 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                             if (cnt2 > ((size_t)20u)) {
-                                nvol_store32((o2 + ((size_t)80u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o2 + ((size_t)84u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o2 + ((size_t)88u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
-                                nvol_store32((o2 + ((size_t)92u)), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64_lax(prev))))));
-                                prev = (prev & (prev - 1u));
+                                const size_t lz70 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o2 + ((size_t)80u)), ((uint32_t)((pbase1 + lz70))));
+                                prev = (prev & ((top >> ((uint64_t)((lz70 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz71 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o2 + ((size_t)84u)), ((uint32_t)((pbase1 + lz71))));
+                                prev = (prev & ((top >> ((uint64_t)((lz71 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz72 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o2 + ((size_t)88u)), ((uint32_t)((pbase1 + lz72))));
+                                prev = (prev & ((top >> ((uint64_t)((lz72 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                                const size_t lz73 = ((size_t)nvol_lzcnt64(prev));
+                                nvol_store32((o2 + ((size_t)92u)), ((uint32_t)((pbase1 + lz73))));
+                                prev = (prev & ((top >> ((uint64_t)((lz73 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                 if (cnt2 > ((size_t)24u)) {
                                     size_t i2 = ((size_t)24u);
                                     while (i2 < cnt2) {
-                                        nvol_store32((o2 + (i2 << ((size_t)2u))), ((uint32_t)((pbase1 + ((size_t)nvol_ctz64(prev))))));
-                                        prev = (prev & (prev - 1u));
+                                        const size_t lz74 = ((size_t)nvol_lzcnt64(prev));
+                                        nvol_store32((o2 + (i2 << ((size_t)2u))), ((uint32_t)((pbase1 + lz74))));
+                                        prev = (prev & ((top >> ((uint64_t)((lz74 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                         i2 = (i2 + ((size_t)1u));
                                     }
                                 }
@@ -41701,64 +41803,90 @@ NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, s
         const size_t pbase2 = (base - ((size_t)64u));
         const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
         uint8_t *const o3 = tail;
-        nvol_store32(o3, ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-        prev = (prev & (prev - 1u));
-        nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-        prev = (prev & (prev - 1u));
-        nvol_store32((o3 + ((size_t)8u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-        prev = (prev & (prev - 1u));
-        nvol_store32((o3 + ((size_t)12u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-        prev = (prev & (prev - 1u));
+        prev = nvol_rbit64(prev);
+        const size_t lz75 = ((size_t)nvol_lzcnt64(prev));
+        nvol_store32(o3, ((uint32_t)((pbase2 + lz75))));
+        prev = (prev & ((top >> ((uint64_t)((lz75 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+        const size_t lz76 = ((size_t)nvol_lzcnt64(prev));
+        nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase2 + lz76))));
+        prev = (prev & ((top >> ((uint64_t)((lz76 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+        const size_t lz77 = ((size_t)nvol_lzcnt64(prev));
+        nvol_store32((o3 + ((size_t)8u)), ((uint32_t)((pbase2 + lz77))));
+        prev = (prev & ((top >> ((uint64_t)((lz77 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+        const size_t lz78 = ((size_t)nvol_lzcnt64(prev));
+        nvol_store32((o3 + ((size_t)12u)), ((uint32_t)((pbase2 + lz78))));
+        prev = (prev & ((top >> ((uint64_t)((lz78 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
         if (cnt3 > ((size_t)4u)) {
-            nvol_store32((o3 + ((size_t)16u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o3 + ((size_t)20u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o3 + ((size_t)24u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
-            nvol_store32((o3 + ((size_t)28u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-            prev = (prev & (prev - 1u));
+            const size_t lz79 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o3 + ((size_t)16u)), ((uint32_t)((pbase2 + lz79))));
+            prev = (prev & ((top >> ((uint64_t)((lz79 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz80 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o3 + ((size_t)20u)), ((uint32_t)((pbase2 + lz80))));
+            prev = (prev & ((top >> ((uint64_t)((lz80 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz81 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o3 + ((size_t)24u)), ((uint32_t)((pbase2 + lz81))));
+            prev = (prev & ((top >> ((uint64_t)((lz81 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+            const size_t lz82 = ((size_t)nvol_lzcnt64(prev));
+            nvol_store32((o3 + ((size_t)28u)), ((uint32_t)((pbase2 + lz82))));
+            prev = (prev & ((top >> ((uint64_t)((lz82 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
             if (cnt3 > ((size_t)8u)) {
-                nvol_store32((o3 + ((size_t)32u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o3 + ((size_t)36u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o3 + ((size_t)40u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
-                nvol_store32((o3 + ((size_t)44u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                prev = (prev & (prev - 1u));
+                const size_t lz83 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o3 + ((size_t)32u)), ((uint32_t)((pbase2 + lz83))));
+                prev = (prev & ((top >> ((uint64_t)((lz83 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz84 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o3 + ((size_t)36u)), ((uint32_t)((pbase2 + lz84))));
+                prev = (prev & ((top >> ((uint64_t)((lz84 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz85 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o3 + ((size_t)40u)), ((uint32_t)((pbase2 + lz85))));
+                prev = (prev & ((top >> ((uint64_t)((lz85 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                const size_t lz86 = ((size_t)nvol_lzcnt64(prev));
+                nvol_store32((o3 + ((size_t)44u)), ((uint32_t)((pbase2 + lz86))));
+                prev = (prev & ((top >> ((uint64_t)((lz86 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                 if (cnt3 > ((size_t)12u)) {
-                    nvol_store32((o3 + ((size_t)48u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o3 + ((size_t)52u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o3 + ((size_t)56u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
-                    nvol_store32((o3 + ((size_t)60u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                    prev = (prev & (prev - 1u));
+                    const size_t lz87 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o3 + ((size_t)48u)), ((uint32_t)((pbase2 + lz87))));
+                    prev = (prev & ((top >> ((uint64_t)((lz87 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz88 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o3 + ((size_t)52u)), ((uint32_t)((pbase2 + lz88))));
+                    prev = (prev & ((top >> ((uint64_t)((lz88 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz89 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o3 + ((size_t)56u)), ((uint32_t)((pbase2 + lz89))));
+                    prev = (prev & ((top >> ((uint64_t)((lz89 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                    const size_t lz90 = ((size_t)nvol_lzcnt64(prev));
+                    nvol_store32((o3 + ((size_t)60u)), ((uint32_t)((pbase2 + lz90))));
+                    prev = (prev & ((top >> ((uint64_t)((lz90 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                     if (cnt3 > ((size_t)16u)) {
-                        nvol_store32((o3 + ((size_t)64u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o3 + ((size_t)68u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o3 + ((size_t)72u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
-                        nvol_store32((o3 + ((size_t)76u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                        prev = (prev & (prev - 1u));
+                        const size_t lz91 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o3 + ((size_t)64u)), ((uint32_t)((pbase2 + lz91))));
+                        prev = (prev & ((top >> ((uint64_t)((lz91 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz92 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o3 + ((size_t)68u)), ((uint32_t)((pbase2 + lz92))));
+                        prev = (prev & ((top >> ((uint64_t)((lz92 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz93 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o3 + ((size_t)72u)), ((uint32_t)((pbase2 + lz93))));
+                        prev = (prev & ((top >> ((uint64_t)((lz93 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                        const size_t lz94 = ((size_t)nvol_lzcnt64(prev));
+                        nvol_store32((o3 + ((size_t)76u)), ((uint32_t)((pbase2 + lz94))));
+                        prev = (prev & ((top >> ((uint64_t)((lz94 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                         if (cnt3 > ((size_t)20u)) {
-                            nvol_store32((o3 + ((size_t)80u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o3 + ((size_t)84u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o3 + ((size_t)88u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
-                            nvol_store32((o3 + ((size_t)92u)), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64_lax(prev))))));
-                            prev = (prev & (prev - 1u));
+                            const size_t lz95 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o3 + ((size_t)80u)), ((uint32_t)((pbase2 + lz95))));
+                            prev = (prev & ((top >> ((uint64_t)((lz95 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz96 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o3 + ((size_t)84u)), ((uint32_t)((pbase2 + lz96))));
+                            prev = (prev & ((top >> ((uint64_t)((lz96 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz97 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o3 + ((size_t)88u)), ((uint32_t)((pbase2 + lz97))));
+                            prev = (prev & ((top >> ((uint64_t)((lz97 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
+                            const size_t lz98 = ((size_t)nvol_lzcnt64(prev));
+                            nvol_store32((o3 + ((size_t)92u)), ((uint32_t)((pbase2 + lz98))));
+                            prev = (prev & ((top >> ((uint64_t)((lz98 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                             if (cnt3 > ((size_t)24u)) {
                                 size_t i3 = ((size_t)24u);
                                 while (i3 < cnt3) {
-                                    nvol_store32((o3 + (i3 << ((size_t)2u))), ((uint32_t)((pbase2 + ((size_t)nvol_ctz64(prev))))));
-                                    prev = (prev & (prev - 1u));
+                                    const size_t lz99 = ((size_t)nvol_lzcnt64(prev));
+                                    nvol_store32((o3 + (i3 << ((size_t)2u))), ((uint32_t)((pbase2 + lz99))));
+                                    prev = (prev & ((top >> ((uint64_t)((lz99 & ((size_t)63u))))) ^ UINT64_C(18446744073709551615)));
                                     i3 = (i3 + ((size_t)1u));
                                 }
                             }

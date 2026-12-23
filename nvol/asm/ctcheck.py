@@ -64,9 +64,9 @@ X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vm
               "vextracti128", "vpextrq"}
 # A64
 A64_FLAGS = {"cmp", "cmn"}
-A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx", "fmovxd",
+A64_KEEP = {"add", "adrl", "align", "and", "bic", "cfi", "clz", "dup", "eor", "fmovdx", "fmovxd",
             "label", "ldp", "ldr", "ldrb", "ldrh", "ldrsw", "lsl", "lsr", "mov", "movi",
-            "movimm", "mul", "orr", "rbit", "ret", "stp", "str", "strb", "sub", "umovb",
+            "movimm", "mul", "mvn", "orr", "rbit", "ret", "stp", "str", "strb", "sub", "umovb",
             "umovd", "vadd", "vadd2d", "vaddpd", "vaddvb", "vand", "vcmeq", "vcnt8b", "vext",
             "vmov", "vorr", "vshrn", "vsshr", "vsub", "vtbl", "vuaddlp2d", "vuaddlp4s",
             "vuaddlp8h", "vumaxp", "vumin", "vushr",

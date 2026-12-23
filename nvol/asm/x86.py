@@ -9,7 +9,7 @@ import sys
 from .. import ir
 from .abi import ABI
 from .lower import (CC, NEG, Lower, Unsupported, _bit_test, _cmp_width, _const_value, _imm32,
-                    _masked_addr, _same, _target)
+                    _is_not64, _masked_addr, _same, _target)
 from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, remat, share_slots
@@ -1092,15 +1092,6 @@ class X86Lower(Lower):
             self.emit("vpsubb", [Reg(dst, w), Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
         else:
             self.emit("psubb", [Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
-
-
-M64 = (1 << 64) - 1
-
-
-def _is_not64(e) -> bool:
-    """x ^ all-ones, on 64 bits."""
-    return isinstance(e, ir.Bin) and e.op == "xor" and isinstance(e.b, ir.Const) \
-        and _const_value(e.b) & M64 == M64
 
 
 def _fold_loads(code: list, vex: bool) -> list:

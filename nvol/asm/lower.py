@@ -561,6 +561,12 @@ def _bit_test(e):
     return None
 
 
+def _is_not64(e) -> bool:
+    """x ^ all-ones, on 64 bits (the 64-bit types alone: a u32's constant has 32)."""
+    return isinstance(e, ir.Bin) and e.op == "xor" and isinstance(e.b, ir.Const) \
+        and _const_value(e.b) & (1 << 64) - 1 == (1 << 64) - 1
+
+
 def _is_var(e, v) -> bool:
     return isinstance(e, ir.Var) and e.name == v.name
 

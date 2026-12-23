@@ -18,6 +18,17 @@ static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScan
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
 static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
+static __forceinline uint32_t nvol_lzcnt64(uint64_t x) { unsigned long i; return _BitScanReverse64(&i, x) ? 63u - (uint32_t)i : 64u; }
+static __forceinline uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(_M_ARM64)
+    return __rbitll(x);
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return _byteswap_uint64(x);
+#  endif
+}
 #  define nvol_blsr64_bmi1(x) ((uint64_t)_blsr_u64(x))
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
@@ -77,6 +88,18 @@ static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) 
 #  endif
 }
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_lzcnt64(uint64_t x) { return x ? (uint32_t)__builtin_clzll(x) : 64u; }
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(__aarch64__)
+    __asm__("rbit %0, %1" : "=r"(x) : "r"(x));
+    return x;
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return (uint64_t)__builtin_bswap64(x);
+#  endif
+}
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)(((unsigned __int128)(a) * (b)) >> 64))

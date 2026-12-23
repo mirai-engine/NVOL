@@ -289,6 +289,10 @@ _DEFS += [
             lambda c, m: 64 if m & MASK64 == 0 else _first64(c, m)),
     PrimDef("blsr64", (U64,), U64, "x & (x - 1): the lowest set bit cleared, 0 for 0 (blsr with "
             "BMI1; simdjson's clear_lowest_bit)", lambda c, m: m & (m - 1) & MASK64 if m & MASK64 else 0),
+    PrimDef("rbit64", (U64,), U64, "the bits of a u64 in reverse order (rbit on aarch64)",
+            lambda c, m: int(f"{m & MASK64:064b}"[::-1], 2)),
+    PrimDef("lzcnt64", (U64,), USIZE, "leading zero bits of a u64, 64 when it is 0 (clz on aarch64)",
+            lambda c, m: 64 - (m & MASK64).bit_length()),
     PrimDef("last_offset64", (U64,), USIZE, "index of most significant set bit of a u64 (63-lzcnt)",
             lambda c, m: m.bit_length() - 1, pre="mask != 0"),
     PrimDef("popcnt64", (U64,), USIZE, "number of set bits of a u64",

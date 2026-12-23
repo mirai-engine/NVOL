@@ -59,6 +59,11 @@ SCALAR = {
     ("rust", "ctz64_lax"): "({0}.trailing_zeros() as usize)",
     ("c", "blsr64"): "({0} & ({0} - 1u))",
     ("rust", "blsr64"): "({0} & {0}.wrapping_sub(1))",
+    # aarch64's bit scans (the NEON bit indexer of kernels/json.py)
+    ("c", "rbit64"): "nvol_rbit64({0})",
+    ("rust", "rbit64"): "{0}.reverse_bits()",
+    ("c", "lzcnt64"): "((size_t)nvol_lzcnt64({0}))",
+    ("rust", "lzcnt64"): "({0}.leading_zeros() as usize)",
     ("c", "last_offset64"): "((size_t)(63u - nvol_clz64({0})))",
     ("rust", "last_offset64"): "((63 - {0}.leading_zeros()) as usize)",
     ("c", "popcnt64"): "((size_t)nvol_popcnt64({0}))",
