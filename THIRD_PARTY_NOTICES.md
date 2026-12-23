@@ -66,6 +66,8 @@ in this repository.
   <https://github.com/Genivia/ugrep>. `harness/ugrep-e2e/ugrep-7.8.5.patch`.
 - **RapidJSON `297637b`** (MIT; © 2015 THL A29 Limited, a Tencent company, and Milo Yip),
   <https://github.com/Tencent/rapidjson>. `harness/rapidjson-e2e/rapidjson-297637b.patch`.
+- **simdjson 5.2.0** (Apache-2.0 or MIT; The simdjson authors),
+  <https://github.com/simdjson/simdjson>. `harness/simdjson-e2e/simdjson-5.2.0.patch`.
 
 ## Development tools
 
@@ -76,9 +78,8 @@ These are used to build, test or measure NVOL. None is distributed with it.
   - NASM, MASM (`ml64`) and GNU as.
 - **ripgrep, ugrep and RapidJSON** are fetched and built by the end-to-end harnesses, with
   their own test suites.
-- **simdjson** (Apache-2.0 or MIT), <https://github.com/simdjson/simdjson>, is not used by
-  NVOL. The RapidJSON harness reads the `jsonexamples` and `tests` of a simdjson checkout that
-  it is given, as a test corpus.
+- **simdjson** too, by its own harness (its test suite is run by hand). The RapidJSON harness also
+  reads the `jsonexamples` and `tests` of a simdjson checkout that it is given, as a test corpus.
 - **perf, valgrind and QEMU**, under WSL, for the measurements and the aarch64 tests.
 
 ## License texts

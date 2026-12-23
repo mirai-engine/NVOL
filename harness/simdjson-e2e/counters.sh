@@ -30,10 +30,11 @@ for impl in ${IMPLS:-haswell westmere}; do
         size=$(wc -c < "$W/corpus/$f.json")
         n=$((MB * 1000000 / size + 1))
         for m in ${MODES:-dom ondemand validate}; do
-            s=$(one stock "$impl" "$m" "$W/corpus/$f.json" "$n" "")
+            k=$n; [ "$m" = validate ] && k=$((n * 16))      # a tenth of a parse: more passes
+            s=$(one stock "$impl" "$m" "$W/corpus/$f.json" "$k" "")
             for b in stock $BUILDS; do
                 case "$impl $b" in "westmere gxx"|"westmere clangxx"|"westmere rust") continue ;; esac
-                if [ "$b" = stock ]; then v=$s; else v=$(one "$b" "$impl" "$m" "$W/corpus/$f.json" "$n" "$path"); fi
+                if [ "$b" = stock ]; then v=$s; else v=$(one "$b" "$impl" "$m" "$W/corpus/$f.json" "$k" "$path"); fi
                 echo "$impl $f $m $b $v $s" | awk '{printf "%-9s %-13s %-9s %-8s %12.0f %12.0f %+7.1f%% %+7.1f%%\n", $1, $2, $3, $4, $5, $6, ($5 / $7 - 1) * 100, ($6 / $8 - 1) * 100}'
             done
         done

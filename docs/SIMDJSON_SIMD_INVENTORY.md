@@ -8,33 +8,19 @@ with bit arithmetic. This is a different model from that of ripgrep, ugrep and r
 
 | Routine (haswell) | What it does | NVOL equivalent |
 |---|---|---|
-| `json_character_block::classify` | masks of whitespace and of `{}[]:,` in the block: one `pshufb` + `cmpeq` per class, with tables built so that each member has its own low nibble (`\| 0x20` merges `[` with `{` and `]` with `}`) | none: the NVOL byteset gives the mask only for the block with candidates and uses two nibble searches |
-| `json_string_scanner` | masks of `\` and `"` in the block | plain `cmpeq`; NVOL does not expose per-block masks |
-| `json_escape_scanner` | which `"` are escaped (bit arithmetic with additions) | scalar, not applicable |
-| `prefix_xor` | string interiors (`pclmulqdq` against all ones) | `prefix_xor64` (AVX2) and `nvol.isa.prefix_xor` (every ISA) |
-| `utf8_lookup4_algorithm` | UTF-8 validation (three nibble lookups and continuation checks) | none (PENDING 1.13) |
+| `json_character_block::classify` | masks of whitespace and of `{}[]:,` in the block: one `pshufb` + `cmpeq` per class, with tables built so that each member has its own low nibble (`\| 0x20` merges `[` with `{` and `]` with `}`) | inside `nvol_json_index_raw`, the same two lookups per vector |
+| `json_string_scanner` | masks of `\` and `"` in the block | inside `nvol_json_index_raw` |
+| `json_escape_scanner` | which `"` are escaped (bit arithmetic with additions) | inside `nvol_json_index_raw`, with the shortcut for blocks without a backslash |
+| `prefix_xor` | string interiors (`pclmulqdq` against all ones) | `prefix_xor64` (AVX2, and SSE4.2 with PCLMULQDQ) and `nvol.isa.prefix_xor` (every ISA) |
+| `utf8_lookup4_algorithm` | UTF-8 validation (three nibble lookups and continuation checks) | `nvol_utf8_valid`, and the same check inside `nvol_json_index_raw` |
 | `json_minifier` | `classify` + compact the block | none |
 | `backslash_and_quote::copy_and_find` (stage 2) | copies 32 bytes and gives the masks of `\` and `"` | `nvol_json_copy_and_find` (AVX2, SSE2, NEON) |
 | `parse_eight_digits_unrolled` | 8 ASCII digits to integer (`maddubs`, `madd`, `packus`) | `nvol_parse_eight_digits` (SSE4.1 and SWAR), `nvol_is_eight_digits` |
-| `is_ascii` | OR of the 64 bytes and `movemask` | none |
+| `is_ascii` | OR of the 64 bytes and `movemask` | inside the UTF-8 check |
 
-Conclusion: no simdjson routine can be replaced today with a call to NVOL. To do
-that, NVOL needs a new kernel family, from fixed block to mask, instead of searching
-up to the first hit:
-
-1. **Membership mask of a 64-byte block**, choosing the technique according to the set: a
-   single `pshufb` + `cmpeq` when each member has a distinct low nibble (or one can be obtained
-   with a fixed OR, as simdjson does); otherwise, Muła's nibble search that NVOL already has.
-   The single-`pshufb` search already exists in NVOL for "first byte" (the
-   *unique-nibble* sets of `byteset`, such as the 4 JSON whitespace bytes); the variant that
-   returns the block mask is missing.
-2. **Multi-byte equality masks per block** (`\` and `"`).
-3. **`prefix_xor`** with carry-less multiplication and its scalar alternative (done in
-   PENDING 34).
-4. **UTF-8 validation** (PENDING 1.13), which ugrep also lacks.
-5. **8 digits to integer**.
-
-With 1 to 3, simdjson's stage 1 (which does most of the SIMD work) would sit on NVOL.
+Since 2026-12-23 everything on the parser's path has its NVOL kernel, and simdjson runs on them
+with the same results ([report](benchmarks/2026-12-23-simdjson-wsl.md),
+[`harness/simdjson-e2e`](../harness/simdjson-e2e)). Out: the minifier, and icelake (AVX-512).
 
 ## What the generic code needs from each architecture
 
