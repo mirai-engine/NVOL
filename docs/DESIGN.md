@@ -276,7 +276,7 @@ functions with thousands of short-lived 64-bit values, and the cost became the w
 | `nvol_xts_decrypt_ct`, one ABI, under cProfile | 154 s (147 s in `clash`, 72.7 million `_overlap` calls) | 8.7 s |
 | `nvol gen` of every backend | about 27 min | 487 s |
 | `python -m nvol check` (the asm constant-time check compiles each ct function per ABI) | 981 s (VPS) | 214 s |
-| the full verify on the VPS, `check` and `pytest` | 981 s and 4582 s | 321 s and 1762 s (whole run 3 h 22 min, `overall: OK`; 6230 s of it is `asm-a64` under QEMU, the next target of PENDING 54) |
+| the full verify on the VPS, `check` and `pytest` | 981 s and 4582 s | 321 s and 1762 s (whole run 3 h 22 min, `overall: OK`; 6230 s of it was `asm-a64` under QEMU; 59 min since 2026-12-23, PENDING 54) |
 
 **How to tell whether a copy has it.** `clash` in `nvol/asm/regalloc.py` is a list
 comprehension over `held.get(p, ())` calling `_overlap` for each value. Or: profile

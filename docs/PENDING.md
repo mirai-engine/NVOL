@@ -72,8 +72,8 @@ section below.
 2. ~~**PR 1, phase O**~~ (f32 and i16 lanes, the batched FFT, the 13 x 13 correlation, an Odin
    package that builds next to `core:crypto`): **fixed and joined 2026-12-23**
    ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9.
-3. **The verify by family** (item 54): the parts left, and the full run back to about an hour
-   (12138 s with phase C alone, 6230 s of them `asm-a64`; 6657 s with phase O).
+3. ~~**The verify by family**~~ (item 54): **closed 2026-12-23**. The full run on the VPS takes
+   3558 s (12138 before).
 4. **Phase 6's rest:** 37b's open items, then 38. Its five branches (one chain, whose tip is
    `feat/json-stage1-sse`) are merged with the maintainer's approval of 2026-12-23.
 5. **Phases 7 and 8** (items 39-45).
@@ -1478,24 +1478,35 @@ same with and without it.
     unique identifier.
     It goes with item 52.
 
-### The verify by algorithm family (a rule since 2026-12-21, partly met)
+### The verify by algorithm family (a rule since 2026-12-21, closed 2026-12-23)
 
 54. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Tests and benchmarks go by algorithm
     family"):
     - ~~(a)~~ **done 2026-12-21** (`a705ca0`): `bash harness/verify.sh --family <name>`, with a
       family-to-kernels table; `python -m nvol check --kernels`;
-    - (b) open: the Rust, Odin and C++ harnesses and the `ct` drivers (valgrind) still run
-      every kernel under `--family`;
-    - (c) open: one benchmark per family in every language (`harness/parity`,
-      `harness/crypto-e2e`), side by side;
-    - (d) open: the whole suite back to about an hour. The full run of `a705ca0` on the VPS, one
-      step after another, took 12138 s: `asm-a64` 6230 (QEMU), `pytest` 1762, `c-clang` 1719,
-      `asm-sysv` 1147, `ct` 483, `check` 321, the other six 476. So `asm-a64` comes first. Then the
-      asm of the constant-time functions cached by a hash of their IR (red check: a changed IR
-      must miss the cache), and the steps spread between the VPS and WSL/Windows;
-    - (d2) open: two runs of `verify.sh` started in the same second share one log directory, and
-      each one's summary counts the other's steps (seen 2026-12-23: a run of `asm-a64` alone, ok,
-      printed the other run's `FAILED: odin odin-a64`). The directory's name needs the process id;
+    - ~~(b)~~ **done 2026-12-23**: the Rust, Odin, C++ and `ct` harnesses run the family's cases
+      only (`NVOL_CASES`);
+    - ~~(c)~~ **done 2026-12-23**: `bash harness/bench-family.sh <name>`, every language side by
+      side;
+    - ~~(d)~~ **done 2026-12-23** (`85f158a`), the whole suite on the VPS, one step after another:
+
+      | Step | `a705ca0` | `85f158a` |
+      |---|---|---|
+      | `check` | 321 s | 81 s |
+      | `pytest` | 1762 s | 774 s |
+      | `c-clang` | 1719 s | 580 s |
+      | `asm-sysv` | 1147 s | 359 s |
+      | `asm-a64` | 6230 s | 1087 s |
+      | `ct` | 483 s | 187 s |
+      | all of them, with the other six | 12138 s | 3558 s |
+
+      No test was dropped. The causes: the machine code of an ABI was computed again for each
+      syntax, in each worker and by five test files (now once, `lower_library` and
+      `tests/gencache.py`); the allocator walked every fixed range for each value (now bisected);
+      the interpreter and the oracles ran under QEMU (now only the aarch64 code does); `check` and
+      `ct` ran one job at a time. Left, if it grows again: the oracles that the emulated suites
+      still compute under QEMU, most of `asm-a64`'s 1087 s;
+    - ~~(d2)~~ **done 2026-12-23**: a log directory per run (its name ends in the process id);
     - (e) settled: `--changed` stays the mode for bulk work spread over several real machines
       (each one a share of the steps); `--family` is the mode for one machine.
 

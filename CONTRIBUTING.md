@@ -122,7 +122,7 @@ alone is not enough.
   - A change to shared code (the IR, a primitive, a backend, the assembler, the harness) can
     reach every family, so it runs the whole suite: once before the merge to `main`, not for
     each commit.
-  - The verify's own target is about an hour for the whole suite (PENDING 54).
+  - The verify's own target is about an hour for the whole suite (59 min on 2026-12-23).
   - The family verify is for work on one machine. `--changed` (the steps the changed files
     reach) stays as it is: it suits bulk work spread over several real machines, each running
     its share of the steps.
