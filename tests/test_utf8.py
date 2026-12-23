@@ -9,7 +9,7 @@ from nvol import oracle
 from nvol.__main__ import utf8_cases
 from conftest import paths
 
-PATHS = paths({"no-avx2": 0, "avx2": 1})
+PATHS = paths({"ssse3": 0, "avx2": 1, "scalar": 3})
 
 
 @pytest.fixture(params=list(PATHS))

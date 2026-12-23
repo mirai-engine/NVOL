@@ -121,3 +121,13 @@ def test_every_family_has_a_benchmark():
     with open(os.path.join(ROOT, "harness/bench-family.sh"), encoding="utf-8") as fh:
         known = set(re.findall(r"(?m)^    (\w+)\) ", fh.read()))
     assert known == set(ALL), known ^ set(ALL)
+
+
+def test_every_native_suite_runs_on_aarch64():
+    """harness/asm/run-a64.sh names its test files: every one whose tests take the `native`
+    fixture must be there (the FFT's and the correlation's were not, until 2026-12-23)."""
+    with open(os.path.join(ROOT, "harness/asm/run-a64.sh"), encoding="utf-8") as fh:
+        listed = set(re.findall(r"tests/(test_\w+)\.py", fh.read()))
+    native = {p.stem for p in (ROOT / "tests").glob("test_*.py")
+              if re.search(r"(?m)^def \w+\([^)]*\bnative\b", p.read_text(encoding="utf-8"))}
+    assert native and native <= listed, sorted(native - listed)
