@@ -1446,6 +1446,10 @@ objection. What it lacked, **all done 2026-12-23** when it was joined with phase
   Each has its feature now. `tests/odin_prims.py` also learned the PR's primitives, with operands
   within their contracts (its cases held two vectors; `a * b + c` reads three).
 
+- ~~O-f~~: Rust's and C++'s harnesses had no case for the FFT and the correlation, so in those two
+  languages they were compiled and never run. Both compare a signature of their outputs with the
+  scalar oracles' (`tests/test_transform_signatures.py`), on every path.
+
 Checked and dropped: the PR fences the whole C file with `#pragma GCC optimize
 ("fp-contract=off")`. With GCC 13.2 `-O2` on x86-64, all 254 functions of its package came out the
 same with and without it.
@@ -1510,6 +1514,11 @@ same with and without it.
     (e) the AES fallback's round keys turned into bit planes once per call (-28 %);
     (f) BLAKE3's AVX2 `hash_many` with fewer stack references (-11 to -23 %);
     (g) AES-128-GCM's stitched step (-8 to -12 %);
+    (g2) not cryptography, found by `bench-family.sh` on 2026-12-23: NVOL's own assembly of
+    `conv13_q15` takes 40 % more cycles than every compiled language (AVX2, at every size; 27 %
+    on SSE2), with 18 % more instructions; and Rust's and Odin's f32 FFT of 1024 points takes
+    24 % more cycles than the asm with 5 % fewer instructions (not at 256 or less: the data's
+    placement is the first suspect);
     (h) causes not found yet: AEGIS-256 (-4 %), Odin's AES-CTR from 16 KiB (-4 to -7 %), and the
     asm's other rows.
 

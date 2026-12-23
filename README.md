@@ -30,6 +30,8 @@ fails:
 ```sh
 bash harness/verify.sh                       # SKIP="rust-a64 odin-a64" to skip steps on request
 bash harness/verify.sh --changed             # only the steps the uncommitted changes reach
+bash harness/verify.sh --family aes          # every step, narrowed to one algorithm family
+bash harness/bench-family.sh aes             # that family's benchmark in every language (Linux or WSL, idle machine)
 ```
 
 ```sh

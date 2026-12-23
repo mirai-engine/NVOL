@@ -117,7 +117,8 @@ alone is not enough.
   verify closes the item. Its benchmark is likewise one run of the family in every language,
   side by side, on an idle machine. The reasons: the result answers one question, the run
   is short enough to repeat, and a comparison between languages is made under the same
-  conditions.
+  conditions. The two commands are `harness/verify.sh --family <name>` and
+  `harness/bench-family.sh <name>`.
   - A change to shared code (the IR, a primitive, a backend, the assembler, the harness) can
     reach every family, so it runs the whole suite: once before the merge to `main`, not for
     each commit.
