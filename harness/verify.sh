@@ -269,7 +269,8 @@ SELECTED=" $SELECTED "
 
 # verify-3: each run's logs stay in harness/logs/<date>-<commit>/ (untracked; the last 30 runs)
 LOG_ROOT=${NVOL_LOGS:-$ROOT/harness/logs}
-LOG="$LOG_ROOT/$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo norev)"
+# the process id: two runs started in the same second must not share a directory
+LOG="$LOG_ROOT/$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo norev)-$$"
 mkdir -p "$LOG" || { echo "cannot create $LOG"; exit 2; }
 ls -1dt "$LOG_ROOT"/*/ 2>/dev/null | tail -n +31 | while read -r d; do rm -rf "$d"; done
 say() { echo "$*"; echo "$*" >> "$LOG/verify.out"; }
