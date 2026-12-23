@@ -61,21 +61,19 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-22)
+### Pending at a glance (regenerated 2026-12-23)
 
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
-
-**Up to the stop (line 9):**
 
 1. ~~**Phase C, cryptography**~~: **closed 2026-12-23**. Measured in every language against
    libsodium, intel-ipsec-mb, BLAKE3 and BLAKE2
    ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the gaps left are item 55.
 2. ~~**PR 1, phase O**~~ (f32 and i16 lanes, the batched FFT, the 13 x 13 correlation, an Odin
    package that builds next to `core:crypto`): **fixed and joined 2026-12-23**
-   ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9's.
+   ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9.
 3. **The verify by family** (item 54): the parts left, and the full run back to about an hour
-   (12138 s today, 6230 s of them `asm-a64`).
+   (12138 s with phase C alone, 6230 s of them `asm-a64`; 6657 s with phase O).
 4. **Phase 6's rest:** 37b's open items, then 38. It starts with the maintainer's merge of five
    branches: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
    `feat/json-stage2-strings`, `feat/utf8-validation`.
@@ -83,18 +81,16 @@ section below.
 6. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
 7. **Phase 9** (items 46-51).
 8. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository).
-9. **Stop.** The maintainer takes SIMD algorithms from parallel projects into NVOL. Phase O's
-   open kernels (O5-O13, on PR 1's branch) are of this kind.
-
-**After the stop:**
-
+9. **Phase O's open kernels** (O5-O13). The design of the audio and fluid ones (O9-O13) is the
+   maintainer's to approve before they are written.
 10. The rest of grepper; its asks of NVOL are G2, G3, G4 and G6 below.
-11. Every variant of each algorithm, and their names and headers (items 52 and 53); the crypto
-    gaps (item 55).
+11. Every variant of each algorithm, and their names and headers (items 52 and 53).
 12. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
     kept in the maintainer's notes, not in this repository, apart from the cryptography
     references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
-13. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+13. **Back to what is still under its reference**, after every objective: cryptography's gaps
+    (item 55) and any other kernel left slower than its bar.
+14. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
     cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
     the vectorised ChaCha20, and the rest), in the docs next to each kernel.
 
@@ -1492,6 +1488,9 @@ same with and without it.
       `asm-sysv` 1147, `ct` 483, `check` 321, the other six 476. So `asm-a64` comes first. Then the
       asm of the constant-time functions cached by a hash of their IR (red check: a changed IR
       must miss the cache), and the steps spread between the VPS and WSL/Windows;
+    - (d2) open: two runs of `verify.sh` started in the same second share one log directory, and
+      each one's summary counts the other's steps (seen 2026-12-23: a run of `asm-a64` alone, ok,
+      printed the other run's `FAILED: odin odin-a64`). The directory's name needs the process id;
     - (e) settled: `--changed` stays the mode for bulk work spread over several real machines
       (each one a share of the steps); `--family` is the mode for one machine.
 
