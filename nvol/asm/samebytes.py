@@ -203,12 +203,14 @@ def _tool(syntax):
     return {"nasm": shutil.which("nasm"), "gas": shutil.which("as"), "masm": find_ml64()}[syntax]
 
 
-def build(abi: str, work: str, mod=None) -> dict:
-    """{syntax: object path}: the generator's output for one ABI in every syntax this machine has."""
-    from . import SYNTAX_ABIS, SYNTAX_EXT, fmt_of, library
+def build(abi: str, work: str, mod=None, lowered: tuple = None) -> dict:
+    """{syntax: object path}: the generator's output for one ABI in every syntax this machine
+    has. lowered: nvol.asm.lower_library's result for this module and ABI, when known."""
+    from . import SYNTAX_ABIS, SYNTAX_EXT, fmt_of, library, lower_library
     if mod is None:
         from ..kernels import build_modules
         mod = build_modules()["x86_64"]
+    lowered = lowered or lower_library(mod, abi)
     objs = {}
     for syntax, abis in SYNTAX_ABIS.items():
         tool = _tool(syntax) if abi in abis else None
@@ -217,7 +219,7 @@ def build(abi: str, work: str, mod=None) -> dict:
         src = os.path.join(work, f"lib_{syntax}{SYNTAX_EXT[syntax]}")
         obj = os.path.join(work, f"lib_{syntax}.o")
         with open(src, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(library(mod, abi, syntax))
+            fh.write(library(mod, abi, syntax, lowered=lowered))
         cmd = {"nasm": [tool, "-f", fmt_of(abi), src, "-o", obj],
                "gas": [tool, "--64", "-o", obj, src],
                "masm": [tool, "-nologo", "-c", f"-Fo{obj}", src]}[syntax]
@@ -226,19 +228,19 @@ def build(abi: str, work: str, mod=None) -> dict:
     return objs
 
 
-def check_lengths(mod, abi: str, gas_funcs: dict) -> list:
+def check_lengths(mod, abi: str, gas_funcs: dict, lowered: tuple = None) -> list:
     """Every instruction where encode.length (jump sizes from encode.relax) differs from what GNU
     as assembled: [(function, instruction, predicted, actual)]."""
-    from . import compile_function, encode, resolver
-    from .lower import Pool
-    bad, pool = [], Pool()
+    from . import encode, lower_library, resolver
+    bad = []
+    code_of = {name: code for name, code, _ in (lowered or lower_library(mod, abi))[0]}
     for f in mod.functions:
         if f.ifunc:
             if len(f.ifunc) == 1 and f.ifunc[0][0] is None:
                 continue
             name, code = f.name + "_resolve", resolver(f, abi)
         else:
-            name, code = f.name, compile_function(f, abi, pool, mod)
+            name, code = f.name, code_of[f.name]
         mir = [i for i in code if i.op not in ("label", "endprolog")]
         got, k = gas_funcs[name], 0
         for ins in mir:

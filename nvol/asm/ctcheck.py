@@ -314,12 +314,17 @@ def check_function(f: ir.Function, abi_name: str, mod: ir.Module = None, code: l
     return _Check(f, abi_name, mod).run(code)
 
 
-def check_module(mod: ir.Module) -> list:
-    """Every ct function of mod, for every ABI of its architecture."""
-    abis = ("aapcs64",) if getattr(mod, "arch", "x86_64") == "aarch64" else ("sysv", "win64")
+def abis_of(mod: ir.Module) -> tuple:
+    return ("aapcs64",) if getattr(mod, "arch", "x86_64") == "aarch64" else ("sysv", "win64")
+
+
+def check_module(mod: ir.Module, abis: tuple = None, lowered: dict = None) -> list:
+    """Every ct function of mod, for every ABI of its architecture (or those in `abis`).
+    lowered: {ABI: nvol.asm.lower_library's result}, for the ABIs whose code is known."""
     out = []
-    for f in mod.functions:
-        if f.ct and not f.ifunc:       # a dispatcher has no code of its own (the IR check checks it)
-            for a in abis:
-                out += check_function(f, a, mod)
+    for a in abis or abis_of(mod):
+        code = {n: c for n, c, _ in lowered[a][0]} if lowered and a in lowered else {}
+        for f in mod.functions:
+            if f.ct and not f.ifunc:   # a dispatcher has no code of its own (the IR check checks it)
+                out += check_function(f, a, mod, code.get(f.name))
     return out

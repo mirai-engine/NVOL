@@ -342,7 +342,7 @@ def check_byteset(mod, cases: int, seed: int) -> int:
     return 1 if bad else 0
 
 
-def check(mod, cases: int, seed: int) -> int:
+def check_search(mod, cases: int, seed: int) -> int:
     rng = random.Random(seed)
     lens = [0, 1, 2, 7, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 300, 1100]
     alphabets = [b"ab", bytes(range(256)), b"abc\n", b"\x7f\x80a"]
@@ -364,26 +364,69 @@ def check(mod, cases: int, seed: int) -> int:
                     bad += 1
                     print(f"MISMATCH {name} len={L} align={base % 64} needles={needles} got={got} want={exp}")
     print(f"[{getattr(mod, 'arch', 'x86_64')}] interpreter vs oracle: {total - bad}/{total} ok")
-    rc = check_memmem(mod, cases * 8, seed) if any(k == "memmem" for k, _, _ in mod.api) else 0
-    rc |= check_teddy(mod, cases * 4, seed) if any(k == "teddy" for k, _, _ in mod.api) else 0
-    rc |= check_byteset(mod, cases * 4, seed) if any(f.name == "nvol_find_byteset_raw" for f in mod.functions) else 0
-    rc |= check_ct(mod)
-    return 1 if bad or rc else 0
+    return 1 if bad else 0
 
 
-def check_ct(mod) -> int:
-    """Constant time (docs/CRYPTO_API.md): the IR, then NVOL's machine code, of every ct function."""
+def check_ct(mod, layer: str, abis: tuple = None, lowered: dict = None) -> int:
+    """Constant time (docs/CRYPTO_API.md) of every ct function: its IR, or NVOL's machine code."""
     from . import ctcheck
     from .asm import ctcheck as asm_ctcheck
     arch = getattr(mod, "arch", "x86_64")
-    cts = [f for f in mod.functions if f.ct]
+    errors = ctcheck.check_module(mod) if layer == "IR" else asm_ctcheck.check_module(mod, abis, lowered)
+    for e in errors:
+        print(f"CONSTANT TIME [{arch}] {layer}: {e}")
+    where = f"asm {' '.join(abis)}" if abis else layer
+    print(f"[{arch}] constant time, {where}: {sum(1 for f in mod.functions if f.ct)} ct functions, "
+          f"{len(errors)} violations")
+    return 1 if errors else 0
+
+
+def check_parts(mod, cases: int, seed: int, lowered: dict = None) -> list:
+    """What `check` does to one module: [(name, function)], each independent of the others."""
+    from .asm.ctcheck import abis_of
+    kinds, names = {k for k, _, _ in mod.api}, {f.name for f in mod.functions}
+    parts = [("search", lambda: check_search(mod, cases, seed))]
+    if "memmem" in kinds:
+        parts.append(("memmem", lambda: check_memmem(mod, cases * 8, seed)))
+    if "teddy" in kinds:
+        parts.append(("teddy", lambda: check_teddy(mod, cases * 4, seed)))
+    if "nvol_find_byteset_raw" in names:
+        parts.append(("byteset", lambda: check_byteset(mod, cases * 4, seed)))
+    parts.append(("ct IR", lambda: check_ct(mod, "IR")))
+    parts += [(f"ct {a}", lambda a=a: check_ct(mod, "asm", (a,), lowered)) for a in abis_of(mod)]
+    return parts
+
+
+def check(mod, cases: int, seed: int, lowered: dict = None) -> int:
+    return max([part() for _, part in check_parts(mod, cases, seed, lowered)])
+
+
+def _check_part(job: tuple) -> tuple:
+    """One part in a worker process: (exit code, what it printed)."""
+    import contextlib
+    import io
+    from .kernels import build_modules
+    arch, name, kernels, cases, seed = job
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = dict(check_parts(build_modules(kernels)[arch], cases, seed))[name]()
+    return rc, out.getvalue()
+
+
+def check_all(kernels: list, cases: int, seed: int) -> int:
+    """Every part of every module, one process per CPU, printed in the sequential order. An
+    exception in a part (undefined behaviour in the interpreter) ends the command with it."""
+    from concurrent.futures import ProcessPoolExecutor
+    from .kernels import build_modules
+    from nvol.__main__ import _check_part as part    # by its name: `-m` calls this module __main__
+    mods = build_modules(kernels)
+    jobs = [(arch, name, kernels, cases, seed) for arch, m in mods.items()
+            for name, _ in check_parts(m, cases, seed)]
     rc = 0
-    for layer, check in (("IR", ctcheck.check_module), ("asm", asm_ctcheck.check_module)):
-        errors = check(mod)
-        for e in errors:
-            print(f"CONSTANT TIME [{arch}] {layer}: {e}")
-        print(f"[{arch}] constant time, {layer}: {len(cts)} ct functions, {len(errors)} violations")
-        rc |= 1 if errors else 0
+    with ProcessPoolExecutor(max_workers=os.cpu_count()) as pool:
+        for r, text in pool.map(part, jobs):
+            print(text, end="", flush=True)
+            rc |= r
     return rc
 
 
@@ -416,8 +459,7 @@ def main(argv=None) -> int:
             print(f"  {p.name:13} {p.doc}")
         return 0
     if a.cmd == "check":
-        from .kernels import build_modules
-        return max(check(m, a.cases, a.seed) for m in build_modules(a.kernels.split(",")).values())
+        return check_all(a.kernels.split(","), a.cases, a.seed)
     from .kernels import build_modules
     if a.arch == "all":
         if a.isa:
