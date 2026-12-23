@@ -523,6 +523,25 @@ class X86Lower(Lower):
             d = self.new()
             self.emit("tzcnt", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
             return d
+        if n == "lzcnt64":                  # bsr leaves its destination undefined on 0: 63 - (-1)
+            a = self.gen(e.args[0])
+            k = self.const(127)             # 127 ^ 63 = 64
+            d = self.new()
+            self.emit("bsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            self.emit("cmovz", [Reg(d, 64), Reg(k, 64)], defs=[d], uses=[d, k])
+            self.emit("xor", [Reg(d, 64), Imm(63)], defs=[d], uses=[d])
+            return d
+        if n == "rbit64":                   # no x86-64 instruction: swap bits, pairs, nibbles; bswap
+            d = self.copy(self.gen(e.args[0]))
+            for sh, m in ((1, 0x5555555555555555), (2, 0x3333333333333333), (4, 0x0F0F0F0F0F0F0F0F)):
+                k, t = self.const(m), self.copy(d)
+                self.emit("shr", [Reg(t, 64), Imm(sh)], defs=[t], uses=[t])
+                self.emit("and", [Reg(t, 64), Reg(k, 64)], defs=[t], uses=[t, k])
+                self.emit("and", [Reg(d, 64), Reg(k, 64)], defs=[d], uses=[d, k])
+                self.emit("shl", [Reg(d, 64), Imm(sh)], defs=[d], uses=[d])
+                self.emit("or", [Reg(d, 64), Reg(t, 64)], defs=[d], uses=[d, t])
+            self.emit("bswap", [Reg(d, 64)], defs=[d], uses=[d])
+            return d
         if n == "blsr64":                   # without BMI1, lea + and (GCC's form)
             return self.clear_lowest(self.gen(e.args[0]))
         if n == "tzcnt64":                  # bsf leaves its destination undefined on 0: cmovz 64

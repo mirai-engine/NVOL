@@ -326,7 +326,7 @@ class A64Lower(Lower):
             a = self.gen(e.a)
             n = e.b
             if isinstance(n, ir.Bin) and n.op == "and" and isinstance(n.b, ir.Const) \
-                    and _const_value(n.b) == ow - 1:
+                    and _const_value(n.b) == ow - 1 and not isinstance(n.a, ir.Const):
                 n = n.a                     # lsl and lsr take the count modulo the width
             b = Imm(_const_value(n)) if isinstance(n, ir.Const) else Reg(self.gen(n), ow)
             d = self.op3("lsl" if op == "shl" else "lsr", a, b, w=ow)
