@@ -244,6 +244,76 @@ def _freq(code) -> list:
     return out
 
 
+class _Bank:
+    """One physical register during a scan: its fixed ranges, and the intervals placed in it.
+
+    `fixed` is sorted and disjoint (`_fixed` closes a range before it opens the next one);
+    `entry` holds the ranges that start before the code (a register read but never written
+    here: an argument), which overlap each other. `occ` is the occupied segments
+    [(start, end, interval)], sorted, disjoint too: an interval is placed only where nothing
+    clashes, and a spill takes out every clashing one first. So what overlaps (x, y) is a
+    contiguous run ending at the last range that starts by y, found by bisection. Comparing
+    with every interval held made the allocation quadratic (150 s for the constant-time XTS
+    decryption), and with every fixed range, a third of what was left."""
+    __slots__ = ("p", "fixed", "entry", "held", "occ")
+
+    def __init__(self, p, busy):
+        self.p = p
+        self.fixed = [r for r in busy if r[0] >= 0]
+        self.entry = [r for r in busy if r[0] < 0]
+        self.held, self.occ = [], []
+
+    def fixed_over(self, a, b) -> bool:
+        """A fixed range overlaps (a, b)."""
+        j = bisect_right(self.fixed, (b, _INF)) - 1
+        return j >= 0 and self.fixed[j][1] >= a or any(x <= b and y >= a for x, y in self.entry)
+
+    def fixed_hits(self, sv):
+        """The fixed ranges that overlap a segment of sv (one may come twice)."""
+        fixed = self.fixed
+        if fixed:
+            for x, y in sv:
+                j = bisect_right(fixed, (y, _INF)) - 1
+                while j >= 0 and fixed[j][1] >= x:
+                    yield fixed[j]
+                    j -= 1
+        for r in self.entry:
+            if _overlap(sv, [r]):
+                yield r
+
+    def taken(self, sv) -> bool:
+        """An interval in the register has a segment overlapping one of sv's."""
+        occ = self.occ
+        if occ:
+            for x, y in sv:
+                j = bisect_right(occ, (y, _INF)) - 1
+                if j >= 0 and occ[j][1] >= x:
+                    return True
+        return False
+
+    def clash(self, sv) -> list:
+        """Those intervals, in assignment order."""
+        occ, ws = self.occ, set()
+        for x, y in sv:
+            j = bisect_right(occ, (y, _INF)) - 1
+            while j >= 0 and occ[j][1] >= x:
+                ws.add(occ[j][2])
+                j -= 1
+        return [w for w in self.held if w in ws] if ws else []
+
+    def hold(self, v, sv):
+        self.held.append(v)
+        for x, y in sv:
+            insort(self.occ, (x, y, v))
+
+    def release(self, w):
+        self.held.remove(w)
+        self.occ = [t for t in self.occ if t[2] is not w]
+
+
+_INF = float("inf")
+
+
 def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
     ranges, succ = _blocks(code)
     live_in, live_out = _liveness(code, ranges, succ)
@@ -252,7 +322,9 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
     hints = _hints(code, None, T)
     order = {"g": [PHYS[r] for r in abi.gpr_order], "v": [PHYS[r] for r in abi.vec_order]}
     for c in order:            # the scratch registers spill code needs, held back
-        order[c] = [p for p in order[c] if p.name not in T.SCRATCH[c][:reserve.get(c, 0)]]
+        order[c] = [_Bank(p, busy.get(p, ())) for p in order[c]
+                    if p.name not in T.SCRATCH[c][:reserve.get(c, 0)]]
+    bank = {q.p: q for c in order for q in order[c]}
 
     # a fixed range inside one block conflicts with v only where v is live: read later in the
     # block or live out of it, and already written (`mov rax, x; jmp .Lret` at a return site
@@ -287,10 +359,6 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
                 return True
         return False
 
-    def fixed_ok(p, a, b, v=None):
-        return all(b < x or y < a or (v is not None and dead(v, x, y))
-                   for x, y in busy.get(p, ()))
-
     freq = _freq(code)
     weight = {}
     for i, ins in enumerate(code):
@@ -303,103 +371,67 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
     def density(v):
         return weight.get(v, 0.0) / max(span.get(v, 1), 1)
 
-    def fixed_fits(p, v):
-        """No fixed range of p where v is live."""
-        sv = segs[v]
-        return all(not _overlap(sv, [(x, y)]) or dead(v, x, y) for x, y in busy.get(p, ()))
+    def fixed_fits(q, v):
+        """No fixed range of the register where v is live."""
+        return all(dead(v, x, y) for x, y in q.fixed_hits(segs[v]))
 
-    held = {}                       # register -> the intervals in it, in assignment order
-    # register -> its occupied segments [(start, end, interval)], sorted. The intervals held in
-    # one register never overlap (one is placed only where nothing clashes, and a spill takes
-    # out every clashing one first), so the segments are disjoint and the ones overlapping
-    # (x, y) are a contiguous run: found by bisection instead of comparing v with every
-    # interval held (that made the allocation quadratic: 150 s for the constant-time XTS
-    # decryption, almost all of it in _overlap)
-    occ = {}
     assign, spilled = {}, set()
-
-    def hits(p, sv):
-        """The intervals in p with a segment overlapping one of sv's."""
-        o = occ.get(p)
-        out = set()
-        if not o:
-            return out
-        for x, y in sv:
-            j = bisect_right(o, (y, float("inf"))) - 1
-            while j >= 0 and o[j][1] >= x:
-                out.add(o[j][2])
-                j -= 1
-        return out
-
-    def clash(p, v):
-        ws = hits(p, segs[v])
-        return [w for w in held.get(p, ()) if w in ws] if ws else []
-
-    def hold(p, v):
-        held.setdefault(p, []).append(v)
-        o = occ.setdefault(p, [])
-        for x, y in segs[v]:
-            insort(o, (x, y, v))
-
-    def release(p, w):
-        held[p].remove(w)
-        occ[p] = [t for t in occ[p] if t[2] is not w]
 
     def pick(v, free):
         for h in hints.get(v, ()):
             hp = h if isinstance(h, Phys) else assign.get(h)
-            if hp in free:
-                return hp
+            if hp is not None and bank.get(hp) in free:
+                return bank[hp]
         return free[0]
 
     for v in sorted(iv, key=lambda r: (iv[r][0], iv[r][1])):
         if v in late:
             continue
         a, b = iv[v]
-        regs = [p for p in order[v.cls] if fixed_fits(p, v)]
-        free = [p for p in regs if not clash(p, v)]
-        # a register the code names inside v's interval (where v is dead) last: rax at the
-        # return sites is better left to the values returned
-        free.sort(key=lambda p: not fixed_ok(p, a, b))
+        sv = segs[v]
+        regs = [q for q in order[v.cls] if fixed_fits(q, v)]
+        free = [q for q in regs if not q.taken(sv)]
         if free:
-            r = pick(v, free)
-            assign[v] = r
-            hold(r, v)
+            # a register the code names inside v's interval (where v is dead) last: rax at the
+            # return sites is better left to the values returned
+            free.sort(key=lambda q: q.fixed_over(a, b))
+            q = pick(v, free)
+            assign[v] = q.p
+            q.hold(v, sv)
             continue
         # spill the cheapest: v, or the intervals clashing with v in the register where they
         # cost least (the static frequency of their reads and writes, `_freq`; the loop depth
         # alone kept Teddy's verification loops in registers and spilled the scan pointer)
         best = None
-        for p in regs:
-            ws = clash(p, v)
+        for q in regs:
+            ws = q.clash(sv)
             cost = sum(density(w) for w in ws)
             if best is None or cost < best[0]:
-                best = (cost, p, ws)
+                best = (cost, q, ws)
         if best is not None and best[0] < density(v):
-            cost, p, ws = best
+            cost, q, ws = best
             for w in ws:
                 del assign[w]
                 spilled.add(w)
-                release(p, w)
-            assign[v] = p
-            hold(p, v)
+                q.release(w)
+            assign[v] = q.p
+            q.hold(v, sv)
             continue
         spilled.add(v)
     # split copies last, and only into a register free wherever they live: they never take
     # one from an interval the first pass placed
     for v in sorted((r for r in iv if r in late), key=lambda r: iv[r]):
-        free = [p for p in order[v.cls] if fixed_fits(p, v) and not clash(p, v)]
+        free = [q for q in order[v.cls] if fixed_fits(q, v) and not q.taken(segs[v])]
         if not free:
             spilled.add(v)
             continue
-        r = pick(v, free)
-        assign[v] = r
-        hold(r, v)
+        q = pick(v, free)
+        assign[v] = q.p
+        q.hold(v, segs[v])
 
     def free(cls, a, b):
-        return [p for p in order[cls] if fixed_ok(p, a, b) and not hits(p, [(a, b)])]
+        return [q.p for q in order[cls] if not q.fixed_over(a, b) and not q.taken([(a, b)])]
     return assign, spilled, free
-
 
 
 def _need(code, spilled, T) -> dict:
