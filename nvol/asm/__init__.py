@@ -85,10 +85,9 @@ def resolver(f: ir.Function, abi_name: str) -> list:
     return encode.relax(code)
 
 
-def library(mod: ir.Module, abi_name: str, syntax: str = "nasm", export_all: bool = False) -> str:
-    """The whole module as one assembly file. export_all: every function a dynamic symbol
-    (tests call the kernels one by one), not only the public ones."""
-    assert abi_name in SYNTAX_ABIS[syntax], (syntax, abi_name)
+def lower_library(mod: ir.Module, abi_name: str) -> tuple:
+    """The whole module's machine code for one ABI: what every syntax prints, and 98 % of the
+    time `library` takes. Computed once and passed to each `library` call of that ABI."""
     pool = Pool()
     funcs, ptrs = [], {}
     for f in mod.functions:
@@ -102,7 +101,17 @@ def library(mod: ir.Module, abi_name: str, syntax: str = "nasm", export_all: boo
             funcs.append((res, resolver(f, abi_name), False))
         else:
             funcs.append((f.name, compile_function(f, abi_name, pool, mod), f.public))
-    return printer(syntax, abi_name).module(funcs, fmt_of(abi_name), pool.consts, mod.tables,
+    return funcs, pool.consts, ptrs
+
+
+def library(mod: ir.Module, abi_name: str, syntax: str = "nasm", export_all: bool = False,
+            lowered: tuple = None) -> str:
+    """The whole module as one assembly file. export_all: every function a dynamic symbol
+    (tests call the kernels one by one), not only the public ones. lowered: lower_library's
+    result for this module and ABI, when the caller prints it more than once."""
+    assert abi_name in SYNTAX_ABIS[syntax], (syntax, abi_name)
+    funcs, consts, ptrs = lowered or lower_library(mod, abi_name)
+    return printer(syntax, abi_name).module(funcs, fmt_of(abi_name), consts, mod.tables,
                                    mod.fn_tables, ptrs, export_all=export_all)
 
 

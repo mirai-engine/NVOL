@@ -23,12 +23,13 @@ from .primitives import PRIMS
 LANGS = ("c", "cpp", "rust", "python", "odin", "nasm", "masm", "gas")
 
 
-def asm_files(mod, syntax: str) -> dict:
+def asm_files(mod, syntax: str, lowered: dict = None) -> dict:
     """The library from NVOL's own assembly backend in one syntax: a file per calling
     convention that syntax's assembler targets (NASM: Win64 and System V; MASM: Win64; GNU as:
     those two and aarch64 AAPCS64) and the C that goes with it (nvol.c in `asm_kernels` mode:
     glue, CPU checks, test hook; nvol.h is the C backend's)."""
-    from .asm import SYNTAX_ABIS, SYNTAX_EXT, library
+    from .asm import SYNTAX_ABIS, SYNTAX_EXT, library, lower_library
+    lowered = {} if lowered is None else lowered        # ABI -> its machine code, shared by the syntaxes
     mods = mod if isinstance(mod, dict) else {getattr(mod, "arch", "x86_64"): mod}
     if "x86_64" not in mods:
         raise SystemExit(f"{syntax}: the assembly backend generates x86_64 only (use --arch x86_64 or all)")
@@ -37,12 +38,14 @@ def asm_files(mod, syntax: str) -> dict:
     for abi in SYNTAX_ABIS[syntax]:
         arch = "aarch64" if abi == "aapcs64" else "x86_64"
         if arch in arches:
-            files[f"nvol_{arch}_{abi}{SYNTAX_EXT[syntax]}"] = library(mods[arch], abi, syntax)
+            if abi not in lowered:
+                lowered[abi] = lower_library(mods[arch], abi)
+            files[f"nvol_{arch}_{abi}{SYNTAX_EXT[syntax]}"] = library(mods[arch], abi, syntax, lowered=lowered[abi])
     return files
 
 
 def generate(mod, langs, out):
-    written = []
+    written, lowered = [], {}
     for lang in langs:
         if lang == "c":
             files = c_backend.generate(mod, "c")
@@ -56,7 +59,7 @@ def generate(mod, langs, out):
             from .backends import odin as odin_backend
             files = odin_backend.generate(mod)
         elif lang in ("nasm", "masm", "gas"):
-            files = asm_files(mod, lang)
+            files = asm_files(mod, lang, lowered)
         else:
             raise SystemExit(f"unknown language {lang!r}; choose from {LANGS}")
         d = os.path.join(out, lang)
