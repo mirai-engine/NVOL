@@ -174,87 +174,201 @@ NVOL_K56:
     .byte 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128
 .p2align 5
 NVOL_K57:
-    .byte 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+    .byte 0, 0, 0, 0, 0, 0, 48, 67, 0, 0, 0, 0, 0, 0, 48, 67
 .p2align 5
 NVOL_K58:
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+    .byte 0, 0, 0, 0, 0, 0, 16, 64, 0, 0, 0, 0, 0, 0, 16, 64
 .p2align 5
 NVOL_K59:
-    .byte 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+    .byte 0, 0, 0, 0, 0, 0, 208, 63, 0, 0, 0, 0, 0, 0, 208, 63
 .p2align 5
 NVOL_K60:
-    .byte 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+    .byte 24, 45, 68, 84, 251, 33, 25, 64, 24, 45, 68, 84, 251, 33, 25, 64
 .p2align 5
 NVOL_K61:
-    .byte 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+    .byte 0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 240, 63
 .p2align 5
 NVOL_K62:
-    .byte 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+    .byte 85, 85, 85, 85, 85, 85, 197, 191, 85, 85, 85, 85, 85, 85, 197, 191
 .p2align 5
 NVOL_K63:
-    .byte 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+    .byte 17, 17, 17, 17, 17, 17, 129, 63, 17, 17, 17, 17, 17, 17, 129, 63
 .p2align 5
 NVOL_K64:
-    .byte 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+    .byte 26, 160, 1, 26, 160, 1, 42, 191, 26, 160, 1, 26, 160, 1, 42, 191
 .p2align 5
 NVOL_K65:
-    .byte 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+    .byte 52, 199, 86, 165, 227, 29, 199, 62, 52, 199, 86, 165, 227, 29, 199, 62
 .p2align 5
 NVOL_K66:
-    .byte 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+    .byte 228, 68, 245, 103, 69, 230, 90, 190, 228, 68, 245, 103, 69, 230, 90, 190
 .p2align 5
 NVOL_K67:
-    .byte 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+    .byte 9, 109, 168, 19, 70, 18, 230, 61, 9, 109, 168, 19, 70, 18, 230, 61
 .p2align 5
 NVOL_K68:
-    .byte 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+    .byte 0, 0, 0, 0, 0, 0, 224, 191, 0, 0, 0, 0, 0, 0, 224, 191
 .p2align 5
 NVOL_K69:
-    .byte 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100, 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+    .byte 85, 85, 85, 85, 85, 85, 165, 63, 85, 85, 85, 85, 85, 85, 165, 63
 .p2align 5
 NVOL_K70:
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+    .byte 23, 108, 193, 22, 108, 193, 86, 191, 23, 108, 193, 22, 108, 193, 86, 191
 .p2align 5
 NVOL_K71:
-    .byte 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+    .byte 26, 160, 1, 26, 160, 1, 250, 62, 26, 160, 1, 26, 160, 1, 250, 62
 .p2align 5
 NVOL_K72:
-    .byte 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+    .byte 92, 159, 120, 183, 79, 126, 146, 190, 92, 159, 120, 183, 79, 126, 146, 190
 .p2align 5
 NVOL_K73:
-    .byte 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+    .byte 152, 216, 248, 239, 216, 238, 33, 62, 152, 216, 248, 239, 216, 238, 33, 62
 .p2align 5
 NVOL_K74:
-    .byte 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+    .byte 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0
 .p2align 5
 NVOL_K75:
-    .byte 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73, 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+    .byte 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 128
 .p2align 5
 NVOL_K76:
-    .byte 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203, 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+    .byte 0, 0, 0, 0, 0, 0, 48, 67, 0, 0, 0, 0, 0, 0, 48, 67, 0, 0, 0, 0, 0, 0, 48, 67, 0, 0, 0, 0, 0, 0, 48, 67
 .p2align 5
 NVOL_K77:
-    .byte 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+    .byte 0, 0, 0, 0, 0, 0, 16, 64, 0, 0, 0, 0, 0, 0, 16, 64, 0, 0, 0, 0, 0, 0, 16, 64, 0, 0, 0, 0, 0, 0, 16, 64
 .p2align 5
 NVOL_K78:
-    .byte 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+    .byte 0, 0, 0, 0, 0, 0, 208, 63, 0, 0, 0, 0, 0, 0, 208, 63, 0, 0, 0, 0, 0, 0, 208, 63, 0, 0, 0, 0, 0, 0, 208, 63
 .p2align 5
 NVOL_K79:
-    .byte 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+    .byte 24, 45, 68, 84, 251, 33, 25, 64, 24, 45, 68, 84, 251, 33, 25, 64, 24, 45, 68, 84, 251, 33, 25, 64, 24, 45, 68, 84, 251, 33, 25, 64
 .p2align 5
 NVOL_K80:
-    .byte 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+    .byte 0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 240, 63
 .p2align 5
 NVOL_K81:
-    .byte 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1
+    .byte 85, 85, 85, 85, 85, 85, 197, 191, 85, 85, 85, 85, 85, 85, 197, 191, 85, 85, 85, 85, 85, 85, 197, 191, 85, 85, 85, 85, 85, 85, 197, 191
 .p2align 5
 NVOL_K82:
-    .byte 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0
+    .byte 17, 17, 17, 17, 17, 17, 129, 63, 17, 17, 17, 17, 17, 17, 129, 63, 17, 17, 17, 17, 17, 17, 129, 63, 17, 17, 17, 17, 17, 17, 129, 63
 .p2align 5
 NVOL_K83:
-    .byte 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0
+    .byte 26, 160, 1, 26, 160, 1, 42, 191, 26, 160, 1, 26, 160, 1, 42, 191, 26, 160, 1, 26, 160, 1, 42, 191, 26, 160, 1, 26, 160, 1, 42, 191
 .p2align 5
 NVOL_K84:
+    .byte 52, 199, 86, 165, 227, 29, 199, 62, 52, 199, 86, 165, 227, 29, 199, 62, 52, 199, 86, 165, 227, 29, 199, 62, 52, 199, 86, 165, 227, 29, 199, 62
+.p2align 5
+NVOL_K85:
+    .byte 228, 68, 245, 103, 69, 230, 90, 190, 228, 68, 245, 103, 69, 230, 90, 190, 228, 68, 245, 103, 69, 230, 90, 190, 228, 68, 245, 103, 69, 230, 90, 190
+.p2align 5
+NVOL_K86:
+    .byte 9, 109, 168, 19, 70, 18, 230, 61, 9, 109, 168, 19, 70, 18, 230, 61, 9, 109, 168, 19, 70, 18, 230, 61, 9, 109, 168, 19, 70, 18, 230, 61
+.p2align 5
+NVOL_K87:
+    .byte 0, 0, 0, 0, 0, 0, 224, 191, 0, 0, 0, 0, 0, 0, 224, 191, 0, 0, 0, 0, 0, 0, 224, 191, 0, 0, 0, 0, 0, 0, 224, 191
+.p2align 5
+NVOL_K88:
+    .byte 85, 85, 85, 85, 85, 85, 165, 63, 85, 85, 85, 85, 85, 85, 165, 63, 85, 85, 85, 85, 85, 85, 165, 63, 85, 85, 85, 85, 85, 85, 165, 63
+.p2align 5
+NVOL_K89:
+    .byte 23, 108, 193, 22, 108, 193, 86, 191, 23, 108, 193, 22, 108, 193, 86, 191, 23, 108, 193, 22, 108, 193, 86, 191, 23, 108, 193, 22, 108, 193, 86, 191
+.p2align 5
+NVOL_K90:
+    .byte 26, 160, 1, 26, 160, 1, 250, 62, 26, 160, 1, 26, 160, 1, 250, 62, 26, 160, 1, 26, 160, 1, 250, 62, 26, 160, 1, 26, 160, 1, 250, 62
+.p2align 5
+NVOL_K91:
+    .byte 92, 159, 120, 183, 79, 126, 146, 190, 92, 159, 120, 183, 79, 126, 146, 190, 92, 159, 120, 183, 79, 126, 146, 190, 92, 159, 120, 183, 79, 126, 146, 190
+.p2align 5
+NVOL_K92:
+    .byte 152, 216, 248, 239, 216, 238, 33, 62, 152, 216, 248, 239, 216, 238, 33, 62, 152, 216, 248, 239, 216, 238, 33, 62, 152, 216, 248, 239, 216, 238, 33, 62
+.p2align 5
+NVOL_K93:
+    .byte 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0
+.p2align 5
+NVOL_K94:
+    .byte 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 128
+.p2align 5
+NVOL_K95:
+    .byte 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+.p2align 5
+NVOL_K96:
+    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+.p2align 5
+NVOL_K97:
+    .byte 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+.p2align 5
+NVOL_K98:
+    .byte 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+.p2align 5
+NVOL_K99:
+    .byte 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+.p2align 5
+NVOL_K100:
+    .byte 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+.p2align 5
+NVOL_K101:
+    .byte 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+.p2align 5
+NVOL_K102:
+    .byte 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+.p2align 5
+NVOL_K103:
+    .byte 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+.p2align 5
+NVOL_K104:
+    .byte 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+.p2align 5
+NVOL_K105:
+    .byte 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+.p2align 5
+NVOL_K106:
+    .byte 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+.p2align 5
+NVOL_K107:
+    .byte 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100, 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+.p2align 5
+NVOL_K108:
+    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+.p2align 5
+NVOL_K109:
+    .byte 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+.p2align 5
+NVOL_K110:
+    .byte 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+.p2align 5
+NVOL_K111:
+    .byte 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+.p2align 5
+NVOL_K112:
+    .byte 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+.p2align 5
+NVOL_K113:
+    .byte 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73, 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+.p2align 5
+NVOL_K114:
+    .byte 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203, 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+.p2align 5
+NVOL_K115:
+    .byte 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+.p2align 5
+NVOL_K116:
+    .byte 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+.p2align 5
+NVOL_K117:
+    .byte 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+.p2align 5
+NVOL_K118:
+    .byte 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+.p2align 5
+NVOL_K119:
+    .byte 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1
+.p2align 5
+NVOL_K120:
+    .byte 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0
+.p2align 5
+NVOL_K121:
+    .byte 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0
+.p2align 5
+NVOL_K122:
     .byte 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48
 .p2align 6
 nvol_tbl_rank:
@@ -432,6 +546,10 @@ nvol_gs7_residual_row_f32_ptr:
 nvol_gs7_apply_row_f32_ptr:
     .quad nvol_gs7_apply_row_f32_resolve
 .p2align 3
+.globl nvol_cossin_turns_ptr
+nvol_cossin_turns_ptr:
+    .quad nvol_cossin_turns_resolve
+.p2align 3
 .globl nvol_json_index_raw_ptr
 nvol_json_index_raw_ptr:
     .quad nvol_json_index_raw_resolve
@@ -565,6 +683,7 @@ nvol_json_copy_and_find_ptr:
     .ascii " -export:nvol_gs7_relax_row_f32"
     .ascii " -export:nvol_gs7_residual_row_f32"
     .ascii " -export:nvol_gs7_apply_row_f32"
+    .ascii " -export:nvol_cossin_turns"
     .ascii " -export:nvol_json_index_raw"
     .ascii " -export:nvol_utf8_valid"
     .ascii " -export:nvol_is_eight_digits"
@@ -259129,6 +259248,293 @@ nvol_gs7_apply_row_f32_resolve:
 .seh_endproc
 
     .byte 15, 31, 64, 0
+.globl nvol_cossin_turns_sse2
+.def nvol_cossin_turns_sse2; .scl 2; .type 32; .endef
+nvol_cossin_turns_sse2:
+.seh_proc nvol_cossin_turns_sse2
+    sub $152, %rsp
+.seh_stackalloc 152
+    movdqu %xmm6, (%rsp)
+.seh_savexmm %xmm6, 0
+    movdqu %xmm7, 16(%rsp)
+.seh_savexmm %xmm7, 16
+    movdqu %xmm8, 32(%rsp)
+.seh_savexmm %xmm8, 32
+    movdqu %xmm9, 48(%rsp)
+.seh_savexmm %xmm9, 48
+    movdqu %xmm10, 64(%rsp)
+.seh_savexmm %xmm10, 64
+    movdqu %xmm11, 80(%rsp)
+.seh_savexmm %xmm11, 80
+    movdqu %xmm12, 96(%rsp)
+.seh_savexmm %xmm12, 96
+    movdqu %xmm13, 112(%rsp)
+.seh_savexmm %xmm13, 112
+    movdqu %xmm14, 128(%rsp)
+.seh_savexmm %xmm14, 128
+.seh_endprologue
+    shl $3, %r8
+    movdqa NVOL_K57(%rip), %xmm0
+    movdqa NVOL_K67(%rip), %xmm10
+    movdqa NVOL_K69(%rip), %xmm13
+    movdqa NVOL_K70(%rip), %xmm14
+    movdqa NVOL_K71(%rip), %xmm1
+    movdqa NVOL_K72(%rip), %xmm2
+    movdqa NVOL_K73(%rip), %xmm3
+    movdqa NVOL_K74(%rip), %xmm4
+    movdqa NVOL_K2(%rip), %xmm5
+    movdqa NVOL_K75(%rip), %xmm6
+    xor %eax, %eax
+    cmp %r8, %rax
+    {disp32} jae .Lnvol_cossin_turns_sse2.L3
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_cossin_turns_sse2.L2:
+    movdqu (%rdx,%rax), %xmm7
+    movdqa %xmm7, %xmm8
+    mulpd NVOL_K58(%rip), %xmm8
+    addpd %xmm0, %xmm8
+    movdqa %xmm8, %xmm9
+    subpd %xmm0, %xmm9
+    mulpd NVOL_K59(%rip), %xmm9
+    subpd %xmm9, %xmm7
+    mulpd NVOL_K60(%rip), %xmm7
+    movdqa %xmm7, %xmm9
+    mulpd %xmm7, %xmm9
+    movdqa %xmm10, %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K66(%rip), %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K65(%rip), %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K64(%rip), %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K63(%rip), %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K62(%rip), %xmm11
+    mulpd %xmm9, %xmm11
+    addpd NVOL_K61(%rip), %xmm11
+    mulpd %xmm7, %xmm11
+    movdqa %xmm3, %xmm7
+    mulpd %xmm9, %xmm7
+    addpd %xmm2, %xmm7
+    mulpd %xmm9, %xmm7
+    addpd %xmm1, %xmm7
+    mulpd %xmm9, %xmm7
+    addpd %xmm14, %xmm7
+    mulpd %xmm9, %xmm7
+    addpd %xmm13, %xmm7
+    mulpd %xmm9, %xmm7
+    addpd NVOL_K68(%rip), %xmm7
+    mulpd %xmm9, %xmm7
+    addpd NVOL_K61(%rip), %xmm7
+    movdqa %xmm8, %xmm9
+    pand %xmm4, %xmm9
+    paddq %xmm5, %xmm9
+    movdqa %xmm11, %xmm12
+    pxor %xmm7, %xmm12
+    pandn %xmm12, %xmm9
+    pxor %xmm9, %xmm11
+    movdqa %xmm8, %xmm12
+    psllq $62, %xmm12
+    pand %xmm6, %xmm12
+    pxor %xmm12, %xmm11
+    pxor %xmm9, %xmm7
+    paddq %xmm4, %xmm8
+    psllq $62, %xmm8
+    pand %xmm6, %xmm8
+    pxor %xmm8, %xmm7
+    cvtpd2ps %xmm7, %xmm7
+    cvtpd2ps %xmm11, %xmm8
+    punpckldq %xmm8, %xmm7
+    movdqu %xmm7, (%rcx,%rax)
+    add $16, %rax
+    cmp %r8, %rax
+    {disp32} jb .Lnvol_cossin_turns_sse2.L2
+.Lnvol_cossin_turns_sse2.L3:
+    xor %eax, %eax
+    movdqu (%rsp), %xmm6
+    movdqu 16(%rsp), %xmm7
+    movdqu 32(%rsp), %xmm8
+    movdqu 48(%rsp), %xmm9
+    movdqu 64(%rsp), %xmm10
+    movdqu 80(%rsp), %xmm11
+    movdqu 96(%rsp), %xmm12
+    movdqu 112(%rsp), %xmm13
+    movdqu 128(%rsp), %xmm14
+    add $152, %rsp
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_cossin_turns_avx2
+.def nvol_cossin_turns_avx2; .scl 2; .type 32; .endef
+nvol_cossin_turns_avx2:
+.seh_proc nvol_cossin_turns_avx2
+    sub $152, %rsp
+.seh_stackalloc 152
+    vmovdqu %xmm6, (%rsp)
+.seh_savexmm %xmm6, 0
+    vmovdqu %xmm7, 16(%rsp)
+.seh_savexmm %xmm7, 16
+    vmovdqu %xmm8, 32(%rsp)
+.seh_savexmm %xmm8, 32
+    vmovdqu %xmm9, 48(%rsp)
+.seh_savexmm %xmm9, 48
+    vmovdqu %xmm10, 64(%rsp)
+.seh_savexmm %xmm10, 64
+    vmovdqu %xmm11, 80(%rsp)
+.seh_savexmm %xmm11, 80
+    vmovdqu %xmm12, 96(%rsp)
+.seh_savexmm %xmm12, 96
+    vmovdqu %xmm13, 112(%rsp)
+.seh_savexmm %xmm13, 112
+    vmovdqu %xmm14, 128(%rsp)
+.seh_savexmm %xmm14, 128
+.seh_endprologue
+    shl $3, %r8
+    vmovdqa NVOL_K76(%rip), %ymm0
+    vmovdqa NVOL_K86(%rip), %ymm10
+    vmovdqa NVOL_K88(%rip), %ymm13
+    vmovdqa NVOL_K89(%rip), %ymm14
+    vmovdqa NVOL_K90(%rip), %ymm1
+    vmovdqa NVOL_K91(%rip), %ymm2
+    vmovdqa NVOL_K92(%rip), %ymm3
+    vmovdqa NVOL_K93(%rip), %ymm4
+    vmovdqa NVOL_K4(%rip), %ymm5
+    vmovdqa NVOL_K94(%rip), %ymm6
+    xor %eax, %eax
+    cmp %r8, %rax
+    {disp32} jae .Lnvol_cossin_turns_avx2.L3
+    .byte 102, 144
+.Lnvol_cossin_turns_avx2.L2:
+    vmovdqu (%rdx,%rax), %ymm7
+    vmulpd NVOL_K77(%rip), %ymm7, %ymm8
+    vaddpd %ymm0, %ymm8, %ymm8
+    vsubpd %ymm0, %ymm8, %ymm9
+    vmulpd NVOL_K78(%rip), %ymm9, %ymm9
+    vsubpd %ymm9, %ymm7, %ymm7
+    vmulpd NVOL_K79(%rip), %ymm7, %ymm7
+    vmulpd %ymm7, %ymm7, %ymm9
+    vmulpd %ymm9, %ymm10, %ymm11
+    vaddpd NVOL_K85(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K84(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K83(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K82(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K81(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K80(%rip), %ymm11, %ymm11
+    vmulpd %ymm7, %ymm11, %ymm7
+    vmulpd %ymm9, %ymm3, %ymm11
+    vaddpd %ymm2, %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd %ymm1, %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd %ymm14, %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd %ymm13, %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm11
+    vaddpd NVOL_K87(%rip), %ymm11, %ymm11
+    vmulpd %ymm9, %ymm11, %ymm9
+    vaddpd NVOL_K80(%rip), %ymm9, %ymm9
+    vpand %ymm4, %ymm8, %ymm11
+    vpaddq %ymm5, %ymm11, %ymm11
+    vpxor %ymm9, %ymm7, %ymm12
+    vpandn %ymm12, %ymm11, %ymm11
+    vpxor %ymm11, %ymm7, %ymm7
+    vpsllq $62, %ymm8, %ymm12
+    vpand %ymm6, %ymm12, %ymm12
+    vpxor %ymm12, %ymm7, %ymm7
+    vpxor %ymm11, %ymm9, %ymm9
+    vpaddq %ymm4, %ymm8, %ymm8
+    vpsllq $62, %ymm8, %ymm8
+    vpand %ymm6, %ymm8, %ymm8
+    vpxor %ymm8, %ymm9, %ymm8
+    vcvtpd2ps %ymm8, %xmm8
+    vcvtpd2ps %ymm7, %xmm7
+    vinserti128 $1, %xmm7, %ymm8, %ymm7
+    vpermq $216, %ymm7, %ymm7
+    vpshufd $216, %ymm7, %ymm7
+    vmovdqu %ymm7, (%rcx,%rax)
+    add $32, %rax
+    cmp %r8, %rax
+    {disp32} jb .Lnvol_cossin_turns_avx2.L2
+.Lnvol_cossin_turns_avx2.L3:
+    xor %eax, %eax
+    vzeroupper
+    vmovdqu (%rsp), %xmm6
+    vmovdqu 16(%rsp), %xmm7
+    vmovdqu 32(%rsp), %xmm8
+    vmovdqu 48(%rsp), %xmm9
+    vmovdqu 64(%rsp), %xmm10
+    vmovdqu 80(%rsp), %xmm11
+    vmovdqu 96(%rsp), %xmm12
+    vmovdqu 112(%rsp), %xmm13
+    vmovdqu 128(%rsp), %xmm14
+    add $152, %rsp
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_cossin_turns
+.def nvol_cossin_turns; .scl 2; .type 32; .endef
+nvol_cossin_turns:
+    jmp *nvol_cossin_turns_ptr(%rip)
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_cossin_turns_resolve
+.def nvol_cossin_turns_resolve; .scl 2; .type 32; .endef
+nvol_cossin_turns_resolve:
+.seh_proc nvol_cossin_turns_resolve
+    push %rcx
+.seh_pushreg %rcx
+    push %rdx
+.seh_pushreg %rdx
+    push %r8
+.seh_pushreg %r8
+    push %r9
+.seh_pushreg %r9
+    sub $40, %rsp
+.seh_stackalloc 40
+.seh_endprologue
+    call nvol_cpu_avx2
+    test %eax, %eax
+    {disp8} jne .Lnvol_cossin_turns_resolve.T0
+    lea nvol_cossin_turns_sse2(%rip), %rax
+    {disp8} jmp .Lnvol_cossin_turns_resolve.done
+.Lnvol_cossin_turns_resolve.T0:
+    lea nvol_cossin_turns_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_cossin_turns_resolve.done
+.Lnvol_cossin_turns_resolve.done:
+    mov %rax, nvol_cossin_turns_ptr(%rip)
+    add $40, %rsp
+    pop %r9
+    pop %r8
+    pop %rdx
+    pop %rcx
+    jmp *nvol_cossin_turns_ptr(%rip)
+.seh_endproc
+
+    .byte 15, 31, 64, 0
 .globl nvol_json_index_scalar
 .def nvol_json_index_scalar; .scl 2; .type 32; .endef
 nvol_json_index_scalar:
@@ -261237,18 +261643,18 @@ nvol_json_index_ssse3:
     mov %r11, 128(%rsp)
     xor %r11d, %r11d
     mov %r11, 160(%rsp)
-    movdqa NVOL_K57(%rip), %xmm0
-    movdqa NVOL_K58(%rip), %xmm1
-    movdqa NVOL_K60(%rip), %xmm3
+    movdqa NVOL_K95(%rip), %xmm0
+    movdqa NVOL_K96(%rip), %xmm1
+    movdqa NVOL_K98(%rip), %xmm3
     mov 32(%rax), %r11
     mov %r11, 192(%rsp)
-    movdqa NVOL_K63(%rip), %xmm6
-    movdqa NVOL_K64(%rip), %xmm7
-    movdqa NVOL_K65(%rip), %xmm8
+    movdqa NVOL_K101(%rip), %xmm6
+    movdqa NVOL_K102(%rip), %xmm7
+    movdqa NVOL_K103(%rip), %xmm8
     movdqu 64(%rax), %xmm14
     pxor %xmm13, %xmm13
     movdqa %xmm14, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
     xor %r15d, %r15d
     shr $1, %r8
     shl $7, %r8
@@ -261263,20 +261669,20 @@ nvol_json_index_ssse3:
     movdqu 32(%rbp), %xmm11
     movdqu 48(%rbp), %xmm5
     movdqa %xmm9, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r8d
     movdqa %xmm10, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $16, %r13
     or %r13, %r8
     movdqa %xmm11, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $32, %r13
     or %r13, %r8
     movdqa %xmm5, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $48, %r13
     or %r13, %r8
@@ -261323,13 +261729,13 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm4
     pshufb %xmm9, %xmm4
     movdqa %xmm9, %xmm2
-    por NVOL_K61(%rip), %xmm2
+    por NVOL_K99(%rip), %xmm2
     pcmpeqb %xmm2, %xmm4
     pmovmskb %xmm4, %r14d
     movdqa %xmm1, %xmm2
     pshufb %xmm10, %xmm2
     movdqa %xmm10, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $16, %rcx
@@ -261337,7 +261743,7 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm2
     pshufb %xmm11, %xmm2
     movdqa %xmm11, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $32, %rcx
@@ -261345,29 +261751,29 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm2
     pshufb %xmm5, %xmm2
     movdqa %xmm5, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $48, %rcx
     or %rcx, %r14
     movdqa %xmm9, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm9, %xmm2
     pmovmskb %xmm2, %ecx
     movdqa %xmm10, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm10, %xmm2
     pmovmskb %xmm2, %edx
     shl $16, %rdx
     or %rdx, %rcx
     movdqa %xmm11, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm11, %xmm2
     pmovmskb %xmm2, %edx
     shl $32, %rdx
     or %rdx, %rcx
     movdqa %xmm5, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm5, %xmm2
     pmovmskb %xmm2, %edx
     shl $48, %rdx
@@ -261484,10 +261890,10 @@ nvol_json_index_ssse3:
     pand %xmm4, %xmm12
     movdqa %xmm9, %xmm2
     palignr $14, %xmm14, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm9, %xmm4
     palignr $13, %xmm14, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm12, %xmm2
@@ -261511,10 +261917,10 @@ nvol_json_index_ssse3:
     pand %xmm4, %xmm12
     movdqa %xmm10, %xmm2
     palignr $14, %xmm9, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm10, %xmm4
     palignr $13, %xmm9, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm12, %xmm2
@@ -261538,10 +261944,10 @@ nvol_json_index_ssse3:
     pand %xmm4, %xmm9
     movdqa %xmm11, %xmm2
     palignr $14, %xmm10, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm11, %xmm4
     palignr $13, %xmm10, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm9, %xmm2
@@ -261565,16 +261971,16 @@ nvol_json_index_ssse3:
     pand %xmm4, %xmm9
     movdqa %xmm5, %xmm2
     palignr $14, %xmm11, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm5, %xmm4
     palignr $13, %xmm11, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm9, %xmm2
     por %xmm2, %xmm13
     movdqa %xmm5, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_ssse3.L7:
     movdqa %xmm5, %xmm14
     movdqu 64(%rbp), %xmm2
@@ -261582,20 +261988,20 @@ nvol_json_index_ssse3:
     movdqu 96(%rbp), %xmm5
     movdqu 112(%rbp), %xmm9
     movdqa %xmm2, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %eax
     movdqa %xmm4, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $16, %rcx
     or %rcx, %rax
     movdqa %xmm5, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $32, %rcx
     or %rcx, %rax
     movdqa %xmm9, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $48, %rcx
     or %rcx, %rax
@@ -261642,13 +262048,13 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm10
     pshufb %xmm2, %xmm10
     movdqa %xmm2, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %r8d
     movdqa %xmm1, %xmm10
     pshufb %xmm4, %xmm10
     movdqa %xmm4, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $16, %rbx
@@ -261656,7 +262062,7 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm10
     pshufb %xmm5, %xmm10
     movdqa %xmm5, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $32, %rbx
@@ -261664,29 +262070,29 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm10
     pshufb %xmm9, %xmm10
     movdqa %xmm9, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $48, %rbx
     or %rbx, %r8
     movdqa %xmm2, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm2, %xmm10
     pmovmskb %xmm10, %ebx
     movdqa %xmm4, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm4, %xmm10
     pmovmskb %xmm10, %r12d
     shl $16, %r12
     or %r12, %rbx
     movdqa %xmm5, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm5, %xmm10
     pmovmskb %xmm10, %r12d
     shl $32, %r12
     or %r12, %rbx
     movdqa %xmm9, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm9, %xmm10
     pmovmskb %xmm10, %r12d
     shl $48, %r12
@@ -261801,10 +262207,10 @@ nvol_json_index_ssse3:
     pand %xmm11, %xmm12
     movdqa %xmm2, %xmm10
     palignr $14, %xmm14, %xmm10
-    psubusb NVOL_K66(%rip), %xmm10
+    psubusb NVOL_K104(%rip), %xmm10
     movdqa %xmm2, %xmm11
     palignr $13, %xmm14, %xmm11
-    psubusb NVOL_K67(%rip), %xmm11
+    psubusb NVOL_K105(%rip), %xmm11
     por %xmm11, %xmm10
     pand NVOL_K6(%rip), %xmm10
     pxor %xmm12, %xmm10
@@ -261828,10 +262234,10 @@ nvol_json_index_ssse3:
     pand %xmm11, %xmm12
     movdqa %xmm4, %xmm10
     palignr $14, %xmm2, %xmm10
-    psubusb NVOL_K66(%rip), %xmm10
+    psubusb NVOL_K104(%rip), %xmm10
     movdqa %xmm4, %xmm11
     palignr $13, %xmm2, %xmm11
-    psubusb NVOL_K67(%rip), %xmm11
+    psubusb NVOL_K105(%rip), %xmm11
     por %xmm11, %xmm10
     pand NVOL_K6(%rip), %xmm10
     pxor %xmm12, %xmm10
@@ -261855,10 +262261,10 @@ nvol_json_index_ssse3:
     pand %xmm10, %xmm11
     movdqa %xmm5, %xmm2
     palignr $14, %xmm4, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm5, %xmm10
     palignr $13, %xmm4, %xmm10
-    psubusb NVOL_K67(%rip), %xmm10
+    psubusb NVOL_K105(%rip), %xmm10
     por %xmm10, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm11, %xmm2
@@ -261882,16 +262288,16 @@ nvol_json_index_ssse3:
     pand %xmm4, %xmm10
     movdqa %xmm9, %xmm2
     palignr $14, %xmm5, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm9, %xmm4
     palignr $13, %xmm5, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm10, %xmm2
     por %xmm2, %xmm13
     movdqa %xmm9, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_ssse3.L11:
     movdqa %xmm9, %xmm14
     test %r15, %r15
@@ -262001,7 +262407,7 @@ nvol_json_index_ssse3:
     mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jae .Lnvol_json_index_ssse3.L44
-    movdqa NVOL_K59(%rip), %xmm10
+    movdqa NVOL_K97(%rip), %xmm10
     movdqa %xmm3, %xmm11
     movdqu (%rbp), %xmm2
     movdqu 16(%rbp), %xmm3
@@ -262067,13 +262473,13 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm0
     pshufb %xmm2, %xmm0
     movdqa %xmm2, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %r8d
     movdqa %xmm1, %xmm0
     pshufb %xmm3, %xmm0
     movdqa %xmm3, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %ebx
     shl $16, %rbx
@@ -262081,36 +262487,36 @@ nvol_json_index_ssse3:
     movdqa %xmm1, %xmm0
     pshufb %xmm4, %xmm0
     movdqa %xmm4, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %ebx
     shl $32, %rbx
     or %rbx, %r8
     pshufb %xmm5, %xmm1
     movdqa %xmm5, %xmm0
-    por NVOL_K61(%rip), %xmm0
+    por NVOL_K99(%rip), %xmm0
     pcmpeqb %xmm0, %xmm1
     pmovmskb %xmm1, %ebx
     shl $48, %rbx
     or %rbx, %r8
     movdqa %xmm2, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm2, %xmm0
     pmovmskb %xmm0, %ebx
     movdqa %xmm3, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm3, %xmm0
     pmovmskb %xmm0, %ebp
     shl $16, %rbp
     or %rbp, %rbx
     movdqa %xmm4, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm4, %xmm0
     pmovmskb %xmm0, %ebp
     shl $32, %rbp
     or %rbp, %rbx
     movdqa %xmm5, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm5, %xmm0
     pmovmskb %xmm0, %ebp
     shl $48, %rbp
@@ -262208,8 +262614,8 @@ nvol_json_index_ssse3:
     {disp32} jmp .Lnvol_json_index_ssse3.L49
 .Lnvol_json_index_ssse3.L48:
     movdqa NVOL_K1(%rip), %xmm10
-    movdqa NVOL_K66(%rip), %xmm11
-    movdqa NVOL_K67(%rip), %xmm12
+    movdqa NVOL_K104(%rip), %xmm11
+    movdqa NVOL_K105(%rip), %xmm12
     movdqa %xmm2, %xmm0
     palignr $15, %xmm14, %xmm0
     movdqa %xmm0, %xmm1
@@ -262316,7 +262722,7 @@ nvol_json_index_ssse3:
     pxor %xmm6, %xmm0
     por %xmm0, %xmm13
     movdqa %xmm5, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_ssse3.L49:
     movdqa %xmm5, %xmm14
     test %r15, %r15
@@ -263501,18 +263907,18 @@ nvol_json_index_sse42:
     mov %r11, 128(%rsp)
     xor %r11d, %r11d
     mov %r11, 160(%rsp)
-    movdqa NVOL_K57(%rip), %xmm0
-    movdqa NVOL_K58(%rip), %xmm1
-    movdqa NVOL_K60(%rip), %xmm3
+    movdqa NVOL_K95(%rip), %xmm0
+    movdqa NVOL_K96(%rip), %xmm1
+    movdqa NVOL_K98(%rip), %xmm3
     mov 32(%rax), %r11
     mov %r11, 192(%rsp)
-    movdqa NVOL_K63(%rip), %xmm6
-    movdqa NVOL_K64(%rip), %xmm7
-    movdqa NVOL_K65(%rip), %xmm8
+    movdqa NVOL_K101(%rip), %xmm6
+    movdqa NVOL_K102(%rip), %xmm7
+    movdqa NVOL_K103(%rip), %xmm8
     movdqu 64(%rax), %xmm14
     pxor %xmm13, %xmm13
     movdqa %xmm14, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
     xor %r15d, %r15d
     shr $1, %r8
     shl $7, %r8
@@ -263527,20 +263933,20 @@ nvol_json_index_sse42:
     movdqu 32(%rbp), %xmm11
     movdqu 48(%rbp), %xmm5
     movdqa %xmm9, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r8d
     movdqa %xmm10, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $16, %r13
     or %r13, %r8
     movdqa %xmm11, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $32, %r13
     or %r13, %r8
     movdqa %xmm5, %xmm4
-    pcmpeqb NVOL_K59(%rip), %xmm4
+    pcmpeqb NVOL_K97(%rip), %xmm4
     pmovmskb %xmm4, %r13d
     shl $48, %r13
     or %r13, %r8
@@ -263587,13 +263993,13 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm4
     pshufb %xmm9, %xmm4
     movdqa %xmm9, %xmm2
-    por NVOL_K61(%rip), %xmm2
+    por NVOL_K99(%rip), %xmm2
     pcmpeqb %xmm2, %xmm4
     pmovmskb %xmm4, %r14d
     movdqa %xmm1, %xmm2
     pshufb %xmm10, %xmm2
     movdqa %xmm10, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $16, %rcx
@@ -263601,7 +264007,7 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm2
     pshufb %xmm11, %xmm2
     movdqa %xmm11, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $32, %rcx
@@ -263609,29 +264015,29 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm2
     pshufb %xmm5, %xmm2
     movdqa %xmm5, %xmm4
-    por NVOL_K61(%rip), %xmm4
+    por NVOL_K99(%rip), %xmm4
     pcmpeqb %xmm4, %xmm2
     pmovmskb %xmm2, %ecx
     shl $48, %rcx
     or %rcx, %r14
     movdqa %xmm9, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm9, %xmm2
     pmovmskb %xmm2, %ecx
     movdqa %xmm10, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm10, %xmm2
     pmovmskb %xmm2, %edx
     shl $16, %rdx
     or %rdx, %rcx
     movdqa %xmm11, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm11, %xmm2
     pmovmskb %xmm2, %edx
     shl $32, %rdx
     or %rdx, %rcx
     movdqa %xmm5, %xmm2
-    pminub NVOL_K62(%rip), %xmm2
+    pminub NVOL_K100(%rip), %xmm2
     pcmpeqb %xmm5, %xmm2
     pmovmskb %xmm2, %edx
     shl $48, %rdx
@@ -263726,10 +264132,10 @@ nvol_json_index_sse42:
     pand %xmm4, %xmm12
     movdqa %xmm9, %xmm2
     palignr $14, %xmm14, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm9, %xmm4
     palignr $13, %xmm14, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm12, %xmm2
@@ -263753,10 +264159,10 @@ nvol_json_index_sse42:
     pand %xmm4, %xmm12
     movdqa %xmm10, %xmm2
     palignr $14, %xmm9, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm10, %xmm4
     palignr $13, %xmm9, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm12, %xmm2
@@ -263780,10 +264186,10 @@ nvol_json_index_sse42:
     pand %xmm4, %xmm9
     movdqa %xmm11, %xmm2
     palignr $14, %xmm10, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm11, %xmm4
     palignr $13, %xmm10, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm9, %xmm2
@@ -263807,16 +264213,16 @@ nvol_json_index_sse42:
     pand %xmm4, %xmm9
     movdqa %xmm5, %xmm2
     palignr $14, %xmm11, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm5, %xmm4
     palignr $13, %xmm11, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm9, %xmm2
     por %xmm2, %xmm13
     movdqa %xmm5, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_sse42.L7:
     movdqa %xmm5, %xmm14
     movdqu 64(%rbp), %xmm2
@@ -263824,20 +264230,20 @@ nvol_json_index_sse42:
     movdqu 96(%rbp), %xmm5
     movdqu 112(%rbp), %xmm9
     movdqa %xmm2, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %eax
     movdqa %xmm4, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $16, %rcx
     or %rcx, %rax
     movdqa %xmm5, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $32, %rcx
     or %rcx, %rax
     movdqa %xmm9, %xmm10
-    pcmpeqb NVOL_K59(%rip), %xmm10
+    pcmpeqb NVOL_K97(%rip), %xmm10
     pmovmskb %xmm10, %ecx
     shl $48, %rcx
     or %rcx, %rax
@@ -263884,13 +264290,13 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm10
     pshufb %xmm2, %xmm10
     movdqa %xmm2, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %r8d
     movdqa %xmm1, %xmm10
     pshufb %xmm4, %xmm10
     movdqa %xmm4, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $16, %rbx
@@ -263898,7 +264304,7 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm10
     pshufb %xmm5, %xmm10
     movdqa %xmm5, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $32, %rbx
@@ -263906,29 +264312,29 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm10
     pshufb %xmm9, %xmm10
     movdqa %xmm9, %xmm11
-    por NVOL_K61(%rip), %xmm11
+    por NVOL_K99(%rip), %xmm11
     pcmpeqb %xmm11, %xmm10
     pmovmskb %xmm10, %ebx
     shl $48, %rbx
     or %rbx, %r8
     movdqa %xmm2, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm2, %xmm10
     pmovmskb %xmm10, %ebx
     movdqa %xmm4, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm4, %xmm10
     pmovmskb %xmm10, %r12d
     shl $16, %r12
     or %r12, %rbx
     movdqa %xmm5, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm5, %xmm10
     pmovmskb %xmm10, %r12d
     shl $32, %r12
     or %r12, %rbx
     movdqa %xmm9, %xmm10
-    pminub NVOL_K62(%rip), %xmm10
+    pminub NVOL_K100(%rip), %xmm10
     pcmpeqb %xmm9, %xmm10
     pmovmskb %xmm10, %r12d
     shl $48, %r12
@@ -264021,10 +264427,10 @@ nvol_json_index_sse42:
     pand %xmm11, %xmm12
     movdqa %xmm2, %xmm10
     palignr $14, %xmm14, %xmm10
-    psubusb NVOL_K66(%rip), %xmm10
+    psubusb NVOL_K104(%rip), %xmm10
     movdqa %xmm2, %xmm11
     palignr $13, %xmm14, %xmm11
-    psubusb NVOL_K67(%rip), %xmm11
+    psubusb NVOL_K105(%rip), %xmm11
     por %xmm11, %xmm10
     pand NVOL_K6(%rip), %xmm10
     pxor %xmm12, %xmm10
@@ -264048,10 +264454,10 @@ nvol_json_index_sse42:
     pand %xmm11, %xmm12
     movdqa %xmm4, %xmm10
     palignr $14, %xmm2, %xmm10
-    psubusb NVOL_K66(%rip), %xmm10
+    psubusb NVOL_K104(%rip), %xmm10
     movdqa %xmm4, %xmm11
     palignr $13, %xmm2, %xmm11
-    psubusb NVOL_K67(%rip), %xmm11
+    psubusb NVOL_K105(%rip), %xmm11
     por %xmm11, %xmm10
     pand NVOL_K6(%rip), %xmm10
     pxor %xmm12, %xmm10
@@ -264075,10 +264481,10 @@ nvol_json_index_sse42:
     pand %xmm10, %xmm11
     movdqa %xmm5, %xmm2
     palignr $14, %xmm4, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm5, %xmm10
     palignr $13, %xmm4, %xmm10
-    psubusb NVOL_K67(%rip), %xmm10
+    psubusb NVOL_K105(%rip), %xmm10
     por %xmm10, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm11, %xmm2
@@ -264102,16 +264508,16 @@ nvol_json_index_sse42:
     pand %xmm4, %xmm10
     movdqa %xmm9, %xmm2
     palignr $14, %xmm5, %xmm2
-    psubusb NVOL_K66(%rip), %xmm2
+    psubusb NVOL_K104(%rip), %xmm2
     movdqa %xmm9, %xmm4
     palignr $13, %xmm5, %xmm4
-    psubusb NVOL_K67(%rip), %xmm4
+    psubusb NVOL_K105(%rip), %xmm4
     por %xmm4, %xmm2
     pand NVOL_K6(%rip), %xmm2
     pxor %xmm10, %xmm2
     por %xmm2, %xmm13
     movdqa %xmm9, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_sse42.L11:
     movdqa %xmm9, %xmm14
     test %r15, %r15
@@ -264185,7 +264591,7 @@ nvol_json_index_sse42:
     mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jae .Lnvol_json_index_sse42.L44
-    movdqa NVOL_K59(%rip), %xmm10
+    movdqa NVOL_K97(%rip), %xmm10
     movdqa %xmm3, %xmm11
     movdqu (%rbp), %xmm2
     movdqu 16(%rbp), %xmm3
@@ -264251,13 +264657,13 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm0
     pshufb %xmm2, %xmm0
     movdqa %xmm2, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %r8d
     movdqa %xmm1, %xmm0
     pshufb %xmm3, %xmm0
     movdqa %xmm3, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %ebx
     shl $16, %rbx
@@ -264265,36 +264671,36 @@ nvol_json_index_sse42:
     movdqa %xmm1, %xmm0
     pshufb %xmm4, %xmm0
     movdqa %xmm4, %xmm9
-    por NVOL_K61(%rip), %xmm9
+    por NVOL_K99(%rip), %xmm9
     pcmpeqb %xmm9, %xmm0
     pmovmskb %xmm0, %ebx
     shl $32, %rbx
     or %rbx, %r8
     pshufb %xmm5, %xmm1
     movdqa %xmm5, %xmm0
-    por NVOL_K61(%rip), %xmm0
+    por NVOL_K99(%rip), %xmm0
     pcmpeqb %xmm0, %xmm1
     pmovmskb %xmm1, %ebx
     shl $48, %rbx
     or %rbx, %r8
     movdqa %xmm2, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm2, %xmm0
     pmovmskb %xmm0, %ebx
     movdqa %xmm3, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm3, %xmm0
     pmovmskb %xmm0, %ebp
     shl $16, %rbp
     or %rbp, %rbx
     movdqa %xmm4, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm4, %xmm0
     pmovmskb %xmm0, %ebp
     shl $32, %rbp
     or %rbp, %rbx
     movdqa %xmm5, %xmm0
-    pminub NVOL_K62(%rip), %xmm0
+    pminub NVOL_K100(%rip), %xmm0
     pcmpeqb %xmm5, %xmm0
     pmovmskb %xmm0, %ebp
     shl $48, %rbp
@@ -264370,8 +264776,8 @@ nvol_json_index_sse42:
     {disp32} jmp .Lnvol_json_index_sse42.L49
 .Lnvol_json_index_sse42.L48:
     movdqa NVOL_K1(%rip), %xmm10
-    movdqa NVOL_K66(%rip), %xmm11
-    movdqa NVOL_K67(%rip), %xmm12
+    movdqa NVOL_K104(%rip), %xmm11
+    movdqa NVOL_K105(%rip), %xmm12
     movdqa %xmm2, %xmm0
     palignr $15, %xmm14, %xmm0
     movdqa %xmm0, %xmm1
@@ -264478,7 +264884,7 @@ nvol_json_index_sse42:
     pxor %xmm6, %xmm0
     por %xmm0, %xmm13
     movdqa %xmm5, %xmm12
-    psubusb NVOL_K68(%rip), %xmm12
+    psubusb NVOL_K106(%rip), %xmm12
 .Lnvol_json_index_sse42.L49:
     movdqa %xmm5, %xmm14
     test %r15, %r15
@@ -265562,19 +265968,19 @@ nvol_json_index_avx2:
     mov %r11, 128(%rsp)
     xor %r11d, %r11d
     mov %r11, 160(%rsp)
-    vmovdqa NVOL_K69(%rip), %ymm0
-    vmovdqa NVOL_K70(%rip), %ymm1
-    vmovdqa NVOL_K72(%rip), %ymm3
-    vmovdqa NVOL_K73(%rip), %ymm4
-    vmovdqa NVOL_K74(%rip), %ymm5
+    vmovdqa NVOL_K107(%rip), %ymm0
+    vmovdqa NVOL_K108(%rip), %ymm1
+    vmovdqa NVOL_K110(%rip), %ymm3
+    vmovdqa NVOL_K111(%rip), %ymm4
+    vmovdqa NVOL_K112(%rip), %ymm5
     mov 32(%rax), %r11
     mov %r11, 192(%rsp)
-    vmovdqa NVOL_K75(%rip), %ymm6
-    vmovdqa NVOL_K76(%rip), %ymm7
-    vmovdqa NVOL_K77(%rip), %ymm8
+    vmovdqa NVOL_K113(%rip), %ymm6
+    vmovdqa NVOL_K114(%rip), %ymm7
+    vmovdqa NVOL_K115(%rip), %ymm8
     vmovdqu 48(%rax), %ymm14
     vpxor %xmm13, %xmm13, %xmm13
-    vpsubusb NVOL_K80(%rip), %ymm14, %ymm9
+    vpsubusb NVOL_K118(%rip), %ymm14, %ymm9
     xor %r15d, %r15d
     shr $1, %r8
     shl $7, %r8
@@ -265586,9 +265992,9 @@ nvol_json_index_avx2:
 .Lnvol_json_index_avx2.L2:
     vmovdqu (%rbp), %ymm10
     vmovdqu 32(%rbp), %ymm11
-    vpcmpeqb NVOL_K71(%rip), %ymm10, %ymm12
+    vpcmpeqb NVOL_K109(%rip), %ymm10, %ymm12
     vpmovmskb %ymm12, %r8d
-    vpcmpeqb NVOL_K71(%rip), %ymm11, %ymm12
+    vpcmpeqb NVOL_K109(%rip), %ymm11, %ymm12
     vpmovmskb %ymm12, %r13d
     shl $32, %r13
     or %r13, %r8
@@ -265705,10 +266111,10 @@ nvol_json_index_avx2:
     vpand %ymm9, %ymm2, %ymm2
     vperm2i128 $33, %ymm10, %ymm14, %ymm9
     vpalignr $14, %ymm9, %ymm10, %ymm9
-    vpsubusb NVOL_K78(%rip), %ymm9, %ymm9
+    vpsubusb NVOL_K116(%rip), %ymm9, %ymm9
     vperm2i128 $33, %ymm10, %ymm14, %ymm12
     vpalignr $13, %ymm12, %ymm10, %ymm12
-    vpsubusb NVOL_K79(%rip), %ymm12, %ymm12
+    vpsubusb NVOL_K117(%rip), %ymm12, %ymm12
     vpor %ymm12, %ymm9, %ymm9
     vpand NVOL_K8(%rip), %ymm9, %ymm9
     vpxor %ymm2, %ymm9, %ymm2
@@ -265727,22 +266133,22 @@ nvol_json_index_avx2:
     vpand %ymm9, %ymm2, %ymm2
     vperm2i128 $33, %ymm11, %ymm10, %ymm9
     vpalignr $14, %ymm9, %ymm11, %ymm9
-    vpsubusb NVOL_K78(%rip), %ymm9, %ymm9
+    vpsubusb NVOL_K116(%rip), %ymm9, %ymm9
     vperm2i128 $33, %ymm11, %ymm10, %ymm10
     vpalignr $13, %ymm10, %ymm11, %ymm10
-    vpsubusb NVOL_K79(%rip), %ymm10, %ymm10
+    vpsubusb NVOL_K117(%rip), %ymm10, %ymm10
     vpor %ymm10, %ymm9, %ymm9
     vpand NVOL_K8(%rip), %ymm9, %ymm9
     vpxor %ymm2, %ymm9, %ymm2
     vpor %ymm2, %ymm13, %ymm13
-    vpsubusb NVOL_K80(%rip), %ymm11, %ymm9
+    vpsubusb NVOL_K118(%rip), %ymm11, %ymm9
 .Lnvol_json_index_avx2.L7:
     vmovdqa %ymm11, %ymm14
     vmovdqu 64(%rbp), %ymm2
     vmovdqu 96(%rbp), %ymm10
-    vpcmpeqb NVOL_K71(%rip), %ymm2, %ymm11
+    vpcmpeqb NVOL_K109(%rip), %ymm2, %ymm11
     vpmovmskb %ymm11, %eax
-    vpcmpeqb NVOL_K71(%rip), %ymm10, %ymm11
+    vpcmpeqb NVOL_K109(%rip), %ymm10, %ymm11
     vpmovmskb %ymm11, %ecx
     shl $32, %rcx
     or %rcx, %rax
@@ -265857,10 +266263,10 @@ nvol_json_index_avx2:
     vpand %ymm11, %ymm9, %ymm9
     vperm2i128 $33, %ymm2, %ymm14, %ymm11
     vpalignr $14, %ymm11, %ymm2, %ymm11
-    vpsubusb NVOL_K78(%rip), %ymm11, %ymm11
+    vpsubusb NVOL_K116(%rip), %ymm11, %ymm11
     vperm2i128 $33, %ymm2, %ymm14, %ymm12
     vpalignr $13, %ymm12, %ymm2, %ymm12
-    vpsubusb NVOL_K79(%rip), %ymm12, %ymm12
+    vpsubusb NVOL_K117(%rip), %ymm12, %ymm12
     vpor %ymm12, %ymm11, %ymm11
     vpand NVOL_K8(%rip), %ymm11, %ymm11
     vpxor %ymm9, %ymm11, %ymm9
@@ -265879,15 +266285,15 @@ nvol_json_index_avx2:
     vpand %ymm11, %ymm9, %ymm9
     vperm2i128 $33, %ymm10, %ymm2, %ymm11
     vpalignr $14, %ymm11, %ymm10, %ymm11
-    vpsubusb NVOL_K78(%rip), %ymm11, %ymm11
+    vpsubusb NVOL_K116(%rip), %ymm11, %ymm11
     vperm2i128 $33, %ymm10, %ymm2, %ymm2
     vpalignr $13, %ymm2, %ymm10, %ymm2
-    vpsubusb NVOL_K79(%rip), %ymm2, %ymm2
+    vpsubusb NVOL_K117(%rip), %ymm2, %ymm2
     vpor %ymm2, %ymm11, %ymm2
     vpand NVOL_K8(%rip), %ymm2, %ymm2
     vpxor %ymm9, %ymm2, %ymm2
     vpor %ymm2, %ymm13, %ymm13
-    vpsubusb NVOL_K80(%rip), %ymm10, %ymm9
+    vpsubusb NVOL_K118(%rip), %ymm10, %ymm9
 .Lnvol_json_index_avx2.L11:
     vmovdqa %ymm10, %ymm14
     test %r15, %r15
@@ -265944,7 +266350,7 @@ nvol_json_index_avx2:
     mov 128(%rsp), %r11
     cmp %r11, %rbp
     {disp32} jae .Lnvol_json_index_avx2.L44
-    vmovdqa NVOL_K71(%rip), %ymm10
+    vmovdqa NVOL_K109(%rip), %ymm10
     vmovdqa %ymm3, %ymm11
     vmovdqa %ymm4, %ymm12
     vmovdqu (%rbp), %ymm2
@@ -266054,8 +266460,8 @@ nvol_json_index_avx2:
     {disp32} jmp .Lnvol_json_index_avx2.L49
 .Lnvol_json_index_avx2.L48:
     vmovdqa NVOL_K3(%rip), %ymm5
-    vmovdqa NVOL_K78(%rip), %ymm9
-    vmovdqa NVOL_K79(%rip), %ymm10
+    vmovdqa NVOL_K116(%rip), %ymm9
+    vmovdqa NVOL_K117(%rip), %ymm10
     vmovdqa NVOL_K8(%rip), %ymm11
     vperm2i128 $33, %ymm2, %ymm14, %ymm0
     vpalignr $15, %ymm0, %ymm2, %ymm0
@@ -266101,7 +266507,7 @@ nvol_json_index_avx2:
     vpand %ymm11, %ymm1, %ymm1
     vpxor %ymm0, %ymm1, %ymm0
     vpor %ymm0, %ymm13, %ymm13
-    vpsubusb NVOL_K80(%rip), %ymm3, %ymm9
+    vpsubusb NVOL_K118(%rip), %ymm3, %ymm9
 .Lnvol_json_index_avx2.L49:
     vmovdqa %ymm3, %ymm14
     test %r15, %r15
@@ -266947,11 +267353,11 @@ nvol_utf8_valid_ssse3:
 .seh_endprologue
     lea (%rcx,%rdx), %r8
     mov %rcx, %r9
-    movdqa NVOL_K63(%rip), %xmm0
-    movdqa NVOL_K64(%rip), %xmm1
-    movdqa NVOL_K65(%rip), %xmm2
-    movdqa NVOL_K66(%rip), %xmm4
-    movdqa NVOL_K67(%rip), %xmm5
+    movdqa NVOL_K101(%rip), %xmm0
+    movdqa NVOL_K102(%rip), %xmm1
+    movdqa NVOL_K103(%rip), %xmm2
+    movdqa NVOL_K104(%rip), %xmm4
+    movdqa NVOL_K105(%rip), %xmm5
     movdqa NVOL_K6(%rip), %xmm6
     shr $6, %rdx
     shl $6, %rdx
@@ -267087,7 +267493,7 @@ nvol_utf8_valid_ssse3:
     pxor %xmm8, %xmm3
     por %xmm3, %xmm9
     movdqa %xmm14, %xmm10
-    psubusb NVOL_K68(%rip), %xmm10
+    psubusb NVOL_K106(%rip), %xmm10
 .Lnvol_utf8_valid_ssse3.L5:
     movdqa %xmm14, %xmm8
     add $64, %r9
@@ -267292,14 +267698,14 @@ nvol_utf8_valid_avx2:
 .seh_endprologue
     lea (%rcx,%rdx), %r8
     mov %rcx, %r9
-    vmovdqa NVOL_K75(%rip), %ymm0
-    vmovdqa NVOL_K76(%rip), %ymm1
-    vmovdqa NVOL_K77(%rip), %ymm2
+    vmovdqa NVOL_K113(%rip), %ymm0
+    vmovdqa NVOL_K114(%rip), %ymm1
+    vmovdqa NVOL_K115(%rip), %ymm2
     vmovdqa NVOL_K3(%rip), %ymm3
-    vmovdqa NVOL_K78(%rip), %ymm4
-    vmovdqa NVOL_K79(%rip), %ymm5
+    vmovdqa NVOL_K116(%rip), %ymm4
+    vmovdqa NVOL_K117(%rip), %ymm5
     vmovdqa NVOL_K8(%rip), %ymm6
-    vmovdqa NVOL_K80(%rip), %ymm7
+    vmovdqa NVOL_K118(%rip), %ymm7
     shr $6, %rdx
     shl $6, %rdx
     lea (%rcx,%rdx), %rax
@@ -267654,11 +268060,11 @@ nvol_parse_eight_digits_scalar:
 .globl nvol_parse_eight_digits_sse42
 .def nvol_parse_eight_digits_sse42; .scl 2; .type 32; .endef
 nvol_parse_eight_digits_sse42:
-    movdqa NVOL_K81(%rip), %xmm0
-    movdqa NVOL_K82(%rip), %xmm1
-    movdqa NVOL_K83(%rip), %xmm2
+    movdqa NVOL_K119(%rip), %xmm0
+    movdqa NVOL_K120(%rip), %xmm1
+    movdqa NVOL_K121(%rip), %xmm2
     movq (%rcx), %xmm3
-    psubb NVOL_K84(%rip), %xmm3
+    psubb NVOL_K122(%rip), %xmm3
     pmaddubsw %xmm0, %xmm3
     pmaddwd %xmm1, %xmm3
     movdqa %xmm3, %xmm0
@@ -267717,8 +268123,8 @@ nvol_parse_eight_digits_resolve:
 .globl nvol_json_copy_and_find_sse2
 .def nvol_json_copy_and_find_sse2; .scl 2; .type 32; .endef
 nvol_json_copy_and_find_sse2:
-    movdqa NVOL_K59(%rip), %xmm0
-    movdqa NVOL_K60(%rip), %xmm1
+    movdqa NVOL_K97(%rip), %xmm0
+    movdqa NVOL_K98(%rip), %xmm1
     movdqu (%rcx), %xmm2
     movdqu 16(%rcx), %xmm3
     movdqu %xmm2, (%rdx)
@@ -267748,8 +268154,8 @@ nvol_json_copy_and_find_sse2:
 .globl nvol_json_copy_and_find_avx2
 .def nvol_json_copy_and_find_avx2; .scl 2; .type 32; .endef
 nvol_json_copy_and_find_avx2:
-    vmovdqa NVOL_K71(%rip), %ymm0
-    vmovdqa NVOL_K72(%rip), %ymm1
+    vmovdqa NVOL_K109(%rip), %ymm0
+    vmovdqa NVOL_K110(%rip), %ymm1
     vmovdqu (%rcx), %ymm2
     vmovdqu %ymm2, (%rdx)
     vpcmpeqb %ymm0, %ymm2, %ymm0

@@ -263,3 +263,25 @@ def gs7_row(op: str, q: list, o: list, r: list, d: list, w: list, at: int, o_at:
             acc = f32_op("div", acc, e) if _f32(e) > 0 else x
         out.append(acc)
     return out
+
+
+def cossin_turns(t: list) -> list:
+    """nvol_cossin_turns: for each angle in turns (Python floats in [0, 1)), the f32 bits of its
+    cosine and sine, as mirai's sincos_turns_det (std/math/deterministic.odin) computes them: Python's
+    f64 rounds each operation once, as that loop does."""
+    import math
+    from .floats import from_f32
+    out = []
+    for x in t:
+        whole = (4 * x + 2.0 ** 52) - 2.0 ** 52
+        k = int(whole)
+        r = (x - whole * 0.25) * (2 * math.pi)
+        z = r * r
+        s, c = 1 / 6227020800, 1 / 479001600
+        for a, b in ((-1 / 39916800, -1 / 3628800), (1 / 362880, 1 / 40320), (-1 / 5040, -1 / 720),
+                     (1 / 120, 1 / 24), (-1 / 6, -1 / 2), (1, 1)):
+            s, c = s * z + a, c * z + b
+        s *= r
+        s, c = ((s, c), (c, -s), (-s, -c), (-c, s))[k % 4]
+        out += [from_f32(c), from_f32(s)]
+    return out

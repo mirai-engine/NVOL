@@ -513,6 +513,7 @@ constexpr std::uint64_t SIGN_FFT = 0x55f905e927dd84d9u;
 constexpr std::uint64_t SIGN_CONV = 0xdb55e2460d0ff2cfu;
 constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
 constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
+constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -601,6 +602,17 @@ static void gs7() {
             h = fnv(h, op == 0 ? q : out);
         }
     assert(h == SIGN_GS7);
+}
+
+// 64 angles in turns (tests/test_signatures.py _turns)
+static void turns() {
+    Draw d;
+    std::vector<double> t(64);
+    for (auto &x : t) x = double(d.next() >> 11) / 9007199254740992.0;
+    std::vector<std::uint32_t> out(128);
+    const std::size_t rc = nvol::raw::nvol_cossin_turns(bytes(out), bytes(std::as_const(t)), 64);
+    assert(rc == 0); (void)rc;
+    assert(fnv(0xCBF29CE484222325u, out) == SIGN_TURNS);
 }
 
 static void fixed() {
@@ -713,6 +725,7 @@ static void all() {
     if (want("fft")) fft();
     if (want("conv")) conv();
     if (want("gs7")) gs7();
+    if (want("turns")) turns();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

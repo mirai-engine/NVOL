@@ -922,6 +922,7 @@ mod tests {
     const SIGN_CONV: u64 = 0xdb55e2460d0ff2cf;
     const SIGN_FFT16: u64 = 0x921370068d33cf1f;
     const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
+    const SIGN_TURNS: u64 = 0xb38ed0c56d3526e1;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1009,6 +1010,16 @@ mod tests {
             }
         }
         assert_eq!(h, SIGN_GS7);
+    }) }
+
+    /// 64 angles in turns (tests/test_signatures.py _turns).
+    #[test]
+    fn turns() { paths(|| {
+        let mut d = Draw(SEED);
+        let t: Vec<f64> = (0..64).map(|_| (d.next() >> 11) as f64 / 9007199254740992.0).collect();
+        let mut out = [0u32; 128];
+        assert_eq!(unsafe { raw::nvol_cossin_turns(out.as_mut_ptr() as *mut u8, t.as_ptr() as *const u8, 64) }, 0);
+        assert_eq!(fnv(0xCBF2_9CE4_8422_2325, out.as_ptr() as *const u8, 512), SIGN_TURNS);
     }) }
 
     #[test]

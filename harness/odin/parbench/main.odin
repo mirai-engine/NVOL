@@ -4,7 +4,7 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply; json utf8 digits copy_and_find (as in
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin; json utf8 digits copy_and_find (as in
 //     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
@@ -56,6 +56,7 @@ main :: proc() {
 	sp, se := ([^]u8)(&spaces[0]), ([^]u8)(&spaces[size])
 	fft, conv := strings.has_prefix(op, "fft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7")
 	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
+	if op == "cossin" && !(size <= 65536 && size % 4 == 0) { os.exit(2) }
 	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
 	if fft {
 		for i in 0 ..< size {
@@ -86,6 +87,7 @@ main :: proc() {
 	case "fft_q15":         for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch_q15(wi, uint(size), 16, rp, wo, 0)) }
 	case "conv13":          for _ in 0..<n { sink += int(nvol.nvol_conv13_f32(wo, wi, tp, uint(size), uint(size))) }
 	case "conv13_q15":      for _ in 0..<n { sink += int(nvol.nvol_conv13_q15(wo, wi, tp, uint(size), uint(size))) }
+	case "cossin":          for _ in 0..<n { sink += int(nvol.nvol_cossin_turns(wo, wi, uint(size))) }
 	case "gs7_relax":       for _ in 0..<n { sink += int(nvol.nvol_gs7_relax_row_f32(wo, at, at[1 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }
 	case "gs7_residual":    for _ in 0..<n { sink += int(nvol.nvol_gs7_residual_row_f32(wo, at, at[3 << 16:], at[1 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }
 	case "gs7_apply":       for _ in 0..<n { sink += int(nvol.nvol_gs7_apply_row_f32(wo, at, at[3 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }

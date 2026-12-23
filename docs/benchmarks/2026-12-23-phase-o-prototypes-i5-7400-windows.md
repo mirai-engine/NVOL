@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the section
-"O12, the kernel" is about a kernel of NVOL.
+"O12, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -117,14 +117,19 @@ both to f32.
 | `core:math` | 391 | 1.00× |
 | the polynomial, scalar | 344 | 1.14× |
 | the polynomial, 4 lanes of f64 | 81 | 4.80× |
+| the kernel, `nvol_cossin_turns`, 4 lanes (a later run: `core:math` 402) | 62 | 6.46× |
 
 - **Reduced in turns.** The phase comes as a fraction of a turn, so r = t - round(4 t) / 4 is exact and
-  no reduction by pi is needed. Then the Taylor polynomials to r^17 and r^16.
+  no reduction by pi is needed. Then the Taylor polynomials to r^17 and r^16; the kernel stops at r^13
+  and r^12, which an f32 result cannot tell apart (within 0.50001 units in the last place of the exact
+  value, `tests/test_turns.py`).
 - **The same bits in the scalar and the vector form.** Against `core:math`, 3 of 40328 results differ after
   rounding to f32.
 - **`core:math` calls `llvm.cos.f64`**, which becomes the C library's: its last bit may change with
   the operating system. mirai's rollback compares hashes of machines, so a polynomial of its own
-  would also close that. Whether two systems do differ here was not tested.
+  would also close that. They do differ: of 1.7 million f64 cosines of random angles, 3.1 % have other
+  bits in Windows' library than in glibc 2.44, and 5.5 % of 2 million than in musl. After rounding to f32
+  none of these did, so two machines part after many steps, not at the first.
 - In mirai's step of 4.50 ms on one thread this is 0.31 ms, 7 %.
 
 ## O8: f32 to Q15 and back

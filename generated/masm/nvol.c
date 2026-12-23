@@ -376,6 +376,9 @@ size_t nvol_gs7_residual_row_f32_resolve(uint8_t *out, const uint8_t *q, const u
 typedef size_t (*nvol_gs7_apply_row_f32_fn_t)(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
 extern nvol_gs7_apply_row_f32_fn_t nvol_gs7_apply_row_f32_ptr;
 size_t nvol_gs7_apply_row_f32_resolve(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+typedef size_t (*nvol_cossin_turns_fn_t)(uint8_t *out, const uint8_t *t, size_t n);
+extern nvol_cossin_turns_fn_t nvol_cossin_turns_ptr;
+size_t nvol_cossin_turns_resolve(uint8_t *out, const uint8_t *t, size_t n);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -437,6 +440,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_gs7_relax_row_f32_ptr = nvol_gs7_relax_row_f32_resolve;
     nvol_gs7_residual_row_f32_ptr = nvol_gs7_residual_row_f32_resolve;
     nvol_gs7_apply_row_f32_ptr = nvol_gs7_apply_row_f32_resolve;
+    nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -41397,6 +41401,64 @@ NVOL_NOINLINE static size_t nvol_gs7_apply_row_f32_neon(uint8_t *out, const uint
 /* out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
 NVOL_API size_t nvol_gs7_apply_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
     return nvol_gs7_apply_row_f32_neon(out, q, o, e, w, stride_w, h, hm, s, n);
+}
+
+/* nvol_cossin_turns: the neon lanes (2 angles per vector) */
+NVOL_NOINLINE static size_t nvol_cossin_turns_neon(uint8_t *out, const uint8_t *t, size_t n) {
+    const size_t end = (n << ((size_t)3u));
+    const uint8x16_t whole = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 1127219200u, 0u, 1127219200u})));
+    const uint8x16_t four = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 1074790400u, 0u, 1074790400u})));
+    const uint8x16_t quarter = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 1070596096u, 0u, 1070596096u})));
+    const uint8x16_t tau = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1413754136u, 1075388923u, 1413754136u, 1075388923u})));
+    const uint8x16_t s0 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 1072693248u, 0u, 1072693248u})));
+    const uint8x16_t s1 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1431655765u, 3217380693u, 1431655765u, 3217380693u})));
+    const uint8x16_t s2 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){286331153u, 1065423121u, 286331153u, 1065423121u})));
+    const uint8x16_t s3 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){436314138u, 3207201184u, 436314138u, 3207201184u})));
+    const uint8x16_t s4 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){2773927732u, 1053236707u, 2773927732u, 1053236707u})));
+    const uint8x16_t s5 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1744127204u, 3193628229u, 1744127204u, 3193628229u})));
+    const uint8x16_t s6 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){329805065u, 1038488134u, 329805065u, 1038488134u})));
+    const uint8x16_t c0 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 1072693248u, 0u, 1072693248u})));
+    const uint8x16_t c1 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 3219128320u, 0u, 3219128320u})));
+    const uint8x16_t c2 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1431655765u, 1067799893u, 1431655765u, 1067799893u})));
+    const uint8x16_t c3 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){381774871u, 3210133868u, 381774871u, 3210133868u})));
+    const uint8x16_t c4 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){436314138u, 1056571808u, 436314138u, 1056571808u})));
+    const uint8x16_t c5 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){3078135644u, 3197271631u, 3078135644u, 3197271631u})));
+    const uint8x16_t c6 = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){4026063000u, 1042411224u, 4026063000u, 1042411224u})));
+    const uint8x16_t uno = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){1u, 0u, 1u, 0u})));
+    const uint8x16_t ones = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){4294967295u, 4294967295u, 4294967295u, 4294967295u})));
+    const uint8x16_t sign = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 2147483648u, 0u, 2147483648u})));
+    size_t x = ((size_t)0u);
+    while (x < end) {
+        const uint8x16_t turn = vld1q_u8((t + x));
+        const uint8x16_t k = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(turn), vreinterpretq_f64_u8(four)))), vreinterpretq_f64_u8(whole)));
+        const uint8x16_t r = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vsubq_f64(vreinterpretq_f64_u8(turn), vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vsubq_f64(vreinterpretq_f64_u8(k), vreinterpretq_f64_u8(whole)))), vreinterpretq_f64_u8(quarter))))))), vreinterpretq_f64_u8(tau)));
+        const uint8x16_t z = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(r), vreinterpretq_f64_u8(r)));
+        const uint8x16_t p = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(s6), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s5)));
+        const uint8x16_t p1 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s4)));
+        const uint8x16_t p2 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p1), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s3)));
+        const uint8x16_t p3 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p2), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s2)));
+        const uint8x16_t p4 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p3), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s1)));
+        const uint8x16_t p5 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p4), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s0)));
+        const uint8x16_t sn = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p5), vreinterpretq_f64_u8(r)));
+        const uint8x16_t q = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(c6), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c5)));
+        const uint8x16_t q1 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c4)));
+        const uint8x16_t q2 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q1), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c3)));
+        const uint8x16_t q3 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q2), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c2)));
+        const uint8x16_t q4 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q3), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c1)));
+        const uint8x16_t q5 = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q4), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c0)));
+        const uint8x16_t even = vreinterpretq_u8_u64(vaddq_u64(vreinterpretq_u64_u8(vandq_u8(k, uno)), vreinterpretq_u64_u8(ones)));
+        const uint8x16_t swap = vbicq_u8(veorq_u8(sn, q5), even);
+        const uint8x16_t sv = veorq_u8(veorq_u8(sn, swap), vandq_u8(vreinterpretq_u8_u64(vshlq_n_u64(vreinterpretq_u64_u8(k), 62)), sign));
+        const uint8x16_t cv = veorq_u8(veorq_u8(q5, swap), vandq_u8(vreinterpretq_u8_u64(vshlq_n_u64(vreinterpretq_u64_u8(vreinterpretq_u8_u64(vaddq_u64(vreinterpretq_u64_u8(k), vreinterpretq_u64_u8(uno)))), 62)), sign));
+        vst1q_u8((out + x), vreinterpretq_u8_f32(vzip1q_f32(vcombine_f32(vcvt_f32_f64(vreinterpretq_f64_u8(cv)), vdup_n_f32(0.0)), vcombine_f32(vcvt_f32_f64(vreinterpretq_f64_u8(sv)), vdup_n_f32(0.0)))));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* out[2i], out[2i + 1] = cos and sin of 2 pi t[i] (t f64 in [0, 1), out f32), within 0.50001 units in the last place; the same bits on every path. n a multiple of 4. Returns 0. */
+NVOL_API size_t nvol_cossin_turns(uint8_t *out, const uint8_t *t, size_t n) {
+    return nvol_cossin_turns_neon(out, t, n);
 }
 
 /* stage 1, neon masks */

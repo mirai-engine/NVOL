@@ -137618,6 +137618,259 @@ L.nvol_gs7_apply_row_f32:
 
     nop
     nop
+.globl nvol_cossin_turns_neon
+.type nvol_cossin_turns_neon, %function
+.hidden nvol_cossin_turns_neon
+nvol_cossin_turns_neon:
+L.nvol_cossin_turns_neon:
+.cfi_startproc
+    sub sp, sp, #16
+.cfi_def_cfa_offset 16
+    str d8, [sp]
+.cfi_offset 72, -16
+    str d9, [sp, #8]
+.cfi_offset 73, -8
+    lsl x9, x2, #3
+    movz x10, #17200, lsl #48
+    fmov d0, x10
+    movz x10, #17200, lsl #48
+    mov v0.d[1], x10
+    movz x10, #16400, lsl #48
+    fmov d1, x10
+    movz x10, #16400, lsl #48
+    mov v1.d[1], x10
+    movz x10, #16336, lsl #48
+    fmov d2, x10
+    movz x10, #16336, lsl #48
+    mov v2.d[1], x10
+    movz x10, #11544
+    movk x10, #21572, lsl #16
+    movk x10, #8699, lsl #32
+    movk x10, #16409, lsl #48
+    fmov d3, x10
+    movz x10, #11544
+    movk x10, #21572, lsl #16
+    movk x10, #8699, lsl #32
+    movk x10, #16409, lsl #48
+    mov v3.d[1], x10
+    orr x10, xzr, #4607182418800017408
+    fmov d4, x10
+    orr x10, xzr, #4607182418800017408
+    mov v4.d[1], x10
+    movz x10, #21845
+    movk x10, #21845, lsl #16
+    movk x10, #21845, lsl #32
+    movk x10, #49093, lsl #48
+    fmov d5, x10
+    movz x10, #21845
+    movk x10, #21845, lsl #16
+    movk x10, #21845, lsl #32
+    movk x10, #49093, lsl #48
+    mov v5.d[1], x10
+    movz x10, #4369
+    movk x10, #4369, lsl #16
+    movk x10, #4369, lsl #32
+    movk x10, #16257, lsl #48
+    fmov d6, x10
+    movz x10, #4369
+    movk x10, #4369, lsl #16
+    movk x10, #4369, lsl #32
+    movk x10, #16257, lsl #48
+    mov v6.d[1], x10
+    movz x10, #40986
+    movk x10, #6657, lsl #16
+    movk x10, #416, lsl #32
+    movk x10, #48938, lsl #48
+    fmov d7, x10
+    movz x10, #40986
+    movk x10, #6657, lsl #16
+    movk x10, #416, lsl #32
+    movk x10, #48938, lsl #48
+    mov v7.d[1], x10
+    movz x10, #50996
+    movk x10, #42326, lsl #16
+    movk x10, #7651, lsl #32
+    movk x10, #16071, lsl #48
+    fmov d16, x10
+    movz x10, #50996
+    movk x10, #42326, lsl #16
+    movk x10, #7651, lsl #32
+    movk x10, #16071, lsl #48
+    mov v16.d[1], x10
+    movz x10, #17636
+    movk x10, #26613, lsl #16
+    movk x10, #58949, lsl #32
+    movk x10, #48730, lsl #48
+    fmov d17, x10
+    movz x10, #17636
+    movk x10, #26613, lsl #16
+    movk x10, #58949, lsl #32
+    movk x10, #48730, lsl #48
+    mov v17.d[1], x10
+    movz x10, #27913
+    movk x10, #5032, lsl #16
+    movk x10, #4678, lsl #32
+    movk x10, #15846, lsl #48
+    fmov d18, x10
+    movz x10, #27913
+    movk x10, #5032, lsl #16
+    movk x10, #4678, lsl #32
+    movk x10, #15846, lsl #48
+    mov v18.d[1], x10
+    orr x10, xzr, #4607182418800017408
+    fmov d19, x10
+    orr x10, xzr, #4607182418800017408
+    mov v19.d[1], x10
+    movz x10, #49120, lsl #48
+    fmov d20, x10
+    movz x10, #49120, lsl #48
+    mov v20.d[1], x10
+    movz x10, #21845
+    movk x10, #21845, lsl #16
+    movk x10, #21845, lsl #32
+    movk x10, #16293, lsl #48
+    fmov d21, x10
+    movz x10, #21845
+    movk x10, #21845, lsl #16
+    movk x10, #21845, lsl #32
+    movk x10, #16293, lsl #48
+    mov v21.d[1], x10
+    movz x10, #27671
+    movk x10, #5825, lsl #16
+    movk x10, #49516, lsl #32
+    movk x10, #48982, lsl #48
+    fmov d22, x10
+    movz x10, #27671
+    movk x10, #5825, lsl #16
+    movk x10, #49516, lsl #32
+    movk x10, #48982, lsl #48
+    mov v22.d[1], x10
+    movz x10, #40986
+    movk x10, #6657, lsl #16
+    movk x10, #416, lsl #32
+    movk x10, #16122, lsl #48
+    fmov d23, x10
+    movz x10, #40986
+    movk x10, #6657, lsl #16
+    movk x10, #416, lsl #32
+    movk x10, #16122, lsl #48
+    mov v23.d[1], x10
+    movz x10, #40796
+    movk x10, #46968, lsl #16
+    movk x10, #32335, lsl #32
+    movk x10, #48786, lsl #48
+    fmov d24, x10
+    movz x10, #40796
+    movk x10, #46968, lsl #16
+    movk x10, #32335, lsl #32
+    movk x10, #48786, lsl #48
+    mov v24.d[1], x10
+    movz x10, #55448
+    movk x10, #61432, lsl #16
+    movk x10, #61144, lsl #32
+    movk x10, #15905, lsl #48
+    fmov d25, x10
+    movz x10, #55448
+    movk x10, #61432, lsl #16
+    movk x10, #61144, lsl #32
+    movk x10, #15905, lsl #48
+    mov v25.d[1], x10
+    orr w10, wzr, #1
+    fmov d26, x10
+    orr w10, wzr, #1
+    mov v26.d[1], x10
+    movn x10, #0
+    fmov d27, x10
+    movn x10, #0
+    mov v27.d[1], x10
+    orr x10, xzr, #9223372036854775808
+    fmov d28, x10
+    orr x10, xzr, #9223372036854775808
+    mov v28.d[1], x10
+    movz w10, #0
+    cmp x10, x9
+    b.hs .Lnvol_cossin_turns_neon.L3
+    nop
+.Lnvol_cossin_turns_neon.L2:
+    ldr q29, [x1, x10]
+    fmul v30.2d, v29.2d, v1.2d
+    fadd v30.2d, v30.2d, v0.2d
+    fsub v31.2d, v30.2d, v0.2d
+    fmul v31.2d, v31.2d, v2.2d
+    fsub v29.2d, v29.2d, v31.2d
+    fmul v29.2d, v29.2d, v3.2d
+    fmul v31.2d, v29.2d, v29.2d
+    fmul v8.2d, v18.2d, v31.2d
+    fadd v8.2d, v8.2d, v17.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v16.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v7.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v6.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v5.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v4.2d
+    fmul v29.2d, v8.2d, v29.2d
+    fmul v8.2d, v25.2d, v31.2d
+    fadd v8.2d, v8.2d, v24.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v23.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v22.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v21.2d
+    fmul v8.2d, v8.2d, v31.2d
+    fadd v8.2d, v8.2d, v20.2d
+    fmul v31.2d, v8.2d, v31.2d
+    fadd v31.2d, v31.2d, v19.2d
+    and v8.16b, v30.16b, v26.16b
+    add v8.2d, v8.2d, v27.2d
+    eor v9.16b, v29.16b, v31.16b
+    bic v8.16b, v9.16b, v8.16b
+    eor v29.16b, v29.16b, v8.16b
+    shl v9.2d, v30.2d, #62
+    and v9.16b, v9.16b, v28.16b
+    eor v29.16b, v29.16b, v9.16b
+    eor v31.16b, v31.16b, v8.16b
+    add v30.2d, v30.2d, v26.2d
+    shl v30.2d, v30.2d, #62
+    and v30.16b, v30.16b, v28.16b
+    eor v30.16b, v31.16b, v30.16b
+    fcvtn v30.2s, v30.2d
+    fcvtn v29.2s, v29.2d
+    zip1 v29.4s, v30.4s, v29.4s
+    str q29, [x0, x10]
+    add x10, x10, #16
+    cmp x10, x9
+    b.lo .Lnvol_cossin_turns_neon.L2
+.Lnvol_cossin_turns_neon.L3:
+    movz w0, #0
+    ldr d8, [sp]
+.cfi_restore 72
+    ldr d9, [sp, #8]
+.cfi_restore 73
+    add sp, sp, #16
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_cossin_turns_neon, .-nvol_cossin_turns_neon
+
+    nop
+    nop
+.globl nvol_cossin_turns
+.type nvol_cossin_turns, %function
+nvol_cossin_turns:
+L.nvol_cossin_turns:
+.cfi_startproc
+    b L.nvol_cossin_turns_neon
+    ret
+.cfi_endproc
+.size nvol_cossin_turns, .-nvol_cossin_turns
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon
