@@ -1434,7 +1434,7 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
 ### PR 1, phase O (audited 2026-12-22)
 
 [PR 1](https://github.com/mirai-engine/NVOL/pull/1), `feat/oceanography` at `eb89fec`, comes from
-a parallel project (mirai's water). It was read whole; the checks below ran on this machine. a parallel project (mirai's water). It was read whole; the kernels and their oracles raised no
+a parallel project (mirai's water). It was read whole; the kernels and their oracles raised no
 objection. What it lacked, **all done 2026-12-23** when it was joined with phase C:
 
 - ~~O-a~~: pytest failed at its tip. `test_every_function_tested` (audit A9) listed 13 functions
