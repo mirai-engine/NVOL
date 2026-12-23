@@ -63,3 +63,16 @@ def test_concurrent_processes_compute_once(tmp_path):
     ps = [subprocess.Popen([sys.executable, "-c", prog, here, str(tmp_path)]) for _ in range(4)]
     assert [p.wait() for p in ps] == [0] * 4
     assert (tmp_path / "calls").read_text() == "x"
+
+
+def test_an_entry_made_meanwhile_by_another_system_stays(tmp_path):
+    """Windows' and WSL's processes share the directory and not their locks: the entry can appear
+    while this process makes it. os.replace onto it fails (ENOTEMPTY on Linux, EACCES on Windows);
+    the first one, equal by its key, is the entry."""
+    def make():
+        first = tmp_path / "key" / "langs"
+        first.mkdir(parents=True)
+        (first / "a").write_bytes(b"first")
+        return {"a": "second"}
+    assert gencache.cached("langs", make, tmp_path, "key") == {"a": "first"}
+    assert [p.name for p in (tmp_path / "key").iterdir() if p.is_dir()] == ["langs"]      # no leftovers
