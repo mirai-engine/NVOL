@@ -24,7 +24,7 @@ runs again; a split whose copy spilled too is undone, and the next loops inside 
 """
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right, insort
 
 from .abi import ABI
 from .mir import CONDJUMPS, INVERT, PHYS, TERMINATORS, Ins, Lab, Mem, Phys, Reg, VReg
@@ -308,11 +308,42 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
         sv = segs[v]
         return all(not _overlap(sv, [(x, y)]) or dead(v, x, y) for x, y in busy.get(p, ()))
 
-    held = {}                       # register -> the intervals in it
+    held = {}                       # register -> the intervals in it, in assignment order
+    # register -> its occupied segments [(start, end, interval)], sorted. The intervals held in
+    # one register never overlap (one is placed only where nothing clashes, and a spill takes
+    # out every clashing one first), so the segments are disjoint and the ones overlapping
+    # (x, y) are a contiguous run: found by bisection instead of comparing v with every
+    # interval held (that made the allocation quadratic: 150 s for the constant-time XTS
+    # decryption, almost all of it in _overlap)
+    occ = {}
     assign, spilled = {}, set()
 
+    def hits(p, sv):
+        """The intervals in p with a segment overlapping one of sv's."""
+        o = occ.get(p)
+        out = set()
+        if not o:
+            return out
+        for x, y in sv:
+            j = bisect_right(o, (y, float("inf"))) - 1
+            while j >= 0 and o[j][1] >= x:
+                out.add(o[j][2])
+                j -= 1
+        return out
+
     def clash(p, v):
-        return [w for w in held.get(p, ()) if _overlap(segs[v], segs[w])]
+        ws = hits(p, segs[v])
+        return [w for w in held.get(p, ()) if w in ws] if ws else []
+
+    def hold(p, v):
+        held.setdefault(p, []).append(v)
+        o = occ.setdefault(p, [])
+        for x, y in segs[v]:
+            insort(o, (x, y, v))
+
+    def release(p, w):
+        held[p].remove(w)
+        occ[p] = [t for t in occ[p] if t[2] is not w]
 
     def pick(v, free):
         for h in hints.get(v, ()):
@@ -333,7 +364,7 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
         if free:
             r = pick(v, free)
             assign[v] = r
-            held.setdefault(r, []).append(v)
+            hold(r, v)
             continue
         # spill the cheapest: v, or the intervals clashing with v in the register where they
         # cost least (the static frequency of their reads and writes, `_freq`; the loop depth
@@ -349,9 +380,9 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
             for w in ws:
                 del assign[w]
                 spilled.add(w)
-                held[p].remove(w)
+                release(p, w)
             assign[v] = p
-            held[p].append(v)
+            hold(p, v)
             continue
         spilled.add(v)
     # split copies last, and only into a register free wherever they live: they never take
@@ -363,19 +394,26 @@ def _scan(code, abi: ABI, T, reserve: dict, late=frozenset()):
             continue
         r = pick(v, free)
         assign[v] = r
-        held.setdefault(r, []).append(v)
+        hold(r, v)
 
     def free(cls, a, b):
-        return [p for p in order[cls] if fixed_ok(p, a, b)
-                and not any(_overlap([(a, b)], segs[w]) for w in held.get(p, ()))]
+        return [p for p in order[cls] if fixed_ok(p, a, b) and not hits(p, [(a, b)])]
     return assign, spilled, free
 
 
 
 def _need(code, spilled, T) -> dict:
-    """Scratch registers per class the spill code of `spilled` needs (at most 3)."""
+    """Scratch registers per class the spill code of `spilled` needs (at most 3). A spilled
+    source the instruction reads as its memory operand (T.memsrc) needs none. With T.BORROW
+    (x86), only the instructions inside loops count, and one register a class that spills at
+    all: one outside that needs more borrows a register around itself (T.rewrite), so a store
+    after a loop of two spilled values (HChaCha20's output) no longer costs the loop a register."""
     need = {"g": 0, "v": 0}
-    for ins in code:
+    memsrc = getattr(T, "memsrc", None)
+    borrow = getattr(T, "BORROW", False)
+    freq = _freq(code) if borrow else None
+    floor = {"g": 0, "v": 0}
+    for i, ins in enumerate(code):
         kind = T.direct(ins, spilled)
         if kind:
             if kind == "both":
@@ -383,9 +421,16 @@ def _need(code, spilled, T) -> dict:
                 need[c] = max(need[c], 1)
             continue
         regs = [r for r in dict.fromkeys(ins.uses + ins.defs) if isinstance(r, VReg) and r in spilled]
+        m = memsrc(ins, spilled) if memsrc else None
+        if m and sum(r.cls == ins.args[m[0]].r.cls for r in regs) > 1:
+            regs.remove(ins.args[m[0]].r)
         for c in need:
-            need[c] = max(need[c], sum(1 for r in regs if r.cls == c))
-    return need
+            n = sum(1 for r in regs if r.cls == c)
+            if borrow and freq[i] <= 1:
+                floor[c] = max(floor[c], min(n, 1))
+                continue
+            need[c] = max(need[c], n)
+    return {c: max(need[c], floor[c]) for c in need}
 
 
 def _subst(ins: Ins, assign) -> Ins:

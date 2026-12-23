@@ -5,9 +5,9 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-20, during the audit's fixes (A24, A16 and A26 closed; heavy verifies now run on the VPS) ("Pending at a glance" below). Before it: 2026-11-26, after grepper's speed phase closed (step 1 of the order below goes
-on with its features). Phase 6 is paused at 37b; its seven `feat/` branches are pushed and
-wait for the maintainer's merge (see "Where it stands"). Earlier reviews: 2026-11-25, while
+Last review: 2026-12-23, with phase C measured and closed. Before it: 2026-12-22, with PR 1
+(phase O) audited ("Pending at a glance" below); 2026-12-20, during the audit's fixes, and
+2026-11-26, after grepper's speed phase closed. Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
 closed (item 25 stays open on hardware), and 2026-11-21, when item 15 closed and the
 simdjson phase was added. Items 1-15 keep their numbers; the pending items continue from 16,
@@ -61,44 +61,42 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-20)
+### Pending at a glance (regenerated 2026-12-22)
 
 The whole project's pending work, in the maintainer's order. The detail of each line is in its
 section below.
 
-1. **Done 2026-12-20:** the audit (A1-A45; A41 won't be done) and the verify's length
-   (verify-1 to verify-4, below).
-2. **Phase C, cryptography, the rest:**
-   - C3x: the asm allocator's spill choice (the ~5 % left in ChaCha20 and HChaCha20).
-   - C3b: Salsa20, HSalsa20, XSalsa20 done but for the measurement against libsodium.
-   - C4b: NEON Poly1305; `secretbox` (XSalsa20-Poly1305) done but for the measurement.
-   - C5: AES-NI and AES-CTR done but for the measurement; C5b ARMv8 AES.
-   - C6: GHASH and AES-GCM done but for the measurement.
-   - C7: AES-XTS done but for the measurement.
-   - C8: AEGIS-128L and AEGIS-256 done but for the measurement.
-   - C9: BLAKE3 done but for the measurement.
-   - C9b: BLAKE2b and BLAKE2s done in scalar, but for the measurement; their vector row forms
-     are open.
-   - C10: GLOSSARY section 8 and the integration note done; open the parity of each language
-     against the asm and the measurements of every phase C family (an idle i5-7400).
-   - The merges of `feat/crypto-ct` and the other phase C branches, with the maintainer's OK.
-2b. **Phase O, the rest:** the asm case generators of the 13 phase O functions
-   (`test_every_function_tested`, A9), then O5-O8, then the fluid gallery's O9-O13: each one
-   measured first, then designed by the maintainer.
-3. **Phase 6's rest:** 37b's open items, then 38. Five branches wait for the maintainer's
-   merge: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
+**Up to the stop (line 9):**
+
+1. ~~**Phase C, cryptography**~~: **closed 2026-12-23**. Measured in every language against
+   libsodium, intel-ipsec-mb, BLAKE3 and BLAKE2
+   ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the gaps left are item 55.
+2. ~~**PR 1, phase O**~~ (f32 and i16 lanes, the batched FFT, the 13 x 13 correlation, an Odin
+   package that builds next to `core:crypto`): **fixed and joined 2026-12-23**
+   ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9's.
+3. **The verify by family** (item 54): the parts left, and the full run back to about an hour
+   (12138 s today, 6230 s of them `asm-a64`).
+4. **Phase 6's rest:** 37b's open items, then 38. It starts with the maintainer's merge of five
+   branches: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
    `feat/json-stage2-strings`, `feat/utf8-validation`.
-4. **Phases 7 and 8** (items 39-45).
-5. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
-6. **Phase 9, regenerated** (items 46-51).
-7. **grepper:** paused for phase C; its features F1-F11, G1 and M1 are done; it resumes at its `docs/DEBT.md` M2. Its asks
-   of NVOL are G2, G4 and G6 below.
-8. **Objective: NVOL in place of other projects' SIMD** (after the list above; not optional).
-   The target projects are kept in the maintainer's notes, not in this repository, apart from
-   the cryptography references already used by phase C (libsodium, intel-ipsec-mb, BLAKE3).
-9. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
-   cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
-   the vectorised ChaCha20, and the rest), in the docs next to each kernel.
+5. **Phases 7 and 8** (items 39-45).
+6. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
+7. **Phase 9** (items 46-51).
+8. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository).
+9. **Stop.** The maintainer takes SIMD algorithms from parallel projects into NVOL. Phase O's
+   open kernels (O5-O13, on PR 1's branch) are of this kind.
+
+**After the stop:**
+
+10. The rest of grepper; its asks of NVOL are G2, G3, G4 and G6 below.
+11. Every variant of each algorithm, and their names and headers (items 52 and 53); the crypto
+    gaps (item 55).
+12. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
+    kept in the maintainer's notes, not in this repository, apart from the cryptography
+    references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
+13. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
+    cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
+    the vectorised ChaCha20, and the rest), in the docs next to each kernel.
 
 Blocked by hardware or third parties, unchanged: item 25 and 2.12 (native Linux, AMD, real
 ARM), 2.1b (reporting to Odin).
@@ -826,6 +824,10 @@ maintainer's OK.
 
 ### Phase C. SIMD cryptography (libsodium, intel-ipsec-mb, BLAKE3)
 
+**Closed 2026-12-23** ([report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md)): every "but for the
+measurement" and "Open: the measurement" below is done there, and what stays under its reference
+is item 55. ARM is still unmeasured (no hardware).
+
 Added 2026-11-28 by the maintainer, after grepper's features. The maintainer and their lead need
 encryption for connections in two parallel projects: ChaCha20-Poly1305 and AES-GCM above all.
 Odin's AVX2 ChaCha20 bug (odin-lang/Odin#7780; extra A below) keeps one of them on a
@@ -963,7 +965,21 @@ mostly new primitives, in the current style (each primitive names its lane width
   store on the dependency chain): XChaCha20 at 64 B is 222 MB/s in the asm against 270 in the
   C. Both are spill choice (which value, and splitting its range across the loop), in
   `nvol/asm/regalloc.py`, which every asm kernel shares: to do with `tests/test_spills.py`
-  bounds tightened and the parity of every family rechecked.
+  bounds tightened and the parity of every family rechecked. **Done 2026-12-21, but for the
+  measurement:** the cause was the scratch registers held back, not the choice of value: the
+  spill code needed two vector scratch registers (an instruction with two spilled sources) and
+  two general ones (HChaCha20's output stores, after the loop), held back for the whole
+  function, so the rounds loops had 14 vector and 11 general registers. Now (`nvol/asm/x86.py`
+  `_memsrc`, `_rewrite`; `regalloc._need`): a spilled source of an operation that takes a
+  memory operand (VEX and legacy SSE vector operations, `add`/`sub`/`xor`/`and`/`or`/`cmp`) is
+  read from its slot where the instruction has a second spilled register of its class (the
+  spill slots are 16-byte aligned for SSE); only the instructions inside loops size the
+  reservation (one register a class at least); an instruction outside them that needs more
+  borrows a register it does not name, saved to a slot of its own around it. Rounds loops
+  (System V and Win64): ChaCha AVX2 16 -> 10 stack operations, SSE2/SSSE3 16 -> 12, Salsa20
+  23 -> 17, HChaCha20 14 -> 10, HSalsa20 37 -> 26 (`tests/test_spills.py` bounds all five,
+  the scalar two new). Red checks: the borrowing off fails the HChaCha20/HSalsa20 bounds; the
+  memory operand off fails every vector bound. The A64 assembly keeps its own allocation (no BORROW).
 - **C3b. `feat/salsa20`:** Salsa20 (20, 12 and 8 rounds), HSalsa20, XSalsa20; scalar, SSE2 and
   AVX2 (4 and 8 blocks), NEON; against libsodium's. **Done 2026-12-20, but for the measurement**
   (`nvol/kernels/salsa.py`): the cores of ChaCha's shape (one state word per vector, 4 blocks
@@ -1014,7 +1030,15 @@ mostly new primitives, in the current style (each primitive names its lane width
   the first 32 bytes), the Salsa20 core from block 1, plain Poly1305 over the ciphertext (AVX2
   steps where the CPU has AVX2), the open's output masked as the ChaCha AEADs'. Tested against
   the oracle and NaCl's vector (`tests/test_secretbox.py`), test_asm, every harness and the
-  three constant-time layers. Open: NEON Poly1305, and the measurement against libsodium.
+  three constant-time layers. Open: the measurement against libsodium. **NEON Poly1305 done
+  2026-12-21** (`nvol/kernels/poly1305.py`): the AVX2 path made width-generic (`_absorb_vec`):
+  on NEON two blocks a step in radix 2^26 (u64 lanes, vmuludq as xtn and umull), r^2 in both
+  lanes and r^2, r^1 in the last step, from 128 bytes; the one-shot, the incremental blocks
+  and the MAC of the two ChaCha AEADs and of `secretbox` use it on aarch64 (their key stream
+  stays the scalar one there). Tested under the interpreter (lengths across 128, the audit A2
+  message through the NEON core) and under QEMU; red check: the last step's lanes swapped (r
+  for block 0, r^2 for block 1) fails test_poly1305 and test_secretbox on aarch64. Not
+  measured (no ARM hardware).
 - **C5. `feat/aes`:** AES-NI and ARMv8 AES primitives, `cpu_aes`, key schedules (128, 256),
   CTR with 8 blocks interleaved. Without hardware AES the API reports it unavailable, as
   libsodium's; a bitsliced fallback is a later item. **Done 2026-12-20 on x86-64, but for the
@@ -1027,11 +1051,34 @@ mostly new primitives, in the current style (each primitive names its lane width
   writes nothing (the test hook's 3 forces it). Tested against the oracle, FIPS 197's key
   expansions, SP 800-38A's CTR and CAVP's ECB known answers through CTR (`tests/test_aes.py`),
   test_prims, test_asm, the Rust, Odin and C++ harnesses and the three constant-time layers.
-  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400), and the bitsliced
-  fallback (no AES-NI), unscheduled.
+  Open: the measurement against ipsec-mb's AES-CTR (on an idle i5-7400). The bitsliced
+  fallback is C5c.
+- **C5c. The constant-time AES fallback.** **Done 2026-12-21** (`nvol/kernels/aes_ct.py`):
+  without the CPU's AES (`cpu_aes` false: no AES-NI, PCLMULQDQ or SSSE3; no ARMv8 AES or PMULL)
+  every AES, GCM, XTS and AEGIS function runs a bitsliced fallback instead of returning 2, in
+  scalar u64 words on any CPU and backend. It follows BearSSL's `aes_ct64`: four blocks in
+  eight words; interleave and ortho; Boyar and Peralta's 113-gate S-box; the inverse S-box
+  through A^-1 around the same circuit; InvMixColumns as MixColumns cubed. GHASH is
+  `ghash_ctmul64`. Each public function has one cipher site, inside a single loop, which keeps
+  the IR small: GCM's ct core takes about 20 s to compile to asm, XTS decryption 36 s. The
+  formats do not change: the same round keys; GCM's H at offset 496 of the state. Tested in the
+  interpreter on both architectures against the oracle; through the native suites with the
+  test hook's "no AES" (FIPS 197, SP 800-38A, CAVP, Wycheproof, IEEE 1619, the AEGIS draft);
+  in the Rust, Odin and C++ harnesses; and in the three constant-time layers (the IR check, the
+  asm check, and valgrind, whose hook 3 now runs the fallback). Not measured: it is the slow
+  path, and ChaCha20-Poly1305 is the faster choice on such CPUs.
 - **C5b. ARMv8 AES:** `aese`/`aesmc` lowerings of `aes_enc` (aese with a zero key, aesmc, then
-  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reports AES
-  unavailable (every AES function returns 2). Tested under QEMU, not measured.
+  the XOR), the HWCAP_AES check (getauxval) for `cpu_aes`; until then aarch64 reported AES
+  unavailable (every AES function returned 2; since C5c the fallback runs instead). Tested under QEMU, not measured. **Done
+  2026-12-21** (`nvol/aesni.py`, the `neon_aes` ISA): every AES primitive and pclmul's four
+  forms (pmull, pmull2, ext for a high lane) in C, Rust, Odin and NVOL's A64 assembly; cpu_aes
+  is HWCAP_AES and HWCAP_PMULL on Linux, true on Apple, false elsewhere; the AES, GCM, XTS and
+  AEGIS kernels build their cores for aarch64. The A64 assembly gained calls to the glue's CPU
+  checks and outgoing stack arguments (AEGIS's 9-argument core). Tested under QEMU: the
+  interpreter, the native suites (the hardware path and the hook's "no AES"), test_prims,
+  test_asm, odin_prims, and the Rust, Odin and C++ harnesses. Not measured (no ARM hardware);
+  the zero-key aese leaves one XOR a round that a schedule folding the next key into aese
+  would save, recorded for when ARM hardware measures it.
 - **C6. `feat/ghash`, then `feat/aes-gcm`:** a general `clmul(a, b, imm)` (`pclmulqdq`,
   `pmull`/`pmull2`), Karatsuba, aggregated reduction, the H-power table; AES-GCM 128/256 with a
   stitched CTR + GHASH loop. **Done 2026-12-20, but for the measurement** (`nvol/kernels/gcm.py`):
@@ -1042,7 +1089,19 @@ mostly new primitives, in the current style (each primitive names its lane width
   Kounavis's reflected form (three pclmulqdq a block, Karatsuba), eight blocks a step with one
   shift and reduction; the encryption is C5's CTR core from IV || 2. Not stitched: CTR, then
   GHASH over the ciphertext; the stitched loop waits for the measurement against ipsec-mb and
-  libsodium (on an idle i5-7400). Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
+  libsodium (on an idle i5-7400). **Stitched 2026-12-21:** measured first (WSL, machine ~20 %
+  busy, GCC; MB/s at 64 B / 1 KiB / 16 KiB / 1 MiB): AES-128-GCM ipsec-mb 1053/3968/4969/5002
+  against NVOL's C 622/2590/2996/2955; AES-256-GCM ipsec-mb 958/3012/3623/3646, libsodium
+  638/2348/2835/2819, NVOL 541/2163/2445/2424. Now one pass (see `nvol/kernels/gcm.py`): the
+  rounds unrolled and stitched with GHASH (8 blocks a step, the block that carries the
+  accumulator in the last slot), a vector counter (inc32 as vadd32 on the byte-reversed block),
+  the tail's blocks and J0 in one AES pass and the lengths block folded into the tail's
+  aggregated reduction. After: AES-128 963/3613/4413/4493 against ipsec-mb's 1046/3989/4956/
+  4956; AES-256 908/2903/(16 KiB, 1 MiB: 3319-3504) against ipsec-mb's 903/2990/3590-3611
+  (the busy machine moved the 1 MiB rows by up to 2x in one run; the 16 KiB rows held). Left
+  under: AES-128 at 1 KiB-1 MiB by 8-10 % (port 0 carries the 80 aesenc of a step and part of
+  the XORs; ipsec-mb's step is at the aesenc bound), and 64 B within noise of ipsec-mb. To be
+  measured again on an idle machine. Tested against the oracle, CAVP's GCM vectors (96-bit IVs) and
   Wycheproof's 96-bit groups (`tests/test_gcm.py`), test_prims, test_asm, every harness and the
   three constant-time layers.
 - **C7. `feat/aes-xts`:** encrypt and decrypt, tweak doubling, ciphertext stealing. **Done
@@ -1072,7 +1131,19 @@ mostly new primitives, in the current style (each primitive names its lane width
   every harness and the constant-time layers (the hasher itself is not marked: its control
   flow depends only on lengths). Open: the measurement against the BLAKE3 crate's C/asm (an
   idle i5-7400), and parent nodes through hash_many (the reference compresses whole subtrees
-  wide; NVOL merges parents one at a time) if the measurement asks for it.
+  wide; NVOL merges parents one at a time) if the measurement asks for it. **Parents wide,
+  2026-12-21:** measured first (WSL, the machine ~20 % busy, GCC, MB/s at 64 B / 1 KiB /
+  16 KiB / 1 MiB): the reference 517/947/3383/3482, NVOL's C 392/646/1040/2348. Three causes,
+  three changes: the AVX2 hash_many sent what was left under 8 chunks to the scalar loop (now
+  to SSSE3's 4-way); the parents ran one at a time (now 16-chunk groups whose parents go
+  through the wide parent compression); the last chunk always stayed in the chunk state, 16
+  sequential compressions (now a group that ends the input pushes its two children and
+  finalize makes the root from them); and the buffer and output copies went byte by byte (now
+  8 bytes at a time). After: 442/637/2756/2704 against 515/958/3405/3493. Left under, recorded:
+  the single compression (1 KiB, 64 B: the reference's SSE4.1 rows against NVOL's scalar
+  words) and hash_many itself (GCC keeps the message vectors on the stack: 283 stack
+  references in the AVX2 core). Interleaving the four G functions step by step was measured
+  slower (64 B 7.8 -> 14.7 cycles a byte, 1 MiB 1.16 -> 1.23) and left out.
 - **C9b. `feat/blake2`:** BLAKE2b and BLAKE2s (keyed, any output length); SSE4.1 and AVX2
   (libsodium's BLAKE2b), SSE4.1 BLAKE2s (BLAKE2's reference), NEON, scalar. **Scalar done
   2026-12-20** (`nvol/kernels/blake2.py`): incremental, keyed, salt and personalization,
@@ -1080,7 +1151,17 @@ mostly new primitives, in the current style (each primitive names its lane width
   harness and the constant-time layers. Open: the vector row forms (one 256-bit row a vector
   on AVX2, two 128-bit halves on SSE4.1 and NEON, the diagonal turn by vpermq or palignr, the
   message words gathered per round), which need a vpermq primitive and vmake64x2 outside the
-  `aes` ISA; then the measurement against libsodium.
+  `aes` ISA; then the measurement against libsodium. **BLAKE2s rows done 2026-12-21** (`compress_vec`): one row a
+  128-bit vector on SSE2, SSSE3 and NEON (the diagonals by pshufd, the message words gathered
+  from scalars with vmake64x2, as BLAKE2's SSE2 code), dispatched by `nvol_blake2s_compress`
+  (no scalar F left for BLAKE2s). New primitives: vmake64x2 on every 128-bit ISA, vmake64x4 and
+  vperm64_XX (vpermq) on AVX2, each tested against the interpreter (test_prims). Measured (WSL,
+  GCC, machine ~20 % busy, 1 MiB): BLAKE2s 6.37 -> 5.25 cycles a byte against BLAKE2's SSE4.1
+  build's 4.91 (7 % under: its message schedule is blends of four loaded vectors). BLAKE2b's
+  AVX2 rows are written but not built: 3.67 cycles a byte against the scalar words' 3.69 and
+  libsodium's 3.03 (48 vmake64x4 a block cost what the rows save); the scalar F stays. Open:
+  the message schedule by shuffles of loaded vectors (SSE4.1 blends, libsodium's AVX2 vpermq
+  and vpblendd), for both.
 - **C10. Close:** each language against the asm (`docs/PARITY.md`), GLOSSARY section 8, a
   benchmark report per family, and an integration note for the Odin and C APIs. **GLOSSARY
   section 8 and the integration note (`docs/CRYPTO_API.md` section 5) done 2026-12-20**, with
@@ -1265,6 +1346,12 @@ its section 7. **Closed 2026-12-20.**
 
 ### The verify's length (2026-12-10)
 
+**2026-12-21:** the full verify had grown to about 2 h 20 min. The cause was not the test count
+but a quadratic clash check in the asm register allocator, which the constant-time AES
+fallback's large functions exposed; fixed in `5e7e3df` (generation 27 min -> 487 s, `nvol check`
+981 s -> 214 s, output byte-identical). The problem, how to tell whether a copy has it, and the
+fix are in [DESIGN.md](DESIGN.md), "The register allocator's quadratic clash check".
+
 The maintainer asked whether about one hour per verify is justified, given that a change is
 meant to be checked one SIMD algorithm at a time. The last `--changed` run (`5f2bb95`, audit
 A16-A26) took 3967 s:
@@ -1344,6 +1431,84 @@ Since item 10 each new kernel also ships in asm, and a new primitive needs its a
 50. 2.8: CI on GitHub Actions running `harness/verify.sh`, with NASM, and MSVC on Windows.
 51. 2.9: formal verification of primitives (z3), and of their asm templates.
 
+### PR 1, phase O (audited 2026-12-22)
+
+[PR 1](https://github.com/mirai-engine/NVOL/pull/1), `feat/oceanography` at `eb89fec`, comes from
+a parallel project (mirai's water). It was read whole; the checks below ran on this machine. a parallel project (mirai's water). It was read whole; the kernels and their oracles raised no
+objection. What it lacked, **all done 2026-12-23** when it was joined with phase C:
+
+- ~~O-a~~: pytest failed at its tip. `test_every_function_tested` (audit A9) listed 13 functions
+  with no asm case generator; `_ocean` in `tests/test_asm.py` makes them, within each contract.
+- ~~O-b~~: the conflicts with phase C, by hand in five files; `generated/` made again.
+- ~~O-c~~: `llvm.aarch64.neon.pmull64` declared with `core:simd/arm`'s int8x16_t and wrapped, as
+  the other intrinsics. `harness/odin/coexist` passes with `-vet` on the four targets with the
+  ARMv8 AES in. Before the join, a program importing NVOL and `core:crypto`'s AES did not build.
+- ~~O-d~~: `fft`, `fft16`, `conv` and `conv16` in `harness/verify.sh`'s family tables.
+
+Checked and dropped: the PR fences the whole C file with `#pragma GCC optimize
+("fp-contract=off")`. With GCC 13.2 `-O2` on x86-64, all 254 functions of its package came out the
+same with and without it.
+
+### Every variant of each SIMD algorithm (a rule since 2026-12-21, not yet met)
+
+52. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Every SIMD algorithm keeps all of its
+    implementations") is recorded but not yet applied. It was not scheduled when it was written
+    down. It needs:
+    (a) an inventory, per algorithm, of every published variant against what NVOL builds, from
+    the `docs/*_SIMD_INVENTORY.md` files;
+    (b) the variants that are written but not built, and the ones in `archive/` that were
+    correct but slower, built again, tested and reachable by name. One example is BLAKE2b's
+    AVX2 rows (phase C, C9b);
+    (c) a way to select a variant by name in every language besides the dispatcher's default;
+    (d) the variants that are missing, written.
+53. The naming and attribution rule of [docs/NAMING.md](NAMING.md) (2026-12-21) is recorded but
+    not yet applied. It needs:
+    (a) a header for every existing kernel (author, reference, lineage, status), its
+    first-iteration name kept;
+    (b) `Algorithm-EponymYear` identifiers for the existing variants (for example the bitsliced
+    AES fallback after BearSSL's `aes_ct64`), with their symbols renamed;
+    (c) the header carried into the assembly output, which today prints no `doc`;
+    (d) a check in `python -m nvol check` that every variant has a well-formed header and a
+    unique identifier.
+    It goes with item 52.
+
+### The verify by algorithm family (a rule since 2026-12-21, partly met)
+
+54. The rule in [CONTRIBUTING.md](../CONTRIBUTING.md) ("Tests and benchmarks go by algorithm
+    family"):
+    - ~~(a)~~ **done 2026-12-21** (`a705ca0`): `bash harness/verify.sh --family <name>`, with a
+      family-to-kernels table; `python -m nvol check --kernels`;
+    - (b) open: the Rust, Odin and C++ harnesses and the `ct` drivers (valgrind) still run
+      every kernel under `--family`;
+    - (c) open: one benchmark per family in every language (`harness/parity`,
+      `harness/crypto-e2e`), side by side;
+    - (d) open: the whole suite back to about an hour. The full run of `a705ca0` on the VPS, one
+      step after another, took 12138 s: `asm-a64` 6230 (QEMU), `pytest` 1762, `c-clang` 1719,
+      `asm-sysv` 1147, `ct` 483, `check` 321, the other six 476. So `asm-a64` comes first. Then the
+      asm of the constant-time functions cached by a hash of their IR (red check: a changed IR
+      must miss the cache), and the steps spread between the VPS and WSL/Windows;
+    - (e) settled: `--changed` stays the mode for bulk work spread over several real machines
+      (each one a share of the steps); `--family` is the mode for one machine.
+
+### Cryptography under its reference (from phase C's measurement, 2026-12-23)
+
+55. The bar is the best reference on the i5-7400. These rows are under it, each with its cause in
+    [the report](benchmarks/2026-12-23-crypto-i5-7400-wsl.md#the-gaps-and-their-causes), in the
+    order they would pay off:
+    (a) BLAKE3's single compression in row vectors (-31 % at 1 KiB, -8 % at 64 B), as BLAKE2s's
+    rows, with the message schedule by shuffles of loaded vectors;
+    (b) BLAKE2b's rows with the same kind of schedule (-13 to -27 %; C9b), and BLAKE2s's under
+    GCC (-7 %);
+    (c) a VEX form of the `aes` ISA, taken by its own CPU check: AEGIS-128L in Rust, Odin and
+    the asm (-13 to -35 %), and in any C built without `-march=native`;
+    (d) Poly1305 on one short message (-23 to -41 % at 64 B): a scalar path in radix 2^64, which
+    needs an add-with-carry primitive that stays constant time in every backend;
+    (e) the AES fallback's round keys turned into bit planes once per call (-28 %);
+    (f) BLAKE3's AVX2 `hash_many` with fewer stack references (-11 to -23 %);
+    (g) AES-128-GCM's stitched step (-8 to -12 %);
+    (h) causes not found yet: AEGIS-256 (-4 %), Odin's AES-CTR from 16 KiB (-4 to -7 %), and the
+    asm's other rows.
+
 ### Aside
 
 **Settled:** 1.2c (the unreachable Fat Teddy with a 1-byte mask stays in place, unused, by the
@@ -1357,42 +1522,23 @@ decision). 3.2 is done (`harness/c/compile_commands.py`).
 than the reference); 1.1e (b) and (c) (documented limits: needles of up to 4 GiB, state read
 as little-endian). The detail of both is in Done.
 
-### Order from phase 6 on
+### Order of the work
 
-The maintainer's order, recorded 2026-11-24 and changed 2026-11-24 (grepper ahead of the rest
-of phase 6) and 2026-11-28 (the cryptography phase after grepper's features):
+The order in force is the one of "Pending at a glance", set by the maintainer on 2026-12-21. Two
+rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
 
-1. **grepper** (the port of ripgrep to Odin), with NVOL as a git submodule of its repository:
-   public, MIT, in the maintainer's name, in technical English, with a skill for agent
-   sessions (all done). Its speed phase closed 2026-11-25; its features F1-F11 are next.
-2. **Phase C, SIMD cryptography** (above), after grepper's features. It absorbs extra A.
-3. **Phase 6 to the end, without forcing it:** what 37b has left, then 38. Anything found
-   pending inside the phase is resolved first; it closes only with no debts and nothing
-   pending.
-4. **Phase 7, then phase 8.**
-5. **Extra B:** the P-384 field and Odin's `fe_sqrt`.
-6. **Phase 9, regenerated.** The project will be more mature by then, so the phase will
-   likely gain items.
-7. **The rest of this file**, including the projects below.
+- phase 6 closes without forcing it: anything found pending inside the phase is resolved first,
+  and it closes only with no debts;
+- phase 9 is regenerated when it starts, and will likely gain items.
 
-### Where it stands (2026-11-26)
+### Where it stands (2026-12-22)
 
-- **Step 1, grepper, in progress.** grepper pins NVOL `0b25227` (on `main`; `main` is at
-  `d33e7f1`, documentation commits later). Its speed phase closed on 2026-11-25 (grepper
-  `af6e113`) without asking NVOL for a kernel: the literal sets past Teddy went to
-  aho-corasick's automata, scalar, in grepper (G1), and the page faults of a mapped file were
-  measured and left as they are (G5). Left of it: P6, the full benchmark on a quiet host (a
-  debt while the maintainer works in parallel), P12b (the full DFA under a tiny
-  `--dfa-size-limit`) and P9 (a hang to watch). Next in grepper: its features F1-F11.
-- **Phase 6, paused at 37b** on `feat/json-stage1-sse` (the maintainer's call, 2026-11-24).
-  What 37b has left is listed under it. Then 38.
-- **Branches waiting for the merge to `main`** (the maintainer's approval, per the
-  `feat/<kind>` rule; none is merged yet): `feat/ir-mask64` (33), `feat/clmul` (34),
-  `feat/json-stage1` (35), `feat/utf8-validation` (36), `feat/json-numbers` and
-  `feat/json-stage2-strings` (37), `feat/json-stage1-sse` (37b). Until they are merged,
-  grepper cannot use their kernels (G3).
-- **This file on `main` against the branches.** It is regenerated on `main`; the copy on
-  `feat/json-stage1-sse` is the one it was built from. At the merge, `main`'s copy is kept.
+- **Phase C** is closed and on `main` (2026-12-23).
+- **Phase 6** is paused at 37b on `feat/json-stage1-sse`. Its five branches (line 4 of the
+  glance) are not on `main`; `feat/ir-mask64` (33) and `feat/clmul` (34) are.
+- **This file on `main` against the branches.** At a merge, the newest glance is kept, and the
+  sections only a branch has (phase O's, on PR 1) are added.
+- **grepper** is paused at its `docs/DEBT.md` M2; its features F1-F11, G1 and M1 are done.
 
 ### What grepper asks of NVOL (2026-11-26)
 

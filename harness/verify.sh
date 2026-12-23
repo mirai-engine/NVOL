@@ -7,6 +7,8 @@
 #   SKIP="rust-a64 odin-a64" bash harness/verify.sh
 #   PYTEST_K="teddy" bash harness/verify.sh --changed   # -k for every pytest step
 #   bash harness/verify.sh --plan [REV]       # print the steps and scope --changed would use
+#   bash harness/verify.sh --family chacha    # every step, narrowed to one algorithm family
+#   bash harness/verify.sh --family chacha --plan   # print its kernels and scope (tests/test_verify_plan.py)
 #   bash harness/verify.sh --plan-files F...  # the same for a list of files (tests/test_verify_plan.py)
 #   PARALLEL=1 bash harness/verify.sh         # the Linux/WSL steps beside the native ones
 #
@@ -17,6 +19,12 @@
 # NVOL_SCOPE=0 or an explicit PYTEST_K turns it off. A scoped run is for intermediate
 # commits: the full run (no --changed) is the one that closes an item and precedes a merge
 # to main (verify-4).
+# Family (PENDING 54, CONTRIBUTING "Tests and benchmarks go by algorithm family"): --family F
+# runs every step, every language and syntax, narrowed to F: PYTEST_K to F's suites
+# (kernel_terms) and `nvol check --kernels` to F's kernels and what they need
+# (family_kernels). On one machine it closes an item that changes only F; a change to shared
+# code runs the whole suite once before the merge to main. --changed stays the mode for bulk
+# work spread over several machines.
 # Logs (verify-3): every run keeps its step logs and verify.out in
 # harness/logs/<date>-<commit>/ (untracked; the last 30 runs; NVOL_LOGS moves them).
 #
@@ -150,11 +158,33 @@ kernel_terms() {
         memmem|rank) echo "memmem" ;;
         teddy)    echo "teddy" ;;
         byteset)  echo "byteset" ;;
-        chacha)   echo "chacha or aead or test_ct" ;;
-        poly1305) echo "poly1305 or aead or test_ct" ;;
-        aead)     echo "aead or test_ct" ;;
-        ct)       echo "test_ct" ;;
+        chacha)   echo "chacha or salsa or secretbox or aead or spills or test_ct or ctcheck" ;;
+        poly1305) echo "poly1305 or secretbox or aead or test_ct or ctcheck" ;;
+        aead)     echo "aead or test_ct or ctcheck" ;;
+        salsa)    echo "salsa or secretbox or spills or test_ct or ctcheck" ;;
+        secretbox) echo "secretbox or test_ct or ctcheck" ;;
+        aes)      echo "aes or gcm or xts or aegis or ctcheck" ;;
+        gcm|xts|aegis|blake3|blake2) echo "$1 or ctcheck" ;;
+        ct)       echo "test_ct or ctcheck" ;;
+        fft|conv) echo "$1" ;;
+        fft16)    echo "fft or fixed" ;;
+        conv16)   echo "conv or fixed" ;;
         *)        return 1 ;;          # dispatch.py, __init__.py, a new file: shared
+    esac
+}
+
+# a family -> its kernels and the ones they need (nvol check --kernels; each set builds alone)
+family_kernels() {
+    case $1 in
+        memchr|count|ascii|byteset|ct|blake3|blake2|fft|fft16|conv|conv16) echo "$1" ;;
+        memmem)    echo "memchr,memmem" ;;
+        teddy)     echo "memchr,memmem,teddy" ;;
+        chacha|poly1305|aes) echo "ct,$1" ;;
+        aead)      echo "ct,chacha,poly1305,aead" ;;
+        salsa)     echo "ct,chacha,salsa" ;;
+        secretbox) echo "ct,chacha,salsa,poly1305,secretbox" ;;
+        gcm|xts|aegis) echo "ct,aes,$1" ;;
+        *)         return 1 ;;
     esac
 }
 
@@ -185,7 +215,23 @@ in_order() { local s; for s in $STEPS; do [[ " $1 " == *" $s "* ]] && printf ' %
 
 SELECTED=""
 SCOPE=""
-if [ $# -gt 0 ] && { [ "$1" = --changed ] || [ "$1" = --plan ] || [ "$1" = --plan-files ]; }; then
+FAMILY=""
+NVOL_KERNELS=""
+if [ $# -gt 0 ] && [ "$1" = --family ]; then
+    FAMILY=${2:-}
+    NVOL_KERNELS=$(family_kernels "$FAMILY") && SCOPE=$(kernel_terms "$FAMILY") || {
+        echo "--family: unknown family '$FAMILY' (one of: memchr count ascii memmem teddy byteset ct"
+        echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2)"; exit 2; }
+    [ -n "${PYTEST_K:-}" ] && { echo "--family sets PYTEST_K itself; unset it"; exit 2; }
+    SCOPE="($SCOPE) or generated_sync"
+    if [ "${3:-}" = --plan ]; then
+        echo "kernels: $NVOL_KERNELS"
+        echo "scope: $SCOPE"
+        exit 0
+    fi
+    PYTEST_K=$SCOPE
+    echo "--family $FAMILY: every step; PYTEST_K=\"$SCOPE\"; nvol check --kernels $NVOL_KERNELS"
+elif [ $# -gt 0 ] && { [ "$1" = --changed ] || [ "$1" = --plan ] || [ "$1" = --plan-files ]; }; then
     MODE=$1
     if [ "$MODE" = --plan-files ]; then
         shift; FILES=$(printf '%s\n' "$@" | sort -u); WHAT="--plan-files"
@@ -401,7 +447,7 @@ pytest_native() {
 
 run_step() {
     case $1 in
-        check)    step check    "$PY"   "$PY" -m nvol check ;;
+        check)    step check    "$PY"   "$PY" -m nvol check ${NVOL_KERNELS:+--kernels "$NVOL_KERNELS"} ;;
         pytest)   step pytest   "$PY"   pytest_native ;;
         c-clang)  step c-clang  ""      c_clang ;;
         c-msvc)   step c-msvc   "$PY"   c_msvc ;;
@@ -450,7 +496,11 @@ say "passed:  ${passed[*]:-none}"
 if [ -n "${SELECTED// /}" ]; then
     say "(a selection: only the steps above ran; the full run is still the one that closes an item)"
 fi
-[ -n "$SCOPE" ] && say "(scoped: PYTEST_K=\"$SCOPE\"; the full run is still the one that closes an item)"
+if [ -n "$FAMILY" ]; then
+    say "(family $FAMILY: every step, narrowed to it; it closes an item that changes only this family)"
+elif [ -n "$SCOPE" ]; then
+    say "(scoped: PYTEST_K=\"$SCOPE\"; the full run is still the one that closes an item)"
+fi
 say "logs: $LOG"
 if [ ${#failed[@]} -eq 0 ] && [ ${#skipped[@]} -eq 0 ]; then
     say "overall: OK"

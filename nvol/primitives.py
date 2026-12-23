@@ -72,12 +72,16 @@ def _last(ctx, m):
     return (m.bit_length() - 1) >> _lane_shift(ctx)
 
 
+# the aarch64 ISAs (nvol/isa.py): NEON's movemask, its lane shift and tbl's out-of-range zero
+NEON_ISAS = ("neon", "neon_aes")
+
+
 def _lane_shift(ctx):
-    return 2 if getattr(ctx, "isa", None) == "neon" else 0
+    return 2 if getattr(ctx, "isa", None) in NEON_ISAS else 0
 
 
 def _movemask(ctx, a):
-    if getattr(ctx, "isa", None) == "neon":
+    if getattr(ctx, "isa", None) in NEON_ISAS:
         # vshrn_n_u16(u16 lanes, 4) then & 0x8888..: lane 2j -> bit 7 of byte 2j,
         # lane 2j+1 -> bit 3 of byte 2j+1 (exactly what the instruction does)
         m = 0
@@ -155,7 +159,7 @@ def _lanes128(v):
 def _shuffle(c, a, idx):
     out = []
     for la, li in zip(_lanes128(a), _lanes128(idx)):
-        if getattr(c, "isa", None) == "neon":       # vqtbl1q_u8: out of range -> 0
+        if getattr(c, "isa", None) in NEON_ISAS:    # vqtbl1q_u8: out of range -> 0
             out += [la[x] if x < 16 else 0 for x in li]
         else:                                        # pshufb
             out += [0 if x & 0x80 else la[x & 0x0F] for x in li]

@@ -37,6 +37,8 @@ _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpck
          "aesdeclast", "addps", "subps", "mulps"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
+# general-register operations whose second operand may be memory (_memsrc)
+_GFOLD = {"add", "sub", "xor", "and", "or", "cmp"}
 
 
 class X86Lower(Lower):
@@ -744,8 +746,24 @@ class X86Lower(Lower):
             if n == "vconst32x4":
                 words *= rep
             return self.vconst(b"".join(w.to_bytes(4, "little") for w in words))
+        if n == "vmake64x4":               # two vmake64x2 halves, then vperm2i128 0x20
+            v = [self.gen(x) for x in e.args]
+            halves = []
+            for lo, hi in ((v[0], v[1]), (v[2], v[3])):
+                x, y = self.new("v"), self.new("v")
+                self.emit(self._v("movq"), [Reg(x, 128), Reg(lo, 64)], defs=[x], uses=[lo])
+                self.emit(self._v("movq"), [Reg(y, 128), Reg(hi, 64)], defs=[y], uses=[hi])
+                halves.append(self.vop("punpcklqdq", x, y, w=128))
+            d = self.new("v")
+            self.emit("vperm2i128", [Reg(d, 256), Reg(halves[0], 256), Reg(halves[1], 256), Imm(0x20)],
+                      defs=[d], uses=halves)
+            return d
         kind, k = n.rsplit("_", 1)
         a = self.gen(e.args[0])
+        if kind == "vperm64":
+            d = self.new("v")
+            self.emit("vpermq", [Reg(d, 256), Reg(a, 256), Imm(int(k, 16))], defs=[d], uses=[a])
+            return d
         if kind == "vperm128":
             b = self.gen(e.args[1])
             d = self.new("v")
@@ -1085,11 +1103,59 @@ def _direct(ins: Ins, spilled) -> str:
     return ""
 
 
+def _memsrc(ins: Ins, spilled):
+    """(k, j) when a VEX operation of _FOLD can read a spilled source from its slot: the
+    register at args[k], read nowhere else in the instruction, goes to the last source j (the
+    memory operand's place; k == j, or k the source before it when the two commute). Else
+    None. Legacy SSE's two-operand form (the destination is the first source) takes its second
+    source: the spill slots are 16-byte aligned (_frame), as its memory operand must be."""
+    args = ins.args
+    if ins.op in _GFOLD and len(args) == 2 and all(isinstance(a, Reg) for a in args) \
+            and args[0].w in (32, 64):          # add r, [slot] and the like (general registers)
+        r = args[1].r
+        if isinstance(r, VReg) and r in spilled and args[0].r != r:
+            return 1, 1
+        return None
+    vex = ins.op.startswith("v")
+    base = ins.op[1:] if vex else ins.op
+    if base not in _FOLD or any(isinstance(a, Mem) for a in ins.args):
+        return None
+    srcs = [n for n, a in enumerate(args) if n > 0 and isinstance(a, Reg)]
+    if not vex:
+        srcs = [0] + srcs
+    if len(srcs) < 2 or any(isinstance(a, Imm) for a in args):
+        return None
+
+    def ok(n):
+        r = args[n].r
+        return isinstance(r, VReg) and r in spilled and sum(isinstance(a, Reg) and a.r == r for a in args) == 1
+    if ok(srcs[-1]):
+        return srcs[-1], srcs[-1]
+    if vex and base in _COMMUTE and ok(srcs[-2]):
+        return srcs[-2], srcs[-1]
+    return None
+
+
+# the registers an instruction may borrow when it needs more scratch registers than were held
+# back (outside the loops, regalloc._need): saved to a slot of their own, restored after it
+_BORROW = {"g": ("rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9"),
+           "v": tuple(f"xmm{k}" for k in range(13))}
+BORROW = True
+
+
 def _rewrite(code, assign, spilled):
     """Physical registers for every virtual one; spill code around instructions that touch a
     spilled register (loaded into a scratch register before, stored back after). A move that
-    touches one spilled register reads or writes the slot itself."""
+    touches one spilled register reads or writes the slot itself. The scratch registers are
+    those no virtual register was given (regalloc._need held them back); past them, a register
+    the instruction does not name is borrowed: saved before, restored after."""
     slot = share_slots(code, spilled)
+    nslot = len(set(slot.values()))
+    taken = set(assign.values())
+    named = {a.r for ins in code for a in ins.args if isinstance(a, Reg) and isinstance(a.r, Phys)}
+    scratch = {c: [PHYS[n] for n in SCRATCH[c] if PHYS[n] not in taken and PHYS[n] not in named]
+               for c in SCRATCH}
+    borrow_slot = {}
     avx = _avx(code)
     out = []
     for ins in code:
@@ -1113,14 +1179,43 @@ def _rewrite(code, assign, spilled):
                 ps = assign[s.r] if isinstance(s.r, VReg) else s.r
                 out.append(Ins(op, [Mem(spill=slot[d.r], w=0 if vec else 64), Reg(ps, w)], [], [ps]))
             continue
+        # the spilled source as the memory operand, only where a second spilled vector would
+        # need a second scratch register (_need counts one): a source in the scratch register
+        # instead lets `reloads` reuse it for the next read of the same slot
+        m = _memsrc(ins, spilled)
+        if m and sum(1 for r in dict.fromkeys(ins.uses + ins.defs) if isinstance(r, VReg)
+                     and r in spilled and r.cls == ins.args[m[0]].r.cls) < 2:
+            m = None
+        if m:
+            k, j = m
+            args = list(ins.args)
+            r = args[k].r
+            args[k], args[j] = args[j], args[k]
+            args[j] = Mem(spill=slot[r], w=0)
+            ins = Ins(ins.op, args, ins.defs, [u for u in ins.uses if u != r], ins.clobbers, ins.hint)
         used = {"g": 0, "v": 0}
         local = dict(assign)
         pre, post = [], []
+        mine = {assign[r] for r in ins.uses + ins.defs if isinstance(r, VReg) and r in assign} | \
+            {a.r for a in ins.args if isinstance(a, Reg) and isinstance(a.r, Phys)} | \
+            {b for a in ins.args if isinstance(a, Mem) for b in regs_in(a) if isinstance(b, Phys)}
+        saves, restores = [], []
         for r in dict.fromkeys(ins.uses + ins.defs):
             if isinstance(r, VReg) and r in spilled:
-                if used[r.cls] == len(SCRATCH[r.cls]):
-                    raise NotImplementedError(f"{ins}: more spilled {r.cls} registers than scratch ones")
-                s = PHYS[SCRATCH[r.cls][used[r.cls]]]
+                if used[r.cls] < len(scratch[r.cls]):
+                    s = scratch[r.cls][used[r.cls]]
+                else:                       # borrowed: saved to its own slot around the instruction
+                    s = next((PHYS[n] for n in _BORROW[r.cls] if PHYS[n] not in mine), None)
+                    if s is None:
+                        raise NotImplementedError(f"{ins}: more spilled {r.cls} registers than scratch ones")
+                    if s not in borrow_slot:
+                        borrow_slot[s] = nslot
+                        nslot += 1
+                    mv = "mov" if r.cls == "g" else "vmovdqu" if avx else "movdqu"
+                    wb = 64 if r.cls == "g" else (256 if avx else 128)
+                    saves.append(Ins(mv, [Mem(spill=borrow_slot[s], w=0), Reg(s, wb)], [], [s]))
+                    restores.append(Ins(mv, [Reg(s, wb), Mem(spill=borrow_slot[s], w=0)], [s], []))
+                mine.add(s)
                 used[r.cls] += 1
                 local[r] = s
                 w = 64 if r.cls == "g" else 256
@@ -1130,8 +1225,8 @@ def _rewrite(code, assign, spilled):
                     pre.append(Ins(mop, [Reg(s, wv), Mem(spill=slot[r], w=0)], [s], []))
                 if r in ins.defs:
                     post.append(Ins(mop, [Mem(spill=slot[r], w=0), Reg(s, wv)], [], [s]))
-        out += pre + [_subst(ins, local)] + post
-    return reloads(out, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS), len(set(slot.values()))
+        out += saves + pre + [_subst(ins, local)] + post + restores
+    return reloads(out, "mov", "mov", _SPILL_MOVES, _VEC_RELOADS), nslot
 
 
 _SPILL_MOVES = {"mov", "movdqu", "vmovdqu"}
@@ -1242,7 +1337,9 @@ def _frame(code: list, abi: ABI, nslots: int) -> list:
     # outgoing stack arguments ([rsp + shadow + 8k] at the call) sit below the spill slots
     out = max([a.disp + 8 for ins in code for a in ins.args
                if isinstance(a, Mem) and a.base == RSP], default=0)
-    spill_off = max(shadow, out)
+    # 16-byte aligned (rsp is, at any frame): a legacy SSE operation may read a spill slot as its
+    # memory operand (_memsrc)
+    spill_off = -(-max(shadow, out) // 16) * 16
     # the xmm saves at a multiple of 16 from rsp: Win64 unwind info stores the offset / 16
     vsave_off = -(-(spill_off + 32 * nslots) // 16) * 16
     size = vsave_off + 16 * len(vsaved)
@@ -1297,6 +1394,7 @@ _RSP = RSP
 
 MOVES = _MOVES
 direct = _direct
+memsrc = _memsrc
 rewrite = _rewrite
 peephole = _peephole
 frame = _frame

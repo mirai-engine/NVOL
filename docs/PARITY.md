@@ -55,6 +55,41 @@ geomeans are below the asm's (P2 below).
 | P11 | rust and odin: byteset 4-64 KiB, byteset_not 256 B-64 KiB, count 256 B-4 KiB AVX2, first_non_ascii 4 KiB: +13…+23 % cycles with the same or fewer instructions | the same instruction stream (byteset_not even −9 %), more cycles: P4's class (placement in the compiler's layout) | open, with item 25 |
 | P8 | count_parity SSE2, gcc 4-64 KiB: +9 % instructions, +31…+39 % cycles | the SWAR count in the hot loop (P3), four times per iteration | accepted with P3 |
 
+## Cryptography (phase C, 2026-12-23)
+
+Measured apart, with `harness/crypto-e2e/bench-langs.sh`, since its rows also have a reference:
+[every kernel in every language](benchmarks/2026-12-23-crypto-i5-7400-wsl.md#every-row). Against
+the asm (NASM), at 1 MiB, in cycles a byte (positive: the asm is faster):
+
+| Kernel | asm | C gcc | C clang | Rust | Odin |
+|---|---|---|---|---|---|
+| chacha20 | 1.250 | 1.276 (+2 %) | 1.204 (-4 %) | 1.206 (-4 %) | 1.195 (-4 %) |
+| xchacha20 | 1.249 | 1.279 (+2 %) | 1.205 (-4 %) | 1.207 (-3 %) | 1.193 (-4 %) |
+| chacha12 | 0.796 | 0.815 (+2 %) | 0.767 (-4 %) | 0.769 (-3 %) | 0.765 (-4 %) |
+| chacha8 | 0.576 | 0.583 (+1 %) | 0.549 (-5 %) | 0.553 (-4 %) | 0.551 (-4 %) |
+| poly1305 | 0.626 | 0.533 (-15 %) | 0.548 (-12 %) | 0.513 (-18 %) | 0.528 (-16 %) |
+| chacha20-poly1305 | 1.868 | 1.830 (-2 %) | 1.754 (-6 %) | 1.749 (-6 %) | 1.720 (-8 %) |
+| xchacha20-poly1305 | 1.863 | 1.829 (-2 %) | 1.760 (-6 %) | 1.740 (-7 %) | 1.729 (-7 %) |
+| aes128-ctr | 0.636 | 0.630 (-1 %) | 0.633 (-0 %) | 0.629 (-1 %) | 0.680 (+7 %) |
+| aes256-ctr | 0.890 | 0.880 (-1 %) | 0.885 (-1 %) | 0.882 (-1 %) | 0.929 (+4 %) |
+| aes128-gcm | 0.739 | 0.719 (-3 %) | 0.708 (-4 %) | 0.730 (-1 %) | 0.740 (+0 %) |
+| aes256-gcm | 0.900 | 0.905 (+1 %) | 0.884 (-2 %) | 0.897 (-0 %) | 0.885 (-2 %) |
+| aegis128l | 0.389 | 0.255 (-34 %) | 0.262 (-33 %) | 0.338 (-13 %) | 0.324 (-17 %) |
+| aegis256 | 0.461 | 0.425 (-8 %) | 0.423 (-8 %) | 0.423 (-8 %) | 0.424 (-8 %) |
+| blake3 | 1.337 | 1.203 (-10 %) | 1.108 (-17 %) | 1.113 (-17 %) | 1.201 (-10 %) |
+| blake2b | 4.591 | 4.003 (-13 %) | 4.103 (-11 %) | 4.288 (-7 %) | 4.303 (-6 %) |
+| salsa20 | 1.430 | 1.406 (-2 %) | 1.355 (-5 %) | 1.347 (-6 %) | 1.343 (-6 %) |
+| xsalsa20 | 1.430 | 1.406 (-2 %) | 1.354 (-5 %) | 1.347 (-6 %) | 1.342 (-6 %) |
+| secretbox | 2.054 | 1.976 (-4 %) | 1.958 (-5 %) | 1.917 (-7 %) | 1.947 (-5 %) |
+| blake2s | 5.555 | 5.596 (+1 %) | 5.125 (-8 %) | 5.064 (-9 %) | 5.127 (-8 %) |
+| aes128-xts | 0.758 | 0.693 (-9 %) | 0.725 (-4 %) | 0.667 (-12 %) | 0.669 (-12 %) |
+| aes256-xts | 1.009 | 0.941 (-7 %) | 0.971 (-4 %) | 0.917 (-9 %) | 0.920 (-9 %) |
+
+The compilers beat the asm almost everywhere. Two causes: the C is built with `-march=native`, so its
+AES runs in VEX encodings without register copies (measured: the AEGIS rows); and, not taken
+apart yet, the asm's stack traffic in the kernels with more live values than registers (BLAKE3,
+BLAKE2b). The C++ rows are the C's within 1 %.
+
 ## The table
 
 `asm` cells are instructions / cycles per call; the others are the difference against the

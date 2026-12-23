@@ -82,6 +82,54 @@ alone is not enough.
   [archive/](archive/README.md), where nothing imports, builds or tests it, or it stays in
   place unreachable and is listed there. Either way it stays readable, with what it did and
   why it left.
+- Every SIMD algorithm keeps all of its implementations. NVOL is research and development as
+  well as a product, so for each SIMD algorithm it carries every variant: each published
+  technique, each ISA level, and each vendor's form. It does not keep only the variant that is
+  fastest on the machines measured today. There are three reasons:
+  - A published algorithm can turn out to be wrong, or to be improvable.
+  - A CPU vendor can keep an instruction in the architecture while a later generation runs it
+    badly: microcoded, emulated, or slowed down by a mitigation. One example is `pdep`/`pext` on
+    AMD before Zen 3; another is `vpgather` after Intel's Gather Data Sampling microcode.
+  - A variant that has not been measured, or that loses today, can win on hardware that has not
+    been tested yet.
+
+  Each variant is built, tested against the oracle, and reachable by name. The dispatcher only
+  picks the default for each CPU. Losing a measurement makes a variant non-default; it does
+  not archive the variant. Archiving is for code that is wrong or replaced, not for a correct
+  variant that is slower here. The tree does not meet this rule yet; the gaps are item 52 of
+  [docs/PENDING.md](docs/PENDING.md).
+- No SIMD algorithm is delegated to a language's library. A kernel is NVOL's own, in the IR,
+  for every language, even when that language's standard or official library has the same
+  algorithm. A fix or a regression upstream changes nothing here. Upstream's state is never a
+  reason to drop, skip or stop maintaining one of NVOL's kernels. This is
+  [docs/DESIGN.md](docs/DESIGN.md) principle 6.
+- Variants are named and credited as in [docs/NAMING.md](docs/NAMING.md):
+  - The first iteration keeps the algorithm's name.
+  - Every other variant is `Algorithm-EponymYear` (an ASCII eponym; `chacha20_andina2077` in
+    code). Its identifier is permanent.
+  - A header gives the author (real name in native spelling, or an alias), the DOI or URL
+    (APA 7 with pages and section for a long text), the lineage and the status.
+  - A slow or obsolete variant is deprecated (no longer dispatched), never deleted.
+- Tests and benchmarks go by algorithm family. A change to one family (ChaCha20, AES-GCM,
+  Teddy, ...) is checked by one verify of that whole family: every language and every syntax
+  (C, C++, Rust, Odin, Python, NASM, MASM, GNU as, aarch64) and every step (the IR and asm
+  checks, the native suites, QEMU, the constant-time layers), narrowed to that family. That
+  verify closes the item. Its benchmark is likewise one run of the family in every language,
+  side by side, on an idle machine. The reasons: the result answers one question, the run
+  is short enough to repeat, and a comparison between languages is made under the same
+  conditions.
+  - A change to shared code (the IR, a primitive, a backend, the assembler, the harness) can
+    reach every family, so it runs the whole suite: once before the merge to `main`, not for
+    each commit.
+  - The verify's own target is about an hour for the whole suite (PENDING 54).
+  - The family verify is for work on one machine. `--changed` (the steps the changed files
+    reach) stays as it is: it suits bulk work spread over several real machines, each running
+    its share of the steps.
+  - The unit is the machine, not the agent. NVOL works at the level of instructions, ports
+    and caches, so its measurements are sensitive to noise: two agents on one machine
+    disturb each other's counters and timings, and so does anything else running there. In
+    a project whose results did not depend on the hardware's state, the unit would be the
+    agent.
 - Code adapted from another project gets its entry in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the same change: the project, its
   license, the copyright holder as its repository states it, and where it lives here.

@@ -59,6 +59,7 @@ def _lane_names(isa):
     vec += [f"vshuf32_{i:02x}" for i in lanes.SHUF]
     if wide:
         vec += [f"vperm128_{i:02x}" for i in lanes.PERM]
+        vec += [f"vperm64_{i:02x}" for i in lanes.SHUF]
     return vec
 
 
@@ -194,7 +195,8 @@ FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32")
 
 
 # i16 lanes (nvol/ints16.py): vector to vector, and the splat of a u32's low half
-INT16_VEC = ("vadds16", "vsubs16", "vmulhrs16", "vmaddwd", "unpacklo16", "unpackhi16") +     tuple(f"vsra16_{n}" for n in range(1, 16))
+INT16_VEC = ("vadds16", "vsubs16", "vmulhrs16", "vmaddwd", "unpacklo16", "unpackhi16") + \
+    tuple(f"vsra16_{n}" for n in range(1, 16))
 
 
 def _fn_splat16(isa):
@@ -210,7 +212,8 @@ def _fn_splat16(isa):
 def i16_operands(rng, n) -> bytes:
     """n i16 lanes: the extremes and their neighbours, small values, random ones; never a pair
     of -32768 in the same lane of the two operands (vmulhrs16's and vmaddwd's contracts)."""
-    pick = lambda: rng.choice([-32768, -32767, -16384, -1, 0, 1, 16384, 32767]) if rng.random() < 0.3         else rng.randint(-32768, 32767)
+    pick = lambda: rng.choice([-32768, -32767, -16384, -1, 0, 1, 16384, 32767]) if rng.random() < 0.3 \
+        else rng.randint(-32768, 32767)
     a = [pick() for _ in range(n // 2)]
     b = [pick() for _ in range(n // 2)]
     b = [y if not (x == y == -32768) else -32767 for x, y in zip(a, b)]
@@ -231,14 +234,40 @@ def _fn_fused(isa):
     return b.build()
 
 
-def _fn_make64x2():
+# the AES ISA of the architecture under test: AES-NI, or ARMv8 AES (nvol/isa.py)
+AES_ISA = "neon_aes" if A64 else "aes"
+
+
+def _aes_functions(isa):
+    return [_fn_vec(isa, n) for n in AES_VEC] + [_fn_u32(isa, "aes_subword"), _fn_make64x2(isa)]
+
+
+def _fn_make64x2(isa):
     """vmake64x2 of two loaded u64, stored back lane by lane."""
-    b = ir.Builder("t_aes_vmake64x2", ir.VOID, isa="aes", public=True)
+    b = ir.Builder(f"t_{isa}_vmake64x2", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
     r = b.let("r", ir.prim("vmake64x2", ir.prim("load64", src), ir.prim("load64", src + 8)))
     b.store64(out, ir.prim("lane64_0", r))
     b.store64(out + 8, ir.prim("lane64_1", r))
     return b.build()
+
+
+def _fn_make64x4():
+    """vmake64x4 of four loaded u64 (AVX2), stored back lane by lane."""
+    b = ir.Builder("t_avx2_vmake64x4", ir.VOID, isa="avx2", public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vmake64x4", *[ir.prim("load64", src + 8 * k if k else src) for k in range(4)]))
+    for k in range(4):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+# vmake64x2 outside the aes ISAs (BLAKE2s's message vectors) and vmake64x4 (AVX2)
+MAKE = {"sse2": ["vmake64x2"], "ssse3": ["vmake64x2"], "avx2": ["vmake64x4"], "neon": ["vmake64x2"]}
+
+
+def _make_functions(isa):
+    return [_fn_make64x4() if n == "vmake64x4" else _fn_make64x2(isa) for n in MAKE[isa]]
 
 
 def _fn_prefix_xor(isa):
@@ -298,9 +327,9 @@ def _module():
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
     mod.functions.append(_fn_half("load_half_bcast"))
     mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
-    mod.functions += [_fn_vec("aes", n) for n in AES_VEC] + [_fn_u32("aes", "aes_subword"), _fn_make64x2()]
+    mod.functions += _aes_functions("aes")
     for isa in ("sse2", "ssse3", "avx2"):
-        mod.functions += _lane_functions(isa)
+        mod.functions += _lane_functions(isa) + _make_functions(isa)
         mod.functions += [_fn_vec(isa, n) for n in FLOAT_PRIMS]
         mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
@@ -326,6 +355,8 @@ def neon_module():
     mod.functions.append(_fn_fused("neon"))
     mod.functions += [_fn_vec("neon", n) for n in INT16_VEC]
     mod.functions.append(_fn_splat16("neon"))
+    mod.functions += _aes_functions("neon_aes")      # ARMv8 AES and PMULL (PENDING C5b)
+    mod.functions += _make_functions("neon")
     return mod
 
 
@@ -361,7 +392,15 @@ int prims_cpu_has(const char *isa) {
 }
 """
 CPU_C_A64 = """#include <string.h>
-int prims_cpu_has(const char *isa) { return !strcmp(isa, "neon"); }    /* the aarch64 baseline */
+#include <sys/auxv.h>
+int prims_cpu_has(const char *isa) {
+    if (!strcmp(isa, "neon")) return 1;      /* the aarch64 baseline */
+    if (!strcmp(isa, "neon_aes")) {          /* HWCAP_AES, HWCAP_PMULL: nvol/isa.py NEON_AES */
+        unsigned long h = getauxval(AT_HWCAP);
+        return (h & (1ul << 3)) && (h & (1ul << 4));
+    }
+    return 0;
+}
 """
 
 
@@ -518,11 +557,11 @@ def test_aes_lowerings(built):
     """The AES-NI primitives against their reference (the S-box and MixColumns of
     nvol/oracle_crypto.py), on random operands and FIPS 197 C.1's first round."""
     mod, lib = built
-    _skip_unless(lib, "aes")
+    _skip_unless(lib, AES_ISA)
     rng = random.Random(51)
     fips = bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe")
     for name in AES_VEC + ["aes_subword", "vmake64x2"]:
-        f = mod.fn(f"t_aes_{name}")
+        f = mod.fn(f"t_{AES_ISA}_{name}")
         cfn = getattr(lib, f.name)
         cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
         cfn.restype = None
@@ -539,9 +578,33 @@ def test_aes_lowerings(built):
     # FIPS 197 C.1, round 1: SubBytes, ShiftRows, MixColumns of the input xor the first key,
     # then the second round key
     out = (ctypes.c_uint8 * 16)()
-    lib.t_aes_aes_enc(bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe"),
+    getattr(lib, f"t_{AES_ISA}_aes_enc")(bytes.fromhex("00102030405060708090a0b0c0d0e0f0" "d6aa74fdd2af72fadaa678f1d6ab76fe"),
                       ctypes.addressof(out))
     assert bytes(out).hex() == "89d810e8855ace682d1843d8cb128fe4"
+
+
+def test_make_lowerings(built):
+    """vmake64x2 on the 128-bit ISAs and vmake64x4 on AVX2 against the interpreter."""
+    mod, lib = built
+    rng = random.Random(64)
+    names = [f.name for f in mod.functions if f.name.endswith(("_vmake64x2", "_vmake64x4"))
+             and not f.name.startswith(("t_aes_", "t_neon_aes_"))]
+    assert names
+    for name in names:
+        isa = mod.fn(name).isa
+        if not lib.prims_cpu_has(isa.encode()):
+            continue
+        cfn = getattr(lib, name)
+        cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        cfn.restype = None
+        for _ in range(100):
+            src = bytes(rng.getrandbits(8) for _ in range(32))
+            out = (ctypes.c_uint8 * 32)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(32), 0x9000)
+            Interpreter(mod, mem).call(name, [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (name, src.hex())
 
 
 def test_cpu_avx2_pclmul(built):
@@ -828,5 +891,5 @@ def test_int16_lowerings(built, isa):
 # x86 only: under NVOL_ARCH=aarch64 these are not collected at all (a skip fails verify's
 # strict-skip check, and an empty parametrization is a skip)
 if A64:
-    del test_two_operand_lowerings, test_cpu_avx2_pclmul, test_aes_lowerings
+    del test_two_operand_lowerings, test_cpu_avx2_pclmul
     del test_float_lowerings, test_int16_lowerings, test_float_no_contraction

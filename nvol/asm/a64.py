@@ -37,6 +37,11 @@ VBIN.update(_ints16.A64_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13}
 
 
+# the `neon_aes` ISA's vector primitives (nvol/aesni.py); aes_subword is in prim()
+AES_PRIMS = {"aes_enc", "aes_enclast", "aes_dec", "aes_declast", "aes_imc", "vmake64x2",
+             "clmul_00", "clmul_01", "clmul_10", "clmul_11"}
+
+
 def imm12(v: int):
     """v as an add/sub immediate: 0..4095, optionally shifted left by 12; or None."""
     if 0 <= v < 4096:
@@ -382,13 +387,21 @@ class A64Lower(Lower):
                 t = self.new()
                 self.emit("rbit", [Reg(t, 64), Reg(a, 64)], defs=[t], uses=[a])
                 self.emit("clz", [Reg(d, 64), Reg(t, 64)], defs=[d], uses=[t])
-            if not n.endswith("64") and self.isa is not None and self.isa.name == "neon":
+            if not n.endswith("64") and self.isa is not None and self.isa.mask_bits == 64:
                 d = self.op3("lsr", d, Imm(2))     # 4 mask bits per byte lane
             return d
         if n in ("popcnt", "popcnt64"):     # cnt + addv count all 64 bits of the register
             return self.popcnt(self.gen(e.args[0]))
-        if n.startswith("cpu_"):
-            raise Unsupported(f"{self.f.name}: no CPU checks on aarch64 (NEON is the baseline)")
+        if n.startswith("cpu_"):            # the C glue's cached CPU checks (cpu_aes)
+            return self.call_out(Lab(f"nvol_{n}"), [], "int")
+        if n == "aes_subword":              # aese of the word in every column, lane 0
+            a = self.gen(e.args[0])
+            v = self.new("v")
+            self.emit("dup4s", [Reg(v, 128), Reg(a, 32)], defs=[v], uses=[a])
+            v = self.aes_round("vaese", v)
+            d = self.new()
+            self.emit("umovs", [Reg(d, 32), Reg(v, 128)], defs=[d], uses=[v])
+            return d
         m = _lanes.SCALAR_ROT.fullmatch(n)
         if m:                               # a rotation left by k is ror by w - k
             w, k = int(m.group(2)), int(m.group(3))
@@ -541,7 +554,51 @@ class A64Lower(Lower):
         if n == "vmaddwd":                  # smull, smull2, then addp of the products' pairs
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             return self.v2("vaddp4s", self.v2("vsmull4s", a, b), self.v2("vsmull2_4s", a, b))
+        if n in AES_PRIMS:
+            return self.aes(e)
         raise Unsupported(f"{self.f.name}: primitive {n}")
+
+    def aes_round(self, op: str, s: VReg) -> VReg:
+        """aese/aesd of s with a zero key (ARMv8's round XORs the key first): a copy of s, then
+        the destructive instruction on the copy."""
+        z = self.new("v")
+        self.emit("movi", [Reg(z, 128), Imm(0)], defs=[z])
+        d = self.v1("vmov", s)
+        self.emit(op, [Reg(d, 128), Reg(z, 128)], defs=[d], uses=[d, z])
+        return d
+
+    def aes(self, e: ir.Prim) -> VReg:
+        """The `neon_aes` ISA (nvol/aesni.py): x86's rounds from ARMv8's, pmull, vmake64x2."""
+        n = e.name
+        if n == "vmake64x2":                # fmov d, lo then mov v.d[1], hi
+            lo, hi = self.gen(e.args[0]), self.gen(e.args[1])
+            d = self.new("v")
+            self.emit("fmovdx", [Reg(d, 64), Reg(lo, 64)], defs=[d], uses=[lo])
+            self.emit("vinsd1", [Reg(d, 128), Reg(hi, 64)], defs=[d], uses=[d, hi])
+            return d
+        if n == "aes_imc":
+            return self.v1("vaesimc", self.gen(e.args[0]))
+        if n.startswith("clmul_"):
+            imm = int(n[6:], 16)
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            if imm == 0x11:
+                return self.v2("vpmull2", a, b)
+            if imm & 1:                     # a's high lane: ext swaps the halves
+                a = self.swap64(a)
+            if imm >> 4:
+                b = self.swap64(b)
+            return self.v2("vpmull", a, b)
+        s, k = self.gen(e.args[0]), self.gen(e.args[1])
+        enc = n.startswith("aes_enc")
+        t = self.aes_round("vaese" if enc else "vaesd", s)
+        if not n.endswith("last"):
+            t = self.v1("vaesmc" if enc else "vaesimc", t)
+        return self.v2("veor", t, k)
+
+    def swap64(self, a: VReg) -> VReg:
+        d = self.new("v")
+        self.emit("vext", [Reg(d, 128), Reg(a, 128), Reg(a, 128), Imm(8)], defs=[d], uses=[a])
+        return d
 
     def vconst(self, data: bytes) -> VReg:
         """A 16-byte constant from two 64-bit immediates: fmov d, x then mov v.d[1], x."""
@@ -651,11 +708,18 @@ class A64Lower(Lower):
 
     def call_out(self, target, vals: list, ret) -> VReg:
         """A call by AAPCS64: arguments in x0-x7, every caller-saved register and every vector
-        register destroyed. `ret` "int" is a C int used as a bool."""
-        if len(vals) > len(self.abi.args):
-            raise Unsupported(f"{self.f.name}: a call with stack arguments")
+        register destroyed; the arguments past x7 in 8-byte slots from [sp] (AAPCS64 C.16, the
+        callee's Mem(arg=i)), which the frame reserves below its saves. `ret` "int" is a C int
+        used as a bool."""
+        n = len(self.abi.args)
         uses = []
-        for i, v in enumerate(vals):
+        for i, v in enumerate(vals[n:], n):
+            if not isinstance(v, VReg):
+                t = self.new()
+                self.mov(t, v)
+                v = t
+            self.emit("str", [Mem(SP, disp=8 * (i - n), w=64), Reg(v, 64)], uses=[v])
+        for i, v in enumerate(vals[:n]):
             r = PHYS[self.abi.args[i]]
             self.mov(r, v)
             uses.append(r)
@@ -1086,8 +1150,11 @@ def frame(code: list, abi: ABI, nslots: int) -> list:
     if calls:
         saved = [X29, X30] + saved
     vsaved = [PHYS[r] for r in abi.vec_callee_saved if PHYS[r] in used]
-    gpr_off = 0
-    vec_off = 8 * len(saved)
+    # the outgoing stack arguments ([sp + 8k] at a call, call_out) at the bottom, 16-aligned
+    out = max([a.disp + 8 for ins in code for a in ins.args
+               if isinstance(a, Mem) and a.base == SP and a.spill is None and a.arg is None], default=0)
+    gpr_off = -(-out // 16) * 16
+    vec_off = gpr_off + 8 * len(saved)
     vec_off += vec_off % 16 and 8
     spill_base = -(-(vec_off + 8 * len(vsaved)) // 16) * 16
     size = spill_base + 16 * nslots

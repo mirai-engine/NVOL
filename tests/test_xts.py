@@ -1,5 +1,6 @@
 """AES-XTS (nvol/kernels/xts.py): the interpreter, and every native backend (the `native` fixture)
-with AES-NI and without it (the test hook's 3), against the oracle (nvol/oracle_crypto.py
+with AES-NI and without it (the test hook's 3: no AES-NI, so the bitsliced constant-time
+fallback of nvol/kernels/aes_ct.py), against the oracle (nvol/oracle_crypto.py
 xts_encrypt, xts_decrypt), CAVP's XTSGen vectors (whole bytes) and Wycheproof's.
 
 The lengths cross the 8-block (128-byte) step, single blocks and ciphertext stealing (every
@@ -42,32 +43,43 @@ def _key(rng, bits):
 
 def test_interpreter():
     mods = build_modules(["aes", "xts"])
-    mod = mods["x86_64"]
-    rng = random.Random(1)
-    for bits in (128, 256):
-        k = _key(rng, bits)
-        mem = Memory(k, 0x10000)
-        mem.add(bytes(STATE), 0x20000)
-        assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_init", [0x20000, 0x10000]) == 0
-        st = mem.region(0x20000)
-        for n in (16, 17, 31, 129, 150):
-            tw, m = rng.randbytes(16), rng.randbytes(n)
-            for dec, f in ((0, oc.xts_encrypt), (1, oc.xts_decrypt)):
-                mem = Memory(m, 0x10000)
-                for base, d in ((0x80000, bytes(n)), (0x200000, st), (0x300000, tw)):
+    for mod in mods.values():          # AES-NI on x86_64, ARMv8 AES on aarch64
+        rng = random.Random(1)
+        for bits in (128, 256):
+            k = _key(rng, bits)
+            mem = Memory(k, 0x10000)
+            mem.add(bytes(STATE), 0x20000)
+            assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_init", [0x20000, 0x10000]) == 0
+            st = mem.region(0x20000)
+            for n in (16, 17, 31, 129, 150):
+                tw, m = rng.randbytes(16), rng.randbytes(n)
+                for dec, f in ((0, oc.xts_encrypt), (1, oc.xts_decrypt)):
+                    mem = Memory(m, 0x10000)
+                    for base, d in ((0x80000, bytes(n)), (0x200000, st), (0x300000, tw)):
+                        mem.add(d, base)
+                    op = "decrypt" if dec else "encrypt"
+                    r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_{op}", [0x80000, 0x10000, n, 0x300000, 0x200000])
+                    assert r == 0 and mem.region(0x80000)[:n] == f(k, tw, m), (bits, n, op)
+    # without the CPU's AES (cpu_aes false) the same functions run the bitsliced fallback
+    rng = random.Random(9)
+    for mod in mods.values():
+        for bits in (128, 256):
+            for n, dec in ((16, 0), (75, 0), (75, 1), (150, 1)):
+                k, tw, m = _key(rng, bits), rng.randbytes(16), rng.randbytes(n)
+                f = oc.xts_decrypt if dec else oc.xts_encrypt
+                mem = Memory(k, 0x10000)
+                for base, d in ((0x20000, bytes(STATE)), (0x80000, bytes(n)), (0x300000, tw), (0x400000, m)):
                     mem.add(d, base)
+                assert Interpreter(mod, mem, {"aes": False}).call(f"nvol_aes{bits}xts_init", [0x20000, 0x10000]) == 0
                 op = "decrypt" if dec else "encrypt"
-                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}xts_{op}", [0x80000, 0x10000, n, 0x300000, 0x200000])
+                r = Interpreter(mod, mem, {"aes": False}).call(f"nvol_aes{bits}xts_{op}",
+                                                               [0x80000, 0x400000, n, 0x300000, 0x20000])
                 assert r == 0 and mem.region(0x80000)[:n] == f(k, tw, m), (bits, n, op)
-    a64 = mods["aarch64"]
-    mem = Memory(bytes(64), 0x10000)
-    mem.add(bytes(STATE), 0x20000)
-    assert Interpreter(a64, mem, {}).call("nvol_aes256xts_init", [0x20000, 0x10000]) == 2
 
 
 # ---- native ----
 
-@pytest.fixture(params=list(paths({"aesni": 0, "none": 3})))
+@pytest.fixture(params=list(paths({"aesni": 0, "none": 3}, {"armv8": -1, "none": 3})))
 def lib(native, request):
     L = native._lib
     for bits in (128, 256):
@@ -78,7 +90,6 @@ def lib(native, request):
             f.argtypes, f.restype = [P, P, SZ, P, P], SZ
     hook = {"aesni": 0, "none": 3}.get(request.param, -1)
     L.nvol_test_set_avx2(hook)
-    L.aes = not A64 and hook != 3
     yield L
     L.nvol_test_set_avx2(-1)
 
@@ -97,20 +108,11 @@ def _run(L, bits, st, op, tweak, data, inplace=False):
     return r, dst.raw[:len(data)]
 
 
-def _refused(lib):
-    """Without AES-NI (the test hook's 3) a test has no vector to check: encrypt returns 2 and
-    writes nothing (not a skip: verify.sh fails on skips, audit A12)."""
-    assert _run(lib, 128, ctypes.create_string_buffer(STATE), "encrypt", bytes(16), bytes(40)) == (2, bytes(40))
-
-
 def test_init(lib):
     rng = random.Random(2)
     for bits in (128, 256):
         r, st = _init(lib, _key(rng, bits))
-        if not lib.aes:
-            assert r == 2 and st.raw == b"\xAA" * STATE + GUARD, "wrote while unavailable"
-        else:
-            assert r == 0 and st.raw[STATE:] == GUARD
+        assert r == 0 and st.raw[STATE:] == GUARD
 
 
 def test_against_oracle(lib):
@@ -121,16 +123,11 @@ def test_against_oracle(lib):
         for n in LENS:
             tw, m = rng.randbytes(16), rng.randbytes(n)
             r, c = _run(lib, bits, st, "encrypt", tw, m)
-            if not lib.aes:
-                assert r == 2 and c == bytes(n), "wrote while unavailable"
-                continue
             assert (r, c) == (0, oc.xts_encrypt(k, tw, m)), (bits, n)
             assert _run(lib, bits, st, "decrypt", tw, c) == (0, m), (bits, n)
 
 
 def test_every_tail(lib):
-    if not lib.aes:
-        return _refused(lib)
     rng = random.Random(4)
     k = _key(rng, 256)
     _, st = _init(lib, k)
@@ -150,8 +147,6 @@ def test_lengths_refused(lib):
 
 
 def test_cavp(lib):
-    if not lib.aes:
-        return _refused(lib)
     ran = 0
     for v in _load("aes-cavp-xts.json")["xts"]:      # whole bytes only (see its skipped_bit_lengths)
         key, pt, ct = x(v["key"]), x(v["pt"]), x(v["ct"])
@@ -165,8 +160,6 @@ def test_cavp(lib):
 
 
 def test_wycheproof(lib):
-    if not lib.aes:
-        return _refused(lib)
     d = _load(os.path.join("wycheproof", "aes_xts_test.json"))
     ran = 0
     for g in d["testGroups"]:

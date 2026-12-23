@@ -78,7 +78,9 @@ A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx",
             "vfadd4s", "vfsub4s", "vfmul4s",
             # i16 lanes (nvol/ints16.py)
             "vsqadd8h", "vsqsub8h", "vsqrdmulh8h", "vzip1h", "vzip2h", "vsshr8h", "vsmull4s",
-            "vsmull2_4s", "vaddp4s", "dup8h"}
+            "vsmull2_4s", "vaddp4s", "dup8h",
+            # ARMv8 AES and PMULL (no data-dependent timing, as AES-NI's)
+            "vaese", "vaesd", "vaesmc", "vaesimc", "vpmull", "vpmull2", "umovs"}
 A64_SETCC = {"cset"}
 A64_CMOV = {"csel", "csinv"}
 A64_STORES = {"str", "strb", "stp"}
@@ -198,8 +200,8 @@ class _Check:
         # call reads it as the argument of that position
         m0 = ins.args[0] if ins.args else None
         if isinstance(m0, Mem) and op in self.stores and m0.spill is None and m0.arg is None \
-                and m0.index is None and m0.sym is None and _name(m0.base) == "rsp":
-            vals = [u for u in uses if u != "rsp"]
+                and m0.index is None and m0.sym is None and _name(m0.base) in ("rsp", "sp"):
+            vals = [u for u in uses if u not in ("rsp", "sp")]
             st.outs.discard(m0.disp); st.pouts.discard(m0.disp)
             if any(v in st.s for v in vals):
                 st.outs.add(m0.disp)

@@ -78,6 +78,31 @@ def test_interpreter(arch):
         assert got == 0 and mem.region(0x80000)[:len(m)] == want, (arch, name, len(m), args[2:])
 
 
+def _wrap_cases():
+    """Tails of the row loop (every residue of a block and one to six blocks) with the counter's
+    low word wrapping before, inside and after them: the AVX2 pair may not straddle the wrap."""
+    rng = random.Random(8)
+    k, n8 = rng.randbytes(32), rng.randbytes(8)
+    for n in list(range(1, 64, 5)) + [63, 64, 65, 127, 128, 129, 191, 192, 200, 256, 330, 384]:
+        for back in (1, 2, 3, 4):
+            c = (7 << 32) + (1 << 32) - back
+            m = rng.randbytes(n)
+            yield k, n8, c, m, oc.salsa20(k, c, n8, m)
+
+
+@pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
+def test_interpreter_wrap(arch):
+    mod = build_modules(["chacha", "salsa"])[arch]
+    for avx2 in ((True, False) if arch == "x86_64" else (False,)):
+        for k, n8, c, m, want in list(_wrap_cases())[::3]:
+            mem = Memory(m, 0x10000)
+            for at, x in ((0x80000, bytes(len(m))), (0x200000, k), (0x201000, n8)):
+                mem.add(x, at)
+            got = Interpreter(mod, mem, {"avx2": avx2}).call(
+                "nvol_salsa20_xor", [0x80000, 0x10000, len(m), 0x200000, 0x201000, c])
+            assert got == 0 and mem.region(0x80000)[:len(m)] == want, (arch, avx2, len(m), hex(c))
+
+
 @pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
 def test_interpreter_hsalsa(arch):
     mod = build_modules(["chacha", "salsa"])[arch]
@@ -127,6 +152,11 @@ def _call(L, name, args, m, inplace=False):
 def test_against_oracle(lib):
     for name, args, m, want in _cases(3):
         assert _call(lib, name, args, m) == want, (name, len(m), args[2:])
+
+
+def test_counter_wrap(lib):
+    for k, n8, c, m, want in _wrap_cases():
+        assert _call(lib, "nvol_salsa20_xor", [k, n8, c], m) == want, (len(m), hex(c))
 
 
 def test_in_place(lib):

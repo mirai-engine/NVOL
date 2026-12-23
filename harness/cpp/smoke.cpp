@@ -244,7 +244,7 @@ static void secretbox() {
 }
 
 // AES (FIPS 197, SP 800-38A) through the C++ header: the known answers, and the 8-block step
-// against single blocks; without AES-NI (the hook's 3) every function returns 2
+// against single blocks; without AES-NI (the hook's 3) the same answers through the constant-time fallback
 static std::vector<std::uint8_t> hx(const char *s) {
     std::vector<std::uint8_t> v;
     for (; s[0] && s[1]; s += 2) v.push_back(std::uint8_t(std::stoi(std::string(s, 2), nullptr, 16)));
@@ -253,7 +253,6 @@ static std::vector<std::uint8_t> hx(const char *s) {
 
 static void aes() {
     using namespace nvol::raw;
-    const bool avail = nvol_aes_available() != 0;
     const char *keys[2] = {"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"};
     const char *want[2] = {"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"};
     for (int ki = 0; ki < 2; ki++) {
@@ -265,10 +264,6 @@ static void aes() {
             auto ctr = hx(cs);
             std::uint8_t out[300] = {}, zero[300] = {}, ks[300];
             std::size_t r = nvol_aes_ctr_xor(out, pt.data(), 64, rk, rounds, ctr.data());
-            if (!avail) {
-                assert(e == 2 && r == 2 && std::all_of(out, out + 300, [](std::uint8_t b) { return b == 0; }));
-                continue;
-            }
             assert(e == 0 && r == 0);
             if (ctr[0] == 0xf0) assert(std::equal(out, out + 64, w.begin()));
             nvol_aes_ctr_xor(ks, zero, 300, rk, rounds, ctr.data());
@@ -288,7 +283,6 @@ static void aes() {
 // the 8-block GHASH step (tag from the oracle), the round trip and a changed tag
 static void aes_gcm() {
     using namespace nvol::raw;
-    const bool avail = nvol_aes_available() != 0;
     const char *keys[2] = {"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"};
     const char *wc[2] = {"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}, *wt[2] = {"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"};
     const char *lt[2] = {"25d0a1498e9e98324da6a3af7c96553a", "e5d440fa9e82567672190651043bc24d"};
@@ -301,10 +295,6 @@ static void aes_gcm() {
         auto open = ki ? nvol_aes256gcm_decrypt : nvol_aes128gcm_decrypt;
         std::size_t e = init(st.data(), key.data());
         std::size_t r = seal(c.data(), tag, m.data(), m.size(), ad.data(), ad.size(), iv.data(), st.data());
-        if (!avail) {
-            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
-            continue;
-        }
         auto want_c = hx(wc[ki]), want_t = hx(wt[ki]);
         assert(e == 0 && r == 0 && c == want_c && std::equal(tag, tag + 16, want_t.begin()));
         assert(open(d.data(), c.data(), c.size(), tag, ad.data(), ad.size(), iv.data(), st.data()) == 0 && d == m);
@@ -327,7 +317,6 @@ static void aes_gcm() {
 // through the 8-block step and ciphertext stealing (the oracle's), each back again
 static void aes_xts() {
     using namespace nvol::raw;
-    const bool avail = nvol_aes_available() != 0;
     const char *keys[2] = {"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}, *tws[2] = {"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"};
     const char *pts[2] = {"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}, *cts[2] = {"778ae8b43cb98d5a825081d5be471c63", "cbaad0e2f6cea3f50b37f934d46a9b130b9d54f07e34f36af793e86f73c6d7db"};
     const char *longs[2] = {"1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8", "036007a212f8a9d20bce7cd1d9b74b3c28ccd8ea431de8f498296a8bb0fc49be8b20163522ac6774233e159dbed2acf8b9d863ee4db4a8f8fb7076d2e1af85455e9151591cdda43a68ab34dec1ca89b3ea3323907a61b427514c923c1f77a4b6bda838983a7f2cec34b591b29512c3fedf72da8297d9e2587eaebeeee7f570539ef3746a7169eb10793797dcc7c3e5452b6c436884f1"};
@@ -339,10 +328,6 @@ static void aes_xts() {
         std::vector<std::uint8_t> st(768, 0), c(m.size(), 0), d(m.size(), 0);
         std::size_t e = init(st.data(), key.data());
         std::size_t r = enc(c.data(), m.data(), m.size(), tw.data(), st.data());
-        if (!avail) {
-            assert(e == 2 && r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
-            continue;
-        }
         assert(e == 0 && r == 0 && c == want);
         assert(dec(d.data(), c.data(), c.size(), tw.data(), st.data()) == 0 && d == m);
         std::vector<std::uint8_t> lm(150), lc(150), ld(150), lk(64), lt(16);
@@ -359,7 +344,6 @@ static void aes_xts() {
 // lengths), 150 bytes with the oracle's 32-byte tag, the round trip and a changed tag
 static void aegis() {
     using namespace nvol::raw;
-    const bool avail = nvol_aes_available() != 0;
     const char *keys[2] = {"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"};
     const char *nonces[2] = {"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"};
     const char *cts[2] = {"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"};
@@ -373,17 +357,12 @@ static void aegis() {
         for (std::uint32_t tl : {16u, 32u}) {
             std::vector<std::uint8_t> c(m.size(), 0), d(m.size(), 0x55), tag(tl, 0);
             std::size_t r = seal(c.data(), tag.data(), tl, m.data(), m.size(), ad.data(), ad.size(), nonce.data(), key.data());
-            if (!avail) {
-                assert(r == 2 && std::all_of(c.begin(), c.end(), [](std::uint8_t b) { return b == 0; }));
-                continue;
-            }
             assert(r == 0 && c == want && tag == hx(tl == 16 ? t16[ai] : t32[ai]));
             assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 0 && d == m);
             tag[3] ^= 8;
             assert(open(d.data(), c.data(), c.size(), tag.data(), tl, ad.data(), ad.size(), nonce.data(), key.data()) == 1);
             assert(std::all_of(d.begin(), d.end(), [](std::uint8_t b) { return b == 0; }));
         }
-        if (!avail) continue;
         std::vector<std::uint8_t> lm(150), lc(150), la(20), lk(32), ln(32), lt(32);
         for (int i = 0; i < 150; i++) lm[i] = std::uint8_t(i * 7 + 3);
         for (int i = 0; i < 20; i++) la[i] = std::uint8_t(i * 5 + 1);
@@ -546,6 +525,9 @@ int main() {
     // every x86 path through the header's test hook: SSE2, SSSE3, AVX2, SSE4.2 (audit A24)
     for (int hook : {3, 0, 1, 2}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
     nvol::raw::nvol_test_set_avx2(-1);
+#elif defined(NVOL_TESTING) && (defined(__aarch64__) || defined(_M_ARM64))
+    // aarch64: without AES and PMULL (the AES families run the fallback), then autodetect
+    for (int hook : {3, -1}) { nvol::raw::nvol_test_set_avx2(hook); all(); }
 #else
     all();
 #endif

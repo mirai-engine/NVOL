@@ -174,6 +174,34 @@ static inline NVOL_UNUSED __m128i nvol_mulhrs_sse2(__m128i a, __m128i b) {
 }
 #elif defined(__aarch64__) || defined(_M_ARM64)
 #include <arm_neon.h>
+/* ARMv8 AES and PMULL (the neon_aes functions, nvol/aesni.py): the kernel's HWCAP_AES and
+   HWCAP_PMULL on Linux; every Apple arm64 CPU has both; any other system reports them
+   missing (the AES functions run the constant-time fallback) */
+#if defined(__clang__)
+#  define NVOL_TARGET_NEON_AES __attribute__((target("aes")))
+#elif defined(__GNUC__)
+#  define NVOL_TARGET_NEON_AES __attribute__((target("+aes")))
+#else
+#  define NVOL_TARGET_NEON_AES
+#endif
+#if defined(__linux__)
+#  include <sys/auxv.h>
+static int nvol_cpu_aes_detect(void) {
+    unsigned long h = getauxval(AT_HWCAP);
+    return (h & (1ul << 3)) != 0 && (h & (1ul << 4)) != 0;      /* HWCAP_AES, HWCAP_PMULL */
+}
+#elif defined(__APPLE__)
+static int nvol_cpu_aes_detect(void) { return 1; }
+#else
+static int nvol_cpu_aes_detect(void) { return 0; }
+#endif
+static int nvol_cpu_aes_cache = -1;
+int nvol_cpu_aes(void);
+int nvol_cpu_aes(void) {
+    int v = nvol_cpu_aes_cache;
+    if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
+    return v;
+}
 #endif
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -268,6 +296,12 @@ uint32_t nvol_secretbox_verify_core_resolve(const uint8_t *tag, const uint8_t *c
 typedef size_t (*nvol_blake3_many_fn_t)(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint64_t counter, uint32_t flags);
 extern nvol_blake3_many_fn_t nvol_blake3_many_ptr;
 size_t nvol_blake3_many_resolve(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint64_t counter, uint32_t flags);
+typedef size_t (*nvol_blake3_parents_fn_t)(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint32_t flags);
+extern nvol_blake3_parents_fn_t nvol_blake3_parents_ptr;
+size_t nvol_blake3_parents_resolve(uint8_t *out, const uint8_t *inp, size_t n, const uint8_t *key, uint32_t flags);
+typedef uint32_t (*nvol_blake2s_compress_fn_t)(uint8_t *st, const uint8_t *block, uint32_t last);
+extern nvol_blake2s_compress_fn_t nvol_blake2s_compress_ptr;
+uint32_t nvol_blake2s_compress_resolve(uint8_t *st, const uint8_t *block, uint32_t last);
 typedef size_t (*nvol_fft_complex_batch_fn_t)(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
 extern nvol_fft_complex_batch_fn_t nvol_fft_complex_batch_ptr;
 size_t nvol_fft_complex_batch_resolve(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
@@ -282,7 +316,7 @@ extern nvol_conv13_q15_fn_t nvol_conv13_q15_ptr;
 size_t nvol_conv13_q15_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
@@ -319,6 +353,8 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_secretbox_open_detached_core_ptr = nvol_secretbox_open_detached_core_resolve;
     nvol_secretbox_verify_core_ptr = nvol_secretbox_verify_core_resolve;
     nvol_blake3_many_ptr = nvol_blake3_many_resolve;
+    nvol_blake3_parents_ptr = nvol_blake3_parents_resolve;
+    nvol_blake2s_compress_ptr = nvol_blake2s_compress_resolve;
     nvol_fft_complex_batch_ptr = nvol_fft_complex_batch_resolve;
     nvol_conv13_f32_ptr = nvol_conv13_f32_resolve;
     nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve;
@@ -329,9 +365,9 @@ NVOL_API void nvol_test_set_avx2(int v) {
 /* kernels, entries and dispatch: nvol_aarch64_<abi>.s (NVOL assembly backend) */
 
 #ifdef NVOL_TESTING
-/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI) (x86 only) */
+/* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */
 NVOL_API void nvol_test_set_avx2(int v) {
-    (void)v;
+    nvol_cpu_aes_cache = v == 3 ? 0 : -1;
 }
 #endif
 #else

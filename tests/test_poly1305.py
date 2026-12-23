@@ -80,11 +80,12 @@ def test_interpreter(arch):
         assert mem.region(0x30000)[:16] == oc.poly1305(k, m), (arch, n, "incremental")
 
 
-@pytest.mark.parametrize("fn", ["nvol_poly1305_core_avx2", "nvol_poly1305_core_scalar"])
-def test_interpreter_crafted(fn):
+@pytest.mark.parametrize("arch, fn", [("x86_64", "nvol_poly1305_core_avx2"), ("x86_64", "nvol_poly1305_core_scalar"),
+                                      ("aarch64", "nvol_poly1305_core_neon")])
+def test_interpreter_crafted(arch, fn):
     """The audit A2 message through each core, under the interpreter (the oracle agrees)."""
     assert oc.poly1305(*CRAFTED) == CRAFTED_TAG
-    mod = build_modules(["poly1305"])["x86_64"]
+    mod = build_modules(["poly1305"])[arch]
     k, m = CRAFTED
     mem = Memory(m + bytes(16), 0x10000)
     mem.add(k, 0x20000)

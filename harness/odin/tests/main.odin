@@ -548,12 +548,19 @@ poly1305_tests :: proc() {
 }
 
 main :: proc() {
-	rounds := 4 when ODIN_ARCH == .amd64 else 1
+	rounds := 4 when ODIN_ARCH == .amd64 else 2
 	HOOK := [4]int{1, 0, 2, 3}                  // AVX2, baseline (SSE2/SSSE3), SSE4.2 without AVX2, SSE2 alone
 	NAME := [4]string{"avx2", "sse2/ssse3", "sse4.2", "sse2"}
 	for r in 0..<rounds {
-		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) }
-		path := NAME[r] when ODIN_ARCH == .amd64 else "neon"
+		if ODIN_ARCH == .amd64 { nvol.nvol_test_set_avx2(HOOK[r]) } else { nvol.nvol_test_set_avx2(-1 if r == 0 else 3) }
+		path := NAME[r] when ODIN_ARCH == .amd64 else ("neon" if r == 0 else "neon, no aes")
+		if ODIN_ARCH == .arm64 && r == 1 {      // the hook's "no AES and PMULL": the AES families run the fallback
+			aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0)
+			gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0)
+			xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0)
+			aegis_tests(); fmt.printfln("[%v] aegis ok=%v", path, failures == 0)
+			continue
+		}
 		if r == 3 {                             // SSE2 alone: only ChaCha and Salsa20 have a core for it (Teddy needs SSSE3)
 			chacha_tests(); fmt.printfln("[%v] chacha ok=%v", path, failures == 0)
 			salsa_tests(); fmt.printfln("[%v] salsa ok=%v", path, failures == 0)
@@ -628,14 +635,13 @@ secretbox_tests :: proc() {
 }
 
 // ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
-// blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+// blocks; without AES-NI (the hook's 3) the same answers through the constant-time fallback
 hx :: proc(s: string, out: []u8) {
 	nib :: proc(c: u8) -> u8 { return c - '0' if c <= '9' else c - 'a' + 10 }
 	for i in 0..<len(s) / 2 { out[i] = nib(s[2 * i]) << 4 | nib(s[2 * i + 1]) }
 }
 
 aes_tests :: proc() {
-	avail := nvol.nvol_aes_available()
 	KEYS := [2]string{"2b7e151628aed2a6abf7158809cf4f3c", "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"}
 	WANT := [2]string{"874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6"}
 	CTRS := [2]string{"f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "fffffffffffffffffffffffffffffff5"}
@@ -653,11 +659,6 @@ aes_tests :: proc() {
 			hx(cs, ctr[:])
 			out, zero, ks: [300]u8
 			r := nvol.nvol_aes_ctr_xor(&out[0], &pt[0], 64, &rk[0], rounds, &ctr[0])
-			if avail == 0 {
-				check(e == 2 && r == 2, "aes unavailable", ki)
-				for b in out { check(b == 0, "aes unavailable wrote", ki) }
-				continue
-			}
 			check(e == 0 && r == 0, "aes", ki)
 			if ctr[0] == 0xf0 { check(string(out[:64]) == string(want[:]), "aes ctr known answer", ki) }
 			nvol.nvol_aes_ctr_xor(&ks[0], &zero[0], 300, &rk[0], rounds, &ctr[0])
@@ -677,9 +678,8 @@ aes_tests :: proc() {
 }
 
 // ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
-// step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without AES-NI
+// step (tag from the oracle), the round trip and a changed tag (refused, zeros); with AES-NI and without it
 gcm_tests :: proc() {
-	avail := nvol.nvol_aes_available()
 	KEYS := [2]string{"feffe9928665731c6d6a8f9467308308", "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"}
 	WANT_C := [2]string{"42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"}
 	WANT_T := [2]string{"5bc94fbc3221a5db94fae95ae7121a47", "76fc6ece0f4e1768cddf8853bb2d551b"}
@@ -701,11 +701,6 @@ gcm_tests :: proc() {
 		seal := nvol.nvol_aes128gcm_encrypt if ki == 0 else nvol.nvol_aes256gcm_encrypt
 		open := nvol.nvol_aes128gcm_decrypt if ki == 0 else nvol.nvol_aes256gcm_decrypt
 		r := seal(&c[0], &tag[0], &m[0], 60, &ad[0], 20, &iv[0], &st[0])
-		if avail == 0 {
-			check(e == 2 && r == 2, "aes-gcm unavailable", ki)
-			for b in c { check(b == 0, "aes-gcm unavailable wrote", ki) }
-			continue
-		}
 		check(e == 0 && r == 0 && c == wc && tag == wt, "aes-gcm known answer", ki)
 		for &b in d { b = 0x55 }
 		check(open(&d[0], &c[0], 60, &tag[0], &ad[0], 20, &iv[0], &st[0]) == 0 && d == m, "aes-gcm open", ki)
@@ -725,9 +720,8 @@ gcm_tests :: proc() {
 }
 
 // ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the 8-block
-// step and ciphertext stealing (the oracle's), each back again; 2 without AES-NI
+// step and ciphertext stealing (the oracle's), each back again; with AES-NI and without it
 xts_tests :: proc() {
-	avail := nvol.nvol_aes_available()
 	KEYS := [2]string{"a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "1ea661c58d943a0e4801e42f4b0947149e7f9f8e3e68d0c7505210bd311a0e7cd6e13ffdf2418d8d1911c004cda58da3d619b7e2b9141e58318eea392cf41b08"}
 	TWS := [2]string{"4faef7117cda59c66e4b92013e768ad5", "adf8d92627464ad2f0428e84a9f87564"}
 	PTS := [2]string{"ebabce95b14d3c8d6fb350390790311c", "2eedea52cd8215e1acc647e810bbc3642e87287f8d2e57e36c0a24fbc12a202e"}
@@ -748,11 +742,6 @@ xts_tests :: proc() {
 		dec := nvol.nvol_aes128xts_decrypt if ki == 0 else nvol.nvol_aes256xts_decrypt
 		e := init(&st[0], &key[0])
 		r := enc(&c[0], &m[0], uint(n), &tw[0], &st[0])
-		if avail == 0 {
-			check(e == 2 && r == 2, "aes-xts unavailable", ki)
-			for b in c { check(b == 0, "aes-xts unavailable wrote", ki) }
-			continue
-		}
 		check(e == 0 && r == 0 && string(c[:n]) == string(want[:n]), "aes-xts known answer", ki)
 		check(dec(&d[0], &c[0], uint(n), &tw[0], &st[0]) == 0 && string(d[:n]) == string(m[:n]), "aes-xts decrypt", ki)
 		lm, lc, ld, lw: [150]u8
@@ -767,9 +756,8 @@ xts_tests :: proc() {
 }
 
 // ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes with
-// the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2 without AES-NI
+// the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); with AES-NI and without it
 aegis_tests :: proc() {
-	avail := nvol.nvol_aes_available()
 	KEYS := [2]string{"10010000000000000000000000000000", "1001000000000000000000000000000000000000000000000000000000000000"}
 	NONCES := [2]string{"10000200000000000000000000000000", "1000020000000000000000000000000000000000000000000000000000000000"}
 	CTS := [2]string{"b31052ad1cca4e291abcf2df3502e6bdb1bfd6db36798be3607b1f94d34478aa7ede7f7a990fec10", "57754a7d09963e7c787583a2e7b859bb24fa1e04d49fd550b2511a358e3bca252a9b1b8b30cc4a67"}
@@ -791,11 +779,6 @@ aegis_tests :: proc() {
 			tag, wt: [32]u8
 			hx(T16[ai] if tl == 16 else T32[ai], wt[:])
 			r := seal(&c[0], &tag[0], tl, &m[0], 40, &ad[0], 42, &nonce[0], &key[0])
-			if avail == 0 {
-				check(r == 2, "aegis unavailable", ai)
-				for b in c { check(b == 0, "aegis unavailable wrote", ai) }
-				continue
-			}
 			check(r == 0 && c == want && tag == wt, "aegis known answer", ai)
 			for &b in d { b = 0x55 }
 			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 0 && d == m, "aegis open", ai)
@@ -803,7 +786,6 @@ aegis_tests :: proc() {
 			check(open(&d[0], &c[0], 40, &tag[0], tl, &ad[0], 42, &nonce[0], &key[0]) == 1, "aegis open bad", ai)
 			for b in d { check(b == 0, "aegis open bad left plaintext", ai) }
 		}
-		if avail == 0 { continue }
 		lm, lc: [150]u8
 		la: [20]u8
 		lt, lw: [32]u8

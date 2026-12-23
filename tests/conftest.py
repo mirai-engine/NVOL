@@ -67,10 +67,10 @@ ABI = "aapcs64" if A64 else "win64" if sys.platform == "win32" else "sysv"
 ARCH = "aarch64" if A64 else "x86_64"
 
 
-def paths(x86: dict) -> dict:
-    """The forced paths of a native suite (name -> nvol_test_set_avx2 value): on aarch64 there
-    is a single one, NEON (the hook ignores its argument there)."""
-    return {"neon": -1} if A64 else x86
+def paths(x86: dict, a64: dict = None) -> dict:
+    """The forced paths of a native suite (name -> nvol_test_set_avx2 value): on aarch64 a
+    single one, NEON, unless the suite names its own (the AES families: 3 = no AES)."""
+    return (a64 or {"neon": -1}) if A64 else x86
 
 
 def mask_positions(m: int) -> list:

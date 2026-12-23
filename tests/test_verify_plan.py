@@ -21,8 +21,13 @@ def plan(*files):
 
 
 @pytest.mark.parametrize("files, must", [
-    (["nvol/kernels/poly1305.py", "generated/c/nvol.c"], ["poly1305", "aead", "test_ct", "generated_sync"]),
-    (["nvol/kernels/chacha.py"], ["chacha", "aead", "test_ct", "generated_sync"]),
+    (["nvol/kernels/poly1305.py", "generated/c/nvol.c"], ["poly1305", "secretbox", "aead", "test_ct", "generated_sync"]),
+    (["nvol/kernels/chacha.py"], ["chacha", "salsa", "secretbox", "aead", "spills", "test_ct",
+                                  "ctcheck", "generated_sync"]),
+    (["nvol/kernels/salsa.py"], ["salsa", "secretbox", "spills", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/aes.py"], ["aes", "gcm", "xts", "aegis", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/gcm.py"], ["gcm", "ctcheck", "generated_sync"]),
+    (["nvol/kernels/blake3.py", "generated/odin/nvol.odin"], ["blake3", "ctcheck", "generated_sync"]),
     (["nvol/kernels/memchr.py", "generated/rust/nvol.rs"], ["memchr", "differential", "generated_sync"]),
     (["nvol/kernels/rank.py"], ["memmem", "generated_sync"]),
     (["tests/test_teddy.py"], ["test_teddy", "generated_sync"]),
@@ -47,3 +52,29 @@ def test_shared_change_runs_whole_suites(files):
 
 def test_docs_reach_no_step():
     assert plan("docs/PENDING.md", "README.md") == ([], "none (the whole suites)")
+
+
+def family_plan(name):
+    out = subprocess.run([BASH, "harness/verify.sh", "--family", name, "--plan"], cwd=ROOT,
+                         capture_output=True, text=True,
+                         env={**os.environ, "PYTEST_K": ""})
+    lines = dict(l.split(":", 1) for l in out.stdout.splitlines() if ":" in l)
+    return out.returncode, lines
+
+
+def test_every_family_has_a_plan():
+    """--family (PENDING 54): every kernel family maps to its kernels, which build on their own
+    and include it, and to a pytest scope that names it and keeps generated_sync. A family
+    missing from the table would fail its own verify, not pass it untested."""
+    from nvol.kernels import ALL, build_modules
+    for name in ALL:
+        rc, lines = family_plan(name)
+        assert rc == 0, name
+        kernels = lines["kernels"].strip().split(",")
+        assert name in kernels, (name, kernels)
+        assert set(kernels) <= set(ALL), (name, kernels)
+        build_modules(kernels)
+        scope = lines["scope"].strip()
+        assert "generated_sync" in scope, (name, scope)
+    rc, _ = family_plan("no-such-family")
+    assert rc == 2

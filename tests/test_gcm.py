@@ -1,5 +1,6 @@
 """AES-GCM (nvol/kernels/gcm.py): the interpreter, and every native backend (the `native` fixture)
-with AES-NI and without it (the test hook's 3), against the oracle (nvol/oracle_crypto.py
+with AES-NI and without it (the test hook's 3: no AES-NI, so the bitsliced constant-time
+fallback of nvol/kernels/aes_ct.py), against the oracle (nvol/oracle_crypto.py
 aes_gcm_seal, aes_gcm_open), CAVP's GCM vectors (96-bit IVs; a shorter tag is the prefix of
 NVOL's 16 bytes) and Wycheproof's 96-bit-IV groups.
 
@@ -37,42 +38,52 @@ def _load(name):
 
 def test_interpreter():
     mods = build_modules(["aes", "gcm"])
-    mod = mods["x86_64"]
-    rng = random.Random(1)
-    for bits in (128, 256):
-        k = rng.randbytes(bits // 8)
-        mem = Memory(k, 0x10000)
-        mem.add(bytes(STATE), 0x20000)
-        assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_init", [0x20000, 0x10000]) == 0
-        st = mem.region(0x20000)
-        for n, a in ((0, 0), (15, 20), (129, 1), (300, 129)):
-            iv, m, ad = rng.randbytes(12), rng.randbytes(n), rng.randbytes(a)
-            ct, tag = oc.aes_gcm_seal(k, iv, ad, m)
-            mem = Memory(m, 0x10000)
-            for base, d in ((0x80000, bytes(n)), (0x90000, bytes(16)), (0x100000, ad),
-                            (0x200000, st), (0x300000, iv)):
-                mem.add(d, base)
-            r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_encrypt", [
-                0x80000, 0x90000, 0x10000, n, 0x100000, a, 0x300000, 0x200000])
-            assert r == 0 and mem.region(0x80000)[:n] == ct and mem.region(0x90000) == tag, (bits, n, a)
-            for bad in (0, 1):
-                t = bytes([tag[0] ^ bad]) + tag[1:]
-                mem = Memory(ct, 0x10000)
-                for base, d in ((0x80000, bytes(n)), (0x90000, t), (0x100000, ad),
+    for mod in mods.values():          # AES-NI on x86_64, ARMv8 AES on aarch64
+        rng = random.Random(1)
+        for bits in (128, 256):
+            k = rng.randbytes(bits // 8)
+            mem = Memory(k, 0x10000)
+            mem.add(bytes(STATE), 0x20000)
+            assert Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_init", [0x20000, 0x10000]) == 0
+            st = mem.region(0x20000)
+            for n, a in ((0, 0), (15, 20), (129, 1), (300, 129)):
+                iv, m, ad = rng.randbytes(12), rng.randbytes(n), rng.randbytes(a)
+                ct, tag = oc.aes_gcm_seal(k, iv, ad, m)
+                mem = Memory(m, 0x10000)
+                for base, d in ((0x80000, bytes(n)), (0x90000, bytes(16)), (0x100000, ad),
                                 (0x200000, st), (0x300000, iv)):
                     mem.add(d, base)
-                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_decrypt", [
-                    0x80000, 0x10000, n, 0x90000, 0x100000, a, 0x300000, 0x200000])
-                assert (r, mem.region(0x80000)[:n]) == ((1, bytes(n)) if bad else (0, m)), (bits, n, a, bad)
-    a64 = mods["aarch64"]
-    mem = Memory(bytes(32), 0x10000)
-    mem.add(bytes(STATE), 0x20000)
-    assert Interpreter(a64, mem, {}).call("nvol_aes256gcm_init", [0x20000, 0x10000]) == 2
+                r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_encrypt", [
+                    0x80000, 0x90000, 0x10000, n, 0x100000, a, 0x300000, 0x200000])
+                assert r == 0 and mem.region(0x80000)[:n] == ct and mem.region(0x90000) == tag, (bits, n, a)
+                for bad in (0, 1):
+                    t = bytes([tag[0] ^ bad]) + tag[1:]
+                    mem = Memory(ct, 0x10000)
+                    for base, d in ((0x80000, bytes(n)), (0x90000, t), (0x100000, ad),
+                                    (0x200000, st), (0x300000, iv)):
+                        mem.add(d, base)
+                    r = Interpreter(mod, mem, {}).call(f"nvol_aes{bits}gcm_decrypt", [
+                        0x80000, 0x10000, n, 0x90000, 0x100000, a, 0x300000, 0x200000])
+                    assert (r, mem.region(0x80000)[:n]) == ((1, bytes(n)) if bad else (0, m)), (bits, n, a, bad)
+    # without the CPU's AES (cpu_aes false) the same functions run the bitsliced fallback
+    rng = random.Random(9)
+    for mod in mods.values():
+        for bits in (128, 256):
+            n, a = 150, 20
+            k, iv, ad, m = rng.randbytes(bits // 8), rng.randbytes(12), rng.randbytes(a), rng.randbytes(n)
+            mem = Memory(k, 0x10000)
+            for base, d in ((0x20000, bytes(STATE)), (0x80000, bytes(n)), (0x90000, bytes(16)),
+                            (0x100000, ad), (0x300000, iv), (0x400000, m)):
+                mem.add(d, base)
+            assert Interpreter(mod, mem, {"aes": False}).call(f"nvol_aes{bits}gcm_init", [0x20000, 0x10000]) == 0
+            r = Interpreter(mod, mem, {"aes": False}).call(f"nvol_aes{bits}gcm_encrypt", [
+                0x80000, 0x90000, 0x400000, n, 0x100000, a, 0x300000, 0x20000])
+            assert r == 0 and (mem.region(0x80000)[:n], mem.region(0x90000)[:16]) == oc.aes_gcm_seal(k, iv, ad, m), bits
 
 
 # ---- native ----
 
-@pytest.fixture(params=list(paths({"aesni": 0, "none": 3})))
+@pytest.fixture(params=list(paths({"aesni": 0, "none": 3}, {"armv8": -1, "none": 3})))
 def lib(native, request):
     L = native._lib
     for bits in (128, 256):
@@ -86,7 +97,6 @@ def lib(native, request):
         f.argtypes, f.restype = [P, P, SZ, P, SZ, P, P], U32
     hook = {"aesni": 0, "none": 3}.get(request.param, -1)
     L.nvol_test_set_avx2(hook)
-    L.aes = not A64 and hook != 3
     yield L
     L.nvol_test_set_avx2(-1)
 
@@ -113,20 +123,11 @@ def _open(L, bits, st, iv, ad, c, tag):
     return r, m.raw[:len(c)], v
 
 
-def _refused(lib):
-    """Without AES-NI (the test hook's 3) a test has no vector to check: encrypt returns 2 and
-    writes nothing (not a skip: verify.sh fails on skips, audit A12)."""
-    assert _seal(lib, 128, ctypes.create_string_buffer(STATE), bytes(12), b"", bytes(40)) == (2, bytes(40), bytes(16))
-
-
 def test_init(lib):
     rng = random.Random(2)
     for bits in (128, 256):
         r, st = _init(lib, rng.randbytes(bits // 8))
-        if not lib.aes:
-            assert r == 2 and st.raw == b"\xAA" * STATE + GUARD, "wrote while unavailable"
-        else:
-            assert r == 0 and st.raw[STATE:] == GUARD
+        assert r == 0 and st.raw[STATE:] == GUARD
 
 
 def test_against_oracle(lib):
@@ -138,11 +139,6 @@ def test_against_oracle(lib):
             a = rng.choice(ADS)
             iv, m, ad = rng.randbytes(12), rng.randbytes(n), rng.randbytes(a)
             r, c, tag = _seal(lib, bits, st, iv, ad, m)
-            if not lib.aes:
-                assert r == 2 and c == bytes(n) and tag == bytes(16), "wrote while unavailable"
-                ro, mo, v = _open(lib, bits, st, iv, ad, c, tag)
-                assert ro == 2 and v == 2 and mo == b"\x55" * n
-                continue
             want_c, want_t = oc.aes_gcm_seal(k, iv, ad, m)
             assert (r, c, tag) == (0, want_c, want_t), (bits, n, a)
             assert _open(lib, bits, st, iv, ad, c, tag) == (0, m, 1), (bits, n, a)
@@ -154,8 +150,6 @@ def test_against_oracle(lib):
 
 def test_ad_lengths(lib):
     """Associated data alone (an empty text: GMAC) at every length to 300."""
-    if not lib.aes:
-        return _refused(lib)
     rng = random.Random(4)
     k = rng.randbytes(16)
     _, st = _init(lib, k)
@@ -165,8 +159,6 @@ def test_ad_lengths(lib):
 
 
 def test_cavp(lib):
-    if not lib.aes:
-        return _refused(lib)
     d = _load("aes-cavp-gcm.json")
     ran = 0
     for v in d["seal"]:
@@ -191,8 +183,6 @@ def test_cavp(lib):
 
 
 def test_wycheproof(lib):
-    if not lib.aes:
-        return _refused(lib)
     d = _load(os.path.join("wycheproof", "aes_gcm_test.json"))
     ran = 0
     for g in d["testGroups"]:
@@ -212,8 +202,6 @@ def test_wycheproof(lib):
 
 
 def test_in_place(lib):
-    if not lib.aes:
-        return _refused(lib)
     rng = random.Random(5)
     k = rng.randbytes(32)
     _, st = _init(lib, k)

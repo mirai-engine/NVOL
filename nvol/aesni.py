@@ -17,8 +17,13 @@ The state's byte r + 4c is row r, column c, as in FIPS 197 section 3.4 and in th
 (nvol/oracle_crypto.py); a round key is its four words written big-endian, as the key schedule
 lays them out in memory. They are 16-byte operations: the `aes` ISA (SSSE3, PCLMULQDQ and
 AES-NI, nvol/isa.py; AES-GCM needs all three, as libsodium's aes256gcm checks AES-NI and
-PCLMULQDQ) is a 128-bit ISA (no VAES on the i5-7400). aarch64 has no `aes` ISA yet: its
-ARMv8 crypto lowering (aese, aesmc, and HWCAP_AES for the check) is PENDING C5b.
+PCLMULQDQ) is a 128-bit ISA (no VAES on the i5-7400).
+
+On aarch64 the same primitives make the `neon_aes` ISA (PENDING C5b): ARMv8's aese is
+SubBytes(ShiftRows(s ^ k)), so aes_enc is aese with a zero key, aesmc, then the XOR of rk (and
+aes_dec aesd, aesimc, XOR); aes_subword is aese of the word broadcast (ShiftRows moves bytes
+between equal columns: nothing), lane 0; clmul_XY is pmull of the two u64 lanes (pmull2 for
+11). cpu_aes there is HWCAP_AES and HWCAP_PMULL.
 """
 from __future__ import annotations
 
@@ -142,6 +147,40 @@ def isa_lowerings():
     return {**{("c", k): v for k, v in c.items()}, **{("rust", k): v for k, v in r.items()}}
 
 
+def neon_lowerings():
+    """The `neon_aes` ISA's C and Rust templates (on top of NEON's): ARMv8 AES and PMULL."""
+    z = "vdupq_n_u8(0)"
+    c = {
+        "aes_enc": f"veorq_u8(vaesmcq_u8(vaeseq_u8({{0}}, {z})), {{1}})",
+        "aes_enclast": f"veorq_u8(vaeseq_u8({{0}}, {z}), {{1}})",
+        "aes_dec": f"veorq_u8(vaesimcq_u8(vaesdq_u8({{0}}, {z})), {{1}})",
+        "aes_declast": f"veorq_u8(vaesdq_u8({{0}}, {z}), {{1}})",
+        "aes_imc": "vaesimcq_u8({0})",
+        "aes_subword": f"vgetq_lane_u32(vreinterpretq_u32_u8(vaeseq_u8(vreinterpretq_u8_u32(vdupq_n_u32({{0}})), {z})), 0)",
+        "vmake64x2": "vreinterpretq_u8_u64(vcombine_u64(vcreate_u64({0}), vcreate_u64({1})))",
+        "clmul_11": "vreinterpretq_u8_p128(vmull_high_p64(vreinterpretq_p64_u8({0}), vreinterpretq_p64_u8({1})))",
+    }
+    r = {
+        "aes_enc": f"veorq_u8(vaesmcq_u8(vaeseq_u8({{0}}, {z})), {{1}})",
+        "aes_enclast": f"veorq_u8(vaeseq_u8({{0}}, {z}), {{1}})",
+        "aes_dec": f"veorq_u8(vaesimcq_u8(vaesdq_u8({{0}}, {z})), {{1}})",
+        "aes_declast": f"veorq_u8(vaesdq_u8({{0}}, {z}), {{1}})",
+        "aes_imc": "vaesimcq_u8({0})",
+        "aes_subword": f"vgetq_lane_u32::<0>(vreinterpretq_u32_u8(vaeseq_u8(vreinterpretq_u8_u32(vdupq_n_u32({{0}})), {z})))",
+        "vmake64x2": "vreinterpretq_u8_u64(vcombine_u64(vcreate_u64({0}), vcreate_u64({1})))",
+        "clmul_11": "vreinterpretq_u8_p128(vmull_high_p64(vreinterpretq_p64_u8({0}), vreinterpretq_p64_u8({1})))",
+    }
+    for n, i in CLMUL.items():
+        if i == 0x11:
+            continue
+        la, lb = i & 1, i >> 4          # a's lane (the immediate's bit 0), b's (bit 4)
+        c[n] = (f"vreinterpretq_u8_p128(vmull_p64((poly64_t)vgetq_lane_u64(vreinterpretq_u64_u8({{0}}), {la}), "
+                f"(poly64_t)vgetq_lane_u64(vreinterpretq_u64_u8({{1}}), {lb})))")
+        r[n] = (f"vreinterpretq_u8_p128(vmull_p64(vgetq_lane_u64::<{la}>(vreinterpretq_u64_u8({{0}})), "
+                f"vgetq_lane_u64::<{lb}>(vreinterpretq_u64_u8({{1}}))))")
+    return {**{("c", k): v for k, v in c.items()}, **{("rust", k): v for k, v in r.items()}}
+
+
 SCALAR = {("c", "cpu_aes"): "nvol_cpu_aes()", ("rust", "cpu_aes"): "nvol_cpu_aes()"}
 
 
@@ -158,6 +197,36 @@ def odin_lowerings():
         **{n: f"transmute(V16)nvol_pclmulqdq(transmute(U64x2){{0}}, transmute(U64x2){{1}}, {i:#04x})"
            for n, i in CLMUL.items()},
     }
+
+
+def odin_neon_lowerings():
+    """The `neon_aes` ISA's Odin templates: LLVM's aarch64 crypto intrinsics (ODIN_NEON_FOREIGN)."""
+    lane = "intrinsics.simd_extract(transmute(U64x2){%d}, %d)"
+    out = {
+        "aes_enc": "(nvol_aesmc(nvol_aese({0}, V16{{}})) ~ {1})",
+        "aes_enclast": "(nvol_aese({0}, V16{{}}) ~ {1})",
+        "aes_dec": "(nvol_aesimc(nvol_aesd({0}, V16{{}})) ~ {1})",
+        "aes_declast": "(nvol_aesd({0}, V16{{}}) ~ {1})",
+        "aes_imc": "nvol_aesimc({0})",
+        "aes_subword": "intrinsics.simd_extract(transmute(U32x4)nvol_aese(transmute(V16)U32x4({0}), V16{{}}), 0)",
+        "vmake64x2": "transmute(V16)U64x2{{{0}, {1}}}",
+    }
+    for n, i in CLMUL.items():
+        out[n] = f"nvol_pmull64({lane % (0, i & 1)}, {lane % (1, i >> 4)})"
+    return out
+
+
+ODIN_NEON_FOREIGN = """		@(link_name = "llvm.aarch64.crypto.aese")     nvol_aese :: proc(a, k: V16) -> V16 ---
+		@(link_name = "llvm.aarch64.crypto.aesd")     nvol_aesd :: proc(a, k: V16) -> V16 ---
+		@(link_name = "llvm.aarch64.crypto.aesmc")    nvol_aesmc :: proc(a: V16) -> V16 ---
+		@(link_name = "llvm.aarch64.crypto.aesimc")   nvol_aesimc :: proc(a: V16) -> V16 ---
+		@(link_name = "llvm.aarch64.neon.pmull64")    nvol_pmull64_raw :: proc(a, b: u64) -> I8x16 ---
+"""
+# pmull64 with core:simd/arm's exact types (int8x16_t), wrapped as the x86 ones below
+ODIN_NEON_WRAPPERS = """	@(private) nvol_pmull64 :: #force_inline proc "contextless" (a, b: u64) -> V16 {
+		return transmute(V16)nvol_pmull64_raw(a, b)
+	}
+"""
 
 
 # declared with core:simd/x86's exact types (aes.odin: __m128i, imm8 u8): Odin refuses one program

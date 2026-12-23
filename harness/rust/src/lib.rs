@@ -31,7 +31,8 @@ mod tests {
 
     /// Runs `f` once per x86 path this CPU can take, forced through the generated module's test
     /// hook (built with `--cfg nvol_testing`, as verify's rust step does): SSE2 alone, SSE2/SSSE3,
-    /// SSE4.2 without AVX2, AVX2; then back to autodetect. Without the hook, or off x86, once.
+    /// SSE4.2 without AVX2, AVX2; then back to autodetect. On aarch64: without AES and PMULL
+    /// (3), then autodetect (the AES families' two paths). Without the hook, once.
     /// The hook is global, so a lock keeps two tests from forcing paths at the same time (audit A24).
     fn paths(mut f: impl FnMut()) {
         #[cfg(all(nvol_testing, target_arch = "x86_64"))]
@@ -49,7 +50,18 @@ mod tests {
             }
             raw::nvol_test_set_avx2(-1);
         }
-        #[cfg(not(all(nvol_testing, target_arch = "x86_64")))]
+        #[cfg(all(nvol_testing, target_arch = "aarch64"))]
+        {
+            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            for h in [3, -1] {
+                eprintln!("test hook: {h}");
+                raw::nvol_test_set_avx2(h);
+                f();
+            }
+            raw::nvol_test_set_avx2(-1);
+        }
+        #[cfg(not(all(nvol_testing, any(target_arch = "x86_64", target_arch = "aarch64"))))]
         f();
     }
 
@@ -717,12 +729,11 @@ mod tests {
     }) }
 
     // ---- AES (FIPS 197, SP 800-38A): the known answers, and the 8-block step against single
-    // blocks; without AES-NI (the hook's 3) every function returns 2 and writes nothing
+    // blocks; without AES-NI (the hook's 3) through the constant-time fallback
     fn hx(s: &str) -> Vec<u8> { (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect() }
 
     #[test]
     fn aes() { paths(|| {
-        let avail = unsafe { raw::nvol_aes_available() };
         for (key, want) in [("2b7e151628aed2a6abf7158809cf4f3c", "874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee"), ("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4", "601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6")] {
             let (key, pt, want) = (hx(key), hx("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"), hx(want));
             let rounds = 6 + key.len() as u32 / 4;
@@ -733,11 +744,6 @@ mod tests {
             for ctr in [hx("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"), hx("fffffffffffffffffffffffffffffff5")] {
                 let mut out = vec![0u8; 300];
                 let r = unsafe { raw::nvol_aes_ctr_xor(out.as_mut_ptr(), pt.as_ptr(), 64, rk.as_ptr(), rounds, ctr.as_ptr()) };
-                if avail == 0 {
-                    assert_eq!((e, r), (2, 2), "aes unavailable");
-                    assert!(out.iter().all(|&b| b == 0) && rk.iter().all(|&b| b == 0), "aes unavailable wrote");
-                    continue;
-                }
                 assert_eq!((e, r), (0, 0));
                 if ctr[0] == 0xf0 { assert_eq!(&out[..64], &want[..], "aes-{} ctr", 32 * rounds - 192); }
                 // the key stream of 300 zero bytes: block j is one block from the counter plus j
@@ -756,8 +762,8 @@ mod tests {
     }) }
 
     // ---- AES-GCM: the GCM paper's test cases 4 and 16, a 300-byte text across the 8-block GHASH
-    // step (tag from the oracle), the round trip and a changed tag (refused, zeros); 2 without
-    // AES-NI
+    // step (tag from the oracle), the round trip and a changed tag (refused, zeros); with
+    // AES-NI and without it (the fallback)
     fn gcm_seal(bits: u32, st: &[u8], c: &mut [u8], tag: &mut [u8; 16], m: &[u8], ad: &[u8], iv: &[u8]) -> usize {
         unsafe {
             if bits == 128 { raw::nvol_aes128gcm_encrypt(c.as_mut_ptr(), tag.as_mut_ptr(), m.as_ptr(), m.len(), ad.as_ptr(), ad.len(), iv.as_ptr(), st.as_ptr()) }
@@ -774,7 +780,6 @@ mod tests {
 
     #[test]
     fn aes_gcm() { paths(|| {
-        let avail = unsafe { raw::nvol_aes_available() };
         let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
         let long_m: Vec<u8> = (0..300u32).map(|i| (i * 7 + 3) as u8).collect();
         let long_iv: Vec<u8> = (0..12u8).collect();
@@ -786,11 +791,6 @@ mod tests {
             let (m, ad, iv) = (hx("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"), hx("feedfacedeadbeeffeedfacedeadbeefabaddad2"), hx("cafebabefacedbaddecaf888"));
             let (mut c, mut tag) = (vec![0u8; m.len()], [0u8; 16]);
             let r = gcm_seal(bits, &st, &mut c, &mut tag, &m, &ad, &iv);
-            if avail == 0 {
-                assert_eq!((e, r), (2, 2), "aes-gcm unavailable");
-                assert!(c.iter().all(|&b| b == 0) && st.iter().all(|&b| b == 0), "aes-gcm unavailable wrote");
-                continue;
-            }
             assert_eq!((e, r, &c[..], &tag[..]), (0, 0, &hx(want_c)[..], &hx(want_t)[..]), "aes-{bits}-gcm known answer");
             let mut d = vec![0x55u8; m.len()];
             assert_eq!(gcm_open(bits, &st, &mut d, &c, &tag, &ad, &iv), 0);
@@ -808,8 +808,8 @@ mod tests {
     }) }
 
     // ---- AES-XTS: CAVP's XTSGenAES128 and XTSGenAES256 count 1, and 150 bytes through the
-    // 8-block step and ciphertext stealing (the oracle's), each back again in place; 2 without
-    // AES-NI
+    // 8-block step and ciphertext stealing (the oracle's), each back again in place; with
+    // AES-NI and without it (the fallback)
     fn xts(bits: u32, dec: bool, out: &mut [u8], inp: &[u8], tw: &[u8], st: &[u8]) -> usize {
         unsafe {
             match (bits, dec) {
@@ -823,7 +823,6 @@ mod tests {
 
     #[test]
     fn aes_xts() { paths(|| {
-        let avail = unsafe { raw::nvol_aes_available() };
         let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
         let long_tw: Vec<u8> = (0..16u8).collect();
         for (bits, key, tw, m, want, long_c) in [(128u32, "a1b90cba3f06ac353b2c343876081762090923026e91771815f29dab01932f2f", "4faef7117cda59c66e4b92013e768ad5", "ebabce95b14d3c8d6fb350390790311c", "778ae8b43cb98d5a825081d5be471c63", "1fa42084d64e46b55663d4f32ac965d2ac5ffc8867e5077092b433dbf50962fa1830d46afd23b74b44650e4e2e6bf530f84fa0a0b0e07ffdbeb97de13175635ad80324f9ef76f0bcdbd68e33290b7f114604e3cc5048db58ce339d0e71a62e2dcc64a313d8b4bb54889e2b359fb720a9a2ccd5ba8e4199818137fa021d65dd40dbbe448a7963df8a76709ea556359509f11ec3c36da8"),
@@ -835,11 +834,6 @@ mod tests {
             let (tw, m) = (hx(tw), hx(m));
             let mut c = vec![0u8; m.len()];
             let r = xts(bits, false, &mut c, &m, &tw, &st);
-            if avail == 0 {
-                assert_eq!((e, r), (2, 2), "aes-xts unavailable");
-                assert!(c.iter().all(|&b| b == 0), "aes-xts unavailable wrote");
-                continue;
-            }
             assert_eq!((e, r, &c[..]), (0, 0, &hx(want)[..]), "aes-{bits}-xts known answer");
             let mut d = vec![0u8; m.len()];
             assert_eq!((xts(bits, true, &mut d, &c, &tw, &st), &d[..]), (0, &m[..]), "aes-{bits}-xts decrypt");
@@ -854,11 +848,10 @@ mod tests {
     }) }
 
     // ---- AEGIS-128L and AEGIS-256: the draft's A.2.6 and A.3.6 (both tag lengths), 150 bytes
-    // with the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); 2
-    // without AES-NI
+    // with the oracle's 32-byte tag, the round trip and a changed tag (refused, zeros); with
+    // AES-NI and without it (the fallback)
     #[test]
     fn aegis() { paths(|| {
-        let avail = unsafe { raw::nvol_aes_available() };
         let (ad, m) = (hx("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829"), hx("101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637"));
         let long_ad: Vec<u8> = (0..20u32).map(|i| (i * 5 + 1) as u8).collect();
         let long_m: Vec<u8> = (0..150u32).map(|i| (i * 7 + 3) as u8).collect();
@@ -877,11 +870,6 @@ mod tests {
             for (tl, want_t) in [(16u32, t16), (32, t32)] {
                 let (mut c, mut tag) = (vec![0u8; m.len()], vec![0u8; tl as usize]);
                 let r = seal(&mut c, &mut tag, tl, &m, &ad, &nonce, &key);
-                if avail == 0 {
-                    assert_eq!(r, 2, "aegis unavailable");
-                    assert!(c.iter().all(|&b| b == 0), "aegis unavailable wrote");
-                    continue;
-                }
                 assert_eq!((r, &c[..], &tag[..]), (0, &hx(want)[..], &hx(want_t)[..]), "aegis wide={wide} tl={tl}");
                 let mut d = vec![0x55u8; m.len()];
                 assert_eq!((open(&mut d, &c, &tag, &ad, &nonce, &key), &d[..]), (0, &m[..]), "aegis open");
@@ -889,7 +877,6 @@ mod tests {
                 assert_eq!(open(&mut d, &c, &tag, &ad, &nonce, &key), 1, "aegis open bad");
                 assert!(d.iter().all(|&b| b == 0), "aegis open of a bad tag left plaintext");
             }
-            if avail == 0 { continue; }
             let lk: Vec<u8> = (0..kl as u32).map(|i| (i * 11 + 5) as u8).collect();
             let ln: Vec<u8> = (0..kl as u8).collect();
             let (mut lc, mut lt) = (vec![0u8; 150], vec![0u8; 32]);

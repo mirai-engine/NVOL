@@ -93,6 +93,20 @@ CPU = """    pub(crate) static NVOL_TEST_HOOK: core::sync::atomic::AtomicI32 = c
     }"""
 
 
+# aarch64: cpu_aes (the AES and PMULL extensions) and the same hook (3 = no AES)
+CPU_A64 = """    pub(crate) static NVOL_TEST_HOOK: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(-1);
+    /// Test hook (only with --cfg nvol_testing): -1 = autodetect, 3 = no AES and PMULL.
+    #[cfg(nvol_testing)]
+    pub fn nvol_test_set_avx2(v: i32) { NVOL_TEST_HOOK.store(v, core::sync::atomic::Ordering::Relaxed); }
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn nvol_cpu_aes() -> bool {
+        #[cfg(nvol_testing)]
+        if NVOL_TEST_HOOK.load(core::sync::atomic::Ordering::Relaxed) == 3 { return false; }
+        std::arch::is_aarch64_feature_detected!("aes") && std::arch::is_aarch64_feature_detected!("pmull")
+    }"""
+
+
 class RustPrinter(Printer):
     lang = "rust"
 
@@ -279,6 +293,8 @@ class RustPrinter(Printer):
                 from ..ints16 import RUST_SSE2
                 self.out += RUST_SSE2.strip(chr(10)).splitlines()
                 self.out.append("")
+            else:
+                self.out += CPU_A64.splitlines() + [""]
             self.depth = 1
             for f in self.mod.functions:
                 self.function(f)

@@ -25,6 +25,7 @@ import os
 import random
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import zlib
@@ -53,7 +54,13 @@ CASES = 300
 A64_CC = shlex.split(os.environ.get("NVOL_A64_CC", "clang --target=aarch64-alpine-linux-musl"))
 
 MOD = build_modules()[ARCH]
-CPU_C = "int prims_cpu_has(const char *isa) { (void)isa; return 1; }\n" if A64 else test_prims.CPU_C + """
+CPU_C = """#include <sys/auxv.h>
+int prims_cpu_has(const char *isa) { (void)isa; return 1; }
+int nvol_cpu_aes(void) {     /* the C glue's check (nvol/backends/c.py): HWCAP_AES, HWCAP_PMULL */
+    unsigned long h = getauxval(AT_HWCAP);
+    return (h & (1ul << 3)) && (h & (1ul << 4));
+}
+""" if A64 else test_prims.CPU_C + """
 int nvol_cpu_avx2(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 int nvol_cpu_ssse3(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 int nvol_cpu_sse42(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
@@ -450,6 +457,8 @@ def _gen(rng, name, maxlen):
         return _blake3(rng, c, name)
     if name.startswith("nvol_blake2"):
         return _blake2(rng, c, name)
+    if name.startswith(("nvol_fft", "nvol_conv13")):
+        return _ocean(rng, c, name)
     if name.startswith(CRYPTO):
         return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
@@ -538,10 +547,10 @@ def _blake3(rng, c, name):
             args.append(_ptr(c.region(_blake3_state(rng)), 0))
         elif k == "out":
             size = {"nvol_blake3_compress": 32, "nvol_blake3_compress_xof": 64}.get(name, outlen)
-            size = 32 * nchunks if "many" in name else size
+            size = 32 * nchunks if "many" in name or "parents" in name else size
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k == "inp":
-            size = 1024 * nchunks if "many" in name else n
+            size = 1024 * nchunks if "many" in name else 64 * nchunks if "parents" in name else n
             args.append(_ptr(c.region(_bytes(rng, size, list(range(256)))), 0))
         elif k in ("cv", "key"):
             args.append(_ptr(c.region(_bytes(rng, 32, list(range(256)))), 0))
@@ -567,6 +576,32 @@ def _blake3(rng, c, name):
         else:
             raise KeyError(f"{name}: parameter {k}")
     return c, args
+
+
+def _ocean(rng, c, name):
+    """(Case, args) for the batched FFTs and the 13 x 13 correlations (phase O), within their
+    contracts: m a power of two, whole vectors of sequences or outputs, finite f32, Q15 twiddles
+    in +-32767, taps that keep every sum in i32."""
+    from nvol import oracle_fft as of
+    q15 = "q15" in name
+    lanes = 16 if q15 else 8
+    i16 = lambda xs: b"".join((x & 0xFFFF).to_bytes(2, "little") for x in xs)
+    u32 = lambda xs: b"".join(x.to_bytes(4, "little") for x in xs)
+    f32 = lambda k: struct.pack(f"<{k}f", *[rng.choice([0.0, -0.0, 2.0 ** -140, rng.uniform(-1, 1), rng.uniform(-1, 1)
+                                                        * 2.0 ** rng.randrange(-20, 20)]) for _ in range(k)])
+    if "fft" in name:
+        m, count = 1 << rng.randrange(6), lanes * rng.choice([1, 2])
+        # Q15: the extremes too (-32768 is what the saturating negation is for)
+        data = i16([rng.choice([-32768, 32767, 0, rng.randint(-23170, 23170), rng.randint(-23170, 23170)])
+                    for _ in range(2 * m * count)]) if q15 else f32(2 * m * count)
+        tw = i16(of.twiddles_q15(m)) if q15 else u32(of.twiddles(m))
+        return c, [_ptr(c.region(data), 0), m, count, _ptr(c.region(u32(of.bit_reverse(m))), 0),
+                   _ptr(c.region(tw or bytes(8)), 0), rng.randrange(2)]
+    w, h = lanes * rng.choice([1, 2]), rng.randrange(1, 4)
+    cells = (w + 12) * (h + 12)
+    src = i16([rng.randint(-32768, 32767) for _ in range(cells)]) if q15 else f32(cells)
+    taps = i16([rng.randint(-387, 387) for _ in range(169)]) if q15 else f32(169)
+    return c, [_ptr(c.region(bytes(4 * w * h)), 0), _ptr(c.region(src), 0), _ptr(c.region(taps), 0), w, h]
 
 
 def _poly_state(rng, key):

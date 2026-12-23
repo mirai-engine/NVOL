@@ -185,7 +185,7 @@ fn main() {
             nvol_ct_public(m.as_ptr(), n);
         }
     }
-    // AES: driver.c's cases (each key expanded, CTR there and back; 2 without AES-NI)
+    // AES: driver.c's cases (each key expanded, CTR there and back; the fallback without AES-NI)
     let avail = unsafe { nvol_aes_available() };
     for &bits in &[128u32, 256] {
         for &n in &[0usize, 1, 15, 16, 17, 127, 128, 129, 300, 1031] {
@@ -203,7 +203,7 @@ fn main() {
                 let r2 = nvol_aes_ctr_xor(d.as_mut_ptr(), c.as_ptr(), n, rk.as_ptr(), rounds, ctr.as_ptr());
                 nvol_ct_public(d.as_ptr(), n);
                 nvol_ct_public(m.as_ptr(), n);
-                let ok = if avail != 0 { (e, r1, r2) == (0, 0, 0) && d[..n] == m[..n] } else { (e, r1, r2) == (2, 2, 2) };
+                let ok = (e, r1, r2) == (0, 0, 0) && d[..n] == m[..n];
                 if !ok { failures += 1; eprintln!("FAIL aes-{bits} n={n} avail={avail}: {e} {r1} {r2}"); }
                 nvol_ct_public(key.as_ptr(), 32);
                 nvol_ct_public(rk.as_ptr(), 240);
@@ -212,7 +212,7 @@ fn main() {
         }
     }
     // AES-GCM: driver.c's cases (seal, verify and open back; a changed tag refused with zeros;
-    // 2 without AES-NI)
+    // the fallback without AES-NI)
     for &bits in &[128u32, 256] {
         for &n in &[0usize, 1, 15, 16, 17, 127, 128, 129, 300, 1031] {
             let a = n % 40;
@@ -239,8 +239,7 @@ fn main() {
                     nvol_ct_public(&o as *const usize as *const u8, std::mem::size_of::<usize>());
                     nvol_ct_public(d.as_ptr(), n);
                     nvol_ct_public(m.as_ptr(), n);
-                    let ok = if avail == 0 { (e, r, v, o) == (2, 2, 2, 2) }
-                             else if bad == 1 { (e, r, v, o) == (0, 0, 0, 1) && d[..n].iter().all(|&b| b == 0) }
+                    let ok = if bad == 1 { (e, r, v, o) == (0, 0, 0, 1) && d[..n].iter().all(|&b| b == 0) }
                              else { (e, r, v, o) == (0, 0, 1, 0) && d[..n] == m[..n] };
                     if !ok { failures += 1; eprintln!("FAIL aes-{bits}-gcm n={n} bad={bad}: {e} {r} {v} {o}"); }
                     nvol_ct_secret(m.as_ptr(), n);
@@ -251,7 +250,7 @@ fn main() {
             }
         }
     }
-    // AES-XTS: driver.c's cases (each length encrypted and decrypted back; 2 without AES-NI)
+    // AES-XTS: driver.c's cases (each length encrypted and decrypted back; the fallback without AES-NI)
     for &bits in &[128u32, 256] {
         for &n in &[16usize, 17, 31, 32, 127, 128, 129, 150, 300, 1031] {
             let key: Vec<u8> = (0..64).map(|_| rnd()).collect();
@@ -272,7 +271,7 @@ fn main() {
                 };
                 nvol_ct_public(d.as_ptr(), n);
                 nvol_ct_public(m.as_ptr(), n);
-                let ok = if avail != 0 { (e, r1, r2) == (0, 0, 0) && d == m } else { (e, r1, r2) == (2, 2, 2) };
+                let ok = (e, r1, r2) == (0, 0, 0) && d == m;
                 if !ok { failures += 1; eprintln!("FAIL aes-{bits}-xts n={n} avail={avail}: {e} {r1} {r2}"); }
                 nvol_ct_public(key.as_ptr(), 64);
                 nvol_ct_public(st.as_ptr(), 768);
@@ -280,8 +279,8 @@ fn main() {
             }
         }
     }
-    // AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; 2 without
-    // AES-NI)
+    // AEGIS: driver.c's cases (seal and open back; a changed tag refused with zeros; the
+    // fallback without AES-NI)
     for wide in 0..2 {
         for (li, &n) in [0usize, 1, 15, 16, 17, 31, 32, 33, 300, 1031].iter().enumerate() {
             let a = n % 40;
@@ -305,8 +304,7 @@ fn main() {
                     nvol_ct_public(&o as *const usize as *const u8, std::mem::size_of::<usize>());
                     nvol_ct_public(d.as_ptr(), n);
                     nvol_ct_public(m.as_ptr(), n);
-                    let ok = if avail == 0 { (r, o) == (2, 2) }
-                             else if bad == 1 { (r, o) == (0, 1) && d[..n].iter().all(|&b| b == 0) }
+                    let ok = if bad == 1 { (r, o) == (0, 1) && d[..n].iter().all(|&b| b == 0) }
                              else { (r, o) == (0, 0) && d[..n] == m[..n] };
                     if !ok { failures += 1; eprintln!("FAIL aegis wide={wide} n={n} bad={bad}: {r} {o}"); }
                     nvol_ct_secret(m.as_ptr(), n);

@@ -264,7 +264,7 @@ static void secretbox_cases(void) {
 }
 
 /* AES (nvol/kernels/aes.py): the key, the round keys and the message secret. Each key is
- * expanded and CTR runs there and back; without AES-NI (the hook's 3) every function returns 2. */
+ * expanded and CTR runs there and back; without AES-NI (the hook's 3) through the bitsliced fallback. */
 static void aes_cases(void) {
     static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
     static uint8_t key[32], rk[240], ctr[16], m[1100], c[1100], d[1100];
@@ -283,7 +283,7 @@ static void aes_cases(void) {
             size_t r2 = nvol_aes_ctr_xor(d, c, n, rk, rounds, ctr);
             nvol_ct_public(d, n);
             nvol_ct_public(m, n);
-            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+            CHECK(e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n),
                   "aes-%d n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
             nvol_ct_public(key, 32);
             nvol_ct_public(rk, sizeof rk);
@@ -293,8 +293,8 @@ static void aes_cases(void) {
 }
 
 /* AES-GCM (nvol/kernels/gcm.py): the key, the state and the plaintext secret. Each seals,
- * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). 2 without
- * AES-NI. */
+ * verifies and opens back; a changed tag is refused (open 1, all zeros; verify 0). With
+ * AES-NI and without it (the fallback). */
 static void gcm_cases(void) {
     static const size_t lens[] = {0, 1, 15, 16, 17, 127, 128, 129, 300, 1031};
     static uint8_t key[32], st[512], iv[12], ad[40], m[1100], c[1100], d[1100], tag[16];
@@ -325,9 +325,8 @@ static void gcm_cases(void) {
                 nvol_ct_public(m, n);
                 int zero = 1;
                 for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
-                CHECK(!avail ? (e == 2 && r == 2 && v == 2 && o == 2)
-                             : bad ? (e == 0 && r == 0 && v == 0 && o == 1 && zero)
-                                   : (e == 0 && r == 0 && v == 1 && o == 0 && !memcmp(d, m, n)),
+                CHECK(bad ? (e == 0 && r == 0 && v == 0 && o == 1 && zero)
+                          : (e == 0 && r == 0 && v == 1 && o == 0 && !memcmp(d, m, n)),
                       "aes-%d-gcm n=%zu bad=%d avail=%u: %zu %zu %u %zu", bits, n, bad, avail, e, r, v, o);
                 nvol_ct_secret(m, n);
             }
@@ -339,7 +338,7 @@ static void gcm_cases(void) {
 }
 
 /* AES-XTS (nvol/kernels/xts.py): the key, the state and the data secret. Each length (with
- * ciphertext stealing) is encrypted and decrypted back; 2 without AES-NI. */
+ * ciphertext stealing) is encrypted and decrypted back; with AES-NI and without it. */
 static void xts_cases(void) {
     static const size_t lens[] = {16, 17, 31, 32, 127, 128, 129, 150, 300, 1031};
     static uint8_t key[64], st[768], tw[16], m[1100], c[1100], d[1100];
@@ -357,7 +356,7 @@ static void xts_cases(void) {
             size_t r2 = bits == 128 ? nvol_aes128xts_decrypt(d, c, n, tw, st) : nvol_aes256xts_decrypt(d, c, n, tw, st);
             nvol_ct_public(d, n);
             nvol_ct_public(m, n);
-            CHECK(avail ? (e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n)) : (e == 2 && r1 == 2 && r2 == 2),
+            CHECK(e == 0 && r1 == 0 && r2 == 0 && !memcmp(d, m, n),
                   "aes-%d-xts n=%zu avail=%u: %zu %zu %zu", bits, n, avail, e, r1, r2);
             nvol_ct_public(key, 64);
             nvol_ct_public(st, sizeof st);
@@ -367,7 +366,7 @@ static void xts_cases(void) {
 }
 
 /* AEGIS-128L and AEGIS-256 (nvol/kernels/aegis.py): the key and the plaintext secret. Each
- * seals and opens back; a changed tag is refused (1, all zeros). 2 without AES-NI. */
+ * seals and opens back; a changed tag is refused (1, all zeros). With AES-NI and without it. */
 static void aegis_cases(void) {
     static const size_t lens[] = {0, 1, 15, 16, 17, 31, 32, 33, 300, 1031};
     static uint8_t key[32], nonce[32], ad[40], m[1100], c[1100], d[1100], tag[32];
@@ -394,7 +393,7 @@ static void aegis_cases(void) {
                 nvol_ct_public(m, n);
                 int zero = 1;
                 for (size_t i = 0; i < n; i++) zero &= d[i] == 0;
-                CHECK(!avail ? (r == 2 && o == 2) : bad ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && !memcmp(d, m, n)),
+                CHECK(bad ? (r == 0 && o == 1 && zero) : (r == 0 && o == 0 && !memcmp(d, m, n)),
                       "aegis wide=%d n=%zu bad=%d avail=%u: %zu %zu", wide, n, bad, avail, r, o);
                 nvol_ct_secret(m, n);
             }

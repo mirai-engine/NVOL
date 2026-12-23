@@ -340,8 +340,17 @@ AES = ISA(
     lower={**SSSE3.lower, **_aesni.isa_lowerings()},
 )
 SCALAR.update(_aesni.SCALAR)
+# ARMv8 AES (PENDING C5b): NEON plus aese, aesd, aesmc, aesimc and pmull, 16-byte vectors; the
+# same primitives as `aes` (nvol/aesni.py), dispatched on cpu_aes (HWCAP_AES and HWCAP_PMULL)
+NEON_AES = ISA(
+    name="neon_aes", bytes=16, arch="aarch64",
+    vec_type={"c": "uint8x16_t", "rust": "uint8x16_t"},
+    target={"c": "neon_aes", "rust": "neon,aes"},      # C: NVOL_TARGET_NEON_AES
+    lower={**NEON.lower, **_aesni.neon_lowerings()},
+    mask_bits=64, lane_bits=4,
+)
 
-ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES)}
+ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES, NEON_AES)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 
 

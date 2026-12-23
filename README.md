@@ -14,10 +14,11 @@ identical results and equal or better performance. This is the base for
 [grepper](https://github.com/5hif7y/grepper), the 1:1 port of ripgrep to Odin.
 See [docs/RIPGREP_SIMD_INVENTORY.md](docs/RIPGREP_SIMD_INVENTORY.md).
 
-Second goal (phase C, in progress): SIMD cryptography equal to or better than the best of
+Second goal (phase C, done 2026-12-23): SIMD cryptography equal to or better than the best of
 libsodium, intel-ipsec-mb and BLAKE3, constant time checked in three layers. The ChaCha20
 family, Salsa20, Poly1305, the two AEADs, AES-CTR, AES-GCM, AES-XTS, AEGIS, BLAKE3 and BLAKE2
-(scalar) are done
+are done and [measured in every language](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md): ahead
+in the ChaCha20 AEADs and `secretbox`, behind in BLAKE3, BLAKE2b and AES-128-GCM (PENDING 55)
 ([inventory](docs/CRYPTO_SIMD_INVENTORY.md), [API and constant time](docs/CRYPTO_API.md)).
 
 ## Usage
@@ -56,7 +57,8 @@ wsl -d Alpine -- sh harness/cpp/setup-aarch64-sysroot.sh          # once: aarch6
 ```
 
 Requirements: Python ≥ 3.9 (no dependencies to generate), `pytest` + GCC/Clang
-for the tests, stable Rust and Odin for their harnesses; for aarch64, QEMU (WSL works) and Clang;
+for the tests, stable Rust and Odin (dev-2026-12 or later: the verify runs 709b1cf; Arch still
+packages dev-2026-10, so the release tarball) for their harnesses; for aarch64, QEMU (WSL works) and Clang;
 for the assembly, NASM and `ml64` (MSVC, which the `asm` step also uses; in WSL:
 `apk add nasm gcc g++ musl-dev python3 py3-pytest`). The `ct` step needs a second WSL
 distribution, `archlinux` (`CT_DISTRO`), with valgrind, gcc, g++, clang, nasm, binutils,
@@ -82,15 +84,15 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | **ugrep** built on NVOL (`memchr`, counting, literals and byte sets; `nvol.hpp`) | ugrep 7.8.5 | ✅ same suite, identical output; literals −14…−26 %, large sets −35 % end to end; no query slower beyond noise |
 | **rapidjson** built on NVOL (whitespace skipping and end-of-string search; `nvol.hpp`) | rapidjson `297637b` | ✅ 2067 identical results (535 files, fuzz included) across the 5 builds; `Parse` and `ParseInsitu` up to −25 %, writing up to −22 %; equal to or better than SSE2 and SSE4.2 (NVOL built the same way) in every operation, measured with counters on an idle machine |
 | ChaCha20 (IETF and original nonces), HChaCha20, XChaCha20: scalar, SSE2, SSSE3, AVX2, NEON | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, the xchacha draft) and constant time in three layers; Clang, Odin and C++ at or above the best reference at every size; NVOL's assembly ~5 % under at 16 KiB-1 MiB and 5-7 % at 64 B, GCC 3-8 % at 16 KiB-1 MiB ([C3x](docs/PENDING.md)) |
-| Salsa20, Salsa20/12, Salsa20/8, HSalsa20, XSalsa20: scalar, SSE2, AVX2, NEON | libsodium | ✅ tested (the Salsa20 specification, NaCl's vectors) and constant time in three layers; not measured yet |
-| `secretbox` (XSalsa20-Poly1305: detached seal, open, verify) | libsodium's `crypto_secretbox` | ✅ tested (NaCl's vector) and constant time in three layers; not measured yet |
-| AES-128 and AES-256: key schedules and CTR (AES-NI; 2, unavailable, without it and on aarch64 for now) | intel-ipsec-mb | ✅ tested (FIPS 197, SP 800-38A, CAVP) and constant time in three layers; not measured yet |
-| AES-128-GCM and AES-256-GCM (encrypt, decrypt, verify; 96-bit IV; PCLMULQDQ GHASH, 8 blocks a reduction) | intel-ipsec-mb, libsodium's `aes256gcm` | ✅ tested (CAVP, Wycheproof) and constant time in three layers; not measured yet |
-| XTS-AES-128 and XTS-AES-256 (one data unit, ciphertext stealing, in place) | intel-ipsec-mb | ✅ tested (CAVP, Wycheproof) and constant time in three layers; not measured yet |
-| AEGIS-128L and AEGIS-256 (encrypt, decrypt; 16- or 32-byte tags) | libsodium | ✅ tested (draft -18, Wycheproof) and constant time in three layers; not measured yet |
-| BLAKE3 (hash, keyed_hash, derive_key, extendable output; hash_many SSE2/SSSE3/NEON 4-way, AVX2 8-way) | BLAKE3 | ✅ tested (test_vectors.json); not measured yet |
+| Salsa20, Salsa20/12, Salsa20/8, HSalsa20, XSalsa20: scalar, SSE2, AVX2, NEON | libsodium | ✅ tested (the Salsa20 specification, NaCl's vectors) and constant time in three layers; [level with it (GCC 3 % behind)](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| `secretbox` (XSalsa20-Poly1305: detached seal, open, verify) | libsodium's `crypto_secretbox` | ✅ tested (NaCl's vector) and constant time in three layers; [6-26 % ahead of it](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| AES-128 and AES-256: key schedules and CTR (AES-NI, ARMv8 AES; a constant-time bitsliced fallback without them) | intel-ipsec-mb | ✅ tested (FIPS 197, SP 800-38A, CAVP) and constant time in three layers; [level, ahead on short messages; the fallback 28 % behind BearSSL](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| AES-128-GCM and AES-256-GCM (encrypt, decrypt, verify; 96-bit IV; PCLMULQDQ GHASH, 8 blocks a reduction) | intel-ipsec-mb, libsodium's `aes256gcm` | ✅ tested (CAVP, Wycheproof) and constant time in three layers; [AES-256 level from 1 KiB, AES-128 8-12 % behind](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| XTS-AES-128 and XTS-AES-256 (one data unit, ciphertext stealing, in place) | intel-ipsec-mb | ✅ tested (CAVP, Wycheproof) and constant time in three layers; [measured (no reference has it)](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| AEGIS-128L and AEGIS-256 (encrypt, decrypt; 16- or 32-byte tags) | libsodium | ✅ tested (draft -18, Wycheproof) and constant time in three layers; [level in C and C++, AEGIS-128L 13-24 % behind in Rust and Odin](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
+| BLAKE3 (hash, keyed_hash, derive_key, extendable output; hash_many SSE2/SSSE3/NEON 4-way, AVX2 8-way) | BLAKE3 | ✅ tested (test_vectors.json); [7-32 % behind](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md) |
 | BLAKE2b and BLAKE2s (incremental, keyed, salt and personalization; scalar) | libsodium | ✅ tested (BLAKE2's KAT); the vector forms and the measurement open |
-| Poly1305 (scalar radix 2^64, AVX2 radix 2^26) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
+| Poly1305 (scalar radix 2^44, AVX2 radix 2^26 4-way, NEON 2-way) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
 | ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
 | `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
 | All of the above on NEON (aarch64) | `memchr` / `aho-corasick` on aarch64 | ✅ tested (QEMU); performance not measured on ARM hardware |
@@ -165,9 +167,8 @@ harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, S
    ([report](docs/benchmarks/2026-11-22-cycle-gaps.md)).
 10. simdjson: block-to-mask kernels (64-bit masks, `prefix_xor`, UTF-8, digits), Phase 6 of
     [PENDING](docs/PENDING.md).
-11. SIMD cryptography (phase C): ~~constant time in three layers~~ · ~~ChaCha20, HChaCha20,
-    XChaCha20~~ · ~~Poly1305~~ · ~~ChaCha20-Poly1305, XChaCha20-Poly1305~~ · ~~Salsa20~~ (to measure) ·
-    ~~`secretbox`~~ (to measure) · ~~AES-NI and AES-CTR~~ (to measure) · ~~GHASH and AES-GCM~~ (to measure) · ~~AES-XTS~~ (to measure) · ~~AEGIS~~ (to measure) · ~~BLAKE3~~ (to measure) · BLAKE2 (scalar done).
+11. ~~SIMD cryptography (phase C)~~: every kernel done and measured ([report](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the rows
+    under their reference are PENDING 55.
 
 ## License
 
