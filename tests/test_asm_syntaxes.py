@@ -15,6 +15,7 @@ import sys
 
 import pytest
 
+import gencache
 from nvol.asm import samebytes
 from nvol.kernels import build_modules
 
@@ -26,7 +27,7 @@ MOD = build_modules()["x86_64"]
 def objs(tmp_path_factory):
     if not shutil.which("objdump"):
         pytest.skip("no objdump")
-    built = samebytes.build(ABI, str(tmp_path_factory.mktemp("samebytes")), MOD)
+    built = samebytes.build(ABI, str(tmp_path_factory.mktemp("samebytes")), MOD, gencache.lowered(ABI))
     if len(built) < 2:
         pytest.skip(f"fewer than two assemblers here: {list(built)}")
     return {s: (samebytes.disassemble(o), samebytes.rodata(o), samebytes.unwind(o),
@@ -56,7 +57,7 @@ def test_same_data(objs):
 def test_lengths_match_gnu_as(objs):
     if "gas" not in objs:
         pytest.skip("no GNU as")
-    bad = samebytes.check_lengths(MOD, ABI, objs["gas"][0][0])
+    bad = samebytes.check_lengths(MOD, ABI, objs["gas"][0][0], gencache.lowered(ABI))
     assert not bad, bad[:10]
 
 

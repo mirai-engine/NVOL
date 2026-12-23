@@ -1,7 +1,9 @@
 """What the x86-64 frame and register allocation must never produce (audit A35, A36)."""
 import pytest
 
-from nvol.asm import compile_function, x86
+import gencache
+
+from nvol.asm import x86
 from nvol.asm.abi import ABIS
 from nvol.asm.mir import PHYS, VECS, Imm, Ins, Reg
 from nvol.kernels import build_modules
@@ -31,11 +33,11 @@ def test_vzeroupper_clobbers_every_vector(abi):
     it; every one, in every AVX2 kernel, now clobbers all vector registers."""
     mod = build_modules()["x86_64"]
     vecs = {PHYS[v] for v in VECS}
-    seen = 0
+    seen, code = 0, gencache.machine_code(abi)
     for f in mod.functions:
         if f.isa != "avx2":
             continue
-        for ins in compile_function(f, abi, mod=mod):
+        for ins in code[f.name]:
             if ins.op == "vzeroupper":
                 seen += 1
                 assert vecs <= set(ins.clobbers), (f.name, ins.clobbers)

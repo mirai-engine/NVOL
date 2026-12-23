@@ -3,6 +3,8 @@ the ct functions of both modules keep the rules, and the IR check's test kernels
 one, lowered by NVOL, are refused (the layer's standing red checks)."""
 import pytest
 
+import gencache
+
 from nvol import ir
 from nvol.asm import ctcheck
 from nvol.ir import PTR, USIZE, Builder, Call
@@ -49,7 +51,8 @@ def test_stack_arguments(abi):
 def test_kernels_keep_the_rules():
     for arch, mod in build_modules().items():
         assert any(f.ct for f in mod.functions), arch
-        assert ctcheck.check_module(mod) == [], arch
+        code = {abi: gencache.lowered(abi) for abi in ctcheck.abis_of(mod)}
+        assert ctcheck.check_module(mod, lowered=code) == [], arch
 
 
 # what each IR violation becomes in the machine code: a jump on the flags (x86, A64) or a

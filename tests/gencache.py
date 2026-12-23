@@ -10,6 +10,7 @@ tests/test_generated_sync.py and `python -m nvol gen`.
 import contextlib
 import hashlib
 import os
+import pickle
 import shutil
 import sys
 import tempfile
@@ -56,9 +57,9 @@ def _locked(path: Path):
             yield
 
 
-def cached(name: str, make, root: Path = None, key: str = None) -> dict:
-    """{file name: text} of the entry `name`; make() -> that dict runs only on a miss, in one
-    process at a time (the others wait for it and read its result)."""
+def _entry(name: str, make, root: Path = None, key: str = None) -> Path:
+    """The directory of the entry `name`; make() -> {file name: text or bytes} runs only on a
+    miss, in one process at a time (the others wait for it)."""
     root, key = root or ROOT, key or source_key()
     entry = root / key / name
     if not entry.is_dir():
@@ -68,11 +69,17 @@ def cached(name: str, make, root: Path = None, key: str = None) -> dict:
                 tmp = Path(tempfile.mkdtemp(prefix=f"{name}.", dir=root / key))
                 try:
                     for file, text in make().items():
-                        (tmp / file).write_bytes(text.encode("utf-8"))
+                        (tmp / file).write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
                     os.replace(tmp, entry)      # complete or absent
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
                 _prune(root, key)
+    return entry
+
+
+def cached(name: str, make, root: Path = None, key: str = None) -> dict:
+    """{file name: text} of an entry, made on a miss."""
+    entry = _entry(name, make, root, key)
     return {p.name: p.read_bytes().decode("utf-8") for p in entry.iterdir()}
 
 
@@ -83,16 +90,31 @@ def _prune(root: Path, key: str):
         shutil.rmtree(d, ignore_errors=True)
 
 
+def lowered(abi: str) -> tuple:
+    """nvol.asm.lower_library's result for the unmodified module of this ABI."""
+    def make():
+        from nvol.asm import lower_library
+        from nvol.kernels import build_modules
+        mod = build_modules()["aarch64" if abi == "aapcs64" else "x86_64"]
+        return {"code": pickle.dumps(lower_library(mod, abi), pickle.HIGHEST_PROTOCOL)}
+    return pickle.loads((_entry(f"{abi}-code", make) / "code").read_bytes())
+
+
+def machine_code(abi: str) -> dict:
+    """{function: its machine code}, dispatchers and resolvers included."""
+    return {name: code for name, code, _ in lowered(abi)[0]}
+
+
 def _abi_files(abi: str) -> dict:
     """Every assembly file of an ABI, public symbols only and all of them, and the C glue."""
-    from nvol.asm import SYNTAX_ABIS, SYNTAX_EXT, library, lower_library
+    from nvol.asm import SYNTAX_ABIS, SYNTAX_EXT, library
     from nvol.backends import c as c_backend
     from nvol.kernels import build_modules
     mods = build_modules()
     arch = "aarch64" if abi == "aapcs64" else "x86_64"
-    lowered = lower_library(mods[arch], abi)
+    code = lowered(abi)
     out = {f"{syntax}{'-all' if every else ''}{SYNTAX_EXT[syntax]}":
-           library(mods[arch], abi, syntax, export_all=every, lowered=lowered)
+           library(mods[arch], abi, syntax, export_all=every, lowered=code)
            for syntax, abis in SYNTAX_ABIS.items() if abi in abis for every in (False, True)}
     # x86_64's glue keeps the aarch64 kernels in C too: the same call the fixtures made
     out.update(c_backend.generate(mods, "c", asm_kernels={"aarch64"} if abi == "aapcs64" else True))

@@ -2,6 +2,8 @@
 generated architecture (x86_64 and aarch64)."""
 import pytest
 
+import gencache
+
 from nvol.__main__ import check
 from nvol.kernels import build_modules
 
@@ -10,7 +12,9 @@ MODULES = build_modules()
 
 @pytest.mark.parametrize("arch", sorted(MODULES))
 def test_interpreter_matches_oracle(arch):
-    assert check(MODULES[arch], cases=20, seed=1234) == 0
+    abis = ("aapcs64",) if arch == "aarch64" else ("sysv", "win64")
+    code = {abi: gencache.lowered(abi) for abi in abis}
+    assert check(MODULES[arch], cases=20, seed=1234, lowered=code) == 0
 
 
 @pytest.mark.parametrize("name", [f"nvol_{base}_scalar" for base in

@@ -6,12 +6,17 @@ the frame must already be gone: CFA = sp + 0 and no register still saved on the 
 an epilogue and the code after it, the body's rules must come back."""
 import pytest
 
-from nvol.asm import compile_function
+import gencache
 from nvol.kernels import build_modules
 
 MOD = build_modules()["aarch64"]
 # what library() compiles (an ifunc is a jump, not a compiled body)
 FUNCS = [f for f in MOD.functions if not f.ifunc]
+
+
+@pytest.fixture(scope="module")
+def machine():
+    return gencache.machine_code("aapcs64")
 
 
 def _walk(code):
@@ -36,10 +41,10 @@ def _walk(code):
     return exits
 
 
-def test_every_exit_has_an_empty_frame():
+def test_every_exit_has_an_empty_frame(machine):
     framed = 0
     for f in FUNCS:
-        code = compile_function(f, "aapcs64", mod=MOD)
+        code = machine[f.name]
         if any(i.op == "cfi" for i in code):
             framed += 1
         for k, cfa, saved in _walk(code):
@@ -47,12 +52,12 @@ def test_every_exit_has_an_empty_frame():
     assert framed > 20, framed
 
 
-def test_body_rules_return_after_an_epilogue():
+def test_body_rules_return_after_an_epilogue(machine):
     """Code laid out after an epilogue (a cold region, another exit) runs with the frame
     still there: its rules are the body's, not the emptied ones."""
     checked = 0
     for f in FUNCS:
-        code = compile_function(f, "aapcs64", mod=MOD)
+        code = machine[f.name]
         body = next((int(i.args[0].split()[1]) for i in code
                      if i.op == "cfi" and i.args[0].startswith(".cfi_def_cfa_offset")), 0)
         if not body:
