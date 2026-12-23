@@ -1,9 +1,9 @@
-"""Executable specification of the float kernels (nvol/kernels/fft.py, nvol/kernels/conv.py):
+"""Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
 bit-reversed data, a trailing radix-2 stage when log2(m) is odd, twiddles e^(-2*pi*i*k/m) given
-by the caller. Values are f32 bit patterns (ints); every +, - and * is nvol.floats.f32_op, so
+by the caller. Values are f32 bit patterns (ints); every +, -, * and / is nvol.floats.f32_op, so
 this is what a scalar f32 loop computes on any IEEE machine that neither fuses nor flushes.
 Written independently of the IR, as nvol/oracle.py is."""
 from __future__ import annotations
@@ -223,3 +223,43 @@ def conv13_q15(src: list, taps: list, w: int, h: int) -> list:
     pw = w + 12
     return [sum(taps[13 * dy + dx] * src[(y + dy) * pw + x + dx] for dy in range(13) for dx in range(13))
             for y in range(h) for x in range(w)]
+
+
+# ---- the 7-point rows of a grid split by colours (nvol/kernels/gs7.py) ----
+
+def _f32(x):
+    from .floats import to_f32
+    return to_f32(x)
+
+
+def gs7_row(op: str, q: list, o: list, r: list, d: list, w: list, at: int, o_at: int,
+            h: int, hm: int, s: int, n: int) -> list:
+    """The n cells of a row of one colour as mirai's scalar loops leave them (f32 bits): q, r and d
+    (t of the relaxation, e of the others) of the row's colour from index `at`, o of the other
+    colour from o_at, w six arrays of weights (+x, -x, +y, -y, +z, -z) from `at`. op: "relax",
+    "residual" or "apply". The loops skip a side whose weight is 0, and the relaxation keeps a cell
+    whose t is not above 0."""
+    sides = (s, s - 1, h, -h, hm, -hm)
+    out = []
+    for c in range(n):
+        x, e = q[at + c], d[at + c]
+        near = [(w[k][at + c], o[o_at + c + off]) for k, off in enumerate(sides)]
+        if op == "relax":
+            acc = r[at + c]
+        elif op == "residual":
+            acc = _sub(r[at + c], _mul(e, x))
+        else:
+            acc = _mul(e, x)
+        for weight, v in near:
+            if _f32(weight) == 0:
+                continue
+            if op == "relax":
+                acc = _add(acc, _mul(weight, v))
+            elif op == "residual":
+                acc = _sub(acc, _mul(weight, _sub(x, v)))
+            else:
+                acc = _add(acc, _mul(weight, _sub(x, v)))
+        if op == "relax":
+            acc = f32_op("div", acc, e) if _f32(e) > 0 else x
+        out.append(acc)
+    return out

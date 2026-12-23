@@ -26,6 +26,7 @@ case $FAMILY in
     fft16)     OPS="fft_q15"; SIZES="16 64 256 1024" ;;
     conv)      OPS="conv13"; SIZES="16 64 256" ;;
     conv16)    OPS="conv13_q15"; SIZES="16 64 256" ;;
+    gs7)       OPS="gs7_relax gs7_residual gs7_apply"; SIZES="16 64 256" ;;
     json)      OPS="json"; SIZES="64 256 4096 65536" ;;
     utf8)      OPS="utf8" ;;
     numbers)   OPS="digits"; SIZES="64 256 4096" ;;

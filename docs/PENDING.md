@@ -1200,7 +1200,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 7.57×, 5.76× with the transpositions; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design; measured: 14-17 % of a step with Capillary ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 8.86×; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
-| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design; measured: 58-60 % of a Minimal step, 34 % of a Complete one ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 3.14× with the colours split; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 
 #### O5-O7: the proposed designs (2026-12-23, wait for the maintainer's approval)
@@ -1340,7 +1340,7 @@ if total>0 {l.q[c]=sum/total}
   a step without forces, 32-34 % with Capillary, at 14 ns a cell; Complete's `vof_relax` 23 %,
   `vof_residual_at` 6.6 %, `vof_operate` 4.5 %; `vof_viscous` 17-22 % with Capillary.
 
-**O12, the proposed design (2026-12-23, waits for the maintainer's approval).** The prototypes are in
+**O12, the design (2026-12-23, approved by the maintainer and written the same day).** The prototypes are in
 `harness/odin/gsbench`, their times in the
 [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md).
 
@@ -1367,12 +1367,14 @@ if total>0 {l.q[c]=sum/total}
        out[c] = e[c] q[c] + sum over the sides of w[side][c] (q[c] - o[neighbour])
    ```
 
-   `w` is six arrays `stride_w` apart, in the order +x, -x, +y, -y, +z, -z. `n` is rounded up to a
-   vector: the padding has t = 0, w = 0. `t` is e plus the weights, added in that order and kept
+   `w` is six arrays `stride_w` apart, in the order +x, -x, +y, -y, +z, -z. `n` is a multiple of 8,
+   which the caller rounds up to: the padding has t = 0, w = 0, and every path writes the same cells
+   (a kernel that rounded up to its own vector would write more of them on AVX2 than on SSE2). `t` is e plus the weights, added in that order and kept
    from the setup.
 3. **The same bits as the scalar loop.** One rounding an operation, no fusing, the sides in order. A
-   skipped side (w = 0) adds -0 to the sum, since x + (-0) = x for every x; in the residual it takes
-   away +0. This costs 11 % against multiplying by the zero.
+   skipped side (w = 0) must leave the sum as it is: x - (+0) = x for every x, so each term is
+   subtracted, masked to +0, and a sum takes the weight negated, x - (-w) q = x + w q. It is one
+   operation less than adding a -0, which the prototype did for 11 % more than multiplying by the zero.
 4. **The division stays** (`divps`, IEEE). A reciprocal kept from the setup would give other bits.
 5. **Paths:** 8 lanes on AVX2; 4 on SSE2 and NEON.
 6. **New primitives:** f32 division and an f32 comparison (= 0, > 0). `vand` and `vandnot` select. The
@@ -1383,8 +1385,9 @@ if total>0 {l.q[c]=sum/total}
    cell; it would move to the split layout whole. `Minimal`'s `vof_relax_pressure` updates faces, not
    cells, and `vof_viscous` relaxes faces by parity: neither fits these kernels, and each needs a
    prototype of its own.
-9. **Reference for the header:** the layout follows the split of colours of red-black relaxation; the
-   source to cite is not chosen yet.
+9. **Reference for the header:** none. The loops are mirai's, and the split of the colours was arrived
+   at here by measuring it against the other two layouts. If a publication with it is found, the header
+   cites it (docs/NAMING.md, section 4).
 
 **O10, the proposed design (2026-12-23, waits for the maintainer's approval).**
 
@@ -1424,7 +1427,7 @@ nvol_shallow_velocity_f32(out, h, q, eps, n)
 ```
 
 - The caller mirrors the neighbours that are walls into `west` and `east` first, as it does today.
-- New primitives: O12's (f32 division, comparison, select), and f32 min, max and square root. min and
+- New primitives: f32 min, max and square root (O12 brought the division and the comparison). min and
   max only meet operands of one sign, none of them 0; their result with a NaN or two zeros is not
   specified.
 - The velocity gains little, so it goes last.

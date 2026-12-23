@@ -577,6 +577,7 @@ main :: proc() {
 			if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
 			if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
 			if want("utf8") { utf8_tests(); fmt.printfln("[%v] utf8 ok=%v", path, failures == 0) }
@@ -602,6 +603,7 @@ main :: proc() {
 		if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
 		if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
 		if want("utf8") { utf8_tests(); fmt.printfln("[%v] utf8 ok=%v", path, failures == 0) }
@@ -1085,6 +1087,94 @@ conv_tests :: proc() {
 		for x, i in want { same &= transmute(u32)x == transmute(u32)got[i] }
 		check(same, "conv13_f32 != mirai's Appendix loop", W, H)
 	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the rows of the 7-point operator (nvol/kernels/gs7.py) against mirai's vof_relax, vof_residual_at
+// and vof_operate (plugins/physics/runtime/sim/fluid_vof_multigrid.odin, verbatim but for their list of
+// cells), on a whole grid laid out both ways, bit for bit
+
+gs7_tests :: proc() {
+	N, M :: 32, 5                         // N cells along x and z, M up
+	H :: (N / 2 + 7) &~ 7
+	HM :: H * M
+	SIZE :: HM * N + 2 * (HM + 1)
+	SIDES := [6][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}
+	stride := [6]int{1, -1, N, -N, N * M, -N * M}
+	rng := Rng{0x0DDC_0FFE_E15B_AD00}
+	cells :: proc($T: typeid) -> []T { return make([]T, N * M * N, context.temp_allocator) }
+	q, r, e := cells(f32), cells(f32), cells(f32)
+	w := cells([6]f32)
+	split :: proc() -> [2][]f32 { return {make([]f32, SIZE, context.temp_allocator), make([]f32, SIZE, context.temp_allocator)} }
+	sq, sr, se, st, out := split(), split(), split(), split(), split()
+	sw := [2][]f32{make([]f32, 6 * SIZE, context.temp_allocator), make([]f32, 6 * SIZE, context.temp_allocator)}
+	place :: proc(c: int) -> (colour, at: int) {
+		i, j, k := c % N, (c / N) % M, c / (N * M)
+		return (i + j + k) % 2, HM + 1 + (k * M + j) * H + i / 2
+	}
+	for c in 0..<len(q) {
+		at := [3]int{c % N, (c / N) % M, c / (N * M)}
+		q[c], r[c], e[c] = fft_value(&rng), fft_value(&rng), next(&rng) % 4 == 0 ? 2.5 : 0
+		total := e[c]
+		for d, side in SIDES {
+			n := at + d
+			if n.x < 0 || n.y < 0 || n.z < 0 || n.x >= N || n.y >= M || n.z >= N || next(&rng) % 4 == 0 { continue }
+			w[c][side] = f32(1 + next(&rng) % 4)
+			total += w[c][side]
+		}
+		colour, a := place(c)
+		sq[colour][a], sr[colour][a], se[colour][a], st[colour][a] = q[c], r[c], e[c], total
+		for side in 0..<6 { sw[colour][side * SIZE + a] = w[c][side] }
+	}
+	p :: proc(a: []f32, at: int) -> [^]u8 { return ([^]u8)(raw_data(a[at:])) }
+	residual, applied := cells(f32), cells(f32)
+	for c in 0..<len(q) {
+		x, sum := r[c] - e[c] * q[c], e[c] * q[c]
+		for side in 0..<6 {
+			weight := w[c][side]
+			if weight == 0 { continue }
+			x -= weight * (q[c] - q[c + stride[side]])
+			sum += weight * (q[c] - q[c + stride[side]])
+		}
+		residual[c], applied[c] = x, sum
+	}
+	for colour in 0..<2 {
+		for c in 0..<len(q) {
+			if own, _ := place(c); own != colour { continue }
+			total, sum := e[c], r[c]
+			for side in 0..<6 {
+				weight := w[c][side]
+				if weight == 0 { continue }
+				total += weight
+				sum += weight * q[c + stride[side]]
+			}
+			if total > 0 { q[c] = sum / total }
+		}
+	}
+	same := [3]bool{true, true, true}
+	for op in 0..<3 {
+		for colour in 0..<2 {
+			for k in 0..<N { for j in 0..<M {
+				a, s := HM + 1 + (k * M + j) * H, uint((colour + j + k) % 2)
+				rc: uint
+				switch op {
+				case 0: rc = nvol.nvol_gs7_residual_row_f32(p(out[colour], a), p(sq[colour], a), p(sq[1 - colour], a), p(sr[colour], a), p(se[colour], a), p(sw[colour], a), SIZE, H, HM, s, H)
+				case 1: rc = nvol.nvol_gs7_apply_row_f32(p(out[colour], a), p(sq[colour], a), p(sq[1 - colour], a), p(se[colour], a), p(sw[colour], a), SIZE, H, HM, s, H)
+				case 2: rc = nvol.nvol_gs7_relax_row_f32(p(sq[colour], a), p(sq[1 - colour], a), p(sr[colour], a), p(st[colour], a), p(sw[colour], a), SIZE, H, HM, s, H)
+				}
+				same[op] &= rc == 0
+			} }
+		}
+		want := op == 0 ? residual : op == 1 ? applied : q
+		for c in 0..<len(q) {
+			colour, a := place(c)
+			got := op == 2 ? sq[colour][a] : out[colour][a]
+			same[op] &= transmute(u32)got == transmute(u32)want[c]
+		}
+	}
+	check(same[0], "gs7_residual_row_f32 != mirai's vof_residual_at", N, M)
+	check(same[1], "gs7_apply_row_f32 != mirai's vof_operate", N, M)
+	check(same[2], "gs7_relax_row_f32 != mirai's vof_relax", N, M)
 	free_all(context.temp_allocator)
 }
 

@@ -508,6 +508,12 @@ def _gen(rng, name, maxlen):
         return _blake2(rng, c, name)
     if name.startswith(("nvol_fft", "nvol_conv13")):
         return _ocean(rng, c, name)
+    if name.startswith("nvol_gs7"):
+        from test_gs7 import Row
+        op = name.split("_")[2]
+        row = Row(rng, 8 * rng.randrange(4), op, rng.randrange(2), rng.random() < 0.3)
+        words = [b"".join(x.to_bytes(4, "little") for x in a) for a in row.arrays(op).values()]
+        return c, [_ptr(c.region(a), 4 * row.at) for a in words] + row.lengths()
     if name.startswith(CRYPTO):
         return _crypto(rng, c, name, maxlen)
     raise KeyError(name)

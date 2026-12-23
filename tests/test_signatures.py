@@ -1,4 +1,4 @@
-"""The FFT and the 13x13 correlation in the Rust and C++ harnesses, and simdjson's four kernels in
+"""The FFT, the 13x13 correlation and the rows of the 7-point operator in the Rust and C++ harnesses, and simdjson's four kernels in
 those two and Odin's: they run the kernels on inputs drawn from one xorshift and compare a
 signature (64-bit FNV-1a) of every output byte with a constant. This test computes those constants from the scalar oracles (nvol/oracle_fft.py, nvol/oracle.py), so
 they are not whatever the kernels gave the day they were written."""
@@ -54,6 +54,21 @@ def _conv(src, taps, kernel):
     for w, rows in ((16, 3), (32, 5)):
         s = src((w + 12) * (rows + 12))
         h = _fnv(h, kernel(s, taps(169), w, rows), 4)
+    return h
+
+
+def _gs7(d):
+    """The three kernels on a row of 16 cells (h 16, hm 32, a cell and a slab of padding), the first
+    cell of either parity: +-[0.5, 1) everywhere, a weight 0 where its bits 20 and 21 are."""
+    h, n, at = 0xCBF29CE484222325, 16, 33
+    size = 2 * at + n
+    for op in ("relax", "residual", "apply"):
+        for s in (0, 1):
+            q, o, r, e = (d.f32(size) for _ in range(4))
+            w = [x if x >> 20 & 3 else 0 for x in d.f32(6 * size)]
+            row = of.gs7_row(op, q, o, r, e, [w[k * size:(k + 1) * size] for k in range(6)], at, at, 16, 32, s, n)
+            old = q if op == "relax" else [0] * size
+            h = _fnv(h, old[:at] + row + old[at + n:], 4)
     return h
 
 
@@ -128,6 +143,7 @@ def _signatures():
         "conv": _conv(d[1].f32, d[1].f32, of.conv13),
         "fft16": _fft(lambda n: d[2].ints(n, 23170), lambda n: d[2].ints(n, 32767), of.fft_q15, 2),
         "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
+        "gs7": _gs7(Draw()),
     }
 
 
@@ -136,7 +152,7 @@ def signatures():
     return _signatures()
 
 
-TRANSFORMS = {"fft", "conv", "fft16", "conv16"}      # Odin's harness compares those with mirai's loops
+TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7"}      # Odin's harness compares those with mirai's loops
 
 
 @pytest.mark.parametrize("path,form,absent", [

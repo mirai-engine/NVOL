@@ -367,6 +367,15 @@ size_t nvol_fft_complex_batch_q15_resolve(uint8_t *data, size_t m, size_t count,
 typedef size_t (*nvol_conv13_q15_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 extern nvol_conv13_q15_fn_t nvol_conv13_q15_ptr;
 size_t nvol_conv13_q15_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+typedef size_t (*nvol_gs7_relax_row_f32_fn_t)(uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *t, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+extern nvol_gs7_relax_row_f32_fn_t nvol_gs7_relax_row_f32_ptr;
+size_t nvol_gs7_relax_row_f32_resolve(uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *t, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+typedef size_t (*nvol_gs7_residual_row_f32_fn_t)(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+extern nvol_gs7_residual_row_f32_fn_t nvol_gs7_residual_row_f32_ptr;
+size_t nvol_gs7_residual_row_f32_resolve(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+typedef size_t (*nvol_gs7_apply_row_f32_fn_t)(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+extern nvol_gs7_apply_row_f32_fn_t nvol_gs7_apply_row_f32_ptr;
+size_t nvol_gs7_apply_row_f32_resolve(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -425,6 +434,9 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_conv13_f32_ptr = nvol_conv13_f32_resolve;
     nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve;
     nvol_conv13_q15_ptr = nvol_conv13_q15_resolve;
+    nvol_gs7_relax_row_f32_ptr = nvol_gs7_relax_row_f32_resolve;
+    nvol_gs7_residual_row_f32_ptr = nvol_gs7_residual_row_f32_resolve;
+    nvol_gs7_apply_row_f32_ptr = nvol_gs7_apply_row_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -41250,6 +41262,141 @@ NVOL_NOINLINE static size_t nvol_conv13_q15_neon(uint8_t *out, const uint8_t *sr
 /* out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0. */
 NVOL_API size_t nvol_conv13_q15(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h) {
     return nvol_conv13_q15_neon(out, src, taps, w, h);
+}
+
+/* nvol_gs7_relax_row_f32: the neon lanes (4 cells per vector) */
+NVOL_NOINLINE static size_t nvol_gs7_relax_row_f32_neon(uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *t, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    const size_t end = (n << ((size_t)2u));
+    const size_t step = (stride_w << ((size_t)2u));
+    const size_t hb = (h << ((size_t)2u));
+    const size_t hmb = (hm << ((size_t)2u));
+    const uint8_t *const west = ((o + (s << ((size_t)2u))) - ((size_t)4u));
+    const uint8_t *const up = (o + hb);
+    const uint8_t *const down = (o - hb);
+    const uint8_t *const front = (o + hmb);
+    const uint8_t *const back = (o - hmb);
+    const uint8_t *const w1 = (w + step);
+    const uint8_t *const w2 = (w1 + step);
+    const uint8_t *const w3 = (w2 + step);
+    const uint8_t *const w4 = (w3 + step);
+    const uint8_t *const w5 = (w4 + step);
+    const uint8x16_t zero = vdupq_n_u8(0);
+    const uint8x16_t sign = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u));
+    size_t x = ((size_t)0u);
+    while (x < end) {
+        uint8x16_t acc = vld1q_u8((r + x));
+        const uint8x16_t wc = vld1q_u8((w + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc, sign)), vreinterpretq_f32_u8(vld1q_u8(((west + x) + ((size_t)4u)))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc1 = vld1q_u8((w1 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc1, sign)), vreinterpretq_f32_u8(vld1q_u8((west + x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc2 = vld1q_u8((w2 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc2, sign)), vreinterpretq_f32_u8(vld1q_u8((up + x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc3 = vld1q_u8((w3 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc3, sign)), vreinterpretq_f32_u8(vld1q_u8((down + x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc4 = vld1q_u8((w4 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc4, sign)), vreinterpretq_f32_u8(vld1q_u8((front + x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc5 = vld1q_u8((w5 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc5, sign)), vreinterpretq_f32_u8(vld1q_u8((back + x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t tc = vld1q_u8((t + x));
+        const uint8x16_t keep = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(tc), vreinterpretq_f32_u8(zero)));
+        vst1q_u8((q + x), vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(tc))), keep), vbicq_u8(vld1q_u8((q + x)), keep)));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_relax_row_f32(uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *t, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    return nvol_gs7_relax_row_f32_neon(q, o, r, t, w, stride_w, h, hm, s, n);
+}
+
+/* nvol_gs7_residual_row_f32: the neon lanes (4 cells per vector) */
+NVOL_NOINLINE static size_t nvol_gs7_residual_row_f32_neon(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    const size_t end = (n << ((size_t)2u));
+    const size_t step = (stride_w << ((size_t)2u));
+    const size_t hb = (h << ((size_t)2u));
+    const size_t hmb = (hm << ((size_t)2u));
+    const uint8_t *const west = ((o + (s << ((size_t)2u))) - ((size_t)4u));
+    const uint8_t *const up = (o + hb);
+    const uint8_t *const down = (o - hb);
+    const uint8_t *const front = (o + hmb);
+    const uint8_t *const back = (o - hmb);
+    const uint8_t *const w1 = (w + step);
+    const uint8_t *const w2 = (w1 + step);
+    const uint8_t *const w3 = (w2 + step);
+    const uint8_t *const w4 = (w3 + step);
+    const uint8_t *const w5 = (w4 + step);
+    const uint8x16_t zero = vdupq_n_u8(0);
+    size_t x = ((size_t)0u);
+    while (x < end) {
+        const uint8x16_t qc = vld1q_u8((q + x));
+        uint8x16_t acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vld1q_u8((r + x))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((e + x))), vreinterpretq_f32_u8(qc))))));
+        const uint8x16_t wc = vld1q_u8((w + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(((west + x) + ((size_t)4u))))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc1 = vld1q_u8((w1 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((west + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc2 = vld1q_u8((w2 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((up + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc3 = vld1q_u8((w3 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((down + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc4 = vld1q_u8((w4 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((front + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc5 = vld1q_u8((w5 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((back + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+        vst1q_u8((out + x), acc);
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_residual_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    return nvol_gs7_residual_row_f32_neon(out, q, o, r, e, w, stride_w, h, hm, s, n);
+}
+
+/* nvol_gs7_apply_row_f32: the neon lanes (4 cells per vector) */
+NVOL_NOINLINE static size_t nvol_gs7_apply_row_f32_neon(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    const size_t end = (n << ((size_t)2u));
+    const size_t step = (stride_w << ((size_t)2u));
+    const size_t hb = (h << ((size_t)2u));
+    const size_t hmb = (hm << ((size_t)2u));
+    const uint8_t *const west = ((o + (s << ((size_t)2u))) - ((size_t)4u));
+    const uint8_t *const up = (o + hb);
+    const uint8_t *const down = (o - hb);
+    const uint8_t *const front = (o + hmb);
+    const uint8_t *const back = (o - hmb);
+    const uint8_t *const w1 = (w + step);
+    const uint8_t *const w2 = (w1 + step);
+    const uint8_t *const w3 = (w2 + step);
+    const uint8_t *const w4 = (w3 + step);
+    const uint8_t *const w5 = (w4 + step);
+    const uint8x16_t zero = vdupq_n_u8(0);
+    const uint8x16_t sign = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u));
+    size_t x = ((size_t)0u);
+    while (x < end) {
+        const uint8x16_t qc = vld1q_u8((q + x));
+        uint8x16_t acc = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((e + x))), vreinterpretq_f32_u8(qc)));
+        const uint8x16_t wc = vld1q_u8((w + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(((west + x) + ((size_t)4u))))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc1 = vld1q_u8((w1 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc1, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((west + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc2 = vld1q_u8((w2 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc2, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((up + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc3 = vld1q_u8((w3 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc3, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((down + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc4 = vld1q_u8((w4 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc4, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((front + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+        const uint8x16_t wc5 = vld1q_u8((w5 + x));
+        acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc5, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8((back + x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+        vst1q_u8((out + x), acc);
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_apply_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n) {
+    return nvol_gs7_apply_row_f32_neon(out, q, o, e, w, stride_w, h, hm, s, n);
 }
 
 /* stage 1, neon masks */

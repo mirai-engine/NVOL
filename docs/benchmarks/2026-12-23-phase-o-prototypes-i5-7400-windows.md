@@ -1,13 +1,13 @@
 # Phase O, prototypes of O5-O13 — i5-7400 (AVX2), Windows 10
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
-could gain, measured on prototypes before any of them is designed in the IR. Nothing here is a
-kernel of NVOL.
+could gain, measured on prototypes before any of them is designed in the IR. Only the section
+"O12, the kernel" is about a kernel of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
 ```sh
-odin run harness/odin/gsbench -o:speed                              # O12
+odin run harness/odin/gsbench -collection:nvol=generated -o:speed   # O12
 odin run harness/odin/obench -collection:nvol=generated -o:speed    # O5-O8
 odin run harness/odin/gallerybench -o:speed                         # O9, O10, O11, O13
 ```
@@ -54,6 +54,25 @@ ns a cell for one red and one black sweep, and the gain over the scalar:
 At the finest level's speedups (3.14× for the first, 2.71× for the other two; `vof_operate` was not
 prototyped) the step would lose about 22 % of its time. The coarse levels gain less, so this is an upper
 bound for these three loops.
+
+## O12, the kernel
+
+`nvol_gs7_relax_row_f32` and `nvol_gs7_residual_row_f32` (`nvol/kernels/gs7.py`), a call for each row
+of a colour, in the same program. ns a cell and the gain over the scalar, 0 cells differ:
+
+| form | 32 x 64 x 32 | 24 x 48 x 24 | 16 x 32 x 16 | 8 x 16 x 8 |
+|---|---|---|---|---|
+| relaxation, scalar (mirai) | 5.93 (1.00×) | 6.04 (1.00×) | 5.93 (1.00×) | 4.94 (1.00×) |
+| relaxation, the prototype (split colours, 8 lanes) | 1.81 (3.27×) | 2.43 (2.49×) | 2.41 (2.46×) | 4.41 (1.12×) |
+| relaxation, the kernel | 2.03 (2.92×) | 2.71 (2.23×) | 2.92 (2.03×) | 5.36 (0.92×) |
+| residual, scalar (mirai) | 5.01 (1.00×) | 5.17 (1.00×) | 5.11 (1.00×) | 4.17 (1.00×) |
+| residual, the prototype | 1.99 (2.52×) | 2.51 (2.06×) | 2.45 (2.09×) | 4.57 (0.91×) |
+| residual, the kernel | 2.18 (2.29×) | 2.79 (1.85×) | 2.98 (1.72×) | 5.54 (0.75×) |
+
+What separates the kernel from the prototype is the call: a row at 32 cells is two vectors, and each
+call saves registers and forms the addresses of eleven arrays. In a row alone (`harness/asm/bench.c`, the C
+of GCC), t(16) = 25.5 ns and t(256) = 234.0 ns, so a vector takes (234.0 - 25.5) / 30 = 6.9 ns and
+the rest of a call 25.5 - 2 x 6.9 = 11.6 ns. The coarsest level loses, on 346 cells: 0.15 µs a sweep.
 
 ## O5: the transposition of the batched FFT
 

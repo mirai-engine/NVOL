@@ -137259,6 +137259,365 @@ L.nvol_conv13_q15:
 
     nop
     nop
+.globl nvol_gs7_relax_row_f32_neon
+.type nvol_gs7_relax_row_f32_neon, %function
+.hidden nvol_gs7_relax_row_f32_neon
+nvol_gs7_relax_row_f32_neon:
+L.nvol_gs7_relax_row_f32_neon:
+.cfi_startproc
+    ldr x9, [sp]
+    ldr x10, [sp, #8]
+    lsl x10, x10, #2
+    lsl x11, x5, #2
+    lsl x12, x6, #2
+    lsl x13, x7, #2
+    lsl x9, x9, #2
+    add x9, x1, x9
+    sub x9, x9, #4
+    add x14, x1, x12
+    sub x12, x1, x12
+    add x15, x1, x13
+    sub x13, x1, x13
+    add x1, x4, x11
+    add x5, x1, x11
+    add x6, x5, x11
+    add x7, x6, x11
+    add x11, x7, x11
+    movi v0.16b, #0
+    orr w8, wzr, #2147483648
+    dup v1.4s, w8
+    movz w8, #0
+    cmp x8, x10
+    b.hs .Lnvol_gs7_relax_row_f32_neon.L3
+.Lnvol_gs7_relax_row_f32_neon.L2:
+    ldr q2, [x2, x8]
+    ldr q3, [x4, x8]
+    eor v4.16b, v3.16b, v1.16b
+    add x16, x9, x8
+    ldur q5, [x16, #4]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x1, x8]
+    eor v4.16b, v3.16b, v1.16b
+    ldr q5, [x9, x8]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x5, x8]
+    eor v4.16b, v3.16b, v1.16b
+    ldr q5, [x14, x8]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x6, x8]
+    eor v4.16b, v3.16b, v1.16b
+    ldr q5, [x12, x8]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x7, x8]
+    eor v4.16b, v3.16b, v1.16b
+    ldr q5, [x15, x8]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x11, x8]
+    eor v4.16b, v3.16b, v1.16b
+    ldr q5, [x13, x8]
+    fmul v4.4s, v4.4s, v5.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x3, x8]
+    fcmgt v4.4s, v3.4s, v0.4s
+    fdiv v2.4s, v2.4s, v3.4s
+    and v2.16b, v2.16b, v4.16b
+    ldr q3, [x0, x8]
+    bic v3.16b, v3.16b, v4.16b
+    orr v2.16b, v2.16b, v3.16b
+    str q2, [x0, x8]
+    add x8, x8, #16
+    cmp x8, x10
+    b.lo .Lnvol_gs7_relax_row_f32_neon.L2
+.Lnvol_gs7_relax_row_f32_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_gs7_relax_row_f32_neon, .-nvol_gs7_relax_row_f32_neon
+
+    nop
+    nop
+    nop
+.globl nvol_gs7_relax_row_f32
+.type nvol_gs7_relax_row_f32, %function
+nvol_gs7_relax_row_f32:
+L.nvol_gs7_relax_row_f32:
+.cfi_startproc
+    sub sp, sp, #32
+.cfi_def_cfa_offset 32
+    stp x29, x30, [sp, #16]
+.cfi_offset 29, -16
+.cfi_offset 30, -8
+    ldr x9, [sp, #32]
+    ldr x10, [sp, #40]
+    str x9, [sp]
+    str x10, [sp, #8]
+    bl L.nvol_gs7_relax_row_f32_neon
+    ldp x29, x30, [sp, #16]
+.cfi_restore 29
+.cfi_restore 30
+    add sp, sp, #32
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_gs7_relax_row_f32, .-nvol_gs7_relax_row_f32
+
+    nop
+    nop
+.globl nvol_gs7_residual_row_f32_neon
+.type nvol_gs7_residual_row_f32_neon, %function
+.hidden nvol_gs7_residual_row_f32_neon
+nvol_gs7_residual_row_f32_neon:
+L.nvol_gs7_residual_row_f32_neon:
+.cfi_startproc
+    ldr x9, [sp]
+    ldr x10, [sp, #8]
+    ldr x11, [sp, #16]
+    lsl x11, x11, #2
+    lsl x12, x6, #2
+    lsl x13, x7, #2
+    lsl x9, x9, #2
+    lsl x10, x10, #2
+    add x10, x2, x10
+    sub x10, x10, #4
+    add x14, x2, x13
+    sub x13, x2, x13
+    add x15, x2, x9
+    sub x9, x2, x9
+    add x2, x5, x12
+    add x6, x2, x12
+    add x7, x6, x12
+    add x8, x7, x12
+    add x12, x8, x12
+    movi v0.16b, #0
+    movz w16, #0
+    cmp x16, x11
+    b.hs .Lnvol_gs7_residual_row_f32_neon.L3
+    nop
+.Lnvol_gs7_residual_row_f32_neon.L2:
+    ldr q1, [x1, x16]
+    ldr q2, [x3, x16]
+    ldr q3, [x4, x16]
+    fmul v3.4s, v3.4s, v1.4s
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x5, x16]
+    add x17, x10, x16
+    ldur q4, [x17, #4]
+    fsub v4.4s, v1.4s, v4.4s
+    fmul v4.4s, v3.4s, v4.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x2, x16]
+    ldr q4, [x10, x16]
+    fsub v4.4s, v1.4s, v4.4s
+    fmul v4.4s, v3.4s, v4.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x6, x16]
+    ldr q4, [x14, x16]
+    fsub v4.4s, v1.4s, v4.4s
+    fmul v4.4s, v3.4s, v4.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x7, x16]
+    ldr q4, [x13, x16]
+    fsub v4.4s, v1.4s, v4.4s
+    fmul v4.4s, v3.4s, v4.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x8, x16]
+    ldr q4, [x15, x16]
+    fsub v4.4s, v1.4s, v4.4s
+    fmul v4.4s, v3.4s, v4.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v3.16b, v4.16b, v3.16b
+    fsub v2.4s, v2.4s, v3.4s
+    ldr q3, [x12, x16]
+    ldr q4, [x9, x16]
+    fsub v1.4s, v1.4s, v4.4s
+    fmul v1.4s, v3.4s, v1.4s
+    fcmeq v3.4s, v3.4s, v0.4s
+    bic v1.16b, v1.16b, v3.16b
+    fsub v2.4s, v2.4s, v1.4s
+    str q2, [x0, x16]
+    add x16, x16, #16
+    cmp x16, x11
+    b.lo .Lnvol_gs7_residual_row_f32_neon.L2
+.Lnvol_gs7_residual_row_f32_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_gs7_residual_row_f32_neon, .-nvol_gs7_residual_row_f32_neon
+
+    nop
+    nop
+.globl nvol_gs7_residual_row_f32
+.type nvol_gs7_residual_row_f32, %function
+nvol_gs7_residual_row_f32:
+L.nvol_gs7_residual_row_f32:
+.cfi_startproc
+    sub sp, sp, #48
+.cfi_def_cfa_offset 48
+    stp x29, x30, [sp, #32]
+.cfi_offset 29, -16
+.cfi_offset 30, -8
+    ldr x9, [sp, #48]
+    ldr x10, [sp, #56]
+    ldr x11, [sp, #64]
+    str x9, [sp]
+    str x10, [sp, #8]
+    str x11, [sp, #16]
+    bl L.nvol_gs7_residual_row_f32_neon
+    ldp x29, x30, [sp, #32]
+.cfi_restore 29
+.cfi_restore 30
+    add sp, sp, #48
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_gs7_residual_row_f32, .-nvol_gs7_residual_row_f32
+
+.globl nvol_gs7_apply_row_f32_neon
+.type nvol_gs7_apply_row_f32_neon, %function
+.hidden nvol_gs7_apply_row_f32_neon
+nvol_gs7_apply_row_f32_neon:
+L.nvol_gs7_apply_row_f32_neon:
+.cfi_startproc
+    ldr x9, [sp]
+    ldr x10, [sp, #8]
+    lsl x10, x10, #2
+    lsl x11, x5, #2
+    lsl x12, x6, #2
+    lsl x13, x7, #2
+    lsl x9, x9, #2
+    add x9, x2, x9
+    sub x9, x9, #4
+    add x14, x2, x12
+    sub x12, x2, x12
+    add x15, x2, x13
+    sub x13, x2, x13
+    add x2, x4, x11
+    add x5, x2, x11
+    add x6, x5, x11
+    add x7, x6, x11
+    add x11, x7, x11
+    movi v0.16b, #0
+    orr w8, wzr, #2147483648
+    dup v1.4s, w8
+    movz w8, #0
+    cmp x8, x10
+    b.hs .Lnvol_gs7_apply_row_f32_neon.L3
+.Lnvol_gs7_apply_row_f32_neon.L2:
+    ldr q2, [x1, x8]
+    ldr q3, [x3, x8]
+    fmul v3.4s, v3.4s, v2.4s
+    ldr q4, [x4, x8]
+    eor v5.16b, v4.16b, v1.16b
+    add x16, x9, x8
+    ldur q6, [x16, #4]
+    fsub v6.4s, v2.4s, v6.4s
+    fmul v5.4s, v5.4s, v6.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v4.16b, v5.16b, v4.16b
+    fsub v3.4s, v3.4s, v4.4s
+    ldr q4, [x2, x8]
+    eor v5.16b, v4.16b, v1.16b
+    ldr q6, [x9, x8]
+    fsub v6.4s, v2.4s, v6.4s
+    fmul v5.4s, v5.4s, v6.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v4.16b, v5.16b, v4.16b
+    fsub v3.4s, v3.4s, v4.4s
+    ldr q4, [x5, x8]
+    eor v5.16b, v4.16b, v1.16b
+    ldr q6, [x14, x8]
+    fsub v6.4s, v2.4s, v6.4s
+    fmul v5.4s, v5.4s, v6.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v4.16b, v5.16b, v4.16b
+    fsub v3.4s, v3.4s, v4.4s
+    ldr q4, [x6, x8]
+    eor v5.16b, v4.16b, v1.16b
+    ldr q6, [x12, x8]
+    fsub v6.4s, v2.4s, v6.4s
+    fmul v5.4s, v5.4s, v6.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v4.16b, v5.16b, v4.16b
+    fsub v3.4s, v3.4s, v4.4s
+    ldr q4, [x7, x8]
+    eor v5.16b, v4.16b, v1.16b
+    ldr q6, [x15, x8]
+    fsub v6.4s, v2.4s, v6.4s
+    fmul v5.4s, v5.4s, v6.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v4.16b, v5.16b, v4.16b
+    fsub v3.4s, v3.4s, v4.4s
+    ldr q4, [x11, x8]
+    eor v5.16b, v4.16b, v1.16b
+    ldr q6, [x13, x8]
+    fsub v2.4s, v2.4s, v6.4s
+    fmul v2.4s, v5.4s, v2.4s
+    fcmeq v4.4s, v4.4s, v0.4s
+    bic v2.16b, v2.16b, v4.16b
+    fsub v3.4s, v3.4s, v2.4s
+    str q3, [x0, x8]
+    add x8, x8, #16
+    cmp x8, x10
+    b.lo .Lnvol_gs7_apply_row_f32_neon.L2
+.Lnvol_gs7_apply_row_f32_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_gs7_apply_row_f32_neon, .-nvol_gs7_apply_row_f32_neon
+
+    nop
+    nop
+.globl nvol_gs7_apply_row_f32
+.type nvol_gs7_apply_row_f32, %function
+nvol_gs7_apply_row_f32:
+L.nvol_gs7_apply_row_f32:
+.cfi_startproc
+    sub sp, sp, #32
+.cfi_def_cfa_offset 32
+    stp x29, x30, [sp, #16]
+.cfi_offset 29, -16
+.cfi_offset 30, -8
+    ldr x9, [sp, #32]
+    ldr x10, [sp, #40]
+    str x9, [sp]
+    str x10, [sp, #8]
+    bl L.nvol_gs7_apply_row_f32_neon
+    ldp x29, x30, [sp, #16]
+.cfi_restore 29
+.cfi_restore 30
+    add sp, sp, #32
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_gs7_apply_row_f32, .-nvol_gs7_apply_row_f32
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

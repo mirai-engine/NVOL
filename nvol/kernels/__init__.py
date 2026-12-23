@@ -1,11 +1,11 @@
 from ..ir import Module
 from ..isa import ARCH_ISAS, ISAS
-from . import (aead, aegis, aes, ascii, blake2, blake3, byteset, chacha, conv, conv16, count, ct, fft, fft16, gcm,
+from . import (aead, aegis, aes, ascii, blake2, blake3, byteset, chacha, conv, conv16, count, ct, fft, fft16, gcm, gs7,
                json, memchr, memmem, numbers, poly1305, salsa, secretbox, strings, teddy, utf8, xts)
 
-ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead", "salsa", "secretbox", "aes", "gcm", "xts", "aegis", "blake3", "blake2", "fft", "conv", "fft16", "conv16", "json", "utf8", "numbers", "strings")   # memmem needs memchr; teddy needs memmem
+ALL = ("memchr", "count", "ascii", "memmem", "teddy", "byteset", "ct", "chacha", "poly1305", "aead", "salsa", "secretbox", "aes", "gcm", "xts", "aegis", "blake3", "blake2", "fft", "conv", "fft16", "conv16", "gs7", "json", "utf8", "numbers", "strings")   # memmem needs memchr; teddy needs memmem
 ARCHS = ("x86_64", "aarch64")
-_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead, "salsa": salsa, "secretbox": secretbox, "aes": aes, "gcm": gcm, "xts": xts, "aegis": aegis, "blake3": blake3, "blake2": blake2, "fft": fft, "conv": conv, "fft16": fft16, "conv16": conv16, "json": json, "utf8": utf8, "numbers": numbers, "strings": strings}
+_FAMILIES = {"memchr": memchr, "count": count, "ascii": ascii, "memmem": memmem, "teddy": teddy, "byteset": byteset, "ct": ct, "chacha": chacha, "poly1305": poly1305, "aead": aead, "salsa": salsa, "secretbox": secretbox, "aes": aes, "gcm": gcm, "xts": xts, "aegis": aegis, "blake3": blake3, "blake2": blake2, "fft": fft, "conv": conv, "fft16": fft16, "conv16": conv16, "gs7": gs7, "json": json, "utf8": utf8, "numbers": numbers, "strings": strings}
 
 
 def build_module(isa_names=None, kernels=ALL, arch="x86_64") -> Module:

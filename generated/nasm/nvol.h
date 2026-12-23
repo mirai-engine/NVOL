@@ -216,6 +216,12 @@ NVOL_API size_t nvol_conv13_f32(uint8_t *out, const uint8_t *src, const uint8_t 
 NVOL_API size_t nvol_fft_complex_batch_q15(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
 /* out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0. */
 NVOL_API size_t nvol_conv13_q15(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+/* Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_relax_row_f32(uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *t, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+/* out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_residual_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *r, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
+/* out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0. */
+NVOL_API size_t nvol_gs7_apply_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
 /* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
 NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 /* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */
