@@ -376,7 +376,7 @@ class A64Lower(Lower):
             op, w = {2: ("ldrh", 32), 4: ("ldr", 32), 8: ("ldr", 64)}[size]
             self.emit(op, [Reg(d, w), m], defs=[d], uses=regs_in(m))
             return d
-        if n in ("first_offset", "first_offset64", "last_offset", "last_offset64"):
+        if n in ("first_offset", "first_offset64", "tzcnt64", "ctz64_lax", "last_offset", "last_offset64"):
             a = self.gen(e.args[0])
             d = self.new()
             if n.startswith("last"):
@@ -387,7 +387,7 @@ class A64Lower(Lower):
                 t = self.new()
                 self.emit("rbit", [Reg(t, 64), Reg(a, 64)], defs=[t], uses=[a])
                 self.emit("clz", [Reg(d, 64), Reg(t, 64)], defs=[d], uses=[t])
-            if not n.endswith("64") and self.isa is not None and self.isa.mask_bits == 64:
+            if n in ("first_offset", "last_offset") and self.isa is not None and self.isa.mask_bits == 64:
                 d = self.op3("lsr", d, Imm(2))     # 4 mask bits per byte lane
             return d
         if n in ("popcnt", "popcnt64"):     # cnt + addv count all 64 bits of the register
@@ -481,6 +481,14 @@ class A64Lower(Lower):
         if n == "vzero":
             d = self.new("v")
             self.emit("movi", [Reg(d, 128), Imm(0)], defs=[d])
+            return d
+        if n in ("vtable16", "vtail3"):     # from .rodata, as Clang does: adrp + add, then ldr q
+            if not all(isinstance(x, ir.Const) for x in e.args):
+                raise Unsupported(f"{self.f.name}: {n} of a non-constant byte")
+            bs = bytes(_const_value(x) & 0xFF for x in e.args)
+            base = self.sym_addr(self.pool.get(bs if n == "vtable16" else b"\xff" * 13 + bs))
+            d = self.new("v")
+            self.emit("ldr", [Reg(d, 128), Mem(base, w=128)], defs=[d], uses=[base])
             return d
         if n in ("load_a", "load_u"):
             m = self.addr(e.args[0], 16)

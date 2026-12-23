@@ -216,6 +216,16 @@ NVOL_API size_t nvol_conv13_f32(uint8_t *out, const uint8_t *src, const uint8_t 
 NVOL_API size_t nvol_fft_complex_batch_q15(uint8_t *data, size_t m, size_t count, const uint8_t *reverse, const uint8_t *twiddle, uint32_t inverse);
 /* out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0. */
 NVOL_API size_t nvol_conv13_q15(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+/* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
+NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
+/* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */
+NVOL_API size_t nvol_utf8_valid(const uint8_t *p, size_t len_);
+/* 1 when p[0..8) are eight ASCII digits '0'..'9', else 0; reads exactly 8 bytes */
+NVOL_API uint32_t nvol_is_eight_digits(const uint8_t *p);
+/* the decimal value of p[0..8), which must be eight ASCII digits (nvol_is_eight_digits); reads exactly 8 bytes */
+NVOL_API uint32_t nvol_parse_eight_digits(const uint8_t *p);
+/* copies src[0..32) to dst[0..32) and returns the mask of '\\' (bits 0-31) and of '"' (bits 32-63), bit i for byte i; reads and writes exactly 32 bytes */
+NVOL_API uint64_t nvol_json_copy_and_find(const uint8_t *src, uint8_t *dst);
 
 /* Iterator over match positions of 1..3 needles (memchr_iter & co.).
  *   nvol_memchr_iter it; nvol_memchr_iter_init(&it, 2, 'a', 'b', 0, hay, len);
@@ -238,6 +248,7 @@ NVOL_API size_t nvol_memchr_iter_count(nvol_memchr_iter *it);
 #define NVOL_BYTESET_SET16 96   /* 16 bytes in the class: the members in increasing order, then zeros; the only bytes nvol_find_not_byteset_sse42 reads */
 #define NVOL_BYTESET_PAIR_SEL 240   /* u64 in the pair state: 0 empty, 1..CHAIN_MAX k-compare kernel _k<sel>, CHAIN_MAX + 1 nibble lookup */
 #define NVOL_BYTESET_PAIR_REACH 248   /* u64 in the pair state: max(i1, i2) */
+#define NVOL_JSON_STATE_BYTES 80   /* bytes of the nvol_json_index_raw state */
 #define NVOL_MEMMEM_STATE_WORDS 8
 /* Substring finder (memchr::memmem::Finder). state words: 0=pair_index1, 1=pair_index2, 2=rk_hash, 3=rk_pow2, 4=tw_byteset, 5=tw_critical_pos, 6=tw_small_period, 7=tw_period_or_shift */
 typedef struct nvol_memmem_finder { const uint8_t *needle; size_t nlen; uint64_t state[NVOL_MEMMEM_STATE_WORDS]; } nvol_memmem_finder;

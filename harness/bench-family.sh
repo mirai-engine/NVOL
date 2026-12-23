@@ -26,6 +26,10 @@ case $FAMILY in
     fft16)     OPS="fft_q15"; SIZES="16 64 256 1024" ;;
     conv)      OPS="conv13"; SIZES="16 64 256" ;;
     conv16)    OPS="conv13_q15"; SIZES="16 64 256" ;;
+    json)      OPS="json"; SIZES="64 256 4096 65536" ;;
+    utf8)      OPS="utf8" ;;
+    numbers)   OPS="digits"; SIZES="64 256 4096" ;;
+    strings)   OPS="copy_and_find"; SIZES="64 256 4096 65536" ;;
     chacha)    ROWS="chacha20 xchacha20 chacha12 chacha8" ;;
     poly1305)  ROWS="poly1305" ;;
     aead)      ROWS="chacha20-poly1305 xchacha20-poly1305" ;;

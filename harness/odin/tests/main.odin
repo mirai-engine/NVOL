@@ -578,6 +578,10 @@ main :: proc() {
 			if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
+			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
+			if want("utf8") { utf8_tests(); fmt.printfln("[%v] utf8 ok=%v", path, failures == 0) }
+			if want("numbers") { numbers_tests(); fmt.printfln("[%v] numbers ok=%v", path, failures == 0) }
+			if want("strings") { strings_tests(); fmt.printfln("[%v] strings ok=%v", path, failures == 0) }
 			if want("aes") { aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0) }
 			if want("gcm") { gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0) }
 			if want("xts") { xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0) }
@@ -599,6 +603,10 @@ main :: proc() {
 		if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
+		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
+		if want("utf8") { utf8_tests(); fmt.printfln("[%v] utf8 ok=%v", path, failures == 0) }
+		if want("numbers") { numbers_tests(); fmt.printfln("[%v] numbers ok=%v", path, failures == 0) }
+		if want("strings") { strings_tests(); fmt.printfln("[%v] strings ok=%v", path, failures == 0) }
 		if want("aes") { aes_tests(); fmt.printfln("[%v] aes ok=%v", path, failures == 0) }
 		if want("gcm") { gcm_tests(); fmt.printfln("[%v] aes-gcm ok=%v", path, failures == 0) }
 		if want("xts") { xts_tests(); fmt.printfln("[%v] aes-xts ok=%v", path, failures == 0) }
@@ -1128,4 +1136,92 @@ fixed_tests :: proc(path: string) {
 	for dy in 0..<13 { for dx in 0..<13 { want += i32(taps[dy * 13 + dx]) * i32(src[(5 + dy) * (W + 12) + 7 + dx]) } }
 	check(out[5 * W + 7] == want, "q15 conv sum", path)
 	free_all(context.temp_allocator)
+}
+
+// ---- simdjson's kernels, on tests/test_signatures.py's inputs: signatures from the oracles
+SIGN_JSON :: u64(0x602f6021b1455c0b)
+SIGN_UTF8 :: u64(0x8789600618c6f66a)
+SIGN_NUMBERS :: u64(0x3357e2ebb0ab00c2)
+SIGN_STRINGS :: u64(0xc67e7d735ab0b7cf)
+SIGN_START :: u64(0xCBF29CE484222325)
+JSON_ALPHABET :: "{}[]:,\"\\ \t\n\rabc019.-xyz\"\\\\\"true!"
+#assert(len(JSON_ALPHABET) == 32)
+
+pick :: proc(r: ^Rng, n: u64) -> int { return int((next(r) >> 16) % n) }
+
+fnv :: proc(h: u64, data: []u8) -> u64 {
+	h := h
+	for b in data { h = (h ~ u64(b)) * 0x100000001B3 }
+	return h
+}
+
+fnv_int :: proc(h: u64, v: u64, size: int) -> u64 {
+	b := transmute([8]u8)v
+	return fnv(h, b[:size])
+}
+
+json_bytes :: proc(r: ^Rng, out: []u8) {
+	alphabet := JSON_ALPHABET
+	for &x in out { x = alphabet[pick(r, 32)] }
+}
+
+json_tests :: proc() {
+	rng, h := Rng{0x9E3779B97F4A7C15}, SIGN_START
+	data: [512]u8
+	for _ in 0 ..< 8 {
+		json_bytes(&rng, data[:])
+		state: [nvol.JSON_STATE_BYTES / 8]u64
+		out: [320]u32
+		at := 0
+		for blocks in ([]int{3, 5}) {
+			n := nvol.nvol_json_index_raw(([^]u8)(&state[0]), ([^]u8)(&data[64 * at]), uint(blocks), uint(64 * at), ([^]u8)(&out[0]))
+			h = fnv(fnv_int(h, u64(n), 8), ([^]u8)(&out[0])[:4 * int(n)])
+			at += blocks
+		}
+		h = fnv_int(h, 1 if state[3] != 0 else 0, 1)
+	}
+	check(h == SIGN_JSON, "json index: another signature than the oracle's")
+}
+
+utf8_tests :: proc() {
+	good := [4]string{"a", "\xc3\xa9", "\xe2\x82\xac", "\xf0\x9f\x98\x80"}
+	bad := [5]string{"\xc3", "\x80", "\xc0\xaf", "\xed\xa0\x80", "\xf4\x90\x80\x80"}
+	rng, h := Rng{0x9E3779B97F4A7C15}, SIGN_START
+	for _ in 0 ..< 128 {
+		text: [400]u8
+		n := 0
+		units := pick(&rng, 90)          // (a range's end is evaluated again on each iteration)
+		for _ in 0 ..< units {
+			r := pick(&rng, 64)
+			unit := bad[pick(&rng, 5)] if r == 0 else good[r % 4]
+			n += copy(text[n:], unit)
+		}
+		h = fnv_int(h, u64(nvol.nvol_utf8_valid(([^]u8)(&text[0]), uint(n))), 1)
+	}
+	check(h == SIGN_UTF8, "utf8_valid: another signature than the oracle's")
+}
+
+numbers_tests :: proc() {
+	rng, h := Rng{0x9E3779B97F4A7C15}, SIGN_START
+	for _ in 0 ..< 256 {
+		digits: [8]u8
+		for &x in digits { x = '0' + u8(pick(&rng, 10)) }
+		r := pick(&rng, 32)
+		if r < 8 { digits[r] = '/' if pick(&rng, 2) == 0 else ':' }
+		ok := nvol.nvol_is_eight_digits(([^]u8)(&digits[0]))
+		h = fnv_int(h, u64(ok), 1)
+		if ok == 1 { h = fnv_int(h, u64(nvol.nvol_parse_eight_digits(([^]u8)(&digits[0]))), 4) }
+	}
+	check(h == SIGN_NUMBERS, "eight digits: another signature than the oracle's")
+}
+
+strings_tests :: proc() {
+	rng, h := Rng{0x9E3779B97F4A7C15}, SIGN_START
+	for _ in 0 ..< 64 {
+		data, out: [32]u8
+		json_bytes(&rng, data[:])
+		mask := nvol.nvol_json_copy_and_find(([^]u8)(&data[0]), ([^]u8)(&out[0]))
+		h = fnv(fnv_int(h, mask, 8), out[:])
+	}
+	check(h == SIGN_STRINGS, "copy_and_find: another signature than the oracle's")
 }

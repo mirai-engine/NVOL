@@ -917,7 +917,7 @@ mod tests {
     }) }
 
     // ---- the batched FFT and the 13x13 correlation, f32 and Q15: a signature of every output
-    // byte against the scalar oracles' (tests/test_transform_signatures.py computes it)
+    // byte against the scalar oracles' (tests/test_signatures.py computes it)
     const SIGN_FFT: u64 = 0x55f905e927dd84d9;
     const SIGN_CONV: u64 = 0xdb55e2460d0ff2cf;
     const SIGN_FFT16: u64 = 0x921370068d33cf1f;
@@ -989,6 +989,76 @@ mod tests {
         assert_eq!(fft_sign(|m| (d.i16(32 * m, 23170), d.i16(m, 32767)), raw::nvol_fft_complex_batch_q15), SIGN_FFT16);
         let mut d = Draw(SEED);
         assert_eq!(conv_sign(|n| (d.i16(n, 32767), d.i16(169, 387)), raw::nvol_conv13_q15), SIGN_CONV16);
+    }) }
+
+    // ---- simdjson's kernels, on tests/test_signatures.py's inputs: signatures from the oracles
+    const SIGN_JSON: u64 = 0x602f6021b1455c0b;
+    const SIGN_UTF8: u64 = 0x8789600618c6f66a;
+    const SIGN_NUMBERS: u64 = 0x3357e2ebb0ab00c2;
+    const SIGN_STRINGS: u64 = 0xc67e7d735ab0b7cf;
+    const START: u64 = 0xCBF2_9CE4_8422_2325;
+    const JSON_ALPHABET: &[u8; 32] = b"{}[]:,\"\\ \t\n\rabc019.-xyz\"\\\\\"true!";
+    const UTF8_GOOD: [&[u8]; 4] = [b"a", b"\xc3\xa9", b"\xe2\x82\xac", b"\xf0\x9f\x98\x80"];
+    const UTF8_BAD: [&[u8]; 5] = [b"\xc3", b"\x80", b"\xc0\xaf", b"\xed\xa0\x80", b"\xf4\x90\x80\x80"];
+
+    fn pick(d: &mut Draw, n: u64) -> usize { ((d.next() >> 16) % n) as usize }
+
+    #[test]
+    fn json() { paths(|| {
+        let (mut d, mut h) = (Draw(SEED), START);
+        for _ in 0..8 {
+            let data: Vec<u8> = (0..512).map(|_| JSON_ALPHABET[pick(&mut d, 32)]).collect();
+            let mut state = [0u64; raw::NVOL_JSON_STATE_BYTES / 8];
+            let mut at = 0;
+            for blocks in [3usize, 5] {
+                let mut out = vec![0u32; 64 * blocks];
+                let n = unsafe { raw::nvol_json_index_raw(state.as_mut_ptr() as *mut u8, data.as_ptr().add(64 * at), blocks, 64 * at, out.as_mut_ptr() as *mut u8) };
+                h = fnv(fnv(h, (n as u64).to_le_bytes().as_ptr(), 8), out.as_ptr() as *const u8, 4 * n);
+                at += blocks;
+            }
+            h = fnv(h, &((state[3] != 0) as u8), 1);
+        }
+        assert_eq!(h, SIGN_JSON);
+    }) }
+
+    #[test]
+    fn utf8() { paths(|| {
+        let (mut d, mut h) = (Draw(SEED), START);
+        for _ in 0..128 {
+            let mut text = vec![];
+            for _ in 0..pick(&mut d, 90) {
+                let r = pick(&mut d, 64);
+                text.extend_from_slice(if r == 0 { UTF8_BAD[pick(&mut d, 5)] } else { UTF8_GOOD[r % 4] });
+            }
+            h = fnv(h, &(unsafe { raw::nvol_utf8_valid(text.as_ptr(), text.len()) } as u8), 1);
+        }
+        assert_eq!(h, SIGN_UTF8);
+    }) }
+
+    #[test]
+    fn numbers() { paths(|| {
+        let (mut d, mut h) = (Draw(SEED), START);
+        for _ in 0..256 {
+            let mut digits: Vec<u8> = (0..8).map(|_| b'0' + pick(&mut d, 10) as u8).collect();
+            let r = pick(&mut d, 32);
+            if r < 8 { digits[r] = b"/:"[pick(&mut d, 2)]; }
+            let ok = unsafe { raw::nvol_is_eight_digits(digits.as_ptr()) };
+            h = fnv(h, &(ok as u8), 1);
+            if ok == 1 { h = fnv(h, unsafe { raw::nvol_parse_eight_digits(digits.as_ptr()) }.to_le_bytes().as_ptr(), 4); }
+        }
+        assert_eq!(h, SIGN_NUMBERS);
+    }) }
+
+    #[test]
+    fn strings() { paths(|| {
+        let (mut d, mut h) = (Draw(SEED), START);
+        for _ in 0..64 {
+            let data: Vec<u8> = (0..32).map(|_| JSON_ALPHABET[pick(&mut d, 32)]).collect();
+            let mut out = [0u8; 32];
+            let mask = unsafe { raw::nvol_json_copy_and_find(data.as_ptr(), out.as_mut_ptr()) };
+            h = fnv(fnv(h, mask.to_le_bytes().as_ptr(), 8), out.as_ptr(), 32);
+        }
+        assert_eq!(h, SIGN_STRINGS);
     }) }
 
     // ---- BLAKE2b and BLAKE2s: BLAKE2's KAT (the empty input unkeyed, 255 bytes under the

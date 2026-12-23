@@ -1,0 +1,153 @@
+"""The FFT and the 13x13 correlation in the Rust and C++ harnesses, and simdjson's four kernels in
+those two and Odin's: they run the kernels on inputs drawn from one xorshift and compare a
+signature (64-bit FNV-1a) of every output byte with a constant. This test computes those constants from the scalar oracles (nvol/oracle_fft.py, nvol/oracle.py), so
+they are not whatever the kernels gave the day they were written."""
+import os
+import re
+
+import pytest
+
+from nvol import oracle
+from nvol import oracle_fft as of
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+M64 = (1 << 64) - 1
+
+
+class Draw:
+    def __init__(self):
+        self.s = 0x9E3779B97F4A7C15
+
+    def next(self):
+        self.s ^= self.s << 13 & M64
+        self.s ^= self.s >> 7
+        self.s ^= self.s << 17 & M64
+        return self.s
+
+    def f32(self, n):
+        """+-[0.5, 1), as bits."""
+        return [self.next() & 0x807FFFFF | 0x3F000000 for _ in range(n)]
+
+    def ints(self, n, most):
+        return [(self.next() >> 16) % (2 * most + 1) - most for _ in range(n)]
+
+
+def _fnv(h, values, size):
+    for v in values:
+        for b in (v & (1 << 8 * size) - 1).to_bytes(size, "little"):
+            h = (h ^ b) * 0x100000001B3 & M64
+    return h
+
+
+def _fft(draw, twiddle, kernel, size):
+    h = 0xCBF29CE484222325
+    for m in (16, 128):                     # log2 even, and odd: the trailing radix-2 stage
+        for inverse in (False, True):
+            batch, tw = draw(2 * m * 16), twiddle(m)
+            got = [kernel(t, of.bit_reverse(m), tw, inverse) for t in of.from_planar(batch, 16)]
+            h = _fnv(h, of.to_planar(got), size)
+    return h
+
+
+def _conv(src, taps, kernel):
+    h = 0xCBF29CE484222325
+    for w, rows in ((16, 3), (32, 5)):
+        s = src((w + 12) * (rows + 12))
+        h = _fnv(h, kernel(s, taps(169), w, rows), 4)
+    return h
+
+
+JSON_ALPHABET = b'{}[]:,"\\ \t\n\rabc019.-xyz"\\\\"true!'
+# good units first (ASCII, 2, 3 and 4 bytes), then what must be refused: a lead byte alone, a
+# continuation alone, an overlong form, a surrogate, a code point above U+10FFFF
+UTF8_GOOD = [b"a", "\u00e9".encode(), "\u20ac".encode(), "\U0001f600".encode()]
+UTF8_BAD = [b"\xc3", b"\x80", b"\xc0\xaf", b"\xed\xa0\x80", b"\xf4\x90\x80\x80"]
+START = 0xCBF29CE484222325
+
+
+def _pick(d, n):
+    return (d.next() >> 16) % n
+
+
+def _json():
+    """8 documents of 8 blocks, in a call of 3 and one of 5: each count, its positions, the error."""
+    d, h = Draw(), START
+    for _ in range(8):
+        data, state, at = bytes(JSON_ALPHABET[_pick(d, 32)] for _ in range(512)), (0, 0, 0, 0), 0
+        for blocks in (3, 5):
+            pos, state = oracle.json_index(data[:64 * (at + blocks)], 0)
+            pos = [p for p in pos if p >= 64 * at]
+            h = _fnv(_fnv(h, [len(pos)], 8), pos, 4)
+            at += blocks
+        h = _fnv(h, [int(state[3] != 0)], 1)
+    return h
+
+
+def _utf8():
+    d, h, seen = Draw(), START, set()
+    for _ in range(128):
+        text = b""
+        for _ in range(_pick(d, 90)):
+            r = _pick(d, 64)
+            text += UTF8_BAD[_pick(d, 5)] if r == 0 else UTF8_GOOD[r % 4]
+        seen.add(oracle.utf8_valid(text))
+        h = _fnv(h, [oracle.utf8_valid(text)], 1)
+    assert seen == {0, 1}
+    return h
+
+
+def _numbers():
+    d, h, seen = Draw(), START, set()
+    for _ in range(256):
+        digits = bytearray(0x30 + _pick(d, 10) for _ in range(8))
+        r = _pick(d, 32)
+        if r < 8:
+            digits[r] = b"/:"[_pick(d, 2)]
+        ok = oracle.is_eight_digits(bytes(digits))
+        seen.add(ok)
+        h = _fnv(h, [ok], 1)
+        if ok:
+            h = _fnv(h, [int(digits)], 4)
+    assert seen == {0, 1}
+    return h
+
+
+def _strings():
+    d, h = Draw(), START
+    for _ in range(64):
+        data = bytes(JSON_ALPHABET[_pick(d, 32)] for _ in range(32))
+        h = _fnv(_fnv(h, [oracle.copy_and_find(data)], 8), data, 1)
+    return h
+
+
+def _signatures():
+    d = [Draw() for _ in range(4)]
+    return {
+        "json": _json(), "utf8": _utf8(), "numbers": _numbers(), "strings": _strings(),
+        "fft": _fft(d[0].f32, d[0].f32, of.fft_complex, 4),
+        "conv": _conv(d[1].f32, d[1].f32, of.conv13),
+        "fft16": _fft(lambda n: d[2].ints(n, 23170), lambda n: d[2].ints(n, 32767), of.fft_q15, 2),
+        "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
+    }
+
+
+@pytest.fixture(scope="module")
+def signatures():
+    return _signatures()
+
+
+TRANSFORMS = {"fft", "conv", "fft16", "conv16"}      # Odin's harness compares those with mirai's loops
+
+
+@pytest.mark.parametrize("path,form,absent", [
+    ("harness/rust/src/lib.rs", r"const SIGN_{}: u64 = (0x\w+);", set()),
+    ("harness/cpp/smoke.cpp", r"constexpr std::uint64_t SIGN_{} = (0x\w+)u;", set()),
+    ("harness/odin/tests/main.odin", r"SIGN_{} :: u64\((0x\w+)\)", TRANSFORMS)])
+def test_harness_constants(signatures, path, form, absent):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        text = fh.read()
+    for name, want in signatures.items():
+        if name in absent:
+            continue
+        got = re.search(form.format(name.upper()), text)
+        assert got and int(got[1], 16) == want, (path, name, hex(want))

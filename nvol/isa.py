@@ -44,13 +44,19 @@ SCALAR = {
     ("rust", "popcnt"): "({0}.count_ones() as usize)",
     ("rust", "cpu_avx2"): "nvol_cpu_avx2()",
     ("c", "cpu_ssse3"): "nvol_cpu_ssse3()",
-    ("c", "cpu_avx2_pclmul"): "nvol_cpu_avx2_pclmul()",
-    ("rust", "cpu_avx2_pclmul"): "nvol_cpu_avx2_pclmul()",
+    ("c", "cpu_avx2_pclmul_bmi1"): "nvol_cpu_avx2_pclmul_bmi1()",
+    ("rust", "cpu_avx2_pclmul_bmi1"): "nvol_cpu_avx2_pclmul_bmi1()",
     ("rust", "cpu_ssse3"): "nvol_cpu_ssse3()",
     ("c", "cpu_sse42"): "nvol_cpu_sse42()",
     ("rust", "cpu_sse42"): "nvol_cpu_sse42()",
+    ("c", "cpu_sse42_pclmul"): "nvol_cpu_sse42_pclmul()",
+    ("rust", "cpu_sse42_pclmul"): "nvol_cpu_sse42_pclmul()",
     ("c", "first_offset64"): "((size_t)nvol_ctz64({0}))",
     ("rust", "first_offset64"): "({0}.trailing_zeros() as usize)",
+    ("c", "tzcnt64"): "((size_t)nvol_tzcnt64({0}))",
+    ("rust", "tzcnt64"): "({0}.trailing_zeros() as usize)",
+    ("c", "ctz64_lax"): "((size_t)nvol_ctz64_lax({0}))",
+    ("rust", "ctz64_lax"): "({0}.trailing_zeros() as usize)",
     ("c", "last_offset64"): "((size_t)(63u - nvol_clz64({0})))",
     ("rust", "last_offset64"): "((63 - {0}.leading_zeros()) as usize)",
     ("c", "popcnt64"): "((size_t)nvol_popcnt64({0}))",
@@ -63,6 +69,7 @@ SSE2 = ISA(
     target={"c": "", "rust": "sse2"},
     lower={
         ("c", "splat"): "_mm_set1_epi8((char){0})",
+        ("c", "vtable16"): "_mm_setr_epi8((char){0}, (char){1}, (char){2}, (char){3}, (char){4}, (char){5}, (char){6}, (char){7}, (char){8}, (char){9}, (char){10}, (char){11}, (char){12}, (char){13}, (char){14}, (char){15})",
         ("c", "vzero"): "_mm_setzero_si128()",
         ("c", "load_a"): "_mm_load_si128((const __m128i *)({0}))",
         ("c", "load_u"): "_mm_loadu_si128((const __m128i *)({0}))",
@@ -76,11 +83,15 @@ SSE2 = ISA(
         ("c", "vsubs8"): "_mm_subs_epu8({0}, {1})",
         ("c", "vmin8"): "_mm_min_epu8({0}, {1})",
         ("c", "movemask"): "((uint32_t)_mm_movemask_epi8({0}))",
-        ("c", "bmask64x4"): "(((uint64_t)(uint32_t)_mm_movemask_epi8({0})) | ((uint64_t)(uint32_t)_mm_movemask_epi8({1}) << 16) | ((uint64_t)(uint32_t)_mm_movemask_epi8({2}) << 32) | ((uint64_t)(uint32_t)_mm_movemask_epi8({3}) << 48))",
+        # the casts of simdjson's to_bitmask (r0 through uint32_t, r1-r3 from int): with a
+        # (uint32_t) on each, GCC orders the pmovmskb/or chain differently (+0.4 % on
+        # copy_and_find, westmere target)
+        ("c", "bmask64x4"): "(((uint64_t)(uint32_t)_mm_movemask_epi8({0})) | ((uint64_t)_mm_movemask_epi8({1}) << 16) | ((uint64_t)_mm_movemask_epi8({2}) << 32) | ((uint64_t)_mm_movemask_epi8({3}) << 48))",
         ("c", "sad0"): "_mm_sad_epu8({0}, _mm_setzero_si128())",
         ("c", "vadd64"): "_mm_add_epi64({0}, {1})",
         ("c", "hsum64"): "((size_t)((uint64_t)_mm_cvtsi128_si64({0}) + (uint64_t)_mm_cvtsi128_si64(_mm_unpackhi_epi64({0}, {0}))))",
         ("rust", "splat"): "_mm_set1_epi8({0} as i8)",
+        ("rust", "vtable16"): "_mm_setr_epi8({0} as i8, {1} as i8, {2} as i8, {3} as i8, {4} as i8, {5} as i8, {6} as i8, {7} as i8, {8} as i8, {9} as i8, {10} as i8, {11} as i8, {12} as i8, {13} as i8, {14} as i8, {15} as i8)",
         ("rust", "vzero"): "_mm_setzero_si128()",
         ("rust", "load_a"): "_mm_load_si128({0} as *const __m128i)",
         ("rust", "load_u"): "_mm_loadu_si128({0} as *const __m128i)",
@@ -98,6 +109,10 @@ SSE2 = ISA(
         ("rust", "sad0"): "_mm_sad_epu8({0}, _mm_setzero_si128())",
         ("rust", "vadd64"): "_mm_add_epi64({0}, {1})",
         ("rust", "hsum64"): "((_mm_cvtsi128_si64({0}) as u64).wrapping_add(_mm_cvtsi128_si64(_mm_unpackhi_epi64({0}, {0})) as u64) as usize)",
+        ("c", "load8v"): "_mm_loadl_epi64((const __m128i *)({0}))",
+        ("c", "lane32_0"): "((uint32_t)_mm_cvtsi128_si32({0}))",
+        ("rust", "load8v"): "_mm_loadl_epi64({0} as *const __m128i)",
+        ("rust", "lane32_0"): "(_mm_cvtsi128_si32({0}) as u32)",
     },
 )
 
@@ -124,7 +139,9 @@ SSSE3 = ISA(
     name="ssse3", bytes=16, arch="x86_64",
     vec_type={"c": "__m128i", "rust": "__m128i"},
     target={"c": "ssse3", "rust": "ssse3"},
-    lower={**SSE2.lower, **SSE128_TEDDY},
+    lower={**SSE2.lower, **SSE128_TEDDY,
+           ("c", "vmaddubs"): "_mm_maddubs_epi16({0}, {1})",
+           ("rust", "vmaddubs"): "_mm_maddubs_epi16({0}, {1})"},
 )
 
 # SSE4.2 implies SSSE3: its functions may use (and inline) the SSSE3 kernels
@@ -135,7 +152,9 @@ SSE42 = ISA(
     lower={**SSSE3.lower,
            # pcmpistri: _SIDD_UBYTE_OPS | _SIDD_CMP_EQUAL_ANY | _SIDD_LEAST_SIGNIFICANT | _SIDD_NEGATIVE_POLARITY
            ("c", "skip_set16"): "((uint32_t)_mm_cmpistri({0}, {1}, 0x10))",
-           ("rust", "skip_set16"): "(_mm_cmpistri::<0x10>({0}, {1}) as u32)"},
+           ("rust", "skip_set16"): "(_mm_cmpistri::<0x10>({0}, {1}) as u32)",
+           ("c", "vpackus32"): "_mm_packus_epi32({0}, {1})",
+           ("rust", "vpackus32"): "_mm_packus_epi32({0}, {1})"},
 )
 
 AVX2 = ISA(
@@ -144,6 +163,7 @@ AVX2 = ISA(
     target={"c": "avx2", "rust": "avx2,popcnt,pclmulqdq"},
     lower={
         ("c", "splat"): "_mm256_set1_epi8((char){0})",
+        ("c", "vtable16"): "_mm256_setr_epi8((char){0}, (char){1}, (char){2}, (char){3}, (char){4}, (char){5}, (char){6}, (char){7}, (char){8}, (char){9}, (char){10}, (char){11}, (char){12}, (char){13}, (char){14}, (char){15}, (char){0}, (char){1}, (char){2}, (char){3}, (char){4}, (char){5}, (char){6}, (char){7}, (char){8}, (char){9}, (char){10}, (char){11}, (char){12}, (char){13}, (char){14}, (char){15})",
         ("c", "vzero"): "_mm256_setzero_si256()",
         ("c", "load_a"): "_mm256_load_si256((const __m256i *)({0}))",
         ("c", "load_u"): "_mm256_loadu_si256((const __m256i *)({0}))",
@@ -163,6 +183,7 @@ AVX2 = ISA(
         ("c", "vadd64"): "_mm256_add_epi64({0}, {1})",
         ("c", "hsum64"): "((size_t)((uint64_t)_mm256_extract_epi64({0}, 0) + (uint64_t)_mm256_extract_epi64({0}, 1) + (uint64_t)_mm256_extract_epi64({0}, 2) + (uint64_t)_mm256_extract_epi64({0}, 3)))",
         ("rust", "splat"): "_mm256_set1_epi8({0} as i8)",
+        ("rust", "vtable16"): "_mm256_setr_epi8({0} as i8, {1} as i8, {2} as i8, {3} as i8, {4} as i8, {5} as i8, {6} as i8, {7} as i8, {8} as i8, {9} as i8, {10} as i8, {11} as i8, {12} as i8, {13} as i8, {14} as i8, {15} as i8, {0} as i8, {1} as i8, {2} as i8, {3} as i8, {4} as i8, {5} as i8, {6} as i8, {7} as i8, {8} as i8, {9} as i8, {10} as i8, {11} as i8, {12} as i8, {13} as i8, {14} as i8, {15} as i8)",
         ("rust", "vzero"): "_mm256_setzero_si256()",
         ("rust", "load_a"): "_mm256_load_si256({0} as *const __m256i)",
         ("rust", "load_u"): "_mm256_loadu_si256({0} as *const __m256i)",
@@ -221,6 +242,7 @@ AVX2 = ISA(
 
 _N_C = {
     "splat": "vdupq_n_u8((uint8_t)({0}))",
+    "vtable16": "vcombine_u8(vcreate_u8((uint64_t)({0}) | (uint64_t)({1}) << 8 | (uint64_t)({2}) << 16 | (uint64_t)({3}) << 24 | (uint64_t)({4}) << 32 | (uint64_t)({5}) << 40 | (uint64_t)({6}) << 48 | (uint64_t)({7}) << 56), vcreate_u8((uint64_t)({8}) | (uint64_t)({9}) << 8 | (uint64_t)({10}) << 16 | (uint64_t)({11}) << 24 | (uint64_t)({12}) << 32 | (uint64_t)({13}) << 40 | (uint64_t)({14}) << 48 | (uint64_t)({15}) << 56))",
     "vzero": "vdupq_n_u8(0)",
     "load_a": "vld1q_u8({0})",
     "load_u": "vld1q_u8({0})",
@@ -254,6 +276,7 @@ _N_C = {
 }
 _N_RUST = {
     "splat": "vdupq_n_u8({0})",
+    "vtable16": "vcombine_u8(vcreate_u8((({0} as u64)) | (({1} as u64) << 8) | (({2} as u64) << 16) | (({3} as u64) << 24) | (({4} as u64) << 32) | (({5} as u64) << 40) | (({6} as u64) << 48) | (({7} as u64) << 56)), vcreate_u8((({8} as u64)) | (({9} as u64) << 8) | (({10} as u64) << 16) | (({11} as u64) << 24) | (({12} as u64) << 32) | (({13} as u64) << 40) | (({14} as u64) << 48) | (({15} as u64) << 56)))",
     "vzero": "vdupq_n_u8(0)",
     "load_a": "vld1q_u8({0})",
     "load_u": "vld1q_u8({0})",
@@ -301,6 +324,18 @@ for _isa, _p, _w in ((SSE2, "_mm", "si128"), (SSSE3, "_mm", "si128"), (SSE42, "_
     _isa.lower[("rust", "any_nonzero")] = f"({_p}_movemask_epi8({{0}}) != 0)"
     _isa.lower[("c", "vnib_hi")] = f"{_p}_and_{_w}({_p}_srli_epi16({{0}}, 4), {_p}_set1_epi8(0x0F))"
     _isa.lower[("rust", "vnib_hi")] = f"{_p}_and_{_w}({_p}_srli_epi16::<4>({{0}}), {_p}_set1_epi8(0x0F))"
+
+# vtail3: 0xFF in every lane but the last three, {0} {1} {2}
+for _isa, _p, _n in ((SSE2, "_mm", 16), (SSSE3, "_mm", 16), (SSE42, "_mm", 16), (AVX2, "_mm256", 32)):
+    _isa.lower[("c", "vtail3")] = (f"{_p}_setr_epi8(" + "-1, " * (_n - 3)
+                                   + "(char){0}, (char){1}, (char){2})")
+    _isa.lower[("rust", "vtail3")] = (f"{_p}_setr_epi8(" + "-1, " * (_n - 3)
+                                      + "{0} as i8, {1} as i8, {2} as i8)")
+NEON.lower[("c", "vtail3")] = ("vcombine_u8(vcreate_u8(UINT64_C(0xFFFFFFFFFFFFFFFF)), "
+                               "vcreate_u8(UINT64_C(0xFFFFFFFFFF) | (uint64_t)({0}) << 40 | "
+                               "(uint64_t)({1}) << 48 | (uint64_t)({2}) << 56))")
+NEON.lower[("rust", "vtail3")] = ("vcombine_u8(vcreate_u8(u64::MAX), vcreate_u8(0xFF_FFFF_FFFFu64 | "
+                                  "(({0} as u64) << 40) | (({1} as u64) << 48) | (({2} as u64) << 56)))")
 
 # vector store (ir.StoreVec): {0} = mutable pointer, {1} = vector
 for _isa, _c, _r in ((SSE2, "_mm_storeu_si128((__m128i *)({0}), {1})", "_mm_storeu_si128({0} as *mut __m128i, {1})"),
@@ -354,8 +389,27 @@ ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES, NEON_AES)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 
 
-def lowering(isa: "ISA | None", lang: str, prim: str) -> str:
-    """ISA-specific lowering first (NEON overrides first_offset etc.), then scalar."""
+# lowerings for a function with extra target features (ir.Function.features), before its ISA's.
+# tzcnt64 under BMI1 is the intrinsic, not `x ? ctz(x) : 64`: GCC knows that once blsr has
+# cleared the last bit every later tzcnt is 64, and turns an unrolled indexer back into a branch
+# per slot (simdjson's haswell kernel calls _tzcnt_u64 too)
+FEATURE_LOWER = {
+    ("c", "bmi1", "tzcnt64"): "((size_t)_tzcnt_u64({0}))",
+    ("rust", "bmi1", "tzcnt64"): "(_tzcnt_u64({0}) as usize)",
+    ("c", "bmi1", "ctz64_lax"): "((size_t)_tzcnt_u64({0}))",
+    ("rust", "bmi1", "ctz64_lax"): "(_tzcnt_u64({0}) as usize)",
+    # an SSE function with PCLMULQDQ (simdjson's westmere): the same 128-bit sequence as AVX2's
+    ("c", "pclmul", "prefix_xor64"): "((uint64_t)_mm_cvtsi128_si64(_mm_clmulepi64_si128(_mm_cvtsi64_si128((long long)({0})), _mm_set1_epi8((char)-1), 0)))",
+    ("rust", "pclmul", "prefix_xor64"): "(_mm_cvtsi128_si64(_mm_clmulepi64_si128::<0>(_mm_cvtsi64_si128({0} as i64), _mm_set1_epi8(-1))) as u64)",
+}
+
+
+def lowering(isa: "ISA | None", lang: str, prim: str, features: tuple = ()) -> str:
+    """The function's features first, then the ISA's lowering (NEON overrides first_offset
+    etc.), then scalar."""
+    for f in features:
+        if (lang, f, prim) in FEATURE_LOWER:
+            return FEATURE_LOWER[(lang, f, prim)]
     key = (lang, prim)
     if isa is not None and key in isa.lower:
         return isa.lower[key]
@@ -382,10 +436,11 @@ def all_lanes_mask(isa: ISA):
 
 def prefix_xor(b, isa: "ISA | None", x):
     """simdjson's prefix_xor of a u64 (bit i = XOR of bits 0..i). One pclmulqdq where the ISA
-    has it (AVX2 functions, which dispatch on cpu_avx2_pclmul); elsewhere the six shift/xor
-    steps of simdjson's arm64 and fallback kernels, let-bound so no step is computed twice."""
+    has it (AVX2 functions, which dispatch on cpu_avx2_pclmul_bmi1) or the function has the
+    pclmul feature (SSE4.2, cpu_sse42_pclmul); elsewhere the six shift/xor steps of simdjson's
+    arm64 and fallback kernels, let-bound so no step is computed twice."""
     from .ir import U64, Prim
-    if isa is not None and ("c", "prefix_xor64") in isa.lower:
+    if isa is not None and (("c", "prefix_xor64") in isa.lower or "pclmul" in getattr(b, "features", ())):
         return Prim("prefix_xor64", [x], U64)
     v = b.var("px", x, U64)
     for k in (1, 2, 4, 8, 16, 32):

@@ -23,10 +23,14 @@ COMMON_PRELUDE = r"""
 #  define NVOL_INLINE static __forceinline
 #  define NVOL_FORCE_INLINE __forceinline   /* for callers: the attribute alone */
 #  define NVOL_UNUSED
+#  define NVOL_LIKELY(x) (x)
+#  define NVOL_UNLIKELY(x) (x)
 #  define NVOL_MEMCPY memcpy
 static __forceinline uint32_t nvol_ctz32(uint32_t x) { unsigned long i; _BitScanForward(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScanReverse(&i, x); return 31u - (uint32_t)i; }
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
+static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
+static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
     x = x - ((x >> 1) & 0x55555555u); x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
@@ -45,12 +49,38 @@ static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v =
 /* the memory helpers below: with the kernels in assembly (asm_kernels) nothing may call
    them, and clang warns about an unused static inline function of a .c */
 #  define NVOL_UNUSED __attribute__((unused))
+#  define NVOL_LIKELY(x) __builtin_expect(!!(x), 1)
+#  define NVOL_UNLIKELY(x) __builtin_expect(!!(x), 0)
 /* the builtin, not memcpy: fortify headers (musl, glibc _FORTIFY_SOURCE) wrap memcpy in an
    inline function with overlap checks that stay in the hot loop of every load64/store64 */
 #  define NVOL_MEMCPY __builtin_memcpy
 #  define nvol_ctz32(x) ((uint32_t)__builtin_ctz(x))
 #  define nvol_clz32(x) ((uint32_t)__builtin_clz(x))
 #  define nvol_ctz64(x) ((uint32_t)__builtin_ctzll(x))
+/* 64 at 0, no UB. Where the target has BMI1 the kernels call _tzcnt_u64 (FEATURE_LOWER);
+   without it, x86 gets bsf and cmovz, as NVOL's assembly: GCC 16 makes `x ? ctz : 64` a
+   branch per call (15 jumps in the 8 slots of the json indexer), and the bare builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_tzcnt64(uint64_t x) {
+#  if defined(__x86_64__) && !defined(__BMI__)
+    uint64_t r;
+    __asm__("bsf %1, %0\n\tcmovz %2, %0" : "=&r"(r) : "rm"(x), "r"((uint64_t)64) : "cc");
+    return (uint32_t)r;
+#  else
+    return x ? (uint32_t)__builtin_ctzll(x) : 64u;
+#  endif
+}
+/* any value in 0..64 at 0 (ctz64_lax): rep bsf, the instruction GCC emits for simdjson's
+   trailing_zeroes without BMI1 (tzcnt where the CPU has BMI1, bsf before), without the cmovz of
+   nvol_tzcnt64; in asm because the builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) {
+#  if defined(__x86_64__)
+    uint64_t r;
+    __asm__("rep bsf %1, %0" : "=r"(r) : "rm"(x) : "cc");
+    return (uint32_t)r;
+#  else
+    return nvol_tzcnt64(x);
+#  endif
+}
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
@@ -87,9 +117,11 @@ X86_PRELUDE = r"""
 #include <immintrin.h>
 #if defined(_MSC_VER) && !defined(__clang__)
 #  define NVOL_TARGET_AVX2
+#  define NVOL_TARGET_AVX2_BMI1
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
 #  define NVOL_TARGET_AES
+#  define NVOL_TARGET_SSE4_2_PCLMUL
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -99,19 +131,23 @@ static int nvol_cpu_avx2_detect(void) {
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
 static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
-static int nvol_cpu_avx2_pclmul_detect(void) {
+static int nvol_cpu_sse42_pclmul_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & (r[2] >> 1) & 1; }
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
     int r[4]; __cpuid(r, 1);
-    return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
+    if (!((r[2] >> 1) & 1) || !nvol_cpu_avx2_detect()) return 0;  /* PCLMULQDQ */
+    __cpuidex(r, 7, 0); return (r[1] >> 3) & 1;                   /* BMI1 */
 }
 #else
 /* every CPU with AVX2 or SSE4.2 has POPCNT (the dispatch does not check it, nor does the asm):
    without the feature, the bit count in those kernels stays a software count. Every AVX2 CPU
-   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul, which checks
+   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul_bmi1, which checks
    both (a hypervisor can hide one) */
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
+#  define NVOL_TARGET_AVX2_BMI1 __attribute__((target("avx2,popcnt,pclmul,bmi")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
 #  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
+#  define NVOL_TARGET_SSE4_2_PCLMUL __attribute__((target("sse4.2,popcnt,pclmul")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
@@ -119,8 +155,13 @@ static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns i
     __builtin_cpu_init();
     return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
 }
-static int nvol_cpu_avx2_pclmul_detect(void) {
-    __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
+static int nvol_cpu_sse42_pclmul_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("sse4.2") && __builtin_cpu_supports("pclmul");
+}
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("bmi");
 }
 #endif
 /* vrotl32_16 and vrotl32_8 on SSSE3 and AVX2 (nvol/lanes.py), under Clang: an asm pshufb with
@@ -146,6 +187,12 @@ static inline int nvol_cpu_sse42(void) {
     if (v < 0) { v = nvol_cpu_sse42_detect(); nvol_cpu_sse42_cache = v; }
     return v;
 }
+static int nvol_cpu_sse42_pclmul_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_sse42_pclmul(void) {
+    int v = nvol_cpu_sse42_pclmul_cache;
+    if (v < 0) { v = nvol_cpu_sse42_pclmul_detect(); nvol_cpu_sse42_pclmul_cache = v; }
+    return v;
+}
 static int nvol_cpu_avx2_cache = -1;
 static inline int nvol_cpu_avx2(void) {
     int v = nvol_cpu_avx2_cache;
@@ -158,10 +205,10 @@ static inline NVOL_UNUSED int nvol_cpu_aes(void) {
     if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
-static int nvol_cpu_avx2_pclmul_cache = -1;
-static inline NVOL_UNUSED int nvol_cpu_avx2_pclmul(void) {   /* no kernel dispatches on it yet */
-    int v = nvol_cpu_avx2_pclmul_cache;
-    if (v < 0) { v = nvol_cpu_avx2_pclmul_detect(); nvol_cpu_avx2_pclmul_cache = v; }
+static int nvol_cpu_avx2_pclmul_bmi1_cache = -1;
+static inline NVOL_UNUSED int nvol_cpu_avx2_pclmul_bmi1(void) {
+    int v = nvol_cpu_avx2_pclmul_bmi1_cache;
+    if (v < 0) { v = nvol_cpu_avx2_pclmul_bmi1_detect(); nvol_cpu_avx2_pclmul_bmi1_cache = v; }
     return v;
 }
 """.strip("\n")
@@ -320,8 +367,9 @@ class CPrinter(Printer):
                              "NVOL_API void nvol_test_set_avx2(int v) {"]
                 if arch == "x86_64":
                     self.out.append("    nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;")
-                    self.out.append("    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;")
+                    self.out.append("    nvol_cpu_avx2_pclmul_bmi1_cache = v < 0 ? -1 : v == 1;")
                     self.out.append("    nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;")
+                    self.out.append("    nvol_cpu_sse42_pclmul_cache = v < 0 ? -1 : v == 1 || v == 2;")
                     self.out.append("    nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;")
                     self.out.append("    nvol_cpu_aes_cache = v == 3 ? 0 : -1;")
                     self.out += [f"    {f.name}_ptr = {f.name}_resolve;" for f in self.ifuncs]
@@ -435,7 +483,10 @@ class CPrinter(Printer):
                 self.line("}")
             elif isinstance(s, ir.If):
                 c = self.e(s.cond)
-                self.line(f"if {c if c.startswith('(') else '(' + c + ')'} {{")
+                if s.likely is not None:
+                    self.line(f"if ({'NVOL_LIKELY' if s.likely else 'NVOL_UNLIKELY'}({c})) {{")
+                else:
+                    self.line(f"if {c if c.startswith('(') else '(' + c + ')'} {{")
                 self.depth += 1; self.block(s.then); self.depth -= 1
                 if s.els:
                     self.line("} else {")
@@ -512,25 +563,31 @@ class CPrinter(Printer):
         self.line()
         self.ifuncs.append(f)
 
+    def target_macro(self, f: ir.Function) -> str:
+        """NVOL_TARGET_<ISA target>[_<feature>...]: the function's target attribute."""
+        return "_".join(["NVOL_TARGET_" + self.isa.target["c"].upper().replace(".", "_")]
+                        + [x.upper() for x in f.features])
+
     def function(self, f: ir.Function):
         if f.ifunc:
             return self.ifunc(f)
         self.emit_fn_tables_for(f)
         self.isa = self.isa_of(f)
+        self.features = f.features
         if f.doc:
             self.line(f"/* {f.doc} */")
         if f.noinline and not f.public:
             attrs = "NVOL_NOINLINE " + ("inline " if self.cpp else "static ")
             if self.isa and self.isa.target["c"]:
-                attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} " + attrs
+                attrs = f"{self.target_macro(f)} " + attrs
         elif "_entry_" in f.name:      # called through a pointer: keep out of line
             attrs = ("inline " if self.cpp else "static ")
             if self.isa and self.isa.target["c"]:
-                attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} " + attrs
+                attrs = f"{self.target_macro(f)} " + attrs
         elif f.public:
             attrs = "inline " if self.cpp else "NVOL_API "
             if self.isa and self.isa.target["c"]:
-                attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} " + attrs
+                attrs = f"{self.target_macro(f)} " + attrs
         else:
             attrs = "NVOL_INLINE "
             if self.isa and self.isa.target["c"]:
@@ -538,7 +595,7 @@ class CPrinter(Printer):
                 # keep ISA kernels out of line even when a caller with the same target
                 # (an entry, or a C++ user calling a kernel directly) wants them inlined
                 # (NVOL_INLINE is static in C, an external-linkage inline in C++)
-                attrs = f"NVOL_TARGET_{self.isa.target['c'].upper().replace('.', '_')} NVOL_INLINE "
+                attrs = f"{self.target_macro(f)} NVOL_INLINE "
         self.line(attrs + self.signature(f) + " {")
         self.depth += 1
         at = len(self.out)
@@ -633,7 +690,15 @@ def byteset_header(mod) -> list:
     if not any(f.name == "nvol_byteset_init" for f in mod.functions):
         return []
     from ..kernels.byteset import CONSTANTS
-    return [f"#define NVOL_BYTESET_{n} {v}   /* {doc} */" for n, v, doc in CONSTANTS]
+    return [f"#define NVOL_BYTESET_{n} {v}   /* {doc} */" for n, v, doc in CONSTANTS] + json_header(mod)
+
+
+def json_header(mod) -> list:
+    """The state size of nvol_json_index_raw (kernels/json.py)."""
+    if not any(f.name == "nvol_json_index_raw" for f in mod.functions):
+        return []
+    from ..kernels.json import CONSTANTS
+    return [f"#define NVOL_JSON_{n} {v}   /* {doc} */" for n, v, doc in CONSTANTS]
 
 def generate(module, lang: str = "c", asm_kernels=False) -> dict:
     """module: an ir.Module or {arch: ir.Module}. asm_kernels: the C for a library whose

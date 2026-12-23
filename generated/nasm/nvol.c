@@ -10,10 +10,14 @@
 #  define NVOL_INLINE static __forceinline
 #  define NVOL_FORCE_INLINE __forceinline   /* for callers: the attribute alone */
 #  define NVOL_UNUSED
+#  define NVOL_LIKELY(x) (x)
+#  define NVOL_UNLIKELY(x) (x)
 #  define NVOL_MEMCPY memcpy
 static __forceinline uint32_t nvol_ctz32(uint32_t x) { unsigned long i; _BitScanForward(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScanReverse(&i, x); return 31u - (uint32_t)i; }
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
+static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
+static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
     x = x - ((x >> 1) & 0x55555555u); x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
@@ -32,12 +36,38 @@ static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v =
 /* the memory helpers below: with the kernels in assembly (asm_kernels) nothing may call
    them, and clang warns about an unused static inline function of a .c */
 #  define NVOL_UNUSED __attribute__((unused))
+#  define NVOL_LIKELY(x) __builtin_expect(!!(x), 1)
+#  define NVOL_UNLIKELY(x) __builtin_expect(!!(x), 0)
 /* the builtin, not memcpy: fortify headers (musl, glibc _FORTIFY_SOURCE) wrap memcpy in an
    inline function with overlap checks that stay in the hot loop of every load64/store64 */
 #  define NVOL_MEMCPY __builtin_memcpy
 #  define nvol_ctz32(x) ((uint32_t)__builtin_ctz(x))
 #  define nvol_clz32(x) ((uint32_t)__builtin_clz(x))
 #  define nvol_ctz64(x) ((uint32_t)__builtin_ctzll(x))
+/* 64 at 0, no UB. Where the target has BMI1 the kernels call _tzcnt_u64 (FEATURE_LOWER);
+   without it, x86 gets bsf and cmovz, as NVOL's assembly: GCC 16 makes `x ? ctz : 64` a
+   branch per call (15 jumps in the 8 slots of the json indexer), and the bare builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_tzcnt64(uint64_t x) {
+#  if defined(__x86_64__) && !defined(__BMI__)
+    uint64_t r;
+    __asm__("bsf %1, %0\n\tcmovz %2, %0" : "=&r"(r) : "rm"(x), "r"((uint64_t)64) : "cc");
+    return (uint32_t)r;
+#  else
+    return x ? (uint32_t)__builtin_ctzll(x) : 64u;
+#  endif
+}
+/* any value in 0..64 at 0 (ctz64_lax): rep bsf, the instruction GCC emits for simdjson's
+   trailing_zeroes without BMI1 (tzcnt where the CPU has BMI1, bsf before), without the cmovz of
+   nvol_tzcnt64; in asm because the builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) {
+#  if defined(__x86_64__)
+    uint64_t r;
+    __asm__("rep bsf %1, %0" : "=r"(r) : "rm"(x) : "cc");
+    return (uint32_t)r;
+#  else
+    return nvol_tzcnt64(x);
+#  endif
+}
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
@@ -72,9 +102,11 @@ typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_
 #include <immintrin.h>
 #if defined(_MSC_VER) && !defined(__clang__)
 #  define NVOL_TARGET_AVX2
+#  define NVOL_TARGET_AVX2_BMI1
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
 #  define NVOL_TARGET_AES
+#  define NVOL_TARGET_SSE4_2_PCLMUL
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -84,19 +116,23 @@ static int nvol_cpu_avx2_detect(void) {
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
 static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
-static int nvol_cpu_avx2_pclmul_detect(void) {
+static int nvol_cpu_sse42_pclmul_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & (r[2] >> 1) & 1; }
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
     int r[4]; __cpuid(r, 1);
-    return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
+    if (!((r[2] >> 1) & 1) || !nvol_cpu_avx2_detect()) return 0;  /* PCLMULQDQ */
+    __cpuidex(r, 7, 0); return (r[1] >> 3) & 1;                   /* BMI1 */
 }
 #else
 /* every CPU with AVX2 or SSE4.2 has POPCNT (the dispatch does not check it, nor does the asm):
    without the feature, the bit count in those kernels stays a software count. Every AVX2 CPU
-   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul, which checks
+   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul_bmi1, which checks
    both (a hypervisor can hide one) */
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
+#  define NVOL_TARGET_AVX2_BMI1 __attribute__((target("avx2,popcnt,pclmul,bmi")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
 #  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
+#  define NVOL_TARGET_SSE4_2_PCLMUL __attribute__((target("sse4.2,popcnt,pclmul")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
@@ -104,8 +140,13 @@ static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns i
     __builtin_cpu_init();
     return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
 }
-static int nvol_cpu_avx2_pclmul_detect(void) {
-    __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
+static int nvol_cpu_sse42_pclmul_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("sse4.2") && __builtin_cpu_supports("pclmul");
+}
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("bmi");
 }
 #endif
 /* vrotl32_16 and vrotl32_8 on SSSE3 and AVX2 (nvol/lanes.py), under Clang: an asm pshufb with
@@ -145,6 +186,13 @@ int nvol_cpu_sse42(void) {
     if (v < 0) { v = nvol_cpu_sse42_detect(); nvol_cpu_sse42_cache = v; }
     return v;
 }
+static int nvol_cpu_sse42_pclmul_cache = -1;
+int nvol_cpu_sse42_pclmul(void);
+int nvol_cpu_sse42_pclmul(void) {
+    int v = nvol_cpu_sse42_pclmul_cache;
+    if (v < 0) { v = nvol_cpu_sse42_pclmul_detect(); nvol_cpu_sse42_pclmul_cache = v; }
+    return v;
+}
 static int nvol_cpu_avx2_cache = -1;
 int nvol_cpu_avx2(void);
 int nvol_cpu_avx2(void) {
@@ -159,11 +207,11 @@ int nvol_cpu_aes(void) {
     if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
-static int nvol_cpu_avx2_pclmul_cache = -1;
-int nvol_cpu_avx2_pclmul(void);
-int nvol_cpu_avx2_pclmul(void) {
-    int v = nvol_cpu_avx2_pclmul_cache;
-    if (v < 0) { v = nvol_cpu_avx2_pclmul_detect(); nvol_cpu_avx2_pclmul_cache = v; }
+static int nvol_cpu_avx2_pclmul_bmi1_cache = -1;
+int nvol_cpu_avx2_pclmul_bmi1(void);
+int nvol_cpu_avx2_pclmul_bmi1(void) {
+    int v = nvol_cpu_avx2_pclmul_bmi1_cache;
+    if (v < 0) { v = nvol_cpu_avx2_pclmul_bmi1_detect(); nvol_cpu_avx2_pclmul_bmi1_cache = v; }
     return v;
 }
 /* pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap */
@@ -319,13 +367,26 @@ size_t nvol_fft_complex_batch_q15_resolve(uint8_t *data, size_t m, size_t count,
 typedef size_t (*nvol_conv13_q15_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 extern nvol_conv13_q15_fn_t nvol_conv13_q15_ptr;
 size_t nvol_conv13_q15_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
+extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
+size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
+typedef size_t (*nvol_utf8_valid_fn_t)(const uint8_t *p, size_t len_);
+extern nvol_utf8_valid_fn_t nvol_utf8_valid_ptr;
+size_t nvol_utf8_valid_resolve(const uint8_t *p, size_t len_);
+typedef uint32_t (*nvol_parse_eight_digits_fn_t)(const uint8_t *p);
+extern nvol_parse_eight_digits_fn_t nvol_parse_eight_digits_ptr;
+uint32_t nvol_parse_eight_digits_resolve(const uint8_t *p);
+typedef uint64_t (*nvol_json_copy_and_find_fn_t)(const uint8_t *src, uint8_t *dst);
+extern nvol_json_copy_and_find_fn_t nvol_json_copy_and_find_ptr;
+uint64_t nvol_json_copy_and_find_resolve(const uint8_t *src, uint8_t *dst);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
-    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
+    nvol_cpu_avx2_pclmul_bmi1_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
+    nvol_cpu_sse42_pclmul_cache = v < 0 ? -1 : v == 1 || v == 2;
     nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
     nvol_cpu_aes_cache = v == 3 ? 0 : -1;
     nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
@@ -364,6 +425,10 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_conv13_f32_ptr = nvol_conv13_f32_resolve;
     nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve;
     nvol_conv13_q15_ptr = nvol_conv13_q15_resolve;
+    nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
+    nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
+    nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
+    nvol_json_copy_and_find_ptr = nvol_json_copy_and_find_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)
@@ -41186,6 +41251,665 @@ NVOL_NOINLINE static size_t nvol_conv13_q15_neon(uint8_t *out, const uint8_t *sr
 NVOL_API size_t nvol_conv13_q15(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h) {
     return nvol_conv13_q15_neon(out, src, taps, w, h);
 }
+
+/* stage 1, neon masks */
+NVOL_INLINE size_t nvol_json_index_neon(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out) {
+    uint64_t nie = nvol_load64(state);
+    uint64_t pis = nvol_load64((state + ((size_t)8u)));
+    uint64_t psc = nvol_load64((state + ((size_t)16u)));
+    uint64_t err = nvol_load64((state + ((size_t)24u)));
+    const uint8_t *blk = blocks;
+    size_t base = idx;
+    const uint8_t *const end = (blocks + (nblocks << ((size_t)6u)));
+    size_t n = ((size_t)0u);
+    const uint8x16_t ws_table = vcombine_u8(vcreate_u8((uint64_t)(32u) | (uint64_t)(100u) << 8 | (uint64_t)(100u) << 16 | (uint64_t)(100u) << 24 | (uint64_t)(17u) << 32 | (uint64_t)(100u) << 40 | (uint64_t)(113u) << 48 | (uint64_t)(2u) << 56), vcreate_u8((uint64_t)(100u) | (uint64_t)(9u) << 8 | (uint64_t)(10u) << 16 | (uint64_t)(112u) << 24 | (uint64_t)(100u) << 32 | (uint64_t)(13u) << 40 | (uint64_t)(100u) << 48 | (uint64_t)(100u) << 56));
+    const uint8x16_t op_table = vcombine_u8(vcreate_u8((uint64_t)(0u) | (uint64_t)(0u) << 8 | (uint64_t)(0u) << 16 | (uint64_t)(0u) << 24 | (uint64_t)(0u) << 32 | (uint64_t)(0u) << 40 | (uint64_t)(0u) << 48 | (uint64_t)(0u) << 56), vcreate_u8((uint64_t)(0u) | (uint64_t)(0u) << 8 | (uint64_t)(58u) << 16 | (uint64_t)(123u) << 24 | (uint64_t)(44u) << 32 | (uint64_t)(125u) << 40 | (uint64_t)(0u) << 48 | (uint64_t)(0u) << 56));
+    const uint8x16_t k_bs = vdupq_n_u8((uint8_t)(92u));
+    const uint8x16_t k_qt = vdupq_n_u8((uint8_t)(34u));
+    const uint8x16_t k20 = vdupq_n_u8((uint8_t)(32u));
+    const uint8x16_t k1f = vdupq_n_u8((uint8_t)(31u));
+    const uint8x16_t k0f = vdupq_n_u8((uint8_t)(15u));
+    uint64_t uerr = nvol_load64((state + ((size_t)32u)));
+    const uint8x16_t t1h = vcombine_u8(vcreate_u8((uint64_t)(2u) | (uint64_t)(2u) << 8 | (uint64_t)(2u) << 16 | (uint64_t)(2u) << 24 | (uint64_t)(2u) << 32 | (uint64_t)(2u) << 40 | (uint64_t)(2u) << 48 | (uint64_t)(2u) << 56), vcreate_u8((uint64_t)(128u) | (uint64_t)(128u) << 8 | (uint64_t)(128u) << 16 | (uint64_t)(128u) << 24 | (uint64_t)(33u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(21u) << 48 | (uint64_t)(73u) << 56));
+    const uint8x16_t t1l = vcombine_u8(vcreate_u8((uint64_t)(231u) | (uint64_t)(163u) << 8 | (uint64_t)(131u) << 16 | (uint64_t)(131u) << 24 | (uint64_t)(139u) << 32 | (uint64_t)(203u) << 40 | (uint64_t)(203u) << 48 | (uint64_t)(203u) << 56), vcreate_u8((uint64_t)(203u) | (uint64_t)(203u) << 8 | (uint64_t)(203u) << 16 | (uint64_t)(203u) << 24 | (uint64_t)(203u) << 32 | (uint64_t)(219u) << 40 | (uint64_t)(203u) << 48 | (uint64_t)(203u) << 56));
+    const uint8x16_t t2h = vcombine_u8(vcreate_u8((uint64_t)(1u) | (uint64_t)(1u) << 8 | (uint64_t)(1u) << 16 | (uint64_t)(1u) << 24 | (uint64_t)(1u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(1u) << 48 | (uint64_t)(1u) << 56), vcreate_u8((uint64_t)(230u) | (uint64_t)(174u) << 8 | (uint64_t)(186u) << 16 | (uint64_t)(186u) << 24 | (uint64_t)(1u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(1u) << 48 | (uint64_t)(1u) << 56));
+    const uint8x16_t k0f1 = vdupq_n_u8((uint8_t)(15u));
+    const uint8x16_t k60 = vdupq_n_u8((uint8_t)(96u));
+    const uint8x16_t k70 = vdupq_n_u8((uint8_t)(112u));
+    const uint8x16_t k80 = vdupq_n_u8((uint8_t)(128u));
+    const uint8x16_t kmax = vcombine_u8(vcreate_u8(UINT64_C(0xFFFFFFFFFFFFFFFF)), vcreate_u8(UINT64_C(0xFFFFFFFFFF) | (uint64_t)(239u) << 40 | (uint64_t)(223u) << 48 | (uint64_t)(191u) << 56));
+    uint8x16_t uprev = vld1q_u8((state + ((size_t)64u)));
+    uint8x16_t verr = vdupq_n_u8(0);
+    uint8x16_t vinc = vqsubq_u8(uprev, kmax);
+    uint64_t prev = UINT64_C(0);
+    size_t pbase = idx;
+    const uint8_t *const end2 = (blocks + ((nblocks >> ((size_t)1u)) << ((size_t)7u)));
+    while (blk < end2) {
+        const uint8x16_t in_ = vld1q_u8(blk);
+        const uint8x16_t in_1 = vld1q_u8((blk + ((size_t)16u)));
+        const uint8x16_t in_2 = vld1q_u8((blk + ((size_t)32u)));
+        const uint8x16_t in_3 = vld1q_u8((blk + ((size_t)48u)));
+        const uint8x16_t lo = vandq_u8(in_, k0f);
+        const uint8x16_t lo1 = vandq_u8(in_1, k0f);
+        const uint8x16_t lo2 = vandq_u8(in_2, k0f);
+        const uint8x16_t lo3 = vandq_u8(in_3, k0f);
+        const uint64_t bs = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_1, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_2, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_3, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_1, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_2, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_3, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t qt = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_1, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_2, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_3, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_1, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_2, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_3, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ws = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo), in_), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo1), in_1), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo2), in_2), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo3), in_3), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo), in_), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo1), in_1), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo2), in_2), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo3), in_3), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t op = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo), vorrq_u8(in_, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo1), vorrq_u8(in_1, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo2), vorrq_u8(in_2, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo3), vorrq_u8(in_3, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo), vorrq_u8(in_, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo1), vorrq_u8(in_1, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo2), vorrq_u8(in_2, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo3), vorrq_u8(in_3, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ctl = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_, k1f), in_), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_1, k1f), in_1), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_2, k1f), in_2), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_3, k1f), in_3), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_, k1f), in_), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_1, k1f), in_1), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_2, k1f), in_2), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_3, k1f), in_3), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        uint64_t escaped = nie;
+        if (NVOL_UNLIKELY((bs != UINT64_C(0)))) {
+            const uint64_t pe = (bs & (nie ^ UINT64_C(18446744073709551615)));
+            const uint64_t code = (((uint64_t)(((pe << UINT64_C(1)) | UINT64_C(12297829382473034410)) - pe)) ^ UINT64_C(12297829382473034410));
+            escaped = (code ^ (bs | nie));
+            nie = ((code & bs) >> UINT64_C(63));
+        } else {
+            nie = UINT64_C(0);
+        }
+        const uint64_t quote = (qt & (escaped ^ UINT64_C(18446744073709551615)));
+        uint64_t px = quote;
+        px = (px ^ (px << UINT64_C(1)));
+        px = (px ^ (px << UINT64_C(2)));
+        px = (px ^ (px << UINT64_C(4)));
+        px = (px ^ (px << UINT64_C(8)));
+        px = (px ^ (px << UINT64_C(16)));
+        px = (px ^ (px << UINT64_C(32)));
+        const uint64_t in_string = (px ^ pis);
+        pis = ((uint64_t)(UINT64_C(0) - (in_string >> UINT64_C(63))));
+        const uint64_t scalar = ((op | ws) ^ UINT64_C(18446744073709551615));
+        const uint64_t nqs = (scalar & (quote ^ UINT64_C(18446744073709551615)));
+        const uint64_t follows = ((nqs << UINT64_C(1)) | psc);
+        psc = (nqs >> UINT64_C(63));
+        const uint64_t bits = ((op | (scalar & (follows ^ UINT64_C(18446744073709551615)))) & ((in_string ^ quote) ^ UINT64_C(18446744073709551615)));
+        err = (err | (ctl & in_string));
+        uint64_t sbits = bits;
+        if (NVOL_LIKELY(((vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_, in_1), vorrq_u8(in_2, in_3))), 7))), 4)), 0) & UINT64_C(0x8888888888888888)) == UINT64_C(0)))) {
+            verr = vorrq_u8(verr, vinc);
+        } else {
+            const uint8x16_t prev1 = vextq_u8(uprev, in_, 15);
+            const uint8x16_t sc = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev1, 4)), vqtbl1q_u8(t1l, vandq_u8(prev1, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(uprev, in_, 14), k60), vqsubq_u8(vextq_u8(uprev, in_, 13), k70)), k80), sc));
+            const uint8x16_t prev11 = vextq_u8(in_, in_1, 15);
+            const uint8x16_t sc1 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev11, 4)), vqtbl1q_u8(t1l, vandq_u8(prev11, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_1, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_, in_1, 14), k60), vqsubq_u8(vextq_u8(in_, in_1, 13), k70)), k80), sc1));
+            const uint8x16_t prev12 = vextq_u8(in_1, in_2, 15);
+            const uint8x16_t sc2 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev12, 4)), vqtbl1q_u8(t1l, vandq_u8(prev12, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_2, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_1, in_2, 14), k60), vqsubq_u8(vextq_u8(in_1, in_2, 13), k70)), k80), sc2));
+            const uint8x16_t prev13 = vextq_u8(in_2, in_3, 15);
+            const uint8x16_t sc3 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev13, 4)), vqtbl1q_u8(t1l, vandq_u8(prev13, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_3, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_2, in_3, 14), k60), vqsubq_u8(vextq_u8(in_2, in_3, 13), k70)), k80), sc3));
+            vinc = vqsubq_u8(in_3, kmax);
+        }
+        uprev = in_3;
+        const uint8x16_t in_4 = vld1q_u8((blk + ((size_t)64u)));
+        const uint8x16_t in_5 = vld1q_u8(((blk + ((size_t)64u)) + ((size_t)16u)));
+        const uint8x16_t in_6 = vld1q_u8(((blk + ((size_t)64u)) + ((size_t)32u)));
+        const uint8x16_t in_7 = vld1q_u8(((blk + ((size_t)64u)) + ((size_t)48u)));
+        const uint8x16_t lo4 = vandq_u8(in_4, k0f);
+        const uint8x16_t lo5 = vandq_u8(in_5, k0f);
+        const uint8x16_t lo6 = vandq_u8(in_6, k0f);
+        const uint8x16_t lo7 = vandq_u8(in_7, k0f);
+        const uint64_t bs1 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_4, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_5, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_6, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_7, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_4, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_5, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_6, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_7, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t qt1 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_4, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_5, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_6, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_7, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_4, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_5, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_6, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_7, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ws1 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo4), in_4), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo5), in_5), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo6), in_6), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo7), in_7), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo4), in_4), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo5), in_5), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo6), in_6), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo7), in_7), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t op1 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo4), vorrq_u8(in_4, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo5), vorrq_u8(in_5, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo6), vorrq_u8(in_6, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo7), vorrq_u8(in_7, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo4), vorrq_u8(in_4, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo5), vorrq_u8(in_5, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo6), vorrq_u8(in_6, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo7), vorrq_u8(in_7, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ctl1 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_4, k1f), in_4), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_5, k1f), in_5), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_6, k1f), in_6), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_7, k1f), in_7), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_4, k1f), in_4), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_5, k1f), in_5), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_6, k1f), in_6), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_7, k1f), in_7), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        uint64_t escaped1 = nie;
+        if (NVOL_UNLIKELY((bs1 != UINT64_C(0)))) {
+            const uint64_t pe1 = (bs1 & (nie ^ UINT64_C(18446744073709551615)));
+            const uint64_t code1 = (((uint64_t)(((pe1 << UINT64_C(1)) | UINT64_C(12297829382473034410)) - pe1)) ^ UINT64_C(12297829382473034410));
+            escaped1 = (code1 ^ (bs1 | nie));
+            nie = ((code1 & bs1) >> UINT64_C(63));
+        } else {
+            nie = UINT64_C(0);
+        }
+        const uint64_t quote1 = (qt1 & (escaped1 ^ UINT64_C(18446744073709551615)));
+        uint64_t px1 = quote1;
+        px1 = (px1 ^ (px1 << UINT64_C(1)));
+        px1 = (px1 ^ (px1 << UINT64_C(2)));
+        px1 = (px1 ^ (px1 << UINT64_C(4)));
+        px1 = (px1 ^ (px1 << UINT64_C(8)));
+        px1 = (px1 ^ (px1 << UINT64_C(16)));
+        px1 = (px1 ^ (px1 << UINT64_C(32)));
+        const uint64_t in_string1 = (px1 ^ pis);
+        pis = ((uint64_t)(UINT64_C(0) - (in_string1 >> UINT64_C(63))));
+        const uint64_t scalar1 = ((op1 | ws1) ^ UINT64_C(18446744073709551615));
+        const uint64_t nqs1 = (scalar1 & (quote1 ^ UINT64_C(18446744073709551615)));
+        const uint64_t follows1 = ((nqs1 << UINT64_C(1)) | psc);
+        psc = (nqs1 >> UINT64_C(63));
+        const uint64_t bits1 = ((op1 | (scalar1 & (follows1 ^ UINT64_C(18446744073709551615)))) & ((in_string1 ^ quote1) ^ UINT64_C(18446744073709551615)));
+        err = (err | (ctl1 & in_string1));
+        uint64_t sbits1 = bits1;
+        if (NVOL_LIKELY(((vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_4, in_5), vorrq_u8(in_6, in_7))), 7))), 4)), 0) & UINT64_C(0x8888888888888888)) == UINT64_C(0)))) {
+            verr = vorrq_u8(verr, vinc);
+        } else {
+            const uint8x16_t prev14 = vextq_u8(uprev, in_4, 15);
+            const uint8x16_t sc4 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev14, 4)), vqtbl1q_u8(t1l, vandq_u8(prev14, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_4, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(uprev, in_4, 14), k60), vqsubq_u8(vextq_u8(uprev, in_4, 13), k70)), k80), sc4));
+            const uint8x16_t prev15 = vextq_u8(in_4, in_5, 15);
+            const uint8x16_t sc5 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev15, 4)), vqtbl1q_u8(t1l, vandq_u8(prev15, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_5, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_4, in_5, 14), k60), vqsubq_u8(vextq_u8(in_4, in_5, 13), k70)), k80), sc5));
+            const uint8x16_t prev16 = vextq_u8(in_5, in_6, 15);
+            const uint8x16_t sc6 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev16, 4)), vqtbl1q_u8(t1l, vandq_u8(prev16, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_6, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_5, in_6, 14), k60), vqsubq_u8(vextq_u8(in_5, in_6, 13), k70)), k80), sc6));
+            const uint8x16_t prev17 = vextq_u8(in_6, in_7, 15);
+            const uint8x16_t sc7 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev17, 4)), vqtbl1q_u8(t1l, vandq_u8(prev17, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_7, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_6, in_7, 14), k60), vqsubq_u8(vextq_u8(in_6, in_7, 13), k70)), k80), sc7));
+            vinc = vqsubq_u8(in_7, kmax);
+        }
+        uprev = in_7;
+        if (prev != UINT64_C(0)) {
+            const size_t cnt = ((size_t)nvol_popcnt64(prev));
+            uint8_t *const o = (out + (n << ((size_t)2u)));
+            nvol_store32(o, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o + ((size_t)8u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o + ((size_t)12u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            if (cnt > ((size_t)4u)) {
+                nvol_store32((o + ((size_t)16u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o + ((size_t)20u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o + ((size_t)24u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o + ((size_t)28u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                if (cnt > ((size_t)8u)) {
+                    nvol_store32((o + ((size_t)32u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o + ((size_t)36u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o + ((size_t)40u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o + ((size_t)44u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    if (cnt > ((size_t)12u)) {
+                        nvol_store32((o + ((size_t)48u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o + ((size_t)52u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o + ((size_t)56u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o + ((size_t)60u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        if (cnt > ((size_t)16u)) {
+                            nvol_store32((o + ((size_t)64u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o + ((size_t)68u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o + ((size_t)72u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o + ((size_t)76u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            if (cnt > ((size_t)20u)) {
+                                nvol_store32((o + ((size_t)80u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o + ((size_t)84u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o + ((size_t)88u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o + ((size_t)92u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                if (cnt > ((size_t)24u)) {
+                                    size_t i = ((size_t)24u);
+                                    while (i < cnt) {
+                                        nvol_store32((o + (i << ((size_t)2u))), ((uint32_t)((pbase + ((size_t)nvol_ctz64(prev))))));
+                                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                        i = (i + ((size_t)1u));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            n = (n + cnt);
+        }
+        if (sbits != UINT64_C(0)) {
+            const size_t cnt1 = ((size_t)nvol_popcnt64(sbits));
+            uint8_t *const o1 = (out + (n << ((size_t)2u)));
+            nvol_store32(o1, ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+            nvol_store32((o1 + ((size_t)4u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+            nvol_store32((o1 + ((size_t)8u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+            nvol_store32((o1 + ((size_t)12u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+            if (cnt1 > ((size_t)4u)) {
+                nvol_store32((o1 + ((size_t)16u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                nvol_store32((o1 + ((size_t)20u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                nvol_store32((o1 + ((size_t)24u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                nvol_store32((o1 + ((size_t)28u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                if (cnt1 > ((size_t)8u)) {
+                    nvol_store32((o1 + ((size_t)32u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                    sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                    nvol_store32((o1 + ((size_t)36u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                    sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                    nvol_store32((o1 + ((size_t)40u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                    sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                    nvol_store32((o1 + ((size_t)44u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                    sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                    if (cnt1 > ((size_t)12u)) {
+                        nvol_store32((o1 + ((size_t)48u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                        sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                        nvol_store32((o1 + ((size_t)52u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                        sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                        nvol_store32((o1 + ((size_t)56u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                        sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                        nvol_store32((o1 + ((size_t)60u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                        sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                        if (cnt1 > ((size_t)16u)) {
+                            nvol_store32((o1 + ((size_t)64u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                            nvol_store32((o1 + ((size_t)68u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                            nvol_store32((o1 + ((size_t)72u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                            nvol_store32((o1 + ((size_t)76u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                            sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                            if (cnt1 > ((size_t)20u)) {
+                                nvol_store32((o1 + ((size_t)80u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                                nvol_store32((o1 + ((size_t)84u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                                nvol_store32((o1 + ((size_t)88u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                                nvol_store32((o1 + ((size_t)92u)), ((uint32_t)((base + ((size_t)nvol_ctz64_lax(sbits))))));
+                                sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                                if (cnt1 > ((size_t)24u)) {
+                                    size_t i1 = ((size_t)24u);
+                                    while (i1 < cnt1) {
+                                        nvol_store32((o1 + (i1 << ((size_t)2u))), ((uint32_t)((base + ((size_t)nvol_ctz64(sbits))))));
+                                        sbits = (sbits & ((uint64_t)(sbits - UINT64_C(1))));
+                                        i1 = (i1 + ((size_t)1u));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            n = (n + cnt1);
+        }
+        prev = sbits1;
+        pbase = (base + ((size_t)64u));
+        blk = (blk + ((size_t)128u));
+        base = (base + ((size_t)128u));
+    }
+    if (blk < end) {
+        const uint8x16_t in_8 = vld1q_u8(blk);
+        const uint8x16_t in_9 = vld1q_u8((blk + ((size_t)16u)));
+        const uint8x16_t in_10 = vld1q_u8((blk + ((size_t)32u)));
+        const uint8x16_t in_11 = vld1q_u8((blk + ((size_t)48u)));
+        const uint8x16_t lo8 = vandq_u8(in_8, k0f);
+        const uint8x16_t lo9 = vandq_u8(in_9, k0f);
+        const uint8x16_t lo10 = vandq_u8(in_10, k0f);
+        const uint8x16_t lo11 = vandq_u8(in_11, k0f);
+        const uint64_t bs2 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_8, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_9, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_10, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_11, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_8, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_9, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_10, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_11, k_bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t qt2 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_8, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_9, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_10, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_11, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(in_8, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_9, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(in_10, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(in_11, k_qt), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ws2 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo8), in_8), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo9), in_9), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo10), in_10), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo11), in_11), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo8), in_8), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo9), in_9), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo10), in_10), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(ws_table, lo11), in_11), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t op2 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo8), vorrq_u8(in_8, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo9), vorrq_u8(in_9, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo10), vorrq_u8(in_10, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo11), vorrq_u8(in_11, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo8), vorrq_u8(in_8, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo9), vorrq_u8(in_9, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo10), vorrq_u8(in_10, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vqtbl1q_u8(op_table, lo11), vorrq_u8(in_11, k20)), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        const uint64_t ctl2 = vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_8, k1f), in_8), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_9, k1f), in_9), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_10, k1f), in_10), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_11, k1f), in_11), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_8, k1f), in_8), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_9, k1f), in_9), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(vminq_u8(in_10, k1f), in_10), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(vminq_u8(in_11, k1f), in_11), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+        uint64_t escaped2 = nie;
+        if (NVOL_UNLIKELY((bs2 != UINT64_C(0)))) {
+            const uint64_t pe2 = (bs2 & (nie ^ UINT64_C(18446744073709551615)));
+            const uint64_t code2 = (((uint64_t)(((pe2 << UINT64_C(1)) | UINT64_C(12297829382473034410)) - pe2)) ^ UINT64_C(12297829382473034410));
+            escaped2 = (code2 ^ (bs2 | nie));
+            nie = ((code2 & bs2) >> UINT64_C(63));
+        } else {
+            nie = UINT64_C(0);
+        }
+        const uint64_t quote2 = (qt2 & (escaped2 ^ UINT64_C(18446744073709551615)));
+        uint64_t px2 = quote2;
+        px2 = (px2 ^ (px2 << UINT64_C(1)));
+        px2 = (px2 ^ (px2 << UINT64_C(2)));
+        px2 = (px2 ^ (px2 << UINT64_C(4)));
+        px2 = (px2 ^ (px2 << UINT64_C(8)));
+        px2 = (px2 ^ (px2 << UINT64_C(16)));
+        px2 = (px2 ^ (px2 << UINT64_C(32)));
+        const uint64_t in_string2 = (px2 ^ pis);
+        pis = ((uint64_t)(UINT64_C(0) - (in_string2 >> UINT64_C(63))));
+        const uint64_t scalar2 = ((op2 | ws2) ^ UINT64_C(18446744073709551615));
+        const uint64_t nqs2 = (scalar2 & (quote2 ^ UINT64_C(18446744073709551615)));
+        const uint64_t follows2 = ((nqs2 << UINT64_C(1)) | psc);
+        psc = (nqs2 >> UINT64_C(63));
+        const uint64_t bits2 = ((op2 | (scalar2 & (follows2 ^ UINT64_C(18446744073709551615)))) & ((in_string2 ^ quote2) ^ UINT64_C(18446744073709551615)));
+        err = (err | (ctl2 & in_string2));
+        uint64_t sbits2 = bits2;
+        if (NVOL_LIKELY(((vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_8, in_9), vorrq_u8(in_10, in_11))), 7))), 4)), 0) & UINT64_C(0x8888888888888888)) == UINT64_C(0)))) {
+            verr = vorrq_u8(verr, vinc);
+        } else {
+            const uint8x16_t prev18 = vextq_u8(uprev, in_8, 15);
+            const uint8x16_t sc8 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev18, 4)), vqtbl1q_u8(t1l, vandq_u8(prev18, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_8, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(uprev, in_8, 14), k60), vqsubq_u8(vextq_u8(uprev, in_8, 13), k70)), k80), sc8));
+            const uint8x16_t prev19 = vextq_u8(in_8, in_9, 15);
+            const uint8x16_t sc9 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev19, 4)), vqtbl1q_u8(t1l, vandq_u8(prev19, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_9, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_8, in_9, 14), k60), vqsubq_u8(vextq_u8(in_8, in_9, 13), k70)), k80), sc9));
+            const uint8x16_t prev110 = vextq_u8(in_9, in_10, 15);
+            const uint8x16_t sc10 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev110, 4)), vqtbl1q_u8(t1l, vandq_u8(prev110, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_10, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_9, in_10, 14), k60), vqsubq_u8(vextq_u8(in_9, in_10, 13), k70)), k80), sc10));
+            const uint8x16_t prev111 = vextq_u8(in_10, in_11, 15);
+            const uint8x16_t sc11 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev111, 4)), vqtbl1q_u8(t1l, vandq_u8(prev111, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8(in_11, 4)));
+            verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_10, in_11, 14), k60), vqsubq_u8(vextq_u8(in_10, in_11, 13), k70)), k80), sc11));
+            vinc = vqsubq_u8(in_11, kmax);
+        }
+        uprev = in_11;
+        if (prev != UINT64_C(0)) {
+            const size_t cnt2 = ((size_t)nvol_popcnt64(prev));
+            uint8_t *const o2 = (out + (n << ((size_t)2u)));
+            nvol_store32(o2, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o2 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o2 + ((size_t)8u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o2 + ((size_t)12u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            if (cnt2 > ((size_t)4u)) {
+                nvol_store32((o2 + ((size_t)16u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o2 + ((size_t)20u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o2 + ((size_t)24u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o2 + ((size_t)28u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                if (cnt2 > ((size_t)8u)) {
+                    nvol_store32((o2 + ((size_t)32u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o2 + ((size_t)36u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o2 + ((size_t)40u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o2 + ((size_t)44u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    if (cnt2 > ((size_t)12u)) {
+                        nvol_store32((o2 + ((size_t)48u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o2 + ((size_t)52u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o2 + ((size_t)56u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o2 + ((size_t)60u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        if (cnt2 > ((size_t)16u)) {
+                            nvol_store32((o2 + ((size_t)64u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o2 + ((size_t)68u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o2 + ((size_t)72u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o2 + ((size_t)76u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            if (cnt2 > ((size_t)20u)) {
+                                nvol_store32((o2 + ((size_t)80u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o2 + ((size_t)84u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o2 + ((size_t)88u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                nvol_store32((o2 + ((size_t)92u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                if (cnt2 > ((size_t)24u)) {
+                                    size_t i2 = ((size_t)24u);
+                                    while (i2 < cnt2) {
+                                        nvol_store32((o2 + (i2 << ((size_t)2u))), ((uint32_t)((pbase + ((size_t)nvol_ctz64(prev))))));
+                                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                        i2 = (i2 + ((size_t)1u));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            n = (n + cnt2);
+        }
+        prev = sbits2;
+        pbase = base;
+    }
+    if (prev != UINT64_C(0)) {
+        const size_t cnt3 = ((size_t)nvol_popcnt64(prev));
+        uint8_t *const o3 = (out + (n << ((size_t)2u)));
+        nvol_store32(o3, ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+        nvol_store32((o3 + ((size_t)4u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+        nvol_store32((o3 + ((size_t)8u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+        nvol_store32((o3 + ((size_t)12u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+        if (cnt3 > ((size_t)4u)) {
+            nvol_store32((o3 + ((size_t)16u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o3 + ((size_t)20u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o3 + ((size_t)24u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            nvol_store32((o3 + ((size_t)28u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+            if (cnt3 > ((size_t)8u)) {
+                nvol_store32((o3 + ((size_t)32u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o3 + ((size_t)36u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o3 + ((size_t)40u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                nvol_store32((o3 + ((size_t)44u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                if (cnt3 > ((size_t)12u)) {
+                    nvol_store32((o3 + ((size_t)48u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o3 + ((size_t)52u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o3 + ((size_t)56u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    nvol_store32((o3 + ((size_t)60u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                    if (cnt3 > ((size_t)16u)) {
+                        nvol_store32((o3 + ((size_t)64u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o3 + ((size_t)68u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o3 + ((size_t)72u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        nvol_store32((o3 + ((size_t)76u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                        prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                        if (cnt3 > ((size_t)20u)) {
+                            nvol_store32((o3 + ((size_t)80u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o3 + ((size_t)84u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o3 + ((size_t)88u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            nvol_store32((o3 + ((size_t)92u)), ((uint32_t)((pbase + ((size_t)nvol_ctz64_lax(prev))))));
+                            prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                            if (cnt3 > ((size_t)24u)) {
+                                size_t i3 = ((size_t)24u);
+                                while (i3 < cnt3) {
+                                    nvol_store32((o3 + (i3 << ((size_t)2u))), ((uint32_t)((pbase + ((size_t)nvol_ctz64(prev))))));
+                                    prev = (prev & ((uint64_t)(prev - UINT64_C(1))));
+                                    i3 = (i3 + ((size_t)1u));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        n = (n + cnt3);
+    }
+    nvol_store64(state, nie);
+    nvol_store64((state + ((size_t)8u)), pis);
+    nvol_store64((state + ((size_t)16u)), psc);
+    nvol_store64((state + ((size_t)24u)), err);
+    nvol_store64((state + ((size_t)32u)), (uerr | ((uint64_t)((!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(verr, verr)), 0) == 0))))));
+    nvol_store64((state + ((size_t)40u)), ((uint64_t)((!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(vinc, vinc)), 0) == 0)))));
+    vst1q_u8((state + ((size_t)64u)), uprev);
+    return n;
+}
+
+/* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
+NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out) { return nvol_json_index_neon(state, blocks, nblocks, idx, out); }
+
+/* UTF-8 validation, neon */
+NVOL_INLINE size_t nvol_utf8_valid_neon(const uint8_t *p, size_t len_) {
+    const uint8_t *const end = (p + len_);
+    const uint8_t *cur = p;
+    const uint8x16_t t1h = vcombine_u8(vcreate_u8((uint64_t)(2u) | (uint64_t)(2u) << 8 | (uint64_t)(2u) << 16 | (uint64_t)(2u) << 24 | (uint64_t)(2u) << 32 | (uint64_t)(2u) << 40 | (uint64_t)(2u) << 48 | (uint64_t)(2u) << 56), vcreate_u8((uint64_t)(128u) | (uint64_t)(128u) << 8 | (uint64_t)(128u) << 16 | (uint64_t)(128u) << 24 | (uint64_t)(33u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(21u) << 48 | (uint64_t)(73u) << 56));
+    const uint8x16_t t1l = vcombine_u8(vcreate_u8((uint64_t)(231u) | (uint64_t)(163u) << 8 | (uint64_t)(131u) << 16 | (uint64_t)(131u) << 24 | (uint64_t)(139u) << 32 | (uint64_t)(203u) << 40 | (uint64_t)(203u) << 48 | (uint64_t)(203u) << 56), vcreate_u8((uint64_t)(203u) | (uint64_t)(203u) << 8 | (uint64_t)(203u) << 16 | (uint64_t)(203u) << 24 | (uint64_t)(203u) << 32 | (uint64_t)(219u) << 40 | (uint64_t)(203u) << 48 | (uint64_t)(203u) << 56));
+    const uint8x16_t t2h = vcombine_u8(vcreate_u8((uint64_t)(1u) | (uint64_t)(1u) << 8 | (uint64_t)(1u) << 16 | (uint64_t)(1u) << 24 | (uint64_t)(1u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(1u) << 48 | (uint64_t)(1u) << 56), vcreate_u8((uint64_t)(230u) | (uint64_t)(174u) << 8 | (uint64_t)(186u) << 16 | (uint64_t)(186u) << 24 | (uint64_t)(1u) << 32 | (uint64_t)(1u) << 40 | (uint64_t)(1u) << 48 | (uint64_t)(1u) << 56));
+    const uint8x16_t k0f = vdupq_n_u8((uint8_t)(15u));
+    const uint8x16_t k60 = vdupq_n_u8((uint8_t)(96u));
+    const uint8x16_t k70 = vdupq_n_u8((uint8_t)(112u));
+    const uint8x16_t k80 = vdupq_n_u8((uint8_t)(128u));
+    const uint8x16_t kmax = vcombine_u8(vcreate_u8(UINT64_C(0xFFFFFFFFFFFFFFFF)), vcreate_u8(UINT64_C(0xFFFFFFFFFF) | (uint64_t)(239u) << 40 | (uint64_t)(223u) << 48 | (uint64_t)(191u) << 56));
+    const uint8_t *const end64 = (p + ((len_ >> ((size_t)6u)) << ((size_t)6u)));
+    uint8x16_t prev = vdupq_n_u8(0);
+    uint8x16_t err = vdupq_n_u8(0);
+    uint8x16_t inc = vdupq_n_u8(0);
+    while (cur < end64) {
+        const uint8x16_t in_ = vld1q_u8(cur);
+        const uint8x16_t in_1 = vld1q_u8((cur + ((size_t)16u)));
+        const uint8x16_t in_2 = vld1q_u8((cur + ((size_t)32u)));
+        const uint8x16_t in_3 = vld1q_u8((cur + ((size_t)48u)));
+        if ((vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_, in_1), vorrq_u8(in_2, in_3))), 7))), 4)), 0) & UINT64_C(0x8888888888888888)) == UINT64_C(0)) {
+            err = vorrq_u8(err, inc);
+        } else {
+            const uint8x16_t prev1 = vextq_u8(prev, in_, 15);
+            const uint8x16_t sc = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev1, 4)), vqtbl1q_u8(t1l, vandq_u8(prev1, k0f))), vqtbl1q_u8(t2h, vshrq_n_u8(in_, 4)));
+            err = vorrq_u8(err, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(prev, in_, 14), k60), vqsubq_u8(vextq_u8(prev, in_, 13), k70)), k80), sc));
+            const uint8x16_t prev11 = vextq_u8(in_, in_1, 15);
+            const uint8x16_t sc1 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev11, 4)), vqtbl1q_u8(t1l, vandq_u8(prev11, k0f))), vqtbl1q_u8(t2h, vshrq_n_u8(in_1, 4)));
+            err = vorrq_u8(err, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_, in_1, 14), k60), vqsubq_u8(vextq_u8(in_, in_1, 13), k70)), k80), sc1));
+            const uint8x16_t prev12 = vextq_u8(in_1, in_2, 15);
+            const uint8x16_t sc2 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev12, 4)), vqtbl1q_u8(t1l, vandq_u8(prev12, k0f))), vqtbl1q_u8(t2h, vshrq_n_u8(in_2, 4)));
+            err = vorrq_u8(err, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_1, in_2, 14), k60), vqsubq_u8(vextq_u8(in_1, in_2, 13), k70)), k80), sc2));
+            const uint8x16_t prev13 = vextq_u8(in_2, in_3, 15);
+            const uint8x16_t sc3 = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8(prev13, 4)), vqtbl1q_u8(t1l, vandq_u8(prev13, k0f))), vqtbl1q_u8(t2h, vshrq_n_u8(in_3, 4)));
+            err = vorrq_u8(err, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8(in_2, in_3, 14), k60), vqsubq_u8(vextq_u8(in_2, in_3, 13), k70)), k80), sc3));
+            inc = vqsubq_u8(in_3, kmax);
+        }
+        prev = in_3;
+        cur = (cur + ((size_t)64u));
+    }
+    if (!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(err, err)), 0) == 0)) {
+        return ((size_t)0u);
+    }
+    if (cur > p) {
+        if (((*((cur - ((size_t)1u)))) & 192u) == 128u) {
+            cur = (cur - ((size_t)1u));
+            if (((*((cur - ((size_t)1u)))) & 192u) == 128u) {
+                cur = (cur - ((size_t)1u));
+                if (((*((cur - ((size_t)1u)))) & 192u) == 128u) {
+                    cur = (cur - ((size_t)1u));
+                }
+            }
+        }
+        if ((*((cur - ((size_t)1u)))) > 191u) {
+            cur = (cur - ((size_t)1u));
+        }
+    }
+    while (cur < end) {
+        while ((((size_t)(end - cur)) >= ((size_t)8u)) && ((nvol_load64(cur) & UINT64_C(9259542123273814144)) == UINT64_C(0))) {
+            cur = (cur + ((size_t)8u));
+        }
+        if (cur < end) {
+            const uint8_t c = (*(cur));
+            if (c < 128u) {
+                cur = (cur + ((size_t)1u));
+            } else {
+                if ((c < 194u) || (c > 244u)) {
+                    return ((size_t)0u);
+                }
+                size_t n = ((size_t)2u);
+                uint8_t lo = 128u;
+                uint8_t hi = 191u;
+                if (c > 223u) {
+                    n = ((size_t)3u);
+                    if (c == 224u) {
+                        lo = 160u;
+                    }
+                    if (c == 237u) {
+                        hi = 159u;
+                    }
+                    if (c > 239u) {
+                        n = ((size_t)4u);
+                        if (c == 240u) {
+                            lo = 144u;
+                        }
+                        if (c == 244u) {
+                            hi = 143u;
+                        }
+                    }
+                }
+                if (((size_t)(end - cur)) < n) {
+                    return ((size_t)0u);
+                }
+                const uint8_t c1 = (*((cur + ((size_t)1u))));
+                if ((c1 < lo) || (c1 > hi)) {
+                    return ((size_t)0u);
+                }
+                if (n > ((size_t)2u)) {
+                    if (((*((cur + ((size_t)2u)))) & 192u) != 128u) {
+                        return ((size_t)0u);
+                    }
+                    if (n > ((size_t)3u)) {
+                        if (((*((cur + ((size_t)3u)))) & 192u) != 128u) {
+                            return ((size_t)0u);
+                        }
+                    }
+                }
+                cur = (cur + n);
+            }
+        }
+    }
+    return ((size_t)1u);
+}
+
+/* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */
+NVOL_API size_t nvol_utf8_valid(const uint8_t *p, size_t len_) { return nvol_utf8_valid_neon(p, len_); }
+
+/* 1 when p[0..8) are eight ASCII digits '0'..'9', else 0; reads exactly 8 bytes */
+NVOL_API uint32_t nvol_is_eight_digits(const uint8_t *p) {
+    const uint64_t v = nvol_load64(p);
+    return ((uint32_t)((((v & UINT64_C(17361641481138401520)) | ((((uint64_t)(v + UINT64_C(434041037028460038))) & UINT64_C(17361641481138401520)) >> UINT64_C(4))) == UINT64_C(3689348814741910323))));
+}
+
+/* the decimal value of p[0..8), which must be eight ASCII digits (nvol_is_eight_digits); reads exactly 8 bytes */
+NVOL_INLINE uint32_t nvol_parse_eight_digits_scalar(const uint8_t *p) {
+    uint64_t v = nvol_load64(p);
+    v = (((uint64_t)((v & UINT64_C(1085102592571150095)) * UINT64_C(2561))) >> UINT64_C(8));
+    v = (((uint64_t)((v & UINT64_C(71777214294589695)) * UINT64_C(6553601))) >> UINT64_C(16));
+    return ((uint32_t)((((uint64_t)((v & UINT64_C(281470681808895)) * UINT64_C(42949672960001))) >> UINT64_C(32))));
+}
+
+/* the decimal value of p[0..8), which must be eight ASCII digits (nvol_is_eight_digits); reads exactly 8 bytes */
+NVOL_API uint32_t nvol_parse_eight_digits(const uint8_t *p) { return nvol_parse_eight_digits_scalar(p); }
+
+/* copies src[0..32) to dst[0..32) and returns the mask of '\\' (bits 0-31) and of '"' (bits 32-63), bit i for byte i; reads and writes exactly 32 bytes */
+NVOL_INLINE uint64_t nvol_json_copy_and_find_neon(const uint8_t *src, uint8_t *dst) {
+    const uint8x16_t bs = vdupq_n_u8((uint8_t)(92u));
+    const uint8x16_t q = vdupq_n_u8((uint8_t)(34u));
+    const uint8x16_t v0 = vld1q_u8(src);
+    const uint8x16_t v1 = vld1q_u8((src + ((size_t)16u)));
+    vst1q_u8(dst, v0);
+    vst1q_u8((dst + ((size_t)16u)), v1);
+    return vgetq_lane_u64(vreinterpretq_u64_u8(vpaddq_u8(vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(v0, bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(v1, bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(v0, q), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(v1, q), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))), vpaddq_u8(vpaddq_u8(vandq_u8(vceqq_u8(v0, bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(v1, bs), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201))))), vpaddq_u8(vandq_u8(vceqq_u8(v0, q), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))), vandq_u8(vceqq_u8(v1, q), vreinterpretq_u8_u64(vdupq_n_u64(UINT64_C(0x8040201008040201)))))))), 0);
+}
+
+/* copies src[0..32) to dst[0..32) and returns the mask of '\\' (bits 0-31) and of '"' (bits 32-63), bit i for byte i; reads and writes exactly 32 bytes */
+NVOL_API uint64_t nvol_json_copy_and_find(const uint8_t *src, uint8_t *dst) { return nvol_json_copy_and_find_neon(src, dst); }
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */

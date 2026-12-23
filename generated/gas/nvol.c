@@ -10,10 +10,14 @@
 #  define NVOL_INLINE static __forceinline
 #  define NVOL_FORCE_INLINE __forceinline   /* for callers: the attribute alone */
 #  define NVOL_UNUSED
+#  define NVOL_LIKELY(x) (x)
+#  define NVOL_UNLIKELY(x) (x)
 #  define NVOL_MEMCPY memcpy
 static __forceinline uint32_t nvol_ctz32(uint32_t x) { unsigned long i; _BitScanForward(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScanReverse(&i, x); return 31u - (uint32_t)i; }
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
+static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
+static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
     x = x - ((x >> 1) & 0x55555555u); x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
@@ -32,12 +36,38 @@ static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v =
 /* the memory helpers below: with the kernels in assembly (asm_kernels) nothing may call
    them, and clang warns about an unused static inline function of a .c */
 #  define NVOL_UNUSED __attribute__((unused))
+#  define NVOL_LIKELY(x) __builtin_expect(!!(x), 1)
+#  define NVOL_UNLIKELY(x) __builtin_expect(!!(x), 0)
 /* the builtin, not memcpy: fortify headers (musl, glibc _FORTIFY_SOURCE) wrap memcpy in an
    inline function with overlap checks that stay in the hot loop of every load64/store64 */
 #  define NVOL_MEMCPY __builtin_memcpy
 #  define nvol_ctz32(x) ((uint32_t)__builtin_ctz(x))
 #  define nvol_clz32(x) ((uint32_t)__builtin_clz(x))
 #  define nvol_ctz64(x) ((uint32_t)__builtin_ctzll(x))
+/* 64 at 0, no UB. Where the target has BMI1 the kernels call _tzcnt_u64 (FEATURE_LOWER);
+   without it, x86 gets bsf and cmovz, as NVOL's assembly: GCC 16 makes `x ? ctz : 64` a
+   branch per call (15 jumps in the 8 slots of the json indexer), and the bare builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_tzcnt64(uint64_t x) {
+#  if defined(__x86_64__) && !defined(__BMI__)
+    uint64_t r;
+    __asm__("bsf %1, %0\n\tcmovz %2, %0" : "=&r"(r) : "rm"(x), "r"((uint64_t)64) : "cc");
+    return (uint32_t)r;
+#  else
+    return x ? (uint32_t)__builtin_ctzll(x) : 64u;
+#  endif
+}
+/* any value in 0..64 at 0 (ctz64_lax): rep bsf, the instruction GCC emits for simdjson's
+   trailing_zeroes without BMI1 (tzcnt where the CPU has BMI1, bsf before), without the cmovz of
+   nvol_tzcnt64; in asm because the builtin is UB at 0 */
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) {
+#  if defined(__x86_64__)
+    uint64_t r;
+    __asm__("rep bsf %1, %0" : "=r"(r) : "rm"(x) : "cc");
+    return (uint32_t)r;
+#  else
+    return nvol_tzcnt64(x);
+#  endif
+}
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
@@ -72,9 +102,11 @@ typedef struct nvol_visitor { int (*fn)(void *ctx, const uint8_t *chunk, uint64_
 #include <immintrin.h>
 #if defined(_MSC_VER) && !defined(__clang__)
 #  define NVOL_TARGET_AVX2
+#  define NVOL_TARGET_AVX2_BMI1
 #  define NVOL_TARGET_SSSE3
 #  define NVOL_TARGET_SSE4_2
 #  define NVOL_TARGET_AES
+#  define NVOL_TARGET_SSE4_2_PCLMUL
 static int nvol_cpu_avx2_detect(void) {
     int r[4]; __cpuid(r, 1);
     if (!((r[2] >> 27) & 1) || !((r[2] >> 28) & 1)) return 0;   /* OSXSAVE, AVX */
@@ -84,19 +116,23 @@ static int nvol_cpu_avx2_detect(void) {
 static int nvol_cpu_ssse3_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 9) & 1; }
 static int nvol_cpu_sse42_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & 1; }
 static int nvol_cpu_aes_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] & 0x02000202) == 0x02000202; }   /* AES-NI, PCLMULQDQ, SSSE3 */
-static int nvol_cpu_avx2_pclmul_detect(void) {
+static int nvol_cpu_sse42_pclmul_detect(void) { int r[4]; __cpuid(r, 1); return (r[2] >> 20) & (r[2] >> 1) & 1; }
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
     int r[4]; __cpuid(r, 1);
-    return ((r[2] >> 1) & 1) && nvol_cpu_avx2_detect();          /* PCLMULQDQ */
+    if (!((r[2] >> 1) & 1) || !nvol_cpu_avx2_detect()) return 0;  /* PCLMULQDQ */
+    __cpuidex(r, 7, 0); return (r[1] >> 3) & 1;                   /* BMI1 */
 }
 #else
 /* every CPU with AVX2 or SSE4.2 has POPCNT (the dispatch does not check it, nor does the asm):
    without the feature, the bit count in those kernels stays a software count. Every AVX2 CPU
-   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul, which checks
+   also has PCLMULQDQ; the kernels that use it dispatch on nvol_cpu_avx2_pclmul_bmi1, which checks
    both (a hypervisor can hide one) */
 #  define NVOL_TARGET_AVX2 __attribute__((target("avx2,popcnt,pclmul")))
+#  define NVOL_TARGET_AVX2_BMI1 __attribute__((target("avx2,popcnt,pclmul,bmi")))
 #  define NVOL_TARGET_SSSE3 __attribute__((target("ssse3")))
 #  define NVOL_TARGET_SSE4_2 __attribute__((target("sse4.2,popcnt")))
 #  define NVOL_TARGET_AES __attribute__((target("aes,pclmul,ssse3")))
+#  define NVOL_TARGET_SSE4_2_PCLMUL __attribute__((target("sse4.2,popcnt,pclmul")))
 static int nvol_cpu_avx2_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("avx2"); }
 static int nvol_cpu_ssse3_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("ssse3"); }
 static int nvol_cpu_sse42_detect(void) { __builtin_cpu_init(); return __builtin_cpu_supports("sse4.2"); }
@@ -104,8 +140,13 @@ static int nvol_cpu_aes_detect(void) {   /* 0 or 1: nvol_aes_available returns i
     __builtin_cpu_init();
     return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
 }
-static int nvol_cpu_avx2_pclmul_detect(void) {
-    __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
+static int nvol_cpu_sse42_pclmul_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("sse4.2") && __builtin_cpu_supports("pclmul");
+}
+static int nvol_cpu_avx2_pclmul_bmi1_detect(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("bmi");
 }
 #endif
 /* vrotl32_16 and vrotl32_8 on SSSE3 and AVX2 (nvol/lanes.py), under Clang: an asm pshufb with
@@ -145,6 +186,13 @@ int nvol_cpu_sse42(void) {
     if (v < 0) { v = nvol_cpu_sse42_detect(); nvol_cpu_sse42_cache = v; }
     return v;
 }
+static int nvol_cpu_sse42_pclmul_cache = -1;
+int nvol_cpu_sse42_pclmul(void);
+int nvol_cpu_sse42_pclmul(void) {
+    int v = nvol_cpu_sse42_pclmul_cache;
+    if (v < 0) { v = nvol_cpu_sse42_pclmul_detect(); nvol_cpu_sse42_pclmul_cache = v; }
+    return v;
+}
 static int nvol_cpu_avx2_cache = -1;
 int nvol_cpu_avx2(void);
 int nvol_cpu_avx2(void) {
@@ -159,11 +207,11 @@ int nvol_cpu_aes(void) {
     if (v < 0) { v = nvol_cpu_aes_detect(); nvol_cpu_aes_cache = v; }
     return v;
 }
-static int nvol_cpu_avx2_pclmul_cache = -1;
-int nvol_cpu_avx2_pclmul(void);
-int nvol_cpu_avx2_pclmul(void) {
-    int v = nvol_cpu_avx2_pclmul_cache;
-    if (v < 0) { v = nvol_cpu_avx2_pclmul_detect(); nvol_cpu_avx2_pclmul_cache = v; }
+static int nvol_cpu_avx2_pclmul_bmi1_cache = -1;
+int nvol_cpu_avx2_pclmul_bmi1(void);
+int nvol_cpu_avx2_pclmul_bmi1(void) {
+    int v = nvol_cpu_avx2_pclmul_bmi1_cache;
+    if (v < 0) { v = nvol_cpu_avx2_pclmul_bmi1_detect(); nvol_cpu_avx2_pclmul_bmi1_cache = v; }
     return v;
 }
 /* pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap */
@@ -314,13 +362,26 @@ size_t nvol_fft_complex_batch_q15_resolve(uint8_t *data, size_t m, size_t count,
 typedef size_t (*nvol_conv13_q15_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
 extern nvol_conv13_q15_fn_t nvol_conv13_q15_ptr;
 size_t nvol_conv13_q15_resolve(uint8_t *out, const uint8_t *src, const uint8_t *taps, size_t w, size_t h);
+typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
+extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
+size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
+typedef size_t (*nvol_utf8_valid_fn_t)(const uint8_t *p, size_t len_);
+extern nvol_utf8_valid_fn_t nvol_utf8_valid_ptr;
+size_t nvol_utf8_valid_resolve(const uint8_t *p, size_t len_);
+typedef uint32_t (*nvol_parse_eight_digits_fn_t)(const uint8_t *p);
+extern nvol_parse_eight_digits_fn_t nvol_parse_eight_digits_ptr;
+uint32_t nvol_parse_eight_digits_resolve(const uint8_t *p);
+typedef uint64_t (*nvol_json_copy_and_find_fn_t)(const uint8_t *src, uint8_t *dst);
+extern nvol_json_copy_and_find_fn_t nvol_json_copy_and_find_ptr;
+uint64_t nvol_json_copy_and_find_resolve(const uint8_t *src, uint8_t *dst);
 
 #ifdef NVOL_TESTING
 /* test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = force SSE2 alone (no SSSE3, no AES-NI); on aarch64 3 = no AES and PMULL, anything else = autodetect */
 NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cpu_avx2_cache = v < 0 ? -1 : v == 1;
-    nvol_cpu_avx2_pclmul_cache = v < 0 ? -1 : v == 1;
+    nvol_cpu_avx2_pclmul_bmi1_cache = v < 0 ? -1 : v == 1;
     nvol_cpu_sse42_cache = v < 0 ? -1 : v == 1 || v == 2;
+    nvol_cpu_sse42_pclmul_cache = v < 0 ? -1 : v == 1 || v == 2;
     nvol_cpu_ssse3_cache = v == 3 ? 0 : -1;
     nvol_cpu_aes_cache = v == 3 ? 0 : -1;
     nvol_memchr_raw_ptr = nvol_memchr_raw_resolve;
@@ -359,6 +420,10 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_conv13_f32_ptr = nvol_conv13_f32_resolve;
     nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve;
     nvol_conv13_q15_ptr = nvol_conv13_q15_resolve;
+    nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
+    nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
+    nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
+    nvol_json_copy_and_find_ptr = nvol_json_copy_and_find_resolve;
 }
 #endif
 #elif defined(__aarch64__) || defined(_M_ARM64)

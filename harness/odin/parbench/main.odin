@@ -4,7 +4,8 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15 (bench.c's sizes)
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; json utf8 digits copy_and_find (as in
+//     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
 package parbench
@@ -19,6 +20,11 @@ buf: [(1 << 20) + 64]u8
 spaces: [(1 << 20) + 64]u8
 cls, ws: [nvol.BYTESET_CLASS_BYTES]u8
 pair: [nvol.BYTESET_PAIR_BYTES]u8
+// simdjson's operations (bench.c's REC, the same digits)
+REC :: "{\"id\":12345678,\"name\":\"caf\xc3\xa9 \\\"q\\\"\",\"tags\":[\"a\",\"b\"],\"v\":[1.5,2.25,-3e8]}\n"
+jbuf, dbuf: [(1 << 20) + 64]u8
+jout: [4 * ((1 << 20) + 64)]u8
+jstate: [nvol.JSON_STATE_BYTES]u8
 
 // the transforms: bench.c's zeros and bit reversal
 work_in, work_out: [1 << 16]u64
@@ -35,6 +41,9 @@ main :: proc() {
 	nvol.nvol_test_set_avx2(path)
 	for i in 0..<len(buf) { buf[i] = u8('a' + i % 8) }    // a..h
 	for i in 0..<len(spaces) { spaces[i] = ' ' }
+	rec := REC
+	for i in 0..<len(jbuf) { jbuf[i] = rec[i % len(rec)] }
+	for i in 0..<len(dbuf) { dbuf[i] = u8('0' + (i * 7 + i / 8) % 10) }
 	nvol.nvol_byteset_init(raw_data(string("xyz0")), 4, &cls[0])
 	nvol.nvol_byteset_init(raw_data(string(" \t\n\r")), 4, &ws[0])
 	nvol.nvol_byteset_pair_init(raw_data(string("xy")), 2, raw_data(string("q")), 1, 0, 1, &pair[0])
@@ -75,6 +84,16 @@ main :: proc() {
 	case "fft_q15":         for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch_q15(wi, uint(size), 16, rp, wo, 0)) }
 	case "conv13":          for _ in 0..<n { sink += int(nvol.nvol_conv13_f32(wo, wi, tp, uint(size), uint(size))) }
 	case "conv13_q15":      for _ in 0..<n { sink += int(nvol.nvol_conv13_q15(wo, wi, tp, uint(size), uint(size))) }
+	case "json":
+		for _ in 0..<n {
+			jstate = {}
+			sink += int(nvol.nvol_json_index_raw(&jstate[0], &jbuf[0], uint(size / 64), 0, &jout[0]))
+		}
+	case "utf8":            for _ in 0..<n { sink += int(nvol.nvol_utf8_valid(&jbuf[0], uint(size))) }
+	case "digits":
+		for _ in 0..<n { for j in 0..<size / 8 { sink += int(nvol.nvol_parse_eight_digits(&dbuf[8 * j])) } }
+	case "copy_and_find":
+		for _ in 0..<n { for j in 0..<size / 32 { sink += int(nvol.nvol_json_copy_and_find(&jbuf[32 * j], &jout[32 * j])) } }
 	case:                   os.exit(2)
 	}
 	// the result is used, so no call is dropped

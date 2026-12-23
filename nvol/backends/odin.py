@@ -59,6 +59,8 @@ def _vec_common(n):
     u16, u64, i8 = f"U16x{n // 2}", f"U64x{n // 8}", f"I8x{n}"
     return {
         "splat": f"{t}({{0}})",
+        "vtable16": t + "{{" + ", ".join(f"{{{i % 16}}}" for i in range(n)) + "}}",
+        "vtail3": t + "{{" + "255, " * (n - 3) + "{0}, {1}, {2}}}",
         "vzero": f"{t}(0)",
         "load_a": f"(^{t})({{0}})^",
         "load_u": f"intrinsics.unaligned_load((^{t})({{0}}))",
@@ -92,6 +94,9 @@ X86_16 = {
     "any_nonzero": "(nvol_pmovmskb128({0}) != 0)",          # memchr: movemask != 0
     "sad0": "transmute(V16)nvol_psadbw128({0}, V16(0))",
     "vshuffle": "nvol_pshufb128({0}, {1})",
+    "load8v": "transmute(V16)U64x2{{intrinsics.unaligned_load((^u64)({0})), 0}}",
+    "vmaddubs": "nvol_pmaddubsw128({0}, {1})",
+    "lane32_0": "intrinsics.simd_extract(transmute(U32x4){0}, 0)",
 }
 X86_32 = {
     **_vec_common(32),
@@ -121,7 +126,10 @@ NEON_16 = {
     "bmask64x4": "intrinsics.simd_extract(transmute(U64x2)nvol_addp(nvol_addp(nvol_addp(intrinsics.simd_bit_and({0}, transmute(V16)U64x2(0x8040201008040201)), intrinsics.simd_bit_and({1}, transmute(V16)U64x2(0x8040201008040201))), nvol_addp(intrinsics.simd_bit_and({2}, transmute(V16)U64x2(0x8040201008040201)), intrinsics.simd_bit_and({3}, transmute(V16)U64x2(0x8040201008040201)))), nvol_addp(nvol_addp(intrinsics.simd_bit_and({0}, transmute(V16)U64x2(0x8040201008040201)), intrinsics.simd_bit_and({1}, transmute(V16)U64x2(0x8040201008040201))), nvol_addp(intrinsics.simd_bit_and({2}, transmute(V16)U64x2(0x8040201008040201)), intrinsics.simd_bit_and({3}, transmute(V16)U64x2(0x8040201008040201))))), 0)",
     "vshuffle": "nvol_tbl1({0}, {1})",
 }
-X86_16_SSE42 = {**X86_16, "skip_set16": "u32(nvol_pcmpistri128({0}, {1}, 0x10))"}
+X86_16_SSE42 = {**X86_16, "skip_set16": "u32(nvol_pcmpistri128({0}, {1}, 0x10))",
+                "vpackus32": "nvol_packusdw128({0}, {1})",
+                # functions with the pclmul feature only (prefix_xor picks it by the feature)
+                "prefix_xor64": "intrinsics.simd_extract(nvol_pclmulqdq(U64x2{{{0}, 0}}, U64x2(~u64(0)), 0), 0)"}
 # phase C's lane primitives (nvol/lanes.py)
 X86_16.update(_lanes.odin_lowerings(16, False))
 X86_16_SSE42.update(_lanes.odin_lowerings(16, False))
@@ -148,16 +156,19 @@ SCALAR = {
     "last_offset": "uint(31 - intrinsics.count_leading_zeros({0}))",
     "popcnt": "uint(intrinsics.count_ones({0}))",
     "first_offset64": "uint(intrinsics.count_trailing_zeros({0}))",
+    "tzcnt64": "uint(intrinsics.count_trailing_zeros({0}))",
+    "ctz64_lax": "uint(intrinsics.count_trailing_zeros({0}))",
     "last_offset64": "uint(63 - intrinsics.count_leading_zeros({0}))",
     "popcnt64": "uint(intrinsics.count_ones({0}))",
     "load16u": "u32(intrinsics.unaligned_load((^u16)({0})))",
     "load32u": "intrinsics.unaligned_load((^u32)({0}))",
     "load64": "intrinsics.unaligned_load((^u64)({0}))",
     "cpu_avx2": "nvol_cpu_avx2()",
-    "cpu_avx2_pclmul": "nvol_cpu_avx2_pclmul()",
+    "cpu_avx2_pclmul_bmi1": "nvol_cpu_avx2_pclmul_bmi1()",
     "cpu_ssse3": "nvol_cpu_ssse3()",
     "cpu_sse42": "nvol_cpu_sse42()",
     "cpu_aes": "nvol_cpu_aes()",
+    "cpu_sse42_pclmul": "nvol_cpu_sse42_pclmul()",
 }
 SCALAR.update(_lanes.odin_scalar())
 
@@ -177,18 +188,26 @@ FOREIGN = {
 		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
+		@(link_name = "llvm.x86.ssse3.pmadd.ub.sw.128") nvol_pmaddubsw128_raw :: proc(a: V16, b: I8x16) -> I16x8 ---
+		@(link_name = "llvm.x86.sse41.packusdw")    nvol_packusdw128_raw :: proc(a, b: I32x4) -> U16x8 ---
 @AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private, enable_target_feature = "sse4.2") nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
 	@(private, enable_target_feature = "pclmul") nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
+	@(private, enable_target_feature = "ssse3") nvol_pmaddubsw128 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_pmaddubsw128_raw(a, transmute(I8x16)b)
+	}
+	@(private, enable_target_feature = "sse4.2") nvol_packusdw128 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
+		return transmute(V16)nvol_packusdw128_raw(transmute(I32x4)a, transmute(I32x4)b)
+	}
 @AES_WRAPPERS@
 	@(private) nvol_test_avx2_override := -1
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
 	// the package is a library called from another language (it read no AVX2 there)
-	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI
+	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI, 5 BMI1
 	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
 		v := nvol_cpu_bits
 		if v >= 0 { return v }
@@ -202,6 +221,7 @@ FOREIGN = {
 			xcr0, _ := intrinsics.x86_xgetbv(0)
 			_, b7, _, _ := intrinsics.x86_cpuid(7, 0)
 			if xcr0 & 6 == 6 && b7 & (1 << 5) != 0 { v |= 4 }     // XMM|YMM state, AVX2
+			if b7 & (1 << 3) != 0 { v |= 32 }                     // BMI1 (asked with AVX2 only)
 		}
 		nvol_cpu_bits = v
 		return v
@@ -210,9 +230,9 @@ FOREIGN = {
 		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
 		return nvol_cpu_detect() & 4 != 0
 	}
-	@(private) nvol_cpu_avx2_pclmul :: proc "contextless" () -> bool {
+	@(private) nvol_cpu_avx2_pclmul_bmi1 :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
-		return nvol_cpu_detect() & 12 == 12
+		return nvol_cpu_detect() & 44 == 44                     // AVX2, PCLMULQDQ, BMI1
 	}
 	@(private) nvol_cpu_sse42 :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 || nvol_test_avx2_override == 2 }
@@ -225,6 +245,10 @@ FOREIGN = {
 	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
 		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 25 == 25                     // AES-NI, PCLMULQDQ, SSSE3
+	}
+	@(private) nvol_cpu_sse42_pclmul :: proc "contextless" () -> bool {
+		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 || nvol_test_avx2_override == 2 }
+		return nvol_cpu_detect() & 10 == 10                     // SSE4.2, PCLMULQDQ
 	}
 
 	// AVX2 like its callers: at -o:none #force_inline is a real call, and before Odin PR #8547
@@ -385,7 +409,10 @@ class OdinPrinter(Printer):
                 self.depth += 1; self.block(s.body); self.depth -= 1
                 self.line("}")
             elif isinstance(s, ir.If):
-                self.line(f"if {self.e(s.cond)} {{")
+                c = self.e(s.cond)
+                if s.likely is not None:
+                    c = f"intrinsics.expect({c}, {'true' if s.likely else 'false'})"
+                self.line(f"if {c} {{")
                 self.depth += 1; self.block(s.then); self.depth -= 1
                 if s.els:
                     self.line("} else {")
@@ -415,6 +442,7 @@ class OdinPrinter(Printer):
         if f.ifunc:
             return self.ifunc(f)
         self.isa = self.isa_of(f)
+        self.features = f.features
         attrs = []
         if not f.public:
             attrs.append("private")
@@ -433,6 +461,7 @@ class OdinPrinter(Printer):
                 feat = "aes,pclmul,ssse3"
             elif feat == "neon_aes":
                 feat = "aes"
+            feat = ",".join([feat, *("bmi" if x == "bmi1" else x for x in f.features)])
             attrs.append(f'enable_target_feature="{feat}"')
         if f.doc:
             self.line(f"// {f.doc}")
@@ -566,6 +595,9 @@ def glue(mod) -> list:
     if "nvol_byteset_init" in api or any(f.name == "nvol_byteset_init" for f in mod.functions):
         from ..kernels.byteset import CONSTANTS
         L += [f"BYTESET_{n} :: {v}   // {doc}" for n, v, doc in CONSTANTS] + [""]
+    if any(f.name == "nvol_json_index_raw" for f in mod.functions):
+        from ..kernels.json import CONSTANTS as JSON_CONSTANTS
+        L += [f"JSON_{n} :: {v}   // {doc}" for n, v, doc in JSON_CONSTANTS] + [""]
     if any(k == "memmem" for k, _, _ in mod.api):
         L += [f"MEMMEM_STATE_WORDS :: {STATE_WORDS}",
               "// Substring finder (memchr::memmem::Finder). Borrows the needle.",

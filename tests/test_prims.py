@@ -23,22 +23,26 @@ from nvol.primitives import PRIMS
 
 VEC_TO_VEC = {
     "ssse3": ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshr4", "vshuffle", "shin1", "shin2", "shin3",
-              "vnib_hi"],
+              "vnib_hi", "vmaddubs"],
+    "sse42": ["vpackus32"],
     "avx2": ["cmpeq", "vor", "mask_or", "vand", "vxor", "vandnot", "vsub8", "vsubs8", "vmin8", "vshr4", "vshuffle", "shin1", "shin2", "shin3",
              "hshin1", "hshin2", "hshin3", "swap_halves", "unpacklo8", "unpackhi8", "sad0", "vadd64", "vnib_hi"],
 }
 VEC_TO_SCALAR = {
-    "ssse3": ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1"],
+    "ssse3": ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1", "lane32_0"],
     "avx2": ["is_zero", "any_nonzero", "movemask", "lane64_0", "lane64_1", "lane64_2", "lane64_3", "hsum64"],
 }
 VEC2_TO_SCALAR = {"sse42": ["skip_set16"]}
 BLOCK = {"ssse3": ["bmask64x4"], "avx2": ["bmask64x2"]}
 # u64 -> usize, inside an ISA function: the assembly picks popcnt by the ISA (SSE4.2 and AVX2
 # have it; below, a byte table), which the ISA-less fuzzer never reaches
-U64_TO_SCALAR = {"ssse3": ["popcnt64"], "avx2": ["popcnt64", "prefix_xor64"]}
-# u32 -> usize (audit A16: never tested on their own); first/last_offset need a nonzero input
+U64_TO_SCALAR = {"ssse3": ["popcnt64", "tzcnt64", "ctz64_lax"], "avx2": ["popcnt64", "prefix_xor64", "tzcnt64", "ctz64_lax"]}
+# u32 -> usize (audit A16: never tested on their own)
 U32_TO_SCALAR = {"ssse3": ["first_offset", "last_offset", "popcnt"], "avx2": ["first_offset", "last_offset", "popcnt"]}
-NONZERO = {"first_offset", "last_offset"}
+# primitives whose result at 0 is unspecified: tested on non-zero inputs only
+NONZERO = {"first_offset", "last_offset", "ctz64_lax"}
+# primitives whose all-zero input is a case of its own
+ZERO_CASE = {"is_zero", "tzcnt64"}
 # statements, not primitives: t_<isa>_store32 (a register and an immediate, at odd offsets)
 STORES = {"ssse3": ["store32"], "avx2": []}
 # IR helpers of nvol.isa, not primitives: t_<isa>_prefix_xor (the shift/xor steps without PCLMUL)
@@ -79,6 +83,11 @@ def _scalar_lane_names():
 LANES_U32, LANES_U64 = _scalar_lane_names()
 LANE_PRIMS = {n for v in LANES_VEC.values() for n in v} | {"vsplat32", "vconst32x4", "vconst32x8",
                                                           "mulhi64"} | set(LANES_U32) | set(LANES_U64)
+# constant vectors: t_<isa>_vtable16 (the bytes of TABLE16, which ignore src)
+CONSTS = {"ssse3": ["vtable16", "vtail3"], "avx2": ["vtable16", "vtail3"]}
+# loads of fewer bytes than a vector: t_<isa>_load8v (from src + 3, the other lanes 0)
+LOADS = {"ssse3": ["load8v"]}
+TABLE16 = (0x20, 0x00, 0x7F, 0x80, 0xFF, 0x11, 0x71, 0x02, 0x64, 0x09, 0x0A, 0x70, 0xC3, 0x0D, 0x01, 0xFE)
 
 
 def _fn_vec(isa, name):
@@ -270,6 +279,38 @@ def _make_functions(isa):
     return [_fn_make64x4() if n == "vmake64x4" else _fn_make64x2(isa) for n in MAKE[isa]]
 
 
+def _fn_vtail3(isa):
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_vtail3", ir.VOID, isa=isa, public=True)
+    b.param("src", ir.PTR)
+    out = b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vtail3", *[ir.lift(x, ir.U8) for x in (0xEF, 0xDF, 0xBF)]))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+def _fn_load(isa, name):
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_{name}", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim(name, src + 3))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
+def _fn_vtable16(isa):
+    V = ISAS[isa].bytes
+    b = ir.Builder(f"t_{isa}_vtable16", ir.VOID, isa=isa, public=True)
+    b.param("src", ir.PTR)
+    out = b.param("out", ir.MPTR)
+    r = b.let("r", ir.prim("vtable16", *[ir.lift(x, ir.U8) for x in TABLE16]))
+    for k in range(V // 8):
+        b.store64(out + 8 * k if k else out, ir.prim(f"lane64_{k}", r))
+    return b.build()
+
+
 def _fn_prefix_xor(isa):
     b = ir.Builder(f"t_{isa}_prefix_xor", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
@@ -324,9 +365,12 @@ def _module():
     for isa, names in U32_TO_SCALAR.items():
         mod.functions += [_fn_u32(isa, n) for n in names]
     mod.functions += [_fn_store32(isa) for isa, names in STORES.items() if names]
+    mod.functions += [_fn_load(isa, n) for isa, names in LOADS.items() for n in names]
     mod.functions += [_fn_prefix_xor(isa) for isa, names in HELPERS.items() if names]
+    mod.functions += [_fn_vtable16(isa) for isa, names in CONSTS.items() if names]
+    mod.functions += [_fn_vtail3(isa) for isa, names in CONSTS.items() if "vtail3" in names]
     mod.functions.append(_fn_half("load_half_bcast"))
-    mod.functions.append(_fn_cpu("cpu_avx2_pclmul"))
+    mod.functions.append(_fn_cpu("cpu_avx2_pclmul_bmi1"))
     mod.functions += _aes_functions("aes")
     for isa in ("sse2", "ssse3", "avx2"):
         mod.functions += _lane_functions(isa) + _make_functions(isa)
@@ -347,7 +391,8 @@ def neon_module():
     mod.functions += [_fn_vec("neon", n) for n in NEON_VEC]
     mod.functions += [_fn_scalar("neon", n) for n in NEON_SCALAR]
     mod.functions.append(_fn_block("neon", "bmask64x4"))
-    mod.functions.append(_fn_u64("neon", "popcnt64"))
+    mod.functions += [_fn_u64("neon", n) for n in ("popcnt64", "tzcnt64", "ctz64_lax")]
+    mod.functions += [_fn_vtable16("neon"), _fn_vtail3("neon")]
     mod.functions.append(_fn_store32("neon"))
     mod.functions.append(_fn_prefix_xor("neon"))
     mod.functions += _lane_functions("neon")
@@ -388,6 +433,7 @@ int prims_cpu_has(const char *isa) {
     if (!strcmp(isa, "pclmul")) return __builtin_cpu_supports("pclmul");
     if (!strcmp(isa, "aes"))                 /* AES-NI, PCLMULQDQ, SSSE3: nvol/isa.py AES */
         return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
+    if (!strcmp(isa, "bmi1")) return __builtin_cpu_supports("bmi");
     return 0;
 }
 """
@@ -520,16 +566,18 @@ def test_two_operand_lowerings(built, isa):
             assert bytes(out) == mem.region(0x9000), (isa, name, src.hex(), bytes(out).hex())
 
 
-@pytest.mark.parametrize("isa", ["neon"] if A64 else ["ssse3", "avx2"])
+@pytest.mark.parametrize("isa", ["neon"] if A64 else ["ssse3", "sse42", "avx2"])
 def test_lowerings_match_reference(built, isa):
     mod, lib = built
     _skip_unless(lib, isa)
     rng = random.Random(11)
     V = ISAS[isa].bytes
     if isa == "neon":
-        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "store32", "prefix_xor"] + NEON_U32
+        names = NEON_VEC + NEON_SCALAR + ["bmask64x4", "popcnt64", "tzcnt64", "ctz64_lax", "vtable16", "vtail3",
+                                          "store32", "prefix_xor"] + NEON_U32
     else:
-        names = VEC_TO_VEC[isa] + VEC_TO_SCALAR[isa] + BLOCK[isa] + U64_TO_SCALAR[isa] + U32_TO_SCALAR[isa] + STORES[isa] + HELPERS[isa] + (["load_half_bcast"] if isa == "avx2" else [])
+        names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)
+                 for n in d.get(isa, [])] + (["load_half_bcast"] if isa == "avx2" else [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)
@@ -538,7 +586,7 @@ def test_lowerings_match_reference(built, isa):
         for _ in range(300):
             n = 64 if name.startswith("bmask64") else 2 * V
             src = _masks(rng, n) if name in MASK_ONLY else _vectors(rng, n)
-            if name in ("is_zero",) and rng.random() < 0.3:
+            if name in ZERO_CASE and rng.random() < 0.3:
                 src = bytes(2 * V)
             if name in NONZERO:
                 src = bytes([src[0] | 1 << rng.randrange(8)]) + src[1:] if rng.random() < 0.5 else \
@@ -607,16 +655,17 @@ def test_make_lowerings(built):
             assert bytes(out) == mem.region(0x9000), (name, src.hex())
 
 
-def test_cpu_avx2_pclmul(built):
-    """The generated check agrees with the compiler's: AVX2 and PCLMULQDQ."""
+def test_cpu_avx2_pclmul_bmi1(built):
+    """The generated check agrees with the compiler's: AVX2, PCLMULQDQ and BMI1."""
     mod, lib = built
     _skip_unless(lib, "avx2")
-    cfn = lib.t_avx2_cpu_avx2_pclmul
+    cfn = lib.t_avx2_cpu_avx2_pclmul_bmi1
     cfn.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
     cfn.restype = None
     out = (ctypes.c_uint8 * 8)()
     cfn(bytes(8), ctypes.addressof(out))
-    assert out[0] == (bool(lib.prims_cpu_has(b"avx2")) and bool(lib.prims_cpu_has(b"pclmul")))
+    assert out[0] == (bool(lib.prims_cpu_has(b"avx2")) and bool(lib.prims_cpu_has(b"pclmul"))
+                      and bool(lib.prims_cpu_has(b"bmi1")))
 
 
 def test_prefix_xor_reference():
@@ -891,5 +940,5 @@ def test_int16_lowerings(built, isa):
 # x86 only: under NVOL_ARCH=aarch64 these are not collected at all (a skip fails verify's
 # strict-skip check, and an empty parametrization is a skip)
 if A64:
-    del test_two_operand_lowerings, test_cpu_avx2_pclmul
+    del test_two_operand_lowerings, test_cpu_avx2_pclmul_bmi1
     del test_float_lowerings, test_int16_lowerings, test_float_no_contraction

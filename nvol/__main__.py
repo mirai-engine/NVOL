@@ -240,6 +240,254 @@ def byteset_cases(rng, n):
         yield s1, s2, i1, i2, bytes(hay), start, end
 
 
+JSON_SNIPPETS = [b'{"a": 1}', b'[1, 2.5e-3, true, false, null]', b'"x\\"y"', b'"\\\\"', b'{"k\\\\": [ ]}',
+                 b'"a\x01b"', b'  \t\r\n', b'"\\u00e9"', b'tru e', b'"\xc3\xa9"']
+
+
+# code points near every boundary of UTF-8's validity rules
+UTF8_POINTS = [0x00, 0x24, 0x7F, 0x80, 0xA9, 0x7FF, 0x800, 0x20AC, 0xD7FF, 0xE000, 0xFFFD, 0xFFFF,
+               0x10000, 0x1F600, 0x10FFFF]
+# invalid sequences: overlong 2/3/4-byte, surrogates, above U+10FFFF, lone and extra
+# continuations, truncated leads, bytes never used
+UTF8_BAD = [b"\xc0\x80", b"\xc1\xbf", b"\xe0\x80\x80", b"\xe0\x9f\xbf", b"\xed\xa0\x80",
+            b"\xed\xbf\xbf", b"\xf0\x80\x80\x80", b"\xf0\x8f\xbf\xbf", b"\xf4\x90\x80\x80",
+            b"\xf5\x80\x80\x80", b"\xf8\x88\x80\x80\x80", b"\x80", b"\xbf", b"\xc3\xa9\xa9",
+            b"\xc3", b"\xe2\x82", b"\xf0\x9f\x98", b"\xfe", b"\xff", b"\xe2\x28\xa1"]
+
+
+def digit_cases(rng, n):
+    """8-byte strings: mostly digits, with (half the time) one byte just outside '0'..'9',
+    a digit with its high bit or nibble changed, or any byte."""
+    near = [0x2F, 0x3A, 0x20, 0x2E, 0x2D, 0x2B, 0x65, 0x45, 0x00, 0xFF]
+    for _ in range(n):
+        data = bytearray(rng.choice(b"0123456789") for _ in range(8))
+        r = rng.random()
+        if r < 0.5:
+            i = rng.randrange(8)
+            data[i] = (rng.choice(near) if r < 0.2 else data[i] | 0x80 if r < 0.3
+                       else data[i] ^ (rng.randrange(1, 16) << 4) if r < 0.4 else rng.randrange(256))
+        yield bytes(data)
+
+
+def string_cases(rng, n):
+    """32-byte pieces of strings: text with no, one or many backslashes and quotes, runs of
+    them, and the bytes on either side of 0x22 and 0x5C."""
+    alpha = b'abc \\"\x21\x23\x5b\x5d\xdc\xa2\x00\xff'
+    for _ in range(n):
+        p = rng.choice([0.0, 0.05, 0.3, 0.9])
+        yield bytes(rng.choice(alpha) if rng.random() < p else rng.randrange(0x20, 0x7F) for _ in range(32))
+
+
+def check_strings(mod, cases: int, seed: int) -> int:
+    rng = random.Random(seed)
+    bad = total = 0
+    arch = getattr(mod, "arch", "x86_64")
+    cpus = [{"avx2": True}, {"avx2": False}] if arch == "x86_64" else [{}]
+    for data in string_cases(rng, cases):
+        want = oracle.copy_and_find(data)
+        for cpu in cpus:
+            hs, hd = 0x10000 + rng.randrange(64), 0x20000 + rng.randrange(64)
+            mem = Memory(data, hs)
+            mem.add(bytes(32), hd)
+            got = Interpreter(mod, mem, cpu).call("nvol_json_copy_and_find", [hs, hd])
+            total += 1
+            if got != want or mem.region(hd) != data:
+                bad += 1
+                print(f"MISMATCH copy_and_find cpu={cpu} data={data!r} got={got:#x} want={want:#x}")
+    print(f"[{arch}] strings interpreter vs oracle: {total - bad}/{total} ok")
+    return 1 if bad else 0
+
+
+def check_numbers(mod, cases: int, seed: int) -> int:
+    rng = random.Random(seed)
+    bad = total = 0
+    arch = getattr(mod, "arch", "x86_64")
+    cpus = [{"sse42": True}, {"sse42": False}] if arch == "x86_64" else [{}]
+    for data in digit_cases(rng, cases):
+        want = oracle.is_eight_digits(data)
+        for cpu in cpus:
+            hb = 0x10000 + rng.randrange(64)
+            got = Interpreter(mod, Memory(data, hb), cpu).call("nvol_is_eight_digits", [hb])
+            total += 1
+            if got != want:
+                bad += 1
+                print(f"MISMATCH is_eight_digits data={data!r} got={got} want={want}")
+            if want:
+                got = Interpreter(mod, Memory(data, hb), cpu).call("nvol_parse_eight_digits", [hb])
+                total += 1
+                if got != int(data):
+                    bad += 1
+                    print(f"MISMATCH parse_eight_digits cpu={cpu} data={data!r} got={got}")
+    print(f"[{arch}] numbers interpreter vs oracle: {total - bad}/{total} ok")
+    return 1 if bad else 0
+
+
+def utf8_cases(rng, n):
+    """Byte strings around 64-byte boundaries: valid text, then (half the time) one break."""
+    for _ in range(n):
+        pts = []
+        for _ in range(rng.randrange(0, 70)):
+            r = rng.random()
+            cp = (rng.choice(UTF8_POINTS) if r < 0.3 else rng.randrange(0x80) if r < 0.6
+                  else rng.choice([rng.randrange(0x80, 0x800), rng.randrange(0x800, 0xD800),
+                                   rng.randrange(0xE000, 0x10000), rng.randrange(0x10000, 0x110000)]))
+            pts.append(chr(cp))
+        data = bytearray(b"a" * rng.randrange(70) + "".join(pts).encode("utf-8", "surrogatepass"))
+        r = rng.random()
+        if r < 0.3:
+            at = rng.randrange(len(data) + 1)
+            data[at:at] = rng.choice(UTF8_BAD)
+        elif r < 0.4 and data:
+            data[rng.randrange(len(data))] = rng.randrange(256)
+        elif r < 0.5 and data:
+            del data[rng.randrange(len(data)):]
+            data += rng.choice(UTF8_BAD)[:rng.randrange(1, 3)]
+        elif r < 0.6:
+            # a code point cut short at the end of a block, then whole blocks of ASCII
+            # (utf8_checker's prev_incomplete): the cut lands on bytes 61-63
+            data = bytearray(b"a" * (64 * rng.randrange(1, 3) - rng.randrange(1, 4)))
+            data[-1:] = bytes(rng.choice([[0xC3], [0xE2], [0xE2, 0x82], [0xF0], [0xF0, 0x9F, 0x98]]))
+            data += b"b" * rng.randrange(64, 200)
+        yield bytes(data)
+
+
+def check_utf8(mod, cases: int, seed: int) -> int:
+    rng = random.Random(seed)
+    bad = total = 0
+    arch = getattr(mod, "arch", "x86_64")
+    cpus = ([{"avx2": True, "ssse3": True}, {"avx2": False, "ssse3": True},
+             {"avx2": False, "ssse3": False}] if arch == "x86_64" else [{}])
+    for data in utf8_cases(rng, cases):
+        want = oracle.utf8_valid(data)
+        for cpu in cpus:
+            hb = 0x10000 + rng.randrange(64)
+            it = Interpreter(mod, Memory(data, hb), cpu)
+            got = it.call("nvol_utf8_valid", [hb, len(data)])
+            total += 1
+            if got != want:
+                bad += 1
+                print(f"MISMATCH utf8 cpu={cpu} data={data!r} got={got} want={want}")
+    print(f"[{arch}] utf8 interpreter vs oracle: {total - bad}/{total} ok")
+    return 1 if bad else 0
+
+
+def json_cases(rng, n):
+    """(blocks, splits, state): 1-6 blocks of JSON-like bytes, the block counts of the calls
+    that cover them (the state carried between calls), and the starting state."""
+    alpha = b'{}[]:,"\\ \t\n\rabc019.-' + bytes([0x01, 0x0C, 0x1A, 0x1F, 0x7F, 0x80, 0xC3, 0xFF])
+    heavy = b'\\"\\"\\ab'      # runs of backslashes and quotes, the escape scanner's hard cases
+    ascii = bytes(c for c in alpha if c < 0x80)
+    for _ in range(n):
+        nb = rng.randint(1, 6)
+        # half the documents are valid UTF-8 (ASCII bytes and whole code points), so that the
+        # UTF-8 state words are tested on text that passes, not only on text that fails
+        text = rng.random() < 0.5
+        data = bytearray()
+        while len(data) < 64 * nb:
+            r = rng.random()
+            if text and r < 0.25:
+                data += chr(rng.choice(UTF8_POINTS[3:])).encode("utf-8")
+            elif r < 0.3:
+                data += rng.choice(JSON_SNIPPETS)
+            elif r < 0.5:
+                data += bytes(rng.choice(heavy) for _ in range(rng.randint(1, 12)))
+            else:
+                data += bytes(rng.choice(ascii if text else alpha) for _ in range(rng.randint(1, 8)))
+        data = data[:64 * nb]
+        if text and rng.random() < 0.4:
+            # a code point at the end of block k, j of its bytes before the boundary:
+            # finished in the next block, cut and followed by an ASCII block (an error), or cut
+            # at the end of the document (incomplete)
+            cp = chr(rng.choice([0xE9, 0x20AC, 0x1F600])).encode("utf-8")
+            j = rng.randrange(1, len(cp))
+            k = rng.randint(1, nb)
+            at = 64 * k - j
+            kind = rng.randrange(3)
+            if kind == 0 and k < nb:
+                data[at:at + len(cp)] = cp
+            elif kind == 1 and k < nb:
+                data[at:64 * k] = cp[:j]
+                data[64 * k:64 * k + 64] = b" " * 64
+            else:
+                data[64 * nb - j:] = cp[:j]
+        data = bytes(data)
+        splits, left = [], nb
+        while left:
+            k = rng.randint(1, left)
+            splits.append(k)
+            left -= k
+        if rng.random() < 0.3:
+            state = (rng.randrange(2), rng.choice([0, (1 << 64) - 1]), rng.randrange(2), 0)
+        else:
+            state = (0, 0, 0, 0)
+        yield data, splits, state
+
+
+def json_run(call, mem, data, splits, state, hb, sb, ob):
+    """Run nvol_json_index_raw over the splits with `call(args) -> count`; returns
+    (positions, state words)."""
+    for k, w in enumerate(state):
+        mem[sb + 8 * k:sb + 8 * k + 8] = w.to_bytes(8, "little")
+    out, at = [], 0
+    for k in splits:
+        n = call([sb, hb + 64 * at, k, 64 * at, ob])
+        out += [int.from_bytes(bytes(mem[ob + 4 * i:ob + 4 * i + 4]), "little") for i in range(n)]
+        at += k
+    from .kernels.json import STATE_BYTES, STATE_WORDS
+    st = tuple(int.from_bytes(bytes(mem[sb + 8 * k:sb + 8 * k + 8]), "little") for k in range(STATE_WORDS))
+    return out, st + (bytes(mem[sb + STATE_BYTES - 3:sb + STATE_BYTES]),)
+
+
+def json_same(got, want) -> bool:
+    """The error words are any non-zero value; the other words are exact. "incomplete" is
+    compared only while the bytes are valid (after an error the kernel may keep a stale one),
+    and the carried bytes only when the call saw 3 or more."""
+    (gp, gs), (wp, ws) = got, want
+    return (gp == wp and gs[:3] == ws[:3] and (gs[3] != 0) == (ws[3] != 0)
+            and (gs[4] != 0) == (ws[4] != 0) and (ws[4] or (gs[5] != 0) == (ws[5] != 0))
+            and (len(ws[6]) < 3 or gs[6] == ws[6]))
+
+
+def check_json(mod, cases: int, seed: int) -> int:
+    from .kernels.json import STATE_BYTES
+    rng = random.Random(seed)
+    bad = total = 0
+    arch = getattr(mod, "arch", "x86_64")
+    cpus = ([{"avx2": True, "pclmul": True, "ssse3": True}, {"avx2": False, "sse42": True},
+             {"avx2": False, "sse42": False, "ssse3": True},
+             {"avx2": False, "sse42": False, "ssse3": False}] if arch == "x86_64" else [{}])
+    for data, splits, state in json_cases(rng, cases):
+        want = oracle.json_index(data, 0, state)
+        for cpu in cpus:
+            hb, sb, ob = 0x10000 + 64 * rng.randrange(4) + rng.randrange(64), 0x80000, 0x90000
+            mem = Memory(data, hb)
+            mem.add(bytes(STATE_BYTES), sb)
+            mem.add(bytes(4 * len(data)), ob)
+            it = Interpreter(mod, mem, cpu)
+            view = _MemView(mem)
+            got = json_run(lambda a: it.call("nvol_json_index_raw", a), view, data, splits, state, hb, sb, ob)
+            total += 1
+            if not json_same(got, want):
+                bad += 1
+                print(f"MISMATCH json cpu={cpu} splits={splits} state={state} data={data!r} "
+                      f"got={got} want={want}")
+    print(f"[{arch}] json interpreter vs oracle: {total - bad}/{total} ok")
+    return 1 if bad else 0
+
+
+class _MemView:
+    """mem[a:b] reads and writes the interpreter's memory by address."""
+
+    def __init__(self, mem):
+        self.mem = mem
+
+    def __getitem__(self, s):
+        return self.mem.read(s.start, s.stop - s.start)
+
+    def __setitem__(self, s, data):
+        self.mem.write(s.start, data)
+
+
 def check_byteset(mod, cases: int, seed: int) -> int:
     from .kernels.byteset import CLASS_BYTES, PAIR_BYTES
     rng = random.Random(seed)
@@ -392,6 +640,14 @@ def check_parts(mod, cases: int, seed: int, lowered: dict = None) -> list:
         parts.append(("teddy", lambda: check_teddy(mod, cases * 4, seed)))
     if "nvol_find_byteset_raw" in names:
         parts.append(("byteset", lambda: check_byteset(mod, cases * 4, seed)))
+    if "nvol_json_index_raw" in names:
+        parts.append(("json", lambda: check_json(mod, cases, seed)))
+    if "nvol_utf8_valid" in names:
+        parts.append(("utf8", lambda: check_utf8(mod, cases, seed)))
+    if "nvol_parse_eight_digits" in names:
+        parts.append(("numbers", lambda: check_numbers(mod, cases, seed)))
+    if "nvol_json_copy_and_find" in names:
+        parts.append(("strings", lambda: check_strings(mod, cases, seed)))
     parts.append(("ct IR", lambda: check_ct(mod, "IR")))
     parts += [(f"ct {a}", lambda a=a: check_ct(mod, "asm", (a,), lowered)) for a in abis_of(mod)]
     return parts

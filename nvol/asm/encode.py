@@ -35,7 +35,9 @@ _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2,
         "aesenc": 3, "aesenclast": 3, "aesdec": 3, "aesdeclast": 3, "aesimc": 3,
         # i16 lanes (nvol/ints16.py)
         "paddsw": 2, "psubsw": 2, "pmaddwd": 2, "punpcklwd": 2, "punpckhwd": 2, "pmulhrsw": 3,
-        "pmulhw": 2, "pmullw": 2, "paddw": 2}
+        "pmulhw": 2, "pmullw": 2, "paddw": 2,
+        # simdjson's eight digits
+        "pmaddubsw": 3, "packusdw": 3}
 # legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C)
 _SSE_NP = {"addps": 2, "subps": 2, "mulps": 2}
 _SSE_IMM = {"pshufd": 2, "psrlw": 2, "palignr": 3, "pcmpistri": 3, "pclmulqdq": 3, "aeskeygenassist": 3,
@@ -57,7 +59,8 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vaesdec": (2, 0, 0), "vaesdeclast": (2, 0, 0), "vaesimc": (2, 0, 0),
         "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
-        "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0)}
+        "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
+        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0)}
 _ALU = {"add", "sub", "and", "or", "xor", "cmp"}
 
 
@@ -190,11 +193,13 @@ def length(ins) -> int:
         return _legacy(1, a, a[0].w == 64)
     if op in ("bsf", "bsr", "bt") or op.startswith("cmov"):
         return _legacy(2, a, a[0].w == 64)
-    if op == "popcnt":
+    if op in ("popcnt", "tzcnt"):                     # F3 (REX.W) 0F B8 / BC
         return _legacy(2, a, a[0].w == 64, prefix=1)
     if op.startswith("set"):
         return _legacy(2, a)
     if op in ("movdqa", "movdqu"):
+        return _legacy(2, a, prefix=1)
+    if op == "movq" and isinstance(a[1], Mem):         # F3 0F 7E: xmm <- m64, no REX.W
         return _legacy(2, a, prefix=1)
     if op == "movq":                                   # 66 REX.W 0F 7E (r64 <- xmm) / 6E (xmm <- r64)
         return _legacy(2, a, True, prefix=1)

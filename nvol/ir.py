@@ -331,6 +331,10 @@ class If(Stmt):
     # NVOL's own assembly only: the language backends drop this `if` (see for_languages),
     # so it must not change the function's result, only how the asm gets it
     asm_only: bool = False
+    # a branch hint: True = the condition almost always holds, False = it almost never does,
+    # None = no hint. It changes no result; the language backends pass it to the compiler (it
+    # keeps GCC from turning a rare branch into cmovs that compute both sides)
+    likely: Optional[bool] = None
 
 
 @dataclass(eq=False)
@@ -391,6 +395,9 @@ class Function:
     # depends on the parameters named in `secret` (a pointer: the data it points to)
     ct: bool = False
     secret: tuple = ()
+    # target features beyond the ISA's (only "bmi1"): the function's attribute enables them,
+    # and its dispatch condition must check them
+    features: tuple = ()
 
 
 # --------------------------------------------------------------------------
@@ -416,8 +423,9 @@ max min len cap abs clamp raw_data make delete new free append swizzle context t
 class Builder:
     def __init__(self, name: str, ret: Ty, isa: Optional[str] = None,
                  public: bool = False, doc: str = "", noinline: bool = False,
-                 asm_only: bool = False, ct: bool = False, secret: tuple = ()):
+                 asm_only: bool = False, ct: bool = False, secret: tuple = (), features: tuple = ()):
         self.name, self.ret_ty, self.isa, self.public, self.doc = name, ret, isa, public, doc
+        self.features = tuple(features)
         self.noinline = noinline
         self.asm_only = asm_only
         assert ct or not secret, "secret parameters need ct=True"
@@ -495,12 +503,12 @@ class Builder:
         self.emit(While(cond, body, exit_first))
 
     @contextmanager
-    def if_(self, cond: Expr, asm_only: bool = False):
+    def if_(self, cond: Expr, asm_only: bool = False, likely: Optional[bool] = None):
         body: list = []
         self._stack.append(body)
         yield
         self._stack.pop()
-        self.emit(If(cond, body, None, asm_only))
+        self.emit(If(cond, body, None, asm_only, likely))
 
     @contextmanager
     def else_(self):
@@ -517,7 +525,7 @@ class Builder:
         body = prune_unused_lets(self._stack[0], self.name)
         return Function(self.name, self.params, self.ret_ty, body,
                         self.isa, self.public, self.doc, noinline=self.noinline,
-                        asm_only=self.asm_only, ct=self.ct, secret=self.secret)
+                        asm_only=self.asm_only, ct=self.ct, secret=self.secret, features=self.features)
 
 
 # --------------------------------------------------------------------------
@@ -584,7 +592,7 @@ def prune_unused_lets(stmts: list, fn: str = "?") -> list:
                 if isinstance(s, While):
                     s = While(s.cond, walk(s.body), s.exit_first)
                 elif isinstance(s, If):
-                    s = If(s.cond, walk(s.then), walk(s.els) if s.els else s.els, s.asm_only)
+                    s = If(s.cond, walk(s.then), walk(s.els) if s.els else s.els, s.asm_only, s.likely)
                 out.append(s)
             return out
         stmts = walk(stmts)
@@ -606,7 +614,7 @@ def for_languages(module):
             if isinstance(s, If):
                 if s.asm_only:
                     continue
-                s = If(s.cond, strip(s.then), strip(s.els) if s.els else s.els)
+                s = If(s.cond, strip(s.then), strip(s.els) if s.els else s.els, likely=s.likely)
             elif isinstance(s, While):
                 s = While(s.cond, strip(s.body), s.exit_first)
             out.append(s)

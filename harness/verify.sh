@@ -169,6 +169,10 @@ kernel_terms() {
         fft|conv) echo "$1" ;;
         fft16)    echo "fft or fixed" ;;
         conv16)   echo "conv or fixed" ;;
+        json)     echo "json" ;;
+        utf8)     echo "utf8 or json" ;;      # stage 1 validates with it
+        numbers)  echo "numbers or eight_digits" ;;
+        strings)  echo "strings or copy_and_find" ;;
         *)        return 1 ;;          # dispatch.py, __init__.py, a new file: shared
     esac
 }
@@ -176,7 +180,7 @@ kernel_terms() {
 # a family -> its kernels and the ones they need (nvol check --kernels; each set builds alone)
 family_kernels() {
     case $1 in
-        memchr|count|ascii|byteset|ct|blake3|blake2|fft|fft16|conv|conv16) echo "$1" ;;
+        memchr|count|ascii|byteset|ct|blake3|blake2|fft|fft16|conv|conv16|json|utf8|numbers|strings) echo "$1" ;;
         memmem)    echo "memchr,memmem" ;;
         teddy)     echo "memchr,memmem,teddy" ;;
         chacha|poly1305|aes) echo "ct,$1" ;;
@@ -200,6 +204,7 @@ family_cases() {
         aes)       echo "aes gcm xts aegis" ;;
         fft16)     echo "fft fixed" ;;
         conv16)    echo "conv fixed" ;;
+        utf8)      echo "utf8 json" ;;
         *)         echo "$1" ;;
     esac
 }
@@ -251,7 +256,8 @@ if [ $# -gt 0 ] && [ "$1" = --family ]; then
     FAMILY=${2:-}
     NVOL_KERNELS=$(family_kernels "$FAMILY") && SCOPE=$(kernel_terms "$FAMILY") || {
         echo "--family: unknown family '$FAMILY' (one of: memchr count ascii memmem teddy byteset ct"
-        echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2 fft fft16 conv conv16)"; exit 2; }
+        echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2 fft fft16 conv conv16 json utf8 numbers"
+        echo "  strings)"; exit 2; }
     [ -n "${PYTEST_K:-}" ] && { echo "--family sets PYTEST_K itself; unset it"; exit 2; }
     SCOPE="($SCOPE) or generated_sync"
     export NVOL_CASES; NVOL_CASES=$(family_cases "$FAMILY")

@@ -82,12 +82,13 @@ def test_every_family_has_a_plan():
 
 
 # the harnesses that take NVOL_CASES, and the families each one has no case for
+SIMDJSON = {"json", "utf8", "numbers", "strings"}
 HARNESSES = {
     "harness/odin/tests/main.odin": {"ct"},
     "harness/cpp/smoke.cpp": {"search", "memmem", "teddy", "ct"},
-    "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
-    "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
-    "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"},
+    "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"} | SIMDJSON,
+    "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"} | SIMDJSON,
+    "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "ct"} | SIMDJSON,
 }
 
 

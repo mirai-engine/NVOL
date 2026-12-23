@@ -68,10 +68,18 @@ CPU = """    pub(crate) static NVOL_TEST_HOOK: core::sync::atomic::AtomicI32 = c
         std::is_x86_feature_detected!("avx2")
     }
     #[inline]
-    pub(crate) fn nvol_cpu_avx2_pclmul() -> bool {
+    pub(crate) fn nvol_cpu_avx2_pclmul_bmi1() -> bool {
         let v = nvol_test_hook();
         if v >= 0 { return v == 1; }
         std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("pclmulqdq")
+            && std::is_x86_feature_detected!("bmi1")
+    }
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn nvol_cpu_sse42_pclmul() -> bool {
+        let v = nvol_test_hook();
+        if v >= 0 { return v == 1 || v == 2; }
+        std::is_x86_feature_detected!("sse4.2") && std::is_x86_feature_detected!("pclmulqdq")
     }
     #[inline]
     pub(crate) fn nvol_cpu_sse42() -> bool {
@@ -163,11 +171,18 @@ class RustPrinter(Printer):
                 self.depth += 1; self.block(s.body); self.depth -= 1
                 self.line("}")
             elif isinstance(s, ir.If):
+                # the hint: core::hint::cold_path() on the side that almost never runs
                 self.line(f"if {self.e(s.cond)} {{")
-                self.depth += 1; self.block(s.then); self.depth -= 1
-                if s.els:
+                self.depth += 1
+                if s.likely is False:
+                    self.line("core::hint::cold_path();")
+                self.block(s.then); self.depth -= 1
+                if s.els or s.likely:
                     self.line("} else {")
-                    self.depth += 1; self.block(s.els); self.depth -= 1
+                    self.depth += 1
+                    if s.likely:
+                        self.line("core::hint::cold_path();")
+                    self.block(s.els or []); self.depth -= 1
                 self.line("}")
             elif isinstance(s, ir.Return):
                 self.line("return;" if s.value is None else f"return {self.e(s.value)};")
@@ -248,10 +263,12 @@ class RustPrinter(Printer):
         if f.ifunc:
             return self.ifunc(f)
         self.isa = self.isa_of(f)
+        self.features = f.features
         if f.doc:
             self.line(f"/// {f.doc}")
         if self.isa and self.isa.target["rust"] not in ("", "sse2"):
-            self.line(f'#[target_feature(enable = "{self.isa.target["rust"]}")]')
+            feat = ",".join([self.isa.target["rust"], *("pclmulqdq" if x == "pclmul" else x for x in f.features)])
+            self.line(f'#[target_feature(enable = "{feat}")]')
             self.line("#[inline(never)]" if f.noinline else "#[inline]")
         else:
             self.line("#[inline(never)]" if f.noinline else "#[inline(always)]")
@@ -280,6 +297,11 @@ class RustPrinter(Printer):
                 from ..kernels.byteset import CONSTANTS
                 for n, v, doc in CONSTANTS:
                     self.out += [f"    /// {doc}", f"    pub const NVOL_BYTESET_{n}: usize = {v};"]
+                self.out.append("")
+            if any(f.name == "nvol_json_index_raw" for f in mod.functions):
+                from ..kernels.json import CONSTANTS as JSON_CONSTANTS
+                for n, v, doc in JSON_CONSTANTS:
+                    self.out += [f"    /// {doc}", f"    pub const NVOL_JSON_{n}: usize = {v};"]
                 self.out.append("")
             for name, data in self.mod.tables.items():
                 self.out.append(f"    pub(crate) static NVOL_TBL_{name.upper()}: [u8; {len(data)}] = {list(data)};")

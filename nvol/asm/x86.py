@@ -4,13 +4,15 @@ instructions: scratch registers, spill code, the peephole and the stack frame. `
 takes this module as its target `T`."""
 from __future__ import annotations
 
+import sys
+
 from .. import ir
 from .abi import ABI
 from .lower import (CC, NEG, Lower, Unsupported, _bit_test, _cmp_width, _const_value, _imm32,
                     _masked_addr, _same, _target)
 from .mir import (CONDJUMPS, PHYS, RSP, TERMINATORS, VECS, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
-from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
+from .regalloc import _subst, copy_back, jump_cleanup, reloads, remat, share_slots
 from .. import aesni as _aesni
 from .. import floats as _floats
 from .. import ints16 as _ints16
@@ -21,7 +23,8 @@ VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxo
         "vmin8": "pminub", "vadd64": "paddq", "vshuffle": "pshufb", "unpacklo8": "punpcklbw",
         "unpackhi8": "punpckhbw", "vadd32": "paddd", "vmuludq": "pmuludq", "unpacklo32": "punpckldq",
         "unpackhi32": "punpckhdq", "unpacklo64": "punpcklqdq", "unpackhi64": "punpckhqdq",
-        "aes_enc": "aesenc", "aes_enclast": "aesenclast", "aes_dec": "aesdec", "aes_declast": "aesdeclast"}
+        "aes_enc": "aesenc", "aes_enclast": "aesenclast", "aes_dec": "aesdec", "aes_declast": "aesdeclast",
+        "vmaddubs": "pmaddubsw", "vpackus32": "packusdw"}
 VBIN.update(_floats.X86_VBIN)
 VBIN.update(_ints16.X86_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
@@ -34,7 +37,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
          "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
-         "aesdeclast", "addps", "subps", "mulps"}
+         "aesdeclast", "addps", "subps", "mulps", "psubusb", "pandn"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 # general-register operations whose second operand may be memory (_memsrc)
@@ -386,6 +389,13 @@ class X86Lower(Lower):
                 self.mov(d, a)
                 self.emit("sub", [Reg(d, 64), s], defs=[d], uses=[d] + regs_in(s))
             return d
+        if op == "and" and "bmi1" in self.f.features and e.ty in (ir.U64, ir.USIZE) and isinstance(e.b, ir.Bin)                 and e.b.op in ("sub", "wsub") and isinstance(e.b.b, ir.Const)                 and _const_value(e.b.b) == 1 and (e.b.a is e.a or e.b.a == e.a):
+            # x & (x - 1), the indexer's clear_lowest_bit: blsr with BMI1, as GCC and simdjson's
+            # haswell (mov + sub + and before)
+            a = self.gen(e.a)
+            d = self.new()
+            self.emit("blsr", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            return d
         if op in ("and", "or", "xor"):
             # a u32 constant operand in a 32-bit instruction (its imm32 is the whole value; the
             # write zero-extends), and x ^ all-ones as `not`: SWAR masks such as 0x80808080 or
@@ -483,6 +493,19 @@ class X86Lower(Lower):
             w = 64 if n.endswith("64") else 32
             self.emit("bsr" if n.startswith("last") else "bsf", [Reg(d, w), Reg(a, w)],
                       defs=[d], uses=[a])
+            return d
+        if n == "ctz64_lax" or (n == "tzcnt64" and "bmi1" in self.f.features):
+            # ctz64_lax without BMI1 too: tzcnt is rep bsf (F3 0F BC), bsf on an older CPU
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.emit("tzcnt", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            return d
+        if n == "tzcnt64":                  # bsf leaves its destination undefined on 0: cmovz 64
+            a = self.gen(e.args[0])
+            k = self.const(64)
+            d = self.new()
+            self.emit("bsf", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            self.emit("cmovz", [Reg(d, 64), Reg(k, 64)], defs=[d], uses=[d, k])
             return d
         if n == "popcnt":
             x = e.args[0]
@@ -617,12 +640,21 @@ class X86Lower(Lower):
             return d
         if n == "vzero":
             return self.vzero()
+        if n == "vtable16":
+            return self.vconst(_table16(self.f.name, e) * (V // 16))
+        if n == "vtail3":
+            return self.vconst(b"\xff" * (V - 3) + _table16(self.f.name, e))
         if n in ("load_a", "load_u"):
             m = self.addr(e.args[0])
             d = self.new("v")
             op = ("vmovdqa" if self.vex else "movdqa") if n == "load_a" else \
                  ("vmovdqu" if self.vex else "movdqu")
             self.emit(op, [Reg(d, self.vw), m], defs=[d], uses=regs_in(m))
+            return d
+        if n == "load8v":                       # movq xmm, m64: the other lanes cleared
+            m = self.addr(e.args[0], 64)
+            d = self.new("v")
+            self.emit(self._v("movq"), [Reg(d, 128), m], defs=[d], uses=regs_in(m))
             return d
         if n == "load_half_bcast":
             m = self.addr(e.args[0], 128)       # a 128-bit load into a 256-bit register
@@ -676,6 +708,11 @@ class X86Lower(Lower):
             a = self.gen(e.args[0])
             d = self.new("v")
             self.emit("vpermq", [Reg(d, 256), Reg(a, 256), Imm(0x4E)], defs=[d], uses=[a])
+            return d
+        if n == "lane32_0":
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.emit(self._v("movd"), [Reg(d, 32), Reg(a, 128)], defs=[d], uses=[a])
             return d
         if n.startswith("lane64_"):
             return self.lane64(self.gen(e.args[0]), int(n[-1]))
@@ -1143,13 +1180,50 @@ _BORROW = {"g": ("rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9"),
 BORROW = True
 
 
+def _remat_mem(ins: Ins):
+    """The .rodata operand of a constant load (`vmovdqa v, [rel const]`, vconst), else None."""
+    if ins.op in ("movdqa", "vmovdqa") and len(ins.args) == 2 and isinstance(ins.args[0], Reg) \
+            and isinstance(ins.args[1], Mem) and ins.args[1].sym is not None \
+            and ins.args[1].base is None and ins.args[1].index is None:
+        return ins.args[1]
+    return None
+
+
+def _fold_at(ins: Ins, r: VReg):
+    """The operand index where r can be replaced by a memory operand in ins (the last source of
+    an operation that takes one, after a swap for a commutative VEX one), else None."""
+    if any(isinstance(a, Mem) for a in ins.args) or r in ins.defs:
+        return None
+    vex = ins.op.startswith("v") and ins.op[1:] in _FOLD
+    base = ins.op[1:] if vex else ins.op
+    if base not in _FOLD:
+        return None
+    regs = [k for k, a in enumerate(ins.args) if isinstance(a, Reg) and a.r is r]
+    if len(regs) != 1:
+        return None
+    k = regs[0]
+    srcs = [n for n, a in enumerate(ins.args) if not isinstance(a, Imm)]
+    if k == srcs[-1] and (vex or k != 0):
+        return k
+    if vex and base in _COMMUTE and len(srcs) >= 3 and k == srcs[-2]:
+        return k
+    return None
+
+
+def _foldable(ins: Ins, r: VReg) -> bool:
+    return _fold_at(ins, r) is not None
+
+
 def _rewrite(code, assign, spilled):
     """Physical registers for every virtual one; spill code around instructions that touch a
     spilled register (loaded into a scratch register before, stored back after). A move that
     touches one spilled register reads or writes the slot itself. The scratch registers are
     those no virtual register was given (regalloc._need held them back); past them, a register
-    the instruction does not name is borrowed: saved before, restored after."""
-    slot = share_slots(code, spilled)
+    the instruction does not name is borrowed: saved before, restored after. A spilled
+    constant (one load from .rodata, regalloc.remat) has no slot: its load goes, and each read
+    takes the constant as a memory operand where the instruction allows it, else loads it."""
+    rm = {r: m for r, m in remat(code, sys.modules[__name__]).items() if r in spilled}
+    slot = share_slots(code, spilled - set(rm))
     nslot = len(set(slot.values()))
     taken = set(assign.values())
     named = {a.r for ins in code for a in ins.args if isinstance(a, Reg) and isinstance(a.r, Phys)}
@@ -1162,7 +1236,30 @@ def _rewrite(code, assign, spilled):
         if not any(isinstance(r, VReg) and r in spilled for r in ins.uses + ins.defs):
             out.append(_subst(ins, assign))
             continue
+        if any(r in rm for r in ins.defs):          # the constant's own load
+            continue
+        for r in [r for r in dict.fromkeys(ins.uses) if r in rm]:
+            k = _fold_at(ins, r)
+            if k is not None:
+                srcs = [n for n, a in enumerate(ins.args) if not isinstance(a, Imm)]
+                args = list(ins.args)
+                if k != srcs[-1]:                    # commutative: the constant goes last
+                    args[k], args[srcs[-1]] = args[srcs[-1]], args[k]
+                    k = srcs[-1]
+                m = rm[r]
+                args[k] = Mem(sym=m.sym, disp=m.disp)
+                ins = Ins(ins.op, args, ins.defs, [u for u in ins.uses if u is not r], ins.clobbers, ins.hint)
+        if not any(isinstance(r, VReg) and r in spilled for r in ins.uses + ins.defs):
+            out.append(_subst(ins, assign))
+            continue
         kind = _direct(ins, spilled)
+        if kind == "load" and ins.args[1].r in rm:
+            d, s = ins.args
+            pd = assign[d.r] if isinstance(d.r, VReg) else d.r
+            m = rm[s.r]
+            out.append(Ins(ins.op if ins.op != "mov" else ("vmovdqa" if avx else "movdqa"),
+                           [Reg(pd, d.w), Mem(sym=m.sym, disp=m.disp)], [pd], []))
+            continue
         if kind:
             d, s = ins.args
             vec = d.r.cls == "v"
@@ -1170,7 +1267,8 @@ def _rewrite(code, assign, spilled):
             w = (256 if avx else 128) if vec else d.w
             if kind == "both":
                 t = PHYS[SCRATCH[d.r.cls][0]]
-                out.append(Ins(op, [Reg(t, w), Mem(spill=slot[s.r], w=0 if vec else w)], [t], []))
+                m = Mem(sym=rm[s.r].sym, disp=rm[s.r].disp) if s.r in rm else Mem(spill=slot[s.r], w=0 if vec else w)
+                out.append(Ins(op, [Reg(t, w), m], [t], []))
                 out.append(Ins(op, [Mem(spill=slot[d.r], w=0 if vec else 64), Reg(t, w)], [], [t]))
             elif kind == "load":
                 pd = assign[d.r] if isinstance(d.r, VReg) else d.r
@@ -1221,7 +1319,10 @@ def _rewrite(code, assign, spilled):
                 w = 64 if r.cls == "g" else 256
                 mop = "mov" if r.cls == "g" else "vmovdqu" if _avx(code) else "movdqu"
                 wv = 64 if r.cls == "g" else (256 if mop == "vmovdqu" else 128)
-                if r in ins.uses:
+                if r in rm:
+                    m = rm[r]
+                    pre.append(Ins("vmovdqa" if avx else "movdqa", [Reg(s, wv), Mem(sym=m.sym, disp=m.disp)], [s], []))
+                elif r in ins.uses:
                     pre.append(Ins(mop, [Reg(s, wv), Mem(spill=slot[r], w=0)], [s], []))
                 if r in ins.defs:
                     post.append(Ins(mop, [Mem(spill=slot[r], w=0), Reg(s, wv)], [], [s]))
@@ -1396,6 +1497,15 @@ MOVES = _MOVES
 direct = _direct
 memsrc = _memsrc
 rewrite = _rewrite
+remat_mem = _remat_mem
+foldable = _foldable
 peephole = _peephole
 frame = _frame
 avx = _avx
+
+
+def _table16(fname: str, e: ir.Prim) -> bytes:
+    """The bytes of a vtable16 (or vtail3), which must all be constants (they go to .rodata)."""
+    if not all(isinstance(x, ir.Const) for x in e.args):
+        raise Unsupported(f"{fname}: {e.name} of a non-constant byte")
+    return bytes(_const_value(x) & 0xFF for x in e.args)

@@ -74,9 +74,8 @@ section below.
    ([its audit](#pr-1-phase-o-audited-2026-12-22)). Its open kernels, O5-O13, are line 9.
 3. **The verify by family** (item 54): the parts left, and the full run back to about an hour
    (12138 s with phase C alone, 6230 s of them `asm-a64`; 6657 s with phase O).
-4. **Phase 6's rest:** 37b's open items, then 38. It starts with the maintainer's merge of five
-   branches: `feat/json-stage1`, `feat/json-stage1-sse`, `feat/json-numbers`,
-   `feat/json-stage2-strings`, `feat/utf8-validation`.
+4. **Phase 6's rest:** 37b's open items, then 38. Its five branches (one chain, whose tip is
+   `feat/json-stage1-sse`) are merged with the maintainer's approval of 2026-12-23.
 5. **Phases 7 and 8** (items 39-45).
 6. **Extra B:** the P-384 field, then Odin's `fe_sqrt` audited against it.
 7. **Phase 9** (items 46-51).
@@ -640,9 +639,11 @@ The detail is in "Done".
 
 ### Phase 6. simdjson (1.17)
 
-The phase's files (`tests/test_json.py`, the kernels, the JSON benchmark reports) are on the
-`feat/json-*` and `feat/utf8-validation` branches until they are merged; paths below that are
-missing on `main` live there.
+Items 35 to 37 and what is done of 37b were joined with phase C on 2026-12-23. In the join:
+`vmadd16` became phase O's `vmaddwd` (the same pmaddwd), `share_slots` is phase C's (by live
+segments; the branch had its own), and `cpu_avx2_pclmul` became `cpu_avx2_pclmul_bmi1`. The
+assembler's rematerialized constants also shorten 32 kernels of the other families, by up to 17
+instructions, and lengthen three by at most two.
 
 simdjson processes the input in 64-byte blocks, with guaranteed padding, and turns them into
 64-bit masks ([inventory](SIMDJSON_SIMD_INVENTORY.md)). NVOL today searches for "the first
@@ -710,7 +711,7 @@ Two consequences for the design:
     two blocks per iteration as `step<128>`; an audit of the citm gap added the escape-scanner
     shortcut, the per-block mask order and IR branch hints. Against simdjson's own stage 1:
     −6.7 % cycles on citm_catalog, −16.4 % on twitter, with simdjson also validating UTF-8
-    (report `docs/benchmarks/2026-11-23-json-stage1-wsl.md`, on `feat/json-stage1` and the branches built on it); the like-for-like verdict comes
+    ([report](benchmarks/2026-11-23-json-stage1-wsl.md)); the like-for-like verdict comes
     after 36. Open: the C library's scalar path is not reached by `tests/test_json.py`, because
     the test hook cannot hide SSSE3 (`nvol check` and `test_asm` call it directly); the SSSE3,
     NEON, Rust, Odin and asm builds are not measured.)* They go out as one kernel that runs the whole stage 1 loop, with the scanners as
@@ -740,14 +741,14 @@ Two consequences for the design:
       into the same loop: the same cycles in its haswell and fallback targets, −3.3 % in
       westmere, where its 16-byte load splits a cache line once in eight numbers and NVOL's
       8-byte load never does;
-      benchmark `docs/benchmarks/2026-11-24-json-numbers-wsl.md`, on `feat/json-numbers`)*;
+      [benchmark](benchmarks/2026-11-24-json-numbers-wsl.md))*;
     - **`feat/json-stage2-strings`:** `copy_and_find` (copy 32 bytes and give the masks of `\`
       and `"`), a variant of `nvol_copy_until_byteset`, and the block's `is_ascii` *(done on the
       branch, 2026-11-24: `nvol_json_copy_and_find` (AVX2, SSE2, NEON), at parity with
       simdjson's haswell and westmere routines once `bmask64x4`'s C lowering took simdjson's
       casts; the block's `is_ascii` is only called by the UTF-8 checker, which is item 36's
       ASCII path, so it needs no kernel of its own;
-      benchmark `docs/benchmarks/2026-11-24-json-strings-wsl.md`, on `feat/json-stage2-strings`)*.
+      [benchmark](benchmarks/2026-11-24-json-strings-wsl.md))*.
 37b. **`feat/json-stage1-sse`: the rest of stage 1**, found while measuring 37. The SSE stage 1
     had never been compared with simdjson's westmere. Against it (best of 15, cycles per pass):
     twitter 807k against 610k (+32 %), citm_catalog 1705k against 1432k (+19 %), with 6x the
@@ -763,7 +764,7 @@ Two consequences for the design:
     other opens of 35: the scalar path of the C library is not reached by
     `tests/test_json.py`, and the NEON, Rust, Odin and asm builds of stage 1 are not measured.
 
-    *In progress on `feat/json-stage1-sse`, paused 2026-11-24 for grepper (the maintainer's
+    *In progress on `feat/json-stage1-sse`, merged 2026-12-23 and paused 2026-11-24 for grepper (the maintainer's
     call).* Done, one commit each:
     - `nvol_tzcnt64` is bsf + cmovz without BMI1: SSSE3 stage 1 −12 % on twitter, branch
       misses 6x down to simdjson's;
@@ -1448,7 +1449,7 @@ objection. What it lacked, **all done 2026-12-23** when it was joined with phase
 
 - ~~O-f~~: Rust's and C++'s harnesses had no case for the FFT and the correlation, so in those two
   languages they were compiled and never run. Both compare a signature of their outputs with the
-  scalar oracles' (`tests/test_transform_signatures.py`), on every path.
+  scalar oracles' (`tests/test_signatures.py`), on every path.
 
 Checked and dropped: the PR fences the whole C file with `#pragma GCC optimize
 ("fp-contract=off")`. With GCC 13.2 `-O2` on x86-64, all 254 functions of its package came out the
@@ -1547,8 +1548,7 @@ rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
 ### Where it stands (2026-12-22)
 
 - **Phase C** is closed and on `main` (2026-12-23).
-- **Phase 6** is paused at 37b on `feat/json-stage1-sse`. Its five branches (line 4 of the
-  glance) are not on `main`; `feat/ir-mask64` (33) and `feat/clmul` (34) are.
+- **Phase 6** is at 37b, with everything done so far on `main` (2026-12-23).
 - **This file on `main` against the branches.** At a merge, the newest glance is kept, and the
   sections only a branch has (phase O's, on PR 1) are added.
 - **grepper** is paused at its `docs/DEBT.md` M2; its features F1-F11, G1 and M1 are done.
@@ -1562,7 +1562,7 @@ grepper's rule: every SIMD step it needs is an NVOL kernel, written and tested h
 |---|---|---|---|
 | ~~G1~~ | P1: literal sets Teddy refuses (more than 64, or too short for it) | none | **closed 2026-11-25, no kernel:** as regex-automata, grepper searches them with aho-corasick's leftmost-first automata (a DFA up to 500 patterns, the contiguous NFA past that), scalar, with the prefilter off as upstream has it (grepper `ce6613b`, `197c67e`) |
 | G2 | F2: `-E` | UTF-16 (LE, BE) to UTF-8 transcoding, after a BOM sniff | new |
-| G3 | F2 and `--json`'s text check | UTF-8 validation | done on `feat/utf8-validation` (36); reaches grepper with the merge |
+| G3 | F2 and `--json`'s text check | UTF-8 validation | done (36), on `main` since the merge of 2026-12-23 |
 | G4 | F6: PCRE2's features on grepper's own engine (decision D1: nothing external) | whatever SIMD steps the ported features need (look-around, backreferences) | unknown until the features are ported; each one asked here when it appears |
 | ~~G5~~ | P0: whole-file scans of a mapped file pay its page faults | none | **closed 2026-11-25, no kernel:** grepper already scans a mapped file as fast as rg or faster; `PrefetchVirtualMemory` cost +12 % on Windows and `posix_madvise` changed nothing on Linux (grepper's PARITY, P0) |
 | G6 | all of the above | the submodule moved from `0b25227` to the `main` that holds the merged phase 6 | after the merge |

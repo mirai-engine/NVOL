@@ -14,8 +14,8 @@ with bit arithmetic. This is a different model from that of ripgrep, ugrep and r
 | `prefix_xor` | string interiors (`pclmulqdq` against all ones) | `prefix_xor64` (AVX2) and `nvol.isa.prefix_xor` (every ISA) |
 | `utf8_lookup4_algorithm` | UTF-8 validation (three nibble lookups and continuation checks) | none (PENDING 1.13) |
 | `json_minifier` | `classify` + compact the block | none |
-| `backslash_and_quote::copy_and_find` (stage 2) | copies 32 bytes and gives the masks of `\` and `"` | `nvol_copy_until_byteset` copies while it searches and gives the position of the first member (not the masks): it works where the first hit is used |
-| `parse_eight_digits_unrolled` | 8 ASCII digits to integer (`maddubs`, `madd`, `packus`) | none |
+| `backslash_and_quote::copy_and_find` (stage 2) | copies 32 bytes and gives the masks of `\` and `"` | `nvol_json_copy_and_find` (AVX2, SSE2, NEON) |
+| `parse_eight_digits_unrolled` | 8 ASCII digits to integer (`maddubs`, `madd`, `packus`) | `nvol_parse_eight_digits` (SSE4.1 and SWAR), `nvol_is_eight_digits` |
 | `is_ascii` | OR of the 64 bytes and `movemask` | none |
 
 Conclusion: no simdjson routine can be replaced today with a call to NVOL. To do
@@ -55,15 +55,15 @@ today; the last column is the PENDING item (phase 6) that adds what is missing.
 | saturating `+` on `u8`, `lt_bits` | defined, not called by the generic code | not needed | — |
 | byte shift right by 4 | `shr<4>` (UTF-8 lookups); `shl<N>` is not called | `vnib_hi` | — |
 | `prev<N>` (bytes from the previous vector) | UTF-8 (`prev<1..3>`) | `shin1-3(input, prev_input)` (AVX2: across the lanes, as haswell's `prev<N>`) | — |
-| `lookup_16` (`pshufb` on a 16-entry table) | `classify`, UTF-8 | `vshuffle` | — |
+| `lookup_16` (`pshufb` on a 16-entry table) | `classify`, UTF-8 | `vshuffle`, on a constant table from `vtable16` (`.rodata` in the asm) | — |
 | `popcnt` on `u64` | structural indexer (`count_ones`) | `popcnt64` | — |
 | `tzcnt`, `lzcnt` on `u64` | indexer, `copy_and_find` | `first_offset64`, `last_offset64` | — |
 | `blsr` (`x & (x - 1)`) | indexer (`clear_lowest_bit`) | expressible (`wsub`, `and`) | — |
 | sign smear `int64(x) >> 63` | string scanner (`prev_in_string`) | expressible as `0 - (x >> 63)` | — |
 | store of `u32` indices | indexer (`write_index`) | `Store32` | — |
 | carry-less multiplication | `prefix_xor` (`_mm_clmulepi64_si128` against all ones) | `prefix_xor64` in AVX2 functions (`vpclmulqdq` against all ones), which dispatch on `cpu_avx2_pclmul`; `nvol.isa.prefix_xor` gives the six shift/`xor` steps on the other ISAs, as simdjson's arm64 | — |
-| `pmaddubsw`, `pmaddwd`, `packusdw` (128 bits) | `parse_eight_digits_unrolled` | none | 37 |
-| unaligned 32-byte copy plus two masks | `copy_and_find` | `nvol_copy_until_byteset` (copy plus the first member) | 37 |
+| `pmaddubsw`, `pmaddwd`, `packusdw` (128 bits) | `parse_eight_digits_unrolled` | `vmaddubs`, `vmadd16`, `vpackus32`, with `load8v` and `lane32_0` | — |
+| unaligned 32-byte copy plus two masks | `copy_and_find` | `nvol_json_copy_and_find` | — |
 | `compress` (`thintable_epi8`, `pshufb_combine_table`) | the minifier | none | not in phase 6 |
 | 64×64→128-bit multiplication | `full_multiplication` (floating-point numbers) | none | not in phase 6 (scalar) |
 
@@ -72,3 +72,29 @@ the document because it guarantees `SIMDJSON_PADDING`, while NVOL's kernels read
 bytes. So NVOL's block kernels take a pointer to 64 readable bytes, a precondition like the
 vector kernels' `end - start >= V`. The caller, simdjson's `buf_block_reader`, already copies
 the last partial block into a padded buffer.
+
+## The stage 1 API
+
+Decided on 2026-11-23 for PENDING 35: NVOL gives simdjson one kernel that runs the whole stage 1
+loop, in place of `json_structural_indexer::index`'s loop over blocks. It takes the padded
+blocks and the state carried from one block to the next, and writes the `u32` positions of the
+structural characters. The scanners (`json_escape_scanner`, `json_string_scanner`,
+`json_character_block::classify`) are IR helpers inlined into that loop, as `prefix_xor` is.
+
+The alternative was one public function per scanner, called once per 64-byte block, that
+returns the block's masks (`classify` gives the whitespace and operator masks, the string
+scanner gives the escaped, quote and in-string masks and updates its carry). It was set aside
+for two reasons:
+
+- **Cost.** simdjson inlines every scanner into one loop, so a block costs no call. The
+  per-block functions cost at least one call per 64 bytes, and some masks go out through memory:
+  a C call returns at most two `u64`s in registers (one on Win64), and the string scanner has three. That makes them worse than the code they
+  replace, which CONTRIBUTING only accepts as a documented deviation.
+- **Reach.** The masks would cross a call boundary that the compiler cannot see through, so it
+  could not interleave two blocks, as simdjson's `step<128>` does to hide the latency of the
+  serial part (the escape scanner and `prefix_xor`).
+
+The per-block functions would still be the right shape for a caller that needs the masks
+themselves and not the positions, such as the minifier (`json_minifier`, which is not in phase 6).
+If such a caller appears, they can be added as thin public wrappers over the same IR helpers,
+without changing the kernel.

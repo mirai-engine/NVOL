@@ -95,6 +95,13 @@ def _movemask(ctx, a):
 _DEFS = [
     PrimDef("splat", (U8,), VEC, "every lane = x", lambda c, x: (x,) * c.nbytes),
     PrimDef("vzero", (), VEC, "every lane = 0", lambda c: (0,) * c.nbytes),
+    PrimDef("vtable16", (U8,) * 16, VEC,
+            "the 16 constant bytes c0..c15 in every 128-bit lane (a pshufb/tbl table)",
+            lambda c, *t: tuple(t) * (c.nbytes // 16), pre="every argument is a constant"),
+    PrimDef("vtail3", (U8,) * 3, VEC,
+            "every lane 0xFF but the last three of the whole vector: a, b, c (simdjson's "
+            "is_incomplete bound, compared with the last bytes of a block)",
+            lambda c, a, b, d: (0xFF,) * (c.nbytes - 3) + (a, b, d), pre="every argument is a constant"),
     PrimDef("load_a", (PTR,), VEC, "load nbytes from an nbytes-aligned address",
             lambda c, p: _load(c, p, True), pre="addr % nbytes == 0, [p, p+nbytes) readable"),
     PrimDef("load_u", (PTR,), VEC, "load nbytes from any address",
@@ -270,21 +277,36 @@ _DEFS += [
     PrimDef("unpackhi8", (VEC, VEC), VEC, "per 128-bit lane interleave of the high 8 bytes", _unpack(True)),
     PrimDef("first_offset64", (U64,), USIZE, "index of least significant set bit of a u64", _first64,
             pre="mask != 0"),
+    PrimDef("tzcnt64", (U64,), USIZE, "index of least significant set bit of a u64, 64 when it "
+            "is 0 (tzcnt): defined for every input",
+            lambda c, m: 64 if m & MASK64 == 0 else _first64(c, m)),
+    PrimDef("ctz64_lax", (U64,), USIZE,
+            "index of least significant set bit of a u64; any value in 0..64 when it is 0 (rep bsf: "
+            "tzcnt on a CPU with BMI1, bsf before; simdjson's trailing_zeroes). For results a "
+            "caller discards when the input is 0, as the json indexer's slots past the count. "
+            "The reference gives 64, as NVOL's builds do on a CPU with BMI1 and on aarch64 "
+            "(the tests compare whole output regions); a CPU without BMI1 may give another value",
+            lambda c, m: 64 if m & MASK64 == 0 else _first64(c, m)),
     PrimDef("last_offset64", (U64,), USIZE, "index of most significant set bit of a u64 (63-lzcnt)",
             lambda c, m: m.bit_length() - 1, pre="mask != 0"),
     PrimDef("popcnt64", (U64,), USIZE, "number of set bits of a u64",
             lambda c, m: bin(m & MASK64).count("1")),
     PrimDef("prefix_xor64", (U64,), U64,
             "bit i = XOR of bits 0..i (simdjson prefix_xor): the low 64 bits of the carry-less "
-            "product with all ones (pclmulqdq); AVX2 functions only, which dispatch on "
-            "cpu_avx2_pclmul",
+            "product with all ones (pclmulqdq); AVX2 functions, which dispatch on "
+            "cpu_avx2_pclmul_bmi1, and functions with the pclmul feature (cpu_sse42_pclmul)",
             _prefix_xor64),
-    PrimDef("cpu_avx2_pclmul", (), BOOL,
-            "runtime: CPU and OS support AVX2, and the CPU has PCLMULQDQ (every AVX2 CPU has it, "
-            "but a hypervisor can hide it; one check keeps a single dispatch condition)",
-            lambda c: c.cpu.get("avx2", True) and c.cpu.get("pclmul", True)),
+    PrimDef("cpu_avx2_pclmul_bmi1", (), BOOL,
+            "runtime: CPU and OS support AVX2, and the CPU has PCLMULQDQ and BMI1 (simdjson's "
+            "haswell kernel needs the same; every AVX2 CPU has both, but a hypervisor can hide "
+            "one; one check keeps a single dispatch condition)",
+            lambda c: c.cpu.get("avx2", True) and c.cpu.get("pclmul", True) and c.cpu.get("bmi1", True)),
     PrimDef("cpu_ssse3", (), BOOL, "runtime: CPU supports SSSE3", lambda c: c.cpu.get("ssse3", True)),
     PrimDef("cpu_sse42", (), BOOL, "runtime: CPU supports SSE4.2", lambda c: c.cpu.get("sse42", True)),
+    PrimDef("cpu_sse42_pclmul", (), BOOL,
+            "runtime: CPU supports SSE4.2 and PCLMULQDQ (simdjson's westmere kernel needs both; "
+            "Nehalem has SSE4.2 without PCLMULQDQ)",
+            lambda c: c.cpu.get("sse42", True) and c.cpu.get("pclmul", True)),
     PrimDef("skip_set16", (VEC, VEC), U32,
             "index of the first lane of x outside the set, 16 if none (pcmpistri, equal-any, "
             "negative polarity, implicit lengths): the set is the lanes of s before its first 0; "
@@ -295,6 +317,50 @@ _DEFS += [
     PrimDef("vnib_hi", (VEC,), VEC, "per byte: high nibble (b >> 4)", lambda c, a: tuple(x >> 4 for x in a)),
     PrimDef("msb_lanes", (VEC,), VEC, "per byte: 0xFF if the msb is set, else 0",
             lambda c, a: tuple(0xFF if x & 0x80 else 0 for x in a)),
+]
+
+def _s(x, bits):
+    """x (an unsigned field of `bits` bits) read as two's complement."""
+    return x - (1 << bits) if x >> (bits - 1) else x
+
+
+def _words(v, size):
+    """The little-endian fields of `size` bytes of a byte tuple."""
+    return [int.from_bytes(bytes(v[i:i + size]), "little") for i in range(0, len(v), size)]
+
+
+def _bytes_of(words, size):
+    return tuple(b for w in words for b in w.to_bytes(size, "little"))
+
+
+def _maddubs(c, a, b):
+    """pmaddubsw: u8 lanes of a times i8 lanes of b, adjacent products added, saturated to i16."""
+    out = []
+    for i in range(0, len(a), 2):
+        s = a[i] * _s(b[i], 8) + a[i + 1] * _s(b[i + 1], 8)
+        out.append(max(-0x8000, min(0x7FFF, s)) & 0xFFFF)
+    return _bytes_of(out, 2)
+
+
+def _packus32(c, a, b):
+    """packusdw: per 128-bit lane, the i32 lanes of a then of b, saturated to u16."""
+    out = []
+    for la, lb in zip(_lanes128(a), _lanes128(b)):
+        out += [max(0, min(0xFFFF, _s(w, 32))) for w in _words(la, 4) + _words(lb, 4)]
+    return _bytes_of(out, 2)
+
+
+# simdjson's parse_eight_digits_unrolled (haswell and westmere, on 128 bits)
+_DEFS += [
+    PrimDef("load8v", (PTR,), VEC, "8 bytes into lanes 0-7, the other lanes 0 (movq)",
+            lambda c, p: tuple(c.mem.read(p, 8)) + (0,) * (c.nbytes - 8), pre="[p, p+8) readable"),
+    PrimDef("vmaddubs", (VEC, VEC), VEC,
+            "i16 lanes: a[2i]*b[2i] + a[2i+1]*b[2i+1], a's bytes unsigned, b's signed, saturated "
+            "(pmaddubsw)", _maddubs),
+    PrimDef("vpackus32", (VEC, VEC), VEC,
+            "u16 lanes, per 128-bit lane: a's i32 lanes, then b's, each saturated to 0..0xFFFF "
+            "(packusdw, SSE4.1)", _packus32),
+    PrimDef("lane32_0", (VEC,), U32, "u32 lane 0 (movd)", lambda c, a: _words(a, 4)[0]),
 ]
 
 # phase C's lane primitives: u32/u64 lanes, shifts, rotations, shuffles, constants (nvol/lanes.py)

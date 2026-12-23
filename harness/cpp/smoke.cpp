@@ -508,7 +508,7 @@ static void byteset() {
 }
 
 // ---- the batched FFT and the 13x13 correlation, f32 and Q15: a signature of every output byte
-// against the scalar oracles' (tests/test_transform_signatures.py computes it)
+// against the scalar oracles' (tests/test_signatures.py computes it)
 constexpr std::uint64_t SIGN_FFT = 0x55f905e927dd84d9u;
 constexpr std::uint64_t SIGN_CONV = 0xdb55e2460d0ff2cfu;
 constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
@@ -586,6 +586,86 @@ static void fixed() {
                      nvol::raw::nvol_conv13_q15) == SIGN_CONV16);
 }
 
+// ---- simdjson's kernels, on tests/test_signatures.py's inputs: signatures from the oracles
+constexpr std::uint64_t SIGN_JSON = 0x602f6021b1455c0bu;
+constexpr std::uint64_t SIGN_UTF8 = 0x8789600618c6f66au;
+constexpr std::uint64_t SIGN_NUMBERS = 0x3357e2ebb0ab00c2u;
+constexpr std::uint64_t SIGN_STRINGS = 0xc67e7d735ab0b7cfu;
+constexpr std::uint64_t START = 0xCBF29CE484222325u;
+static const char JSON_ALPHABET[] = "{}[]:,\"\\ \t\n\rabc019.-xyz\"\\\\\"true!";
+static_assert(sizeof JSON_ALPHABET == 33);
+
+static std::size_t pick(Draw &d, std::uint64_t n) { return std::size_t((d.next() >> 16) % n); }
+
+static std::vector<std::uint8_t> json_bytes(Draw &d, std::size_t n) {
+    std::vector<std::uint8_t> v(n);
+    for (auto &x : v) x = std::uint8_t(JSON_ALPHABET[pick(d, 32)]);
+    return v;
+}
+
+static void json() {
+    Draw d;
+    std::uint64_t h = START;
+    for (int doc = 0; doc < 8; doc++) {
+        const auto data = json_bytes(d, 512);
+        std::vector<std::uint64_t> state(NVOL_JSON_STATE_BYTES / 8);
+        std::size_t at = 0;
+        for (std::size_t blocks : {3, 5}) {
+            std::vector<std::uint32_t> out(64 * blocks);
+            const std::uint64_t n = nvol::raw::nvol_json_index_raw(bytes(state), data.data() + 64 * at, blocks, 64 * at, bytes(out));
+            out.resize(n);
+            h = fnv(fnv(h, std::vector<std::uint64_t>{n}), out);
+            at += blocks;
+        }
+        h = fnv(h, std::vector<std::uint8_t>{std::uint8_t(state[3] != 0)});
+    }
+    assert(h == SIGN_JSON);
+}
+
+static void utf8() {
+    static const std::string good[] = {"a", "\xc3\xa9", "\xe2\x82\xac", "\xf0\x9f\x98\x80"};
+    static const std::string bad[] = {"\xc3", "\x80", "\xc0\xaf", "\xed\xa0\x80", "\xf4\x90\x80\x80"};
+    Draw d;
+    std::uint64_t h = START;
+    for (int i = 0; i < 128; i++) {
+        std::string text;
+        for (std::size_t k = pick(d, 90); k; k--) {
+            const std::size_t r = pick(d, 64);
+            text += r == 0 ? bad[pick(d, 5)] : good[r % 4];
+        }
+        const std::size_t ok = nvol::raw::nvol_utf8_valid(reinterpret_cast<const std::uint8_t *>(text.data()), text.size());
+        h = fnv(h, std::vector<std::uint8_t>{std::uint8_t(ok)});
+    }
+    assert(h == SIGN_UTF8);
+}
+
+static void numbers() {
+    Draw d;
+    std::uint64_t h = START;
+    for (int i = 0; i < 256; i++) {
+        std::uint8_t digits[8];
+        for (auto &x : digits) x = std::uint8_t('0' + pick(d, 10));
+        const std::size_t r = pick(d, 32);
+        if (r < 8) digits[r] = std::uint8_t("/:"[pick(d, 2)]);
+        const std::uint32_t ok = nvol::raw::nvol_is_eight_digits(digits);
+        h = fnv(h, std::vector<std::uint8_t>{std::uint8_t(ok)});
+        if (ok) h = fnv(h, std::vector<std::uint32_t>{nvol::raw::nvol_parse_eight_digits(digits)});
+    }
+    assert(h == SIGN_NUMBERS);
+}
+
+static void strings() {
+    Draw d;
+    std::uint64_t h = START;
+    for (int i = 0; i < 64; i++) {
+        const auto data = json_bytes(d, 32);
+        std::vector<std::uint8_t> out(32);
+        const std::uint64_t mask = nvol::raw::nvol_json_copy_and_find(data.data(), out.data());
+        h = fnv(fnv(h, std::vector<std::uint64_t>{mask}), out);
+    }
+    assert(h == SIGN_STRINGS);
+}
+
 // NVOL_CASES (harness/verify.sh --family): only these families, or all when it is empty
 static bool want(const std::string &name) {
     const char *v = std::getenv("NVOL_CASES");
@@ -608,6 +688,10 @@ static void all() {
     if (want("fft")) fft();
     if (want("conv")) conv();
     if (want("fixed")) fixed();
+    if (want("json")) json();
+    if (want("utf8")) utf8();
+    if (want("numbers")) numbers();
+    if (want("strings")) strings();
 }
 
 int main() {

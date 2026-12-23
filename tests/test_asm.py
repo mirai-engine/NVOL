@@ -46,9 +46,11 @@ from nvol.asm.masm import find_ml64
 from nvol.interp import UB, Interpreter, Memory
 from nvol.isa import ISAS
 from nvol.kernels import build_modules
+from nvol.__main__ import json_cases, utf8_cases
 from nvol.kernels.byteset import CLASS_BYTES, PAIR_BYTES
 from nvol.kernels.memmem import STATE_WORDS
 from nvol.kernels.teddy import STATE_BYTES as TEDDY_STATE
+from nvol.kernels.json import STATE_BYTES as JSON_STATE
 
 ARCH = os.environ.get("NVOL_ARCH", "x86_64")
 A64 = ARCH == "aarch64"
@@ -73,8 +75,13 @@ int nvol_cpu_aes(void) {
     __builtin_cpu_init();
     return __builtin_cpu_supports("aes") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("ssse3");
 }
-int nvol_cpu_avx2_pclmul(void) {
-    __builtin_cpu_init(); return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul");
+int nvol_cpu_sse42_pclmul(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("sse4.2") && __builtin_cpu_supports("pclmul");
+}
+int nvol_cpu_avx2_pclmul_bmi1(void) {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("pclmul") && __builtin_cpu_supports("bmi");
 }
 """
 CTX = 0x7E57C0DE0000
@@ -469,6 +476,14 @@ def _gen(rng, name, maxlen):
             return c, [_ptr(st, 0), _ptr(bl, 0), _ptr(h, a), _ptr(h, 0), _ptr(h, len(hay)),
                        rng.randrange(1 << 64) & rng.choice([0xFF, 0xFFFF, (1 << 64) - 1])]
         return c, [_ptr(st, 0), _ptr(bl, 0), _ptr(h, a), _ptr(h, b)]
+    if name.startswith("nvol_json_index"):
+        data, _, state = next(json_cases(rng, 1))
+        st = c.region(b"".join(w.to_bytes(8, "little") for w in state).ljust(JSON_STATE, b"\0"))
+        h, o = c.region(data), c.region(bytes(4 * len(data)))
+        return c, [_ptr(st, 0), _ptr(h, 0), len(data) // 64, rng.randrange(1 << 20), _ptr(o, 0)]
+    if name.startswith("nvol_utf8_valid"):
+        data = next(utf8_cases(rng, 1))
+        return c, [_ptr(c.region(data), 0), len(data)]
     if name.startswith(("nvol_find_byteset", "nvol_find_not_byteset", "nvol_copy_until_byteset")):
         s = _bytes(rng, rng.randrange(0, 20), alpha + list(range(1, 32)))
         cls = c.region(_class(s))
@@ -872,8 +887,10 @@ def test_primitive(primlib, name):
             src = test_prims._masks(rng, 64 if prim.startswith("bmask64") else 2 * V)
         else:
             src = test_prims._vectors(rng, 2 * V)
-            if prim == "is_zero" and rng.random() < 0.3:
+            if prim in test_prims.ZERO_CASE and rng.random() < 0.3:
                 src = bytes(2 * V)
+            if prim in test_prims.NONZERO and not any(src[:8]):
+                src = bytes([1]) + src[1:]
         c = Case()
         s, o = c.region(src), c.region(bytes(V))
         _run(primlib, PRIMS, name, c, [_ptr(s, 0), _ptr(o, 0)])
