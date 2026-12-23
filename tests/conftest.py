@@ -20,6 +20,21 @@ import gencache  # noqa: E402
 # (a missing compiler or assembler, a CPU without the ISA) fails the run (audit A12).
 ALWAYS_ALLOWED = ("NVOL_SLOW=1 runs it",)
 
+# NVOL_A64_PART (harness/asm/run-a64.sh) splits a run in two that make the whole: "emulated",
+# the tests that load an aarch64 library into their own process (those fixtures), which need a
+# Python under QEMU; "native", every other one
+LOADS_LIBRARY = {"native", "built"}
+
+
+def pytest_collection_modifyitems(config, items):
+    part = os.environ.get("NVOL_A64_PART")
+    if not part:
+        return
+    assert part in ("native", "emulated"), part
+    keep = [i for i in items if bool(LOADS_LIBRARY & set(i.fixturenames)) == (part == "emulated")]
+    config.hook.pytest_deselected(items=[i for i in items if i not in set(keep)])
+    items[:] = keep
+
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):

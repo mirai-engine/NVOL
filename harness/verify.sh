@@ -44,7 +44,7 @@
 #   harness/odin/                         odin, odin-a64
 #   harness/cpp/                          cpp, cpp-a64, asm-a64 (the aarch64 sysroot)
 #   harness/asm/run-sysv.sh               asm-sysv
-#   harness/asm/run-a64.sh                asm-a64
+#   harness/asm/run-a64.sh, a64_runner.c  asm-a64
 #   harness/asm/assemble.py, build_msvc.py, smoke.py   asm, asm-sysv, asm-a64
 #   harness/ct/                           ct
 #   docs/, *.md, archive/ (nothing builds it), harness/*-e2e/, the measurement tools in
@@ -135,7 +135,7 @@ changed_steps() {
             harness/cpp/*)                       out+=" cpp cpp-a64 asm-a64" ;;
             harness/asm/run-sysv.sh)             out+=" asm-sysv" ;;
             harness/c/run-clang.sh)              out+=" c-clang" ;;
-            harness/asm/run-a64.sh)              out+=" asm-a64" ;;
+            harness/asm/run-a64.sh|harness/asm/a64_runner.c)  out+=" asm-a64" ;;
             harness/ct/*)                        out+=" ct" ;;
             harness/asm/build_msvc.py)           out+=" asm asm-sysv asm-a64 c-msvc" ;;
             harness/asm/assemble.py|harness/asm/smoke.py)

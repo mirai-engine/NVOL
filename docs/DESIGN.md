@@ -251,9 +251,14 @@ syntax (MASM, GNU as) is only a printer:
   same unwind rules and the size `code_size` predicts for each function. The encoding of
   `.eh_frame` is the assembler's choice: GNU as writes the CIE with factors 4/-8 and Clang
   with 1/-4.
-- **Tests:** `harness/asm/run-a64.sh` runs `test_asm` and the native suites under QEMU. The
-  Python and pytest of the aarch64 sysroot run there, and the native Clang cross-compiles
-  inside the tests. QEMU says whether the code is correct, not how fast it is.
+- **Tests:** `harness/asm/run-a64.sh` emulates the aarch64 code and as little else as it can.
+  `test_asm` and the fuzz run in a native Python and send each call to a small aarch64 program
+  under QEMU (`harness/asm/a64_runner.c`, `tests/a64_remote.py`); the suites that load the
+  library through ctypes run in the sysroot's Python and pytest under QEMU. The native Clang
+  cross-compiles in both. QEMU says whether the code is correct, not how fast it is.
+- **The generated sources of the tests** come from a cache on disk (`tests/gencache.py`), keyed
+  by a hash of all of `nvol/`: a changed source misses. `test_generated_sync` and `nvol gen` do
+  not use it.
 
 ### The register allocator's quadratic clash check (fixed 2026-12-21, `5e7e3df`)
 

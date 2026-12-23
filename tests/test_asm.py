@@ -14,7 +14,8 @@ cases: the interpreter runs once per case and each library is compared against i
 
 With NVOL_ARCH=aarch64 the same tests run the aarch64 module (A64, AAPCS64, GNU as syntax) under
 QEMU (harness/asm/run-a64.sh): NVOL_A64_CC is the cross compiler that assembles and links, and
-the primitives are the NEON ones.
+the primitives are the NEON ones. On another machine only the calls are emulated
+(tests/a64_remote.py); the interpreter and the code generation run natively.
 
 Three groups: the scalar functions (with the dispatchers, which resolve through the CPU checks
 of a small C stub), the vector kernels (every ISA this CPU runs), and every vector primitive
@@ -22,6 +23,7 @@ alone (the functions tests/test_prims.py builds). Teddy runs on a patterns blob 
 a state built by the interpreter's `nvol_teddy_init`, for each variant (slim/fat, mask 1-4)."""
 import ctypes
 import os
+import platform
 import random
 import shlex
 import shutil
@@ -32,6 +34,7 @@ import zlib
 
 import pytest
 
+import a64_remote
 import asm_abi_stub
 import gencache
 import test_prims
@@ -49,6 +52,7 @@ from nvol.kernels.teddy import STATE_BYTES as TEDDY_STATE
 
 ARCH = os.environ.get("NVOL_ARCH", "x86_64")
 A64 = ARCH == "aarch64"
+REMOTE = A64 and platform.machine().lower() not in ("aarch64", "arm64")
 ABI = "aapcs64" if A64 else "win64" if sys.platform == "win32" else "sysv"
 FMT = "win64" if ABI == "win64" else "elf64"
 CASES = 300
@@ -149,6 +153,9 @@ def _build(d, name, functions, cc, mod=None):
         exp = ["-Wl,--export-all-symbols"] if sys.platform == "win32" else []
         link = A64_CC + ["-fuse-ld=lld", "-fPIC"] if A64 else [cc]
         subprocess.run(link + ["-shared", *exp, "-o", str(so), str(obj), str(sobj), str(d / "cpu.c")], check=True)
+        if REMOTE:
+            libs.append((syntax, a64_remote.RemoteLib(A64_CC, so)))
+            continue
         lib = ctypes.CDLL(str(so))
         lib.abi_call.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         lib.abi_call.restype = None
@@ -249,14 +256,24 @@ def _run(libs, mod, name, case: Case, args):
         _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens)
 
 
-def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
+def _widen(ty, v):
+    """A narrow argument with garbage in its upper bits: the callee must ignore them."""
+    if ty in (ir.U8, ir.BOOL):
+        return v | 0xA5C3E1F0DEADBE00
+    return v | 0xA5C3E1F000000000 if ty is ir.U32 else v
+
+
+def _call_here(lib, f, case, args, lens):
+    """The call in this process: abi_call's two words, the regions' addresses, the visitor's
+    calls and the regions' bytes after it."""
     bufs = [_aligned(r) for r in case.regions]
+    bases = [b[1] for b in bufs]
     seen_a, keep = [], []
 
     def avisit(stop):
         def cb(ctx, at, mask):
             # (the kernel must pass the visitor's own ctx)
-            seen_a.append((_where(at, [b[1] for b in bufs], lens), mask) if ctx == CTX else "bad ctx")
+            seen_a.append((_where(at, bases, lens), mask) if ctx == CTX else "bad ctx")
             # "stop" is any non-zero int: 0x100 has a zero low byte, a kernel that tested al
             # would keep going
             return 0x100 if len(seen_a) - 1 == stop else 0
@@ -265,20 +282,26 @@ def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
         keep.extend([fn, st])
         return ctypes.addressof(st)
 
-    # through the ABI trampoline: narrow arguments with garbage in their upper bits, every
-    # callee-saved register checked after the call
-    vals = []
-    for p, a in zip(f.params, args):
-        v = avisit(a[1]) if isinstance(a, tuple) and a[0] == "visit" else \
-            bufs[a[1]][1] + a[2] if isinstance(a, tuple) else a
-        if p.ty in (ir.U8, ir.BOOL):
-            v |= 0xA5C3E1F0DEADBE00
-        elif p.ty is ir.U32:
-            v |= 0xA5C3E1F000000000
-        vals.append(v)
+    vals = [avisit(a[1]) if isinstance(a, tuple) and a[0] == "visit" else
+            bases[a[1]] + a[2] if isinstance(a, tuple) else _widen(p.ty, a)
+            for p, a in zip(f.params, args)]
     argv = (ctypes.c_uint64 * 12)(*vals)          # up to 12 arguments (asm_abi_stub)
     out = (ctypes.c_uint64 * 2)()
-    lib.abi_call(ctypes.cast(getattr(lib, name), ctypes.c_void_p), argv, out)
+    lib.abi_call(ctypes.cast(getattr(lib, f.name), ctypes.c_void_p), argv, out)
+    return tuple(out), bases, seen_a, [ctypes.string_at(b, n) for b, n in zip(bases, lens)]
+
+
+def _call_remote(lib, f, case, args, lens):
+    """The same call in the aarch64 runner under QEMU."""
+    out, bases, seen, after = lib.call(f.name, case.regions, [
+        a if isinstance(a, tuple) else ("value", _widen(p.ty, a)) for p, a in zip(f.params, args)])
+    return out, bases, [(_where(at, bases, lens), mask) for at, mask in seen], after
+
+
+def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
+    # through the ABI trampoline: narrow arguments with garbage in their upper bits, every
+    # callee-saved register checked after the call
+    out, real, seen_a, after = (_call_remote if REMOTE else _call_here)(lib, f, case, args, lens)
     assert out[1] == 0, (syntax, name, "a callee-saved register came back changed")
     mask = {ir.U8: 0xFF, ir.BOOL: 0xFF, ir.U32: 0xFFFFFFFF}.get(f.ret, (1 << 64) - 1)
     got = None if f.ret is ir.VOID else out[0] & mask
@@ -291,13 +314,13 @@ def _check(syntax, lib, f, name, case, args, want, seen_i, mem, bases, lens):
                     return (k, p - b)
             return ("outside", p)
         want = where(want, bases)
-        got = where(got, [b[1] for b in bufs])
+        got = where(got, real)
     elif f.ret is ir.BOOL:
         want, got = bool(want), bool(got)
     assert got == want, (syntax, name, args, case.regions)
     assert seen_a == seen_i, (syntax, name, "visitor calls", args)
     for k, r in enumerate(case.regions):
-        assert ctypes.string_at(bufs[k][1], len(r)) == mem.region(bases[k]), (syntax, name, "region", k, args)
+        assert after[k] == mem.region(bases[k]), (syntax, name, "region", k, args)
 
 
 def _bytes(rng, n, alphabet=None):
@@ -913,3 +936,25 @@ def test_inline_assigned_param(tools, tmp_path_factory):
         c = Case()
         h = c.region(bytes([rng.randrange(256)]))
         _run(lib, mod, "t_caller", c, [rng.randrange(2000), _ptr(h, 0)])
+
+
+if REMOTE:          # (not a skip elsewhere: there is nothing to test without the runner)
+    def test_runner_reports(tools, tmp_path):
+        """The aarch64 runner (tests/a64_remote.py) reports what the in-process call would: a
+        callee-saved register changed, a write to a region, a crash (and the next call works)."""
+        src, stub, so = tmp_path / "r.s", tmp_path / "abi.s", tmp_path / "libr.so"
+        src.write_text(".text\n" + "".join(f".globl {n}\n.type {n},%function\n{n}:\n{b}\n ret\n" for n, b in [
+            ("r_ok", " add x0, x0, w1, uxtw"), ("r_clobber", " mov x19, #1"),
+            ("r_store", " strb w1, [x0, #3]\n mov x0, #0"), ("r_crash", " mov x9, #0\n ldr x0, [x9]")]),
+            encoding="utf-8")
+        stub.write_text(asm_abi_stub.aapcs64(), encoding="utf-8")
+        subprocess.run(A64_CC + ["-fuse-ld=lld", "-shared", "-o", str(so), str(src), str(stub)], check=True)
+        lib = a64_remote.RemoteLib(A64_CC, so)
+        assert lib.call("r_ok", [], [("value", 5), ("value", 0xA5 << 32 | 7)])[0] == (12, 0)
+        assert lib.call("r_clobber", [], [])[0][1] != 0
+        assert lib.call("r_store", [b"abcdef"], [("ptr", 0, 1), ("value", 0x58)])[3] == [b"abcdXf"]
+        with pytest.raises(AssertionError, match="ended the runner: exit -11"):
+            lib.call("r_crash", [], [])
+        with pytest.raises(AssertionError, match="no such function"):
+            lib.call("r_missing", [], [])
+        assert lib.call("r_ok", [], [("value", 1), ("value", 1)])[0] == (2, 0)
