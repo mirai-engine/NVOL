@@ -33,11 +33,12 @@ import zlib
 import pytest
 
 import asm_abi_stub
+import gencache
 import test_prims
 from conftest import _cc
 from nvol import ir
 from nvol import oracle_crypto as oc
-from nvol.asm import SYNTAX_EXT, asm_module, library
+from nvol.asm import SYNTAX_EXT, asm_module
 from nvol.asm.masm import find_ml64
 from nvol.interp import UB, Interpreter, Memory
 from nvol.isa import ISAS
@@ -138,7 +139,7 @@ def _build(d, name, functions, cc, mod=None):
     libs = Libs()
     for syntax in SYNTAXES:
         src = d / f"{name}_{syntax}{SYNTAX_EXT[syntax]}"
-        text = library(MOD, ABI, syntax, export_all=True) if functions is None else \
+        text = gencache.assembly(ABI, syntax, export_all=True) if functions is None else \
             asm_module(functions, ABI, mod, syntax)
         src.write_text(text, encoding="utf-8")
         obj = d / f"{name}_{syntax}.o"

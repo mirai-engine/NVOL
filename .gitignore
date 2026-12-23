@@ -17,3 +17,4 @@ harness/ugrep-e2e/work/
 harness/odin/xcount/xcount
 /compile_commands.json
 harness/logs/
+.gencache/

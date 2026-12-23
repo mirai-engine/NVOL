@@ -10,6 +10,9 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import gencache  # noqa: E402
 
 
 # Skips harness/verify.sh accepts (NVOL_STRICT_SKIPS=1): the opt-in slow tests, and what a
@@ -38,11 +41,9 @@ def module():
 
 
 @pytest.fixture(scope="session")
-def gen_dir(module, tmp_path_factory):
-    from nvol.__main__ import generate
+def gen_dir(tmp_path_factory):
     out = tmp_path_factory.mktemp("gen")
-    from nvol.kernels import build_modules
-    generate(build_modules(), ["c", "cpp", "rust", "python"], str(out))
+    gencache.languages(out)
     return out
 
 
@@ -97,16 +98,12 @@ def _build_native(gen_dir, backend):
         cdir = gen_dir / "c"
         objs = []
     elif backend == "gas-a64":
-        from nvol.asm import library
-        from nvol.backends import c as c_backend
-        from nvol.kernels import build_modules
-        mods = build_modules()
         cdir = gen_dir / f"c-{backend}"
         cdir.mkdir(exist_ok=True)
-        for name, text in c_backend.generate(mods, "c", asm_kernels={"aarch64"}).items():
+        for name, text in gencache.glue("aapcs64").items():
             (cdir / name).write_text(text, encoding="utf-8", newline="\n")
         src = cdir / "nvol_aarch64_aapcs64.s"
-        src.write_text(library(mods["aarch64"], "aapcs64", "gas"), encoding="utf-8", newline="\n")
+        src.write_text(gencache.assembly("aapcs64", "gas"), encoding="utf-8", newline="\n")
         obj = cdir / "nvol_kernels.o"
         subprocess.run(A64_CC + ["-c", "-o", str(obj), str(src)], check=True)
         objs = [str(obj)]
@@ -116,16 +113,13 @@ def _build_native(gen_dir, backend):
         tool = find_ml64() if syntax == "masm" else shutil.which("as" if syntax == "gas" else "nasm")
         if not tool:
             pytest.skip(f"no {syntax}")
-        from nvol.asm import SYNTAX_EXT, fmt_of, library
-        from nvol.backends import c as c_backend
-        from nvol.kernels import build_modules
-        mods = build_modules()
+        from nvol.asm import SYNTAX_EXT, fmt_of
         cdir = gen_dir / f"c-{backend}"
         cdir.mkdir(exist_ok=True)
-        for name, text in c_backend.generate(mods, "c", asm_kernels=True).items():
+        for name, text in gencache.glue(ABI).items():
             (cdir / name).write_text(text, encoding="utf-8", newline="\n")
         src = cdir / f"nvol_x86_64_{ABI}{SYNTAX_EXT[syntax]}"
-        src.write_text(library(mods["x86_64"], ABI, syntax), encoding="utf-8", newline="\n")
+        src.write_text(gencache.assembly(ABI, syntax), encoding="utf-8", newline="\n")
         obj = cdir / "nvol_kernels.o"
         if syntax == "nasm":
             subprocess.run([tool, "-f", fmt_of(ABI), str(src), "-o", str(obj)], check=True)

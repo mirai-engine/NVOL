@@ -11,10 +11,10 @@ import sys
 
 import pytest
 
-from nvol.asm import SYNTAX_EXT, library
+import gencache
+
+from nvol.asm import SYNTAX_EXT
 from nvol.asm.masm import find_ml64
-from nvol.backends import c as c_backend
-from nvol.kernels import build_modules
 
 CPP = r"""
 #include <cstdio>
@@ -63,21 +63,20 @@ def glue(tmp_path_factory):
     if not shutil.which("g++"):
         pytest.skip("no g++")
     d = tmp_path_factory.mktemp("unwind")
-    mods = build_modules()
-    for name, text in c_backend.generate(mods, "c", asm_kernels=True).items():
+    for name, text in gencache.glue(ABI).items():
         (d / name).write_text(text, encoding="utf-8")
     (d / "main.cpp").write_text(CPP, encoding="utf-8")
     subprocess.run(["gcc", "-O2", "-c", "-DNVOL_TESTING", "-o", str(d / "glue.o"), str(d / "nvol.c")], check=True)
-    return d, mods["x86_64"]
+    return d
 
 
 @pytest.mark.parametrize("syntax,tool", SYNTAXES, ids=[s for s, _ in SYNTAXES])
 def test_exception_through_kernel(glue, syntax, tool):
     if not tool:
         pytest.skip(f"no {syntax}")
-    d, mod = glue
+    d = glue
     src = d / f"k_{syntax}{SYNTAX_EXT[syntax]}"
-    src.write_text(library(mod, ABI, syntax), encoding="utf-8")
+    src.write_text(gencache.assembly(ABI, syntax), encoding="utf-8")
     obj = d / f"k_{syntax}.o"
     cmd = {"nasm": [tool, "-f", FMT, str(src), "-o", str(obj)],
            "gas": [tool, "--64", "-o", str(obj), str(src)],
