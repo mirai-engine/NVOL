@@ -1,6 +1,6 @@
 // Differential tests for the NVOL-generated Odin package against naive Odin
 // references (the same cases as the Rust harness). Run:
-//   odin run harness/odin/tests -collection:nvol=generated -o:speed
+//   odin run harness/odin/tests -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
 // x86_64 runs everything four times (test hook): AVX2, the baseline SSE2/SSSE3 paths,
 // SSE4.2 without AVX2 (which only the negated byte-set search uses), and SSE2 alone (ChaCha's
 // SSE2 core; the other families need SSSE3 there).
