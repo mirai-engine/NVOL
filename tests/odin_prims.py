@@ -7,7 +7,7 @@ and for linux_arm64 under QEMU (`odin-a64`), against the interpreter.
 
 writes <dir>/nvol/nvol.odin (the functions, package nvol), <dir>/main/main.odin (the runner)
 and <dir>/main/cases_<arch>.bin (embedded with #load: no paths at run time, under QEMU either).
-A case is: u16 function index, 64 source bytes, the 32 bytes the interpreter left in `out`.
+A case is: u16 function index, SRC source bytes, the 32 bytes the interpreter left in `out`.
 The runner skips a function whose ISA the CPU lacks, and fails on any difference or on no case
 run at all."""
 import random
@@ -24,7 +24,7 @@ from nvol.backends import odin  # noqa: E402
 from nvol.interp import Interpreter, Memory  # noqa: E402
 from nvol.isa import ISAS  # noqa: E402
 
-SRC, OUT = 64, 32
+SRC, OUT = 96, 32        # three AVX2 vectors: a * b + c (t_*_muladd) reads the most
 NEED = {None: 0, "sse2": 0, "neon": 0, "ssse3": 1, "sse42": 2, "avx2": 3, "aes": 4, "neon_aes": 0}
 # neon_aes: QEMU (odin-a64) has ARMv8 AES and PMULL; the runner on aarch64 checks nothing
 CPU = ["cpu_ssse3", "cpu_sse42", "cpu_avx2", "cpu_aes"]     # NEED 1, 2, 3, 4
@@ -64,6 +64,10 @@ def _cases(mod, f, rng):
     for _ in range(12 if lane else 60):
         if isa == "sse42":
             src = tp._set16_operands(rng)
+        elif name in tp.INT16_VEC or name == "vsplat16":     # i16 lanes: their contracts
+            src = tp.i16_operands(rng, V)
+        elif name in tp.FLOAT_PRIMS or name == "muladd":      # f32 lanes: finite operands
+            src = tp.finite_f32(rng, (3 if name == "muladd" else 2) * V // 4)
         elif lane:
             src = bytes(rng.getrandbits(8) for _ in range(2 * V)) if rng.random() < 0.7 else tp._vectors(rng, 2 * V)
         else:
@@ -101,7 +105,7 @@ def write(d: Path):
                 blob += struct.pack("<H", i) + src + want
         (d / "main" / f"cases_{arch}.bin").write_bytes(bytes(blob))
         tables[arch] = "\n".join(f'\t\t{{"{f.name}", p.{f.name}, {NEED[f.isa]}}},' for f in fs)
-    (d / "main" / "main.odin").write_text(MAIN.replace("@X86@", tables["x86_64"]).replace(
+    (d / "main" / "main.odin").write_text(MAIN.replace("@SRC@", str(SRC)).replace("@X86@", tables["x86_64"]).replace(
         "@A64@", tables["aarch64"]), encoding="utf-8", newline="\n")
 
 
@@ -137,18 +141,19 @@ when ODIN_ARCH == .amd64 {
 }
 
 main :: proc() {
-	REC :: 2 + 64 + 32
+	SRC :: @SRC@
+	REC :: 2 + SRC + 32
 	ran, skipped, bad := 0, 0, 0
-	src: [64]u8
+	src: [SRC]u8
 	out: [32]u8
 	for i := 0; i + REC <= len(CASES); i += REC {
 		idx := int(CASES[i]) | int(CASES[i + 1]) << 8
 		e := ENTRIES[idx]
 		if !has(e.need) { skipped += 1; continue }
-		copy(src[:], CASES[i + 2:i + 66])
+		copy(src[:], CASES[i + 2:i + 2 + SRC])
 		out = {}
 		e.f(&src[0], &out[0])
-		want := CASES[i + 66:i + REC]
+		want := CASES[i + 2 + SRC:i + REC]
 		ran += 1
 		for k in 0..<32 {
 			if out[k] != want[k] {

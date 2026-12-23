@@ -223,7 +223,7 @@ ODIN_NEON_FOREIGN = """		@(link_name = "llvm.aarch64.crypto.aese")     nvol_aese
 		@(link_name = "llvm.aarch64.neon.pmull64")    nvol_pmull64_raw :: proc(a, b: u64) -> I8x16 ---
 """
 # pmull64 with core:simd/arm's exact types (int8x16_t), wrapped as the x86 ones below
-ODIN_NEON_WRAPPERS = """	@(private) nvol_pmull64 :: #force_inline proc "contextless" (a, b: u64) -> V16 {
+ODIN_NEON_WRAPPERS = """	@(private, enable_target_feature = "aes") nvol_pmull64 :: #force_inline proc "contextless" (a, b: u64) -> V16 {
 		return transmute(V16)nvol_pmull64_raw(a, b)
 	}
 """
@@ -231,7 +231,8 @@ ODIN_NEON_WRAPPERS = """	@(private) nvol_pmull64 :: #force_inline proc "contextl
 
 # declared with core:simd/x86's exact types (aes.odin: __m128i, imm8 u8): Odin refuses one program
 # that declares a foreign procedure twice with different types, and core:crypto links these; the
-# U64x2 forms the lowerings call are the wrappers in ODIN_WRAPPERS
+# U64x2 forms the lowerings call are the wrappers in ODIN_WRAPPERS, each with its CPU feature: at
+# -o:none a #force_inline body is compiled on its own too, and LLVM cannot select the instruction
 ODIN_FOREIGN = """		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec_raw :: proc(a, b: I64x2) -> I64x2 ---
 		@(link_name = "llvm.x86.aesni.aesdeclast")  nvol_aesdeclast_raw :: proc(a, b: I64x2) -> I64x2 ---
 		@(link_name = "llvm.x86.aesni.aesimc")      nvol_aesimc_raw :: proc(a: I64x2) -> I64x2 ---
@@ -240,13 +241,13 @@ ODIN_FOREIGN = """		@(link_name = "llvm.x86.aesni.aesdec")      nvol_aesdec_raw 
 		@(link_name = "llvm.x86.aesni.aeskeygenassist") nvol_aeskeygenassist_raw :: proc(a: I64x2, imm8: u8) -> I64x2 ---
 """
 ODIN_WRAPPERS = "".join(
-    f"""	@(private) nvol_{n} :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {{
+    f"""	@(private, enable_target_feature = "aes") nvol_{n} :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {{
 		return transmute(U64x2)nvol_{n}_raw(transmute(I64x2)a, transmute(I64x2)b)
 	}}
-""" for n in ("aesdec", "aesdeclast", "aesenc", "aesenclast")) + """	@(private) nvol_aesimc :: #force_inline proc "contextless" (a: U64x2) -> U64x2 {
+""" for n in ("aesdec", "aesdeclast", "aesenc", "aesenclast")) + """	@(private, enable_target_feature = "aes") nvol_aesimc :: #force_inline proc "contextless" (a: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesimc_raw(transmute(I64x2)a)
 	}
-	@(private) nvol_aeskeygenassist :: #force_inline proc "contextless" (a: U64x2, $IMM: u8) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aeskeygenassist :: #force_inline proc "contextless" (a: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_aeskeygenassist_raw(transmute(I64x2)a, IMM)
 	}
 """

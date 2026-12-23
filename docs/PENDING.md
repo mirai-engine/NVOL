@@ -1444,6 +1444,11 @@ objection. What it lacked, **all done 2026-12-23** when it was joined with phase
   the other intrinsics. `harness/odin/coexist` passes with `-vet` on the four targets with the
   ARMv8 AES in. Before the join, a program importing NVOL and `core:crypto`'s AES did not build.
 - ~~O-d~~: `fft`, `fft16`, `conv` and `conv16` in `harness/verify.sh`'s family tables.
+- ~~O-e~~, found by the joined tree's verify: at `-o:none` (Odin's `-debug`) the package did not
+  compile ("Cannot select: intrinsic %llvm.x86.aesni.aesdec"). The PR's wrappers carried no
+  `enable_target_feature`, and at that level a `#force_inline` body is also compiled on its own.
+  Each has its feature now. `tests/odin_prims.py` also learned the PR's primitives, with operands
+  within their contracts (its cases held two vectors; `a * b + c` reads three).
 
 Checked and dropped: the PR fences the whole C file with `#pragma GCC optimize
 ("fp-contract=off")`. With GCC 13.2 `-O2` on x86-64, all 254 functions of its package came out the

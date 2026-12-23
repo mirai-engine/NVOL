@@ -177,10 +177,10 @@ FOREIGN = {
 		// llvm.x86.pclmulqdq), so the V16/U64x2 forms are the wrappers below
 		@(link_name = "llvm.x86.sse42.pcmpistri128") nvol_pcmpistri128_raw :: proc(a, b: I8x16, imm8: i8) -> i32 ---
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
-@AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+@AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private, enable_target_feature = "sse4.2") nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
-	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+	@(private, enable_target_feature = "pclmul") nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
 @AES_WRAPPERS@

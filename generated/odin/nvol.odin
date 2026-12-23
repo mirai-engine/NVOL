@@ -70,28 +70,28 @@ when ODIN_ARCH == .amd64 {
 	q := transmute(I16x8)intrinsics.simd_shr(intrinsics.simd_add(intrinsics.simd_shr(lo, U16x8(14)), U16x8(1)), U16x8(1))
 	return intrinsics.simd_add(intrinsics.simd_add(hi, hi), q)
 }
-	@(private) nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+	@(private, enable_target_feature = "sse4.2") nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
-	@(private) nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
+	@(private, enable_target_feature = "pclmul") nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_pclmulqdq_raw(transmute(I64x2)a, transmute(I64x2)b, IMM)
 	}
-	@(private) nvol_aesdec :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aesdec :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesdec_raw(transmute(I64x2)a, transmute(I64x2)b)
 	}
-	@(private) nvol_aesdeclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aesdeclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesdeclast_raw(transmute(I64x2)a, transmute(I64x2)b)
 	}
-	@(private) nvol_aesenc :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aesenc :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesenc_raw(transmute(I64x2)a, transmute(I64x2)b)
 	}
-	@(private) nvol_aesenclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aesenclast :: #force_inline proc "contextless" (a, b: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesenclast_raw(transmute(I64x2)a, transmute(I64x2)b)
 	}
-	@(private) nvol_aesimc :: #force_inline proc "contextless" (a: U64x2) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aesimc :: #force_inline proc "contextless" (a: U64x2) -> U64x2 {
 		return transmute(U64x2)nvol_aesimc_raw(transmute(I64x2)a)
 	}
-	@(private) nvol_aeskeygenassist :: #force_inline proc "contextless" (a: U64x2, $IMM: u8) -> U64x2 {
+	@(private, enable_target_feature = "aes") nvol_aeskeygenassist :: #force_inline proc "contextless" (a: U64x2, $IMM: u8) -> U64x2 {
 		return transmute(U64x2)nvol_aeskeygenassist_raw(transmute(I64x2)a, IMM)
 	}
 
@@ -59359,7 +59359,7 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
 		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}
-	@(private) nvol_pmull64 :: #force_inline proc "contextless" (a, b: u64) -> V16 {
+	@(private, enable_target_feature = "aes") nvol_pmull64 :: #force_inline proc "contextless" (a, b: u64) -> V16 {
 		return transmute(V16)nvol_pmull64_raw(a, b)
 	}
 
