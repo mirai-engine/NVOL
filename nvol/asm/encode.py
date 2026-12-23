@@ -37,7 +37,9 @@ _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2,
         "paddsw": 2, "psubsw": 2, "pmaddwd": 2, "punpcklwd": 2, "punpckhwd": 2, "pmulhrsw": 3,
         "pmulhw": 2, "pmullw": 2, "paddw": 2,
         # simdjson's eight digits
-        "pmaddubsw": 3, "packusdw": 3}
+        "pmaddubsw": 3, "packusdw": 3,
+        # f64 lanes (nvol/floats.py)
+        "addpd": 2, "subpd": 2, "mulpd": 2, "cvtpd2ps": 2}
 # legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C/5E, and
 # cmpps, 0F C2 ib)
 _SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2}
@@ -61,6 +63,7 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vaesdec": (2, 0, 0), "vaesdeclast": (2, 0, 0), "vaesimc": (2, 0, 0),
         "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0), "vdivps": (1, 0, 0),
         "vcmpps": (1, 0, 1),
+        "vaddpd": (1, 0, 0), "vsubpd": (1, 0, 0), "vmulpd": (1, 0, 0), "vcvtpd2ps": (1, 0, 0), "vinserti128": (3, 0, 1),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
         "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
         "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0)}

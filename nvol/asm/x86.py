@@ -37,7 +37,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
          "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
-         "aesdeclast", "addps", "subps", "mulps", "divps", "cmpps", "psubusb", "pandn"}
+         "aesdeclast", "addps", "subps", "mulps", "divps", "cmpps", "addpd", "subpd", "mulpd", "psubusb", "pandn"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 # general-register operations whose second operand may be memory (_memsrc)
@@ -669,6 +669,18 @@ class X86Lower(Lower):
             a = self.gen(e.args[0])
             b = self.gen(e.args[1])
             return self.vop(VBIN[n], a, b)
+        if n == "vcvtf64f32x2":                 # a's and b's f64 lanes to f32, in turn (nvol/floats.py)
+            x, y = self.gen(e.args[0]), self.gen(e.args[1])
+            lo, hi = self.new("v"), self.new("v")
+            for d, a in ((lo, x), (hi, y)):
+                self.emit(self._v("cvtpd2ps"), [Reg(d, 128), Reg(a, self.vw)], defs=[d], uses=[a])
+            if not self.wide:
+                return self.vop("punpckldq", lo, hi)
+            d = self.vop("inserti128", lo, Reg(hi, 128), imm=1)      # a0 a1 a2 a3 | b0 b1 b2 b3
+            self.code[-1].uses = [lo, hi]
+            t = self.new("v")
+            self.emit("vpermq", [Reg(t, 256), Reg(d, 256), Imm(0xD8)], defs=[t], uses=[d])    # a0 a1 b0 b1 | a2 ...
+            return self.vop("pshufd", t, imm=0xD8)
         if n in _floats.X86_CMP:           # cmpps a, b, predicate (nvol/floats.py)
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             pred, swap = _floats.X86_CMP[n]

@@ -1,15 +1,18 @@
-"""f32 lanes of the byte-typed VEC: the arithmetic a float kernel needs, and nothing that would
+"""f32 and f64 lanes of the byte-typed VEC: the arithmetic a float kernel needs, and nothing that would
 make its result depend on the machine.
 
 VEC stays a tuple of bytes (nvol/primitives.py) and floats never leave it: a float kernel loads
 its data as bytes (load_u), splats a constant from its u32 bits (load32u + vsplat32), flips a sign
 with vxor and moves lanes with the u32 shuffles of nvol/lanes.py, all of which are exact. The
-four operations here are the only ones that round, and the two comparisons give lane masks:
+operations here are the only ones that round, and the two comparisons give lane masks:
 
   vaddf32, vsubf32, vmulf32, vdivf32   f32 lanes: a + b, a - b, a * b, a / b, each rounded to
                                        nearest even
   vcmpeqf32, vcmpgtf32                 f32 lanes: all ones where a == b, a > b, else 0 (ordered:
                                        false with a NaN; -0 == +0). `vand` and `vandnot` select
+  vaddf64, vsubf64, vmulf64            the same in f64 lanes (addpd/..., fadd/... .2d)
+  vcvtf64f32x2                         two vectors of f64 lanes to one of f32, a and b in turn:
+                                       f32 lane 2i = a's lane i, 2i + 1 = b's, each rounded once
 
 Determinism. Each one is a single IEEE 754 binary32 operation, rounded once, on every ISA
 (addps/subps/mulps/divps, vaddps/..., fadd/fsub/fmul/fdiv .4s, the same in the C, Rust and Odin
@@ -29,7 +32,7 @@ across machines keeps NaN out of its data.
 The reference computes in Python's f64 and rounds to f32 once: a sum, difference, product or
 quotient of two f32 values rounded to f64 and then to f32 equals the correctly rounded f32 result
 (53 >= 2*24 + 2: double rounding is innocuous for these operations). Python raises on a division by
-zero, so the reference answers those itself, as IEEE 754 does.
+zero, so the reference answers those itself, as IEEE 754 does. The f64 operations are Python's own.
 """
 from __future__ import annotations
 
@@ -91,6 +94,19 @@ def f32_cmp(op, x: int, y: int) -> int:
     return 0xFFFF_FFFF if (a == b if op == "eq" else a > b) else 0
 
 
+def _q(v):
+    return struct.unpack(f"<{len(v) // 8}d", bytes(v))
+
+
+def _lanes64(op):
+    f = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "mul": lambda a, b: a * b}[op]
+    return lambda c, a, b: tuple(struct.pack(f"<{len(a) // 8}d", *(f(x, y) for x, y in zip(_q(a), _q(b)))))
+
+
+def _narrow(c, a, b):
+    return _b([from_f32(x) for pair in zip(_q(a), _q(b)) for x in pair])
+
+
 def _lanes(op):
     f = f32_cmp if op in ("eq", "gt") else f32_op
     return lambda c, a, b: _b([f(op, x, y) for x, y in zip(_w(a), _w(b))])
@@ -98,6 +114,7 @@ def _lanes(op):
 
 OPS = {"vaddf32": "add", "vsubf32": "sub", "vmulf32": "mul", "vdivf32": "div"}
 CMPS = {"vcmpeqf32": "eq", "vcmpgtf32": "gt"}
+OPS64 = {"vaddf64": "add", "vsubf64": "sub", "vmulf64": "mul"}
 
 
 def prim_defs(PrimDef):
@@ -109,7 +126,14 @@ def prim_defs(PrimDef):
            [PrimDef(name, (VEC, VEC), VEC,
                     f"f32 lanes: all ones where a {dict(eq='==', gt='>')[op]} b, else 0 (ordered: "
                     "false with a NaN; -0 == +0)", _lanes(op))
-            for name, op in CMPS.items()]
+            for name, op in CMPS.items()] + \
+           [PrimDef(name, (VEC, VEC), VEC,
+                    f"f64 lanes: a {dict(add='+', sub='-', mul='*')[op]} b, rounded to nearest even "
+                    "(one IEEE operation: no fusing, no flush to zero; a NaN result is some NaN)",
+                    _lanes64(op))
+            for name, op in OPS64.items()] + \
+           [PrimDef("vcvtf64f32x2", (VEC, VEC), VEC,
+                    "f32 lane 2i = a's f64 lane i, 2i + 1 = b's, each rounded to nearest even", _narrow)]
 
 
 # ---- C and Rust templates ----
@@ -137,6 +161,26 @@ def isa_lowerings(isa_name):
         else:
             t = f"_mm_castps_si128(_mm_cmp{op}_ps(_mm_castsi128_ps({{0}}), _mm_castsi128_ps({{1}})))"
             out[("c", name)] = out[("rust", name)] = t
+    for name, op in OPS64.items():
+        if isa_name == "neon":
+            t = f"vreinterpretq_u8_f64(v{op}q_f64(vreinterpretq_f64_u8({{0}}), vreinterpretq_f64_u8({{1}})))"
+        else:
+            p, s = ("_mm256", "256") if isa_name == "avx2" else ("_mm", "128")
+            t = f"{p}_castpd_si{s}({p}_{op}_pd({p}_castsi{s}_pd({{0}}), {p}_castsi{s}_pd({{1}})))"
+        out[("c", name)] = out[("rust", name)] = t
+    if isa_name == "neon":
+        a, b = (f"vcombine_f32(vcvt_f32_f64(vreinterpretq_f64_u8({{{k}}})), vdup_n_f32(0.0))" for k in (0, 1))
+        c = r = f"vreinterpretq_u8_f32(vzip1q_f32({a}, {b}))"
+    elif isa_name == "avx2":        # a's four then b's four, the middle pairs exchanged, twice
+        a, b = (f"_mm_castps_si128(_mm256_cvtpd_ps(_mm256_castsi256_pd({{{k}}})))" for k in (0, 1))
+        c = (f"_mm256_shuffle_epi32(_mm256_permute4x64_epi64(_mm256_inserti128_si256("
+             f"_mm256_castsi128_si256({a}), {b}, 1), 0xD8), 0xD8)")
+        r = (f"_mm256_shuffle_epi32::<0xD8>(_mm256_permute4x64_epi64::<0xD8>(_mm256_inserti128_si256::<1>("
+             f"_mm256_castsi128_si256({a}), {b})))")
+    else:
+        a, b = (f"_mm_castps_si128(_mm_cvtpd_ps(_mm_castsi128_pd({{{k}}})))" for k in (0, 1))
+        c = r = f"_mm_unpacklo_epi32({a}, {b})"
+    out[("c", "vcvtf64f32x2")], out[("rust", "vcvtf64f32x2")] = c, r
     return out
 
 
@@ -148,19 +192,32 @@ def odin_lowerings(n):
     t, f = f"V{n}", f"F32x{n // 4}"
     simd = {"add": "simd_add", "sub": "simd_sub", "mul": "simd_mul", "div": "simd_div",
             "eq": "simd_lanes_eq", "gt": "simd_lanes_gt"}
-    return {name: f"transmute({t})intrinsics.{simd[op]}(transmute({f}){{0}}, transmute({f}){{1}})"
-            for name, op in {**OPS, **CMPS}.items()}
+    out = {name: f"transmute({t})intrinsics.{simd[op]}(transmute({f}){{0}}, transmute({f}){{1}})"
+           for name, op in {**OPS, **CMPS}.items()}
+    k = n // 8
+    d, half = f"F64x{k}", f"F32x{k}"
+    out |= {name: f"transmute({t})intrinsics.{simd[op]}(transmute({d}){{0}}, transmute({d}){{1}})"
+            for name, op in OPS64.items()}
+    turns = ", ".join(f"{i}, {k + i}" for i in range(k))
+    out["vcvtf64f32x2"] = (f"transmute({t})intrinsics.simd_shuffle({half}(transmute({d}){{0}}), "
+                           f"{half}(transmute({d}){{1}}), {turns})")
+    return out
 
 
-ODIN_TYPES = "F32x4 :: #simd[4]f32\nF32x8 :: #simd[8]f32\n"
+ODIN_TYPES = ("F32x2 :: #simd[2]f32\nF32x4 :: #simd[4]f32\nF32x8 :: #simd[8]f32\n"
+              "F64x2 :: #simd[2]f64\nF64x4 :: #simd[4]f64\n")
 
 # ---- NVOL's assembly ----
 
-X86_VBIN = {"vaddf32": "addps", "vsubf32": "subps", "vmulf32": "mulps", "vdivf32": "divps"}
+X86_VBIN = {"vaddf32": "addps", "vsubf32": "subps", "vmulf32": "mulps", "vdivf32": "divps",
+            "vaddf64": "addpd", "vsubf64": "subpd", "vmulf64": "mulpd"}
 # cmpps's predicate (its immediate; SSE has 0-7) and whether the operands swap: a > b is b < a
 X86_CMP = {"vcmpeqf32": (0, False), "vcmpgtf32": (1, True)}
 A64_VBIN = {"vaddf32": "vfadd4s", "vsubf32": "vfsub4s", "vmulf32": "vfmul4s", "vdivf32": "vfdiv4s",
-            "vcmpeqf32": "vfcmeq4s", "vcmpgtf32": "vfcmgt4s"}
+            "vcmpeqf32": "vfcmeq4s", "vcmpgtf32": "vfcmgt4s",
+            "vaddf64": "vfadd2d", "vsubf64": "vfsub2d", "vmulf64": "vfmul2d"}
 A64_PRINT = {"vfadd4s": ("fadd", "4s", "4s", "4s"), "vfsub4s": ("fsub", "4s", "4s", "4s"),
              "vfmul4s": ("fmul", "4s", "4s", "4s"), "vfdiv4s": ("fdiv", "4s", "4s", "4s"),
-             "vfcmeq4s": ("fcmeq", "4s", "4s", "4s"), "vfcmgt4s": ("fcmgt", "4s", "4s", "4s")}
+             "vfcmeq4s": ("fcmeq", "4s", "4s", "4s"), "vfcmgt4s": ("fcmgt", "4s", "4s", "4s"),
+             "vfadd2d": ("fadd", "2d", "2d", "2d"), "vfsub2d": ("fsub", "2d", "2d", "2d"),
+             "vfmul2d": ("fmul", "2d", "2d", "2d"), "vfcvtn": ("fcvtn", "2s", "2d")}
