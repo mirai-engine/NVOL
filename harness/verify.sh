@@ -316,7 +316,7 @@ ls -1dt "$LOG_ROOT"/*/ 2>/dev/null | tail -n +31 | while read -r d; do rm -rf "$
 say() { echo "$*"; echo "$*" >> "$LOG/verify.out"; }
 SKIP=" ${SKIP:-} "
 CXX=${CXX:-g++}
-PY=${PY:-python}
+export PY=${PY:-python}
 PYTEST_K=${PYTEST_K:-}
 export PYTEST_K
 # a pytest skip fails its step unless its reason is one the step expects (tests/conftest.py,
