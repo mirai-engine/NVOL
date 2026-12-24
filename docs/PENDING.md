@@ -1412,8 +1412,8 @@ nvol_mollify27_row_f32(out, field, solid, near_wall, stride_y, stride_z, n)
 - A vector with no wall near adds its 27 terms from straight neighbours. Any other takes, for each
   term, the first of (di,dj,dk), (0,dj,dk), (di,dj,0) and (0,dj,0) that is not a wall, else the cell
   itself, by selects.
-- The same bits: the terms in the scalar's order (dk, dj, di from -1 to 1) from +0, then a product by
-  1/64, which rounds as the division by 64 does.
+- The same bits: the terms in the scalar's order (dk, dj, di from -1 to 1), then a product by 1/64,
+  which rounds as the division by 64 does.
 - Not taken: the separable form, [1 2 1] three times. It has 9 terms, but other bits.
 - No new primitive.
 
@@ -1431,6 +1431,11 @@ What writing it changed:
   both ways as the arms of one branch, GCC 16 loads the 27 neighbours before it and spills them. A row
   of 32 with a wall at each end, AVX2, in cycles of GCC's C: 458 with one branch, 357 with the loop,
   346 with the select too. In Clang's it goes from 308 to 322, and in NVOL's assembly from 337 to 333.
+  (Before the next change, which adds 1 % to each.)
+- **A sum equal to 0 is cleared.** The scalar starts at +0, so 27 terms of -0 give it +0. The first
+  version added the +0 too, and MSVC removed the addition, under `/fp:strict` as well
+  ([TOOLCHAINS](TOOLCHAINS.md), T26). The sum now starts at its first term, and a mask clears it where
+  it equals 0.
 - **Two names.** `f` is `field`: Odin's dispatcher has a local `f`, which hid the parameter and did not
   compile. `near` is `near_wall`: `near` is a macro of `windows.h`.
 

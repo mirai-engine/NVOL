@@ -31,8 +31,10 @@ The two ways of a vector:
 
 The same bits as the scalar loop:
 
-- the sum starts at +0 and takes the terms in the loop's order, one rounding each, no fusing
-  (nvol/floats.py). The start matters: 27 terms of -0 sum to -0, and +0 with them to +0;
+- the terms in the loop's order, one rounding each, no fusing (nvol/floats.py);
+- the loop starts at +0, so 27 terms of -0 give it +0. Here the sum starts at its first term, which
+  gives -0 for those and the same bits for any others, and a sum equal to 0 gives +0. An addition of
+  +0 would do, but MSVC removes it (docs/TOOLCHAINS.md, T26);
 - the separable form, [1 2 1] three times, has 9 terms and other bits;
 - the product by 1/64 rounds as the division by 64 does: both are the same exact value, rounded once.
 
@@ -95,17 +97,20 @@ def core(isa) -> Function:
         y = b.let("y", y)                                   # GCC spills less than with and, andnot, or
         return prim("vxor", prim("vand", prim("vxor", x, y), mask), y)
 
-    def add(acc, di, dj, dk, v):
-        w = (1, 2, 1)[di] * (1, 2, 1)[dj] * (1, 2, 1)[dk]
-        b.set(acc, prim("vaddf32", acc, v if w == 1 else prim("vmulf32", weight[w], v)))
+    def total(terms):
+        """(the sum over 64, all ones where the sum is 0) of the 27 terms, in the loop's order."""
+        acc = None
+        for di, dj, dk, v in terms:
+            w = (1, 2, 1)[di] * (1, 2, 1)[dj] * (1, 2, 1)[dk]
+            if acc is None:                                 # the first weighs 1
+                acc = b.var("acc", v)
+            else:
+                b.set(acc, prim("vaddf32", acc, v if w == 1 else prim("vmulf32", weight[w], v)))
+        return prim("vmulf32", acc, scale), prim("vcmpeqf32", acc, zero)
 
     def straight(at):
-        acc = b.var("acc", zero)
-        for dk in range(3):
-            for dj in range(3):
-                for di in range(3):
-                    add(acc, di, dj, dk, prim("load_u", at(di, dj, dk)))
-        return prim("vmulf32", acc, scale)
+        return prim("vandnot", *total((di, dj, dk, prim("load_u", at(di, dj, dk)))
+                                      for dk in range(3) for dj in range(3) for di in range(3)))
 
     def mirrored(at, load, x):
         first = b.let("wall", walls + x)
@@ -124,20 +129,22 @@ def core(isa) -> Function:
             for di in range(3):
                 level_with[di, dj] = up if di == 1 else \
                     b.let("side", pick(wall(di, dj, 1), up, load(at(di, dj, 1))))
-        acc = b.var("acc", zero)
-        for dk in range(3):
-            for dj in range(3):
-                if dk != 1:
-                    middle_f = b.let("mid", load(at(1, dj, dk)))
-                    middle_wall = b.let("mask", wall(1, dj, dk))
-                for di in range(3):
-                    v = level_with[di, dj]
+
+        def terms():
+            for dk in range(3):
+                for dj in range(3):
                     if dk != 1:
-                        v = pick(middle_wall, v, middle_f)
-                        if di != 1:
-                            v = pick(wall(di, dj, dk), v, load(at(di, dj, dk)))
-                    add(acc, di, dj, dk, v)
-        return prim("vandnot", prim("vmulf32", acc, scale), wall(1, 1, 1))
+                        middle_f = b.let("mid", load(at(1, dj, dk)))
+                        middle_wall = b.let("mask", wall(1, dj, dk))
+                    for di in range(3):
+                        v = level_with[di, dj]
+                        if dk != 1:
+                            v = pick(middle_wall, v, middle_f)
+                            if di != 1:
+                                v = pick(wall(di, dj, dk), v, load(at(di, dj, dk)))
+                        yield di, dj, dk, v
+        mean, none = total(terms())
+        return prim("vandnot", mean, prim("vor", none, wall(1, 1, 1)))
 
     i = b.var("i", 0)
     if isa.name != "avx2":

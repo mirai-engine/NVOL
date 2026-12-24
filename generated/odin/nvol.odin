@@ -59758,12 +59758,11 @@ when ODIN_ARCH == .amd64 {
 				side4: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y6), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall1[rows:]), -int(uint(4)))))))), y6)
 				y7: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at1[rows:][uint(4):])))
 				side5: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y7), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[rows:][uint(4):])))), y7)
-				acc: V16 = zero
 				mid: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at)))
 				mask: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall)))
 				y8: V16 = mid
 				y9: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(at), -int(uint(4)))))))
-				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4)))))))), y9))
+				acc: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4)))))))), y9)
 				y10: V16 = mid
 				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up, y10), mask), y10)))
 				y11: V16 = mid
@@ -59828,7 +59827,7 @@ when ODIN_ARCH == .amd64 {
 				y36: V16 = mid5
 				y37: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at2[rows:][uint(4):])))
 				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side5, y36), mask5), y36), y37), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall2[rows:][uint(4):])))), y37))
-				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc, transmute(F32x4)scale), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[row:])))), 0) & u64(4294967295))))
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc, transmute(F32x4)scale), intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc, transmute(F32x4)zero), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[row:]))))), 0) & u64(4294967295))))
 				i = (i + uint(1))
 			}
 			return uint(0)
@@ -59840,8 +59839,7 @@ when ODIN_ARCH == .amd64 {
 				at3: [^]u8 = below[x1:]
 				at4: [^]u8 = level[x1:]
 				at5: [^]u8 = above[x1:]
-				acc1: V16 = zero
-				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3), -int(uint(4)))))))
+				acc1: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3), -int(uint(4))))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(at3))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(at3[uint(4):])))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3[row:]), -int(uint(4))))))))
@@ -59868,7 +59866,7 @@ when ODIN_ARCH == .amd64 {
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at5[rows:]), -int(uint(4)))))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(at5[rows:]))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(at5[rows:][uint(4):])))
-				intrinsics.unaligned_store((^V16)(out[x1:]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc1, transmute(F32x4)scale))
+				intrinsics.unaligned_store((^V16)(out[x1:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc1, transmute(F32x4)scale), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc1, transmute(F32x4)zero)))
 				i = (i + uint(4))
 			}
 			if (i < n) {
@@ -59899,12 +59897,11 @@ when ODIN_ARCH == .amd64 {
 				side10: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up3, y44), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall4[rows:]), -int(uint(4))))))), y44)
 				y45: V16 = intrinsics.unaligned_load((^V16)(at7[rows:][uint(4):]))
 				side11: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up3, y45), intrinsics.unaligned_load((^V16)(wall4[rows:][uint(4):]))), y45)
-				acc2: V16 = zero
 				mid6: V16 = intrinsics.unaligned_load((^V16)(at6))
 				mask6: V16 = intrinsics.unaligned_load((^V16)(wall3))
 				y46: V16 = mid6
 				y47: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at6), -int(uint(4))))))
-				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side6, y46), mask6), y46), y47), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall3), -int(uint(4))))))), y47))
+				acc2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side6, y46), mask6), y46), y47), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall3), -int(uint(4))))))), y47)
 				y48: V16 = mid6
 				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up2, y48), mask6), y48)))
 				y49: V16 = mid6
@@ -59969,7 +59966,7 @@ when ODIN_ARCH == .amd64 {
 				y74: V16 = mid11
 				y75: V16 = intrinsics.unaligned_load((^V16)(at8[rows:][uint(4):]))
 				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side11, y74), mask11), y74), y75), intrinsics.unaligned_load((^V16)(wall5[rows:][uint(4):]))), y75))
-				intrinsics.unaligned_store((^V16)(out[x2:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc2, transmute(F32x4)scale), intrinsics.unaligned_load((^V16)(wall4[row:]))))
+				intrinsics.unaligned_store((^V16)(out[x2:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc2, transmute(F32x4)scale), intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc2, transmute(F32x4)zero), intrinsics.unaligned_load((^V16)(wall4[row:])))))
 				i = (i + uint(4))
 			}
 		}
@@ -60002,8 +59999,7 @@ when ODIN_ARCH == .amd64 {
 				at: [^]u8 = below[x:]
 				at1: [^]u8 = level[x:]
 				at2: [^]u8 = above[x:]
-				acc: V32 = zero
-				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(at), -int(uint(4)))))))
+				acc: V32 = intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(at), -int(uint(4))))))
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)w2, transmute(F32x8)intrinsics.unaligned_load((^V32)(at))))
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)intrinsics.unaligned_load((^V32)(at[uint(4):])))
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)w2, transmute(F32x8)intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(at[row:]), -int(uint(4))))))))
@@ -60030,7 +60026,7 @@ when ODIN_ARCH == .amd64 {
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(at2[rows:]), -int(uint(4)))))))
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)w2, transmute(F32x8)intrinsics.unaligned_load((^V32)(at2[rows:]))))
 				acc = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc, transmute(F32x8)intrinsics.unaligned_load((^V32)(at2[rows:][uint(4):])))
-				intrinsics.unaligned_store((^V32)(out[x:]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)acc, transmute(F32x8)scale))
+				intrinsics.unaligned_store((^V32)(out[x:]), intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)acc, transmute(F32x8)scale), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)acc, transmute(F32x8)zero)))
 				i = (i + uint(8))
 			}
 			if (i < n) {
@@ -60061,12 +60057,11 @@ when ODIN_ARCH == .amd64 {
 				side4: V32 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y6), intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall1[rows:]), -int(uint(4))))))), y6)
 				y7: V32 = intrinsics.unaligned_load((^V32)(at4[rows:][uint(4):]))
 				side5: V32 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y7), intrinsics.unaligned_load((^V32)(wall1[rows:][uint(4):]))), y7)
-				acc1: V32 = zero
 				mid: V32 = intrinsics.unaligned_load((^V32)(at3))
 				mask: V32 = intrinsics.unaligned_load((^V32)(wall))
 				y8: V32 = mid
 				y9: V32 = intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(at3), -int(uint(4))))))
-				acc1 = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc1, transmute(F32x8)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4))))))), y9))
+				acc1: V32 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), intrinsics.unaligned_load((^V32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4))))))), y9)
 				y10: V32 = mid
 				acc1 = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc1, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)w2, transmute(F32x8)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up, y10), mask), y10)))
 				y11: V32 = mid
@@ -60131,7 +60126,7 @@ when ODIN_ARCH == .amd64 {
 				y36: V32 = mid5
 				y37: V32 = intrinsics.unaligned_load((^V32)(at5[rows:][uint(4):]))
 				acc1 = transmute(V32)intrinsics.simd_add(transmute(F32x8)acc1, transmute(F32x8)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side5, y36), mask5), y36), y37), intrinsics.unaligned_load((^V32)(wall2[rows:][uint(4):]))), y37))
-				intrinsics.unaligned_store((^V32)(out[x1:]), intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)acc1, transmute(F32x8)scale), intrinsics.unaligned_load((^V32)(wall1[row:]))))
+				intrinsics.unaligned_store((^V32)(out[x1:]), intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)acc1, transmute(F32x8)scale), intrinsics.simd_bit_or(transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)acc1, transmute(F32x8)zero), intrinsics.unaligned_load((^V32)(wall1[row:])))))
 				i = (i + uint(8))
 			}
 		}
@@ -103842,12 +103837,11 @@ when ODIN_ARCH == .amd64 {
 				side4: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y6), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall1[rows:]), -int(uint(4)))))))), y6)
 				y7: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at1[rows:][uint(4):])))
 				side5: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up1, y7), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[rows:][uint(4):])))), y7)
-				acc: V16 = zero
 				mid: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at)))
 				mask: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall)))
 				y8: V16 = mid
 				y9: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(at), -int(uint(4)))))))
-				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4)))))))), y9))
+				acc: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side, y8), mask), y8), y9), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(([^]u8)(intrinsics.ptr_offset((^u8)(wall), -int(uint(4)))))))), y9)
 				y10: V16 = mid
 				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up, y10), mask), y10)))
 				y11: V16 = mid
@@ -103912,7 +103906,7 @@ when ODIN_ARCH == .amd64 {
 				y36: V16 = mid5
 				y37: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(at2[rows:][uint(4):])))
 				acc = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side5, y36), mask5), y36), y37), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall2[rows:][uint(4):])))), y37))
-				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc, transmute(F32x4)scale), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[row:])))), 0) & u64(4294967295))))
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc, transmute(F32x4)scale), intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc, transmute(F32x4)zero), transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(wall1[row:]))))), 0) & u64(4294967295))))
 				i = (i + uint(1))
 			}
 			return uint(0)
@@ -103924,8 +103918,7 @@ when ODIN_ARCH == .amd64 {
 				at3: [^]u8 = below[x1:]
 				at4: [^]u8 = level[x1:]
 				at5: [^]u8 = above[x1:]
-				acc1: V16 = zero
-				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3), -int(uint(4)))))))
+				acc1: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3), -int(uint(4))))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(at3))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(at3[uint(4):])))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at3[row:]), -int(uint(4))))))))
@@ -103952,7 +103945,7 @@ when ODIN_ARCH == .amd64 {
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at5[rows:]), -int(uint(4)))))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.unaligned_load((^V16)(at5[rows:]))))
 				acc1 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc1, transmute(F32x4)intrinsics.unaligned_load((^V16)(at5[rows:][uint(4):])))
-				intrinsics.unaligned_store((^V16)(out[x1:]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc1, transmute(F32x4)scale))
+				intrinsics.unaligned_store((^V16)(out[x1:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc1, transmute(F32x4)scale), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc1, transmute(F32x4)zero)))
 				i = (i + uint(4))
 			}
 			if (i < n) {
@@ -103983,12 +103976,11 @@ when ODIN_ARCH == .amd64 {
 				side10: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up3, y44), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall4[rows:]), -int(uint(4))))))), y44)
 				y45: V16 = intrinsics.unaligned_load((^V16)(at7[rows:][uint(4):]))
 				side11: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up3, y45), intrinsics.unaligned_load((^V16)(wall4[rows:][uint(4):]))), y45)
-				acc2: V16 = zero
 				mid6: V16 = intrinsics.unaligned_load((^V16)(at6))
 				mask6: V16 = intrinsics.unaligned_load((^V16)(wall3))
 				y46: V16 = mid6
 				y47: V16 = intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(at6), -int(uint(4))))))
-				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side6, y46), mask6), y46), y47), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall3), -int(uint(4))))))), y47))
+				acc2: V16 = intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side6, y46), mask6), y46), y47), intrinsics.unaligned_load((^V16)(([^]u8)(intrinsics.ptr_offset((^u8)(wall3), -int(uint(4))))))), y47)
 				y48: V16 = mid6
 				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)w2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(up2, y48), mask6), y48)))
 				y49: V16 = mid6
@@ -104053,7 +104045,7 @@ when ODIN_ARCH == .amd64 {
 				y74: V16 = mid11
 				y75: V16 = intrinsics.unaligned_load((^V16)(at8[rows:][uint(4):]))
 				acc2 = transmute(V16)intrinsics.simd_add(transmute(F32x4)acc2, transmute(F32x4)intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_xor(side11, y74), mask11), y74), y75), intrinsics.unaligned_load((^V16)(wall5[rows:][uint(4):]))), y75))
-				intrinsics.unaligned_store((^V16)(out[x2:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc2, transmute(F32x4)scale), intrinsics.unaligned_load((^V16)(wall4[row:]))))
+				intrinsics.unaligned_store((^V16)(out[x2:]), intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)acc2, transmute(F32x4)scale), intrinsics.simd_bit_or(transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)acc2, transmute(F32x4)zero), intrinsics.unaligned_load((^V16)(wall4[row:])))))
 				i = (i + uint(4))
 			}
 		}

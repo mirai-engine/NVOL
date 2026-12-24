@@ -60992,12 +60992,11 @@ pub mod raw {
                     let side4: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(up1, y6), _mm_set1_epi32(((wall1.add(rows).sub(4usize) as *const u32).read_unaligned()) as i32)), y6);
                     let y7: __m128i = _mm_set1_epi32(((at1.add(rows).add(4usize) as *const u32).read_unaligned()) as i32);
                     let side5: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(up1, y7), _mm_set1_epi32(((wall1.add(rows).add(4usize) as *const u32).read_unaligned()) as i32)), y7);
-                    let mut acc: __m128i = zero;
                     let mid: __m128i = _mm_set1_epi32(((at as *const u32).read_unaligned()) as i32);
                     let mask: __m128i = _mm_set1_epi32(((wall as *const u32).read_unaligned()) as i32);
                     let y8: __m128i = mid;
                     let y9: __m128i = _mm_set1_epi32(((at.sub(4usize) as *const u32).read_unaligned()) as i32);
-                    acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side, y8), mask), y8), y9), _mm_set1_epi32(((wall.sub(4usize) as *const u32).read_unaligned()) as i32)), y9))));
+                    let mut acc: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side, y8), mask), y8), y9), _mm_set1_epi32(((wall.sub(4usize) as *const u32).read_unaligned()) as i32)), y9);
                     let y10: __m128i = mid;
                     acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(w2), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(up, y10), mask), y10)))))));
                     let y11: __m128i = mid;
@@ -61062,7 +61061,7 @@ pub mod raw {
                     let y36: __m128i = mid5;
                     let y37: __m128i = _mm_set1_epi32(((at2.add(rows).add(4usize) as *const u32).read_unaligned()) as i32);
                     acc = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side5, y36), mask5), y36), y37), _mm_set1_epi32(((wall2.add(rows).add(4usize) as *const u32).read_unaligned()) as i32)), y37))));
-                    (out.add(x) as *mut u32).write_unaligned((((_mm_cvtsi128_si64(_mm_andnot_si128(_mm_set1_epi32(((wall1.add(row) as *const u32).read_unaligned()) as i32), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(scale))))) as u64) & 4294967295u64) as u32));
+                    (out.add(x) as *mut u32).write_unaligned((((_mm_cvtsi128_si64(_mm_andnot_si128(_mm_or_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(zero))), _mm_set1_epi32(((wall1.add(row) as *const u32).read_unaligned()) as i32)), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(scale))))) as u64) & 4294967295u64) as u32));
                     i = (i + 1usize);
                 }
                 return 0usize;
@@ -61074,8 +61073,7 @@ pub mod raw {
                     let at3: *const u8 = below.add(x1);
                     let at4: *const u8 = level.add(x1);
                     let at5: *const u8 = above.add(x1);
-                    let mut acc1: __m128i = zero;
-                    acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_loadu_si128(at3.sub(4usize) as *const __m128i))));
+                    let mut acc1: __m128i = _mm_loadu_si128(at3.sub(4usize) as *const __m128i);
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(w2), _mm_castsi128_ps(_mm_loadu_si128(at3 as *const __m128i)))))));
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_loadu_si128(at3.add(4usize) as *const __m128i))));
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(w2), _mm_castsi128_ps(_mm_loadu_si128(at3.add(row).sub(4usize) as *const __m128i)))))));
@@ -61102,7 +61100,7 @@ pub mod raw {
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_loadu_si128(at5.add(rows).sub(4usize) as *const __m128i))));
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(w2), _mm_castsi128_ps(_mm_loadu_si128(at5.add(rows) as *const __m128i)))))));
                     acc1 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(_mm_loadu_si128(at5.add(rows).add(4usize) as *const __m128i))));
-                    _mm_storeu_si128(out.add(x1) as *mut __m128i, _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(scale))));
+                    _mm_storeu_si128(out.add(x1) as *mut __m128i, _mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc1), _mm_castsi128_ps(scale)))));
                     i = (i + 4usize);
                 }
                 if (i < n) {
@@ -61133,12 +61131,11 @@ pub mod raw {
                     let side10: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(up3, y44), _mm_loadu_si128(wall4.add(rows).sub(4usize) as *const __m128i)), y44);
                     let y45: __m128i = _mm_loadu_si128(at7.add(rows).add(4usize) as *const __m128i);
                     let side11: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(up3, y45), _mm_loadu_si128(wall4.add(rows).add(4usize) as *const __m128i)), y45);
-                    let mut acc2: __m128i = zero;
                     let mid6: __m128i = _mm_loadu_si128(at6 as *const __m128i);
                     let mask6: __m128i = _mm_loadu_si128(wall3 as *const __m128i);
                     let y46: __m128i = mid6;
                     let y47: __m128i = _mm_loadu_si128(at6.sub(4usize) as *const __m128i);
-                    acc2 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side6, y46), mask6), y46), y47), _mm_loadu_si128(wall3.sub(4usize) as *const __m128i)), y47))));
+                    let mut acc2: __m128i = _mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side6, y46), mask6), y46), y47), _mm_loadu_si128(wall3.sub(4usize) as *const __m128i)), y47);
                     let y48: __m128i = mid6;
                     acc2 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(w2), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(up2, y48), mask6), y48)))))));
                     let y49: __m128i = mid6;
@@ -61203,7 +61200,7 @@ pub mod raw {
                     let y74: __m128i = mid11;
                     let y75: __m128i = _mm_loadu_si128(at8.add(rows).add(4usize) as *const __m128i);
                     acc2 = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(_mm_xor_si128(_mm_and_si128(_mm_xor_si128(side11, y74), mask11), y74), y75), _mm_loadu_si128(wall5.add(rows).add(4usize) as *const __m128i)), y75))));
-                    _mm_storeu_si128(out.add(x2) as *mut __m128i, _mm_andnot_si128(_mm_loadu_si128(wall4.add(row) as *const __m128i), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(scale)))));
+                    _mm_storeu_si128(out.add(x2) as *mut __m128i, _mm_andnot_si128(_mm_or_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(zero))), _mm_loadu_si128(wall4.add(row) as *const __m128i)), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(acc2), _mm_castsi128_ps(scale)))));
                     i = (i + 4usize);
                 }
             }
@@ -61240,8 +61237,7 @@ pub mod raw {
                     let at: *const u8 = below.add(x);
                     let at1: *const u8 = level.add(x);
                     let at2: *const u8 = above.add(x);
-                    let mut acc: __m256i = zero;
-                    acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_loadu_si256(at.sub(4usize) as *const __m256i))));
+                    let mut acc: __m256i = _mm256_loadu_si256(at.sub(4usize) as *const __m256i);
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(w2), _mm256_castsi256_ps(_mm256_loadu_si256(at as *const __m256i)))))));
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_loadu_si256(at.add(4usize) as *const __m256i))));
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(w2), _mm256_castsi256_ps(_mm256_loadu_si256(at.add(row).sub(4usize) as *const __m256i)))))));
@@ -61268,7 +61264,7 @@ pub mod raw {
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_loadu_si256(at2.add(rows).sub(4usize) as *const __m256i))));
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(w2), _mm256_castsi256_ps(_mm256_loadu_si256(at2.add(rows) as *const __m256i)))))));
                     acc = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_loadu_si256(at2.add(rows).add(4usize) as *const __m256i))));
-                    _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(scale))));
+                    _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(scale)))));
                     i = (i + 8usize);
                 }
                 if (i < n) {
@@ -61299,12 +61295,11 @@ pub mod raw {
                     let side4: __m256i = _mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(up1, y6), _mm256_loadu_si256(wall1.add(rows).sub(4usize) as *const __m256i)), y6);
                     let y7: __m256i = _mm256_loadu_si256(at4.add(rows).add(4usize) as *const __m256i);
                     let side5: __m256i = _mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(up1, y7), _mm256_loadu_si256(wall1.add(rows).add(4usize) as *const __m256i)), y7);
-                    let mut acc1: __m256i = zero;
                     let mid: __m256i = _mm256_loadu_si256(at3 as *const __m256i);
                     let mask: __m256i = _mm256_loadu_si256(wall as *const __m256i);
                     let y8: __m256i = mid;
                     let y9: __m256i = _mm256_loadu_si256(at3.sub(4usize) as *const __m256i);
-                    acc1 = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(side, y8), mask), y8), y9), _mm256_loadu_si256(wall.sub(4usize) as *const __m256i)), y9))));
+                    let mut acc1: __m256i = _mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(side, y8), mask), y8), y9), _mm256_loadu_si256(wall.sub(4usize) as *const __m256i)), y9);
                     let y10: __m256i = mid;
                     acc1 = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(w2), _mm256_castsi256_ps(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(up, y10), mask), y10)))))));
                     let y11: __m256i = mid;
@@ -61369,7 +61364,7 @@ pub mod raw {
                     let y36: __m256i = mid5;
                     let y37: __m256i = _mm256_loadu_si256(at5.add(rows).add(4usize) as *const __m256i);
                     acc1 = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(_mm256_xor_si256(_mm256_and_si256(_mm256_xor_si256(side5, y36), mask5), y36), y37), _mm256_loadu_si256(wall2.add(rows).add(4usize) as *const __m256i)), y37))));
-                    _mm256_storeu_si256(out.add(x1) as *mut __m256i, _mm256_andnot_si256(_mm256_loadu_si256(wall1.add(row) as *const __m256i), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(scale)))));
+                    _mm256_storeu_si256(out.add(x1) as *mut __m256i, _mm256_andnot_si256(_mm256_or_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(zero))), _mm256_loadu_si256(wall1.add(row) as *const __m256i)), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(acc1), _mm256_castsi256_ps(scale)))));
                     i = (i + 8usize);
                 }
             }
@@ -105783,12 +105778,11 @@ pub mod raw {
                     let side4: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(up1, y6), vreinterpretq_u8_u32(vdupq_n_u32((wall1.add(rows).sub(4usize) as *const u32).read_unaligned()))), y6);
                     let y7: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((at1.add(rows).add(4usize) as *const u32).read_unaligned()));
                     let side5: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(up1, y7), vreinterpretq_u8_u32(vdupq_n_u32((wall1.add(rows).add(4usize) as *const u32).read_unaligned()))), y7);
-                    let mut acc: uint8x16_t = zero;
                     let mid: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((at as *const u32).read_unaligned()));
                     let mask: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((wall as *const u32).read_unaligned()));
                     let y8: uint8x16_t = mid;
                     let y9: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((at.sub(4usize) as *const u32).read_unaligned()));
-                    acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side, y8), mask), y8), y9), vreinterpretq_u8_u32(vdupq_n_u32((wall.sub(4usize) as *const u32).read_unaligned()))), y9))));
+                    let mut acc: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side, y8), mask), y8), y9), vreinterpretq_u8_u32(vdupq_n_u32((wall.sub(4usize) as *const u32).read_unaligned()))), y9);
                     let y10: uint8x16_t = mid;
                     acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(up, y10), mask), y10)))))));
                     let y11: uint8x16_t = mid;
@@ -105853,7 +105847,7 @@ pub mod raw {
                     let y36: uint8x16_t = mid5;
                     let y37: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((at2.add(rows).add(4usize) as *const u32).read_unaligned()));
                     acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side5, y36), mask5), y36), y37), vreinterpretq_u8_u32(vdupq_n_u32((wall2.add(rows).add(4usize) as *const u32).read_unaligned()))), y37))));
-                    (out.add(x) as *mut u32).write_unaligned(((vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(scale))), vreinterpretq_u8_u32(vdupq_n_u32((wall1.add(row) as *const u32).read_unaligned()))))) & 4294967295u64) as u32));
+                    (out.add(x) as *mut u32).write_unaligned(((vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(scale))), vorrq_u8(vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vdupq_n_u32((wall1.add(row) as *const u32).read_unaligned())))))) & 4294967295u64) as u32));
                     i = (i + 1usize);
                 }
                 return 0usize;
@@ -105865,8 +105859,7 @@ pub mod raw {
                     let at3: *const u8 = below.add(x1);
                     let at4: *const u8 = level.add(x1);
                     let at5: *const u8 = above.add(x1);
-                    let mut acc1: uint8x16_t = zero;
-                    acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(at3.sub(4usize)))));
+                    let mut acc1: uint8x16_t = vld1q_u8(at3.sub(4usize));
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8(at3)))))));
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(at3.add(4usize)))));
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8(at3.add(row).sub(4usize))))))));
@@ -105893,7 +105886,7 @@ pub mod raw {
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(at5.add(rows).sub(4usize)))));
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8(at5.add(rows))))))));
                     acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(at5.add(rows).add(4usize)))));
-                    vst1q_u8(out.add(x1), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(scale))));
+                    vst1q_u8(out.add(x1), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(scale))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(zero)))));
                     i = (i + 4usize);
                 }
                 if (i < n) {
@@ -105924,12 +105917,11 @@ pub mod raw {
                     let side10: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(up3, y44), vld1q_u8(wall4.add(rows).sub(4usize))), y44);
                     let y45: uint8x16_t = vld1q_u8(at7.add(rows).add(4usize));
                     let side11: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(up3, y45), vld1q_u8(wall4.add(rows).add(4usize))), y45);
-                    let mut acc2: uint8x16_t = zero;
                     let mid6: uint8x16_t = vld1q_u8(at6);
                     let mask6: uint8x16_t = vld1q_u8(wall3);
                     let y46: uint8x16_t = mid6;
                     let y47: uint8x16_t = vld1q_u8(at6.sub(4usize));
-                    acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side6, y46), mask6), y46), y47), vld1q_u8(wall3.sub(4usize))), y47))));
+                    let mut acc2: uint8x16_t = veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side6, y46), mask6), y46), y47), vld1q_u8(wall3.sub(4usize))), y47);
                     let y48: uint8x16_t = mid6;
                     acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(up2, y48), mask6), y48)))))));
                     let y49: uint8x16_t = mid6;
@@ -105994,7 +105986,7 @@ pub mod raw {
                     let y74: uint8x16_t = mid11;
                     let y75: uint8x16_t = vld1q_u8(at8.add(rows).add(4usize));
                     acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side11, y74), mask11), y74), y75), vld1q_u8(wall5.add(rows).add(4usize))), y75))));
-                    vst1q_u8(out.add(x2), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(scale))), vld1q_u8(wall4.add(row))));
+                    vst1q_u8(out.add(x2), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(scale))), vorrq_u8(vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(zero))), vld1q_u8(wall4.add(row)))));
                     i = (i + 4usize);
                 }
             }

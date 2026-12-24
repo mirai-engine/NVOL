@@ -41548,12 +41548,11 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             const uint8x16_t side4 = veorq_u8(vandq_u8(veorq_u8(up1, y6), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(((wall1 + rows) - ((size_t)4u)))))), y6);
             const uint8x16_t y7 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(((at1 + rows) + ((size_t)4u)))));
             const uint8x16_t side5 = veorq_u8(vandq_u8(veorq_u8(up1, y7), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(((wall1 + rows) + ((size_t)4u)))))), y7);
-            uint8x16_t acc = zero;
             const uint8x16_t mid = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(at)));
             const uint8x16_t mask = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(wall)));
             const uint8x16_t y8 = mid;
             const uint8x16_t y9 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((at - ((size_t)4u)))));
-            acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side, y8), mask), y8), y9), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((wall - ((size_t)4u)))))), y9))));
+            uint8x16_t acc = veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side, y8), mask), y8), y9), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((wall - ((size_t)4u)))))), y9);
             const uint8x16_t y10 = mid;
             acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(up, y10), mask), y10)))))));
             const uint8x16_t y11 = mid;
@@ -41618,7 +41617,7 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             const uint8x16_t y36 = mid5;
             const uint8x16_t y37 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(((at2 + rows) + ((size_t)4u)))));
             acc = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side5, y36), mask5), y36), y37), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(((wall2 + rows) + ((size_t)4u)))))), y37))));
-            nvol_store32((out + x), ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(scale))), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((wall1 + row)))))), 0) & UINT64_C(4294967295)))));
+            nvol_store32((out + x), ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(scale))), vorrq_u8(vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((wall1 + row))))))), 0) & UINT64_C(4294967295)))));
             i = (i + ((size_t)1u));
         }
         return ((size_t)0u);
@@ -41630,8 +41629,7 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             const uint8_t *const at3 = (below + x1);
             const uint8_t *const at4 = (level + x1);
             const uint8_t *const at5 = (above + x1);
-            uint8x16_t acc1 = zero;
-            acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8((at3 - ((size_t)4u))))));
+            uint8x16_t acc1 = vld1q_u8((at3 - ((size_t)4u)));
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8(at3)))))));
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8((at3 + ((size_t)4u))))));
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8(((at3 + row) - ((size_t)4u)))))))));
@@ -41658,7 +41656,7 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(((at5 + rows) - ((size_t)4u))))));
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(vld1q_u8((at5 + rows))))))));
             acc1 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(vld1q_u8(((at5 + rows) + ((size_t)4u))))));
-            vst1q_u8((out + x1), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(scale))));
+            vst1q_u8((out + x1), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(scale))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc1), vreinterpretq_f32_u8(zero)))));
             i = (i + ((size_t)4u));
         }
         if (i < n) {
@@ -41689,12 +41687,11 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             const uint8x16_t side10 = veorq_u8(vandq_u8(veorq_u8(up3, y44), vld1q_u8(((wall4 + rows) - ((size_t)4u)))), y44);
             const uint8x16_t y45 = vld1q_u8(((at7 + rows) + ((size_t)4u)));
             const uint8x16_t side11 = veorq_u8(vandq_u8(veorq_u8(up3, y45), vld1q_u8(((wall4 + rows) + ((size_t)4u)))), y45);
-            uint8x16_t acc2 = zero;
             const uint8x16_t mid6 = vld1q_u8(at6);
             const uint8x16_t mask6 = vld1q_u8(wall3);
             const uint8x16_t y46 = mid6;
             const uint8x16_t y47 = vld1q_u8((at6 - ((size_t)4u)));
-            acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side6, y46), mask6), y46), y47), vld1q_u8((wall3 - ((size_t)4u)))), y47))));
+            uint8x16_t acc2 = veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side6, y46), mask6), y46), y47), vld1q_u8((wall3 - ((size_t)4u)))), y47);
             const uint8x16_t y48 = mid6;
             acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(w2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(up2, y48), mask6), y48)))))));
             const uint8x16_t y49 = mid6;
@@ -41759,7 +41756,7 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
             const uint8x16_t y74 = mid11;
             const uint8x16_t y75 = vld1q_u8(((at8 + rows) + ((size_t)4u)));
             acc2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(veorq_u8(vandq_u8(veorq_u8(veorq_u8(vandq_u8(veorq_u8(side11, y74), mask11), y74), y75), vld1q_u8(((wall5 + rows) + ((size_t)4u)))), y75))));
-            vst1q_u8((out + x2), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(scale))), vld1q_u8((wall4 + row))));
+            vst1q_u8((out + x2), vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(scale))), vorrq_u8(vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(acc2), vreinterpretq_f32_u8(zero))), vld1q_u8((wall4 + row)))));
             i = (i + ((size_t)4u));
         }
     }

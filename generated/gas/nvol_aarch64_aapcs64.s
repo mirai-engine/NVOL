@@ -136802,50 +136802,48 @@ L.nvol_mollify27_row_f32_neon:
     dup v23.4s, w4
     and v22.16b, v22.16b, v23.16b
     eor v21.16b, v22.16b, v21.16b
-    mov v22.16b, v0.16b
     ldr w4, [x3]
-    dup v23.4s, w4
+    dup v22.4s, w4
     ldr w4, [x7]
-    dup v24.4s, w4
-    mov v25.16b, v23.16b
+    dup v23.4s, w4
+    mov v24.16b, v22.16b
     ldur w4, [x3, #-4]
-    dup v26.4s, w4
-    eor v27.16b, v7.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
-    eor v25.16b, v27.16b, v25.16b
-    eor v25.16b, v25.16b, v26.16b
+    dup v25.4s, w4
+    eor v26.16b, v7.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
+    eor v24.16b, v26.16b, v24.16b
+    eor v24.16b, v24.16b, v25.16b
     ldur w4, [x7, #-4]
-    dup v27.4s, w4
-    and v25.16b, v25.16b, v27.16b
-    eor v25.16b, v25.16b, v26.16b
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    dup v26.4s, w4
+    and v24.16b, v24.16b, v26.16b
+    eor v24.16b, v24.16b, v25.16b
+    mov v25.16b, v22.16b
     eor v26.16b, v6.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     ldr w4, [x3, #4]
     dup v25.4s, w4
-    eor v26.16b, v16.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
+    eor v26.16b, v16.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
     ldr w4, [x7, #4]
-    dup v24.4s, w4
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fadd v22.4s, v22.4s, v23.4s
-    ldr w4, [x3, x9]
     dup v23.4s, w4
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fadd v24.4s, v24.4s, v22.4s
+    ldr w4, [x3, x9]
+    dup v22.4s, w4
     ldr w4, [x7, x9]
-    dup v24.4s, w4
-    mov v25.16b, v23.16b
+    dup v23.4s, w4
+    mov v25.16b, v22.16b
     add x4, x3, x9
     ldur w4, [x4, #-4]
     dup v26.4s, w4
     eor v27.16b, v17.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
+    and v27.16b, v27.16b, v23.16b
     eor v25.16b, v27.16b, v25.16b
     eor v25.16b, v25.16b, v26.16b
     add x4, x7, x9
@@ -136854,37 +136852,37 @@ L.nvol_mollify27_row_f32_neon:
     and v25.16b, v25.16b, v27.16b
     eor v25.16b, v25.16b, v26.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    fadd v24.4s, v24.4s, v25.4s
+    mov v25.16b, v22.16b
     eor v26.16b, v5.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v2.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     add x4, x3, x9
     ldr w4, [x4, #4]
     dup v25.4s, w4
-    eor v26.16b, v18.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
+    eor v26.16b, v18.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
     add x4, x7, x9
     ldr w4, [x4, #4]
-    dup v24.4s, w4
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fmul v23.4s, v1.4s, v23.4s
-    fadd v22.4s, v22.4s, v23.4s
-    ldr w4, [x3, x11]
     dup v23.4s, w4
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fmul v22.4s, v1.4s, v22.4s
+    fadd v24.4s, v24.4s, v22.4s
+    ldr w4, [x3, x11]
+    dup v22.4s, w4
     ldr w4, [x7, x11]
-    dup v24.4s, w4
-    mov v25.16b, v23.16b
+    dup v23.4s, w4
+    mov v25.16b, v22.16b
     add x4, x3, x11
     ldur w4, [x4, #-4]
     dup v26.4s, w4
     eor v27.16b, v20.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
+    and v27.16b, v27.16b, v23.16b
     eor v25.16b, v27.16b, v25.16b
     eor v25.16b, v25.16b, v26.16b
     add x4, x7, x11
@@ -136892,77 +136890,77 @@ L.nvol_mollify27_row_f32_neon:
     dup v27.4s, w4
     and v25.16b, v25.16b, v27.16b
     eor v25.16b, v25.16b, v26.16b
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    fadd v24.4s, v24.4s, v25.4s
+    mov v25.16b, v22.16b
     eor v26.16b, v19.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     add x3, x3, x11
     ldr w3, [x3, #4]
     dup v25.4s, w3
-    eor v26.16b, v21.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
+    eor v26.16b, v21.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
     add x3, x7, x11
     ldr w3, [x3, #4]
-    dup v24.4s, w3
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v7.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v6.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v16.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v17.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v3.4s, v5.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v18.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v20.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v19.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v21.4s
-    fadd v22.4s, v22.4s, v23.4s
-    ldr w3, [x5]
     dup v23.4s, w3
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v7.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v6.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v16.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v17.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v3.4s, v5.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v18.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v20.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v19.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v21.4s
+    fadd v24.4s, v24.4s, v22.4s
+    ldr w3, [x5]
+    dup v22.4s, w3
     ldr w3, [x16]
-    dup v24.4s, w3
-    mov v25.16b, v23.16b
+    dup v23.4s, w3
+    mov v25.16b, v22.16b
     ldur w3, [x5, #-4]
     dup v26.4s, w3
     eor v7.16b, v7.16b, v25.16b
-    and v7.16b, v7.16b, v24.16b
+    and v7.16b, v7.16b, v23.16b
     eor v7.16b, v7.16b, v25.16b
     eor v7.16b, v7.16b, v26.16b
     ldur w3, [x16, #-4]
     dup v25.4s, w3
     and v7.16b, v7.16b, v25.16b
     eor v7.16b, v7.16b, v26.16b
-    fadd v22.4s, v22.4s, v7.4s
-    mov v7.16b, v23.16b
+    fadd v24.4s, v24.4s, v7.4s
+    mov v7.16b, v22.16b
     eor v6.16b, v6.16b, v7.16b
-    and v6.16b, v6.16b, v24.16b
+    and v6.16b, v6.16b, v23.16b
     eor v6.16b, v6.16b, v7.16b
     fmul v6.4s, v1.4s, v6.4s
-    fadd v22.4s, v22.4s, v6.4s
+    fadd v24.4s, v24.4s, v6.4s
     ldr w3, [x5, #4]
     dup v6.4s, w3
-    eor v7.16b, v16.16b, v23.16b
-    and v7.16b, v7.16b, v24.16b
-    eor v7.16b, v7.16b, v23.16b
+    eor v7.16b, v16.16b, v22.16b
+    and v7.16b, v7.16b, v23.16b
+    eor v7.16b, v7.16b, v22.16b
     eor v7.16b, v7.16b, v6.16b
     ldr w3, [x16, #4]
     dup v16.4s, w3
     and v7.16b, v7.16b, v16.16b
     eor v6.16b, v7.16b, v6.16b
-    fadd v22.4s, v22.4s, v6.4s
+    fadd v24.4s, v24.4s, v6.4s
     ldr w3, [x5, x9]
     dup v6.4s, w3
     ldr w3, [x16, x9]
@@ -136970,24 +136968,24 @@ L.nvol_mollify27_row_f32_neon:
     mov v16.16b, v6.16b
     add x3, x5, x9
     ldur w3, [x3, #-4]
-    dup v23.4s, w3
+    dup v22.4s, w3
     eor v17.16b, v17.16b, v16.16b
     and v17.16b, v17.16b, v7.16b
     eor v16.16b, v17.16b, v16.16b
-    eor v16.16b, v16.16b, v23.16b
+    eor v16.16b, v16.16b, v22.16b
     add x3, x16, x9
     ldur w3, [x3, #-4]
     dup v17.4s, w3
     and v16.16b, v16.16b, v17.16b
-    eor v16.16b, v16.16b, v23.16b
+    eor v16.16b, v16.16b, v22.16b
     fmul v16.4s, v1.4s, v16.4s
-    fadd v22.4s, v22.4s, v16.4s
+    fadd v24.4s, v24.4s, v16.4s
     mov v16.16b, v6.16b
     eor v5.16b, v5.16b, v16.16b
     and v5.16b, v5.16b, v7.16b
     eor v5.16b, v5.16b, v16.16b
     fmul v5.4s, v2.4s, v5.4s
-    fadd v22.4s, v22.4s, v5.4s
+    fadd v24.4s, v24.4s, v5.4s
     add x3, x5, x9
     ldr w3, [x3, #4]
     dup v5.4s, w3
@@ -137001,7 +136999,7 @@ L.nvol_mollify27_row_f32_neon:
     and v6.16b, v6.16b, v7.16b
     eor v5.16b, v6.16b, v5.16b
     fmul v5.4s, v1.4s, v5.4s
-    fadd v22.4s, v22.4s, v5.4s
+    fadd v24.4s, v24.4s, v5.4s
     ldr w3, [x5, x11]
     dup v5.4s, w3
     ldr w3, [x16, x11]
@@ -137019,13 +137017,13 @@ L.nvol_mollify27_row_f32_neon:
     dup v17.4s, w3
     and v7.16b, v7.16b, v17.16b
     eor v7.16b, v7.16b, v16.16b
-    fadd v22.4s, v22.4s, v7.4s
+    fadd v24.4s, v24.4s, v7.4s
     mov v7.16b, v5.16b
     eor v16.16b, v19.16b, v7.16b
     and v16.16b, v16.16b, v6.16b
     eor v7.16b, v16.16b, v7.16b
     fmul v7.4s, v1.4s, v7.4s
-    fadd v22.4s, v22.4s, v7.4s
+    fadd v24.4s, v24.4s, v7.4s
     add x3, x5, x11
     ldr w3, [x3, #4]
     dup v7.4s, w3
@@ -137038,10 +137036,12 @@ L.nvol_mollify27_row_f32_neon:
     dup v6.4s, w3
     and v5.16b, v5.16b, v6.16b
     eor v5.16b, v5.16b, v7.16b
-    fadd v22.4s, v22.4s, v5.4s
-    fmul v5.4s, v22.4s, v4.4s
+    fadd v24.4s, v24.4s, v5.4s
+    fmul v5.4s, v24.4s, v4.4s
+    fcmeq v6.4s, v24.4s, v0.4s
     ldr w3, [x8, x9]
-    dup v6.4s, w3
+    dup v7.4s, w3
+    orr v6.16b, v6.16b, v7.16b
     bic v5.16b, v5.16b, v6.16b
     umov x3, v5.d[0]
     and x3, x3, #4294967295
@@ -137074,9 +137074,7 @@ L.nvol_mollify27_row_f32_neon:
     add x5, x12, x4
     add x7, x13, x4
     add x8, x14, x4
-    mov v5.16b, v0.16b
-    ldur q6, [x5, #-4]
-    fadd v5.4s, v5.4s, v6.4s
+    ldur q5, [x5, #-4]
     ldr q6, [x5]
     fmul v6.4s, v1.4s, v6.4s
     fadd v5.4s, v5.4s, v6.4s
@@ -137160,7 +137158,9 @@ L.nvol_mollify27_row_f32_neon:
     add x5, x8, x11
     ldur q6, [x5, #4]
     fadd v5.4s, v5.4s, v6.4s
-    fmul v5.4s, v5.4s, v4.4s
+    fmul v6.4s, v5.4s, v4.4s
+    fcmeq v5.4s, v5.4s, v0.4s
+    bic v5.16b, v6.16b, v5.16b
     str q5, [x0, x4]
     add x1, x1, #4
     cmp x1, x2
@@ -137231,41 +137231,39 @@ L.nvol_mollify27_row_f32_neon:
     ldur q23, [x7, #4]
     and v22.16b, v22.16b, v23.16b
     eor v21.16b, v22.16b, v21.16b
-    mov v22.16b, v0.16b
-    ldr q23, [x5]
-    ldr q24, [x16]
-    mov v25.16b, v23.16b
-    ldur q26, [x5, #-4]
-    eor v27.16b, v7.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
-    eor v25.16b, v27.16b, v25.16b
-    eor v25.16b, v25.16b, v26.16b
-    ldur q27, [x16, #-4]
-    and v25.16b, v25.16b, v27.16b
-    eor v25.16b, v25.16b, v26.16b
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    ldr q22, [x5]
+    ldr q23, [x16]
+    mov v24.16b, v22.16b
+    ldur q25, [x5, #-4]
+    eor v26.16b, v7.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
+    eor v24.16b, v26.16b, v24.16b
+    eor v24.16b, v24.16b, v25.16b
+    ldur q26, [x16, #-4]
+    and v24.16b, v24.16b, v26.16b
+    eor v24.16b, v24.16b, v25.16b
+    mov v25.16b, v22.16b
     eor v26.16b, v6.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     ldur q25, [x5, #4]
-    eor v26.16b, v16.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
-    ldur q24, [x16, #4]
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fadd v22.4s, v22.4s, v23.4s
-    ldr q23, [x5, x9]
-    ldr q24, [x16, x9]
-    mov v25.16b, v23.16b
+    eor v26.16b, v16.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
+    ldur q23, [x16, #4]
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fadd v24.4s, v24.4s, v22.4s
+    ldr q22, [x5, x9]
+    ldr q23, [x16, x9]
+    mov v25.16b, v22.16b
     add x7, x5, x9
     ldur q26, [x7, #-4]
     eor v27.16b, v17.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
+    and v27.16b, v27.16b, v23.16b
     eor v25.16b, v27.16b, v25.16b
     eor v25.16b, v25.16b, v26.16b
     add x7, x16, x9
@@ -137273,122 +137271,122 @@ L.nvol_mollify27_row_f32_neon:
     and v25.16b, v25.16b, v27.16b
     eor v25.16b, v25.16b, v26.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    fadd v24.4s, v24.4s, v25.4s
+    mov v25.16b, v22.16b
     eor v26.16b, v5.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v2.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     add x7, x5, x9
     ldur q25, [x7, #4]
-    eor v26.16b, v18.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
+    eor v26.16b, v18.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
     add x7, x16, x9
-    ldur q24, [x7, #4]
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fmul v23.4s, v1.4s, v23.4s
-    fadd v22.4s, v22.4s, v23.4s
-    ldr q23, [x5, x11]
-    ldr q24, [x16, x11]
-    mov v25.16b, v23.16b
+    ldur q23, [x7, #4]
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fmul v22.4s, v1.4s, v22.4s
+    fadd v24.4s, v24.4s, v22.4s
+    ldr q22, [x5, x11]
+    ldr q23, [x16, x11]
+    mov v25.16b, v22.16b
     add x7, x5, x11
     ldur q26, [x7, #-4]
     eor v27.16b, v20.16b, v25.16b
-    and v27.16b, v27.16b, v24.16b
+    and v27.16b, v27.16b, v23.16b
     eor v25.16b, v27.16b, v25.16b
     eor v25.16b, v25.16b, v26.16b
     add x7, x16, x11
     ldur q27, [x7, #-4]
     and v25.16b, v25.16b, v27.16b
     eor v25.16b, v25.16b, v26.16b
-    fadd v22.4s, v22.4s, v25.4s
-    mov v25.16b, v23.16b
+    fadd v24.4s, v24.4s, v25.4s
+    mov v25.16b, v22.16b
     eor v26.16b, v19.16b, v25.16b
-    and v26.16b, v26.16b, v24.16b
+    and v26.16b, v26.16b, v23.16b
     eor v25.16b, v26.16b, v25.16b
     fmul v25.4s, v1.4s, v25.4s
-    fadd v22.4s, v22.4s, v25.4s
+    fadd v24.4s, v24.4s, v25.4s
     add x5, x5, x11
     ldur q25, [x5, #4]
-    eor v26.16b, v21.16b, v23.16b
-    and v24.16b, v26.16b, v24.16b
-    eor v23.16b, v24.16b, v23.16b
-    eor v23.16b, v23.16b, v25.16b
+    eor v26.16b, v21.16b, v22.16b
+    and v23.16b, v26.16b, v23.16b
+    eor v22.16b, v23.16b, v22.16b
+    eor v22.16b, v22.16b, v25.16b
     add x5, x16, x11
-    ldur q24, [x5, #4]
-    and v23.16b, v23.16b, v24.16b
-    eor v23.16b, v23.16b, v25.16b
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v7.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v6.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v16.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v17.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v3.4s, v5.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v18.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v20.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v2.4s, v19.4s
-    fadd v22.4s, v22.4s, v23.4s
-    fmul v23.4s, v1.4s, v21.4s
-    fadd v22.4s, v22.4s, v23.4s
-    ldr q23, [x8]
-    ldr q24, [x19]
-    mov v25.16b, v23.16b
+    ldur q23, [x5, #4]
+    and v22.16b, v22.16b, v23.16b
+    eor v22.16b, v22.16b, v25.16b
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v7.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v6.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v16.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v17.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v3.4s, v5.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v18.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v20.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v2.4s, v19.4s
+    fadd v24.4s, v24.4s, v22.4s
+    fmul v22.4s, v1.4s, v21.4s
+    fadd v24.4s, v24.4s, v22.4s
+    ldr q22, [x8]
+    ldr q23, [x19]
+    mov v25.16b, v22.16b
     ldur q26, [x8, #-4]
     eor v7.16b, v7.16b, v25.16b
-    and v7.16b, v7.16b, v24.16b
+    and v7.16b, v7.16b, v23.16b
     eor v7.16b, v7.16b, v25.16b
     eor v7.16b, v7.16b, v26.16b
     ldur q25, [x19, #-4]
     and v7.16b, v7.16b, v25.16b
     eor v7.16b, v7.16b, v26.16b
-    fadd v22.4s, v22.4s, v7.4s
-    mov v7.16b, v23.16b
+    fadd v24.4s, v24.4s, v7.4s
+    mov v7.16b, v22.16b
     eor v6.16b, v6.16b, v7.16b
-    and v6.16b, v6.16b, v24.16b
+    and v6.16b, v6.16b, v23.16b
     eor v6.16b, v6.16b, v7.16b
     fmul v6.4s, v1.4s, v6.4s
-    fadd v22.4s, v22.4s, v6.4s
+    fadd v24.4s, v24.4s, v6.4s
     ldur q6, [x8, #4]
-    eor v7.16b, v16.16b, v23.16b
-    and v7.16b, v7.16b, v24.16b
-    eor v7.16b, v7.16b, v23.16b
+    eor v7.16b, v16.16b, v22.16b
+    and v7.16b, v7.16b, v23.16b
+    eor v7.16b, v7.16b, v22.16b
     eor v7.16b, v7.16b, v6.16b
     ldur q16, [x19, #4]
     and v7.16b, v7.16b, v16.16b
     eor v6.16b, v7.16b, v6.16b
-    fadd v22.4s, v22.4s, v6.4s
+    fadd v24.4s, v24.4s, v6.4s
     ldr q6, [x8, x9]
     ldr q7, [x19, x9]
     mov v16.16b, v6.16b
     add x5, x8, x9
-    ldur q23, [x5, #-4]
+    ldur q22, [x5, #-4]
     eor v17.16b, v17.16b, v16.16b
     and v17.16b, v17.16b, v7.16b
     eor v16.16b, v17.16b, v16.16b
-    eor v16.16b, v16.16b, v23.16b
+    eor v16.16b, v16.16b, v22.16b
     add x5, x19, x9
     ldur q17, [x5, #-4]
     and v16.16b, v16.16b, v17.16b
-    eor v16.16b, v16.16b, v23.16b
+    eor v16.16b, v16.16b, v22.16b
     fmul v16.4s, v1.4s, v16.4s
-    fadd v22.4s, v22.4s, v16.4s
+    fadd v24.4s, v24.4s, v16.4s
     mov v16.16b, v6.16b
     eor v5.16b, v5.16b, v16.16b
     and v5.16b, v5.16b, v7.16b
     eor v5.16b, v5.16b, v16.16b
     fmul v5.4s, v2.4s, v5.4s
-    fadd v22.4s, v22.4s, v5.4s
+    fadd v24.4s, v24.4s, v5.4s
     add x5, x8, x9
     ldur q5, [x5, #4]
     eor v16.16b, v18.16b, v6.16b
@@ -137400,7 +137398,7 @@ L.nvol_mollify27_row_f32_neon:
     and v6.16b, v6.16b, v7.16b
     eor v5.16b, v6.16b, v5.16b
     fmul v5.4s, v1.4s, v5.4s
-    fadd v22.4s, v22.4s, v5.4s
+    fadd v24.4s, v24.4s, v5.4s
     ldr q5, [x8, x11]
     ldr q6, [x19, x11]
     mov v7.16b, v5.16b
@@ -137414,13 +137412,13 @@ L.nvol_mollify27_row_f32_neon:
     ldur q17, [x5, #-4]
     and v7.16b, v7.16b, v17.16b
     eor v7.16b, v7.16b, v16.16b
-    fadd v22.4s, v22.4s, v7.4s
+    fadd v24.4s, v24.4s, v7.4s
     mov v7.16b, v5.16b
     eor v16.16b, v19.16b, v7.16b
     and v16.16b, v16.16b, v6.16b
     eor v7.16b, v16.16b, v7.16b
     fmul v7.4s, v1.4s, v7.4s
-    fadd v22.4s, v22.4s, v7.4s
+    fadd v24.4s, v24.4s, v7.4s
     add x5, x8, x11
     ldur q7, [x5, #4]
     eor v16.16b, v21.16b, v5.16b
@@ -137431,9 +137429,11 @@ L.nvol_mollify27_row_f32_neon:
     ldur q6, [x5, #4]
     and v5.16b, v5.16b, v6.16b
     eor v5.16b, v5.16b, v7.16b
-    fadd v22.4s, v22.4s, v5.4s
-    fmul v5.4s, v22.4s, v4.4s
-    ldr q6, [x17, x9]
+    fadd v24.4s, v24.4s, v5.4s
+    fmul v5.4s, v24.4s, v4.4s
+    fcmeq v6.4s, v24.4s, v0.4s
+    ldr q7, [x17, x9]
+    orr v6.16b, v6.16b, v7.16b
     bic v5.16b, v5.16b, v6.16b
     str q5, [x0, x4]
     add x1, x1, #4
