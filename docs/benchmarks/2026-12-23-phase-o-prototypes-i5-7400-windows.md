@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O5, with strides", "O6, the kernel", "O10, the kernel", "O11, the kernel", "O13, the kernels", "O8, the kernels" and "O9, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O5, with strides", "O5: the halves of a block joined from memory", "O6, the kernel", "The splat of a loaded word", "O10, the kernel", "O11, the kernel", "O13, the kernels", "O8, the kernels", "O9, the kernel" and "The languages, with their arrays at the same places", and the last row of O7, are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -199,38 +199,39 @@ the scalar (3.06× and 2.93×). For O10, eight lines of 256 frames there and bac
 cascade, so its 169 ns of eight lines interleaved would be 216 (computed; the prototype with its own
 transpositions: 222; the kernel with these, measured below: 199).
 
-Every language beside NVOL's assembly (`harness/bench-family.sh transpose`, WSL Arch, right after; user-mode instructions /
+Every language beside NVOL's assembly (`harness/bench-family.sh transpose`, WSL Arch, measured again after the folds of the two sections below and as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says; user-mode instructions /
 cycles a call, the others as their difference). `transpose` is 8 rows of `size` values, `transpose_back` `size` rows
 of 8, `transpose_square` `size` x `size`; path 1 is AVX2, 0 is SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| transpose | 16 | 1 | 234 / 73.6 | +2% / +0% | -21% / -24% | +2% / +0% | -22% / -24% | -19% / -19% | -19% / -19% |
-| transpose | 16 | 0 | 363 / 87.8 | +3% / +14% | -13% / -12% | — | — | — | -12% / -12% |
-| transpose | 64 | 1 | 606 / 216.1 | +2% / -1% | -21% / -32% | +2% / -1% | -21% / -32% | -20% / -30% | -20% / -29% |
-| transpose | 64 | 0 | 1272 / 299.3 | +5% / +15% | -11% / -9% | — | — | — | -11% / -11% |
-| transpose | 256 | 1 | 2094 / 793.1 | +2% / +2% | -21% / -31% | +2% / +2% | -21% / -33% | -21% / -32% | -21% / -32% |
-| transpose | 256 | 0 | 4908 / 1167.1 | +5% / +16% | -10% / -9% | — | — | — | -10% / -9% |
-| transpose_back | 16 | 1 | 262 / 77.7 | +1% / +9% | -21% / -22% | +1% / +8% | -22% / -22% | -19% / -18% | -19% / -15% |
-| transpose_back | 16 | 0 | 407 / 96.8 | +1% / +16% | -13% / -13% | — | — | — | -12% / -9% |
-| transpose_back | 64 | 1 | 790 / 243.6 | +1% / +9% | -20% / -25% | +1% / +9% | -20% / -25% | -19% / -20% | -20% / -17% |
-| transpose_back | 64 | 0 | 1391 / 324.5 | +2% / +13% | -11% / -5% | — | — | — | -10% / -11% |
-| transpose_back | 256 | 1 | 2902 / 917.5 | +1% / +10% | -19% / -24% | +1% / +10% | -20% / -25% | -19% / -20% | -20% / -16% |
-| transpose_back | 256 | 0 | 5327 / 1250.8 | +2% / +10% | -10% / -9% | — | — | — | -10% / -10% |
-| transpose_square | 16 | 1 | 386 / 123.8 | +1% / -1% | -21% / -27% | +1% / -2% | -22% / -27% | -20% / -23% | -20% / -20% |
-| transpose_square | 16 | 0 | 647 / 152.2 | +4% / +13% | -12% / -9% | — | — | — | -11% / -9% |
-| transpose_square | 64 | 1 | 4946 / 1610.6 | +1% / -2% | -20% / -29% | +1% / -1% | -20% / -30% | -20% / -25% | -20% / -25% |
-| transpose_square | 64 | 0 | 9224 / 2231.8 | +6% / +9% | -10% / -7% | — | — | — | -10% / -7% |
-| transpose_square | 256 | 1 | 77186 / 33377.0 | +1% / +5% | -20% / -6% | +1% / +7% | -20% / -4% | -20% / +19% | -21% / +23% |
-| transpose_square | 256 | 0 | 145772 / 43251.4 | +6% / +4% | -10% / -3% | — | — | — | -10% / -1% |
+| transpose | 16 | 1 | 218 / 66.6 | +5% / -0% | -15% / -18% | +5% / -0% | -16% / -17% | -14% / -19% | -11% / -11% |
+| transpose | 16 | 0 | 363 / 86.2 | +3% / +12% | -13% / -12% | — | — | — | -12% / -7% |
+| transpose | 64 | 1 | 542 / 161.8 | +5% / +2% | -11% / -8% | +5% / +1% | -12% / -10% | -11% / -9% | -10% / -5% |
+| transpose | 64 | 0 | 1272 / 299.2 | +5% / +15% | -11% / -10% | — | — | — | -10% / -9% |
+| transpose | 256 | 1 | 1838 / 557.4 | +5% / +2% | -10% / -2% | +5% / +3% | -10% / -4% | -10% / -4% | -10% / -3% |
+| transpose | 256 | 0 | 4908 / 1162.0 | +5% / +16% | -10% / -9% | — | — | — | -10% / -9% |
+| transpose_back | 16 | 1 | 246 / 73.9 | +4% / +9% | -15% / -17% | +4% / +10% | -17% / -17% | -15% / -18% | -13% / -10% |
+| transpose_back | 16 | 0 | 407 / 96.1 | +1% / +14% | -13% / -13% | — | — | — | -11% / -9% |
+| transpose_back | 64 | 1 | 726 / 228.6 | +5% / +9% | -13% / -20% | +5% / +9% | -13% / -21% | -12% / -20% | -13% / -12% |
+| transpose_back | 64 | 0 | 1391 / 324.2 | +2% / +12% | -11% / -6% | — | — | — | -10% / -10% |
+| transpose_back | 256 | 1 | 2646 / 866.1 | +5% / +10% | -12% / -21% | +5% / +9% | -12% / -21% | -12% / -22% | -13% / -13% |
+| transpose_back | 256 | 0 | 5327 / 1250.5 | +2% / +9% | -10% / -9% | — | — | — | -10% / -10% |
+| transpose_square | 16 | 1 | 354 / 108.5 | +5% / +1% | -14% / -19% | +5% / +1% | -14% / -19% | -13% / -19% | -12% / -13% |
+| transpose_square | 16 | 0 | 647 / 152.1 | +4% / +12% | -12% / -9% | — | — | — | -11% / -6% |
+| transpose_square | 64 | 1 | 4434 / 1446.5 | +5% / +2% | -11% / -22% | +5% / +1% | -11% / -22% | -11% / -22% | -11% / -18% |
+| transpose_square | 64 | 0 | 9224 / 2232.1 | +6% / +10% | -10% / -7% | — | — | — | -10% / -7% |
+| transpose_square | 256 | 1 | 68994 / 33382.1 | +5% / +7% | -10% / -6% | +5% / +7% | -10% / -6% | -10% / -7% | -11% / -6% |
+| transpose_square | 256 | 0 | 145772 / 43302.8 | +6% / +5% | -10% / -1% | — | — | — | -10% / -1% |
 
-- **On AVX2, NVOL's assembly and GCC are behind LLVM.** Clang, Rust and Odin take 15-33 % fewer cycles than the
-  assembly at every size but 256 x 256. A block joins two halves as it loads them. LLVM makes each pair a load and a
-  `vinsertf128` from memory, which needs no shuffle port on this CPU; the assembly and GCC make it two broadcasts and a
-  `vperm2i128`, which does: 24 uops for the one shuffle port, not 16. The lowering that closes it at
-  8 rows came later the same day: "O5: the halves of a block joined from memory", below.
-- **At 256 x 256 Rust and Odin take 19 % and 23 % more cycles** than the assembly with 20 % fewer instructions, and
-  Clang 6 % fewer. The cause was not looked for.
+- **On AVX2, NVOL's assembly and GCC are behind LLVM.** At 8 rows Clang, Rust and Odin take 2-4 % fewer cycles than the assembly with 256 values and
+  5-19 % with fewer; at rows of 8 and at 16 x 16 and 64 x 64, 10-22 %; at 256 x 256, 6-7 %.
+- **The first table had them 15-33 % ahead** at every size but 256 x 256. A block joins two halves as it loads them. LLVM makes each pair a load and a
+  `vinsertf128` from memory, which needs no shuffle port on this CPU; the assembly and GCC made it two broadcasts and a
+  `vperm2i128`, which does: 24 uops for the one shuffle port, not 16. They have LLVM's form since "O5: the halves of a block joined from memory", below.
+- **At 256 x 256 it had Rust 19 % and Odin 23 % behind the assembly,** with 20 % fewer instructions. Those were the arrays of the two programs, 16 bytes past
+  a multiple of 64; the kernels are 6-7 % ahead.
 
 ## O5, with strides
 
@@ -551,28 +552,28 @@ them:
   At 32 sequences it takes 19-92 % more.
 - In place takes up to 9 % fewer cycles.
 
-Every language beside NVOL's assembly (`harness/bench-family.sh rfft`, WSL Arch, right after; user-mode instructions / cycles a
+Every language beside NVOL's assembly (`harness/bench-family.sh rfft`, WSL Arch, measured again after "The splat of a loaded word", below, and as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says; user-mode instructions / cycles a
 call of 16 sequences in place, the others as their difference). Path 1 is AVX2, 0 is SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| rfft_split | 64 | 1 | 3402 / 1039.1 | -1% / -10% | -4% / -2% | -1% / -10% | -4% / -2% | -7% / -2% | -4% / -2% |
-| rfft_split | 64 | 0 | 7277 / 1990.7 | -1% / -6% | -3% / -1% | — | — | — | -3% / -1% |
-| rfft_split | 256 | 1 | 13386 / 4285.3 | -1% / -8% | -5% / -3% | -1% / -9% | -5% / -2% | -8% / -3% | -5% / -3% |
-| rfft_split | 256 | 0 | 28781 / 7909.8 | -1% / -5% | -3% / -1% | — | — | — | -3% / -1% |
-| rfft_split | 512 | 1 | 26698 / 9002.1 | -1% / -4% | -5% / -3% | -1% / -5% | -5% / -3% | -8% / -3% | -5% / -3% |
-| rfft_split | 512 | 0 | 57453 / 16122.3 | -1% / -4% | -3% / -1% | — | — | — | -3% / -1% |
-| rfft_merge | 64 | 1 | 3433 / 1040.8 | -1% / -9% | -4% / -2% | -1% / -9% | -4% / -2% | -7% / -2% | -4% / -2% |
-| rfft_merge | 64 | 0 | 7344 / 1987.8 | +0% / -6% | -1% / -1% | — | — | — | -1% / -1% |
-| rfft_merge | 256 | 1 | 13417 / 4277.2 | -1% / -8% | -5% / -2% | -1% / -7% | -5% / -2% | -8% / -3% | -5% / -2% |
-| rfft_merge | 256 | 0 | 28848 / 7892.8 | +0% / -5% | -1% / -0% | — | — | — | -1% / -0% |
-| rfft_merge | 512 | 1 | 26729 / 9036.3 | -1% / -5% | -5% / -2% | -1% / -5% | -5% / -2% | -8% / -3% | -5% / -2% |
-| rfft_merge | 512 | 0 | 57520 / 16229.1 | +0% / -3% | -1% / -0% | — | — | — | -1% / -1% |
+| rfft_split | 64 | 1 | 3146 / 1026.2 | +7% / -9% | +3% / -1% | +8% / -9% | +3% / -1% | +0% / -1% | +4% / -1% |
+| rfft_split | 64 | 0 | 7149 / 1979.1 | +0% / -6% | -1% / -1% | — | — | — | -1% / -1% |
+| rfft_split | 256 | 1 | 12362 / 4187.0 | +7% / -6% | +3% / -1% | +7% / -7% | +3% / -0% | +0% / -1% | +3% / -1% |
+| rfft_split | 256 | 0 | 28269 / 7886.9 | +0% / -5% | -1% / -1% | — | — | — | -1% / -1% |
+| rfft_split | 512 | 1 | 24650 / 8764.7 | +7% / -2% | +3% / -0% | +7% / -3% | +3% / -0% | +0% / -1% | +3% / +0% |
+| rfft_split | 512 | 0 | 56429 / 16020.9 | +0% / -3% | -1% / -0% | — | — | — | -1% / -0% |
+| rfft_merge | 64 | 1 | 3173 / 1017.0 | +8% / -7% | +3% / +1% | +8% / -7% | +3% / +1% | +0% / +0% | +4% / +1% |
+| rfft_merge | 64 | 0 | 7214 / 1982.7 | +2% / -5% | +1% / +0% | — | — | — | +1% / -0% |
+| rfft_merge | 256 | 1 | 12389 / 4152.2 | +7% / -5% | +3% / +0% | +7% / -6% | +3% / +1% | +0% / +0% | +3% / +1% |
+| rfft_merge | 256 | 0 | 28334 / 7856.7 | +2% / -4% | +0% / +0% | — | — | — | +1% / +0% |
+| rfft_merge | 512 | 1 | 24677 / 8825.9 | +7% / -3% | +3% / -0% | +7% / -2% | +3% / +0% | +0% / -1% | +3% / +1% |
+| rfft_merge | 512 | 0 | 56494 / 16075.5 | +2% / -2% | +0% / +0% | — | — | — | +0% / +0% |
 
-- **NVOL's assembly is behind here:** LLVM takes 0-3 % fewer cycles, GCC 3-10 %. Part of it is the four factors that a pair of
-  rows spreads over the lanes: a load, a `vmovd` and a `vpbroadcastd` each, where the compilers use one `vpbroadcastd` from
-  memory. With that lowering, written later the same day, the AVX2 kernels take 1-3 % fewer cycles
-  ("The splat of a loaded word", below). Another order of the operations of a pair
+- **NVOL's assembly is level with LLVM and behind GCC,** which takes 2-9 % fewer cycles. The first table had LLVM 0-3 % ahead and GCC 3-10 %. Part of it was
+  the four factors that a pair of rows spreads over the lanes: a load, a `vmovd` and a `vpbroadcastd` each, where the compilers use one `vpbroadcastd`
+  from memory, as the assembly does since. Another order of the operations of a pair
   moved nothing past 4 % in any of the three, and helped none of them everywhere.
 
 ## The splat of a loaded word
@@ -626,16 +627,24 @@ of before and of after in turn, and their range; the change in this run and in a
 | XChaCha20-Poly1305, encrypt | 1024 | 10284 / 3872.2 (3860.6-3888.1) | 10280 / 3849.5 (3845.9-3857.2) | -0.6 % | -0.3 % |
 | XChaCha20-Poly1305, encrypt | 8192 | 45046 / 17090.2 (16948.9-18720.8) | 45042 / 17023.5 (16919.2-17208.4) | -0.4 % | -0.2 % |
 | XChaCha20-Poly1305, encrypt | 65536 | 323142 / 122693.9 (122517.9-137373.4) | 323138 / 122901.5 (121964.4-123454.6) | +0.2 % | -0.1 % |
+| the same, decrypt | 64 | 5306 / 1928.6 (1927.9-1935.0) | 5302 / 1902.1 (1900.4-1909.4) | -1.4 % | -1.5 % |
+| the same, decrypt | 1024 | 11206 / 4157.6 (4151.9-4179.2) | 11202 / 4129.3 (4122.9-4135.4) | -0.7 % | -0.8 % |
+| the same, decrypt | 8192 | 52240 / 19375.3 (19075.9-19716.9) | 52236 / 19550.9 (19136.8-20023.5) | +0.9 % | +0.4 % |
+| the same, decrypt | 65536 | 380521 / 139307.2 (138986.1-140078.3) | 380517 / 139110.8 (138112.3-177906.6) | -0.1 % | -0.1 % |
+
+The last four rows were measured later the same day, nine rounds a run, with 13 bytes of associated data and the tag right, the message checked.
 
 - **The Q15 correlation takes 21-22 % fewer cycles.** Six of its seven taps are pairs of values loaded as a word, and each spent two operations of the
   shuffle port that its `vpunpcklwd` and `vpunpckhwd` need. PENDING 55 (g2) had it 40 % over the compiled languages; it is now 10 % over (72996 cycles
   against GCC's 66498 and Clang's 66269 at 64).
 - **The FFT takes 2-6 % fewer,** the split and the merge 1-3 %.
 - **The f32 correlation takes 1 % fewer** with 36 % fewer instructions: its time is the chain of its 169 sums. It is now level with GCC and Clang (0.1 %).
-- **ChaCha20-Poly1305 takes 2-4 % fewer at 64 bytes,** in its setup, and nothing from 1 KiB on. XChaCha20-Poly1305 and BLAKE3 stay within 1 %: the splats are
+- **ChaCha20-Poly1305 takes 2-4 % fewer at 64 bytes,** in its setup, and nothing from 1 KiB on. XChaCha20-Poly1305 takes 1.4 % fewer to decrypt 64 bytes,
+  and otherwise stays within 1 %, as BLAKE3 does: the splats are
   a few of thousands of instructions a call.
-- **None is slower** by more than its rounds spread: the most is +0.7 %, in ChaCha20-Poly1305 at 8 and 64 KiB, whose ranges overlap.
-- The assembly's FFT still takes 7-12 % more cycles than GCC's and Clang's, and the split and the merge 5-10 % more than GCC's.
+- **None is slower** by more than its rounds spread: the most is +0.9 %, in XChaCha20-Poly1305's decryption of 8 KiB, whose ranges overlap.
+- The assembly's FFT still takes 10-11 % more cycles than GCC's up to 256 points and 1-8 % more than Clang's, and the split and the merge 2-10 % more than
+  GCC's.
 
 ### The same splat on SSE2
 
@@ -676,7 +685,8 @@ rounds and their range; the change in this run and in a second one:
 
 - **The Q15 correlation takes 20 % fewer cycles,** as it did on AVX2 and for the same reason: the shuffle port. The FFT takes 4-6 % fewer up to 256 points.
 - **Rows of 1 to 3 cells take 3-7 % fewer.** That code goes a cell at a time, and is the SSE2 one on a CPU with AVX2 too.
-- **The f32 correlation, the conversions, BLAKE3 and the longer rows stay within their spread.** None is slower past it in both runs.
+- **The f32 correlation, the conversions, BLAKE3 and the longer rows stay within their spread.** None is slower past it in both runs, but one row
+  takes its slower mode more often, for its position in the program: `nvol_f32_to_q15` over 256 values ([TRADEOFFS 2](../TRADEOFFS.md#2-position-losses)).
 - **The two instructions are joined after the registers are allocated.** Joined before, as on AVX2, the splats that go are the same, but the allocator then
   gives the loops of BLAKE3 other registers, whose encodings are longer: its SSE2 code took 0.2-0.6 % more cycles from 8 KiB on in each of four runs, and its
   SSSE3 code 0.5-1.6 % fewer. Nothing else moved by more than its spread between the two ways.
@@ -874,51 +884,52 @@ values on. A client with its arrays in plain sight would gain less in the batche
   unrolls, the two differ by -8 to +6 % on AVX2.
 - `one_row` takes one row a step: with 16 or 64 columns the greater of two, 4 cycles, waits for itself on AVX2, and it takes 60-100 % more.
 
-**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh convert`). Path 1 is AVX2, 0
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh convert`, measured again as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says). Path 1 is AVX2, 0
 SSE2; the operations with `_16` go over SIZE rows of 16 columns:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| convert_to | 16 | 1 | 109 / 30.0 | -5% / -7% | +1% / -3% | -5% / -7% | +0% / -6% | -58% / -59% | -58% / -60% |
-| convert_to | 16 | 0 | 142 / 36.1 | -1% / -0% | +1% / +0% | — | — | — | -46% / -47% |
-| convert_to | 64 | 1 | 179 / 51.3 | -2% / +2% | +6% / +5% | -2% / +2% | +5% / +4% | -30% / -27% | -31% / -29% |
-| convert_to | 64 | 0 | 310 / 78.4 | +4% / +2% | -1% / +1% | — | — | — | -23% / -22% |
-| convert_to | 256 | 1 | 455 / 145.7 | -1% / +1% | +5% / +5% | -1% / +1% | +5% / +4% | -9% / -7% | -9% / -7% |
-| convert_to | 256 | 0 | 982 / 253.7 | +6% / +1% | -3% / +1% | — | — | — | -10% / -7% |
-| convert_from | 16 | 1 | 100 / 27.0 | -7% / -7% | -1% / +0% | -7% / -7% | -4% / -3% | -63% / -63% | -67% / -66% |
-| convert_from | 16 | 0 | 125 / 31.0 | +7% / +10% | -2% / +0% | — | — | — | -64% / -67% |
-| convert_from | 64 | 1 | 139 / 38.1 | +6% / +3% | -2% / -3% | +6% / +3% | -4% / -5% | -45% / -45% | -50% / -50% |
-| convert_from | 64 | 0 | 239 / 57.9 | +4% / +6% | -1% / +0% | — | — | — | -55% / -57% |
-| convert_from | 256 | 1 | 295 / 80.3 | +3% / +1% | -11% / -9% | +3% / +1% | -12% / -11% | -31% / -29% | -34% / -31% |
-| convert_from | 256 | 0 | 695 / 166.2 | +1% / +2% | -0% / -0% | — | — | — | -48% / -48% |
-| convert_max | 16 | 1 | 123 / 32.6 | -7% / -8% | +13% / +7% | -7% / -8% | +11% / +5% | -39% / -43% | -42% / -48% |
-| convert_max | 16 | 0 | 144 / 35.7 | -14% / -15% | -3% / -4% | — | — | — | -51% / -54% |
-| convert_max | 64 | 1 | 131 / 36.4 | +9% / +7% | +5% / +2% | +9% / +8% | +3% / -1% | -44% / -43% | -47% / -48% |
-| convert_max | 64 | 0 | 184 / 45.1 | +2% / +4% | +1% / +2% | — | — | — | -34% / -36% |
-| convert_max | 256 | 1 | 191 / 54.5 | +20% / +13% | +4% / -1% | +20% / +14% | +2% / -3% | -30% / -30% | -32% / -33% |
-| convert_max | 256 | 0 | 400 / 98.2 | +4% / +8% | +0% / +3% | — | — | — | -13% / -7% |
-| convert_to_16 | 16 | 1 | 620 / 166.7 | -5% / -7% | +1% / -2% | -5% / -7% | +1% / -2% | -18% / -14% | -11% / -13% |
-| convert_to_16 | 16 | 0 | 1211 / 292.6 | +2% / +5% | -7% / -7% | — | — | — | -14% / -13% |
-| convert_to_16 | 64 | 1 | 2204 / 603.3 | -6% / -8% | +0% / -4% | -6% / -8% | +0% / -4% | -12% / -7% | -3% / -6% |
-| convert_to_16 | 64 | 0 | 4571 / 1125.1 | +1% / +1% | -8% / -8% | — | — | — | -10% / -9% |
-| convert_to_16 | 256 | 1 | 8540 / 2391.2 | -6% / -8% | +0% / -4% | -6% / -9% | +0% / -4% | -10% / -6% | -1% / -5% |
-| convert_to_16 | 256 | 0 | 18011 / 4391.4 | +1% / +0% | -8% / -9% | — | — | — | -9% / -8% |
-| convert_from_16 | 16 | 1 | 412 / 103.1 | +3% / +15% | -9% / +3% | -1% / +16% | -9% / +2% | -28% / -16% | -18% / -9% |
-| convert_from_16 | 16 | 0 | 891 / 206.9 | -6% / -3% | -3% / -3% | — | — | — | -33% / -34% |
-| convert_from_16 | 64 | 1 | 1372 / 343.8 | +4% / +18% | -13% / +1% | -0% / +19% | -13% / +1% | -19% / -5% | -5% / +4% |
-| convert_from_16 | 64 | 0 | 3291 / 780.7 | -6% / -4% | -4% / -4% | — | — | — | -29% / -30% |
-| convert_from_16 | 256 | 1 | 5212 / 1325.9 | +5% / +19% | -15% / +0% | -0% / +19% | -15% / +0% | -16% / -2% | -1% / +9% |
-| convert_from_16 | 256 | 0 | 12891 / 2994.1 | -6% / -4% | -4% / -4% | — | — | — | -28% / -30% |
-| convert_max_16 | 16 | 1 | 208 / 63.3 | +21% / +12% | +8% / +3% | +21% / +12% | +8% / +2% | -24% / -26% | -29% / -29% |
-| convert_max_16 | 16 | 0 | 416 / 101.0 | -0% / +0% | +0% / +0% | — | — | — | -17% / -17% |
-| convert_max_16 | 64 | 1 | 460 / 159.4 | +30% / +12% | +9% / +2% | +30% / +12% | +9% / +2% | -0% / -10% | -8% / -11% |
-| convert_max_16 | 64 | 0 | 1304 / 335.7 | -2% / -7% | -2% / -7% | — | — | — | -7% / -12% |
-| convert_max_16 | 256 | 1 | 1468 / 543.6 | +36% / +12% | +9% / +0% | +36% / +14% | +9% / +1% | +13% / -3% | +4% / -3% |
-| convert_max_16 | 256 | 0 | 4856 / 1201.1 | -2% / -1% | -2% / -3% | — | — | — | -4% / -2% |
+| convert_to | 16 | 1 | 109 / 30.0 | -5% / -7% | +1% / -3% | -5% / -7% | +0% / -7% | -60% / -61% | -55% / -55% |
+| convert_to | 16 | 0 | 142 / 35.9 | -1% / +1% | +1% / +1% | — | — | — | -44% / -44% |
+| convert_to | 64 | 1 | 179 / 50.8 | -2% / +2% | +6% / +5% | -2% / +3% | +5% / +6% | -31% / -28% | -29% / -26% |
+| convert_to | 64 | 0 | 310 / 78.2 | +4% / +2% | -1% / +2% | — | — | — | -22% / -20% |
+| convert_to | 256 | 1 | 455 / 145.5 | -1% / +1% | +5% / +5% | -1% / +1% | +5% / +4% | -10% / -7% | -9% / -6% |
+| convert_to | 256 | 0 | 982 / 253.7 | +6% / +1% | -3% / +1% | — | — | — | -9% / -7% |
+| convert_from | 16 | 1 | 100 / 27.0 | -7% / -7% | -1% / +0% | -7% / -7% | -4% / -4% | -65% / -65% | -64% / -61% |
+| convert_from | 16 | 0 | 125 / 31.0 | +7% / +9% | -2% / -0% | — | — | — | -62% / -61% |
+| convert_from | 64 | 1 | 139 / 38.0 | +6% / +3% | -2% / -2% | +6% / +3% | -4% / -5% | -46% / -46% | -47% / -46% |
+| convert_from | 64 | 0 | 239 / 58.1 | +4% / +5% | -1% / +0% | — | — | — | -54% / -54% |
+| convert_from | 256 | 1 | 295 / 79.9 | +3% / +2% | -11% / -8% | +3% / +2% | -12% / -10% | -32% / -29% | -33% / -29% |
+| convert_from | 256 | 0 | 695 / 166.2 | +1% / +2% | -0% / +0% | — | — | — | -48% / -47% |
+| convert_max | 16 | 1 | 123 / 32.2 | -7% / -7% | +13% / +9% | -7% / -7% | +11% / +5% | -41% / -44% | -40% / -41% |
+| convert_max | 16 | 0 | 144 / 35.6 | -14% / -16% | -3% / -4% | — | — | — | -49% / -49% |
+| convert_max | 64 | 1 | 131 / 35.6 | +9% / +8% | +5% / +2% | +9% / +8% | +3% / +0% | -45% / -44% | -44% / -44% |
+| convert_max | 64 | 0 | 184 / 45.1 | +2% / +4% | +1% / +2% | — | — | — | -33% / -31% |
+| convert_max | 256 | 1 | 191 / 53.1 | +20% / +15% | +4% / -1% | +20% / +15% | +2% / -2% | -31% / -30% | -30% / -29% |
+| convert_max | 256 | 0 | 400 / 98.2 | +4% / +8% | +0% / +2% | — | — | — | -12% / -4% |
+| convert_to_16 | 16 | 1 | 620 / 166.3 | -5% / -7% | +1% / -2% | -5% / -7% | +1% / -2% | -19% / -14% | -11% / -12% |
+| convert_to_16 | 16 | 0 | 1211 / 292.5 | +2% / +7% | -7% / -7% | — | — | — | -13% / -13% |
+| convert_to_16 | 64 | 1 | 2204 / 602.5 | -6% / -8% | +0% / -4% | -6% / -8% | +0% / -4% | -12% / -7% | -3% / -6% |
+| convert_to_16 | 64 | 0 | 4571 / 1124.7 | +1% / +1% | -8% / -8% | — | — | — | -10% / -9% |
+| convert_to_16 | 256 | 1 | 8540 / 2391.3 | -6% / -7% | +0% / -4% | -6% / -9% | +0% / -4% | -10% / -6% | -1% / -5% |
+| convert_to_16 | 256 | 0 | 18011 / 4389.8 | +1% / +0% | -8% / -9% | — | — | — | -9% / -8% |
+| convert_from_16 | 16 | 1 | 412 / 103.0 | +3% / +16% | -9% / +3% | -1% / +16% | -9% / +2% | -29% / -17% | -17% / -8% |
+| convert_from_16 | 16 | 0 | 891 / 207.4 | -6% / -3% | -3% / -3% | — | — | — | -33% / -35% |
+| convert_from_16 | 64 | 1 | 1372 / 343.8 | +4% / +19% | -13% / +1% | -0% / +19% | -13% / +1% | -19% / -5% | -5% / +4% |
+| convert_from_16 | 64 | 0 | 3291 / 780.6 | -6% / -4% | -4% / -4% | — | — | — | -29% / -30% |
+| convert_from_16 | 256 | 1 | 5212 / 1326.6 | +5% / +19% | -15% / +0% | -0% / +20% | -15% / +0% | -16% / -2% | -1% / +9% |
+| convert_from_16 | 256 | 0 | 12891 / 2990.6 | -6% / -4% | -4% / -4% | — | — | — | -28% / -30% |
+| convert_max_16 | 16 | 1 | 208 / 63.0 | +21% / +12% | +8% / +3% | +21% / +13% | +8% / +3% | -25% / -25% | -28% / -26% |
+| convert_max_16 | 16 | 0 | 416 / 101.0 | -0% / +0% | +0% / +0% | — | — | — | -16% / -15% |
+| convert_max_16 | 64 | 1 | 460 / 158.7 | +30% / +13% | +9% / +1% | +30% / +13% | +9% / +2% | -1% / -10% | -7% / -10% |
+| convert_max_16 | 64 | 0 | 1304 / 335.8 | -2% / -7% | -2% / -8% | — | — | — | -7% / -12% |
+| convert_max_16 | 256 | 1 | 1468 / 545.7 | +36% / +12% | +9% / -0% | +36% / +12% | +9% / +1% | +13% / -3% | +4% / -3% |
+| convert_max_16 | 256 | 0 | 4856 / 1201.9 | -2% / -2% | -2% / -2% | — | — | — | -4% / -2% |
 
-- GCC's C and C++ take up to 19 % more cycles than the assembly in the batches back and 14 % in the greatest magnitudes. Clang's take up to
-  11 % fewer in the arrays back, which it unrolls once more.
-- Rust and Odin inline the kernel into the program's loop. That saves the call, 59-67 % at 16 values, and little in the batches.
+- GCC's C and C++ take up to 20 % more cycles than the assembly in the batches back and 15 % in the greatest magnitudes. Clang's take up to
+  10 % fewer in the arrays back, which it unrolls once more.
+- Rust and Odin inline the kernel into the program's loop. That saves the call, 55-65 % of the conversions of 16 values on AVX2, and little in the batches.
 
 ## O9: the Walsh-Hadamard transform of 16
 
@@ -1002,17 +1013,18 @@ n vectors in one call, from one array to another:
 - `joined` gathers the halves for the stages of 4 and 8 with `vperm2i128`. It takes 1-5 % less from 4 vectors on and 9 % more chained,
   the client's case.
 
-**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh fwht16`), for SIZE vectors a
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh fwht16`, measured again as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says), for SIZE vectors a
 call. Path 1 is AVX2, 0 SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| fwht16 | 16 | 1 | 458 / 142.6 | +3% / +4% | -0% / -4% | +3% / +4% | -1% / -4% | +0% / -4% | -0% / -5% |
-| fwht16 | 16 | 0 | 828 / 231.3 | +1% / +3% | +7% / +2% | — | — | — | +7% / +0% |
-| fwht16 | 64 | 1 | 1766 / 539.2 | +1% / -0% | -0% / -2% | +1% / +0% | -0% / -1% | +0% / -1% | -0% / -2% |
-| fwht16 | 64 | 0 | 3252 / 909.9 | +0% / +0% | +8% / +3% | — | — | — | +8% / +3% |
-| fwht16 | 256 | 1 | 6998 / 2123.5 | +0% / -1% | -0% / -2% | +0% / -0% | -0% / -0% | +0% / -1% | -0% / -1% |
-| fwht16 | 256 | 0 | 12948 / 3580.2 | +0% / +0% | +8% / +6% | — | — | — | +8% / +3% |
+| fwht16 | 16 | 1 | 458 / 141.3 | +3% / +4% | -0% / -4% | +3% / +4% | -1% / -3% | +0% / -2% | +0% / -3% |
+| fwht16 | 16 | 0 | 828 / 230.5 | +1% / +3% | +7% / +3% | — | — | — | +8% / +2% |
+| fwht16 | 64 | 1 | 1766 / 536.7 | +1% / +0% | -0% / -2% | +1% / +1% | -0% / -0% | +0% / -2% | +0% / -1% |
+| fwht16 | 64 | 0 | 3252 / 908.7 | +0% / +0% | +8% / +3% | — | — | — | +8% / +4% |
+| fwht16 | 256 | 1 | 6998 / 2119.5 | +0% / -1% | -0% / -2% | +0% / -0% | -0% / +0% | +0% / -1% | +0% / -1% |
+| fwht16 | 256 | 0 | 12948 / 3660.1 | +0% / -2% | +8% / +0% | — | — | — | +8% / +3% |
 
 ## O10: 16 cascades of three biquads
 
@@ -1157,32 +1169,33 @@ SSE2, the kernel's form, by how it takes the two halves of a row:
 | 4 | 41.03 / 41.48 / 40.91 | 41.70 / 43.44 / 40.69 |
 | 5 | 50.49 / 52.20 / 50.07 | 54.77 / 55.65 / 51.38 |
 
-Every language beside NVOL's assembly (`harness/bench-family.sh biquad8`, WSL Arch, right after; user-mode instructions /
+Every language beside NVOL's assembly (`harness/bench-family.sh biquad8`, WSL Arch, measured again as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says; user-mode instructions /
 cycles a call, the others as their difference). `biquad8_3` is 3 stages over `size` frames; path 1 is AVX2, 0 is SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| biquad8_3 | 16 | 1 | 649 / 286.4 | +4% / +0% | -5% / -2% | +4% / +0% | -5% / -2% | -4% / -1% | -4% / -2% |
-| biquad8_3 | 16 | 0 | 1774 / 494.4 | +4% / +2% | -1% / -0% | — | — | — | -1% / -0% |
-| biquad8_3 | 64 | 1 | 2425 / 1115.7 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
-| biquad8_3 | 64 | 0 | 6910 / 1943.5 | +5% / +2% | -1% / -1% | — | — | — | -1% / -1% |
-| biquad8_3 | 256 | 1 | 9529 / 4443.1 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
-| biquad8_3 | 256 | 0 | 27454 / 7745.5 | +6% / +2% | -1% / -1% | — | — | — | -1% / -1% |
-| biquad8_4 | 16 | 1 | 823 / 330.5 | +5% / +2% | -6% / -2% | +5% / +2% | -6% / -1% | -5% / -2% | -5% / -0% |
-| biquad8_4 | 16 | 0 | 2358 / 665.5 | +3% / -0% | -2% / +0% | — | — | — | -1% / +1% |
-| biquad8_4 | 64 | 1 | 3127 / 1270.1 | +6% / +3% | -6% / -1% | +6% / +3% | -6% / -0% | -6% / -1% | -6% / -0% |
-| biquad8_4 | 64 | 0 | 9270 / 2599.8 | +4% / +0% | -1% / +1% | — | — | — | -1% / +1% |
-| biquad8_4 | 256 | 1 | 12343 / 5043.9 | +6% / +3% | -6% / -1% | +6% / +3% | -6% / -1% | -6% / -2% | -6% / +2% |
-| biquad8_4 | 256 | 0 | 36918 / 10362.3 | +4% / +0% | -1% / +0% | — | — | — | -1% / -0% |
-| biquad8_5 | 16 | 1 | 996 / 399.8 | +5% / +3% | -6% / -1% | +5% / +3% | -6% / -2% | -6% / -1% | -5% / -1% |
-| biquad8_5 | 16 | 0 | 2892 / 830.0 | +3% / +2% | -3% / -1% | — | — | — | -2% / -1% |
-| biquad8_5 | 64 | 1 | 3828 / 1519.7 | +6% / +6% | -7% / -0% | +6% / +6% | -7% / -1% | -7% / -0% | -6% / -0% |
-| biquad8_5 | 64 | 0 | 11436 / 3227.1 | +4% / +3% | -2% / -1% | — | — | — | -2% / -1% |
-| biquad8_5 | 256 | 1 | 15156 / 6007.0 | +7% / +6% | -7% / -0% | +7% / +6% | -7% / -0% | -7% / -0% | -7% / +0% |
-| biquad8_5 | 256 | 0 | 45612 / 12753.3 | +4% / +4% | -2% / -0% | — | — | — | -2% / -0% |
+| biquad8_3 | 16 | 1 | 649 / 285.6 | +4% / -0% | -5% / -2% | +4% / +0% | -5% / -2% | -4% / -1% | -4% / -1% |
+| biquad8_3 | 16 | 0 | 1774 / 493.6 | +4% / +1% | -1% / -0% | — | — | — | -1% / +0% |
+| biquad8_3 | 64 | 1 | 2425 / 1114.3 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
+| biquad8_3 | 64 | 0 | 6910 / 1935.4 | +5% / +1% | -1% / -1% | — | — | — | -1% / -1% |
+| biquad8_3 | 256 | 1 | 9529 / 4435.9 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
+| biquad8_3 | 256 | 0 | 27454 / 7742.9 | +6% / +1% | -1% / -1% | — | — | — | -1% / -1% |
+| biquad8_4 | 16 | 1 | 823 / 330.3 | +5% / +2% | -6% / -2% | +5% / +2% | -6% / -1% | -5% / -2% | -5% / -1% |
+| biquad8_4 | 16 | 0 | 2358 / 665.1 | +3% / -0% | -2% / +0% | — | — | — | -1% / +1% |
+| biquad8_4 | 64 | 1 | 3127 / 1267.1 | +6% / +3% | -6% / -2% | +6% / +3% | -6% / -0% | -6% / -2% | -6% / -1% |
+| biquad8_4 | 64 | 0 | 9270 / 2589.2 | +4% / +0% | -1% / +1% | — | — | — | -1% / +1% |
+| biquad8_4 | 256 | 1 | 12343 / 5041.1 | +6% / +3% | -6% / -2% | +6% / +3% | -6% / -1% | -6% / -2% | -6% / -2% |
+| biquad8_4 | 256 | 0 | 36918 / 10360.6 | +4% / +1% | -1% / +0% | — | — | — | -1% / +1% |
+| biquad8_5 | 16 | 1 | 996 / 398.4 | +5% / +4% | -6% / -1% | +5% / +4% | -6% / -1% | -6% / -1% | -5% / -0% |
+| biquad8_5 | 16 | 0 | 2892 / 828.2 | +3% / +2% | -3% / -1% | — | — | — | -2% / -0% |
+| biquad8_5 | 64 | 1 | 3828 / 1513.5 | +6% / +5% | -7% / -0% | +6% / +6% | -7% / -0% | -7% / -0% | -6% / -0% |
+| biquad8_5 | 64 | 0 | 11436 / 3208.7 | +4% / +3% | -2% / -1% | — | — | — | -2% / -1% |
+| biquad8_5 | 256 | 1 | 15156 / 6004.4 | +7% / +6% | -7% / -0% | +7% / +6% | -7% / -0% | -7% / -0% | -7% / -0% |
+| biquad8_5 | 256 | 0 | 45612 / 12790.8 | +4% / +4% | -2% / -1% | — | — | — | -2% / -1% |
 
 - NVOL's assembly is within 2 % of LLVM's cycles, and 0-6 % ahead of GCC's.
-- Before this run the benchmarks had `coeffs` and `state` at one offset, and Rust's and Odin's arrays were also not
+- Before the first run the benchmarks had `coeffs` and `state` at one offset, and Rust's and Odin's arrays were also not
   aligned: they showed 18-28 % more cycles than the assembly on AVX2, for the same code.
 
 ## O11: the mollifier of the VOF
@@ -1253,28 +1266,29 @@ Every form gives the scalar's bits. A second run gave medians within 2 % of thes
   ([report](2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)). With the copy the steps would lose
   0.161 x (1 - 1/24.0) = 15.4 % and 0.138 x (1 - 1/27.1) = 13.3 % of their time.
 
-Every language beside NVOL's assembly (`harness/bench-family.sh mollify27`, WSL Arch, right after;
+Every language beside NVOL's assembly (`harness/bench-family.sh mollify27`, WSL Arch, measured again as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says;
 user-mode instructions / cycles a call, the others as their difference). `mollify27` is a row with no wall
 near, `mollify27_walls` one with a wall near every cell; path 1 is AVX2, 0 is SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| mollify27 | 16 | 1 | 206 / 113.2 | +8% / +1% | -3% / -6% | +8% / +1% | -4% / -7% | +0% / +2% | -3% / +1% |
-| mollify27 | 16 | 0 | 514 / 217.9 | -18% / -6% | -23% / -8% | — | — | — | -22% / -7% |
-| mollify27 | 32 | 1 | 328 / 191.0 | +10% / +3% | +1% / +7% | +10% / +3% | +1% / +7% | +3% / +8% | +1% / +7% |
-| mollify27 | 32 | 0 | 942 / 409.2 | -18% / -4% | -23% / -5% | — | — | — | -23% / -5% |
-| mollify27 | 256 | 1 | 2036 / 1383.6 | +13% / +5% | +7% / +11% | +13% / +5% | +7% / +12% | +7% / +12% | +7% / +12% |
-| mollify27 | 256 | 0 | 6934 / 3098.5 | -19% / -2% | -23% / -2% | — | — | — | -23% / -2% |
-| mollify27_walls | 16 | 1 | 568 / 230.5 | +3% / +10% | -14% / -5% | +3% / +10% | -15% / -5% | -12% / -1% | -14% / -0% |
-| mollify27_walls | 16 | 0 | 1284 / 442.0 | +10% / +10% | -8% / -4% | — | — | — | -13% / -8% |
-| mollify27_walls | 32 | 1 | 1066 / 438.5 | +2% / +9% | -14% / -3% | +2% / +9% | -15% / -4% | -13% / -2% | -14% / -0% |
-| mollify27_walls | 32 | 0 | 2496 / 864.4 | +10% / +10% | -8% / -3% | — | — | — | -13% / -8% |
-| mollify27_walls | 256 | 1 | 8038 / 3384.6 | +2% / +10% | -14% / -3% | +2% / +12% | -15% / -3% | -13% / -2% | -14% / +0% |
-| mollify27_walls | 256 | 0 | 19464 / 6784.8 | +10% / +10% | -8% / -3% | — | — | — | -14% / -8% |
+| mollify27 | 16 | 1 | 205 / 108.0 | +8% / -0% | -2% / -3% | +8% / -0% | -3% / -2% | -0% / +1% | -1% / +1% |
+| mollify27 | 16 | 0 | 514 / 217.4 | -18% / -5% | -23% / -8% | — | — | — | -22% / -6% |
+| mollify27 | 32 | 1 | 327 / 191.1 | +10% / +2% | +2% / +7% | +10% / +2% | +1% / +7% | +3% / +7% | +2% / +8% |
+| mollify27 | 32 | 0 | 942 / 411.2 | -19% / -4% | -23% / -5% | — | — | — | -22% / -5% |
+| mollify27 | 256 | 1 | 2035 / 1376.2 | +13% / +6% | +7% / +12% | +13% / +6% | +7% / +12% | +7% / +12% | +7% / +13% |
+| mollify27 | 256 | 0 | 6934 / 3096.7 | -19% / -2% | -23% / -2% | — | — | — | -23% / -2% |
+| mollify27_walls | 16 | 1 | 567 / 228.3 | +3% / +10% | -14% / -4% | +3% / +10% | -15% / -4% | -12% / -3% | -13% / -3% |
+| mollify27_walls | 16 | 0 | 1284 / 442.7 | +10% / +9% | -8% / -4% | — | — | — | -13% / -5% |
+| mollify27_walls | 32 | 1 | 1065 / 437.3 | +2% / +10% | -14% / -3% | +2% / +10% | -15% / -3% | -13% / -3% | -14% / -2% |
+| mollify27_walls | 32 | 0 | 2496 / 865.3 | +10% / +9% | -8% / -4% | — | — | — | -13% / -6% |
+| mollify27_walls | 256 | 1 | 8037 / 3374.6 | +2% / +13% | -14% / -3% | +2% / +10% | -15% / -3% | -13% / -3% | -14% / -1% |
+| mollify27_walls | 256 | 0 | 19464 / 6785.5 | +10% / +10% | -8% / -3% | — | — | — | -14% / -6% |
 
-- GCC's C is up to 12 % over the assembly in cycles where every term is chosen by masks: it computes
-  masked neighbours before the sum and spills them. On AVX2, Clang, Rust and Odin are up to 12 % over it
-  in the longest rows with no wall; the cause was not looked for. With walls they are at most 5 % under it.
+- GCC's C is up to 13 % over the assembly in cycles where every term is chosen by masks: it computes
+  masked neighbours before the sum and spills them. On AVX2, Clang, Rust and Odin are 7-13 % over it from 32 cells on
+  with no wall near. The cause was not looked for; it is not where the arrays lie, which is the same for all. With walls they are 1-4 % under it.
 
 ## O13: the shallow sheet
 
@@ -1434,32 +1448,163 @@ The velocities, NVOL's assembly. "Dry ends" is a row across a round vessel:
   `velocity_one`, whose time does not depend on the data, wins from about four rows of ten with a dry cell on. `velocity_look` reads
   each row twice, and its branch, one a row too, is predicted when the rows are alike.
 
-**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh shallow`). Path 1 is AVX2, 0
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh shallow`, measured again as
+["The languages, with their arrays at the same places"](#the-languages-with-their-arrays-at-the-same-places), below says). Path 1 is AVX2, 0
 SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| shallow_slopes | 16 | 1 | 97 / 28.6 | +0% / +14% | +3% / +3% | +0% / +16% | +0% / -1% | -3% / -8% | -7% / -10% |
-| shallow_slopes | 16 | 0 | 178 / 47.1 | -1% / +7% | -8% / -4% | — | — | — | -13% / -10% |
-| shallow_slopes | 32 | 1 | 149 / 47.1 | +0% / +13% | +2% / +0% | +0% / +12% | +0% / -1% | -2% / -5% | -5% / -6% |
-| shallow_slopes | 32 | 0 | 314 / 84.9 | -2% / +7% | -10% / -2% | — | — | — | -13% / -5% |
-| shallow_slopes | 256 | 1 | 877 / 342.4 | +0% / +5% | +0% / +3% | +0% / +3% | +0% / -0% | -0% / +2% | -1% / +1% |
-| shallow_slopes | 256 | 0 | 2218 / 628.2 | -3% / +4% | -11% / -5% | — | — | — | -12% / -5% |
-| shallow_deep | 16 | 1 | 65 / 17.1 | -6% / -12% | -3% / +9% | -2% / -6% | -5% / -6% | -18% / -18% | -22% / -24% |
-| shallow_deep | 16 | 0 | 102 / 24.2 | -6% / -5% | -6% / -5% | — | — | — | -20% / -21% |
-| shallow_deep | 32 | 1 | 93 / 24.1 | -4% / -11% | -4% / -8% | -1% / -8% | -5% / -8% | -15% / -17% | -17% / -17% |
-| shallow_deep | 32 | 0 | 166 / 38.8 | -6% / -7% | -6% / -7% | — | — | — | -14% / -17% |
-| shallow_deep | 256 | 1 | 485 / 161.4 | -1% / +0% | -7% / -1% | -0% / -0% | -7% / -1% | -9% / -0% | -9% / -1% |
-| shallow_deep | 256 | 0 | 1062 / 260.0 | -6% / -9% | -6% / -9% | — | — | — | -8% / -11% |
-| shallow_dry | 16 | 1 | 91 / 26.2 | -1% / +5% | -7% / -2% | +2% / +8% | -8% / -2% | -9% / -6% | -11% / -10% |
-| shallow_dry | 16 | 0 | 154 / 41.7 | +0% / +8% | +1% / +2% | — | — | — | -8% / -9% |
-| shallow_dry | 32 | 1 | 137 / 44.1 | -1% / +9% | -10% / +0% | +1% / +10% | -11% / +0% | -6% / +0% | -7% / +0% |
-| shallow_dry | 32 | 0 | 262 / 73.3 | +0% / +10% | +1% / +2% | — | — | — | -5% / -4% |
-| shallow_dry | 256 | 1 | 781 / 354.3 | -0% / -0% | -16% / -1% | +0% / -2% | -16% / -0% | -1% / -0% | -1% / -2% |
-| shallow_dry | 256 | 0 | 1774 / 556.2 | +0% / +3% | +0% / -4% | — | — | — | -1% / -5% |
+| shallow_slopes | 16 | 1 | 97 / 28.5 | +0% / +15% | +3% / +2% | +0% / +15% | +0% / +0% | -5% / -8% | -4% / -4% |
+| shallow_slopes | 16 | 0 | 178 / 47.0 | -1% / +7% | -8% / -4% | — | — | — | -12% / -2% |
+| shallow_slopes | 32 | 1 | 149 / 46.9 | +0% / +12% | +2% / +1% | +0% / +13% | +0% / -1% | -3% / -6% | -3% / -3% |
+| shallow_slopes | 32 | 0 | 314 / 84.7 | -2% / +7% | -10% / -2% | — | — | — | -12% / -2% |
+| shallow_slopes | 256 | 1 | 877 / 341.7 | +0% / +3% | +0% / -1% | +0% / +3% | +0% / -1% | -1% / +2% | -0% / +2% |
+| shallow_slopes | 256 | 0 | 2218 / 627.0 | -3% / +4% | -11% / -5% | — | — | — | -12% / -5% |
+| shallow_deep | 16 | 1 | 65 / 17.0 | -6% / -12% | -3% / +0% | -2% / -7% | -5% / -8% | -22% / -22% | -17% / -16% |
+| shallow_deep | 16 | 0 | 101 / 23.9 | -5% / -3% | -5% / -4% | — | — | — | -16% / -16% |
+| shallow_deep | 32 | 1 | 93 / 23.9 | -4% / -12% | -4% / -8% | -1% / -8% | -5% / -8% | -17% / -16% | -14% / -14% |
+| shallow_deep | 32 | 0 | 165 / 38.0 | -5% / -5% | -5% / -6% | — | — | — | -12% / -13% |
+| shallow_deep | 256 | 1 | 485 / 160.8 | -1% / -0% | -7% / -2% | -0% / -0% | -7% / -1% | -9% / -1% | -8% / +0% |
+| shallow_deep | 256 | 0 | 1061 / 237.4 | -6% / -1% | -6% / -0% | — | — | — | -7% / -2% |
+| shallow_dry | 16 | 1 | 91 / 26.2 | -1% / +4% | -7% / -2% | +2% / +7% | -8% / -3% | -11% / -8% | -8% / -3% |
+| shallow_dry | 16 | 0 | 154 / 41.2 | +0% / +9% | +1% / +2% | — | — | — | -6% / -5% |
+| shallow_dry | 32 | 1 | 137 / 43.4 | -1% / +10% | -10% / +2% | +1% / +11% | -11% / +1% | -7% / +1% | -5% / +1% |
+| shallow_dry | 32 | 0 | 262 / 73.5 | +0% / +9% | +1% / +1% | — | — | — | -3% / -3% |
+| shallow_dry | 256 | 1 | 781 / 352.2 | -0% / -0% | -16% / +0% | +0% / +0% | -16% / +0% | -1% / -0% | -1% / +0% |
+| shallow_dry | 256 | 0 | 1774 / 544.6 | +0% / +5% | +0% / -2% | — | — | — | -1% / -3% |
 
-- GCC's C and C++ take up to 16 % more cycles than the assembly in the slopes. Rust and Odin inline the kernel into the program's loop, which
-  saves the call: up to 24 % at 16 cells, and 2 % at 256 on AVX2.
+- GCC's C and C++ take up to 15 % more cycles than the assembly in the slopes. Rust and Odin inline the kernel into the program's loop, which
+  saves the call: up to 22 % at 16 cells on AVX2, and nothing past the noise at 256.
+
+## The languages, with their arrays at the same places
+
+Measured on 2026-12-24 on an idle machine. The benchmark of the languages is three programs, `harness/asm/bench.c` (the assembly, C and C++),
+`harness/rust/src/bin/parbench.rs` and `harness/odin/parbench`. Only the first aligned the arrays of these kernels, and nothing kept the array
+that a loop stores off the page offset of the one it loads. Now the three take every array at a fixed place of one block aligned to a page. Each prints
+where they are (`arrays`), and `harness/parity/parity.sh` measures nothing if two builds differ.
+
+**What it was.** Offsets of input and output within a page of 4 KiB:
+
+| program | input | output |
+|---|---|---|
+| `bench.c` | 1408 | 1408 |
+| Rust | 16 | 16 |
+| Odin, as O5's first table had it (`f36cfda`, built again) | 1808, 16 past a multiple of 64 | 1808 |
+| Odin, the last build before the change | 1920, a multiple of 64 by chance | 1920 |
+| all three now | 0 | 3072 |
+
+**That it is the cause.** One Odin program, its arrays moved by a few bytes; cycles a call on AVX2, the best of seven:
+
+| moved: input, output | `transpose_square` 256 | `transpose_square` 64 | `fft` 1024 | `fft` 256 |
+|---|---|---|---|---|
+| 0, 0 | 30135 | 1207 | 117492 | 16310 |
+| 32, 32 | 32601 | 1186 | 129327 | 16381 |
+| 16, 16 | 39893 | 1217 | 156057 | 18376 |
+| 16, 0 | 31953 | 1198 | 156453 | 18389 |
+| 0, 16 | 39918 | 1211 | 122189 | 16316 |
+| 8, 8 | 39412 | 1273 | 156309 | 18342 |
+
+A vector of 32 bytes that is 16 off crosses a line of the cache every second time. The transposition pays for its stores and the FFT for the array it works
+in, and mostly once the data leaves the L1.
+
+**What changed.** Cycles over NVOL's assembly, AVX2, the same kernels with the old arrays and with the new ones, two passes of five rounds each. From 64 values
+on, every ratio on AVX2 that moved by 5 points or more in both passes is Rust's:
+
+| op | size | Rust, the old arrays | the new |
+|---|---|---|---|
+| transpose | 16 | -13 / -13 % | -19 / -19 % |
+| transpose_back | 256 | -14 / -14 % | -21 / -23 % |
+| transpose_square | 64 | -16 / -17 % | -22 / -22 % |
+| transpose_square | 256 | +20 / +19 % | -7 / -6 % |
+| fft | 16 | +5 / +5 % | -1 / -1 % |
+| fft | 64 | +3 / +3 % | -6 / -5 % |
+| fft | 256 | +6 / +6 % | -7 / -7 % |
+| fft | 1024 | +31 / +30 % | +3 / -3 % |
+| fft_q15 | 1024 | +35 / +36 % | +0 / -1 % |
+| gs7_relax | 16, 64, 256 | +0 to +4 % | -5 to -8 % |
+| gs7_residual | 16, 64, 256 | -1 to +4 % | -7 to -17 % |
+| gs7_apply | 16, 64, 256 | -1 to +3 % | -8 to -12 % |
+
+- **The 19 % and 23 % of O5's first table were this,** and so were the 24 % of the FFT of 1024 points (PENDING 55, g2). Odin's went between its table and the last build
+  before the change, when the linker happened to align its arrays.
+- **At 16 and 32 values, where 5 points are one to six cycles, others moved too.** Odin's calls of O8 and O13 take 5-10 points more, with 1-4 more instructions
+  a call in the program's loop, not in the kernel. The assembly itself takes 3-6 % fewer cycles in the transpositions and in `mollify27` at 16. g++'s
+  `shallow_dry` at 16 cells was +28 % in the last build before the change, +8 % in the first table, and is +7 % now.
+- **Past that, GCC, Clang, their C++ and Odin stay within 5 points on AVX2,** and the f32 correlation does not move. On SSE2 two rows changed: Odin's `convert_max` at 64
+  (-37 to -31 %) and `fwht16` at 256, where the assembly takes 2 % more cycles and Clang, 6 % behind it before, is level.
+- **The assembly is behind Clang's C in `gs7_relax`:** Clang takes 15 % fewer cycles at 64 and 256 cells on AVX2 with 1-2 % fewer instructions. The cause was not looked for.
+
+The tables of the sections above are these runs. The families that had none, the best of the two passes; path 1 is AVX2, 0 is SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| fft | 16 | 1 | 1877 / 589.0 | -8% / -10% | +2% / -1% | -8% / -10% | +2% / -1% | +1% / -1% | +4% / -0% |
+| fft | 16 | 0 | 4098 / 1120.2 | -7% / -7% | +5% / +7% | — | — | — | +8% / +6% |
+| fft | 64 | 1 | 9181 / 3224.6 | -7% / -10% | -0% / -7% | -7% / -12% | -0% / -7% | -1% / -6% | +2% / -5% |
+| fft | 64 | 0 | 20918 / 6155.8 | -6% / -9% | +4% / +1% | — | — | — | +7% / +0% |
+| fft | 256 | 1 | 44633 / 17356.1 | -7% / -9% | -1% / -7% | -7% / -10% | -1% / -7% | -2% / -7% | +1% / -6% |
+| fft | 256 | 0 | 103702 / 33409.2 | -5% / -8% | +4% / -1% | — | — | — | +6% / -0% |
+| fft | 1024 | 1 | 211549 / 119937.4 | -6% / -1% | -2% / +2% | -6% / -5% | -2% / -0% | -2% / -1% | -0% / -2% |
+| fft | 1024 | 0 | 497262 / 230953.6 | -5% / -4% | +3% / -1% | — | — | — | +5% / -0% |
+| fft_q15 | 16 | 1 | 1212 / 348.0 | -11% / -9% | +5% / +3% | -11% / -9% | +5% / +5% | +3% / +0% | +2% / +0% |
+| fft_q15 | 16 | 0 | 2472 / 680.7 | -8% / -10% | +6% / +3% | — | — | — | +5% / +0% |
+| fft_q15 | 64 | 1 | 5790 / 1843.6 | -10% / -11% | +4% / -1% | -10% / -9% | +4% / -3% | +2% / -4% | +1% / -6% |
+| fft_q15 | 64 | 0 | 12432 / 3670.0 | -6% / -12% | +5% / -4% | — | — | — | +4% / -5% |
+| fft_q15 | 256 | 1 | 27720 / 9252.6 | -9% / -9% | +3% / +6% | -9% / -7% | +3% / +5% | +2% / +5% | +1% / -6% |
+| fft_q15 | 256 | 0 | 61004 / 18812.3 | -5% / -11% | +4% / -5% | — | — | — | +3% / -6% |
+| fft_q15 | 1024 | 1 | 129954 / 55621.8 | -8% / -1% | +3% / +1% | -8% / -1% | +3% / +4% | +2% / +0% | +1% / +0% |
+| fft_q15 | 1024 | 0 | 290384 / 104674.9 | -4% / -8% | +4% / -3% | — | — | — | +3% / -3% |
+| conv13 | 16 | 1 | 19699 / 18164.9 | -5% / +0% | -7% / -0% | -5% / +0% | -7% / -0% | -7% / -0% | -7% / -0% |
+| conv13 | 16 | 0 | 60887 / 38070.2 | -3% / -1% | -4% / -0% | — | — | — | -4% / -0% |
+| conv13 | 64 | 1 | 312931 / 290219.5 | -5% / -0% | -7% / -0% | -5% / -0% | -7% / -0% | -7% / -0% | -7% / -0% |
+| conv13 | 64 | 0 | 971495 / 609577.1 | -3% / -1% | -4% / -0% | — | — | — | -4% / -0% |
+| conv13 | 256 | 1 | 4999465 / 4648312.3 | -5% / -0% | -7% / -0% | -5% / -0% | -7% / -0% | -7% / -0% | -7% / -0% |
+| conv13 | 256 | 0 | 15534893 / 9742440.2 | -3% / -1% | -4% / -0% | — | — | — | -4% / -0% |
+| conv13_q15 | 16 | 1 | 15258 / 4439.4 | -0% / -6% | -5% / -8% | -0% / -6% | -5% / -8% | -5% / -8% | -4% / -8% |
+| conv13_q15 | 16 | 0 | 35657 / 9300.6 | -0% / -0% | -4% / -1% | — | — | — | -5% / -1% |
+| conv13_q15 | 64 | 1 | 241386 / 72165.3 | -0% / -8% | -5% / -9% | -0% / -8% | -5% / -9% | -5% / -9% | -5% / -9% |
+| conv13_q15 | 64 | 0 | 567593 / 148210.9 | -0% / -0% | -4% / -1% | — | — | — | -5% / -1% |
+| conv13_q15 | 256 | 1 | 3853103 / 1162824.6 | -0% / -8% | -5% / -9% | -0% / -8% | -5% / -9% | -5% / -9% | -5% / -9% |
+| conv13_q15 | 256 | 0 | 9071662 / 2375967.5 | -0% / -0% | -4% / -1% | — | — | — | -5% / -1% |
+| gs7_relax | 16 | 1 | 165 / 54.3 | +4% / +6% | +1% / -9% | +4% / +5% | +1% / -9% | -5% / -8% | -5% / -10% |
+| gs7_relax | 16 | 0 | 318 / 100.9 | +2% / +4% | +4% / -4% | — | — | — | -1% / -6% |
+| gs7_relax | 64 | 1 | 459 / 184.4 | +2% / +4% | -1% / -15% | +2% / +5% | -1% / -15% | +1% / -5% | +1% / -5% |
+| gs7_relax | 64 | 0 | 1074 / 334.1 | +1% / +7% | +3% / -1% | — | — | — | +2% / -2% |
+| gs7_relax | 256 | 1 | 1635 / 683.0 | +0% / +1% | -2% / -15% | +0% / +1% | -2% / -15% | +3% / -5% | +3% / -4% |
+| gs7_relax | 256 | 0 | 4098 / 1322.5 | +0% / +5% | +3% / -3% | — | — | — | +3% / -4% |
+| gs7_residual | 16 | 1 | 167 / 52.9 | +2% / +6% | -1% / -7% | +2% / +6% | -1% / -7% | -7% / -16% | -6% / -15% |
+| gs7_residual | 16 | 0 | 330 / 92.8 | +1% / -0% | -5% / -9% | — | — | — | -8% / -7% |
+| gs7_residual | 64 | 1 | 455 / 164.4 | -0% / +8% | +2% / -8% | -0% / +9% | +2% / -8% | +0% / -10% | -1% / -8% |
+| gs7_residual | 64 | 0 | 1110 / 308.4 | +0% / +2% | -5% / -7% | — | — | — | -7% / -5% |
+| gs7_residual | 256 | 1 | 1607 / 590.0 | -2% / +10% | +4% / -7% | -2% / +10% | +4% / -7% | +3% / -7% | +1% / -6% |
+| gs7_residual | 256 | 0 | 4230 / 1160.0 | +0% / +4% | -5% / -6% | — | — | — | -6% / -5% |
+| gs7_apply | 16 | 1 | 170 / 51.0 | +3% / +4% | +2% / -4% | +3% / +4% | +2% / -4% | -7% / -12% | -6% / -12% |
+| gs7_apply | 16 | 0 | 339 / 96.8 | +4% / -4% | +3% / -8% | — | — | — | -1% / -10% |
+| gs7_apply | 64 | 1 | 476 / 176.7 | +1% / -1% | +2% / -9% | +1% / -1% | +2% / -9% | -1% / -10% | -1% / -10% |
+| gs7_apply | 64 | 0 | 1155 / 322.1 | +3% / -1% | +3% / -6% | — | — | — | +2% / -7% |
+| gs7_apply | 256 | 1 | 1700 / 635.6 | +0% / +2% | +2% / -8% | +0% / +2% | +2% / -8% | +1% / -8% | +1% / -8% |
+| gs7_apply | 256 | 0 | 4419 / 1183.5 | +3% / +3% | +3% / -3% | — | — | — | +3% / -3% |
+| cossin | 16 | 1 | 247 / 169.4 | +0% / -1% | +15% / -1% | +0% / -1% | +14% / -1% | +15% / -1% | +17% / -0% |
+| cossin | 16 | 0 | 514 / 312.1 | +4% / -1% | -2% / -1% | — | — | — | -3% / -1% |
+| cossin | 64 | 1 | 907 / 668.9 | +0% / -3% | +16% / -3% | +0% / -3% | +16% / -3% | +16% / -2% | +18% / -2% |
+| cossin | 64 | 0 | 1978 / 1243.9 | +2% / -2% | -2% / -1% | — | — | — | -3% / -2% |
+| cossin | 1024 | 1 | 14107 / 10525.6 | +0% / -2% | +16% / -1% | +0% / -1% | +16% / -1% | +16% / -1% | +18% / -2% |
+| cossin | 1024 | 0 | 31258 / 19659.2 | +2% / -2% | -2% / -1% | — | — | — | -3% / -1% |
+
+**What was not measured again: the gains over mirai's loops,** which come from an Odin program for each kernel. Those of O6, O8, O9, O10 and O13 align their arrays
+and keep them apart, and O11's lie at multiples of 32. The others take theirs from `make` or `new`, and on Windows they lie 8 bytes past a multiple of 16:
+`transbench` (O5), `fftbench` (O2, O3, O4), `gsbench` (O12) and `obench` (O7, and the prototypes of O5-O8). Their tables are what a caller with such arrays gets. For O5,
+the gain of the AVX2 kernel over the best loop in blocks, two runs, beside a copy with aligned arrays:
+
+| w x h | as published | aligned |
+|---|---|---|
+| 256 x 8 | 4.56× / 4.58× | 3.98× / 4.57× |
+| 8 x 256 | 5.20× / 5.21× | 5.41× / 5.62× |
+| 64 x 64 | 3.49× / 3.57× | 3.77× / 4.03× |
+| 128 x 128 | 1.95× / 1.97× | 2.98× / 3.01× |
+| 256 x 256 | 2.25× / 2.22× | 2.64× / 2.59× |
+| 512 x 512 | 2.29× / 2.33× | 2.56× / 2.58× |
+| 2048 x 2048 | 1.76× / 1.62× | 1.83× / 1.81× |
 
 ## What this says about the order
 
