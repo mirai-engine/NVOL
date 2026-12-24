@@ -228,7 +228,7 @@ Every form gives the scalar's bits. A second run gave medians within 2 % of thes
 - **Part of the gain is the layout.** The same scalar loop on the padded arrays, with no test of the
   borders, is already 3.1× mirai's; the lanes give the other 8.3× at 24 across and 9.3× at 32.
 - **What the caller pays.** mirai's `f` has no padding, so either it moves to a padded field or it
-  copies `f` before each call of the mollifier: the column with the copy, 7-8 % over the kernel alone at
+  copies `f` before each call of the mollifier: the column with the copy, 7-9 % over the kernel alone at
   mirai's sizes. `solid` as masks and `near_wall` are made when the walls are, and are not in the times.
 - mirai's report gives 103-108 ns a cell for its loop over every cell of the box, walls included. Here
   119.41 ns over the 24360 cells of 30720 that are not walls are 95 ns a cell of the box.
