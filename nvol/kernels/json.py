@@ -176,11 +176,17 @@ def _block(b, isa, st, masks):
     ins = b.let("in_string", prefix_xor(b, isa, quote) ^ pis)
     b.set(pis, lift(0, U64).wsub(ins >> 63))
     # json_scanner::next and json_block::structural_start
-    scalar = b.let("scalar", _not(op | ws))
-    nqs = b.let("nqs", scalar & _not(quote))
-    follows = b.let("follows", (nqs << 1) | psc)
+    andn = isa is not None and isa.name == "avx2"
+    if andn:
+        scalar = b.let("scalar", _not(op | ws))
+        nqs = b.let("nqs", scalar & _not(quote))
+    else:                               # the same with one `not` less where there is no andn
+        nonscalar = b.let("nonscalar", op | ws)
+        nqs = b.let("nqs", _not(nonscalar | quote))
+    # simdjson's follows() is (match << 1) | overflow; the carry is 0 or 1, and as a sum it is one lea
+    follows = b.let("follows", (nqs << 1).wadd(psc))
     b.set(psc, nqs >> 63)
-    bits = b.let("bits", (op | (scalar & _not(follows))) & _not(ins ^ quote))
+    bits = b.let("bits", (op | (scalar & _not(follows) if andn else _not(nonscalar | follows))) & _not(ins ^ quote))
     b.set(err, err | (ctl & ins))
     return bits
 
@@ -190,20 +196,34 @@ def _block(b, isa, st, masks):
 STEP, STEP_UNTIL = 4, 24
 
 
-def _write_indexes(b, bits, base, out, n):
+def _write_indexes(b, bits, base, tail, back=0, top=None):
     """One u32 per set bit, lowest first, as simdjson's bit_indexer::write: the slots past the
-    count get base + 64 (tzcnt of 0; out holds 64 per block, so they stay inside it) and n moves
-    by the count."""
+    count get base + 64 (tzcnt of 0; out holds 64 per block, so they stay inside it) and the
+    output pointer, its `tail`, moves by the count. `top` (NEON; 1 << 63) selects simdjson's
+    SIMDJSON_PREFER_REVERSE_BITS form: aarch64 has no count from the low end, so the bits are
+    reversed once and each position is a clz, instead of an rbit and a clz."""
     with b.if_(bits.ne(0)):
+        if back:                        # (after the first block: base >= back)
+            base = b.let("pbase", base - back)
         cnt = b.let("cnt", prim("popcnt64", bits))
-        o = b.let("o", out + (n << 2))
+        o = b.let("o", tail)
+        if top is not None:
+            b.set(bits, prim("rbit64", bits))
+
+        def position(name):
+            """The next position's index in the block, and its bit cleared."""
+            if top is None:
+                return prim(name, bits), lambda: b.set(bits, prim("blsr64", bits))
+            lz = b.let("lz", prim("lzcnt64", bits))     # 64 past the count: any bit is clear there
+            return lz, lambda: b.set(bits, bits & _not(top >> (lz & 63).cast(U64)))
 
         def write(i):
             # past the count bits is 0 and the slot is discarded: ctz64_lax, as simdjson's
             # trailing_zeroes (without BMI1, nvol_tzcnt64's cmovz cost ~2.8 % of the
             # SSE4.2 kernel's instructions)
-            b.store32(o + 4 * i if i else o, (base + prim("ctz64_lax", bits)).cast(U32))
-            b.set(bits, bits & bits.wsub(1))
+            at, clear = position("ctz64_lax")
+            b.store32(o + 4 * i if i else o, (base + at).cast(U32))
+            clear()
 
         def stepped(start):
             for i in range(start, start + STEP):
@@ -215,11 +235,12 @@ def _write_indexes(b, bits, base, out, n):
                 with b.if_(cnt > STEP_UNTIL):
                     i = b.var("i", STEP_UNTIL, USIZE)
                     with b.while_(i < cnt):
-                        b.store32(o + (i << 2), (base + prim("first_offset64", bits)).cast(U32))
-                        b.set(bits, bits & bits.wsub(1))
+                        at, clear = position("first_offset64")
+                        b.store32(o + (i << 2), (base + at).cast(U32))
+                        clear()
                         b.set(i, i + 1)
         stepped(0)
-        b.set(n, n + cnt)
+        b.set(tail, tail + (cnt << 2))
 
 
 def kernel(isa: ISA | None) -> Function:
@@ -235,7 +256,7 @@ def kernel(isa: ISA | None) -> Function:
     blk = b.var("blk", blocks)
     base = b.var("base", idx)
     end = b.let("end", blocks + (nblocks << 6))
-    n = b.var("n", 0)
+    tail = b.var("tail", out)
     k = _consts(b, isa) if isa else None
     u = {"err": b.var("uerr", prim("load64", state + 32), U64),
          "inc": b.var("uinc", prim("load64", state + 40), U64)}
@@ -252,38 +273,45 @@ def kernel(isa: ISA | None) -> Function:
     # json_structural_indexer::next: a block's positions are written while the next block is
     # scanned, so the indexer's branches wait on the previous block, not on this one's chain
     prev = b.var("prev", 0, U64)
-    pbase = b.var("pbase", idx)
 
-    def scan(at):
+    def scan(at, split=False):
         """The block's structural starts, then its UTF-8 check (as simdjson's
         json_structural_indexer::next)."""
         if isa:
             vs, ms = _masks_vector(b, isa, at, k)
             bits = b.var("sbits", _block(b, isa, st, ms), U64)
+            if split:
+                return bits, vs
             _utf8_vector(b, isa, ku, at, vs, u)
         else:
             bits = b.var("sbits", _block(b, isa, st, _masks_scalar(b, at)), U64)
             _utf8_scalar(b, at, u)
         return bits
+    top = b.let("top", lift(1 << 63, U64)) if isa and isa.name == "neon" else None
     # stage1_mode's step<128>: two blocks per iteration, both scanned before either is written
     end2 = b.let("end2", blocks + ((nblocks >> 1) << 7))
     with b.while_(blk < end2):
         # each block's masks right before its scan, as simdjson's json_scanner::next: the
         # masks of both blocks at once outnumber the registers (GCC spilled 6 compares)
-        bits1 = scan(blk)
-        bits2 = scan(blk + 64)
-        _write_indexes(b, prev, pbase, out, n)
-        _write_indexes(b, bits1, base, out, n)
+        if isa:
+            bits1, vs1 = scan(blk, True)
+            bits2, vs2 = scan(blk + 64, True)
+            _utf8_vector(b, isa, ku, blk, vs1, u)
+            _write_indexes(b, prev, base, tail, back=64, top=top)
+            _utf8_vector(b, isa, ku, blk, vs2, u)
+        else:
+            bits1, bits2 = scan(blk), scan(blk + 64)
+            _write_indexes(b, prev, base, tail, back=64, top=top)
+        _write_indexes(b, bits1, base, tail, top=top)
         b.set(prev, bits2)
-        b.set(pbase, base + 64)
         b.set(blk, blk + 128)
         b.set(base, base + 128)
     with b.if_(blk < end):              # an odd last block
         bits = scan(blk)
-        _write_indexes(b, prev, pbase, out, n)
+        _write_indexes(b, prev, base, tail, back=64, top=top)
         b.set(prev, bits)
-        b.set(pbase, base)
-    _write_indexes(b, prev, pbase, out, n)
+        b.set(base, base + 64)
+    _write_indexes(b, prev, base, tail, back=64, top=top)
     for k, v in enumerate(st):
         b.store64(state + 8 * k if k else state, v)
     if isa:
@@ -295,7 +323,7 @@ def kernel(isa: ISA | None) -> Function:
         b.store64(state + 40, u["inc"])
         for j in (1, 2, 3):
             b.store8(state + (STATE_BYTES - j), u[f"p{j}"].cast(U8))
-    b.ret(n)
+    b.ret((tail - out) >> 2)
     return b.build()
 
 

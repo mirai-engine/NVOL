@@ -60959,14 +60959,13 @@ pub mod raw {
             let mut blk: *const u8 = blocks;
             let mut base: usize = idx;
             let end: *const u8 = blocks.add((nblocks << 6usize));
-            let mut n: usize = 0usize;
+            let mut tail: *mut u8 = out;
             let mut uerr: u64 = (state.add(32usize) as *const u64).read_unaligned();
             let mut uinc: u64 = (state.add(40usize) as *const u64).read_unaligned();
             let mut p1: u64 = ((*state.add(79usize)) as u64);
             let mut p2: u64 = ((*state.add(78usize)) as u64);
             let mut p3: u64 = ((*state.add(77usize)) as u64);
             let mut prev: u64 = 0u64;
-            let mut pbase: usize = idx;
             let end2: *const u8 = blocks.add(((nblocks >> 1usize) << 7usize));
             while (blk < end2) {
                 let mut bs: u64 = 0u64;
@@ -61016,11 +61015,11 @@ pub mod raw {
                 px = (px ^ (px << 32u64));
                 let in_string: u64 = (px ^ pis);
                 pis = 0u64.wrapping_sub((in_string >> 63u64));
-                let scalar: u64 = ((op | ws) ^ 18446744073709551615u64);
-                let nqs: u64 = (scalar & (quote ^ 18446744073709551615u64));
-                let follows: u64 = ((nqs << 1u64) | psc);
+                let nonscalar: u64 = (op | ws);
+                let nqs: u64 = ((nonscalar | quote) ^ 18446744073709551615u64);
+                let follows: u64 = (nqs << 1u64).wrapping_add(psc);
                 psc = (nqs >> 63u64);
-                let bits: u64 = ((op | (scalar & (follows ^ 18446744073709551615u64))) & ((in_string ^ quote) ^ 18446744073709551615u64));
+                let bits: u64 = ((op | ((nonscalar | follows) ^ 18446744073709551615u64)) & ((in_string ^ quote) ^ 18446744073709551615u64));
                 err = (err | (ctl & in_string));
                 let mut sbits: u64 = bits;
                 let mut ui: usize = 0usize;
@@ -61102,11 +61101,11 @@ pub mod raw {
                 px1 = (px1 ^ (px1 << 32u64));
                 let in_string1: u64 = (px1 ^ pis);
                 pis = 0u64.wrapping_sub((in_string1 >> 63u64));
-                let scalar1: u64 = ((op1 | ws1) ^ 18446744073709551615u64);
-                let nqs1: u64 = (scalar1 & (quote1 ^ 18446744073709551615u64));
-                let follows1: u64 = ((nqs1 << 1u64) | psc);
+                let nonscalar1: u64 = (op1 | ws1);
+                let nqs1: u64 = ((nonscalar1 | quote1) ^ 18446744073709551615u64);
+                let follows1: u64 = (nqs1 << 1u64).wrapping_add(psc);
                 psc = (nqs1 >> 63u64);
-                let bits1: u64 = ((op1 | (scalar1 & (follows1 ^ 18446744073709551615u64))) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
+                let bits1: u64 = ((op1 | ((nonscalar1 | follows1) ^ 18446744073709551615u64)) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
                 err = (err | (ctl1 & in_string1));
                 let mut sbits1: u64 = bits1;
                 let mut ui1: usize = 0usize;
@@ -61142,66 +61141,67 @@ pub mod raw {
                 }
                 uinc = (((((*blk.add(64usize).add(63usize)) > 191u8) || ((*blk.add(64usize).add(62usize)) > 223u8)) || ((*blk.add(64usize).add(61usize)) > 239u8)) as u64);
                 if (prev != 0u64) {
+                    let pbase: usize = (base - 64usize);
                     let cnt: usize = (prev.count_ones() as usize);
-                    let o: *mut u8 = out.add((n << 2usize));
+                    let o: *mut u8 = tail;
                     (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    prev = (prev & prev.wrapping_sub(1));
                     (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    prev = (prev & prev.wrapping_sub(1));
                     (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    prev = (prev & prev.wrapping_sub(1));
                     (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt > 4usize) {
                         (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        prev = (prev & prev.wrapping_sub(1));
                         (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        prev = (prev & prev.wrapping_sub(1));
                         (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        prev = (prev & prev.wrapping_sub(1));
                         (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt > 8usize) {
                             (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            prev = (prev & prev.wrapping_sub(1));
                             (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            prev = (prev & prev.wrapping_sub(1));
                             (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            prev = (prev & prev.wrapping_sub(1));
                             (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt > 12usize) {
                                 (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                prev = (prev & prev.wrapping_sub(1));
                                 (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                prev = (prev & prev.wrapping_sub(1));
                                 (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                prev = (prev & prev.wrapping_sub(1));
                                 (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt > 16usize) {
                                     (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt > 20usize) {
                                         (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         if (cnt > 24usize) {
                                             let mut i2: usize = 24usize;
                                             while (i2 < cnt) {
                                                 (o.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                prev = (prev & prev.wrapping_sub(1));
                                                 i2 = (i2 + 1usize);
                                             }
                                         }
@@ -61210,69 +61210,69 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt);
+                    tail = tail.add((cnt << 2usize));
                 }
                 if (sbits != 0u64) {
                     let cnt1: usize = (sbits.count_ones() as usize);
-                    let o1: *mut u8 = out.add((n << 2usize));
+                    let o1: *mut u8 = tail;
                     (o1 as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(4usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(8usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(12usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     if (cnt1 > 4usize) {
                         (o1.add(16usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(20usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(24usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(28usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         if (cnt1 > 8usize) {
                             (o1.add(32usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(36usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(40usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(44usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             if (cnt1 > 12usize) {
                                 (o1.add(48usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(52usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(56usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(60usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 if (cnt1 > 16usize) {
                                     (o1.add(64usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(68usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(72usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(76usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     if (cnt1 > 20usize) {
                                         (o1.add(80usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(84usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(88usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(92usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         if (cnt1 > 24usize) {
                                             let mut i3: usize = 24usize;
                                             while (i3 < cnt1) {
                                                 (o1.add((i3 << 2usize)) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                                sbits = (sbits & sbits.wrapping_sub(1));
                                                 i3 = (i3 + 1usize);
                                             }
                                         }
@@ -61281,10 +61281,9 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt1);
+                    tail = tail.add((cnt1 << 2usize));
                 }
                 prev = sbits1;
-                pbase = (base + 64usize);
                 blk = blk.add(128usize);
                 base = (base + 128usize);
             }
@@ -61336,11 +61335,11 @@ pub mod raw {
                 px2 = (px2 ^ (px2 << 32u64));
                 let in_string2: u64 = (px2 ^ pis);
                 pis = 0u64.wrapping_sub((in_string2 >> 63u64));
-                let scalar2: u64 = ((op2 | ws2) ^ 18446744073709551615u64);
-                let nqs2: u64 = (scalar2 & (quote2 ^ 18446744073709551615u64));
-                let follows2: u64 = ((nqs2 << 1u64) | psc);
+                let nonscalar2: u64 = (op2 | ws2);
+                let nqs2: u64 = ((nonscalar2 | quote2) ^ 18446744073709551615u64);
+                let follows2: u64 = (nqs2 << 1u64).wrapping_add(psc);
                 psc = (nqs2 >> 63u64);
-                let bits2: u64 = ((op2 | (scalar2 & (follows2 ^ 18446744073709551615u64))) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
+                let bits2: u64 = ((op2 | ((nonscalar2 | follows2) ^ 18446744073709551615u64)) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
                 err = (err | (ctl2 & in_string2));
                 let mut sbits2: u64 = bits2;
                 let mut ui2: usize = 0usize;
@@ -61376,66 +61375,67 @@ pub mod raw {
                 }
                 uinc = (((((*blk.add(63usize)) > 191u8) || ((*blk.add(62usize)) > 223u8)) || ((*blk.add(61usize)) > 239u8)) as u64);
                 if (prev != 0u64) {
+                    let pbase1: usize = (base - 64usize);
                     let cnt2: usize = (prev.count_ones() as usize);
-                    let o2: *mut u8 = out.add((n << 2usize));
-                    (o2 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let o2: *mut u8 = tail;
+                    (o2 as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt2 > 4usize) {
-                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt2 > 8usize) {
-                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt2 > 12usize) {
-                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt2 > 16usize) {
-                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt2 > 20usize) {
-                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         if (cnt2 > 24usize) {
                                             let mut i5: usize = 24usize;
                                             while (i5 < cnt2) {
-                                                (o2.add((i5 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                (o2.add((i5 << 2usize)) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = (prev & prev.wrapping_sub(1));
                                                 i5 = (i5 + 1usize);
                                             }
                                         }
@@ -61444,72 +61444,73 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt2);
+                    tail = tail.add((cnt2 << 2usize));
                 }
                 prev = sbits2;
-                pbase = base;
+                base = (base + 64usize);
             }
             if (prev != 0u64) {
+                let pbase2: usize = (base - 64usize);
                 let cnt3: usize = (prev.count_ones() as usize);
-                let o3: *mut u8 = out.add((n << 2usize));
-                (o3 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
+                let o3: *mut u8 = tail;
+                (o3 as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(4usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(8usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(12usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
                 if (cnt3 > 4usize) {
-                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt3 > 8usize) {
-                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt3 > 12usize) {
-                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt3 > 16usize) {
-                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt3 > 20usize) {
-                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt3 > 24usize) {
                                         let mut i6: usize = 24usize;
                                         while (i6 < cnt3) {
-                                            (o3.add((i6 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                            prev = (prev & prev.wrapping_sub(1u64));
+                                            (o3.add((i6 << 2usize)) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                            prev = (prev & prev.wrapping_sub(1));
                                             i6 = (i6 + 1usize);
                                         }
                                     }
@@ -61518,7 +61519,7 @@ pub mod raw {
                         }
                     }
                 }
-                n = (n + cnt3);
+                tail = tail.add((cnt3 << 2usize));
             }
             (state as *mut u64).write_unaligned(nie);
             (state.add(8usize) as *mut u64).write_unaligned(pis);
@@ -61529,7 +61530,7 @@ pub mod raw {
             *(state.add(79usize)) = ((p1 as u8)) as u8;
             *(state.add(78usize)) = ((p2 as u8)) as u8;
             *(state.add(77usize)) = ((p3 as u8)) as u8;
-            return n;
+            return (((tail as usize) - (out as usize)) >> 2usize);
         }
     }
 
@@ -61545,7 +61546,7 @@ pub mod raw {
             let mut blk: *const u8 = blocks;
             let mut base: usize = idx;
             let end: *const u8 = blocks.add((nblocks << 6usize));
-            let mut n: usize = 0usize;
+            let mut tail: *mut u8 = out;
             let ws_table: __m128i = _mm_setr_epi8(32u8 as i8, 100u8 as i8, 100u8 as i8, 100u8 as i8, 17u8 as i8, 100u8 as i8, 113u8 as i8, 2u8 as i8, 100u8 as i8, 9u8 as i8, 10u8 as i8, 112u8 as i8, 100u8 as i8, 13u8 as i8, 100u8 as i8, 100u8 as i8);
             let op_table: __m128i = _mm_setr_epi8(0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 58u8 as i8, 123u8 as i8, 44u8 as i8, 125u8 as i8, 0u8 as i8, 0u8 as i8);
             let k_bs: __m128i = _mm_set1_epi8(92u8 as i8);
@@ -61565,7 +61566,6 @@ pub mod raw {
             let mut verr: __m128i = _mm_setzero_si128();
             let mut vinc: __m128i = _mm_subs_epu8(uprev, kmax);
             let mut prev: u64 = 0u64;
-            let mut pbase: usize = idx;
             let end2: *const u8 = blocks.add(((nblocks >> 1usize) << 7usize));
             while (blk < end2) {
                 let in_: __m128i = _mm_loadu_si128(blk as *const __m128i);
@@ -61597,32 +61597,13 @@ pub mod raw {
                 px = (px ^ (px << 32u64));
                 let in_string: u64 = (px ^ pis);
                 pis = 0u64.wrapping_sub((in_string >> 63u64));
-                let scalar: u64 = ((op | ws) ^ 18446744073709551615u64);
-                let nqs: u64 = (scalar & (quote ^ 18446744073709551615u64));
-                let follows: u64 = ((nqs << 1u64) | psc);
+                let nonscalar: u64 = (op | ws);
+                let nqs: u64 = ((nonscalar | quote) ^ 18446744073709551615u64);
+                let follows: u64 = (nqs << 1u64).wrapping_add(psc);
                 psc = (nqs >> 63u64);
-                let bits: u64 = ((op | (scalar & (follows ^ 18446744073709551615u64))) & ((in_string ^ quote) ^ 18446744073709551615u64));
+                let bits: u64 = ((op | ((nonscalar | follows) ^ 18446744073709551615u64)) & ((in_string ^ quote) ^ 18446744073709551615u64));
                 err = (err | (ctl & in_string));
                 let mut sbits: u64 = bits;
-                if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_, in_1), _mm_or_si128(in_2, in_3))) as u32) == 0u32) {
-                    verr = _mm_or_si128(verr, vinc);
-                } else {
-                    core::hint::cold_path();
-                    let prev1: __m128i = _mm_alignr_epi8::<15>(in_, uprev);
-                    let sc: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev1), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev1, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_, uprev), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_, uprev), k70)), k80), sc));
-                    let prev11: __m128i = _mm_alignr_epi8::<15>(in_1, in_);
-                    let sc1: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev11), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev11, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_1), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_1, in_), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_1, in_), k70)), k80), sc1));
-                    let prev12: __m128i = _mm_alignr_epi8::<15>(in_2, in_1);
-                    let sc2: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev12), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev12, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_2), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_2, in_1), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_2, in_1), k70)), k80), sc2));
-                    let prev13: __m128i = _mm_alignr_epi8::<15>(in_3, in_2);
-                    let sc3: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev13), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev13, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_3), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_3, in_2), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_3, in_2), k70)), k80), sc3));
-                    vinc = _mm_subs_epu8(in_3, kmax);
-                }
-                uprev = in_3;
                 let in_4: __m128i = _mm_loadu_si128(blk.add(64usize) as *const __m128i);
                 let in_5: __m128i = _mm_loadu_si128(blk.add(64usize).add(16usize) as *const __m128i);
                 let in_6: __m128i = _mm_loadu_si128(blk.add(64usize).add(32usize) as *const __m128i);
@@ -61652,13 +61633,104 @@ pub mod raw {
                 px1 = (px1 ^ (px1 << 32u64));
                 let in_string1: u64 = (px1 ^ pis);
                 pis = 0u64.wrapping_sub((in_string1 >> 63u64));
-                let scalar1: u64 = ((op1 | ws1) ^ 18446744073709551615u64);
-                let nqs1: u64 = (scalar1 & (quote1 ^ 18446744073709551615u64));
-                let follows1: u64 = ((nqs1 << 1u64) | psc);
+                let nonscalar1: u64 = (op1 | ws1);
+                let nqs1: u64 = ((nonscalar1 | quote1) ^ 18446744073709551615u64);
+                let follows1: u64 = (nqs1 << 1u64).wrapping_add(psc);
                 psc = (nqs1 >> 63u64);
-                let bits1: u64 = ((op1 | (scalar1 & (follows1 ^ 18446744073709551615u64))) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
+                let bits1: u64 = ((op1 | ((nonscalar1 | follows1) ^ 18446744073709551615u64)) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
                 err = (err | (ctl1 & in_string1));
                 let mut sbits1: u64 = bits1;
+                if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_, in_1), _mm_or_si128(in_2, in_3))) as u32) == 0u32) {
+                    verr = _mm_or_si128(verr, vinc);
+                } else {
+                    core::hint::cold_path();
+                    let prev1: __m128i = _mm_alignr_epi8::<15>(in_, uprev);
+                    let sc: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev1), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev1, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_, uprev), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_, uprev), k70)), k80), sc));
+                    let prev11: __m128i = _mm_alignr_epi8::<15>(in_1, in_);
+                    let sc1: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev11), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev11, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_1), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_1, in_), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_1, in_), k70)), k80), sc1));
+                    let prev12: __m128i = _mm_alignr_epi8::<15>(in_2, in_1);
+                    let sc2: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev12), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev12, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_2), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_2, in_1), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_2, in_1), k70)), k80), sc2));
+                    let prev13: __m128i = _mm_alignr_epi8::<15>(in_3, in_2);
+                    let sc3: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev13), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev13, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_3), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_3, in_2), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_3, in_2), k70)), k80), sc3));
+                    vinc = _mm_subs_epu8(in_3, kmax);
+                }
+                uprev = in_3;
+                if (prev != 0u64) {
+                    let pbase: usize = (base - 64usize);
+                    let cnt: usize = (prev.count_ones() as usize);
+                    let o: *mut u8 = tail;
+                    (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    if (cnt > 4usize) {
+                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        if (cnt > 8usize) {
+                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            if (cnt > 12usize) {
+                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                if (cnt > 16usize) {
+                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    if (cnt > 20usize) {
+                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        if (cnt > 24usize) {
+                                            let mut i: usize = 24usize;
+                                            while (i < cnt) {
+                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = (prev & prev.wrapping_sub(1));
+                                                i = (i + 1usize);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    tail = tail.add((cnt << 2usize));
+                }
                 if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_4, in_5), _mm_or_si128(in_6, in_7))) as u32) == 0u32) {
                     verr = _mm_or_si128(verr, vinc);
                 } else {
@@ -61678,138 +61750,67 @@ pub mod raw {
                     vinc = _mm_subs_epu8(in_7, kmax);
                 }
                 uprev = in_7;
-                if (prev != 0u64) {
-                    let cnt: usize = (prev.count_ones() as usize);
-                    let o: *mut u8 = out.add((n << 2usize));
-                    (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    if (cnt > 4usize) {
-                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        if (cnt > 8usize) {
-                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            if (cnt > 12usize) {
-                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                if (cnt > 16usize) {
-                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    if (cnt > 20usize) {
-                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        if (cnt > 24usize) {
-                                            let mut i: usize = 24usize;
-                                            while (i < cnt) {
-                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
-                                                i = (i + 1usize);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    n = (n + cnt);
-                }
                 if (sbits != 0u64) {
                     let cnt1: usize = (sbits.count_ones() as usize);
-                    let o1: *mut u8 = out.add((n << 2usize));
+                    let o1: *mut u8 = tail;
                     (o1 as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(4usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(8usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(12usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     if (cnt1 > 4usize) {
                         (o1.add(16usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(20usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(24usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(28usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         if (cnt1 > 8usize) {
                             (o1.add(32usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(36usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(40usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(44usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             if (cnt1 > 12usize) {
                                 (o1.add(48usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(52usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(56usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(60usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 if (cnt1 > 16usize) {
                                     (o1.add(64usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(68usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(72usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(76usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     if (cnt1 > 20usize) {
                                         (o1.add(80usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(84usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(88usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(92usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         if (cnt1 > 24usize) {
                                             let mut i1: usize = 24usize;
                                             while (i1 < cnt1) {
                                                 (o1.add((i1 << 2usize)) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                                sbits = (sbits & sbits.wrapping_sub(1));
                                                 i1 = (i1 + 1usize);
                                             }
                                         }
@@ -61818,10 +61819,9 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt1);
+                    tail = tail.add((cnt1 << 2usize));
                 }
                 prev = sbits1;
-                pbase = (base + 64usize);
                 blk = blk.add(128usize);
                 base = (base + 128usize);
             }
@@ -61855,11 +61855,11 @@ pub mod raw {
                 px2 = (px2 ^ (px2 << 32u64));
                 let in_string2: u64 = (px2 ^ pis);
                 pis = 0u64.wrapping_sub((in_string2 >> 63u64));
-                let scalar2: u64 = ((op2 | ws2) ^ 18446744073709551615u64);
-                let nqs2: u64 = (scalar2 & (quote2 ^ 18446744073709551615u64));
-                let follows2: u64 = ((nqs2 << 1u64) | psc);
+                let nonscalar2: u64 = (op2 | ws2);
+                let nqs2: u64 = ((nonscalar2 | quote2) ^ 18446744073709551615u64);
+                let follows2: u64 = (nqs2 << 1u64).wrapping_add(psc);
                 psc = (nqs2 >> 63u64);
-                let bits2: u64 = ((op2 | (scalar2 & (follows2 ^ 18446744073709551615u64))) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
+                let bits2: u64 = ((op2 | ((nonscalar2 | follows2) ^ 18446744073709551615u64)) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
                 err = (err | (ctl2 & in_string2));
                 let mut sbits2: u64 = bits2;
                 if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_8, in_9), _mm_or_si128(in_10, in_11))) as u32) == 0u32) {
@@ -61882,66 +61882,67 @@ pub mod raw {
                 }
                 uprev = in_11;
                 if (prev != 0u64) {
+                    let pbase1: usize = (base - 64usize);
                     let cnt2: usize = (prev.count_ones() as usize);
-                    let o2: *mut u8 = out.add((n << 2usize));
-                    (o2 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let o2: *mut u8 = tail;
+                    (o2 as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt2 > 4usize) {
-                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt2 > 8usize) {
-                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt2 > 12usize) {
-                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt2 > 16usize) {
-                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt2 > 20usize) {
-                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         if (cnt2 > 24usize) {
                                             let mut i2: usize = 24usize;
                                             while (i2 < cnt2) {
-                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = (prev & prev.wrapping_sub(1));
                                                 i2 = (i2 + 1usize);
                                             }
                                         }
@@ -61950,72 +61951,73 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt2);
+                    tail = tail.add((cnt2 << 2usize));
                 }
                 prev = sbits2;
-                pbase = base;
+                base = (base + 64usize);
             }
             if (prev != 0u64) {
+                let pbase2: usize = (base - 64usize);
                 let cnt3: usize = (prev.count_ones() as usize);
-                let o3: *mut u8 = out.add((n << 2usize));
-                (o3 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
+                let o3: *mut u8 = tail;
+                (o3 as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(4usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(8usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(12usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
                 if (cnt3 > 4usize) {
-                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt3 > 8usize) {
-                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt3 > 12usize) {
-                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt3 > 16usize) {
-                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt3 > 20usize) {
-                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt3 > 24usize) {
                                         let mut i3: usize = 24usize;
                                         while (i3 < cnt3) {
-                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                            prev = (prev & prev.wrapping_sub(1u64));
+                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                            prev = (prev & prev.wrapping_sub(1));
                                             i3 = (i3 + 1usize);
                                         }
                                     }
@@ -62024,7 +62026,7 @@ pub mod raw {
                         }
                     }
                 }
-                n = (n + cnt3);
+                tail = tail.add((cnt3 << 2usize));
             }
             (state as *mut u64).write_unaligned(nie);
             (state.add(8usize) as *mut u64).write_unaligned(pis);
@@ -62033,7 +62035,7 @@ pub mod raw {
             (state.add(32usize) as *mut u64).write_unaligned((uerr | ((!(_mm_movemask_epi8(_mm_cmpeq_epi8(verr, _mm_setzero_si128())) == 0xFFFF)) as u64)));
             (state.add(40usize) as *mut u64).write_unaligned(((!(_mm_movemask_epi8(_mm_cmpeq_epi8(vinc, _mm_setzero_si128())) == 0xFFFF)) as u64));
             _mm_storeu_si128(state.add(64usize) as *mut __m128i, uprev);
-            return n;
+            return (((tail as usize) - (out as usize)) >> 2usize);
         }
     }
 
@@ -62049,7 +62051,7 @@ pub mod raw {
             let mut blk: *const u8 = blocks;
             let mut base: usize = idx;
             let end: *const u8 = blocks.add((nblocks << 6usize));
-            let mut n: usize = 0usize;
+            let mut tail: *mut u8 = out;
             let ws_table: __m128i = _mm_setr_epi8(32u8 as i8, 100u8 as i8, 100u8 as i8, 100u8 as i8, 17u8 as i8, 100u8 as i8, 113u8 as i8, 2u8 as i8, 100u8 as i8, 9u8 as i8, 10u8 as i8, 112u8 as i8, 100u8 as i8, 13u8 as i8, 100u8 as i8, 100u8 as i8);
             let op_table: __m128i = _mm_setr_epi8(0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 58u8 as i8, 123u8 as i8, 44u8 as i8, 125u8 as i8, 0u8 as i8, 0u8 as i8);
             let k_bs: __m128i = _mm_set1_epi8(92u8 as i8);
@@ -62069,7 +62071,6 @@ pub mod raw {
             let mut verr: __m128i = _mm_setzero_si128();
             let mut vinc: __m128i = _mm_subs_epu8(uprev, kmax);
             let mut prev: u64 = 0u64;
-            let mut pbase: usize = idx;
             let end2: *const u8 = blocks.add(((nblocks >> 1usize) << 7usize));
             while (blk < end2) {
                 let in_: __m128i = _mm_loadu_si128(blk as *const __m128i);
@@ -62094,32 +62095,13 @@ pub mod raw {
                 let quote: u64 = (qt & (escaped ^ 18446744073709551615u64));
                 let in_string: u64 = ((_mm_cvtsi128_si64(_mm_clmulepi64_si128::<0>(_mm_cvtsi64_si128(quote as i64), _mm_set1_epi8(-1))) as u64) ^ pis);
                 pis = 0u64.wrapping_sub((in_string >> 63u64));
-                let scalar: u64 = ((op | ws) ^ 18446744073709551615u64);
-                let nqs: u64 = (scalar & (quote ^ 18446744073709551615u64));
-                let follows: u64 = ((nqs << 1u64) | psc);
+                let nonscalar: u64 = (op | ws);
+                let nqs: u64 = ((nonscalar | quote) ^ 18446744073709551615u64);
+                let follows: u64 = (nqs << 1u64).wrapping_add(psc);
                 psc = (nqs >> 63u64);
-                let bits: u64 = ((op | (scalar & (follows ^ 18446744073709551615u64))) & ((in_string ^ quote) ^ 18446744073709551615u64));
+                let bits: u64 = ((op | ((nonscalar | follows) ^ 18446744073709551615u64)) & ((in_string ^ quote) ^ 18446744073709551615u64));
                 err = (err | (ctl & in_string));
                 let mut sbits: u64 = bits;
-                if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_, in_1), _mm_or_si128(in_2, in_3))) as u32) == 0u32) {
-                    verr = _mm_or_si128(verr, vinc);
-                } else {
-                    core::hint::cold_path();
-                    let prev1: __m128i = _mm_alignr_epi8::<15>(in_, uprev);
-                    let sc: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev1), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev1, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_, uprev), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_, uprev), k70)), k80), sc));
-                    let prev11: __m128i = _mm_alignr_epi8::<15>(in_1, in_);
-                    let sc1: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev11), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev11, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_1), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_1, in_), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_1, in_), k70)), k80), sc1));
-                    let prev12: __m128i = _mm_alignr_epi8::<15>(in_2, in_1);
-                    let sc2: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev12), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev12, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_2), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_2, in_1), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_2, in_1), k70)), k80), sc2));
-                    let prev13: __m128i = _mm_alignr_epi8::<15>(in_3, in_2);
-                    let sc3: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev13), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev13, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_3), _mm_set1_epi8(0x0F))));
-                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_3, in_2), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_3, in_2), k70)), k80), sc3));
-                    vinc = _mm_subs_epu8(in_3, kmax);
-                }
-                uprev = in_3;
                 let in_4: __m128i = _mm_loadu_si128(blk.add(64usize) as *const __m128i);
                 let in_5: __m128i = _mm_loadu_si128(blk.add(64usize).add(16usize) as *const __m128i);
                 let in_6: __m128i = _mm_loadu_si128(blk.add(64usize).add(32usize) as *const __m128i);
@@ -62142,13 +62124,104 @@ pub mod raw {
                 let quote1: u64 = (qt1 & (escaped1 ^ 18446744073709551615u64));
                 let in_string1: u64 = ((_mm_cvtsi128_si64(_mm_clmulepi64_si128::<0>(_mm_cvtsi64_si128(quote1 as i64), _mm_set1_epi8(-1))) as u64) ^ pis);
                 pis = 0u64.wrapping_sub((in_string1 >> 63u64));
-                let scalar1: u64 = ((op1 | ws1) ^ 18446744073709551615u64);
-                let nqs1: u64 = (scalar1 & (quote1 ^ 18446744073709551615u64));
-                let follows1: u64 = ((nqs1 << 1u64) | psc);
+                let nonscalar1: u64 = (op1 | ws1);
+                let nqs1: u64 = ((nonscalar1 | quote1) ^ 18446744073709551615u64);
+                let follows1: u64 = (nqs1 << 1u64).wrapping_add(psc);
                 psc = (nqs1 >> 63u64);
-                let bits1: u64 = ((op1 | (scalar1 & (follows1 ^ 18446744073709551615u64))) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
+                let bits1: u64 = ((op1 | ((nonscalar1 | follows1) ^ 18446744073709551615u64)) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
                 err = (err | (ctl1 & in_string1));
                 let mut sbits1: u64 = bits1;
+                if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_, in_1), _mm_or_si128(in_2, in_3))) as u32) == 0u32) {
+                    verr = _mm_or_si128(verr, vinc);
+                } else {
+                    core::hint::cold_path();
+                    let prev1: __m128i = _mm_alignr_epi8::<15>(in_, uprev);
+                    let sc: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev1), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev1, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_, uprev), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_, uprev), k70)), k80), sc));
+                    let prev11: __m128i = _mm_alignr_epi8::<15>(in_1, in_);
+                    let sc1: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev11), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev11, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_1), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_1, in_), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_1, in_), k70)), k80), sc1));
+                    let prev12: __m128i = _mm_alignr_epi8::<15>(in_2, in_1);
+                    let sc2: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev12), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev12, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_2), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_2, in_1), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_2, in_1), k70)), k80), sc2));
+                    let prev13: __m128i = _mm_alignr_epi8::<15>(in_3, in_2);
+                    let sc3: __m128i = _mm_and_si128(_mm_and_si128(_mm_shuffle_epi8(t1h, _mm_and_si128(_mm_srli_epi16::<4>(prev13), _mm_set1_epi8(0x0F))), _mm_shuffle_epi8(t1l, _mm_and_si128(prev13, k0f))), _mm_shuffle_epi8(t2h, _mm_and_si128(_mm_srli_epi16::<4>(in_3), _mm_set1_epi8(0x0F))));
+                    verr = _mm_or_si128(verr, _mm_xor_si128(_mm_and_si128(_mm_or_si128(_mm_subs_epu8(_mm_alignr_epi8::<14>(in_3, in_2), k60), _mm_subs_epu8(_mm_alignr_epi8::<13>(in_3, in_2), k70)), k80), sc3));
+                    vinc = _mm_subs_epu8(in_3, kmax);
+                }
+                uprev = in_3;
+                if (prev != 0u64) {
+                    let pbase: usize = (base - 64usize);
+                    let cnt: usize = (prev.count_ones() as usize);
+                    let o: *mut u8 = tail;
+                    (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    if (cnt > 4usize) {
+                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        if (cnt > 8usize) {
+                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            if (cnt > 12usize) {
+                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                if (cnt > 16usize) {
+                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    if (cnt > 20usize) {
+                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        if (cnt > 24usize) {
+                                            let mut i: usize = 24usize;
+                                            while (i < cnt) {
+                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = (prev & prev.wrapping_sub(1));
+                                                i = (i + 1usize);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    tail = tail.add((cnt << 2usize));
+                }
                 if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_4, in_5), _mm_or_si128(in_6, in_7))) as u32) == 0u32) {
                     verr = _mm_or_si128(verr, vinc);
                 } else {
@@ -62168,138 +62241,67 @@ pub mod raw {
                     vinc = _mm_subs_epu8(in_7, kmax);
                 }
                 uprev = in_7;
-                if (prev != 0u64) {
-                    let cnt: usize = (prev.count_ones() as usize);
-                    let o: *mut u8 = out.add((n << 2usize));
-                    (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    if (cnt > 4usize) {
-                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        if (cnt > 8usize) {
-                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            if (cnt > 12usize) {
-                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                if (cnt > 16usize) {
-                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    if (cnt > 20usize) {
-                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        if (cnt > 24usize) {
-                                            let mut i: usize = 24usize;
-                                            while (i < cnt) {
-                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
-                                                i = (i + 1usize);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    n = (n + cnt);
-                }
                 if (sbits != 0u64) {
                     let cnt1: usize = (sbits.count_ones() as usize);
-                    let o1: *mut u8 = out.add((n << 2usize));
+                    let o1: *mut u8 = tail;
                     (o1 as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(4usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(8usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     (o1.add(12usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = (sbits & sbits.wrapping_sub(1));
                     if (cnt1 > 4usize) {
                         (o1.add(16usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(20usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(24usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         (o1.add(28usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = (sbits & sbits.wrapping_sub(1));
                         if (cnt1 > 8usize) {
                             (o1.add(32usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(36usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(40usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             (o1.add(44usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = (sbits & sbits.wrapping_sub(1));
                             if (cnt1 > 12usize) {
                                 (o1.add(48usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(52usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(56usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 (o1.add(60usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = (sbits & sbits.wrapping_sub(1));
                                 if (cnt1 > 16usize) {
                                     (o1.add(64usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(68usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(72usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     (o1.add(76usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = (sbits & sbits.wrapping_sub(1));
                                     if (cnt1 > 20usize) {
                                         (o1.add(80usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(84usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(88usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         (o1.add(92usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = (sbits & sbits.wrapping_sub(1));
                                         if (cnt1 > 24usize) {
                                             let mut i1: usize = 24usize;
                                             while (i1 < cnt1) {
                                                 (o1.add((i1 << 2usize)) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                                sbits = (sbits & sbits.wrapping_sub(1));
                                                 i1 = (i1 + 1usize);
                                             }
                                         }
@@ -62308,10 +62310,9 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt1);
+                    tail = tail.add((cnt1 << 2usize));
                 }
                 prev = sbits1;
-                pbase = (base + 64usize);
                 blk = blk.add(128usize);
                 base = (base + 128usize);
             }
@@ -62338,11 +62339,11 @@ pub mod raw {
                 let quote2: u64 = (qt2 & (escaped2 ^ 18446744073709551615u64));
                 let in_string2: u64 = ((_mm_cvtsi128_si64(_mm_clmulepi64_si128::<0>(_mm_cvtsi64_si128(quote2 as i64), _mm_set1_epi8(-1))) as u64) ^ pis);
                 pis = 0u64.wrapping_sub((in_string2 >> 63u64));
-                let scalar2: u64 = ((op2 | ws2) ^ 18446744073709551615u64);
-                let nqs2: u64 = (scalar2 & (quote2 ^ 18446744073709551615u64));
-                let follows2: u64 = ((nqs2 << 1u64) | psc);
+                let nonscalar2: u64 = (op2 | ws2);
+                let nqs2: u64 = ((nonscalar2 | quote2) ^ 18446744073709551615u64);
+                let follows2: u64 = (nqs2 << 1u64).wrapping_add(psc);
                 psc = (nqs2 >> 63u64);
-                let bits2: u64 = ((op2 | (scalar2 & (follows2 ^ 18446744073709551615u64))) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
+                let bits2: u64 = ((op2 | ((nonscalar2 | follows2) ^ 18446744073709551615u64)) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
                 err = (err | (ctl2 & in_string2));
                 let mut sbits2: u64 = bits2;
                 if ((_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(in_8, in_9), _mm_or_si128(in_10, in_11))) as u32) == 0u32) {
@@ -62365,66 +62366,67 @@ pub mod raw {
                 }
                 uprev = in_11;
                 if (prev != 0u64) {
+                    let pbase1: usize = (base - 64usize);
                     let cnt2: usize = (prev.count_ones() as usize);
-                    let o2: *mut u8 = out.add((n << 2usize));
-                    (o2 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let o2: *mut u8 = tail;
+                    (o2 as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt2 > 4usize) {
-                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt2 > 8usize) {
-                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt2 > 12usize) {
-                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt2 > 16usize) {
-                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt2 > 20usize) {
-                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
+                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                        prev = (prev & prev.wrapping_sub(1));
                                         if (cnt2 > 24usize) {
                                             let mut i2: usize = 24usize;
                                             while (i2 < cnt2) {
-                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = (prev & prev.wrapping_sub(1));
                                                 i2 = (i2 + 1usize);
                                             }
                                         }
@@ -62433,72 +62435,73 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt2);
+                    tail = tail.add((cnt2 << 2usize));
                 }
                 prev = sbits2;
-                pbase = base;
+                base = (base + 64usize);
             }
             if (prev != 0u64) {
+                let pbase2: usize = (base - 64usize);
                 let cnt3: usize = (prev.count_ones() as usize);
-                let o3: *mut u8 = out.add((n << 2usize));
-                (o3 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
+                let o3: *mut u8 = tail;
+                (o3 as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(4usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(8usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
+                (o3.add(12usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                prev = (prev & prev.wrapping_sub(1));
                 if (cnt3 > 4usize) {
-                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
+                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                    prev = (prev & prev.wrapping_sub(1));
                     if (cnt3 > 8usize) {
-                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
+                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                        prev = (prev & prev.wrapping_sub(1));
                         if (cnt3 > 12usize) {
-                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
+                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                            prev = (prev & prev.wrapping_sub(1));
                             if (cnt3 > 16usize) {
-                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
+                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                prev = (prev & prev.wrapping_sub(1));
                                 if (cnt3 > 20usize) {
-                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
+                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                    prev = (prev & prev.wrapping_sub(1));
                                     if (cnt3 > 24usize) {
                                         let mut i3: usize = 24usize;
                                         while (i3 < cnt3) {
-                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                            prev = (prev & prev.wrapping_sub(1u64));
+                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                            prev = (prev & prev.wrapping_sub(1));
                                             i3 = (i3 + 1usize);
                                         }
                                     }
@@ -62507,7 +62510,7 @@ pub mod raw {
                         }
                     }
                 }
-                n = (n + cnt3);
+                tail = tail.add((cnt3 << 2usize));
             }
             (state as *mut u64).write_unaligned(nie);
             (state.add(8usize) as *mut u64).write_unaligned(pis);
@@ -62516,7 +62519,7 @@ pub mod raw {
             (state.add(32usize) as *mut u64).write_unaligned((uerr | ((!(_mm_movemask_epi8(_mm_cmpeq_epi8(verr, _mm_setzero_si128())) == 0xFFFF)) as u64)));
             (state.add(40usize) as *mut u64).write_unaligned(((!(_mm_movemask_epi8(_mm_cmpeq_epi8(vinc, _mm_setzero_si128())) == 0xFFFF)) as u64));
             _mm_storeu_si128(state.add(64usize) as *mut __m128i, uprev);
-            return n;
+            return (((tail as usize) - (out as usize)) >> 2usize);
         }
     }
 
@@ -62532,7 +62535,7 @@ pub mod raw {
             let mut blk: *const u8 = blocks;
             let mut base: usize = idx;
             let end: *const u8 = blocks.add((nblocks << 6usize));
-            let mut n: usize = 0usize;
+            let mut tail: *mut u8 = out;
             let ws_table: __m256i = _mm256_setr_epi8(32u8 as i8, 100u8 as i8, 100u8 as i8, 100u8 as i8, 17u8 as i8, 100u8 as i8, 113u8 as i8, 2u8 as i8, 100u8 as i8, 9u8 as i8, 10u8 as i8, 112u8 as i8, 100u8 as i8, 13u8 as i8, 100u8 as i8, 100u8 as i8, 32u8 as i8, 100u8 as i8, 100u8 as i8, 100u8 as i8, 17u8 as i8, 100u8 as i8, 113u8 as i8, 2u8 as i8, 100u8 as i8, 9u8 as i8, 10u8 as i8, 112u8 as i8, 100u8 as i8, 13u8 as i8, 100u8 as i8, 100u8 as i8);
             let op_table: __m256i = _mm256_setr_epi8(0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 58u8 as i8, 123u8 as i8, 44u8 as i8, 125u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 0u8 as i8, 58u8 as i8, 123u8 as i8, 44u8 as i8, 125u8 as i8, 0u8 as i8, 0u8 as i8);
             let k_bs: __m256i = _mm256_set1_epi8(92u8 as i8);
@@ -62552,7 +62555,6 @@ pub mod raw {
             let mut verr: __m256i = _mm256_setzero_si256();
             let mut vinc: __m256i = _mm256_subs_epu8(uprev, kmax);
             let mut prev: u64 = 0u64;
-            let mut pbase: usize = idx;
             let end2: *const u8 = blocks.add(((nblocks >> 1usize) << 7usize));
             while (blk < end2) {
                 let in_: __m256i = _mm256_loadu_si256(blk as *const __m256i);
@@ -62577,24 +62579,11 @@ pub mod raw {
                 pis = 0u64.wrapping_sub((in_string >> 63u64));
                 let scalar: u64 = ((op | ws) ^ 18446744073709551615u64);
                 let nqs: u64 = (scalar & (quote ^ 18446744073709551615u64));
-                let follows: u64 = ((nqs << 1u64) | psc);
+                let follows: u64 = (nqs << 1u64).wrapping_add(psc);
                 psc = (nqs >> 63u64);
                 let bits: u64 = ((op | (scalar & (follows ^ 18446744073709551615u64))) & ((in_string ^ quote) ^ 18446744073709551615u64));
                 err = (err | (ctl & in_string));
                 let mut sbits: u64 = bits;
-                if ((_mm256_movemask_epi8(_mm256_or_si256(in_, in_1)) as u32) == 0u32) {
-                    verr = _mm256_or_si256(verr, vinc);
-                } else {
-                    core::hint::cold_path();
-                    let prev1: __m256i = _mm256_alignr_epi8::<15>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_));
-                    let sc: __m256i = _mm256_and_si256(_mm256_and_si256(_mm256_shuffle_epi8(t1h, _mm256_and_si256(_mm256_srli_epi16::<4>(prev1), _mm256_set1_epi8(0x0F))), _mm256_shuffle_epi8(t1l, _mm256_and_si256(prev1, k0f))), _mm256_shuffle_epi8(t2h, _mm256_and_si256(_mm256_srli_epi16::<4>(in_), _mm256_set1_epi8(0x0F))));
-                    verr = _mm256_or_si256(verr, _mm256_xor_si256(_mm256_and_si256(_mm256_or_si256(_mm256_subs_epu8(_mm256_alignr_epi8::<14>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_)), k60), _mm256_subs_epu8(_mm256_alignr_epi8::<13>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_)), k70)), k80), sc));
-                    let prev11: __m256i = _mm256_alignr_epi8::<15>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1));
-                    let sc1: __m256i = _mm256_and_si256(_mm256_and_si256(_mm256_shuffle_epi8(t1h, _mm256_and_si256(_mm256_srli_epi16::<4>(prev11), _mm256_set1_epi8(0x0F))), _mm256_shuffle_epi8(t1l, _mm256_and_si256(prev11, k0f))), _mm256_shuffle_epi8(t2h, _mm256_and_si256(_mm256_srli_epi16::<4>(in_1), _mm256_set1_epi8(0x0F))));
-                    verr = _mm256_or_si256(verr, _mm256_xor_si256(_mm256_and_si256(_mm256_or_si256(_mm256_subs_epu8(_mm256_alignr_epi8::<14>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1)), k60), _mm256_subs_epu8(_mm256_alignr_epi8::<13>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1)), k70)), k80), sc1));
-                    vinc = _mm256_subs_epu8(in_1, kmax);
-                }
-                uprev = in_1;
                 let in_2: __m256i = _mm256_loadu_si256(blk.add(64usize) as *const __m256i);
                 let in_3: __m256i = _mm256_loadu_si256(blk.add(64usize).add(32usize) as *const __m256i);
                 let bs1: u64 = ((_mm256_movemask_epi8(_mm256_cmpeq_epi8(in_2, k_bs)) as u32 as u64) | ((_mm256_movemask_epi8(_mm256_cmpeq_epi8(in_3, k_bs)) as u32 as u64) << 32));
@@ -62617,11 +62606,96 @@ pub mod raw {
                 pis = 0u64.wrapping_sub((in_string1 >> 63u64));
                 let scalar1: u64 = ((op1 | ws1) ^ 18446744073709551615u64);
                 let nqs1: u64 = (scalar1 & (quote1 ^ 18446744073709551615u64));
-                let follows1: u64 = ((nqs1 << 1u64) | psc);
+                let follows1: u64 = (nqs1 << 1u64).wrapping_add(psc);
                 psc = (nqs1 >> 63u64);
                 let bits1: u64 = ((op1 | (scalar1 & (follows1 ^ 18446744073709551615u64))) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
                 err = (err | (ctl1 & in_string1));
                 let mut sbits1: u64 = bits1;
+                if ((_mm256_movemask_epi8(_mm256_or_si256(in_, in_1)) as u32) == 0u32) {
+                    verr = _mm256_or_si256(verr, vinc);
+                } else {
+                    core::hint::cold_path();
+                    let prev1: __m256i = _mm256_alignr_epi8::<15>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_));
+                    let sc: __m256i = _mm256_and_si256(_mm256_and_si256(_mm256_shuffle_epi8(t1h, _mm256_and_si256(_mm256_srli_epi16::<4>(prev1), _mm256_set1_epi8(0x0F))), _mm256_shuffle_epi8(t1l, _mm256_and_si256(prev1, k0f))), _mm256_shuffle_epi8(t2h, _mm256_and_si256(_mm256_srli_epi16::<4>(in_), _mm256_set1_epi8(0x0F))));
+                    verr = _mm256_or_si256(verr, _mm256_xor_si256(_mm256_and_si256(_mm256_or_si256(_mm256_subs_epu8(_mm256_alignr_epi8::<14>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_)), k60), _mm256_subs_epu8(_mm256_alignr_epi8::<13>(in_, _mm256_permute2x128_si256::<0x21>(uprev, in_)), k70)), k80), sc));
+                    let prev11: __m256i = _mm256_alignr_epi8::<15>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1));
+                    let sc1: __m256i = _mm256_and_si256(_mm256_and_si256(_mm256_shuffle_epi8(t1h, _mm256_and_si256(_mm256_srli_epi16::<4>(prev11), _mm256_set1_epi8(0x0F))), _mm256_shuffle_epi8(t1l, _mm256_and_si256(prev11, k0f))), _mm256_shuffle_epi8(t2h, _mm256_and_si256(_mm256_srli_epi16::<4>(in_1), _mm256_set1_epi8(0x0F))));
+                    verr = _mm256_or_si256(verr, _mm256_xor_si256(_mm256_and_si256(_mm256_or_si256(_mm256_subs_epu8(_mm256_alignr_epi8::<14>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1)), k60), _mm256_subs_epu8(_mm256_alignr_epi8::<13>(in_1, _mm256_permute2x128_si256::<0x21>(in_, in_1)), k70)), k80), sc1));
+                    vinc = _mm256_subs_epu8(in_1, kmax);
+                }
+                uprev = in_1;
+                if (prev != 0u64) {
+                    let pbase: usize = (base - 64usize);
+                    let cnt: usize = (prev.count_ones() as usize);
+                    let o: *mut u8 = tail;
+                    (o as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    if (cnt > 4usize) {
+                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        if (cnt > 8usize) {
+                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            if (cnt > 12usize) {
+                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                if (cnt > 16usize) {
+                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    if (cnt > 20usize) {
+                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        if (cnt > 24usize) {
+                                            let mut i: usize = 24usize;
+                                            while (i < cnt) {
+                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                                i = (i + 1usize);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    tail = tail.add((cnt << 2usize));
+                }
                 if ((_mm256_movemask_epi8(_mm256_or_si256(in_2, in_3)) as u32) == 0u32) {
                     verr = _mm256_or_si256(verr, vinc);
                 } else {
@@ -62635,138 +62709,67 @@ pub mod raw {
                     vinc = _mm256_subs_epu8(in_3, kmax);
                 }
                 uprev = in_3;
-                if (prev != 0u64) {
-                    let cnt: usize = (prev.count_ones() as usize);
-                    let o: *mut u8 = out.add((n << 2usize));
-                    (o as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    if (cnt > 4usize) {
-                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        if (cnt > 8usize) {
-                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            if (cnt > 12usize) {
-                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                if (cnt > 16usize) {
-                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    if (cnt > 20usize) {
-                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        if (cnt > 24usize) {
-                                            let mut i: usize = 24usize;
-                                            while (i < cnt) {
-                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
-                                                i = (i + 1usize);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    n = (n + cnt);
-                }
                 if (sbits != 0u64) {
                     let cnt1: usize = (sbits.count_ones() as usize);
-                    let o1: *mut u8 = out.add((n << 2usize));
+                    let o1: *mut u8 = tail;
                     (o1 as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                     (o1.add(4usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                     (o1.add(8usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                     (o1.add(12usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                     if (cnt1 > 4usize) {
                         (o1.add(16usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                         (o1.add(20usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                         (o1.add(24usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                         (o1.add(28usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                         if (cnt1 > 8usize) {
                             (o1.add(32usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                             (o1.add(36usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                             (o1.add(40usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                             (o1.add(44usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                             if (cnt1 > 12usize) {
                                 (o1.add(48usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                 (o1.add(52usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                 (o1.add(56usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                 (o1.add(60usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                 if (cnt1 > 16usize) {
                                     (o1.add(64usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                     (o1.add(68usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                     (o1.add(72usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                     (o1.add(76usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                     if (cnt1 > 20usize) {
                                         (o1.add(80usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                         (o1.add(84usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                         (o1.add(88usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                         (o1.add(92usize) as *mut u32).write_unaligned(((base + (_tzcnt_u64(sbits) as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                         if (cnt1 > 24usize) {
                                             let mut i1: usize = 24usize;
                                             while (i1 < cnt1) {
                                                 (o1.add((i1 << 2usize)) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                                sbits = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) sbits, options(pure, nomem, nostack)); r };
                                                 i1 = (i1 + 1usize);
                                             }
                                         }
@@ -62775,10 +62778,9 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt1);
+                    tail = tail.add((cnt1 << 2usize));
                 }
                 prev = sbits1;
-                pbase = (base + 64usize);
                 blk = blk.add(128usize);
                 base = (base + 128usize);
             }
@@ -62805,7 +62807,7 @@ pub mod raw {
                 pis = 0u64.wrapping_sub((in_string2 >> 63u64));
                 let scalar2: u64 = ((op2 | ws2) ^ 18446744073709551615u64);
                 let nqs2: u64 = (scalar2 & (quote2 ^ 18446744073709551615u64));
-                let follows2: u64 = ((nqs2 << 1u64) | psc);
+                let follows2: u64 = (nqs2 << 1u64).wrapping_add(psc);
                 psc = (nqs2 >> 63u64);
                 let bits2: u64 = ((op2 | (scalar2 & (follows2 ^ 18446744073709551615u64))) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
                 err = (err | (ctl2 & in_string2));
@@ -62824,66 +62826,67 @@ pub mod raw {
                 }
                 uprev = in_5;
                 if (prev != 0u64) {
+                    let pbase1: usize = (base - 64usize);
                     let cnt2: usize = (prev.count_ones() as usize);
-                    let o2: *mut u8 = out.add((n << 2usize));
-                    (o2 as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let o2: *mut u8 = tail;
+                    (o2 as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                     if (cnt2 > 4usize) {
-                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                         if (cnt2 > 8usize) {
-                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                             if (cnt2 > 12usize) {
-                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                 if (cnt2 > 16usize) {
-                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                     if (cnt2 > 20usize) {
-                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase1 + (_tzcnt_u64(prev) as usize)) as u32));
+                                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                         if (cnt2 > 24usize) {
                                             let mut i2: usize = 24usize;
                                             while (i2 < cnt2) {
-                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase1 + (prev.trailing_zeros() as usize)) as u32));
+                                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                                 i2 = (i2 + 1usize);
                                             }
                                         }
@@ -62892,72 +62895,73 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt2);
+                    tail = tail.add((cnt2 << 2usize));
                 }
                 prev = sbits2;
-                pbase = base;
+                base = (base + 64usize);
             }
             if (prev != 0u64) {
+                let pbase2: usize = (base - 64usize);
                 let cnt3: usize = (prev.count_ones() as usize);
-                let o3: *mut u8 = out.add((n << 2usize));
-                (o3 as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(4usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(8usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(12usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
+                let o3: *mut u8 = tail;
+                (o3 as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                (o3.add(4usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                (o3.add(8usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                (o3.add(12usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                 if (cnt3 > 4usize) {
-                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                     if (cnt3 > 8usize) {
-                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                        prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                         if (cnt3 > 12usize) {
-                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                             if (cnt3 > 16usize) {
-                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                 if (cnt3 > 20usize) {
-                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase + (_tzcnt_u64(prev) as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
+                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase2 + (_tzcnt_u64(prev) as usize)) as u32));
+                                    prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                     if (cnt3 > 24usize) {
                                         let mut i3: usize = 24usize;
                                         while (i3 < cnt3) {
-                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                            prev = (prev & prev.wrapping_sub(1u64));
+                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase2 + (prev.trailing_zeros() as usize)) as u32));
+                                            prev = { let r: u64; core::arch::asm!("blsr {r}, {x}", r = lateout(reg) r, x = in(reg) prev, options(pure, nomem, nostack)); r };
                                             i3 = (i3 + 1usize);
                                         }
                                     }
@@ -62966,7 +62970,7 @@ pub mod raw {
                         }
                     }
                 }
-                n = (n + cnt3);
+                tail = tail.add((cnt3 << 2usize));
             }
             (state as *mut u64).write_unaligned(nie);
             (state.add(8usize) as *mut u64).write_unaligned(pis);
@@ -62975,7 +62979,7 @@ pub mod raw {
             (state.add(32usize) as *mut u64).write_unaligned((uerr | ((!(_mm256_testz_si256(verr, verr) != 0)) as u64)));
             (state.add(40usize) as *mut u64).write_unaligned(((!(_mm256_testz_si256(vinc, vinc) != 0)) as u64));
             _mm256_storeu_si256(state.add(48usize) as *mut __m256i, uprev);
-            return n;
+            return (((tail as usize) - (out as usize)) >> 2usize);
         }
     }
 
@@ -105299,7 +105303,7 @@ pub mod raw {
             let mut blk: *const u8 = blocks;
             let mut base: usize = idx;
             let end: *const u8 = blocks.add((nblocks << 6usize));
-            let mut n: usize = 0usize;
+            let mut tail: *mut u8 = out;
             let ws_table: uint8x16_t = vcombine_u8(vcreate_u8(((32u8 as u64)) | ((100u8 as u64) << 8) | ((100u8 as u64) << 16) | ((100u8 as u64) << 24) | ((17u8 as u64) << 32) | ((100u8 as u64) << 40) | ((113u8 as u64) << 48) | ((2u8 as u64) << 56)), vcreate_u8(((100u8 as u64)) | ((9u8 as u64) << 8) | ((10u8 as u64) << 16) | ((112u8 as u64) << 24) | ((100u8 as u64) << 32) | ((13u8 as u64) << 40) | ((100u8 as u64) << 48) | ((100u8 as u64) << 56)));
             let op_table: uint8x16_t = vcombine_u8(vcreate_u8(((0u8 as u64)) | ((0u8 as u64) << 8) | ((0u8 as u64) << 16) | ((0u8 as u64) << 24) | ((0u8 as u64) << 32) | ((0u8 as u64) << 40) | ((0u8 as u64) << 48) | ((0u8 as u64) << 56)), vcreate_u8(((0u8 as u64)) | ((0u8 as u64) << 8) | ((58u8 as u64) << 16) | ((123u8 as u64) << 24) | ((44u8 as u64) << 32) | ((125u8 as u64) << 40) | ((0u8 as u64) << 48) | ((0u8 as u64) << 56)));
             let k_bs: uint8x16_t = vdupq_n_u8(92u8);
@@ -105320,7 +105324,7 @@ pub mod raw {
             let mut verr: uint8x16_t = vdupq_n_u8(0);
             let mut vinc: uint8x16_t = vqsubq_u8(uprev, kmax);
             let mut prev: u64 = 0u64;
-            let mut pbase: usize = idx;
+            let top: u64 = 9223372036854775808u64;
             let end2: *const u8 = blocks.add(((nblocks >> 1usize) << 7usize));
             while (blk < end2) {
                 let in_: uint8x16_t = vld1q_u8(blk);
@@ -105356,32 +105360,13 @@ pub mod raw {
                 px = (px ^ (px << 32u64));
                 let in_string: u64 = (px ^ pis);
                 pis = 0u64.wrapping_sub((in_string >> 63u64));
-                let scalar: u64 = ((op | ws) ^ 18446744073709551615u64);
-                let nqs: u64 = (scalar & (quote ^ 18446744073709551615u64));
-                let follows: u64 = ((nqs << 1u64) | psc);
+                let nonscalar: u64 = (op | ws);
+                let nqs: u64 = ((nonscalar | quote) ^ 18446744073709551615u64);
+                let follows: u64 = (nqs << 1u64).wrapping_add(psc);
                 psc = (nqs >> 63u64);
-                let bits: u64 = ((op | (scalar & (follows ^ 18446744073709551615u64))) & ((in_string ^ quote) ^ 18446744073709551615u64));
+                let bits: u64 = ((op | ((nonscalar | follows) ^ 18446744073709551615u64)) & ((in_string ^ quote) ^ 18446744073709551615u64));
                 err = (err | (ctl & in_string));
                 let mut sbits: u64 = bits;
-                if ((vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8::<7>(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_, in_1), vorrq_u8(in_2, in_3))))))))) & 0x8888888888888888u64) == 0u64) {
-                    verr = vorrq_u8(verr, vinc);
-                } else {
-                    core::hint::cold_path();
-                    let prev1: uint8x16_t = vextq_u8::<15>(uprev, in_);
-                    let sc: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev1)), vqtbl1q_u8(t1l, vandq_u8(prev1, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_)));
-                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(uprev, in_), k60), vqsubq_u8(vextq_u8::<13>(uprev, in_), k70)), k80), sc));
-                    let prev11: uint8x16_t = vextq_u8::<15>(in_, in_1);
-                    let sc1: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev11)), vqtbl1q_u8(t1l, vandq_u8(prev11, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_1)));
-                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_, in_1), k60), vqsubq_u8(vextq_u8::<13>(in_, in_1), k70)), k80), sc1));
-                    let prev12: uint8x16_t = vextq_u8::<15>(in_1, in_2);
-                    let sc2: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev12)), vqtbl1q_u8(t1l, vandq_u8(prev12, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_2)));
-                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_1, in_2), k60), vqsubq_u8(vextq_u8::<13>(in_1, in_2), k70)), k80), sc2));
-                    let prev13: uint8x16_t = vextq_u8::<15>(in_2, in_3);
-                    let sc3: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev13)), vqtbl1q_u8(t1l, vandq_u8(prev13, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_3)));
-                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_2, in_3), k60), vqsubq_u8(vextq_u8::<13>(in_2, in_3), k70)), k80), sc3));
-                    vinc = vqsubq_u8(in_3, kmax);
-                }
-                uprev = in_3;
                 let in_4: uint8x16_t = vld1q_u8(blk.add(64usize));
                 let in_5: uint8x16_t = vld1q_u8(blk.add(64usize).add(16usize));
                 let in_6: uint8x16_t = vld1q_u8(blk.add(64usize).add(32usize));
@@ -105415,13 +105400,130 @@ pub mod raw {
                 px1 = (px1 ^ (px1 << 32u64));
                 let in_string1: u64 = (px1 ^ pis);
                 pis = 0u64.wrapping_sub((in_string1 >> 63u64));
-                let scalar1: u64 = ((op1 | ws1) ^ 18446744073709551615u64);
-                let nqs1: u64 = (scalar1 & (quote1 ^ 18446744073709551615u64));
-                let follows1: u64 = ((nqs1 << 1u64) | psc);
+                let nonscalar1: u64 = (op1 | ws1);
+                let nqs1: u64 = ((nonscalar1 | quote1) ^ 18446744073709551615u64);
+                let follows1: u64 = (nqs1 << 1u64).wrapping_add(psc);
                 psc = (nqs1 >> 63u64);
-                let bits1: u64 = ((op1 | (scalar1 & (follows1 ^ 18446744073709551615u64))) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
+                let bits1: u64 = ((op1 | ((nonscalar1 | follows1) ^ 18446744073709551615u64)) & ((in_string1 ^ quote1) ^ 18446744073709551615u64));
                 err = (err | (ctl1 & in_string1));
                 let mut sbits1: u64 = bits1;
+                if ((vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8::<7>(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_, in_1), vorrq_u8(in_2, in_3))))))))) & 0x8888888888888888u64) == 0u64) {
+                    verr = vorrq_u8(verr, vinc);
+                } else {
+                    core::hint::cold_path();
+                    let prev1: uint8x16_t = vextq_u8::<15>(uprev, in_);
+                    let sc: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev1)), vqtbl1q_u8(t1l, vandq_u8(prev1, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_)));
+                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(uprev, in_), k60), vqsubq_u8(vextq_u8::<13>(uprev, in_), k70)), k80), sc));
+                    let prev11: uint8x16_t = vextq_u8::<15>(in_, in_1);
+                    let sc1: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev11)), vqtbl1q_u8(t1l, vandq_u8(prev11, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_1)));
+                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_, in_1), k60), vqsubq_u8(vextq_u8::<13>(in_, in_1), k70)), k80), sc1));
+                    let prev12: uint8x16_t = vextq_u8::<15>(in_1, in_2);
+                    let sc2: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev12)), vqtbl1q_u8(t1l, vandq_u8(prev12, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_2)));
+                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_1, in_2), k60), vqsubq_u8(vextq_u8::<13>(in_1, in_2), k70)), k80), sc2));
+                    let prev13: uint8x16_t = vextq_u8::<15>(in_2, in_3);
+                    let sc3: uint8x16_t = vandq_u8(vandq_u8(vqtbl1q_u8(t1h, vshrq_n_u8::<4>(prev13)), vqtbl1q_u8(t1l, vandq_u8(prev13, k0f1))), vqtbl1q_u8(t2h, vshrq_n_u8::<4>(in_3)));
+                    verr = vorrq_u8(verr, veorq_u8(vandq_u8(vorrq_u8(vqsubq_u8(vextq_u8::<14>(in_2, in_3), k60), vqsubq_u8(vextq_u8::<13>(in_2, in_3), k70)), k80), sc3));
+                    vinc = vqsubq_u8(in_3, kmax);
+                }
+                uprev = in_3;
+                if (prev != 0u64) {
+                    let pbase: usize = (base - 64usize);
+                    let cnt: usize = (prev.count_ones() as usize);
+                    let o: *mut u8 = tail;
+                    prev = prev.reverse_bits();
+                    let lz: usize = (prev.leading_zeros() as usize);
+                    (o as *mut u32).write_unaligned(((pbase + lz) as u32));
+                    prev = (prev & ((top >> ((lz & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz1: usize = (prev.leading_zeros() as usize);
+                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + lz1) as u32));
+                    prev = (prev & ((top >> ((lz1 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz2: usize = (prev.leading_zeros() as usize);
+                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + lz2) as u32));
+                    prev = (prev & ((top >> ((lz2 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz3: usize = (prev.leading_zeros() as usize);
+                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + lz3) as u32));
+                    prev = (prev & ((top >> ((lz3 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    if (cnt > 4usize) {
+                        let lz4: usize = (prev.leading_zeros() as usize);
+                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + lz4) as u32));
+                        prev = (prev & ((top >> ((lz4 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz5: usize = (prev.leading_zeros() as usize);
+                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + lz5) as u32));
+                        prev = (prev & ((top >> ((lz5 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz6: usize = (prev.leading_zeros() as usize);
+                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + lz6) as u32));
+                        prev = (prev & ((top >> ((lz6 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz7: usize = (prev.leading_zeros() as usize);
+                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + lz7) as u32));
+                        prev = (prev & ((top >> ((lz7 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        if (cnt > 8usize) {
+                            let lz8: usize = (prev.leading_zeros() as usize);
+                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + lz8) as u32));
+                            prev = (prev & ((top >> ((lz8 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz9: usize = (prev.leading_zeros() as usize);
+                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + lz9) as u32));
+                            prev = (prev & ((top >> ((lz9 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz10: usize = (prev.leading_zeros() as usize);
+                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + lz10) as u32));
+                            prev = (prev & ((top >> ((lz10 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz11: usize = (prev.leading_zeros() as usize);
+                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + lz11) as u32));
+                            prev = (prev & ((top >> ((lz11 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            if (cnt > 12usize) {
+                                let lz12: usize = (prev.leading_zeros() as usize);
+                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + lz12) as u32));
+                                prev = (prev & ((top >> ((lz12 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz13: usize = (prev.leading_zeros() as usize);
+                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + lz13) as u32));
+                                prev = (prev & ((top >> ((lz13 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz14: usize = (prev.leading_zeros() as usize);
+                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + lz14) as u32));
+                                prev = (prev & ((top >> ((lz14 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz15: usize = (prev.leading_zeros() as usize);
+                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + lz15) as u32));
+                                prev = (prev & ((top >> ((lz15 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                if (cnt > 16usize) {
+                                    let lz16: usize = (prev.leading_zeros() as usize);
+                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + lz16) as u32));
+                                    prev = (prev & ((top >> ((lz16 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz17: usize = (prev.leading_zeros() as usize);
+                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + lz17) as u32));
+                                    prev = (prev & ((top >> ((lz17 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz18: usize = (prev.leading_zeros() as usize);
+                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + lz18) as u32));
+                                    prev = (prev & ((top >> ((lz18 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz19: usize = (prev.leading_zeros() as usize);
+                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + lz19) as u32));
+                                    prev = (prev & ((top >> ((lz19 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    if (cnt > 20usize) {
+                                        let lz20: usize = (prev.leading_zeros() as usize);
+                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + lz20) as u32));
+                                        prev = (prev & ((top >> ((lz20 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz21: usize = (prev.leading_zeros() as usize);
+                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + lz21) as u32));
+                                        prev = (prev & ((top >> ((lz21 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz22: usize = (prev.leading_zeros() as usize);
+                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + lz22) as u32));
+                                        prev = (prev & ((top >> ((lz22 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz23: usize = (prev.leading_zeros() as usize);
+                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + lz23) as u32));
+                                        prev = (prev & ((top >> ((lz23 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        if (cnt > 24usize) {
+                                            let mut i: usize = 24usize;
+                                            while (i < cnt) {
+                                                let lz24: usize = (prev.leading_zeros() as usize);
+                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + lz24) as u32));
+                                                prev = (prev & ((top >> ((lz24 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                                i = (i + 1usize);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    tail = tail.add((cnt << 2usize));
+                }
                 if ((vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8::<7>(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_4, in_5), vorrq_u8(in_6, in_7))))))))) & 0x8888888888888888u64) == 0u64) {
                     verr = vorrq_u8(verr, vinc);
                 } else {
@@ -105441,138 +105543,93 @@ pub mod raw {
                     vinc = vqsubq_u8(in_7, kmax);
                 }
                 uprev = in_7;
-                if (prev != 0u64) {
-                    let cnt: usize = (prev.count_ones() as usize);
-                    let o: *mut u8 = out.add((n << 2usize));
-                    (o as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    if (cnt > 4usize) {
-                        (o.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        if (cnt > 8usize) {
-                            (o.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            if (cnt > 12usize) {
-                                (o.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                if (cnt > 16usize) {
-                                    (o.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    if (cnt > 20usize) {
-                                        (o.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        if (cnt > 24usize) {
-                                            let mut i: usize = 24usize;
-                                            while (i < cnt) {
-                                                (o.add((i << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
-                                                i = (i + 1usize);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    n = (n + cnt);
-                }
                 if (sbits != 0u64) {
                     let cnt1: usize = (sbits.count_ones() as usize);
-                    let o1: *mut u8 = out.add((n << 2usize));
-                    (o1 as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                    (o1.add(4usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                    (o1.add(8usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                    (o1.add(12usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                    let o1: *mut u8 = tail;
+                    sbits = sbits.reverse_bits();
+                    let lz25: usize = (sbits.leading_zeros() as usize);
+                    (o1 as *mut u32).write_unaligned(((base + lz25) as u32));
+                    sbits = (sbits & ((top >> ((lz25 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz26: usize = (sbits.leading_zeros() as usize);
+                    (o1.add(4usize) as *mut u32).write_unaligned(((base + lz26) as u32));
+                    sbits = (sbits & ((top >> ((lz26 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz27: usize = (sbits.leading_zeros() as usize);
+                    (o1.add(8usize) as *mut u32).write_unaligned(((base + lz27) as u32));
+                    sbits = (sbits & ((top >> ((lz27 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz28: usize = (sbits.leading_zeros() as usize);
+                    (o1.add(12usize) as *mut u32).write_unaligned(((base + lz28) as u32));
+                    sbits = (sbits & ((top >> ((lz28 & 63usize) as u64)) ^ 18446744073709551615u64));
                     if (cnt1 > 4usize) {
-                        (o1.add(16usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                        (o1.add(20usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                        (o1.add(24usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                        (o1.add(28usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                        let lz29: usize = (sbits.leading_zeros() as usize);
+                        (o1.add(16usize) as *mut u32).write_unaligned(((base + lz29) as u32));
+                        sbits = (sbits & ((top >> ((lz29 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz30: usize = (sbits.leading_zeros() as usize);
+                        (o1.add(20usize) as *mut u32).write_unaligned(((base + lz30) as u32));
+                        sbits = (sbits & ((top >> ((lz30 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz31: usize = (sbits.leading_zeros() as usize);
+                        (o1.add(24usize) as *mut u32).write_unaligned(((base + lz31) as u32));
+                        sbits = (sbits & ((top >> ((lz31 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz32: usize = (sbits.leading_zeros() as usize);
+                        (o1.add(28usize) as *mut u32).write_unaligned(((base + lz32) as u32));
+                        sbits = (sbits & ((top >> ((lz32 & 63usize) as u64)) ^ 18446744073709551615u64));
                         if (cnt1 > 8usize) {
-                            (o1.add(32usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
-                            (o1.add(36usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
-                            (o1.add(40usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
-                            (o1.add(44usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                            sbits = (sbits & sbits.wrapping_sub(1u64));
+                            let lz33: usize = (sbits.leading_zeros() as usize);
+                            (o1.add(32usize) as *mut u32).write_unaligned(((base + lz33) as u32));
+                            sbits = (sbits & ((top >> ((lz33 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz34: usize = (sbits.leading_zeros() as usize);
+                            (o1.add(36usize) as *mut u32).write_unaligned(((base + lz34) as u32));
+                            sbits = (sbits & ((top >> ((lz34 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz35: usize = (sbits.leading_zeros() as usize);
+                            (o1.add(40usize) as *mut u32).write_unaligned(((base + lz35) as u32));
+                            sbits = (sbits & ((top >> ((lz35 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz36: usize = (sbits.leading_zeros() as usize);
+                            (o1.add(44usize) as *mut u32).write_unaligned(((base + lz36) as u32));
+                            sbits = (sbits & ((top >> ((lz36 & 63usize) as u64)) ^ 18446744073709551615u64));
                             if (cnt1 > 12usize) {
-                                (o1.add(48usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
-                                (o1.add(52usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
-                                (o1.add(56usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
-                                (o1.add(60usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                let lz37: usize = (sbits.leading_zeros() as usize);
+                                (o1.add(48usize) as *mut u32).write_unaligned(((base + lz37) as u32));
+                                sbits = (sbits & ((top >> ((lz37 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz38: usize = (sbits.leading_zeros() as usize);
+                                (o1.add(52usize) as *mut u32).write_unaligned(((base + lz38) as u32));
+                                sbits = (sbits & ((top >> ((lz38 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz39: usize = (sbits.leading_zeros() as usize);
+                                (o1.add(56usize) as *mut u32).write_unaligned(((base + lz39) as u32));
+                                sbits = (sbits & ((top >> ((lz39 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz40: usize = (sbits.leading_zeros() as usize);
+                                (o1.add(60usize) as *mut u32).write_unaligned(((base + lz40) as u32));
+                                sbits = (sbits & ((top >> ((lz40 & 63usize) as u64)) ^ 18446744073709551615u64));
                                 if (cnt1 > 16usize) {
-                                    (o1.add(64usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                                    (o1.add(68usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                                    (o1.add(72usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
-                                    (o1.add(76usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                    sbits = (sbits & sbits.wrapping_sub(1u64));
+                                    let lz41: usize = (sbits.leading_zeros() as usize);
+                                    (o1.add(64usize) as *mut u32).write_unaligned(((base + lz41) as u32));
+                                    sbits = (sbits & ((top >> ((lz41 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz42: usize = (sbits.leading_zeros() as usize);
+                                    (o1.add(68usize) as *mut u32).write_unaligned(((base + lz42) as u32));
+                                    sbits = (sbits & ((top >> ((lz42 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz43: usize = (sbits.leading_zeros() as usize);
+                                    (o1.add(72usize) as *mut u32).write_unaligned(((base + lz43) as u32));
+                                    sbits = (sbits & ((top >> ((lz43 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz44: usize = (sbits.leading_zeros() as usize);
+                                    (o1.add(76usize) as *mut u32).write_unaligned(((base + lz44) as u32));
+                                    sbits = (sbits & ((top >> ((lz44 & 63usize) as u64)) ^ 18446744073709551615u64));
                                     if (cnt1 > 20usize) {
-                                        (o1.add(80usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                                        (o1.add(84usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                                        (o1.add(88usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
-                                        (o1.add(92usize) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                        sbits = (sbits & sbits.wrapping_sub(1u64));
+                                        let lz45: usize = (sbits.leading_zeros() as usize);
+                                        (o1.add(80usize) as *mut u32).write_unaligned(((base + lz45) as u32));
+                                        sbits = (sbits & ((top >> ((lz45 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz46: usize = (sbits.leading_zeros() as usize);
+                                        (o1.add(84usize) as *mut u32).write_unaligned(((base + lz46) as u32));
+                                        sbits = (sbits & ((top >> ((lz46 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz47: usize = (sbits.leading_zeros() as usize);
+                                        (o1.add(88usize) as *mut u32).write_unaligned(((base + lz47) as u32));
+                                        sbits = (sbits & ((top >> ((lz47 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz48: usize = (sbits.leading_zeros() as usize);
+                                        (o1.add(92usize) as *mut u32).write_unaligned(((base + lz48) as u32));
+                                        sbits = (sbits & ((top >> ((lz48 & 63usize) as u64)) ^ 18446744073709551615u64));
                                         if (cnt1 > 24usize) {
                                             let mut i1: usize = 24usize;
                                             while (i1 < cnt1) {
-                                                (o1.add((i1 << 2usize)) as *mut u32).write_unaligned(((base + (sbits.trailing_zeros() as usize)) as u32));
-                                                sbits = (sbits & sbits.wrapping_sub(1u64));
+                                                let lz49: usize = (sbits.leading_zeros() as usize);
+                                                (o1.add((i1 << 2usize)) as *mut u32).write_unaligned(((base + lz49) as u32));
+                                                sbits = (sbits & ((top >> ((lz49 & 63usize) as u64)) ^ 18446744073709551615u64));
                                                 i1 = (i1 + 1usize);
                                             }
                                         }
@@ -105581,10 +105638,9 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt1);
+                    tail = tail.add((cnt1 << 2usize));
                 }
                 prev = sbits1;
-                pbase = (base + 64usize);
                 blk = blk.add(128usize);
                 base = (base + 128usize);
             }
@@ -105622,11 +105678,11 @@ pub mod raw {
                 px2 = (px2 ^ (px2 << 32u64));
                 let in_string2: u64 = (px2 ^ pis);
                 pis = 0u64.wrapping_sub((in_string2 >> 63u64));
-                let scalar2: u64 = ((op2 | ws2) ^ 18446744073709551615u64);
-                let nqs2: u64 = (scalar2 & (quote2 ^ 18446744073709551615u64));
-                let follows2: u64 = ((nqs2 << 1u64) | psc);
+                let nonscalar2: u64 = (op2 | ws2);
+                let nqs2: u64 = ((nonscalar2 | quote2) ^ 18446744073709551615u64);
+                let follows2: u64 = (nqs2 << 1u64).wrapping_add(psc);
                 psc = (nqs2 >> 63u64);
-                let bits2: u64 = ((op2 | (scalar2 & (follows2 ^ 18446744073709551615u64))) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
+                let bits2: u64 = ((op2 | ((nonscalar2 | follows2) ^ 18446744073709551615u64)) & ((in_string2 ^ quote2) ^ 18446744073709551615u64));
                 err = (err | (ctl2 & in_string2));
                 let mut sbits2: u64 = bits2;
                 if ((vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(vreinterpretq_u16_u8(vreinterpretq_u8_s8(vshrq_n_s8::<7>(vreinterpretq_s8_u8(vorrq_u8(vorrq_u8(in_8, in_9), vorrq_u8(in_10, in_11))))))))) & 0x8888888888888888u64) == 0u64) {
@@ -105649,66 +105705,93 @@ pub mod raw {
                 }
                 uprev = in_11;
                 if (prev != 0u64) {
+                    let pbase1: usize = (base - 64usize);
                     let cnt2: usize = (prev.count_ones() as usize);
-                    let o2: *mut u8 = out.add((n << 2usize));
-                    (o2 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let o2: *mut u8 = tail;
+                    prev = prev.reverse_bits();
+                    let lz50: usize = (prev.leading_zeros() as usize);
+                    (o2 as *mut u32).write_unaligned(((pbase1 + lz50) as u32));
+                    prev = (prev & ((top >> ((lz50 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz51: usize = (prev.leading_zeros() as usize);
+                    (o2.add(4usize) as *mut u32).write_unaligned(((pbase1 + lz51) as u32));
+                    prev = (prev & ((top >> ((lz51 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz52: usize = (prev.leading_zeros() as usize);
+                    (o2.add(8usize) as *mut u32).write_unaligned(((pbase1 + lz52) as u32));
+                    prev = (prev & ((top >> ((lz52 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz53: usize = (prev.leading_zeros() as usize);
+                    (o2.add(12usize) as *mut u32).write_unaligned(((pbase1 + lz53) as u32));
+                    prev = (prev & ((top >> ((lz53 & 63usize) as u64)) ^ 18446744073709551615u64));
                     if (cnt2 > 4usize) {
-                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        let lz54: usize = (prev.leading_zeros() as usize);
+                        (o2.add(16usize) as *mut u32).write_unaligned(((pbase1 + lz54) as u32));
+                        prev = (prev & ((top >> ((lz54 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz55: usize = (prev.leading_zeros() as usize);
+                        (o2.add(20usize) as *mut u32).write_unaligned(((pbase1 + lz55) as u32));
+                        prev = (prev & ((top >> ((lz55 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz56: usize = (prev.leading_zeros() as usize);
+                        (o2.add(24usize) as *mut u32).write_unaligned(((pbase1 + lz56) as u32));
+                        prev = (prev & ((top >> ((lz56 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz57: usize = (prev.leading_zeros() as usize);
+                        (o2.add(28usize) as *mut u32).write_unaligned(((pbase1 + lz57) as u32));
+                        prev = (prev & ((top >> ((lz57 & 63usize) as u64)) ^ 18446744073709551615u64));
                         if (cnt2 > 8usize) {
-                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            let lz58: usize = (prev.leading_zeros() as usize);
+                            (o2.add(32usize) as *mut u32).write_unaligned(((pbase1 + lz58) as u32));
+                            prev = (prev & ((top >> ((lz58 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz59: usize = (prev.leading_zeros() as usize);
+                            (o2.add(36usize) as *mut u32).write_unaligned(((pbase1 + lz59) as u32));
+                            prev = (prev & ((top >> ((lz59 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz60: usize = (prev.leading_zeros() as usize);
+                            (o2.add(40usize) as *mut u32).write_unaligned(((pbase1 + lz60) as u32));
+                            prev = (prev & ((top >> ((lz60 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz61: usize = (prev.leading_zeros() as usize);
+                            (o2.add(44usize) as *mut u32).write_unaligned(((pbase1 + lz61) as u32));
+                            prev = (prev & ((top >> ((lz61 & 63usize) as u64)) ^ 18446744073709551615u64));
                             if (cnt2 > 12usize) {
-                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                let lz62: usize = (prev.leading_zeros() as usize);
+                                (o2.add(48usize) as *mut u32).write_unaligned(((pbase1 + lz62) as u32));
+                                prev = (prev & ((top >> ((lz62 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz63: usize = (prev.leading_zeros() as usize);
+                                (o2.add(52usize) as *mut u32).write_unaligned(((pbase1 + lz63) as u32));
+                                prev = (prev & ((top >> ((lz63 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz64: usize = (prev.leading_zeros() as usize);
+                                (o2.add(56usize) as *mut u32).write_unaligned(((pbase1 + lz64) as u32));
+                                prev = (prev & ((top >> ((lz64 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz65: usize = (prev.leading_zeros() as usize);
+                                (o2.add(60usize) as *mut u32).write_unaligned(((pbase1 + lz65) as u32));
+                                prev = (prev & ((top >> ((lz65 & 63usize) as u64)) ^ 18446744073709551615u64));
                                 if (cnt2 > 16usize) {
-                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    let lz66: usize = (prev.leading_zeros() as usize);
+                                    (o2.add(64usize) as *mut u32).write_unaligned(((pbase1 + lz66) as u32));
+                                    prev = (prev & ((top >> ((lz66 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz67: usize = (prev.leading_zeros() as usize);
+                                    (o2.add(68usize) as *mut u32).write_unaligned(((pbase1 + lz67) as u32));
+                                    prev = (prev & ((top >> ((lz67 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz68: usize = (prev.leading_zeros() as usize);
+                                    (o2.add(72usize) as *mut u32).write_unaligned(((pbase1 + lz68) as u32));
+                                    prev = (prev & ((top >> ((lz68 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz69: usize = (prev.leading_zeros() as usize);
+                                    (o2.add(76usize) as *mut u32).write_unaligned(((pbase1 + lz69) as u32));
+                                    prev = (prev & ((top >> ((lz69 & 63usize) as u64)) ^ 18446744073709551615u64));
                                     if (cnt2 > 20usize) {
-                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
-                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                        prev = (prev & prev.wrapping_sub(1u64));
+                                        let lz70: usize = (prev.leading_zeros() as usize);
+                                        (o2.add(80usize) as *mut u32).write_unaligned(((pbase1 + lz70) as u32));
+                                        prev = (prev & ((top >> ((lz70 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz71: usize = (prev.leading_zeros() as usize);
+                                        (o2.add(84usize) as *mut u32).write_unaligned(((pbase1 + lz71) as u32));
+                                        prev = (prev & ((top >> ((lz71 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz72: usize = (prev.leading_zeros() as usize);
+                                        (o2.add(88usize) as *mut u32).write_unaligned(((pbase1 + lz72) as u32));
+                                        prev = (prev & ((top >> ((lz72 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                        let lz73: usize = (prev.leading_zeros() as usize);
+                                        (o2.add(92usize) as *mut u32).write_unaligned(((pbase1 + lz73) as u32));
+                                        prev = (prev & ((top >> ((lz73 & 63usize) as u64)) ^ 18446744073709551615u64));
                                         if (cnt2 > 24usize) {
                                             let mut i2: usize = 24usize;
                                             while (i2 < cnt2) {
-                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                                prev = (prev & prev.wrapping_sub(1u64));
+                                                let lz74: usize = (prev.leading_zeros() as usize);
+                                                (o2.add((i2 << 2usize)) as *mut u32).write_unaligned(((pbase1 + lz74) as u32));
+                                                prev = (prev & ((top >> ((lz74 & 63usize) as u64)) ^ 18446744073709551615u64));
                                                 i2 = (i2 + 1usize);
                                             }
                                         }
@@ -105717,72 +105800,99 @@ pub mod raw {
                             }
                         }
                     }
-                    n = (n + cnt2);
+                    tail = tail.add((cnt2 << 2usize));
                 }
                 prev = sbits2;
-                pbase = base;
+                base = (base + 64usize);
             }
             if (prev != 0u64) {
+                let pbase2: usize = (base - 64usize);
                 let cnt3: usize = (prev.count_ones() as usize);
-                let o3: *mut u8 = out.add((n << 2usize));
-                (o3 as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(4usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(8usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
-                (o3.add(12usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                prev = (prev & prev.wrapping_sub(1u64));
+                let o3: *mut u8 = tail;
+                prev = prev.reverse_bits();
+                let lz75: usize = (prev.leading_zeros() as usize);
+                (o3 as *mut u32).write_unaligned(((pbase2 + lz75) as u32));
+                prev = (prev & ((top >> ((lz75 & 63usize) as u64)) ^ 18446744073709551615u64));
+                let lz76: usize = (prev.leading_zeros() as usize);
+                (o3.add(4usize) as *mut u32).write_unaligned(((pbase2 + lz76) as u32));
+                prev = (prev & ((top >> ((lz76 & 63usize) as u64)) ^ 18446744073709551615u64));
+                let lz77: usize = (prev.leading_zeros() as usize);
+                (o3.add(8usize) as *mut u32).write_unaligned(((pbase2 + lz77) as u32));
+                prev = (prev & ((top >> ((lz77 & 63usize) as u64)) ^ 18446744073709551615u64));
+                let lz78: usize = (prev.leading_zeros() as usize);
+                (o3.add(12usize) as *mut u32).write_unaligned(((pbase2 + lz78) as u32));
+                prev = (prev & ((top >> ((lz78 & 63usize) as u64)) ^ 18446744073709551615u64));
                 if (cnt3 > 4usize) {
-                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
-                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                    prev = (prev & prev.wrapping_sub(1u64));
+                    let lz79: usize = (prev.leading_zeros() as usize);
+                    (o3.add(16usize) as *mut u32).write_unaligned(((pbase2 + lz79) as u32));
+                    prev = (prev & ((top >> ((lz79 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz80: usize = (prev.leading_zeros() as usize);
+                    (o3.add(20usize) as *mut u32).write_unaligned(((pbase2 + lz80) as u32));
+                    prev = (prev & ((top >> ((lz80 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz81: usize = (prev.leading_zeros() as usize);
+                    (o3.add(24usize) as *mut u32).write_unaligned(((pbase2 + lz81) as u32));
+                    prev = (prev & ((top >> ((lz81 & 63usize) as u64)) ^ 18446744073709551615u64));
+                    let lz82: usize = (prev.leading_zeros() as usize);
+                    (o3.add(28usize) as *mut u32).write_unaligned(((pbase2 + lz82) as u32));
+                    prev = (prev & ((top >> ((lz82 & 63usize) as u64)) ^ 18446744073709551615u64));
                     if (cnt3 > 8usize) {
-                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
-                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                        prev = (prev & prev.wrapping_sub(1u64));
+                        let lz83: usize = (prev.leading_zeros() as usize);
+                        (o3.add(32usize) as *mut u32).write_unaligned(((pbase2 + lz83) as u32));
+                        prev = (prev & ((top >> ((lz83 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz84: usize = (prev.leading_zeros() as usize);
+                        (o3.add(36usize) as *mut u32).write_unaligned(((pbase2 + lz84) as u32));
+                        prev = (prev & ((top >> ((lz84 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz85: usize = (prev.leading_zeros() as usize);
+                        (o3.add(40usize) as *mut u32).write_unaligned(((pbase2 + lz85) as u32));
+                        prev = (prev & ((top >> ((lz85 & 63usize) as u64)) ^ 18446744073709551615u64));
+                        let lz86: usize = (prev.leading_zeros() as usize);
+                        (o3.add(44usize) as *mut u32).write_unaligned(((pbase2 + lz86) as u32));
+                        prev = (prev & ((top >> ((lz86 & 63usize) as u64)) ^ 18446744073709551615u64));
                         if (cnt3 > 12usize) {
-                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
-                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                            prev = (prev & prev.wrapping_sub(1u64));
+                            let lz87: usize = (prev.leading_zeros() as usize);
+                            (o3.add(48usize) as *mut u32).write_unaligned(((pbase2 + lz87) as u32));
+                            prev = (prev & ((top >> ((lz87 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz88: usize = (prev.leading_zeros() as usize);
+                            (o3.add(52usize) as *mut u32).write_unaligned(((pbase2 + lz88) as u32));
+                            prev = (prev & ((top >> ((lz88 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz89: usize = (prev.leading_zeros() as usize);
+                            (o3.add(56usize) as *mut u32).write_unaligned(((pbase2 + lz89) as u32));
+                            prev = (prev & ((top >> ((lz89 & 63usize) as u64)) ^ 18446744073709551615u64));
+                            let lz90: usize = (prev.leading_zeros() as usize);
+                            (o3.add(60usize) as *mut u32).write_unaligned(((pbase2 + lz90) as u32));
+                            prev = (prev & ((top >> ((lz90 & 63usize) as u64)) ^ 18446744073709551615u64));
                             if (cnt3 > 16usize) {
-                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
-                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                prev = (prev & prev.wrapping_sub(1u64));
+                                let lz91: usize = (prev.leading_zeros() as usize);
+                                (o3.add(64usize) as *mut u32).write_unaligned(((pbase2 + lz91) as u32));
+                                prev = (prev & ((top >> ((lz91 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz92: usize = (prev.leading_zeros() as usize);
+                                (o3.add(68usize) as *mut u32).write_unaligned(((pbase2 + lz92) as u32));
+                                prev = (prev & ((top >> ((lz92 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz93: usize = (prev.leading_zeros() as usize);
+                                (o3.add(72usize) as *mut u32).write_unaligned(((pbase2 + lz93) as u32));
+                                prev = (prev & ((top >> ((lz93 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                let lz94: usize = (prev.leading_zeros() as usize);
+                                (o3.add(76usize) as *mut u32).write_unaligned(((pbase2 + lz94) as u32));
+                                prev = (prev & ((top >> ((lz94 & 63usize) as u64)) ^ 18446744073709551615u64));
                                 if (cnt3 > 20usize) {
-                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
-                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                    prev = (prev & prev.wrapping_sub(1u64));
+                                    let lz95: usize = (prev.leading_zeros() as usize);
+                                    (o3.add(80usize) as *mut u32).write_unaligned(((pbase2 + lz95) as u32));
+                                    prev = (prev & ((top >> ((lz95 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz96: usize = (prev.leading_zeros() as usize);
+                                    (o3.add(84usize) as *mut u32).write_unaligned(((pbase2 + lz96) as u32));
+                                    prev = (prev & ((top >> ((lz96 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz97: usize = (prev.leading_zeros() as usize);
+                                    (o3.add(88usize) as *mut u32).write_unaligned(((pbase2 + lz97) as u32));
+                                    prev = (prev & ((top >> ((lz97 & 63usize) as u64)) ^ 18446744073709551615u64));
+                                    let lz98: usize = (prev.leading_zeros() as usize);
+                                    (o3.add(92usize) as *mut u32).write_unaligned(((pbase2 + lz98) as u32));
+                                    prev = (prev & ((top >> ((lz98 & 63usize) as u64)) ^ 18446744073709551615u64));
                                     if (cnt3 > 24usize) {
                                         let mut i3: usize = 24usize;
                                         while (i3 < cnt3) {
-                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase + (prev.trailing_zeros() as usize)) as u32));
-                                            prev = (prev & prev.wrapping_sub(1u64));
+                                            let lz99: usize = (prev.leading_zeros() as usize);
+                                            (o3.add((i3 << 2usize)) as *mut u32).write_unaligned(((pbase2 + lz99) as u32));
+                                            prev = (prev & ((top >> ((lz99 & 63usize) as u64)) ^ 18446744073709551615u64));
                                             i3 = (i3 + 1usize);
                                         }
                                     }
@@ -105791,7 +105901,7 @@ pub mod raw {
                         }
                     }
                 }
-                n = (n + cnt3);
+                tail = tail.add((cnt3 << 2usize));
             }
             (state as *mut u64).write_unaligned(nie);
             (state.add(8usize) as *mut u64).write_unaligned(pis);
@@ -105800,7 +105910,7 @@ pub mod raw {
             (state.add(32usize) as *mut u64).write_unaligned((uerr | ((!(vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpmaxq_u8(verr, verr))) == 0)) as u64)));
             (state.add(40usize) as *mut u64).write_unaligned(((!(vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpmaxq_u8(vinc, vinc))) == 0)) as u64));
             vst1q_u8(state.add(64usize), uprev);
-            return n;
+            return (((tail as usize) - (out as usize)) >> 2usize);
         }
     }
 

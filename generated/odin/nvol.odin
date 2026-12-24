@@ -59726,14 +59726,13 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		uerr: u64 = intrinsics.unaligned_load((^u64)(state[uint(32):]))
 		uinc: u64 = intrinsics.unaligned_load((^u64)(state[uint(40):]))
 		p1: u64 = u64(state[uint(79):][0])
 		p2: u64 = u64(state[uint(78):][0])
 		p3: u64 = u64(state[uint(77):][0])
 		prev: u64 = u64(0)
-		pbase: uint = idx
 		end2: [^]u8 = blocks[((nblocks >> uint(1)) << uint(7)):]
 		for (blk < end2) {
 			bs: u64 = u64(0)
@@ -59782,11 +59781,11 @@ when ODIN_ARCH == .amd64 {
 			px = (px ~ (px << u64(32)))
 			in_string: u64 = (px ~ pis)
 			pis = (u64(0) - (in_string >> u64(63)))
-			scalar: u64 = ((op | ws) ~ u64(18446744073709551615))
-			nqs: u64 = (scalar & (quote ~ u64(18446744073709551615)))
-			follows: u64 = ((nqs << u64(1)) | psc)
+			nonscalar: u64 = (op | ws)
+			nqs: u64 = ((nonscalar | quote) ~ u64(18446744073709551615))
+			follows: u64 = ((nqs << u64(1)) + psc)
 			psc = (nqs >> u64(63))
-			bits: u64 = ((op | (scalar & (follows ~ u64(18446744073709551615)))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
+			bits: u64 = ((op | ((nonscalar | follows) ~ u64(18446744073709551615))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
 			err = (err | (ctl & in_string))
 			sbits: u64 = bits
 			ui: uint = uint(0)
@@ -59867,11 +59866,11 @@ when ODIN_ARCH == .amd64 {
 			px1 = (px1 ~ (px1 << u64(32)))
 			in_string1: u64 = (px1 ~ pis)
 			pis = (u64(0) - (in_string1 >> u64(63)))
-			scalar1: u64 = ((op1 | ws1) ~ u64(18446744073709551615))
-			nqs1: u64 = (scalar1 & (quote1 ~ u64(18446744073709551615)))
-			follows1: u64 = ((nqs1 << u64(1)) | psc)
+			nonscalar1: u64 = (op1 | ws1)
+			nqs1: u64 = ((nonscalar1 | quote1) ~ u64(18446744073709551615))
+			follows1: u64 = ((nqs1 << u64(1)) + psc)
 			psc = (nqs1 >> u64(63))
-			bits1: u64 = ((op1 | (scalar1 & (follows1 ~ u64(18446744073709551615)))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
+			bits1: u64 = ((op1 | ((nonscalar1 | follows1) ~ u64(18446744073709551615))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
 			err = (err | (ctl1 & in_string1))
 			sbits1: u64 = bits1
 			ui1: uint = uint(0)
@@ -59907,66 +59906,67 @@ when ODIN_ARCH == .amd64 {
 			}
 			uinc = u64((((blk[uint(64):][uint(63):][0] > u8(191)) || (blk[uint(64):][uint(62):][0] > u8(223))) || (blk[uint(64):][uint(61):][0] > u8(239))))
 			if (prev != u64(0)) {
+				pbase: uint = (base - uint(64))
 				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
+				o: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				prev = (prev & (prev - 1))
 				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				prev = (prev & (prev - 1))
 				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				prev = (prev & (prev - 1))
 				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				prev = (prev & (prev - 1))
 				if (cnt > uint(4)) {
 					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					prev = (prev & (prev - 1))
 					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					prev = (prev & (prev - 1))
 					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					prev = (prev & (prev - 1))
 					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					prev = (prev & (prev - 1))
 					if (cnt > uint(8)) {
 						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						prev = (prev & (prev - 1))
 						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						prev = (prev & (prev - 1))
 						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						prev = (prev & (prev - 1))
 						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						prev = (prev & (prev - 1))
 						if (cnt > uint(12)) {
 							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							prev = (prev & (prev - 1))
 							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							prev = (prev & (prev - 1))
 							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							prev = (prev & (prev - 1))
 							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							prev = (prev & (prev - 1))
 							if (cnt > uint(16)) {
 								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								prev = (prev & (prev - 1))
 								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								prev = (prev & (prev - 1))
 								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								prev = (prev & (prev - 1))
 								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								prev = (prev & (prev - 1))
 								if (cnt > uint(20)) {
 									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									prev = (prev & (prev - 1))
 									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									prev = (prev & (prev - 1))
 									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									prev = (prev & (prev - 1))
 									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									prev = (prev & (prev - 1))
 									if (cnt > uint(24)) {
 										i2: uint = uint(24)
 										for (i2 < cnt) {
 											intrinsics.unaligned_store((^u32)(o[(i2 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											prev = (prev & (prev - 1))
 											i2 = (i2 + uint(1))
 										}
 									}
@@ -59975,69 +59975,69 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt)
+				tail = tail[(cnt << uint(2)):]
 			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				if (cnt1 > uint(4)) {
 					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					if (cnt1 > uint(8)) {
 						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						if (cnt1 > uint(12)) {
 							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							if (cnt1 > uint(16)) {
 								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								if (cnt1 > uint(20)) {
 									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									if (cnt1 > uint(24)) {
 										i3: uint = uint(24)
 										for (i3 < cnt1) {
 											intrinsics.unaligned_store((^u32)(o1[(i3 << uint(2)):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-											sbits = (sbits & (sbits - u64(1)))
+											sbits = (sbits & (sbits - 1))
 											i3 = (i3 + uint(1))
 										}
 									}
@@ -60046,10 +60046,9 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
-			pbase = (base + uint(64))
 			blk = blk[uint(128):]
 			base = (base + uint(128))
 		}
@@ -60100,11 +60099,11 @@ when ODIN_ARCH == .amd64 {
 			px2 = (px2 ~ (px2 << u64(32)))
 			in_string2: u64 = (px2 ~ pis)
 			pis = (u64(0) - (in_string2 >> u64(63)))
-			scalar2: u64 = ((op2 | ws2) ~ u64(18446744073709551615))
-			nqs2: u64 = (scalar2 & (quote2 ~ u64(18446744073709551615)))
-			follows2: u64 = ((nqs2 << u64(1)) | psc)
+			nonscalar2: u64 = (op2 | ws2)
+			nqs2: u64 = ((nonscalar2 | quote2) ~ u64(18446744073709551615))
+			follows2: u64 = ((nqs2 << u64(1)) + psc)
 			psc = (nqs2 >> u64(63))
-			bits2: u64 = ((op2 | (scalar2 & (follows2 ~ u64(18446744073709551615)))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
+			bits2: u64 = ((op2 | ((nonscalar2 | follows2) ~ u64(18446744073709551615))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
 			err = (err | (ctl2 & in_string2))
 			sbits2: u64 = bits2
 			ui2: uint = uint(0)
@@ -60140,66 +60139,67 @@ when ODIN_ARCH == .amd64 {
 			}
 			uinc = u64((((blk[uint(63):][0] > u8(191)) || (blk[uint(62):][0] > u8(223))) || (blk[uint(61):][0] > u8(239))))
 			if (prev != u64(0)) {
+				pbase1: uint = (base - uint(64))
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				o2: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o2), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt2 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt2 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt2 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt2 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt2 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
 									if (cnt2 > uint(24)) {
 										i5: uint = uint(24)
 										for (i5 < cnt2) {
-											intrinsics.unaligned_store((^u32)(o2[(i5 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											intrinsics.unaligned_store((^u32)(o2[(i5 << uint(2)):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
 											i5 = (i5 + uint(1))
 										}
 									}
@@ -60208,72 +60208,73 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
-			pbase = base
+			base = (base + uint(64))
 		}
 		if (prev != u64(0)) {
+			pbase2: uint = (base - uint(64))
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
-			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
+			o3: [^]u8 = tail
+			intrinsics.unaligned_store((^u32)(o3), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
 			if (cnt3 > uint(4)) {
-				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt3 > uint(8)) {
-					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt3 > uint(12)) {
-						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt3 > uint(16)) {
-							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt3 > uint(20)) {
-								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt3 > uint(24)) {
 									i6: uint = uint(24)
 									for (i6 < cnt3) {
-										intrinsics.unaligned_store((^u32)(o3[(i6 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-										prev = (prev & (prev - u64(1)))
+										intrinsics.unaligned_store((^u32)(o3[(i6 << uint(2)):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+										prev = (prev & (prev - 1))
 										i6 = (i6 + uint(1))
 									}
 								}
@@ -60282,7 +60283,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -60293,7 +60294,7 @@ when ODIN_ARCH == .amd64 {
 		state[uint(79):][0] = u8(u8(p1))
 		state[uint(78):][0] = u8(u8(p2))
 		state[uint(77):][0] = u8(u8(p3))
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, ssse3 masks
@@ -60306,7 +60307,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -60326,7 +60327,6 @@ when ODIN_ARCH == .amd64 {
 		verr: V16 = V16(0)
 		vinc: V16 = intrinsics.simd_saturating_sub(uprev, kmax)
 		prev: u64 = u64(0)
-		pbase: uint = idx
 		end2: [^]u8 = blocks[((nblocks >> uint(1)) << uint(7)):]
 		for (blk < end2) {
 			in_: V16 = intrinsics.unaligned_load((^V16)(blk))
@@ -60357,31 +60357,13 @@ when ODIN_ARCH == .amd64 {
 			px = (px ~ (px << u64(32)))
 			in_string: u64 = (px ~ pis)
 			pis = (u64(0) - (in_string >> u64(63)))
-			scalar: u64 = ((op | ws) ~ u64(18446744073709551615))
-			nqs: u64 = (scalar & (quote ~ u64(18446744073709551615)))
-			follows: u64 = ((nqs << u64(1)) | psc)
+			nonscalar: u64 = (op | ws)
+			nqs: u64 = ((nonscalar | quote) ~ u64(18446744073709551615))
+			follows: u64 = ((nqs << u64(1)) + psc)
 			psc = (nqs >> u64(63))
-			bits: u64 = ((op | (scalar & (follows ~ u64(18446744073709551615)))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
+			bits: u64 = ((op | ((nonscalar | follows) ~ u64(18446744073709551615))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
 			err = (err | (ctl & in_string))
 			sbits: u64 = bits
-			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)))) == u32(0)), true) {
-				verr = intrinsics.simd_bit_or(verr, vinc)
-			} else {
-				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
-				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_1, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
-				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev12, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_2, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
-				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev13, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_3, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
-				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
-			}
-			uprev = in_3
 			in_4: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):]))
 			in_5: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(16):]))
 			in_6: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(32):]))
@@ -60410,13 +60392,103 @@ when ODIN_ARCH == .amd64 {
 			px1 = (px1 ~ (px1 << u64(32)))
 			in_string1: u64 = (px1 ~ pis)
 			pis = (u64(0) - (in_string1 >> u64(63)))
-			scalar1: u64 = ((op1 | ws1) ~ u64(18446744073709551615))
-			nqs1: u64 = (scalar1 & (quote1 ~ u64(18446744073709551615)))
-			follows1: u64 = ((nqs1 << u64(1)) | psc)
+			nonscalar1: u64 = (op1 | ws1)
+			nqs1: u64 = ((nonscalar1 | quote1) ~ u64(18446744073709551615))
+			follows1: u64 = ((nqs1 << u64(1)) + psc)
 			psc = (nqs1 >> u64(63))
-			bits1: u64 = ((op1 | (scalar1 & (follows1 ~ u64(18446744073709551615)))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
+			bits1: u64 = ((op1 | ((nonscalar1 | follows1) ~ u64(18446744073709551615))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
 			err = (err | (ctl1 & in_string1))
 			sbits1: u64 = bits1
+			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)))) == u32(0)), true) {
+				verr = intrinsics.simd_bit_or(verr, vinc)
+			} else {
+				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
+				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_1, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
+				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev12, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_2, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
+				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev13, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_3, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
+				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
+			}
+			uprev = in_3
+			if (prev != u64(0)) {
+				pbase: uint = (base - uint(64))
+				cnt: uint = uint(intrinsics.count_ones(prev))
+				o: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				if (cnt > uint(4)) {
+					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					if (cnt > uint(8)) {
+						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						if (cnt > uint(12)) {
+							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							if (cnt > uint(16)) {
+								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								if (cnt > uint(20)) {
+									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									if (cnt > uint(24)) {
+										i: uint = uint(24)
+										for (i < cnt) {
+											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
+											i = (i + uint(1))
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				tail = tail[(cnt << uint(2)):]
+			}
 			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_4, in_5), intrinsics.simd_bit_or(in_6, in_7)))) == u32(0)), true) {
 				verr = intrinsics.simd_bit_or(verr, vinc)
 			} else {
@@ -60435,138 +60507,67 @@ when ODIN_ARCH == .amd64 {
 				vinc = intrinsics.simd_saturating_sub(in_7, kmax)
 			}
 			uprev = in_7
-			if (prev != u64(0)) {
-				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				if (cnt > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					if (cnt > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						if (cnt > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							if (cnt > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								if (cnt > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									if (cnt > uint(24)) {
-										i: uint = uint(24)
-										for (i < cnt) {
-											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
-											i = (i + uint(1))
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				n = (n + cnt)
-			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				if (cnt1 > uint(4)) {
 					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					if (cnt1 > uint(8)) {
 						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						if (cnt1 > uint(12)) {
 							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							if (cnt1 > uint(16)) {
 								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								if (cnt1 > uint(20)) {
 									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									if (cnt1 > uint(24)) {
 										i1: uint = uint(24)
 										for (i1 < cnt1) {
 											intrinsics.unaligned_store((^u32)(o1[(i1 << uint(2)):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-											sbits = (sbits & (sbits - u64(1)))
+											sbits = (sbits & (sbits - 1))
 											i1 = (i1 + uint(1))
 										}
 									}
@@ -60575,10 +60576,9 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
-			pbase = (base + uint(64))
 			blk = blk[uint(128):]
 			base = (base + uint(128))
 		}
@@ -60611,11 +60611,11 @@ when ODIN_ARCH == .amd64 {
 			px2 = (px2 ~ (px2 << u64(32)))
 			in_string2: u64 = (px2 ~ pis)
 			pis = (u64(0) - (in_string2 >> u64(63)))
-			scalar2: u64 = ((op2 | ws2) ~ u64(18446744073709551615))
-			nqs2: u64 = (scalar2 & (quote2 ~ u64(18446744073709551615)))
-			follows2: u64 = ((nqs2 << u64(1)) | psc)
+			nonscalar2: u64 = (op2 | ws2)
+			nqs2: u64 = ((nonscalar2 | quote2) ~ u64(18446744073709551615))
+			follows2: u64 = ((nqs2 << u64(1)) + psc)
 			psc = (nqs2 >> u64(63))
-			bits2: u64 = ((op2 | (scalar2 & (follows2 ~ u64(18446744073709551615)))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
+			bits2: u64 = ((op2 | ((nonscalar2 | follows2) ~ u64(18446744073709551615))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
 			err = (err | (ctl2 & in_string2))
 			sbits2: u64 = bits2
 			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_8, in_9), intrinsics.simd_bit_or(in_10, in_11)))) == u32(0)), true) {
@@ -60637,66 +60637,67 @@ when ODIN_ARCH == .amd64 {
 			}
 			uprev = in_11
 			if (prev != u64(0)) {
+				pbase1: uint = (base - uint(64))
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				o2: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o2), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt2 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt2 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt2 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt2 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt2 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
 									if (cnt2 > uint(24)) {
 										i2: uint = uint(24)
 										for (i2 < cnt2) {
-											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
 											i2 = (i2 + uint(1))
 										}
 									}
@@ -60705,72 +60706,73 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
-			pbase = base
+			base = (base + uint(64))
 		}
 		if (prev != u64(0)) {
+			pbase2: uint = (base - uint(64))
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
-			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
+			o3: [^]u8 = tail
+			intrinsics.unaligned_store((^u32)(o3), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
 			if (cnt3 > uint(4)) {
-				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt3 > uint(8)) {
-					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt3 > uint(12)) {
-						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt3 > uint(16)) {
-							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt3 > uint(20)) {
-								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt3 > uint(24)) {
 									i3: uint = uint(24)
 									for (i3 < cnt3) {
-										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-										prev = (prev & (prev - u64(1)))
+										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+										prev = (prev & (prev - 1))
 										i3 = (i3 + uint(1))
 									}
 								}
@@ -60779,7 +60781,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -60788,7 +60790,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, sse42 masks
@@ -60801,7 +60803,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -60821,7 +60823,6 @@ when ODIN_ARCH == .amd64 {
 		verr: V16 = V16(0)
 		vinc: V16 = intrinsics.simd_saturating_sub(uprev, kmax)
 		prev: u64 = u64(0)
-		pbase: uint = idx
 		end2: [^]u8 = blocks[((nblocks >> uint(1)) << uint(7)):]
 		for (blk < end2) {
 			in_: V16 = intrinsics.unaligned_load((^V16)(blk))
@@ -60845,31 +60846,13 @@ when ODIN_ARCH == .amd64 {
 			quote: u64 = (qt & (escaped ~ u64(18446744073709551615)))
 			in_string: u64 = (intrinsics.simd_extract(nvol_pclmulqdq(U64x2{quote, 0}, U64x2(~u64(0)), 0), 0) ~ pis)
 			pis = (u64(0) - (in_string >> u64(63)))
-			scalar: u64 = ((op | ws) ~ u64(18446744073709551615))
-			nqs: u64 = (scalar & (quote ~ u64(18446744073709551615)))
-			follows: u64 = ((nqs << u64(1)) | psc)
+			nonscalar: u64 = (op | ws)
+			nqs: u64 = ((nonscalar | quote) ~ u64(18446744073709551615))
+			follows: u64 = ((nqs << u64(1)) + psc)
 			psc = (nqs >> u64(63))
-			bits: u64 = ((op | (scalar & (follows ~ u64(18446744073709551615)))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
+			bits: u64 = ((op | ((nonscalar | follows) ~ u64(18446744073709551615))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
 			err = (err | (ctl & in_string))
 			sbits: u64 = bits
-			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)))) == u32(0)), true) {
-				verr = intrinsics.simd_bit_or(verr, vinc)
-			} else {
-				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
-				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_1, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
-				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev12, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_2, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
-				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev13, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_3, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
-				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
-			}
-			uprev = in_3
 			in_4: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):]))
 			in_5: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(16):]))
 			in_6: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(32):]))
@@ -60891,13 +60874,103 @@ when ODIN_ARCH == .amd64 {
 			quote1: u64 = (qt1 & (escaped1 ~ u64(18446744073709551615)))
 			in_string1: u64 = (intrinsics.simd_extract(nvol_pclmulqdq(U64x2{quote1, 0}, U64x2(~u64(0)), 0), 0) ~ pis)
 			pis = (u64(0) - (in_string1 >> u64(63)))
-			scalar1: u64 = ((op1 | ws1) ~ u64(18446744073709551615))
-			nqs1: u64 = (scalar1 & (quote1 ~ u64(18446744073709551615)))
-			follows1: u64 = ((nqs1 << u64(1)) | psc)
+			nonscalar1: u64 = (op1 | ws1)
+			nqs1: u64 = ((nonscalar1 | quote1) ~ u64(18446744073709551615))
+			follows1: u64 = ((nqs1 << u64(1)) + psc)
 			psc = (nqs1 >> u64(63))
-			bits1: u64 = ((op1 | (scalar1 & (follows1 ~ u64(18446744073709551615)))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
+			bits1: u64 = ((op1 | ((nonscalar1 | follows1) ~ u64(18446744073709551615))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
 			err = (err | (ctl1 & in_string1))
 			sbits1: u64 = bits1
+			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)))) == u32(0)), true) {
+				verr = intrinsics.simd_bit_or(verr, vinc)
+			} else {
+				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
+				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_1, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
+				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev12, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_2, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
+				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb128(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_pshufb128(t1l, intrinsics.simd_bit_and(prev13, k0f))), nvol_pshufb128(t2h, intrinsics.simd_shr(in_3, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
+				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
+			}
+			uprev = in_3
+			if (prev != u64(0)) {
+				pbase: uint = (base - uint(64))
+				cnt: uint = uint(intrinsics.count_ones(prev))
+				o: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				if (cnt > uint(4)) {
+					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					if (cnt > uint(8)) {
+						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						if (cnt > uint(12)) {
+							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							if (cnt > uint(16)) {
+								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								if (cnt > uint(20)) {
+									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									if (cnt > uint(24)) {
+										i: uint = uint(24)
+										for (i < cnt) {
+											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
+											i = (i + uint(1))
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				tail = tail[(cnt << uint(2)):]
+			}
 			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_4, in_5), intrinsics.simd_bit_or(in_6, in_7)))) == u32(0)), true) {
 				verr = intrinsics.simd_bit_or(verr, vinc)
 			} else {
@@ -60916,138 +60989,67 @@ when ODIN_ARCH == .amd64 {
 				vinc = intrinsics.simd_saturating_sub(in_7, kmax)
 			}
 			uprev = in_7
-			if (prev != u64(0)) {
-				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				if (cnt > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					if (cnt > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						if (cnt > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							if (cnt > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								if (cnt > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									if (cnt > uint(24)) {
-										i: uint = uint(24)
-										for (i < cnt) {
-											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
-											i = (i + uint(1))
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				n = (n + cnt)
-			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				if (cnt1 > uint(4)) {
 					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					if (cnt1 > uint(8)) {
 						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						if (cnt1 > uint(12)) {
 							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							if (cnt1 > uint(16)) {
 								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								if (cnt1 > uint(20)) {
 									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									if (cnt1 > uint(24)) {
 										i1: uint = uint(24)
 										for (i1 < cnt1) {
 											intrinsics.unaligned_store((^u32)(o1[(i1 << uint(2)):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-											sbits = (sbits & (sbits - u64(1)))
+											sbits = (sbits & (sbits - 1))
 											i1 = (i1 + uint(1))
 										}
 									}
@@ -61056,10 +61058,9 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
-			pbase = (base + uint(64))
 			blk = blk[uint(128):]
 			base = (base + uint(128))
 		}
@@ -61085,11 +61086,11 @@ when ODIN_ARCH == .amd64 {
 			quote2: u64 = (qt2 & (escaped2 ~ u64(18446744073709551615)))
 			in_string2: u64 = (intrinsics.simd_extract(nvol_pclmulqdq(U64x2{quote2, 0}, U64x2(~u64(0)), 0), 0) ~ pis)
 			pis = (u64(0) - (in_string2 >> u64(63)))
-			scalar2: u64 = ((op2 | ws2) ~ u64(18446744073709551615))
-			nqs2: u64 = (scalar2 & (quote2 ~ u64(18446744073709551615)))
-			follows2: u64 = ((nqs2 << u64(1)) | psc)
+			nonscalar2: u64 = (op2 | ws2)
+			nqs2: u64 = ((nonscalar2 | quote2) ~ u64(18446744073709551615))
+			follows2: u64 = ((nqs2 << u64(1)) + psc)
 			psc = (nqs2 >> u64(63))
-			bits2: u64 = ((op2 | (scalar2 & (follows2 ~ u64(18446744073709551615)))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
+			bits2: u64 = ((op2 | ((nonscalar2 | follows2) ~ u64(18446744073709551615))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
 			err = (err | (ctl2 & in_string2))
 			sbits2: u64 = bits2
 			if intrinsics.expect((u32(nvol_pmovmskb128(intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_8, in_9), intrinsics.simd_bit_or(in_10, in_11)))) == u32(0)), true) {
@@ -61111,66 +61112,67 @@ when ODIN_ARCH == .amd64 {
 			}
 			uprev = in_11
 			if (prev != u64(0)) {
+				pbase1: uint = (base - uint(64))
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				o2: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o2), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt2 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt2 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt2 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt2 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt2 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
 									if (cnt2 > uint(24)) {
 										i2: uint = uint(24)
 										for (i2 < cnt2) {
-											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
 											i2 = (i2 + uint(1))
 										}
 									}
@@ -61179,72 +61181,73 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
-			pbase = base
+			base = (base + uint(64))
 		}
 		if (prev != u64(0)) {
+			pbase2: uint = (base - uint(64))
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
-			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
+			o3: [^]u8 = tail
+			intrinsics.unaligned_store((^u32)(o3), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
 			if (cnt3 > uint(4)) {
-				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt3 > uint(8)) {
-					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt3 > uint(12)) {
-						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt3 > uint(16)) {
-							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt3 > uint(20)) {
-								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt3 > uint(24)) {
 									i3: uint = uint(24)
 									for (i3 < cnt3) {
-										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-										prev = (prev & (prev - u64(1)))
+										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+										prev = (prev & (prev - 1))
 										i3 = (i3 + uint(1))
 									}
 								}
@@ -61253,7 +61256,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -61262,7 +61265,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// stage 1, avx2 masks
@@ -61275,7 +61278,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V32 = V32{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100), u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V32 = V32{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V32 = V32(u8(92))
@@ -61295,7 +61298,6 @@ when ODIN_ARCH == .amd64 {
 		verr: V32 = V32(0)
 		vinc: V32 = intrinsics.simd_saturating_sub(uprev, kmax)
 		prev: u64 = u64(0)
-		pbase: uint = idx
 		end2: [^]u8 = blocks[((nblocks >> uint(1)) << uint(7)):]
 		for (blk < end2) {
 			in_: V32 = intrinsics.unaligned_load((^V32)(blk))
@@ -61319,23 +61321,11 @@ when ODIN_ARCH == .amd64 {
 			pis = (u64(0) - (in_string >> u64(63)))
 			scalar: u64 = ((op | ws) ~ u64(18446744073709551615))
 			nqs: u64 = (scalar & (quote ~ u64(18446744073709551615)))
-			follows: u64 = ((nqs << u64(1)) | psc)
+			follows: u64 = ((nqs << u64(1)) + psc)
 			psc = (nqs >> u64(63))
 			bits: u64 = ((op | (scalar & (follows ~ u64(18446744073709551615)))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
 			err = (err | (ctl & in_string))
 			sbits: u64 = bits
-			if intrinsics.expect((u32(nvol_pmovmskb256(intrinsics.simd_bit_or(in_, in_1))) == u32(0)), true) {
-				verr = intrinsics.simd_bit_or(verr, vinc)
-			} else {
-				prev1: V32 = intrinsics.simd_shuffle(uprev, in_, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62)
-				sc: V32 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb256(t1h, intrinsics.simd_shr(prev1, V32(4))), nvol_pshufb256(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb256(t2h, intrinsics.simd_shr(in_, V32(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60), k70)), k80), sc))
-				prev11: V32 = intrinsics.simd_shuffle(in_, in_1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62)
-				sc1: V32 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb256(t1h, intrinsics.simd_shr(prev11, V32(4))), nvol_pshufb256(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb256(t2h, intrinsics.simd_shr(in_1, V32(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60), k70)), k80), sc1))
-				vinc = intrinsics.simd_saturating_sub(in_1, kmax)
-			}
-			uprev = in_1
 			in_2: V32 = intrinsics.unaligned_load((^V32)(blk[uint(64):]))
 			in_3: V32 = intrinsics.unaligned_load((^V32)(blk[uint(64):][uint(32):]))
 			bs1: u64 = (u64(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(in_2, k_bs)))) | u64(u32(nvol_pmovmskb256(intrinsics.simd_lanes_eq(in_3, k_bs)))) << 32)
@@ -61357,11 +61347,95 @@ when ODIN_ARCH == .amd64 {
 			pis = (u64(0) - (in_string1 >> u64(63)))
 			scalar1: u64 = ((op1 | ws1) ~ u64(18446744073709551615))
 			nqs1: u64 = (scalar1 & (quote1 ~ u64(18446744073709551615)))
-			follows1: u64 = ((nqs1 << u64(1)) | psc)
+			follows1: u64 = ((nqs1 << u64(1)) + psc)
 			psc = (nqs1 >> u64(63))
 			bits1: u64 = ((op1 | (scalar1 & (follows1 ~ u64(18446744073709551615)))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
 			err = (err | (ctl1 & in_string1))
 			sbits1: u64 = bits1
+			if intrinsics.expect((u32(nvol_pmovmskb256(intrinsics.simd_bit_or(in_, in_1))) == u32(0)), true) {
+				verr = intrinsics.simd_bit_or(verr, vinc)
+			} else {
+				prev1: V32 = intrinsics.simd_shuffle(uprev, in_, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62)
+				sc: V32 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb256(t1h, intrinsics.simd_shr(prev1, V32(4))), nvol_pshufb256(t1l, intrinsics.simd_bit_and(prev1, k0f))), nvol_pshufb256(t2h, intrinsics.simd_shr(in_, V32(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60), k70)), k80), sc))
+				prev11: V32 = intrinsics.simd_shuffle(in_, in_1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62)
+				sc1: V32 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_pshufb256(t1h, intrinsics.simd_shr(prev11, V32(4))), nvol_pshufb256(t1l, intrinsics.simd_bit_and(prev11, k0f))), nvol_pshufb256(t2h, intrinsics.simd_shr(in_1, V32(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60), k70)), k80), sc1))
+				vinc = intrinsics.simd_saturating_sub(in_1, kmax)
+			}
+			uprev = in_1
+			if (prev != u64(0)) {
+				pbase: uint = (base - uint(64))
+				cnt: uint = uint(intrinsics.count_ones(prev))
+				o: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				if (cnt > uint(4)) {
+					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					if (cnt > uint(8)) {
+						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						if (cnt > uint(12)) {
+							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							if (cnt > uint(16)) {
+								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								if (cnt > uint(20)) {
+									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									if (cnt > uint(24)) {
+										i: uint = uint(24)
+										for (i < cnt) {
+											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
+											i = (i + uint(1))
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				tail = tail[(cnt << uint(2)):]
+			}
 			if intrinsics.expect((u32(nvol_pmovmskb256(intrinsics.simd_bit_or(in_2, in_3))) == u32(0)), true) {
 				verr = intrinsics.simd_bit_or(verr, vinc)
 			} else {
@@ -61374,138 +61448,67 @@ when ODIN_ARCH == .amd64 {
 				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
 			}
 			uprev = in_3
-			if (prev != u64(0)) {
-				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				if (cnt > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					if (cnt > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						if (cnt > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							if (cnt > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								if (cnt > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									if (cnt > uint(24)) {
-										i: uint = uint(24)
-										for (i < cnt) {
-											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
-											i = (i + uint(1))
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				n = (n + cnt)
-			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
+				o1: [^]u8 = tail
 				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				sbits = (sbits & (sbits - 1))
 				if (cnt1 > uint(4)) {
 					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					sbits = (sbits & (sbits - 1))
 					if (cnt1 > uint(8)) {
 						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						sbits = (sbits & (sbits - 1))
 						if (cnt1 > uint(12)) {
 							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							sbits = (sbits & (sbits - 1))
 							if (cnt1 > uint(16)) {
 								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								sbits = (sbits & (sbits - 1))
 								if (cnt1 > uint(20)) {
 									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									sbits = (sbits & (sbits - 1))
 									if (cnt1 > uint(24)) {
 										i1: uint = uint(24)
 										for (i1 < cnt1) {
 											intrinsics.unaligned_store((^u32)(o1[(i1 << uint(2)):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-											sbits = (sbits & (sbits - u64(1)))
+											sbits = (sbits & (sbits - 1))
 											i1 = (i1 + uint(1))
 										}
 									}
@@ -61514,10 +61517,9 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
-			pbase = (base + uint(64))
 			blk = blk[uint(128):]
 			base = (base + uint(128))
 		}
@@ -61543,7 +61545,7 @@ when ODIN_ARCH == .amd64 {
 			pis = (u64(0) - (in_string2 >> u64(63)))
 			scalar2: u64 = ((op2 | ws2) ~ u64(18446744073709551615))
 			nqs2: u64 = (scalar2 & (quote2 ~ u64(18446744073709551615)))
-			follows2: u64 = ((nqs2 << u64(1)) | psc)
+			follows2: u64 = ((nqs2 << u64(1)) + psc)
 			psc = (nqs2 >> u64(63))
 			bits2: u64 = ((op2 | (scalar2 & (follows2 ~ u64(18446744073709551615)))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
 			err = (err | (ctl2 & in_string2))
@@ -61561,66 +61563,67 @@ when ODIN_ARCH == .amd64 {
 			}
 			uprev = in_5
 			if (prev != u64(0)) {
+				pbase1: uint = (base - uint(64))
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				o2: [^]u8 = tail
+				intrinsics.unaligned_store((^u32)(o2), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt2 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt2 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt2 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt2 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt2 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
+									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+									prev = (prev & (prev - 1))
 									if (cnt2 > uint(24)) {
 										i2: uint = uint(24)
 										for (i2 < cnt2) {
-											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase1 + uint(intrinsics.count_trailing_zeros(prev)))))
+											prev = (prev & (prev - 1))
 											i2 = (i2 + uint(1))
 										}
 									}
@@ -61629,72 +61632,73 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
-			pbase = base
+			base = (base + uint(64))
 		}
 		if (prev != u64(0)) {
+			pbase2: uint = (base - uint(64))
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
-			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
+			o3: [^]u8 = tail
+			intrinsics.unaligned_store((^u32)(o3), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
+			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+			prev = (prev & (prev - 1))
 			if (cnt3 > uint(4)) {
-				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
+				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+				prev = (prev & (prev - 1))
 				if (cnt3 > uint(8)) {
-					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
+					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+					prev = (prev & (prev - 1))
 					if (cnt3 > uint(12)) {
-						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
+						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+						prev = (prev & (prev - 1))
 						if (cnt3 > uint(16)) {
-							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
+							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+							prev = (prev & (prev - 1))
 							if (cnt3 > uint(20)) {
-								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
+								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+								prev = (prev & (prev - 1))
 								if (cnt3 > uint(24)) {
 									i3: uint = uint(24)
 									for (i3 < cnt3) {
-										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-										prev = (prev & (prev - u64(1)))
+										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase2 + uint(intrinsics.count_trailing_zeros(prev)))))
+										prev = (prev & (prev - 1))
 										i3 = (i3 + uint(1))
 									}
 								}
@@ -61703,7 +61707,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -61712,7 +61716,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V32)(state[uint(48):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string.
@@ -103373,7 +103377,7 @@ when ODIN_ARCH == .amd64 {
 		blk: [^]u8 = blocks
 		base: uint = idx
 		end: [^]u8 = blocks[(nblocks << uint(6)):]
-		n: uint = uint(0)
+		tail: [^]u8 = out
 		ws_table: V16 = V16{u8(32), u8(100), u8(100), u8(100), u8(17), u8(100), u8(113), u8(2), u8(100), u8(9), u8(10), u8(112), u8(100), u8(13), u8(100), u8(100)}
 		op_table: V16 = V16{u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(58), u8(123), u8(44), u8(125), u8(0), u8(0)}
 		k_bs: V16 = V16(u8(92))
@@ -103394,7 +103398,7 @@ when ODIN_ARCH == .amd64 {
 		verr: V16 = V16(0)
 		vinc: V16 = intrinsics.simd_saturating_sub(uprev, kmax)
 		prev: u64 = u64(0)
-		pbase: uint = idx
+		top: u64 = u64(9223372036854775808)
 		end2: [^]u8 = blocks[((nblocks >> uint(1)) << uint(7)):]
 		for (blk < end2) {
 			in_: V16 = intrinsics.unaligned_load((^V16)(blk))
@@ -103429,31 +103433,13 @@ when ODIN_ARCH == .amd64 {
 			px = (px ~ (px << u64(32)))
 			in_string: u64 = (px ~ pis)
 			pis = (u64(0) - (in_string >> u64(63)))
-			scalar: u64 = ((op | ws) ~ u64(18446744073709551615))
-			nqs: u64 = (scalar & (quote ~ u64(18446744073709551615)))
-			follows: u64 = ((nqs << u64(1)) | psc)
+			nonscalar: u64 = (op | ws)
+			nqs: u64 = ((nonscalar | quote) ~ u64(18446744073709551615))
+			follows: u64 = ((nqs << u64(1)) + psc)
 			psc = (nqs >> u64(63))
-			bits: u64 = ((op | (scalar & (follows ~ u64(18446744073709551615)))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
+			bits: u64 = ((op | ((nonscalar | follows) ~ u64(18446744073709551615))) & ((in_string ~ quote) ~ u64(18446744073709551615)))
 			err = (err | (ctl & in_string))
 			sbits: u64 = bits
-			if intrinsics.expect(((transmute(u64)cast(U8x8)intrinsics.simd_shr(transmute(U16x8)transmute(V16)intrinsics.simd_shr(transmute(I8x16)intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)), V16(7)), (U16x8)(4)) & 0x8888888888888888) == u64(0)), true) {
-				verr = intrinsics.simd_bit_or(verr, vinc)
-			} else {
-				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev1, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
-				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev11, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_1, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
-				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev12, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_2, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
-				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
-				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev13, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_3, V16(4))))
-				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
-				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
-			}
-			uprev = in_3
 			in_4: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):]))
 			in_5: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(16):]))
 			in_6: V16 = intrinsics.unaligned_load((^V16)(blk[uint(64):][uint(32):]))
@@ -103486,13 +103472,129 @@ when ODIN_ARCH == .amd64 {
 			px1 = (px1 ~ (px1 << u64(32)))
 			in_string1: u64 = (px1 ~ pis)
 			pis = (u64(0) - (in_string1 >> u64(63)))
-			scalar1: u64 = ((op1 | ws1) ~ u64(18446744073709551615))
-			nqs1: u64 = (scalar1 & (quote1 ~ u64(18446744073709551615)))
-			follows1: u64 = ((nqs1 << u64(1)) | psc)
+			nonscalar1: u64 = (op1 | ws1)
+			nqs1: u64 = ((nonscalar1 | quote1) ~ u64(18446744073709551615))
+			follows1: u64 = ((nqs1 << u64(1)) + psc)
 			psc = (nqs1 >> u64(63))
-			bits1: u64 = ((op1 | (scalar1 & (follows1 ~ u64(18446744073709551615)))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
+			bits1: u64 = ((op1 | ((nonscalar1 | follows1) ~ u64(18446744073709551615))) & ((in_string1 ~ quote1) ~ u64(18446744073709551615)))
 			err = (err | (ctl1 & in_string1))
 			sbits1: u64 = bits1
+			if intrinsics.expect(((transmute(u64)cast(U8x8)intrinsics.simd_shr(transmute(U16x8)transmute(V16)intrinsics.simd_shr(transmute(I8x16)intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_, in_1), intrinsics.simd_bit_or(in_2, in_3)), V16(7)), (U16x8)(4)) & 0x8888888888888888) == u64(0)), true) {
+				verr = intrinsics.simd_bit_or(verr, vinc)
+			} else {
+				prev1: V16 = intrinsics.simd_shuffle(uprev, in_, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev1, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev1, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(uprev, in_, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc))
+				prev11: V16 = intrinsics.simd_shuffle(in_, in_1, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc1: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev11, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev11, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_1, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_, in_1, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc1))
+				prev12: V16 = intrinsics.simd_shuffle(in_1, in_2, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc2: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev12, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev12, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_2, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_1, in_2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc2))
+				prev13: V16 = intrinsics.simd_shuffle(in_2, in_3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+				sc3: V16 = intrinsics.simd_bit_and(intrinsics.simd_bit_and(nvol_tbl1(t1h, intrinsics.simd_shr(prev13, V16(4))), nvol_tbl1(t1l, intrinsics.simd_bit_and(prev13, k0f1))), nvol_tbl1(t2h, intrinsics.simd_shr(in_3, V16(4))))
+				verr = intrinsics.simd_bit_or(verr, intrinsics.simd_bit_xor(intrinsics.simd_bit_and(intrinsics.simd_bit_or(intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), k60), intrinsics.simd_saturating_sub(intrinsics.simd_shuffle(in_2, in_3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), k70)), k80), sc3))
+				vinc = intrinsics.simd_saturating_sub(in_3, kmax)
+			}
+			uprev = in_3
+			if (prev != u64(0)) {
+				pbase: uint = (base - uint(64))
+				cnt: uint = uint(intrinsics.count_ones(prev))
+				o: [^]u8 = tail
+				prev = intrinsics.reverse_bits(prev)
+				lz: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o), u32((pbase + lz)))
+				prev = (prev & ((top >> u64((lz & uint(63)))) ~ u64(18446744073709551615)))
+				lz1: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + lz1)))
+				prev = (prev & ((top >> u64((lz1 & uint(63)))) ~ u64(18446744073709551615)))
+				lz2: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + lz2)))
+				prev = (prev & ((top >> u64((lz2 & uint(63)))) ~ u64(18446744073709551615)))
+				lz3: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + lz3)))
+				prev = (prev & ((top >> u64((lz3 & uint(63)))) ~ u64(18446744073709551615)))
+				if (cnt > uint(4)) {
+					lz4: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + lz4)))
+					prev = (prev & ((top >> u64((lz4 & uint(63)))) ~ u64(18446744073709551615)))
+					lz5: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + lz5)))
+					prev = (prev & ((top >> u64((lz5 & uint(63)))) ~ u64(18446744073709551615)))
+					lz6: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + lz6)))
+					prev = (prev & ((top >> u64((lz6 & uint(63)))) ~ u64(18446744073709551615)))
+					lz7: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + lz7)))
+					prev = (prev & ((top >> u64((lz7 & uint(63)))) ~ u64(18446744073709551615)))
+					if (cnt > uint(8)) {
+						lz8: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + lz8)))
+						prev = (prev & ((top >> u64((lz8 & uint(63)))) ~ u64(18446744073709551615)))
+						lz9: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + lz9)))
+						prev = (prev & ((top >> u64((lz9 & uint(63)))) ~ u64(18446744073709551615)))
+						lz10: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + lz10)))
+						prev = (prev & ((top >> u64((lz10 & uint(63)))) ~ u64(18446744073709551615)))
+						lz11: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + lz11)))
+						prev = (prev & ((top >> u64((lz11 & uint(63)))) ~ u64(18446744073709551615)))
+						if (cnt > uint(12)) {
+							lz12: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + lz12)))
+							prev = (prev & ((top >> u64((lz12 & uint(63)))) ~ u64(18446744073709551615)))
+							lz13: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + lz13)))
+							prev = (prev & ((top >> u64((lz13 & uint(63)))) ~ u64(18446744073709551615)))
+							lz14: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + lz14)))
+							prev = (prev & ((top >> u64((lz14 & uint(63)))) ~ u64(18446744073709551615)))
+							lz15: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + lz15)))
+							prev = (prev & ((top >> u64((lz15 & uint(63)))) ~ u64(18446744073709551615)))
+							if (cnt > uint(16)) {
+								lz16: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + lz16)))
+								prev = (prev & ((top >> u64((lz16 & uint(63)))) ~ u64(18446744073709551615)))
+								lz17: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + lz17)))
+								prev = (prev & ((top >> u64((lz17 & uint(63)))) ~ u64(18446744073709551615)))
+								lz18: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + lz18)))
+								prev = (prev & ((top >> u64((lz18 & uint(63)))) ~ u64(18446744073709551615)))
+								lz19: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + lz19)))
+								prev = (prev & ((top >> u64((lz19 & uint(63)))) ~ u64(18446744073709551615)))
+								if (cnt > uint(20)) {
+									lz20: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + lz20)))
+									prev = (prev & ((top >> u64((lz20 & uint(63)))) ~ u64(18446744073709551615)))
+									lz21: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + lz21)))
+									prev = (prev & ((top >> u64((lz21 & uint(63)))) ~ u64(18446744073709551615)))
+									lz22: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + lz22)))
+									prev = (prev & ((top >> u64((lz22 & uint(63)))) ~ u64(18446744073709551615)))
+									lz23: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + lz23)))
+									prev = (prev & ((top >> u64((lz23 & uint(63)))) ~ u64(18446744073709551615)))
+									if (cnt > uint(24)) {
+										i: uint = uint(24)
+										for (i < cnt) {
+											lz24: uint = uint(intrinsics.count_leading_zeros(prev))
+											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + lz24)))
+											prev = (prev & ((top >> u64((lz24 & uint(63)))) ~ u64(18446744073709551615)))
+											i = (i + uint(1))
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				tail = tail[(cnt << uint(2)):]
+			}
 			if intrinsics.expect(((transmute(u64)cast(U8x8)intrinsics.simd_shr(transmute(U16x8)transmute(V16)intrinsics.simd_shr(transmute(I8x16)intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_4, in_5), intrinsics.simd_bit_or(in_6, in_7)), V16(7)), (U16x8)(4)) & 0x8888888888888888) == u64(0)), true) {
 				verr = intrinsics.simd_bit_or(verr, vinc)
 			} else {
@@ -103511,138 +103613,93 @@ when ODIN_ARCH == .amd64 {
 				vinc = intrinsics.simd_saturating_sub(in_7, kmax)
 			}
 			uprev = in_7
-			if (prev != u64(0)) {
-				cnt: uint = uint(intrinsics.count_ones(prev))
-				o: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				if (cnt > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					if (cnt > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						if (cnt > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							if (cnt > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								if (cnt > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									if (cnt > uint(24)) {
-										i: uint = uint(24)
-										for (i < cnt) {
-											intrinsics.unaligned_store((^u32)(o[(i << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
-											i = (i + uint(1))
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				n = (n + cnt)
-			}
 			if (sbits != u64(0)) {
 				cnt1: uint = uint(intrinsics.count_ones(sbits))
-				o1: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o1), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
-				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
-				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
-				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-				sbits = (sbits & (sbits - u64(1)))
+				o1: [^]u8 = tail
+				sbits = intrinsics.reverse_bits(sbits)
+				lz25: uint = uint(intrinsics.count_leading_zeros(sbits))
+				intrinsics.unaligned_store((^u32)(o1), u32((base + lz25)))
+				sbits = (sbits & ((top >> u64((lz25 & uint(63)))) ~ u64(18446744073709551615)))
+				lz26: uint = uint(intrinsics.count_leading_zeros(sbits))
+				intrinsics.unaligned_store((^u32)(o1[uint(4):]), u32((base + lz26)))
+				sbits = (sbits & ((top >> u64((lz26 & uint(63)))) ~ u64(18446744073709551615)))
+				lz27: uint = uint(intrinsics.count_leading_zeros(sbits))
+				intrinsics.unaligned_store((^u32)(o1[uint(8):]), u32((base + lz27)))
+				sbits = (sbits & ((top >> u64((lz27 & uint(63)))) ~ u64(18446744073709551615)))
+				lz28: uint = uint(intrinsics.count_leading_zeros(sbits))
+				intrinsics.unaligned_store((^u32)(o1[uint(12):]), u32((base + lz28)))
+				sbits = (sbits & ((top >> u64((lz28 & uint(63)))) ~ u64(18446744073709551615)))
 				if (cnt1 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
-					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
-					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
-					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-					sbits = (sbits & (sbits - u64(1)))
+					lz29: uint = uint(intrinsics.count_leading_zeros(sbits))
+					intrinsics.unaligned_store((^u32)(o1[uint(16):]), u32((base + lz29)))
+					sbits = (sbits & ((top >> u64((lz29 & uint(63)))) ~ u64(18446744073709551615)))
+					lz30: uint = uint(intrinsics.count_leading_zeros(sbits))
+					intrinsics.unaligned_store((^u32)(o1[uint(20):]), u32((base + lz30)))
+					sbits = (sbits & ((top >> u64((lz30 & uint(63)))) ~ u64(18446744073709551615)))
+					lz31: uint = uint(intrinsics.count_leading_zeros(sbits))
+					intrinsics.unaligned_store((^u32)(o1[uint(24):]), u32((base + lz31)))
+					sbits = (sbits & ((top >> u64((lz31 & uint(63)))) ~ u64(18446744073709551615)))
+					lz32: uint = uint(intrinsics.count_leading_zeros(sbits))
+					intrinsics.unaligned_store((^u32)(o1[uint(28):]), u32((base + lz32)))
+					sbits = (sbits & ((top >> u64((lz32 & uint(63)))) ~ u64(18446744073709551615)))
 					if (cnt1 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
-						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
-						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
-						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-						sbits = (sbits & (sbits - u64(1)))
+						lz33: uint = uint(intrinsics.count_leading_zeros(sbits))
+						intrinsics.unaligned_store((^u32)(o1[uint(32):]), u32((base + lz33)))
+						sbits = (sbits & ((top >> u64((lz33 & uint(63)))) ~ u64(18446744073709551615)))
+						lz34: uint = uint(intrinsics.count_leading_zeros(sbits))
+						intrinsics.unaligned_store((^u32)(o1[uint(36):]), u32((base + lz34)))
+						sbits = (sbits & ((top >> u64((lz34 & uint(63)))) ~ u64(18446744073709551615)))
+						lz35: uint = uint(intrinsics.count_leading_zeros(sbits))
+						intrinsics.unaligned_store((^u32)(o1[uint(40):]), u32((base + lz35)))
+						sbits = (sbits & ((top >> u64((lz35 & uint(63)))) ~ u64(18446744073709551615)))
+						lz36: uint = uint(intrinsics.count_leading_zeros(sbits))
+						intrinsics.unaligned_store((^u32)(o1[uint(44):]), u32((base + lz36)))
+						sbits = (sbits & ((top >> u64((lz36 & uint(63)))) ~ u64(18446744073709551615)))
 						if (cnt1 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
-							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
-							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
-							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-							sbits = (sbits & (sbits - u64(1)))
+							lz37: uint = uint(intrinsics.count_leading_zeros(sbits))
+							intrinsics.unaligned_store((^u32)(o1[uint(48):]), u32((base + lz37)))
+							sbits = (sbits & ((top >> u64((lz37 & uint(63)))) ~ u64(18446744073709551615)))
+							lz38: uint = uint(intrinsics.count_leading_zeros(sbits))
+							intrinsics.unaligned_store((^u32)(o1[uint(52):]), u32((base + lz38)))
+							sbits = (sbits & ((top >> u64((lz38 & uint(63)))) ~ u64(18446744073709551615)))
+							lz39: uint = uint(intrinsics.count_leading_zeros(sbits))
+							intrinsics.unaligned_store((^u32)(o1[uint(56):]), u32((base + lz39)))
+							sbits = (sbits & ((top >> u64((lz39 & uint(63)))) ~ u64(18446744073709551615)))
+							lz40: uint = uint(intrinsics.count_leading_zeros(sbits))
+							intrinsics.unaligned_store((^u32)(o1[uint(60):]), u32((base + lz40)))
+							sbits = (sbits & ((top >> u64((lz40 & uint(63)))) ~ u64(18446744073709551615)))
 							if (cnt1 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
-								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
-								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
-								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-								sbits = (sbits & (sbits - u64(1)))
+								lz41: uint = uint(intrinsics.count_leading_zeros(sbits))
+								intrinsics.unaligned_store((^u32)(o1[uint(64):]), u32((base + lz41)))
+								sbits = (sbits & ((top >> u64((lz41 & uint(63)))) ~ u64(18446744073709551615)))
+								lz42: uint = uint(intrinsics.count_leading_zeros(sbits))
+								intrinsics.unaligned_store((^u32)(o1[uint(68):]), u32((base + lz42)))
+								sbits = (sbits & ((top >> u64((lz42 & uint(63)))) ~ u64(18446744073709551615)))
+								lz43: uint = uint(intrinsics.count_leading_zeros(sbits))
+								intrinsics.unaligned_store((^u32)(o1[uint(72):]), u32((base + lz43)))
+								sbits = (sbits & ((top >> u64((lz43 & uint(63)))) ~ u64(18446744073709551615)))
+								lz44: uint = uint(intrinsics.count_leading_zeros(sbits))
+								intrinsics.unaligned_store((^u32)(o1[uint(76):]), u32((base + lz44)))
+								sbits = (sbits & ((top >> u64((lz44 & uint(63)))) ~ u64(18446744073709551615)))
 								if (cnt1 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
-									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
-									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
-									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-									sbits = (sbits & (sbits - u64(1)))
+									lz45: uint = uint(intrinsics.count_leading_zeros(sbits))
+									intrinsics.unaligned_store((^u32)(o1[uint(80):]), u32((base + lz45)))
+									sbits = (sbits & ((top >> u64((lz45 & uint(63)))) ~ u64(18446744073709551615)))
+									lz46: uint = uint(intrinsics.count_leading_zeros(sbits))
+									intrinsics.unaligned_store((^u32)(o1[uint(84):]), u32((base + lz46)))
+									sbits = (sbits & ((top >> u64((lz46 & uint(63)))) ~ u64(18446744073709551615)))
+									lz47: uint = uint(intrinsics.count_leading_zeros(sbits))
+									intrinsics.unaligned_store((^u32)(o1[uint(88):]), u32((base + lz47)))
+									sbits = (sbits & ((top >> u64((lz47 & uint(63)))) ~ u64(18446744073709551615)))
+									lz48: uint = uint(intrinsics.count_leading_zeros(sbits))
+									intrinsics.unaligned_store((^u32)(o1[uint(92):]), u32((base + lz48)))
+									sbits = (sbits & ((top >> u64((lz48 & uint(63)))) ~ u64(18446744073709551615)))
 									if (cnt1 > uint(24)) {
 										i1: uint = uint(24)
 										for (i1 < cnt1) {
-											intrinsics.unaligned_store((^u32)(o1[(i1 << uint(2)):]), u32((base + uint(intrinsics.count_trailing_zeros(sbits)))))
-											sbits = (sbits & (sbits - u64(1)))
+											lz49: uint = uint(intrinsics.count_leading_zeros(sbits))
+											intrinsics.unaligned_store((^u32)(o1[(i1 << uint(2)):]), u32((base + lz49)))
+											sbits = (sbits & ((top >> u64((lz49 & uint(63)))) ~ u64(18446744073709551615)))
 											i1 = (i1 + uint(1))
 										}
 									}
@@ -103651,10 +103708,9 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt1)
+				tail = tail[(cnt1 << uint(2)):]
 			}
 			prev = sbits1
-			pbase = (base + uint(64))
 			blk = blk[uint(128):]
 			base = (base + uint(128))
 		}
@@ -103691,11 +103747,11 @@ when ODIN_ARCH == .amd64 {
 			px2 = (px2 ~ (px2 << u64(32)))
 			in_string2: u64 = (px2 ~ pis)
 			pis = (u64(0) - (in_string2 >> u64(63)))
-			scalar2: u64 = ((op2 | ws2) ~ u64(18446744073709551615))
-			nqs2: u64 = (scalar2 & (quote2 ~ u64(18446744073709551615)))
-			follows2: u64 = ((nqs2 << u64(1)) | psc)
+			nonscalar2: u64 = (op2 | ws2)
+			nqs2: u64 = ((nonscalar2 | quote2) ~ u64(18446744073709551615))
+			follows2: u64 = ((nqs2 << u64(1)) + psc)
 			psc = (nqs2 >> u64(63))
-			bits2: u64 = ((op2 | (scalar2 & (follows2 ~ u64(18446744073709551615)))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
+			bits2: u64 = ((op2 | ((nonscalar2 | follows2) ~ u64(18446744073709551615))) & ((in_string2 ~ quote2) ~ u64(18446744073709551615)))
 			err = (err | (ctl2 & in_string2))
 			sbits2: u64 = bits2
 			if intrinsics.expect(((transmute(u64)cast(U8x8)intrinsics.simd_shr(transmute(U16x8)transmute(V16)intrinsics.simd_shr(transmute(I8x16)intrinsics.simd_bit_or(intrinsics.simd_bit_or(in_8, in_9), intrinsics.simd_bit_or(in_10, in_11)), V16(7)), (U16x8)(4)) & 0x8888888888888888) == u64(0)), true) {
@@ -103717,66 +103773,93 @@ when ODIN_ARCH == .amd64 {
 			}
 			uprev = in_11
 			if (prev != u64(0)) {
+				pbase1: uint = (base - uint(64))
 				cnt2: uint = uint(intrinsics.count_ones(prev))
-				o2: [^]u8 = out[(n << uint(2)):]
-				intrinsics.unaligned_store((^u32)(o2), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				o2: [^]u8 = tail
+				prev = intrinsics.reverse_bits(prev)
+				lz50: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o2), u32((pbase1 + lz50)))
+				prev = (prev & ((top >> u64((lz50 & uint(63)))) ~ u64(18446744073709551615)))
+				lz51: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o2[uint(4):]), u32((pbase1 + lz51)))
+				prev = (prev & ((top >> u64((lz51 & uint(63)))) ~ u64(18446744073709551615)))
+				lz52: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o2[uint(8):]), u32((pbase1 + lz52)))
+				prev = (prev & ((top >> u64((lz52 & uint(63)))) ~ u64(18446744073709551615)))
+				lz53: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o2[uint(12):]), u32((pbase1 + lz53)))
+				prev = (prev & ((top >> u64((lz53 & uint(63)))) ~ u64(18446744073709551615)))
 				if (cnt2 > uint(4)) {
-					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					lz54: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o2[uint(16):]), u32((pbase1 + lz54)))
+					prev = (prev & ((top >> u64((lz54 & uint(63)))) ~ u64(18446744073709551615)))
+					lz55: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o2[uint(20):]), u32((pbase1 + lz55)))
+					prev = (prev & ((top >> u64((lz55 & uint(63)))) ~ u64(18446744073709551615)))
+					lz56: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o2[uint(24):]), u32((pbase1 + lz56)))
+					prev = (prev & ((top >> u64((lz56 & uint(63)))) ~ u64(18446744073709551615)))
+					lz57: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o2[uint(28):]), u32((pbase1 + lz57)))
+					prev = (prev & ((top >> u64((lz57 & uint(63)))) ~ u64(18446744073709551615)))
 					if (cnt2 > uint(8)) {
-						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						lz58: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o2[uint(32):]), u32((pbase1 + lz58)))
+						prev = (prev & ((top >> u64((lz58 & uint(63)))) ~ u64(18446744073709551615)))
+						lz59: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o2[uint(36):]), u32((pbase1 + lz59)))
+						prev = (prev & ((top >> u64((lz59 & uint(63)))) ~ u64(18446744073709551615)))
+						lz60: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o2[uint(40):]), u32((pbase1 + lz60)))
+						prev = (prev & ((top >> u64((lz60 & uint(63)))) ~ u64(18446744073709551615)))
+						lz61: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o2[uint(44):]), u32((pbase1 + lz61)))
+						prev = (prev & ((top >> u64((lz61 & uint(63)))) ~ u64(18446744073709551615)))
 						if (cnt2 > uint(12)) {
-							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							lz62: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o2[uint(48):]), u32((pbase1 + lz62)))
+							prev = (prev & ((top >> u64((lz62 & uint(63)))) ~ u64(18446744073709551615)))
+							lz63: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o2[uint(52):]), u32((pbase1 + lz63)))
+							prev = (prev & ((top >> u64((lz63 & uint(63)))) ~ u64(18446744073709551615)))
+							lz64: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o2[uint(56):]), u32((pbase1 + lz64)))
+							prev = (prev & ((top >> u64((lz64 & uint(63)))) ~ u64(18446744073709551615)))
+							lz65: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o2[uint(60):]), u32((pbase1 + lz65)))
+							prev = (prev & ((top >> u64((lz65 & uint(63)))) ~ u64(18446744073709551615)))
 							if (cnt2 > uint(16)) {
-								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								lz66: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o2[uint(64):]), u32((pbase1 + lz66)))
+								prev = (prev & ((top >> u64((lz66 & uint(63)))) ~ u64(18446744073709551615)))
+								lz67: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o2[uint(68):]), u32((pbase1 + lz67)))
+								prev = (prev & ((top >> u64((lz67 & uint(63)))) ~ u64(18446744073709551615)))
+								lz68: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o2[uint(72):]), u32((pbase1 + lz68)))
+								prev = (prev & ((top >> u64((lz68 & uint(63)))) ~ u64(18446744073709551615)))
+								lz69: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o2[uint(76):]), u32((pbase1 + lz69)))
+								prev = (prev & ((top >> u64((lz69 & uint(63)))) ~ u64(18446744073709551615)))
 								if (cnt2 > uint(20)) {
-									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
-									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-									prev = (prev & (prev - u64(1)))
+									lz70: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o2[uint(80):]), u32((pbase1 + lz70)))
+									prev = (prev & ((top >> u64((lz70 & uint(63)))) ~ u64(18446744073709551615)))
+									lz71: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o2[uint(84):]), u32((pbase1 + lz71)))
+									prev = (prev & ((top >> u64((lz71 & uint(63)))) ~ u64(18446744073709551615)))
+									lz72: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o2[uint(88):]), u32((pbase1 + lz72)))
+									prev = (prev & ((top >> u64((lz72 & uint(63)))) ~ u64(18446744073709551615)))
+									lz73: uint = uint(intrinsics.count_leading_zeros(prev))
+									intrinsics.unaligned_store((^u32)(o2[uint(92):]), u32((pbase1 + lz73)))
+									prev = (prev & ((top >> u64((lz73 & uint(63)))) ~ u64(18446744073709551615)))
 									if (cnt2 > uint(24)) {
 										i2: uint = uint(24)
 										for (i2 < cnt2) {
-											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-											prev = (prev & (prev - u64(1)))
+											lz74: uint = uint(intrinsics.count_leading_zeros(prev))
+											intrinsics.unaligned_store((^u32)(o2[(i2 << uint(2)):]), u32((pbase1 + lz74)))
+											prev = (prev & ((top >> u64((lz74 & uint(63)))) ~ u64(18446744073709551615)))
 											i2 = (i2 + uint(1))
 										}
 									}
@@ -103785,72 +103868,99 @@ when ODIN_ARCH == .amd64 {
 						}
 					}
 				}
-				n = (n + cnt2)
+				tail = tail[(cnt2 << uint(2)):]
 			}
 			prev = sbits2
-			pbase = base
+			base = (base + uint(64))
 		}
 		if (prev != u64(0)) {
+			pbase2: uint = (base - uint(64))
 			cnt3: uint = uint(intrinsics.count_ones(prev))
-			o3: [^]u8 = out[(n << uint(2)):]
-			intrinsics.unaligned_store((^u32)(o3), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
-			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-			prev = (prev & (prev - u64(1)))
+			o3: [^]u8 = tail
+			prev = intrinsics.reverse_bits(prev)
+			lz75: uint = uint(intrinsics.count_leading_zeros(prev))
+			intrinsics.unaligned_store((^u32)(o3), u32((pbase2 + lz75)))
+			prev = (prev & ((top >> u64((lz75 & uint(63)))) ~ u64(18446744073709551615)))
+			lz76: uint = uint(intrinsics.count_leading_zeros(prev))
+			intrinsics.unaligned_store((^u32)(o3[uint(4):]), u32((pbase2 + lz76)))
+			prev = (prev & ((top >> u64((lz76 & uint(63)))) ~ u64(18446744073709551615)))
+			lz77: uint = uint(intrinsics.count_leading_zeros(prev))
+			intrinsics.unaligned_store((^u32)(o3[uint(8):]), u32((pbase2 + lz77)))
+			prev = (prev & ((top >> u64((lz77 & uint(63)))) ~ u64(18446744073709551615)))
+			lz78: uint = uint(intrinsics.count_leading_zeros(prev))
+			intrinsics.unaligned_store((^u32)(o3[uint(12):]), u32((pbase2 + lz78)))
+			prev = (prev & ((top >> u64((lz78 & uint(63)))) ~ u64(18446744073709551615)))
 			if (cnt3 > uint(4)) {
-				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
-				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-				prev = (prev & (prev - u64(1)))
+				lz79: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o3[uint(16):]), u32((pbase2 + lz79)))
+				prev = (prev & ((top >> u64((lz79 & uint(63)))) ~ u64(18446744073709551615)))
+				lz80: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o3[uint(20):]), u32((pbase2 + lz80)))
+				prev = (prev & ((top >> u64((lz80 & uint(63)))) ~ u64(18446744073709551615)))
+				lz81: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o3[uint(24):]), u32((pbase2 + lz81)))
+				prev = (prev & ((top >> u64((lz81 & uint(63)))) ~ u64(18446744073709551615)))
+				lz82: uint = uint(intrinsics.count_leading_zeros(prev))
+				intrinsics.unaligned_store((^u32)(o3[uint(28):]), u32((pbase2 + lz82)))
+				prev = (prev & ((top >> u64((lz82 & uint(63)))) ~ u64(18446744073709551615)))
 				if (cnt3 > uint(8)) {
-					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
-					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-					prev = (prev & (prev - u64(1)))
+					lz83: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o3[uint(32):]), u32((pbase2 + lz83)))
+					prev = (prev & ((top >> u64((lz83 & uint(63)))) ~ u64(18446744073709551615)))
+					lz84: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o3[uint(36):]), u32((pbase2 + lz84)))
+					prev = (prev & ((top >> u64((lz84 & uint(63)))) ~ u64(18446744073709551615)))
+					lz85: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o3[uint(40):]), u32((pbase2 + lz85)))
+					prev = (prev & ((top >> u64((lz85 & uint(63)))) ~ u64(18446744073709551615)))
+					lz86: uint = uint(intrinsics.count_leading_zeros(prev))
+					intrinsics.unaligned_store((^u32)(o3[uint(44):]), u32((pbase2 + lz86)))
+					prev = (prev & ((top >> u64((lz86 & uint(63)))) ~ u64(18446744073709551615)))
 					if (cnt3 > uint(12)) {
-						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
-						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-						prev = (prev & (prev - u64(1)))
+						lz87: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o3[uint(48):]), u32((pbase2 + lz87)))
+						prev = (prev & ((top >> u64((lz87 & uint(63)))) ~ u64(18446744073709551615)))
+						lz88: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o3[uint(52):]), u32((pbase2 + lz88)))
+						prev = (prev & ((top >> u64((lz88 & uint(63)))) ~ u64(18446744073709551615)))
+						lz89: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o3[uint(56):]), u32((pbase2 + lz89)))
+						prev = (prev & ((top >> u64((lz89 & uint(63)))) ~ u64(18446744073709551615)))
+						lz90: uint = uint(intrinsics.count_leading_zeros(prev))
+						intrinsics.unaligned_store((^u32)(o3[uint(60):]), u32((pbase2 + lz90)))
+						prev = (prev & ((top >> u64((lz90 & uint(63)))) ~ u64(18446744073709551615)))
 						if (cnt3 > uint(16)) {
-							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
-							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-							prev = (prev & (prev - u64(1)))
+							lz91: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o3[uint(64):]), u32((pbase2 + lz91)))
+							prev = (prev & ((top >> u64((lz91 & uint(63)))) ~ u64(18446744073709551615)))
+							lz92: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o3[uint(68):]), u32((pbase2 + lz92)))
+							prev = (prev & ((top >> u64((lz92 & uint(63)))) ~ u64(18446744073709551615)))
+							lz93: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o3[uint(72):]), u32((pbase2 + lz93)))
+							prev = (prev & ((top >> u64((lz93 & uint(63)))) ~ u64(18446744073709551615)))
+							lz94: uint = uint(intrinsics.count_leading_zeros(prev))
+							intrinsics.unaligned_store((^u32)(o3[uint(76):]), u32((pbase2 + lz94)))
+							prev = (prev & ((top >> u64((lz94 & uint(63)))) ~ u64(18446744073709551615)))
 							if (cnt3 > uint(20)) {
-								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
-								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-								prev = (prev & (prev - u64(1)))
+								lz95: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o3[uint(80):]), u32((pbase2 + lz95)))
+								prev = (prev & ((top >> u64((lz95 & uint(63)))) ~ u64(18446744073709551615)))
+								lz96: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o3[uint(84):]), u32((pbase2 + lz96)))
+								prev = (prev & ((top >> u64((lz96 & uint(63)))) ~ u64(18446744073709551615)))
+								lz97: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o3[uint(88):]), u32((pbase2 + lz97)))
+								prev = (prev & ((top >> u64((lz97 & uint(63)))) ~ u64(18446744073709551615)))
+								lz98: uint = uint(intrinsics.count_leading_zeros(prev))
+								intrinsics.unaligned_store((^u32)(o3[uint(92):]), u32((pbase2 + lz98)))
+								prev = (prev & ((top >> u64((lz98 & uint(63)))) ~ u64(18446744073709551615)))
 								if (cnt3 > uint(24)) {
 									i3: uint = uint(24)
 									for (i3 < cnt3) {
-										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase + uint(intrinsics.count_trailing_zeros(prev)))))
-										prev = (prev & (prev - u64(1)))
+										lz99: uint = uint(intrinsics.count_leading_zeros(prev))
+										intrinsics.unaligned_store((^u32)(o3[(i3 << uint(2)):]), u32((pbase2 + lz99)))
+										prev = (prev & ((top >> u64((lz99 & uint(63)))) ~ u64(18446744073709551615)))
 										i3 = (i3 + uint(1))
 									}
 								}
@@ -103859,7 +103969,7 @@ when ODIN_ARCH == .amd64 {
 					}
 				}
 			}
-			n = (n + cnt3)
+			tail = tail[(cnt3 << uint(2)):]
 		}
 		intrinsics.unaligned_store((^u64)(state), nie)
 		intrinsics.unaligned_store((^u64)(state[uint(8):]), pis)
@@ -103868,7 +103978,7 @@ when ODIN_ARCH == .amd64 {
 		intrinsics.unaligned_store((^u64)(state[uint(32):]), (uerr | u64((!(intrinsics.simd_reduce_or(verr) == 0)))))
 		intrinsics.unaligned_store((^u64)(state[uint(40):]), u64((!(intrinsics.simd_reduce_or(vinc) == 0))))
 		intrinsics.unaligned_store((^V16)(state[uint(64):]), uprev)
-		return n
+		return (uint(intrinsics.ptr_sub((^u8)(tail), (^u8)(out))) >> uint(2))
 	}
 
 	// simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string.

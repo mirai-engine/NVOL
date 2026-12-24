@@ -57,6 +57,13 @@ SCALAR = {
     ("rust", "tzcnt64"): "({0}.trailing_zeros() as usize)",
     ("c", "ctz64_lax"): "((size_t)nvol_ctz64_lax({0}))",
     ("rust", "ctz64_lax"): "({0}.trailing_zeros() as usize)",
+    ("c", "blsr64"): "({0} & ({0} - 1u))",
+    ("rust", "blsr64"): "({0} & {0}.wrapping_sub(1))",
+    # aarch64's bit scans (the NEON bit indexer of kernels/json.py)
+    ("c", "rbit64"): "nvol_rbit64({0})",
+    ("rust", "rbit64"): "{0}.reverse_bits()",
+    ("c", "lzcnt64"): "((size_t)nvol_lzcnt64({0}))",
+    ("rust", "lzcnt64"): "({0}.leading_zeros() as usize)",
     ("c", "last_offset64"): "((size_t)(63u - nvol_clz64({0})))",
     ("rust", "last_offset64"): "((63 - {0}.leading_zeros()) as usize)",
     ("c", "popcnt64"): "((size_t)nvol_popcnt64({0}))",
@@ -385,6 +392,14 @@ NEON_AES = ISA(
     mask_bits=64, lane_bits=4,
 )
 
+# every AVX2 and SSE4.2 function has POPCNT in its target: the instruction itself in C, not the
+# SWAR idiom of the shared helper. Clang turns the idiom into popcnt but, where the count is
+# compared with constants (simdjson's bit indexer), compares the unshifted SWAR product too and
+# keeps both (20 instructions per block of stage 1); MSVC does not know the idiom at all
+for _i in (SSE42, AVX2):
+    _i.lower[("c", "popcnt")] = "((size_t)_mm_popcnt_u32({0}))"
+    _i.lower[("c", "popcnt64")] = "((size_t)_mm_popcnt_u64({0}))"
+
 ISAS = {i.name: i for i in (SSE2, SSSE3, SSE42, AVX2, NEON, AES, NEON_AES)}
 ARCH_ISAS = {"x86_64": ("sse2", "ssse3", "sse42", "avx2"), "aarch64": ("neon",)}
 
@@ -398,6 +413,11 @@ FEATURE_LOWER = {
     ("rust", "bmi1", "tzcnt64"): "(_tzcnt_u64({0}) as usize)",
     ("c", "bmi1", "ctz64_lax"): "((size_t)_tzcnt_u64({0}))",
     ("rust", "bmi1", "ctz64_lax"): "(_tzcnt_u64({0}) as usize)",
+    # the instruction by name in Clang and rustc: after one blsr LLVM knows x is even, rewrites the
+    # next x & (x - 1) as x & (x - 2), and no longer finds blsr in it (docs/TOOLCHAINS.md T23)
+    ("c", "bmi1", "blsr64"): "nvol_blsr64_bmi1({0})",
+    ("rust", "bmi1", "blsr64"): "{{ let r: u64; core::arch::asm!(\"blsr {{r}}, {{x}}\", r = lateout(reg) r, "
+        "x = in(reg) {0}, options(pure, nomem, nostack)); r }}",
     # an SSE function with PCLMULQDQ (simdjson's westmere): the same 128-bit sequence as AVX2's
     ("c", "pclmul", "prefix_xor64"): "((uint64_t)_mm_cvtsi128_si64(_mm_clmulepi64_si128(_mm_cvtsi64_si128((long long)({0})), _mm_set1_epi8((char)-1), 0)))",
     ("rust", "pclmul", "prefix_xor64"): "(_mm_cvtsi128_si64(_mm_clmulepi64_si128::<0>(_mm_cvtsi64_si128({0} as i64), _mm_set1_epi8(-1))) as u64)",

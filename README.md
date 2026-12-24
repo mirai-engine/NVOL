@@ -82,7 +82,8 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | `memmem` (`Finder`, `find`, `find_iter`: packed pair SSE2/AVX2 + Two-Way + Rabin-Karp) | `memchr::memmem` | ✅ tested + parity; packed pair +13…+63 % |
 | Teddy (`packed::Searcher`: Slim SSSE3/AVX2, Fat AVX2, masks 1-4) | `aho-corasick` 1.1.5 | ✅ tested + parity; construction 7-23× faster |
 | Byte sets: first byte in a set or outside it (`find_not`), and a pair of sets at two distances (with a candidate mask); a single `pshufb` when the members have distinct low nibbles | ugrep 7.8.5 (`pinN_one`, `pinN_pma`); rapidjson | ✅ tested; equal to or better than ugrep's `cmpeq` chains for N = 2-16 (up to 2.9×) |
-| JSON stage 1 (`json_index_raw`: the structural positions of 64-byte blocks, with the escape, string and scalar state carried between calls) | simdjson 5.2.0 `json_structural_indexer` | 🚧 AVX2 (PCLMULQDQ), SSSE3, NEON and scalar masks, tested against a byte-by-byte oracle; not measured (PENDING 35, 38) |
+| JSON stage 1 (`json_index_raw`: the structural positions of 64-byte blocks, with the escape, string and scalar state carried between calls, and UTF-8 checked in the same pass), UTF-8 validation, eight digits, the string copy | simdjson 5.2.0 | ✅ tested against byte-by-byte oracles; stage 1 at or under simdjson's cycles in C, C++, Rust and Odin ([report](docs/benchmarks/2026-12-23-simdjson-wsl.md)); the assembly's SSE4.2 stage 1 up to 4.5 % over |
+| **simdjson** built on NVOL (stage 1, `validate_utf8`, digits, strings; any language's build) | simdjson 5.2.0 | ✅ identical results (its corpus, 18000 fuzz cases; its own tests but the two that need C++11); a whole parse within about 3 % either way |
 | **Full ripgrep** built on NVOL (memchr + aho-corasick patched) | ripgrep 15 (`178cc02`) | ✅ same test suite, identical output, equal performance within noise |
 | **ugrep** built on NVOL (`memchr`, counting, literals and byte sets; `nvol.hpp`) | ugrep 7.8.5 | ✅ same suite, identical output; literals −14…−26 %, large sets −35 % end to end; no query slower beyond noise |
 | **rapidjson** built on NVOL (whitespace skipping and end-of-string search; `nvol.hpp`) | rapidjson `297637b` | ✅ 2067 identical results (535 files, fuzz included) across the 5 builds; `Parse` and `ParseInsitu` up to −25 %, writing up to −22 %; equal to or better than SSE2 and SSE4.2 (NVOL built the same way) in every operation, measured with counters on an idle machine |
@@ -144,6 +145,7 @@ harness/ct          constant time, third layer: every backend's ct functions und
 harness/ripgrep-e2e patches to memchr/aho-corasick to build ripgrep on NVOL
 harness/ugrep-e2e   patch to ugrep (C++) on nvol.hpp; build, bench and set microbench in WSL
 harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, SSE4.2, NVOL, NVOL with -msse4.2), fuzz check, bench and counters in WSL
+harness/simdjson-e2e  patch to simdjson 5.2.0 on any language's build of NVOL; fuzz check, counters, arm64 under QEMU
 ```
 
 ## Roadmap
@@ -168,8 +170,8 @@ harness/rapidjson-e2e patch to rapidjson on nvol.hpp; 5 builds (no SIMD, SSE2, S
    Every change accepted with a worse row is in the [trade-off log](docs/TRADEOFFS.md).
    Open: the rows with the same instructions and more cycles, with item 25
    ([report](docs/benchmarks/2026-11-22-cycle-gaps.md)).
-10. simdjson: block-to-mask kernels (64-bit masks, `prefix_xor`, UTF-8, digits), Phase 6 of
-    [PENDING](docs/PENDING.md).
+10. ~~simdjson (phase 6)~~: its kernels, and simdjson running on them
+    ([report](docs/benchmarks/2026-12-23-simdjson-wsl.md)).
 11. ~~SIMD cryptography (phase C)~~: every kernel done and measured ([report](docs/benchmarks/2026-12-23-crypto-i5-7400-wsl.md)); the rows
     under their reference are PENDING 55.
 

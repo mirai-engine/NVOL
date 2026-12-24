@@ -31,6 +31,18 @@ static __forceinline uint32_t nvol_clz32(uint32_t x) { unsigned long i; _BitScan
 static __forceinline uint32_t nvol_ctz64(uint64_t x) { unsigned long i; _BitScanForward64(&i, x); return (uint32_t)i; }
 static __forceinline uint32_t nvol_tzcnt64(uint64_t x) { unsigned long i; return _BitScanForward64(&i, x) ? (uint32_t)i : 64u; }
 static __forceinline uint32_t nvol_ctz64_lax(uint64_t x) { return nvol_tzcnt64(x); }   /* MSVC: not measured */
+static __forceinline uint32_t nvol_lzcnt64(uint64_t x) { unsigned long i; return _BitScanReverse64(&i, x) ? 63u - (uint32_t)i : 64u; }
+static __forceinline uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(_M_ARM64)
+    return __rbitll(x);
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return _byteswap_uint64(x);
+#  endif
+}
+#  define nvol_blsr64_bmi1(x) ((uint64_t)_blsr_u64(x))
 static __forceinline uint32_t nvol_clz64(uint64_t x) { unsigned long i; _BitScanReverse64(&i, x); return 63u - (uint32_t)i; }
 static __forceinline uint32_t nvol_popcnt32(uint32_t x) {
     x = x - ((x >> 1) & 0x55555555u); x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
@@ -57,13 +69,20 @@ static __forceinline uint64_t nvol_barrier64(uint64_t x) { volatile uint64_t v =
 #  define nvol_ctz32(x) ((uint32_t)__builtin_ctz(x))
 #  define nvol_clz32(x) ((uint32_t)__builtin_clz(x))
 #  define nvol_ctz64(x) ((uint32_t)__builtin_ctzll(x))
+/* an asm input in a register or in memory; Clang takes "rm" as memory always, a store and a
+   reload around each one (the json indexer has 48 of them: docs/TOOLCHAINS.md T24) */
+#  if defined(__clang__)
+#    define NVOL_ASM_RM "r"
+#  else
+#    define NVOL_ASM_RM "rm"
+#  endif
 /* 64 at 0, no UB. Where the target has BMI1 the kernels call _tzcnt_u64 (FEATURE_LOWER);
    without it, x86 gets bsf and cmovz, as NVOL's assembly: GCC 16 makes `x ? ctz : 64` a
    branch per call (15 jumps in the 8 slots of the json indexer), and the bare builtin is UB at 0 */
 static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_tzcnt64(uint64_t x) {
 #  if defined(__x86_64__) && !defined(__BMI__)
     uint64_t r;
-    __asm__("bsf %1, %0\n\tcmovz %2, %0" : "=&r"(r) : "rm"(x), "r"((uint64_t)64) : "cc");
+    __asm__("bsf %1, %0\n\tcmovz %2, %0" : "=&r"(r) : NVOL_ASM_RM (x), "r"((uint64_t)64) : "cc");
     return (uint32_t)r;
 #  else
     return x ? (uint32_t)__builtin_ctzll(x) : 64u;
@@ -75,18 +94,41 @@ static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_tzcnt64(uint64_t x) {
 static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_ctz64_lax(uint64_t x) {
 #  if defined(__x86_64__)
     uint64_t r;
-    __asm__("rep bsf %1, %0" : "=r"(r) : "rm"(x) : "cc");
+    __asm__("rep bsf %1, %0" : "=r"(r) : NVOL_ASM_RM (x) : "cc");
     return (uint32_t)r;
 #  else
     return nvol_tzcnt64(x);
 #  endif
 }
 #  define nvol_clz64(x) ((uint32_t)__builtin_clzll(x))
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint32_t nvol_lzcnt64(uint64_t x) { return x ? (uint32_t)__builtin_clzll(x) : 64u; }
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_rbit64(uint64_t x) {
+#  if defined(__aarch64__)
+    __asm__("rbit %0, %1" : "=r"(x) : "r"(x));
+    return x;
+#  else
+    x = ((x >> 1) & 0x5555555555555555ull) | ((x & 0x5555555555555555ull) << 1);
+    x = ((x >> 2) & 0x3333333333333333ull) | ((x & 0x3333333333333333ull) << 2);
+    x = ((x >> 4) & 0x0F0F0F0F0F0F0F0Full) | ((x & 0x0F0F0F0F0F0F0F0Full) << 4);
+    return (uint64_t)__builtin_bswap64(x);
+#  endif
+}
 #  define nvol_bswap32(x) ((uint32_t)__builtin_bswap32(x))
 #  define nvol_bswap64(x) ((uint64_t)__builtin_bswap64(x))
 #  define nvol_mulhi64(a, b) ((uint64_t)(((unsigned __int128)(a) * (b)) >> 64))
 /* barrier64 (nvol/lanes.py): an empty asm that may have changed x */
 static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_barrier64(uint64_t x) { __asm__("" : "+r"(x)); return x; }
+/* blsr64 in a BMI1 function: by name in Clang, which turns the _blsr_u64 of a value that already
+   went through one into x & (x - 2), lea + and (docs/TOOLCHAINS.md T23) */
+#  if defined(__clang__) && defined(__x86_64__)
+static inline NVOL_FORCE_INLINE NVOL_UNUSED uint64_t nvol_blsr64_bmi1(uint64_t x) {
+    uint64_t r;
+    __asm__("blsrq %1, %0" : "=r"(r) : "r"(x) : "cc");
+    return r;
+}
+#  else
+#    define nvol_blsr64_bmi1(x) ((uint64_t)_blsr_u64(x))
+#  endif
 /* the bit count as the SWAR idiom, not __builtin_popcount: GCC and Clang turn it into POPCNT in
    a function whose target has it (AVX2, SSE4.2, and what is inlined there) and keep it inline
    elsewhere, where GCC's builtin is a call to libgcc's __popcountdi2 (parity, PENDING item 20) */
@@ -632,7 +674,8 @@ class CPrinter(Printer):
                 self.isa = None
                 h.append(f"/* {f.doc} */")
                 h.append(f"NVOL_API {self.signature(f)};")
-        h += [""] + iters.c_header(self.mod) + byteset_header(self.mod) + finder.c_header(self.mod) + packed.c_header(self.mod)
+        h += [""] + iters.c_header(self.mod) + byteset_header(self.mod) + json_header(self.mod) \
+            + finder.c_header(self.mod) + packed.c_header(self.mod)
         h += ["#ifdef __cplusplus", "}", "#endif", "#endif /* NVOL_H */", ""]
         self.out = [LICENSE, '#include "nvol.h"', COMMON_PRELUDE]
         for i, (arch, _) in enumerate(self.mods.items()):
@@ -662,7 +705,7 @@ class CPrinter(Printer):
         self.arch_blocks(testing_hook=True)      # under #ifdef NVOL_TESTING (audit A14)
         self.out = _fp_contract(self.out, start)
         self.out += iters.c_header(self.mod) + iters.c_source(self.mod, cpp=True)
-        self.out += byteset_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
+        self.out += byteset_header(self.mod) + json_header(self.mod) + finder.c_header(self.mod) + finder.c_source(self.mod, cpp=True)
         self.out += packed.c_header(self.mod) + packed.c_source(self.mod, cpp=True)
         self.out += ["}  // namespace raw", "", "#ifdef NVOL_CPP_WRAPPERS"]
         bytes_t = "std::span<const std::uint8_t>"
@@ -691,7 +734,7 @@ def byteset_header(mod) -> list:
     if not any(f.name == "nvol_byteset_init" for f in mod.functions):
         return []
     from ..kernels.byteset import CONSTANTS
-    return [f"#define NVOL_BYTESET_{n} {v}   /* {doc} */" for n, v, doc in CONSTANTS] + json_header(mod)
+    return [f"#define NVOL_BYTESET_{n} {v}   /* {doc} */" for n, v, doc in CONSTANTS]
 
 
 def json_header(mod) -> list:

@@ -10,6 +10,7 @@ register read or written at width `w` (8/16/32/64 bits for integers, 128/256 for
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from typing import Optional, Union
 
@@ -50,20 +51,22 @@ class VReg:
 
 
 RegId = Union[VReg, Phys]
+# a library is some 10^6 of these objects per ABI: no __dict__ each (Python 3.9 has no slots=)
+_SLOTS = {"slots": True} if sys.version_info >= (3, 10) else {}
 
 
-@dataclass
+@dataclass(**_SLOTS)
 class Reg:
     r: RegId
     w: int
 
 
-@dataclass
+@dataclass(**_SLOTS)
 class Imm:
     v: int
 
 
-@dataclass
+@dataclass(**_SLOTS)
 class Mem:
     """[base + index*scale + disp], or [rel sym + disp] when sym is set. `w` is the access
     width in bits (0 when the other operand already fixes it). `arg` marks an incoming stack
@@ -78,12 +81,12 @@ class Mem:
     spill: Optional[int] = None     # spill slot number (resolved with the frame)
 
 
-@dataclass
+@dataclass(**_SLOTS)
 class Lab:
     name: str
 
 
-@dataclass
+@dataclass(**_SLOTS)
 class Ins:
     op: str
     args: list
