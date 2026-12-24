@@ -1147,6 +1147,78 @@ class X86Lower(Lower):
             self.emit("psubb", [Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
 
 
+def _reader(code: list, i: int, count: dict):
+    """The index of the instruction that the load code[i] may move down to: the only one in the function that reads
+    the loaded register, later in the same block, with nothing in between that writes memory, calls, writes that
+    register or writes a register of the address. Else None."""
+    lv = code[i].args[0].r
+    if not isinstance(lv, VReg) or count.get(lv) != 1:
+        return None
+    addr = set(regs_in(code[i].args[1]))
+    for j in range(i + 1, len(code)):
+        ins = code[j]
+        if lv in ins.uses:
+            return j
+        if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
+                or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
+                or lv in ins.defs or addr & set(ins.defs):
+            return None
+    return None
+
+
+def _loads(ins: Ins, op: str) -> bool:
+    """`op register, [memory]`, the memory being the program's own (not a stack argument or a spill slot)."""
+    return ins.op == op and not ins.hint and len(ins.args) == 2 and isinstance(ins.args[0], Reg) \
+        and isinstance(ins.args[1], Mem) and ins.args[1].spill is None and ins.args[1].arg is None
+
+
+def _at(m: Mem, w: int) -> Mem:
+    return Mem(m.base, m.index, m.scale, m.disp, m.sym, w)
+
+
+def _fold_splats(code: list, count: dict) -> set:
+    """vsplat32 of a load32u: `mov r, [m]; vmovd x, r; vpbroadcastd x, x` becomes `vpbroadcastd x, [m]`, one
+    operation of the load ports, with no trip through a general register nor through the shuffle port. The indices of the
+    instructions that go."""
+    drop = set()
+    for i, ld in enumerate(code):
+        if not _loads(ld, "mov") or ld.args[0].w != 32:
+            continue
+        j = _reader(code, i, count)
+        if j is None or code[j].op != "vmovd" or j + 1 == len(code):
+            continue
+        x, use = code[j].args[0].r, code[j + 1]
+        if use.op != "vpbroadcastd" or use.args[1].r is not x or use.defs != [x]:
+            continue                                # x written again: nothing else reads the vmovd's
+        use.args[1] = _at(ld.args[1], 32)
+        use.uses = regs_in(ld.args[1])
+        drop |= {i, j}
+    return drop
+
+
+def _fold_halves(code: list, count: dict) -> set:
+    """vperm128_20 of two load_half_bcast: `vbroadcasti128 a, [m]; vbroadcasti128 b, [n]; vperm2i128 d, a, b, 0x20`
+    becomes `vmovdqu a.xmm, [m]; vinserti128 d, a, [n], 1`, as LLVM writes it: from memory a vinserti128 does not use
+    the shuffle port, which is the only one a vperm2i128 has. The indices of the instructions that go."""
+    drop, found = set(), {}
+    for i, ld in enumerate(code):
+        if _loads(ld, "vbroadcasti128"):
+            j = _reader(code, i, count)
+            if j is not None and code[j].op == "vperm2i128" and code[j].args[3].v == 0x20:
+                found.setdefault(j, {})[ld.args[0].r] = i
+    for j, at in found.items():
+        use = code[j]
+        d, a, b = use.args[:3]
+        if a.r not in at or b.r not in at:
+            continue
+        lo, hi = code[at[a.r]], code[at[b.r]]
+        lo.op, lo.args = "vmovdqu", [Reg(a.r, 128), _at(lo.args[1], 0)]
+        use.op, use.args = "vinserti128", [d, a, _at(hi.args[1], 128), Imm(1)]
+        use.uses = [a.r] + regs_in(hi.args[1])
+        drop.add(at[b.r])
+    return drop
+
+
 def _fold_loads(code: list, vex: bool) -> list:
     """A vector load used once, by the next operation that can take it as a memory operand in
     the same block, becomes that operand (`vpcmpeqb ymm1, ymm0, [rdx]`, as GCC and Clang emit):
@@ -1158,27 +1230,12 @@ def _fold_loads(code: list, vex: bool) -> list:
         for r in ins.uses:
             if isinstance(r, VReg):
                 count[r] = count.get(r, 0) + 1
-    drop = set()
+    drop = (_fold_splats(code, count) | _fold_halves(code, count)) if vex else set()
     for i, ld in enumerate(code):
-        if ld.op not in _LOADS or ld.hint or len(ld.args) != 2 or not isinstance(ld.args[0], Reg) \
-                or not isinstance(ld.args[1], Mem) or ld.args[1].spill is not None \
-                or ld.args[1].arg is not None:
+        if i in drop or not any(_loads(ld, op) for op in _LOADS):
             continue
         lv, mem = ld.args[0].r, ld.args[1]
-        if not isinstance(lv, VReg) or count.get(lv) != 1:
-            continue
-        addr = set(regs_in(mem))
-        for j in range(i + 1, len(code)):
-            ins = code[j]
-            if lv in ins.uses:
-                break
-            if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
-                    or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
-                    or addr & set(ins.defs):
-                j = None
-                break
-        else:
-            j = None
+        j = _reader(code, i, count)
         if j is None:
             continue
         use = code[j]

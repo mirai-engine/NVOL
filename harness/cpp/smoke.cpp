@@ -515,7 +515,7 @@ constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
 constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
 constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
 constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
-constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
+constexpr std::uint64_t SIGN_TRANSPOSE = 0x55a89201ff74b3bau;
 constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
 constexpr std::uint64_t SIGN_RFFT = 0xb8af13a2de6517cbu;
 constexpr std::uint64_t SIGN_SHALLOW = 0x3861e20a68881e63u;
@@ -643,7 +643,7 @@ static void mollify27() {
     assert(h == SIGN_MOLLIFY27);
 }
 
-// random words, NaNs among them, in seven shapes (tests/test_signatures.py _transpose)
+// random words, NaNs among them, in seven shapes and seven with strides (tests/test_signatures.py _transpose)
 static void transpose() {
     Draw d;
     std::uint64_t sign = 0xCBF29CE484222325u;
@@ -652,6 +652,15 @@ static void transpose() {
         std::vector<std::uint32_t> src(w * h), out(w * h);
         for (auto &x : src) x = std::uint32_t(d.next() >> 32);
         const std::size_t rc = nvol::raw::nvol_transpose_f32(bytes(out), bytes(std::as_const(src)), w, h);
+        assert(rc == 0); (void)rc;
+        sign = fnv(sign, out);
+    }
+    constexpr std::size_t strided[][4] = {{3, 5, 7, 4}, {8, 8, 11, 13}, {17, 9, 12, 20}, {4, 8, 8, 256},
+                                          {8, 4, 256, 8}, {32, 8, 8, 256}, {8, 32, 256, 8}};
+    for (const auto &[w, h, stride_out, stride_src] : strided) {
+        std::vector<std::uint32_t> src((h - 1) * stride_src + w), out((w - 1) * stride_out + h, 0xEEEEEEEEu);
+        for (auto &x : src) x = std::uint32_t(d.next() >> 32);
+        const std::size_t rc = nvol::raw::nvol_transpose_strided_f32(bytes(out), stride_out, bytes(std::as_const(src)), stride_src, w, h);
         assert(rc == 0); (void)rc;
         sign = fnv(sign, out);
     }

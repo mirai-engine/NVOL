@@ -7,6 +7,7 @@
 //   kernel     the kernel alone, the samples already in rows of 8
 //   packed     nvol_transpose_f32, the kernel, nvol_transpose_f32, from lines `frames` apart and back to them
 //   apart      the same from lines 256 apart, as the scratch of mirai's network holds them: it transposes all 256 columns
+//   strided    from the same lines and back with nvol_transpose_strided_f32, which moves the chunk's columns alone
 // Each form is checked against the scalar's bits before it is timed. Run:
 //   odin run harness/odin/biquadbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
 // Five rounds, the forms interleaved in each; the time of a round is the best of 5 laps of about 2 ms. Every call starts by
@@ -32,7 +33,7 @@ Biquad :: struct { b0, b1, b2, a1, a2: f32 }
 Biquad_State :: struct { z1, z2: f32 }
 
 Bank :: struct #align (64) {                       // and every array in it but the lines of `apart`
-	source, lines: [8 * FRAMES]f32,                // eight lines, `frames` apart, or FRAMES apart for `apart`
+	source, lines: [8 * FRAMES]f32,                // eight lines, `frames` apart, or FRAMES apart for `apart` and `strided`
 	filters: [8][MOST]Biquad, states, states0: [8][MOST]Biquad_State,
 	source_rows, rows: [8 * FRAMES]f32,
 	coeffs: [MOST][5][8]f32, state, state0: [MOST][2][8]f32,
@@ -96,6 +97,12 @@ through :: #force_inline proc(b: ^Bank, stride: int) {
 }
 run_packed :: proc(b: ^Bank) { through(b, b.frames) }
 run_apart :: proc(b: ^Bank) { through(b, FRAMES) }
+run_strided :: proc(b: ^Bank) {
+	refill(b, FRAMES)
+	nvol.nvol_transpose_strided_f32(bytes(&b.rows), 8, bytes(&b.lines), FRAMES, uint(b.frames), 8)
+	nvol.nvol_biquad8_f32(bytes(&b.rows), bytes(&b.coeffs), bytes(&b.state), uint(b.stages), uint(b.frames))
+	nvol.nvol_transpose_strided_f32(bytes(&b.lines), FRAMES, bytes(&b.rows), 8, 8, uint(b.frames))
+}
 
 Form :: struct { name: string, path: int, run: proc(b: ^Bank), copy: proc(b: ^Bank) }
 FORMS := [?]Form{
@@ -103,9 +110,11 @@ FORMS := [?]Form{
 	{"kernel, AVX2", 1, run_kernel, proc(b: ^Bank) { refill_rows(b); touch(b) }},
 	{"packed, AVX2", 1, run_packed, proc(b: ^Bank) { refill(b, b.frames); touch(b) }},
 	{"apart, AVX2", 1, run_apart, proc(b: ^Bank) { refill(b, FRAMES); touch(b) }},
+	{"strided, AVX2", 1, run_strided, proc(b: ^Bank) { refill(b, FRAMES); touch(b) }},
 	{"kernel, SSE2", 0, run_kernel, proc(b: ^Bank) { refill_rows(b); touch(b) }},
 	{"packed, SSE2", 0, run_packed, proc(b: ^Bank) { refill(b, b.frames); touch(b) }},
 	{"apart, SSE2", 0, run_apart, proc(b: ^Bank) { refill(b, FRAMES); touch(b) }},
+	{"strided, SSE2", 0, run_strided, proc(b: ^Bank) { refill(b, FRAMES); touch(b) }},
 }
 
 rng: u64 = 0x2545F4914F6CDD1D
@@ -139,7 +148,7 @@ same :: proc(start: ^Bank, i: int) -> bool {
 	for f in 0..<8 {
 		for t in 0..<n {
 			x := got.rows[8 * t + f]
-			if FORMS[i].run != run_kernel { x = got.lines[f * (FRAMES if FORMS[i].run == run_apart else n) + t] }
+			if FORMS[i].run != run_kernel { x = got.lines[f * (FRAMES if FORMS[i].run == run_apart || FORMS[i].run == run_strided else n) + t] }
 			if transmute(u32)x != transmute(u32)want.lines[f * n + t] { return false }
 		}
 		for k in 0..<start.stages {
@@ -244,15 +253,15 @@ main :: proc() {
 	b := new(Bank)
 	fmt.println("ns a call, eight cascades: the median of", ROUNDS, "rounds (their range), and the gain over the scalar, the median of the rounds'")
 	fmt.printf("| stages | frames |"); for f in FORMS { fmt.printf(" %s |", f.name) }; fmt.println()
-	for stages in ([]int{3, 4, 5}) { for frames in ([]int{1, 2, 4, 8, 16, 32, 64, 256}) { fill(b, stages, frames, 1, 0); table(b, {0, 1, 2, 3, 4, 5, 6}) } }
-	for stages in ([]int{1, 2, 6, 7, 8}) { fill(b, stages, FRAMES, 1, 0); table(b, {0, 1, 2, 3, 4, 5, 6}) }
+	for stages in ([]int{3, 4, 5}) { for frames in ([]int{1, 2, 4, 8, 16, 32, 64, 256}) { fill(b, stages, frames, 1, 0); table(b, {0, 1, 2, 3, 4, 5, 6, 7, 8}) } }
+	for stages in ([]int{1, 2, 6, 7, 8}) { fill(b, stages, FRAMES, 1, 0); table(b, {0, 1, 2, 3, 4, 5, 6, 7, 8}) }
 	fmt.println("\nsubnormal samples and states, 256 frames: in no filter, in one, in all; then with FTZ and DAZ")
 	for flush in ([]bool{false, true}) { for which in ([]u8{0, 1, 0xFF}) {
 		flush_subnormals(flush)
 		fmt.printf("%s, %d of 8: ", "FTZ and DAZ" if flush else "default", intrinsics.count_ones(which))
 		fill(b, 3, FRAMES, 1e-40, which)
 		b.reset = true
-		table(b, {0, 1, 4})
+		table(b, {0, 1, 5})
 	} }
 	flush_subnormals(false)
 	places(b)

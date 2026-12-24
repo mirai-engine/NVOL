@@ -42,6 +42,9 @@ def _cases() -> list:
             out.append(Ins("vmovdqu", [Mem(R[b], R[idx] if idx else None, 1, d), _v(9)]))
             out.append(Ins("movdqu", [_v(10, 128), Mem(R[b], R[idx] if idx else None, 1, d)]))
             out.append(Ins("mov", [Mem(R[b], R[idx] if idx else None, 1, d, w=8), Imm(7)]))
+            # x86.py's two folds of a load
+            out.append(Ins("vpbroadcastd", [_v(9), Mem(R[b], R[idx] if idx else None, 1, d, w=32)]))
+            out.append(Ins("vinserti128", [_v(1), _v(9), Mem(R[b], R[idx] if idx else None, 1, d, w=128), Imm(1)]))
     out.append(Ins("movsxd", [_g("r8"), Mem(R["rax"], R["r9"], 4, 128, w=32)]))
     for op in ("add", "sub", "and", "or", "xor", "cmp"):
         for reg in ("rax", "rcx", "r9"):

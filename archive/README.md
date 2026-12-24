@@ -19,6 +19,7 @@ deleted outright. It stays readable here, or in place but unreachable, and nothi
 | [shallow_forms.py](shallow_forms.py), [shallow_forms.c](shallow_forms.c) | four forms of the limited slope and five of the velocity of a shallow sheet, those in the kernels among them, and the program that counts their cycles | the kernels took one of each (O13): the others divide three times or compute both branches, select where vminf32 does it in one instruction, or test for a dry cell in every vector |
 | [convert_forms.py](convert_forms.py), [convert_forms.c](convert_forms.c) | the conversion to Q15 with a NaN left to the instructions, the one back with one vector a step, and the greatest magnitude of a batch with one row a step, beside the kernels', and the program that counts their cycles | the kernels took the other form of each (O8): the first gives another answer on A64 than on x86 for 10-22 % less, and the others wait for a latency or spend more on the loop |
 | [fwht16_forms.py](fwht16_forms.py), [fwht16_forms.c](fwht16_forms.c) | five forms of the Walsh-Hadamard transform of 16, the kernel's among them, and the program that counts their cycles | the kernel took one (O9): the others shuffle twice a stage, do one or two transforms at a time, or gain 1-5 % in rows for 9 % on one vector |
+| [transpose_called.py](transpose_called.py) | `nvol_transpose_f32` as a call to the entry with strides | it took 5-9 % longer at 8 columns on AVX2 and 6-16 % under 16 x 16 (O5): the kernel emits its blocks for each entry |
 
 ## Kept in place, unreachable
 
