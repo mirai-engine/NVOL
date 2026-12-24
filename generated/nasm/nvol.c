@@ -430,6 +430,12 @@ size_t nvol_transpose_f32_resolve(uint8_t *out, const uint8_t *src, size_t w, si
 typedef size_t (*nvol_biquad8_f32_fn_t)(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
 extern nvol_biquad8_f32_fn_t nvol_biquad8_f32_ptr;
 size_t nvol_biquad8_f32_resolve(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
+typedef size_t (*nvol_rfft_split_batch_fn_t)(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count);
+extern nvol_rfft_split_batch_fn_t nvol_rfft_split_batch_ptr;
+size_t nvol_rfft_split_batch_resolve(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count);
+typedef size_t (*nvol_rfft_merge_batch_fn_t)(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count);
+extern nvol_rfft_merge_batch_fn_t nvol_rfft_merge_batch_ptr;
+size_t nvol_rfft_merge_batch_resolve(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -495,6 +501,8 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
+    nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
+    nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -42453,6 +42461,142 @@ NVOL_NOINLINE static size_t nvol_biquad8_f32_neon(uint8_t *x, const uint8_t *coe
 /* Eight cascades of biquads (transposed direct form II), one a column, over the frames rows of 8 f32 of x, in place. coeffs: for each stage five rows of 8 (b0, b1, b2, a1, a2); state: two (z1, z2), carried on from chunk to chunk. Bit for bit the scalar loop; the caller's MXCSR/FPCR decides about subnormals; which NaN results is not specified. Any counts and alignment; x, coeffs and state do not overlap. Returns 0. */
 NVOL_API size_t nvol_biquad8_f32(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames) {
     return nvol_biquad8_f32_neon(x, coeffs, state, stages, frames);
+}
+
+/* nvol_rfft_split_batch: the neon lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_split_batch_neon(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const uint8x16_t a_half = vreinterpretq_u8_u32(vdupq_n_u32(1056964608u));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const uint8x16_t ar = vld1q_u8((z + c));
+        const uint8x16_t ai = vld1q_u8((z + ci));
+        vst1q_u8((spectrum + c), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(ai))));
+        vst1q_u8((spectrum + ci), vdupq_n_u8(0));
+        vst1q_u8(((spectrum + last) + c), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(ai))));
+        vst1q_u8(((spectrum + last) + ci), vdupq_n_u8(0));
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (z + row);
+    const uint8_t *high = ((z + last) - row);
+    uint8_t *out_low = (spectrum + row);
+    uint8_t *out_high = ((spectrum + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const uint8x16_t wr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)0u)))));
+        const uint8x16_t wi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)4u)))));
+        const uint8x16_t vr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)0u)))));
+        const uint8x16_t vi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const uint8x16_t ar1 = vld1q_u8((low + c1));
+            const uint8x16_t ai1 = vld1q_u8((low + ci1));
+            const uint8x16_t br = vld1q_u8((high + c1));
+            const uint8x16_t bi = vld1q_u8((high + ci1));
+            const uint8x16_t er = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t di = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t ei = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_low + c1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wi)))))));
+            vst1q_u8((out_low + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ei), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wi)))))));
+            const uint8x16_t ei1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(bi), vreinterpretq_f32_u8(ai1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(br), vreinterpretq_f32_u8(ar1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_high + c1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(vr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(vi)))))));
+            vst1q_u8((out_high + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ei1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(vr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(vi)))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* The bins 0 to m of count real FFTs of 2 m samples, from the complex FFTs of m (z) of the samples taken in pairs. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_split_batch(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    return nvol_rfft_split_batch_neon(spectrum, z, post, m, count);
+}
+
+/* nvol_rfft_merge_batch: the neon lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_merge_batch_neon(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const uint8x16_t a_half = vreinterpretq_u8_u32(vdupq_n_u32(1056964608u));
+    const uint8x16_t wr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((post + ((size_t)0u)))));
+    const uint8x16_t wi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((post + ((size_t)4u)))));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const uint8x16_t ar = vld1q_u8((spectrum + c));
+        const uint8x16_t ai = vld1q_u8((spectrum + ci));
+        const uint8x16_t br = vld1q_u8(((spectrum + last) + c));
+        const uint8x16_t bi = vld1q_u8(((spectrum + last) + ci));
+        const uint8x16_t er = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t ei = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t dr = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t di = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+        vst1q_u8((z + c), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wi))))))))));
+        vst1q_u8((z + ci), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wi))))))))));
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (spectrum + row);
+    const uint8_t *high = ((spectrum + last) - row);
+    uint8_t *out_low = (z + row);
+    uint8_t *out_high = ((z + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const uint8x16_t wr1 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)0u)))));
+        const uint8x16_t wi1 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)4u)))));
+        const uint8x16_t vr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)0u)))));
+        const uint8x16_t vi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const uint8x16_t ar1 = vld1q_u8((low + c1));
+            const uint8x16_t ai1 = vld1q_u8((low + ci1));
+            const uint8x16_t br1 = vld1q_u8((high + c1));
+            const uint8x16_t bi1 = vld1q_u8((high + ci1));
+            const uint8x16_t er1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t di1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t ei1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_low + c1), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(wr1)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(wi1))))))))));
+            vst1q_u8((out_low + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(wr1)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(wi1))))))))));
+            const uint8x16_t ei2 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(bi1), vreinterpretq_f32_u8(ai1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr2 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(br1), vreinterpretq_f32_u8(ar1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_high + c1), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(vr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr2), vreinterpretq_f32_u8(vi))))))))));
+            vst1q_u8((out_high + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr2), vreinterpretq_f32_u8(vr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(vi))))))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count);
 }
 
 /* stage 1, neon masks */

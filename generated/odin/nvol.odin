@@ -61262,6 +61262,282 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_biquad8_f32 :: proc "contextless" (x: [^]u8, coeffs: [^]u8, state: [^]u8, stages: uint, frames: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_biquad8_f32_ptr, .Relaxed)(x, coeffs, state, stages, frames) }
 
+	// nvol_rfft_split_batch: the sse2 lanes (4 sequences per vector)
+	@(private)
+	nvol_rfft_split_batch_sse2 :: #force_no_inline proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V16 = transmute(V16)U32x4(u32(1056964608))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V16 = intrinsics.unaligned_load((^V16)(z[c:]))
+			ai: V16 = intrinsics.unaligned_load((^V16)(z[ci:]))
+			intrinsics.unaligned_store((^V16)(spectrum[c:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)ai))
+			intrinsics.unaligned_store((^V16)(spectrum[ci:]), V16(0))
+			intrinsics.unaligned_store((^V16)(spectrum[last:][c:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)ai))
+			intrinsics.unaligned_store((^V16)(spectrum[last:][ci:]), V16(0))
+			c = (c + uint(16))
+		}
+		low: [^]u8 = z[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		out_low: [^]u8 = spectrum[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V16 = intrinsics.unaligned_load((^V16)(low[c1:]))
+				ai1: V16 = intrinsics.unaligned_load((^V16)(low[ci1:]))
+				br: V16 = intrinsics.unaligned_load((^V16)(high[c1:]))
+				bi: V16 = intrinsics.unaligned_load((^V16)(high[ci1:]))
+				er: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar1, transmute(F32x4)br), transmute(F32x4)a_half)
+				di: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai1, transmute(F32x4)bi), transmute(F32x4)a_half)
+				ei: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai1, transmute(F32x4)bi), transmute(F32x4)a_half)
+				dr: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar1, transmute(F32x4)br), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_low[c1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wi)))
+				intrinsics.unaligned_store((^V16)(out_low[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ei, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wi)))
+				ei1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)bi, transmute(F32x4)ai1), transmute(F32x4)a_half)
+				dr1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)br, transmute(F32x4)ar1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_high[c1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)vr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)vi)))
+				intrinsics.unaligned_store((^V16)(out_high[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ei1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)vr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)vi)))
+				c1 = (c1 + uint(16))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// nvol_rfft_split_batch: the avx2 lanes (8 sequences per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_rfft_split_batch_avx2 :: #force_no_inline proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V32 = transmute(V32)U32x8(u32(1056964608))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V32 = intrinsics.unaligned_load((^V32)(z[c:]))
+			ai: V32 = intrinsics.unaligned_load((^V32)(z[ci:]))
+			intrinsics.unaligned_store((^V32)(spectrum[c:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)ar, transmute(F32x8)ai))
+			intrinsics.unaligned_store((^V32)(spectrum[ci:]), V32(0))
+			intrinsics.unaligned_store((^V32)(spectrum[last:][c:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)ar, transmute(F32x8)ai))
+			intrinsics.unaligned_store((^V32)(spectrum[last:][ci:]), V32(0))
+			c = (c + uint(32))
+		}
+		low: [^]u8 = z[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		out_low: [^]u8 = spectrum[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V32 = intrinsics.unaligned_load((^V32)(low[c1:]))
+				ai1: V32 = intrinsics.unaligned_load((^V32)(low[ci1:]))
+				br: V32 = intrinsics.unaligned_load((^V32)(high[c1:]))
+				bi: V32 = intrinsics.unaligned_load((^V32)(high[ci1:]))
+				er: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ar1, transmute(F32x8)br), transmute(F32x8)a_half)
+				di: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ai1, transmute(F32x8)bi), transmute(F32x8)a_half)
+				ei: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ai1, transmute(F32x8)bi), transmute(F32x8)a_half)
+				dr: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ar1, transmute(F32x8)br), transmute(F32x8)a_half)
+				intrinsics.unaligned_store((^V32)(out_low[c1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)er, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)wr)), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr, transmute(F32x8)wi)))
+				intrinsics.unaligned_store((^V32)(out_low[ci1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ei, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr, transmute(F32x8)wr)), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)wi)))
+				ei1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)bi, transmute(F32x8)ai1), transmute(F32x8)a_half)
+				dr1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)br, transmute(F32x8)ar1), transmute(F32x8)a_half)
+				intrinsics.unaligned_store((^V32)(out_high[c1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)er, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)vr)), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr1, transmute(F32x8)vi)))
+				intrinsics.unaligned_store((^V32)(out_high[ci1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ei1, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr1, transmute(F32x8)vr)), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)vi)))
+				c1 = (c1 + uint(32))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// The bins 0 to m of count real FFTs of 2 m samples, from the complex FFTs of m (z) of the samples taken in pairs. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0.
+	@(private) nvol_rfft_split_batch_ptr: proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint = nvol_rfft_split_batch_resolve
+	@(private) nvol_rfft_split_batch_resolve :: proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint {
+		f: proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint = nvol_rfft_split_batch_sse2
+		if nvol_cpu_avx2() { f = nvol_rfft_split_batch_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_rfft_split_batch_ptr, f, .Relaxed)
+		return f(spectrum, z, post, m, count)
+	}
+	nvol_rfft_split_batch :: proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_rfft_split_batch_ptr, .Relaxed)(spectrum, z, post, m, count) }
+
+	// nvol_rfft_merge_batch: the sse2 lanes (4 sequences per vector)
+	@(private)
+	nvol_rfft_merge_batch_sse2 :: #force_no_inline proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V16 = transmute(V16)U32x4(u32(1056964608))
+		wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(post[uint(0):])))
+		wi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(post[uint(4):])))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V16 = intrinsics.unaligned_load((^V16)(spectrum[c:]))
+			ai: V16 = intrinsics.unaligned_load((^V16)(spectrum[ci:]))
+			br: V16 = intrinsics.unaligned_load((^V16)(spectrum[last:][c:]))
+			bi: V16 = intrinsics.unaligned_load((^V16)(spectrum[last:][ci:]))
+			er: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)br), transmute(F32x4)a_half)
+			ei: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai, transmute(F32x4)bi), transmute(F32x4)a_half)
+			dr: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)br), transmute(F32x4)a_half)
+			di: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai, transmute(F32x4)bi), transmute(F32x4)a_half)
+			intrinsics.unaligned_store((^V16)(z[c:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wi))))
+			intrinsics.unaligned_store((^V16)(z[ci:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wi))))
+			c = (c + uint(16))
+		}
+		low: [^]u8 = spectrum[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		out_low: [^]u8 = z[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V16 = intrinsics.unaligned_load((^V16)(low[c1:]))
+				ai1: V16 = intrinsics.unaligned_load((^V16)(low[ci1:]))
+				br1: V16 = intrinsics.unaligned_load((^V16)(high[c1:]))
+				bi1: V16 = intrinsics.unaligned_load((^V16)(high[ci1:]))
+				er1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar1, transmute(F32x4)br1), transmute(F32x4)a_half)
+				di1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai1, transmute(F32x4)bi1), transmute(F32x4)a_half)
+				ei1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai1, transmute(F32x4)bi1), transmute(F32x4)a_half)
+				dr1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar1, transmute(F32x4)br1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_low[c1:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)wr1), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)wi1))))
+				intrinsics.unaligned_store((^V16)(out_low[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei1, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)wr1), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)wi1))))
+				ei2: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)bi1, transmute(F32x4)ai1), transmute(F32x4)a_half)
+				dr2: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)br1, transmute(F32x4)ar1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_high[c1:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)vr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr2, transmute(F32x4)vi))))
+				intrinsics.unaligned_store((^V16)(out_high[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei2, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr2, transmute(F32x4)vr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)vi))))
+				c1 = (c1 + uint(16))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// nvol_rfft_merge_batch: the avx2 lanes (8 sequences per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_rfft_merge_batch_avx2 :: #force_no_inline proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V32 = transmute(V32)U32x8(u32(1056964608))
+		wr: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(post[uint(0):])))
+		wi: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(post[uint(4):])))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V32 = intrinsics.unaligned_load((^V32)(spectrum[c:]))
+			ai: V32 = intrinsics.unaligned_load((^V32)(spectrum[ci:]))
+			br: V32 = intrinsics.unaligned_load((^V32)(spectrum[last:][c:]))
+			bi: V32 = intrinsics.unaligned_load((^V32)(spectrum[last:][ci:]))
+			er: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ar, transmute(F32x8)br), transmute(F32x8)a_half)
+			ei: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ai, transmute(F32x8)bi), transmute(F32x8)a_half)
+			dr: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ar, transmute(F32x8)br), transmute(F32x8)a_half)
+			di: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ai, transmute(F32x8)bi), transmute(F32x8)a_half)
+			intrinsics.unaligned_store((^V32)(z[c:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)er, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)wr), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr, transmute(F32x8)wi))))
+			intrinsics.unaligned_store((^V32)(z[ci:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)ei, transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr, transmute(F32x8)wr), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di, transmute(F32x8)wi))))
+			c = (c + uint(32))
+		}
+		low: [^]u8 = spectrum[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		out_low: [^]u8 = z[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr1: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi1: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V32 = transmute(V32)U32x8(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V32 = intrinsics.unaligned_load((^V32)(low[c1:]))
+				ai1: V32 = intrinsics.unaligned_load((^V32)(low[ci1:]))
+				br1: V32 = intrinsics.unaligned_load((^V32)(high[c1:]))
+				bi1: V32 = intrinsics.unaligned_load((^V32)(high[ci1:]))
+				er1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ar1, transmute(F32x8)br1), transmute(F32x8)a_half)
+				di1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)ai1, transmute(F32x8)bi1), transmute(F32x8)a_half)
+				ei1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ai1, transmute(F32x8)bi1), transmute(F32x8)a_half)
+				dr1: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)ar1, transmute(F32x8)br1), transmute(F32x8)a_half)
+				intrinsics.unaligned_store((^V32)(out_low[c1:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)er1, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di1, transmute(F32x8)wr1), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr1, transmute(F32x8)wi1))))
+				intrinsics.unaligned_store((^V32)(out_low[ci1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)ei1, transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr1, transmute(F32x8)wr1), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di1, transmute(F32x8)wi1))))
+				ei2: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)bi1, transmute(F32x8)ai1), transmute(F32x8)a_half)
+				dr2: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)br1, transmute(F32x8)ar1), transmute(F32x8)a_half)
+				intrinsics.unaligned_store((^V32)(out_high[c1:]), transmute(V32)intrinsics.simd_sub(transmute(F32x8)er1, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di1, transmute(F32x8)vr), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr2, transmute(F32x8)vi))))
+				intrinsics.unaligned_store((^V32)(out_high[ci1:]), transmute(V32)intrinsics.simd_add(transmute(F32x8)ei2, transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)dr2, transmute(F32x8)vr), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)di1, transmute(F32x8)vi))))
+				c1 = (c1 + uint(32))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0.
+	@(private) nvol_rfft_merge_batch_ptr: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint = nvol_rfft_merge_batch_resolve
+	@(private) nvol_rfft_merge_batch_resolve :: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint {
+		f: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint = nvol_rfft_merge_batch_sse2
+		if nvol_cpu_avx2() { f = nvol_rfft_merge_batch_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_rfft_merge_batch_ptr, f, .Relaxed)
+		return f(z, spectrum, post, m, count)
+	}
+	nvol_rfft_merge_batch :: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_rfft_merge_batch_ptr, .Relaxed)(z, spectrum, post, m, count) }
+
 	// stage 1, scalar masks
 	@(private)
 	nvol_json_index_scalar :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint #no_bounds_check {
@@ -63692,6 +63968,8 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.atomic_store_explicit(&nvol_mollify27_row_f32_ptr, nvol_mollify27_row_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_transpose_f32_ptr, nvol_transpose_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_biquad8_f32_ptr, nvol_biquad8_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_rfft_split_batch_ptr, nvol_rfft_split_batch_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_rfft_merge_batch_ptr, nvol_rfft_merge_batch_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
@@ -105857,6 +106135,144 @@ when ODIN_ARCH == .amd64 {
 	// Eight cascades of biquads (transposed direct form II), one a column, over the frames rows of 8 f32 of x, in place. coeffs: for each stage five rows of 8 (b0, b1, b2, a1, a2); state: two (z1, z2), carried on from chunk to chunk. Bit for bit the scalar loop; the caller's MXCSR/FPCR decides about subnormals; which NaN results is not specified. Any counts and alignment; x, coeffs and state do not overlap. Returns 0.
 	nvol_biquad8_f32 :: proc "contextless" (x: [^]u8, coeffs: [^]u8, state: [^]u8, stages: uint, frames: uint) -> uint #no_bounds_check {
 		return nvol_biquad8_f32_neon(x, coeffs, state, stages, frames)
+	}
+
+	// nvol_rfft_split_batch: the neon lanes (4 sequences per vector)
+	@(private)
+	nvol_rfft_split_batch_neon :: #force_no_inline proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V16 = transmute(V16)U32x4(u32(1056964608))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V16 = intrinsics.unaligned_load((^V16)(z[c:]))
+			ai: V16 = intrinsics.unaligned_load((^V16)(z[ci:]))
+			intrinsics.unaligned_store((^V16)(spectrum[c:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)ai))
+			intrinsics.unaligned_store((^V16)(spectrum[ci:]), V16(0))
+			intrinsics.unaligned_store((^V16)(spectrum[last:][c:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)ai))
+			intrinsics.unaligned_store((^V16)(spectrum[last:][ci:]), V16(0))
+			c = (c + uint(16))
+		}
+		low: [^]u8 = z[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		out_low: [^]u8 = spectrum[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V16 = intrinsics.unaligned_load((^V16)(low[c1:]))
+				ai1: V16 = intrinsics.unaligned_load((^V16)(low[ci1:]))
+				br: V16 = intrinsics.unaligned_load((^V16)(high[c1:]))
+				bi: V16 = intrinsics.unaligned_load((^V16)(high[ci1:]))
+				er: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar1, transmute(F32x4)br), transmute(F32x4)a_half)
+				di: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai1, transmute(F32x4)bi), transmute(F32x4)a_half)
+				ei: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai1, transmute(F32x4)bi), transmute(F32x4)a_half)
+				dr: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar1, transmute(F32x4)br), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_low[c1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wi)))
+				intrinsics.unaligned_store((^V16)(out_low[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ei, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wi)))
+				ei1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)bi, transmute(F32x4)ai1), transmute(F32x4)a_half)
+				dr1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)br, transmute(F32x4)ar1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_high[c1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)vr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)vi)))
+				intrinsics.unaligned_store((^V16)(out_high[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ei1, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)vr)), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)vi)))
+				c1 = (c1 + uint(16))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// The bins 0 to m of count real FFTs of 2 m samples, from the complex FFTs of m (z) of the samples taken in pairs. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0.
+	nvol_rfft_split_batch :: proc "contextless" (spectrum: [^]u8, z: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		return nvol_rfft_split_batch_neon(spectrum, z, post, m, count)
+	}
+
+	// nvol_rfft_merge_batch: the neon lanes (4 sequences per vector)
+	@(private)
+	nvol_rfft_merge_batch_neon :: #force_no_inline proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((m == uint(0)) || (count == uint(0))), false) {
+			return uint(0)
+		}
+		row: uint = (count << uint(3))
+		imag: uint = (count << uint(2))
+		last: uint = (m * row)
+		a_half: V16 = transmute(V16)U32x4(u32(1056964608))
+		wr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(post[uint(0):])))
+		wi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(post[uint(4):])))
+		c: uint = uint(0)
+		for (c < imag) {
+			ci: uint = (c + imag)
+			ar: V16 = intrinsics.unaligned_load((^V16)(spectrum[c:]))
+			ai: V16 = intrinsics.unaligned_load((^V16)(spectrum[ci:]))
+			br: V16 = intrinsics.unaligned_load((^V16)(spectrum[last:][c:]))
+			bi: V16 = intrinsics.unaligned_load((^V16)(spectrum[last:][ci:]))
+			er: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar, transmute(F32x4)br), transmute(F32x4)a_half)
+			ei: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai, transmute(F32x4)bi), transmute(F32x4)a_half)
+			dr: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar, transmute(F32x4)br), transmute(F32x4)a_half)
+			di: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai, transmute(F32x4)bi), transmute(F32x4)a_half)
+			intrinsics.unaligned_store((^V16)(z[c:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wi))))
+			intrinsics.unaligned_store((^V16)(z[ci:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr, transmute(F32x4)wr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di, transmute(F32x4)wi))))
+			c = (c + uint(16))
+		}
+		low: [^]u8 = spectrum[row:]
+		high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(spectrum[last:]), -int(row)))
+		out_low: [^]u8 = z[row:]
+		out_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(z[last:]), -int(row)))
+		w_low: [^]u8 = post[uint(8):]
+		w_high: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(post[(m << uint(3)):]), -int(uint(8))))
+		for (low <= high) {
+			wr1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(0):])))
+			wi1: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_low[uint(4):])))
+			vr: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(0):])))
+			vi: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(w_high[uint(4):])))
+			c1: uint = uint(0)
+			for (c1 < imag) {
+				ci1: uint = (c1 + imag)
+				ar1: V16 = intrinsics.unaligned_load((^V16)(low[c1:]))
+				ai1: V16 = intrinsics.unaligned_load((^V16)(low[ci1:]))
+				br1: V16 = intrinsics.unaligned_load((^V16)(high[c1:]))
+				bi1: V16 = intrinsics.unaligned_load((^V16)(high[ci1:]))
+				er1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ar1, transmute(F32x4)br1), transmute(F32x4)a_half)
+				di1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)ai1, transmute(F32x4)bi1), transmute(F32x4)a_half)
+				ei1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ai1, transmute(F32x4)bi1), transmute(F32x4)a_half)
+				dr1: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)ar1, transmute(F32x4)br1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_low[c1:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)wr1), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)wi1))))
+				intrinsics.unaligned_store((^V16)(out_low[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei1, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr1, transmute(F32x4)wr1), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)wi1))))
+				ei2: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)bi1, transmute(F32x4)ai1), transmute(F32x4)a_half)
+				dr2: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)br1, transmute(F32x4)ar1), transmute(F32x4)a_half)
+				intrinsics.unaligned_store((^V16)(out_high[c1:]), transmute(V16)intrinsics.simd_sub(transmute(F32x4)er1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)vr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr2, transmute(F32x4)vi))))
+				intrinsics.unaligned_store((^V16)(out_high[ci1:]), transmute(V16)intrinsics.simd_add(transmute(F32x4)ei2, transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)dr2, transmute(F32x4)vr), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)di1, transmute(F32x4)vi))))
+				c1 = (c1 + uint(16))
+			}
+			low = low[row:]
+			out_low = out_low[row:]
+			high = ([^]u8)(intrinsics.ptr_offset((^u8)(high), -int(row)))
+			out_high = ([^]u8)(intrinsics.ptr_offset((^u8)(out_high), -int(row)))
+			w_low = w_low[uint(8):]
+			w_high = ([^]u8)(intrinsics.ptr_offset((^u8)(w_high), -int(uint(8))))
+		}
+		return uint(0)
+	}
+
+	// The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0.
+	nvol_rfft_merge_batch :: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
+		return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count)
 	}
 
 	// stage 1, neon masks

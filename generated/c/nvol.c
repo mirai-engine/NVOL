@@ -61208,6 +61208,282 @@ static size_t nvol_biquad8_f32_resolve(uint8_t * x, const uint8_t *coeffs, uint8
 /* Eight cascades of biquads (transposed direct form II), one a column, over the frames rows of 8 f32 of x, in place. coeffs: for each stage five rows of 8 (b0, b1, b2, a1, a2); state: two (z1, z2), carried on from chunk to chunk. Bit for bit the scalar loop; the caller's MXCSR/FPCR decides about subnormals; which NaN results is not specified. Any counts and alignment; x, coeffs and state do not overlap. Returns 0. */
 NVOL_API size_t nvol_biquad8_f32(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames) { return nvol_biquad8_f32_ptr(x, coeffs, state, stages, frames); }
 
+/* nvol_rfft_split_batch: the sse2 lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_split_batch_sse2(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const __m128i a_half = _mm_set1_epi32((int)(1056964608u));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const __m128i ar = _mm_loadu_si128((const __m128i *)((z + c)));
+        const __m128i ai = _mm_loadu_si128((const __m128i *)((z + ci)));
+        _mm_storeu_si128((__m128i *)((spectrum + c)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(ai))));
+        _mm_storeu_si128((__m128i *)((spectrum + ci)), _mm_setzero_si128());
+        _mm_storeu_si128((__m128i *)(((spectrum + last) + c)), _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(ai))));
+        _mm_storeu_si128((__m128i *)(((spectrum + last) + ci)), _mm_setzero_si128());
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (z + row);
+    const uint8_t *high = ((z + last) - row);
+    uint8_t *out_low = (spectrum + row);
+    uint8_t *out_high = ((spectrum + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const __m128i wr = _mm_set1_epi32((int)(nvol_load32u((w_low + ((size_t)0u)))));
+        const __m128i wi = _mm_set1_epi32((int)(nvol_load32u((w_low + ((size_t)4u)))));
+        const __m128i vr = _mm_set1_epi32((int)(nvol_load32u((w_high + ((size_t)0u)))));
+        const __m128i vi = _mm_set1_epi32((int)(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const __m128i ar1 = _mm_loadu_si128((const __m128i *)((low + c1)));
+            const __m128i ai1 = _mm_loadu_si128((const __m128i *)((low + ci1)));
+            const __m128i br = _mm_loadu_si128((const __m128i *)((high + c1)));
+            const __m128i bi = _mm_loadu_si128((const __m128i *)((high + ci1)));
+            const __m128i er = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ar1), _mm_castsi128_ps(br)))), _mm_castsi128_ps(a_half)));
+            const __m128i di = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ai1), _mm_castsi128_ps(bi)))), _mm_castsi128_ps(a_half)));
+            const __m128i ei = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ai1), _mm_castsi128_ps(bi)))), _mm_castsi128_ps(a_half)));
+            const __m128i dr = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ar1), _mm_castsi128_ps(br)))), _mm_castsi128_ps(a_half)));
+            _mm_storeu_si128((__m128i *)((out_low + c1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(er), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(wr))))))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr), _mm_castsi128_ps(wi)))))));
+            _mm_storeu_si128((__m128i *)((out_low + ci1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ei), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr), _mm_castsi128_ps(wr))))))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(wi)))))));
+            const __m128i ei1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(bi), _mm_castsi128_ps(ai1)))), _mm_castsi128_ps(a_half)));
+            const __m128i dr1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(br), _mm_castsi128_ps(ar1)))), _mm_castsi128_ps(a_half)));
+            _mm_storeu_si128((__m128i *)((out_high + c1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(er), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(vr))))))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr1), _mm_castsi128_ps(vi)))))));
+            _mm_storeu_si128((__m128i *)((out_high + ci1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ei1), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr1), _mm_castsi128_ps(vr))))))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(vi)))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_rfft_split_batch: the avx2 lanes (8 sequences per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_rfft_split_batch_avx2(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const __m256i a_half = _mm256_set1_epi32((int)(1056964608u));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const __m256i ar = _mm256_loadu_si256((const __m256i *)((z + c)));
+        const __m256i ai = _mm256_loadu_si256((const __m256i *)((z + ci)));
+        _mm256_storeu_si256((__m256i *)((spectrum + c)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(ai))));
+        _mm256_storeu_si256((__m256i *)((spectrum + ci)), _mm256_setzero_si256());
+        _mm256_storeu_si256((__m256i *)(((spectrum + last) + c)), _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(ai))));
+        _mm256_storeu_si256((__m256i *)(((spectrum + last) + ci)), _mm256_setzero_si256());
+        c = (c + ((size_t)32u));
+    }
+    const uint8_t *low = (z + row);
+    const uint8_t *high = ((z + last) - row);
+    uint8_t *out_low = (spectrum + row);
+    uint8_t *out_high = ((spectrum + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const __m256i wr = _mm256_set1_epi32((int)(nvol_load32u((w_low + ((size_t)0u)))));
+        const __m256i wi = _mm256_set1_epi32((int)(nvol_load32u((w_low + ((size_t)4u)))));
+        const __m256i vr = _mm256_set1_epi32((int)(nvol_load32u((w_high + ((size_t)0u)))));
+        const __m256i vi = _mm256_set1_epi32((int)(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const __m256i ar1 = _mm256_loadu_si256((const __m256i *)((low + c1)));
+            const __m256i ai1 = _mm256_loadu_si256((const __m256i *)((low + ci1)));
+            const __m256i br = _mm256_loadu_si256((const __m256i *)((high + c1)));
+            const __m256i bi = _mm256_loadu_si256((const __m256i *)((high + ci1)));
+            const __m256i er = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ar1), _mm256_castsi256_ps(br)))), _mm256_castsi256_ps(a_half)));
+            const __m256i di = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ai1), _mm256_castsi256_ps(bi)))), _mm256_castsi256_ps(a_half)));
+            const __m256i ei = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ai1), _mm256_castsi256_ps(bi)))), _mm256_castsi256_ps(a_half)));
+            const __m256i dr = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ar1), _mm256_castsi256_ps(br)))), _mm256_castsi256_ps(a_half)));
+            _mm256_storeu_si256((__m256i *)((out_low + c1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(er), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(wr))))))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr), _mm256_castsi256_ps(wi)))))));
+            _mm256_storeu_si256((__m256i *)((out_low + ci1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ei), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr), _mm256_castsi256_ps(wr))))))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(wi)))))));
+            const __m256i ei1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(bi), _mm256_castsi256_ps(ai1)))), _mm256_castsi256_ps(a_half)));
+            const __m256i dr1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(br), _mm256_castsi256_ps(ar1)))), _mm256_castsi256_ps(a_half)));
+            _mm256_storeu_si256((__m256i *)((out_high + c1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(er), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(vr))))))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr1), _mm256_castsi256_ps(vi)))))));
+            _mm256_storeu_si256((__m256i *)((out_high + ci1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ei1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr1), _mm256_castsi256_ps(vr))))))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(vi)))))));
+            c1 = (c1 + ((size_t)32u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_rfft_split_batch_fn_t)(uint8_t * spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count);
+static size_t nvol_rfft_split_batch_resolve(uint8_t * spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count);
+static nvol_rfft_split_batch_fn_t nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
+static size_t nvol_rfft_split_batch_resolve(uint8_t * spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    nvol_rfft_split_batch_fn_t f = nvol_rfft_split_batch_sse2;
+    if (nvol_cpu_avx2()) f = nvol_rfft_split_batch_avx2;
+    nvol_rfft_split_batch_ptr = f;
+    return f(spectrum, z, post, m, count);
+}
+/* The bins 0 to m of count real FFTs of 2 m samples, from the complex FFTs of m (z) of the samples taken in pairs. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_split_batch(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) { return nvol_rfft_split_batch_ptr(spectrum, z, post, m, count); }
+
+/* nvol_rfft_merge_batch: the sse2 lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_merge_batch_sse2(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const __m128i a_half = _mm_set1_epi32((int)(1056964608u));
+    const __m128i wr = _mm_set1_epi32((int)(nvol_load32u((post + ((size_t)0u)))));
+    const __m128i wi = _mm_set1_epi32((int)(nvol_load32u((post + ((size_t)4u)))));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const __m128i ar = _mm_loadu_si128((const __m128i *)((spectrum + c)));
+        const __m128i ai = _mm_loadu_si128((const __m128i *)((spectrum + ci)));
+        const __m128i br = _mm_loadu_si128((const __m128i *)(((spectrum + last) + c)));
+        const __m128i bi = _mm_loadu_si128((const __m128i *)(((spectrum + last) + ci)));
+        const __m128i er = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(br)))), _mm_castsi128_ps(a_half)));
+        const __m128i ei = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ai), _mm_castsi128_ps(bi)))), _mm_castsi128_ps(a_half)));
+        const __m128i dr = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ar), _mm_castsi128_ps(br)))), _mm_castsi128_ps(a_half)));
+        const __m128i di = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ai), _mm_castsi128_ps(bi)))), _mm_castsi128_ps(a_half)));
+        _mm_storeu_si128((__m128i *)((z + c)), _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(er), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(wr)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr), _mm_castsi128_ps(wi))))))))));
+        _mm_storeu_si128((__m128i *)((z + ci)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ei), _mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr), _mm_castsi128_ps(wr)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di), _mm_castsi128_ps(wi))))))))));
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (spectrum + row);
+    const uint8_t *high = ((spectrum + last) - row);
+    uint8_t *out_low = (z + row);
+    uint8_t *out_high = ((z + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const __m128i wr1 = _mm_set1_epi32((int)(nvol_load32u((w_low + ((size_t)0u)))));
+        const __m128i wi1 = _mm_set1_epi32((int)(nvol_load32u((w_low + ((size_t)4u)))));
+        const __m128i vr = _mm_set1_epi32((int)(nvol_load32u((w_high + ((size_t)0u)))));
+        const __m128i vi = _mm_set1_epi32((int)(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const __m128i ar1 = _mm_loadu_si128((const __m128i *)((low + c1)));
+            const __m128i ai1 = _mm_loadu_si128((const __m128i *)((low + ci1)));
+            const __m128i br1 = _mm_loadu_si128((const __m128i *)((high + c1)));
+            const __m128i bi1 = _mm_loadu_si128((const __m128i *)((high + ci1)));
+            const __m128i er1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ar1), _mm_castsi128_ps(br1)))), _mm_castsi128_ps(a_half)));
+            const __m128i di1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ai1), _mm_castsi128_ps(bi1)))), _mm_castsi128_ps(a_half)));
+            const __m128i ei1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ai1), _mm_castsi128_ps(bi1)))), _mm_castsi128_ps(a_half)));
+            const __m128i dr1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(ar1), _mm_castsi128_ps(br1)))), _mm_castsi128_ps(a_half)));
+            _mm_storeu_si128((__m128i *)((out_low + c1)), _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(er1), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di1), _mm_castsi128_ps(wr1)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr1), _mm_castsi128_ps(wi1))))))))));
+            _mm_storeu_si128((__m128i *)((out_low + ci1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ei1), _mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr1), _mm_castsi128_ps(wr1)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di1), _mm_castsi128_ps(wi1))))))))));
+            const __m128i ei2 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(bi1), _mm_castsi128_ps(ai1)))), _mm_castsi128_ps(a_half)));
+            const __m128i dr2 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(br1), _mm_castsi128_ps(ar1)))), _mm_castsi128_ps(a_half)));
+            _mm_storeu_si128((__m128i *)((out_high + c1)), _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(er1), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di1), _mm_castsi128_ps(vr)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr2), _mm_castsi128_ps(vi))))))))));
+            _mm_storeu_si128((__m128i *)((out_high + ci1)), _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(ei2), _mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(dr2), _mm_castsi128_ps(vr)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(di1), _mm_castsi128_ps(vi))))))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_rfft_merge_batch: the avx2 lanes (8 sequences per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_rfft_merge_batch_avx2(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const __m256i a_half = _mm256_set1_epi32((int)(1056964608u));
+    const __m256i wr = _mm256_set1_epi32((int)(nvol_load32u((post + ((size_t)0u)))));
+    const __m256i wi = _mm256_set1_epi32((int)(nvol_load32u((post + ((size_t)4u)))));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const __m256i ar = _mm256_loadu_si256((const __m256i *)((spectrum + c)));
+        const __m256i ai = _mm256_loadu_si256((const __m256i *)((spectrum + ci)));
+        const __m256i br = _mm256_loadu_si256((const __m256i *)(((spectrum + last) + c)));
+        const __m256i bi = _mm256_loadu_si256((const __m256i *)(((spectrum + last) + ci)));
+        const __m256i er = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(br)))), _mm256_castsi256_ps(a_half)));
+        const __m256i ei = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ai), _mm256_castsi256_ps(bi)))), _mm256_castsi256_ps(a_half)));
+        const __m256i dr = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ar), _mm256_castsi256_ps(br)))), _mm256_castsi256_ps(a_half)));
+        const __m256i di = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ai), _mm256_castsi256_ps(bi)))), _mm256_castsi256_ps(a_half)));
+        _mm256_storeu_si256((__m256i *)((z + c)), _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(er), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(wr)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr), _mm256_castsi256_ps(wi))))))))));
+        _mm256_storeu_si256((__m256i *)((z + ci)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ei), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr), _mm256_castsi256_ps(wr)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di), _mm256_castsi256_ps(wi))))))))));
+        c = (c + ((size_t)32u));
+    }
+    const uint8_t *low = (spectrum + row);
+    const uint8_t *high = ((spectrum + last) - row);
+    uint8_t *out_low = (z + row);
+    uint8_t *out_high = ((z + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const __m256i wr1 = _mm256_set1_epi32((int)(nvol_load32u((w_low + ((size_t)0u)))));
+        const __m256i wi1 = _mm256_set1_epi32((int)(nvol_load32u((w_low + ((size_t)4u)))));
+        const __m256i vr = _mm256_set1_epi32((int)(nvol_load32u((w_high + ((size_t)0u)))));
+        const __m256i vi = _mm256_set1_epi32((int)(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const __m256i ar1 = _mm256_loadu_si256((const __m256i *)((low + c1)));
+            const __m256i ai1 = _mm256_loadu_si256((const __m256i *)((low + ci1)));
+            const __m256i br1 = _mm256_loadu_si256((const __m256i *)((high + c1)));
+            const __m256i bi1 = _mm256_loadu_si256((const __m256i *)((high + ci1)));
+            const __m256i er1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ar1), _mm256_castsi256_ps(br1)))), _mm256_castsi256_ps(a_half)));
+            const __m256i di1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ai1), _mm256_castsi256_ps(bi1)))), _mm256_castsi256_ps(a_half)));
+            const __m256i ei1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ai1), _mm256_castsi256_ps(bi1)))), _mm256_castsi256_ps(a_half)));
+            const __m256i dr1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(ar1), _mm256_castsi256_ps(br1)))), _mm256_castsi256_ps(a_half)));
+            _mm256_storeu_si256((__m256i *)((out_low + c1)), _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(er1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di1), _mm256_castsi256_ps(wr1)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr1), _mm256_castsi256_ps(wi1))))))))));
+            _mm256_storeu_si256((__m256i *)((out_low + ci1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ei1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr1), _mm256_castsi256_ps(wr1)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di1), _mm256_castsi256_ps(wi1))))))))));
+            const __m256i ei2 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(bi1), _mm256_castsi256_ps(ai1)))), _mm256_castsi256_ps(a_half)));
+            const __m256i dr2 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(br1), _mm256_castsi256_ps(ar1)))), _mm256_castsi256_ps(a_half)));
+            _mm256_storeu_si256((__m256i *)((out_high + c1)), _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(er1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di1), _mm256_castsi256_ps(vr)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr2), _mm256_castsi256_ps(vi))))))))));
+            _mm256_storeu_si256((__m256i *)((out_high + ci1)), _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(ei2), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(dr2), _mm256_castsi256_ps(vr)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(di1), _mm256_castsi256_ps(vi))))))))));
+            c1 = (c1 + ((size_t)32u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_rfft_merge_batch_fn_t)(uint8_t * z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count);
+static size_t nvol_rfft_merge_batch_resolve(uint8_t * z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count);
+static nvol_rfft_merge_batch_fn_t nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
+static size_t nvol_rfft_merge_batch_resolve(uint8_t * z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    nvol_rfft_merge_batch_fn_t f = nvol_rfft_merge_batch_sse2;
+    if (nvol_cpu_avx2()) f = nvol_rfft_merge_batch_avx2;
+    nvol_rfft_merge_batch_ptr = f;
+    return f(z, spectrum, post, m, count);
+}
+/* The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) { return nvol_rfft_merge_batch_ptr(z, spectrum, post, m, count); }
+
 /* stage 1, scalar masks */
 NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out) {
     uint64_t nie = nvol_load64(state);
@@ -63639,6 +63915,8 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
+    nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
+    nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -105597,6 +105875,142 @@ NVOL_NOINLINE static size_t nvol_biquad8_f32_neon(uint8_t *x, const uint8_t *coe
 /* Eight cascades of biquads (transposed direct form II), one a column, over the frames rows of 8 f32 of x, in place. coeffs: for each stage five rows of 8 (b0, b1, b2, a1, a2); state: two (z1, z2), carried on from chunk to chunk. Bit for bit the scalar loop; the caller's MXCSR/FPCR decides about subnormals; which NaN results is not specified. Any counts and alignment; x, coeffs and state do not overlap. Returns 0. */
 NVOL_API size_t nvol_biquad8_f32(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames) {
     return nvol_biquad8_f32_neon(x, coeffs, state, stages, frames);
+}
+
+/* nvol_rfft_split_batch: the neon lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_split_batch_neon(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const uint8x16_t a_half = vreinterpretq_u8_u32(vdupq_n_u32(1056964608u));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const uint8x16_t ar = vld1q_u8((z + c));
+        const uint8x16_t ai = vld1q_u8((z + ci));
+        vst1q_u8((spectrum + c), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(ai))));
+        vst1q_u8((spectrum + ci), vdupq_n_u8(0));
+        vst1q_u8(((spectrum + last) + c), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(ai))));
+        vst1q_u8(((spectrum + last) + ci), vdupq_n_u8(0));
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (z + row);
+    const uint8_t *high = ((z + last) - row);
+    uint8_t *out_low = (spectrum + row);
+    uint8_t *out_high = ((spectrum + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const uint8x16_t wr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)0u)))));
+        const uint8x16_t wi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)4u)))));
+        const uint8x16_t vr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)0u)))));
+        const uint8x16_t vi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const uint8x16_t ar1 = vld1q_u8((low + c1));
+            const uint8x16_t ai1 = vld1q_u8((low + ci1));
+            const uint8x16_t br = vld1q_u8((high + c1));
+            const uint8x16_t bi = vld1q_u8((high + ci1));
+            const uint8x16_t er = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t di = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t ei = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_low + c1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wi)))))));
+            vst1q_u8((out_low + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ei), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wi)))))));
+            const uint8x16_t ei1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(bi), vreinterpretq_f32_u8(ai1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(br), vreinterpretq_f32_u8(ar1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_high + c1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(vr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(vi)))))));
+            vst1q_u8((out_high + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ei1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(vr))))))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(vi)))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* The bins 0 to m of count real FFTs of 2 m samples, from the complex FFTs of m (z) of the samples taken in pairs. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_split_batch(uint8_t *spectrum, const uint8_t *z, const uint8_t *post, size_t m, size_t count) {
+    return nvol_rfft_split_batch_neon(spectrum, z, post, m, count);
+}
+
+/* nvol_rfft_merge_batch: the neon lanes (4 sequences per vector) */
+NVOL_NOINLINE static size_t nvol_rfft_merge_batch_neon(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    if (NVOL_UNLIKELY(((m == ((size_t)0u)) || (count == ((size_t)0u))))) {
+        return ((size_t)0u);
+    }
+    const size_t row = (count << ((size_t)3u));
+    const size_t imag = (count << ((size_t)2u));
+    const size_t last = ((size_t)(m * row));
+    const uint8x16_t a_half = vreinterpretq_u8_u32(vdupq_n_u32(1056964608u));
+    const uint8x16_t wr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((post + ((size_t)0u)))));
+    const uint8x16_t wi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((post + ((size_t)4u)))));
+    size_t c = ((size_t)0u);
+    while (c < imag) {
+        const size_t ci = (c + imag);
+        const uint8x16_t ar = vld1q_u8((spectrum + c));
+        const uint8x16_t ai = vld1q_u8((spectrum + ci));
+        const uint8x16_t br = vld1q_u8(((spectrum + last) + c));
+        const uint8x16_t bi = vld1q_u8(((spectrum + last) + ci));
+        const uint8x16_t er = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t ei = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t dr = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar), vreinterpretq_f32_u8(br)))), vreinterpretq_f32_u8(a_half)));
+        const uint8x16_t di = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai), vreinterpretq_f32_u8(bi)))), vreinterpretq_f32_u8(a_half)));
+        vst1q_u8((z + c), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wi))))))))));
+        vst1q_u8((z + ci), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr), vreinterpretq_f32_u8(wr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di), vreinterpretq_f32_u8(wi))))))))));
+        c = (c + ((size_t)16u));
+    }
+    const uint8_t *low = (spectrum + row);
+    const uint8_t *high = ((spectrum + last) - row);
+    uint8_t *out_low = (z + row);
+    uint8_t *out_high = ((z + last) - row);
+    const uint8_t *w_low = (post + ((size_t)8u));
+    const uint8_t *w_high = ((post + (m << ((size_t)3u))) - ((size_t)8u));
+    while (low <= high) {
+        const uint8x16_t wr1 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)0u)))));
+        const uint8x16_t wi1 = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_low + ((size_t)4u)))));
+        const uint8x16_t vr = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)0u)))));
+        const uint8x16_t vi = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((w_high + ((size_t)4u)))));
+        size_t c1 = ((size_t)0u);
+        while (c1 < imag) {
+            const size_t ci1 = (c1 + imag);
+            const uint8x16_t ar1 = vld1q_u8((low + c1));
+            const uint8x16_t ai1 = vld1q_u8((low + ci1));
+            const uint8x16_t br1 = vld1q_u8((high + c1));
+            const uint8x16_t bi1 = vld1q_u8((high + ci1));
+            const uint8x16_t er1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t di1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t ei1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ai1), vreinterpretq_f32_u8(bi1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(ar1), vreinterpretq_f32_u8(br1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_low + c1), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(wr1)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(wi1))))))))));
+            vst1q_u8((out_low + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr1), vreinterpretq_f32_u8(wr1)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(wi1))))))))));
+            const uint8x16_t ei2 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(bi1), vreinterpretq_f32_u8(ai1)))), vreinterpretq_f32_u8(a_half)));
+            const uint8x16_t dr2 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(br1), vreinterpretq_f32_u8(ar1)))), vreinterpretq_f32_u8(a_half)));
+            vst1q_u8((out_high + c1), vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(er1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(vr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr2), vreinterpretq_f32_u8(vi))))))))));
+            vst1q_u8((out_high + ci1), vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(ei2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(dr2), vreinterpretq_f32_u8(vr)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(di1), vreinterpretq_f32_u8(vi))))))))));
+            c1 = (c1 + ((size_t)16u));
+        }
+        low = (low + row);
+        out_low = (out_low + row);
+        high = (high - row);
+        out_high = (out_high - row);
+        w_low = (w_low + ((size_t)8u));
+        w_high = (w_high - ((size_t)8u));
+    }
+    return ((size_t)0u);
+}
+
+/* The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
+NVOL_API size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
+    return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count);
 }
 
 /* stage 1, neon masks */

@@ -582,6 +582,7 @@ main :: proc() {
 			if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 			if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 			if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
+			if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -612,6 +613,7 @@ main :: proc() {
 		if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 		if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 		if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
+		if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1255,6 +1257,103 @@ biquad8_tests :: proc() {
 		flush_subnormals(false)
 	}
 	free_all(context.temp_allocator)
+}
+
+// ---- the two steps of the real FFT (nvol/kernels/rfft.py) against mirai's fft_forward and fft_inverse
+// (std/math/fft.odin, verbatim but for the structure, whose tables come as parameters, and the checks of lengths), bit
+// for bit: the whole chain a caller runs, with the kernels of the FFT and of the transposition, in one array and in two.
+// On x86-64 again with FTZ and DAZ set, as mirai's mixer runs it
+
+ref_fft_forward :: proc "contextless" (m:int,reverse:[]u32,twiddle,post,work,signal,spectrum:[]f32) #no_bounds_check {
+    z:=raw_data(work)
+    copy(work,signal[:2*m])
+    ref_fft_complex(m,reverse,twiddle,work,-1)
+    s:=raw_data(spectrum)
+    p:=raw_data(post)
+    zr,zi:=z[0],z[1]
+    s[0],s[1]=zr+zi,0
+    s[2*m],s[2*m+1]=zr-zi,0
+    for k in 1..<m {
+        ar,ai:=z[2*k],z[2*k+1]
+        br,bi:=z[2*(m-k)],-z[2*(m-k)+1]
+        er,ei:=(ar+br)*0.5,(ai+bi)*0.5
+        // (a-b)/(2i)
+        or_,oi:=(ai-bi)*0.5,-(ar-br)*0.5
+        pr,pi:=p[2*k],p[2*k+1]
+        s[2*k]=er+pr*or_-pi*oi
+        s[2*k+1]=ei+pr*oi+pi*or_
+    }
+}
+
+ref_fft_inverse :: proc "contextless" (m:int,reverse:[]u32,twiddle,post,work,spectrum,signal:[]f32) #no_bounds_check {
+    z:=raw_data(work)
+    s:=raw_data(spectrum)
+    p:=raw_data(post)
+    for k in 0..<m {
+        ar,ai:=s[2*k],s[2*k+1]
+        br,bi:=s[2*(m-k)],-s[2*(m-k)+1]
+        er,ei:=(ar+br)*0.5,(ai+bi)*0.5
+        dr,di:=(ar-br)*0.5,(ai-bi)*0.5
+        // times conj(post)
+        pr,pi:=p[2*k],-p[2*k+1]
+        or_,oi:=dr*pr-di*pi,dr*pi+di*pr
+        // even + i*odd
+        z[2*k]=er-oi
+        z[2*k+1]=ei+or_
+    }
+    ref_fft_complex(m,reverse,twiddle,work,1)
+    scale:=1/f32(m)
+    out:=raw_data(signal)
+    for i in 0..<2*m {out[i]=z[i]*scale}
+}
+
+rfft_tests :: proc() {
+	bytes :: proc(v: $T/[]$E) -> [^]u8 { return ([^]u8)(raw_data(v)) }
+	equal :: proc(a, b: []f32) -> bool {
+		for x, i in a { if transmute(u32)x != transmute(u32)b[i] { return false } }
+		return len(a) == len(b)
+	}
+	all :: proc(what: string) {
+		rng := Rng{0x0F0F_1E2D_3C4B_5A69}
+		for m in ([]int{1, 2, 4, 8, 32, 64, 256, 512}) { for count in ([]int{8, 24}) { for scale in ([]f32{1, 1e-38}) { for same in ([]bool{false, true}) {
+			alloc := context.temp_allocator
+			n := 2 * m
+			reverse, twiddle := ref_fft_tables(m)
+			post, work := make([]f32, n, alloc), make([]f32, n, alloc)
+			for k in 0..<m {
+				angle := -2 * math.PI * f64(k) / f64(n)
+				post[2 * k], post[2 * k + 1] = f32(math.cos(angle)), f32(math.sin(angle))
+			}
+			signals, spectra, back := make([]f32, n * count, alloc), make([]f32, (n + 2) * count, alloc), make([]f32, n * count, alloc)
+			for &x in signals { x = fft_value(&rng) * scale }
+			for t in 0..<count {
+				ref_fft_forward(m, reverse, twiddle, post, work, signals[n * t:][:n], spectra[(n + 2) * t:][:n + 2])
+				ref_fft_inverse(m, reverse, twiddle, post, work, spectra[(n + 2) * t:][:n + 2], back[n * t:][:n])
+			}
+			z, spectrum := make([]f32, (n + 2) * count, alloc), make([]f32, (n + 2) * count, alloc)
+			if same { z = spectrum }
+			got := make([]f32, (n + 2) * count, alloc)
+			w, h := uint(n), uint(count)
+			rc := nvol.nvol_transpose_f32(bytes(z), bytes(signals), w, h)
+			rc |= nvol.nvol_fft_complex_batch(bytes(z), uint(m), h, bytes(reverse), bytes(twiddle), 0)
+			rc |= nvol.nvol_rfft_split_batch(bytes(spectrum), bytes(z), bytes(post), uint(m), h)
+			rc |= nvol.nvol_transpose_f32(bytes(got), bytes(spectrum), h, w + 2)
+			check(rc == 0 && equal(got, spectra), what, "forward", m, count, scale, same)
+			rc = nvol.nvol_transpose_f32(bytes(spectrum), bytes(spectra), w + 2, h)
+			rc |= nvol.nvol_rfft_merge_batch(bytes(z), bytes(spectrum), bytes(post), uint(m), h)
+			rc |= nvol.nvol_fft_complex_batch(bytes(z), uint(m), h, bytes(reverse), bytes(twiddle), 1)
+			rc |= nvol.nvol_transpose_f32(bytes(got), bytes(z), h, w)
+			for &x in got[:n * count] { x *= 1 / f32(m) }
+			check(rc == 0 && equal(got[:n * count], back), what, "inverse", m, count, scale, same)
+			free_all(alloc)
+		} } } }
+	}
+	all("rfft != mirai's")
+	when ODIN_ARCH == .amd64 {
+		flush_subnormals(true)
+		all("rfft != mirai's, with FTZ and DAZ")
+		flush_subnormals(false)
+	}
 }
 
 // ---- the cosine and sine in turns (nvol/kernels/turns.py) against mirai's scalar form (std/math/deterministic.odin,

@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py, transpose.py, biquad8.py):
+mollify27.py, transpose.py, biquad8.py, rfft.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -350,3 +350,73 @@ def biquad8(x: list, coeffs: list, state: list, stages: int, frames: int) -> tup
         for k, z in enumerate(new):
             state[16 * k + f], state[16 * k + 8 + f] = z
     return x, state
+
+
+# ---- the real FFT through a complex one of half its size (nvol/kernels/rfft.py) ----
+
+HALF = 0x3F00_0000
+
+
+def _neg(x):
+    return x ^ SIGN
+
+
+def post_twiddles(m: int) -> list:
+    """mirai's table f.post: f32(cos), f32(sin) of -2 pi k / n computed in f64, n = 2 m, k < m (as bits)."""
+    import math
+    from .floats import from_f32
+    out = []
+    for k in range(m):
+        a = -2 * math.pi * k / (2 * m)
+        out += [from_f32(math.cos(a)), from_f32(math.sin(a))]
+    return out
+
+
+def rfft_split(z: list, post: list) -> list:
+    """What mirai's fft_forward does after its complex transform, line for line: z of m interleaved complex
+    values (f32 bits), post of as many. Returns the m + 1 bins, interleaved."""
+    m = len(z) // 2
+    s, p = [None] * (2 * m + 2), post
+    zr, zi = z[0], z[1]
+    s[0], s[1] = _add(zr, zi), 0
+    s[2 * m], s[2 * m + 1] = _sub(zr, zi), 0
+    for k in range(1, m):
+        ar, ai = z[2 * k], z[2 * k + 1]
+        br, bi = z[2 * (m - k)], _neg(z[2 * (m - k) + 1])
+        er, ei = _mul(_add(ar, br), HALF), _mul(_add(ai, bi), HALF)
+        or_, oi = _mul(_sub(ai, bi), HALF), _mul(_neg(_sub(ar, br)), HALF)
+        pr, pi = p[2 * k], p[2 * k + 1]
+        s[2 * k] = _sub(_add(er, _mul(pr, or_)), _mul(pi, oi))
+        s[2 * k + 1] = _add(_add(ei, _mul(pr, oi)), _mul(pi, or_))
+    return s
+
+
+def rfft_merge(s: list, post: list) -> list:
+    """What mirai's fft_inverse does before its complex transform, line for line: s of m + 1 interleaved
+    bins. Returns the m complex values."""
+    m = len(s) // 2 - 1
+    z, p = [None] * (2 * m), post
+    for k in range(m):
+        ar, ai = s[2 * k], s[2 * k + 1]
+        br, bi = s[2 * (m - k)], _neg(s[2 * (m - k) + 1])
+        er, ei = _mul(_add(ar, br), HALF), _mul(_add(ai, bi), HALF)
+        dr, di = _mul(_sub(ar, br), HALF), _mul(_sub(ai, bi), HALF)
+        pr, pi = p[2 * k], _neg(p[2 * k + 1])
+        or_, oi = _sub(_mul(dr, pr), _mul(di, pi)), _add(_mul(dr, pi), _mul(di, pr))
+        z[2 * k] = _sub(er, oi)
+        z[2 * k + 1] = _add(ei, or_)
+    return z
+
+
+def rfft_forward(signal: list) -> list:
+    """mirai's fft_forward: n = 2 m samples (f32 bits), m a power of two -> the bins 0 to m, interleaved."""
+    m = len(signal) // 2
+    return rfft_split(fft_complex(signal, bit_reverse(m), twiddles(m), False), post_twiddles(m))
+
+
+def rfft_inverse(spectrum: list) -> list:
+    """mirai's fft_inverse: m + 1 interleaved bins -> n = 2 m samples, scaled by 1 / m."""
+    from .floats import from_f32
+    m = len(spectrum) // 2 - 1
+    z = fft_complex(rfft_merge(spectrum, post_twiddles(m)), bit_reverse(m), twiddles(m), True)
+    return [_mul(x, from_f32(1 / m)) for x in z]

@@ -5,7 +5,7 @@
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
 //!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
-//!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5;
+//!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -46,8 +46,8 @@ fn main() {
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
     let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27")
-        || op.starts_with("transpose") || op.starts_with("biquad8");
-    let fft = op.starts_with("fft");
+        || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft");
+    let fft = op.starts_with("fft") || op.starts_with("rfft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
         std::process::exit(2);
@@ -105,6 +105,11 @@ fn main() {
             let stages = (op.as_bytes()[8] - b'0') as usize;
             let (x, coeffs) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64) + 1024)) };     // aligned, as bench.c's
             times!(unsafe { nvol::raw::nvol_biquad8_f32(black_box(x), coeffs, x.add((1 << 16) + 2560), stages, size) })
+        }
+        "rfft_split" | "rfft_merge" => {
+            let (x, post) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64)) as *const u8) };         // aligned, as bench.c's
+            if op == "rfft_split" { times!(unsafe { nvol::raw::nvol_rfft_split_batch(black_box(x), x, post, size, 16) }) }
+            else { times!(unsafe { nvol::raw::nvol_rfft_merge_batch(black_box(x), x, post, size, 16) }) }
         }
         "json" => times!({
             jstate.fill(0);
