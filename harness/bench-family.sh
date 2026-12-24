@@ -31,6 +31,7 @@ case $FAMILY in
     mollify27) OPS="mollify27 mollify27_walls"; SIZES="16 32 256" ;;
     transpose) OPS="transpose transpose_back transpose_square"; SIZES="16 64 256" ;;
     biquad8)   OPS="biquad8_3 biquad8_4 biquad8_5"; SIZES="16 64 256" ;;
+    rfft)      OPS="rfft_split rfft_merge"; SIZES="64 256 512" ;;
     json)      OPS="json"; SIZES="64 256 4096 65536" ;;
     utf8)      OPS="utf8" ;;
     numbers)   OPS="digits"; SIZES="64 256 4096" ;;

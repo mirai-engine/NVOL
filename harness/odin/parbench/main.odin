@@ -4,7 +4,7 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5; json utf8 digits copy_and_find (as in
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge; json utf8 digits copy_and_find (as in
 //     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
@@ -54,7 +54,7 @@ main :: proc() {
 	h := buf[:size]
 	p, e := raw_data(h), ([^]u8)(&buf[size])
 	sp, se := ([^]u8)(&spaces[0]), ([^]u8)(&spaces[size])
-	fft, conv := strings.has_prefix(op, "fft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27") || strings.has_prefix(op, "transpose") || strings.has_prefix(op, "biquad8")
+	fft, conv := strings.has_prefix(op, "fft") || strings.has_prefix(op, "rfft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27") || strings.has_prefix(op, "transpose") || strings.has_prefix(op, "biquad8")
 	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
 	if op == "cossin" && !(size <= 65536 && size % 4 == 0) { os.exit(2) }
 	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
@@ -101,6 +101,10 @@ main :: proc() {
 	case "biquad8_3", "biquad8_4", "biquad8_5":
 		x, coeffs := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)          // aligned, as bench.c's
 		for _ in 0..<n { sink += int(nvol.nvol_biquad8_f32(x, coeffs[1024:], x[1 << 16 + 2560:], uint(op[8] - '0'), z)) }
+	case "rfft_split", "rfft_merge":
+		x, post := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)            // aligned, as bench.c's
+		if op == "rfft_split" { for _ in 0..<n { sink += int(nvol.nvol_rfft_split_batch(x, x, post, z, 16)) } }
+		else { for _ in 0..<n { sink += int(nvol.nvol_rfft_merge_batch(x, x, post, z, 16)) } }
 	case "json":
 		for _ in 0..<n {
 			jstate = {}

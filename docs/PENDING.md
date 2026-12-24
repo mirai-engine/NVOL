@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O6 (real FFT), O8 (f32 <-> Q15) and O13 (fluid). The designs of O6
-   and O13 are approved; two proposals about O5 wait, and one about the arrays of the benchmarks (O10).
+6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. Two proposals about
+   O5 wait, two about O6, and one about the arrays of the benchmarks (O10).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1190,7 +1190,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
 | O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design, what it changed and two proposals below |
-| O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open, design approved; prototype: 2.94× for eight of 512 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1199,7 +1199,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, design approved; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; design below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 
-#### O5-O7: the designs (2026-12-23, approved by the maintainer; O5 and O7 written)
+#### O5-O7: the designs (2026-12-23, approved by the maintainer; all three written)
 
 Prototypes in `harness/odin/obench`, times in the
 [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md).
@@ -1263,6 +1263,50 @@ of m into the real FFT of 2 m, for `count` sequences in O2's batch layout.
 - The same bits as mirai's `fft_forward` and `fft_inverse`: their operations in their order.
 - No new primitive.
 
+What writing O6 settled (2026-12-24; the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel) has the tables):
+
+- **It was worth more than the 221 ns expected.** For eight signals of 512 samples on AVX2 the chain takes 3946 ns with O6 and
+  5097 with the split in scalar, 23 % less. On SSE2 8 %.
+- **The inverse is `nvol_rfft_merge_batch(z, spectrum, post, m, count)`,** a function and not a flag, for the array it
+  writes is the other one.
+- **Bins k and m - k go together.** They read the same two rows and share two sums: 28 operations for both. Since a - b and
+  b - a are both +0 where a = b, the differences are not shared.
+- **One array may be both,** since a pair of rows is read before it is written: z is then the first m rows of spectrum. It takes
+  up to 9 % fewer cycles than two arrays.
+- **The lanes are the inner loop.** The FFT has them outside. Here that would save about 1 % of the transform with eight
+  sequences and cost 19-92 % of the step with 32 (`archive/rfft_forms.py`).
+- **The limits are O2's:** m a power of two, count a multiple of 8. m = 0 and count = 0 do nothing. Bins 0 and m are the rows 0 and
+  m, whole: the split writes +0 to their imaginary parts, and the merge reads those as mirai does. The split does not read
+  post[0]. The table is the caller's, and the kernel leans on none of its symmetries.
+- **The scaling by 1 / m stays with the caller,** after the inverse transform. Before it, results among the subnormals would
+  have other bits.
+- **Eight sequences at a time.** From 512 samples on, two whole chains of eight beat one of 16 by 11-22 % on AVX2.
+- **It loses with few sequences.** One at a time, as mirai's mixer calls it today, the chain takes 1.6-2.0 times mirai's loop on
+  AVX2 and 3.0-3.5 times on SSE2. Two tie or gain on AVX2 (1.01-1.25×).
+
+**O6, open: one entry for the whole real FFT (a proposal, waits for the maintainer's approval).**
+
+```
+nvol_rfft_batch(spectra, signals, m, count, reverse, twiddle, post, work)       and its inverse
+    spectra[t] = the bins 0 to m of signals[t], both contiguous and interleaved       any count
+```
+
+- What a caller writes today is four calls, the padding of the last batch to eight sequences and the batches of eight. The entry
+  would do it, and could choose the scalar loop's equal for the counts at which eight lanes lose.
+- What it would gain, estimated from the pieces of the client's chain (3948 ns): the first transposition can put its rows in
+  bit-reversed order, which saves the 159 ns of the reversal; the split can go straight into the last transposition, eight rows at
+  a time, which saves part of the 371 ns that this takes above its time with the rows in L1. So about 4 %, and 13 % at
+  most; at 16 sequences the batches of eight add 11 %, which a caller can have now.
+- What it would cost: a kernel that contains O2's stages, O5's blocks and this step, or calls them; the scaling inside the
+  inverse; and scalar code for few sequences. An entry that only calls the three kernels is small, and
+  gains nothing but the convenience.
+- Recommendation: not before mirai batches its voices, since at one voice a call no form of it gains.
+
+**O6, open: the splat of a loaded word in NVOL's assembly (a proposal, waits for the maintainer's approval).** `vsplat32` of
+`load32u` is a `mov`, a `vmovd` and a `vpbroadcastd` on AVX2. One `vpbroadcastd` from memory does it. Tried on a copy of `nvol/asm/x86.py`
+(six lines), O6 takes 0-6 % fewer cycles. O2 and O3 have the same pattern in their loops and were not measured. The code is
+shared, so it asks for the whole verify.
+
 **O7.** `nvol_cossin_turns(out, t, n)`: the cosine and the sine of 2 pi t, t in [0, 1) f64, each rounded to
 f32, interleaved.
 
@@ -1274,7 +1318,7 @@ f32, interleaved.
 - New primitives: f64 lanes (sum, difference, product, narrowing to f32). The design had a floor too:
   4 t + 2^52 rounds to a whole number by itself and leaves it in the low bits, so none is needed.
 
-**Order:** O6 is next; O5, which it and O10 use, is done.
+**Order:** the three are done.
 
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 

@@ -139771,6 +139771,290 @@ L.nvol_biquad8_f32:
 
     nop
     nop
+.globl nvol_rfft_split_batch_neon
+.type nvol_rfft_split_batch_neon, %function
+.hidden nvol_rfft_split_batch_neon
+nvol_rfft_split_batch_neon:
+L.nvol_rfft_split_batch_neon:
+.cfi_startproc
+    cbz x3, .Lnvol_rfft_split_batch_neon.L4
+    cbnz x4, .Lnvol_rfft_split_batch_neon.L2
+.Lnvol_rfft_split_batch_neon.L4:
+    movz w0, #0
+    ret
+.Lnvol_rfft_split_batch_neon.L2:
+    lsl x9, x4, #3
+    lsl x10, x4, #2
+    mul x11, x3, x9
+    orr w12, wzr, #1056964608
+    dup v0.4s, w12
+    movz w12, #0
+    cmp x12, x10
+    b.hs .Lnvol_rfft_split_batch_neon.L6
+.Lnvol_rfft_split_batch_neon.L5:
+    add x13, x12, x10
+    ldr q1, [x1, x12]
+    ldr q2, [x1, x13]
+    fadd v3.4s, v1.4s, v2.4s
+    str q3, [x0, x12]
+    movi v3.16b, #0
+    str q3, [x0, x13]
+    add x14, x11, x12
+    fsub v1.4s, v1.4s, v2.4s
+    str q1, [x0, x14]
+    add x13, x11, x13
+    movi v1.16b, #0
+    str q1, [x0, x13]
+    add x12, x12, #16
+    cmp x12, x10
+    b.lo .Lnvol_rfft_split_batch_neon.L5
+.Lnvol_rfft_split_batch_neon.L6:
+    add x12, x1, x9
+    add x13, x1, x11
+    sub x13, x13, x9
+    add x14, x0, x9
+    add x11, x0, x11
+    sub x11, x11, x9
+    add x15, x2, #8
+    lsl x0, x3, #3
+    add x0, x2, x0
+    sub x0, x0, #8
+    cmp x12, x13
+    b.hi .Lnvol_rfft_split_batch_neon.L8
+.Lnvol_rfft_split_batch_neon.L7:
+    ldr w1, [x15]
+    dup v1.4s, w1
+    ldr w1, [x15, #4]
+    dup v2.4s, w1
+    ldr w1, [x0]
+    dup v3.4s, w1
+    ldr w1, [x0, #4]
+    dup v4.4s, w1
+    movz w1, #0
+    cmp x1, x10
+    b.hs .Lnvol_rfft_split_batch_neon.L10
+    nop
+.Lnvol_rfft_split_batch_neon.L9:
+    add x2, x1, x10
+    ldr q5, [x12, x1]
+    ldr q6, [x12, x2]
+    ldr q7, [x13, x1]
+    ldr q16, [x13, x2]
+    fadd v17.4s, v5.4s, v7.4s
+    fmul v17.4s, v17.4s, v0.4s
+    fadd v18.4s, v6.4s, v16.4s
+    fmul v18.4s, v18.4s, v0.4s
+    fsub v19.4s, v6.4s, v16.4s
+    fmul v19.4s, v19.4s, v0.4s
+    fsub v20.4s, v5.4s, v7.4s
+    fmul v20.4s, v20.4s, v0.4s
+    fmul v21.4s, v18.4s, v1.4s
+    fadd v21.4s, v17.4s, v21.4s
+    fmul v22.4s, v20.4s, v2.4s
+    fadd v21.4s, v21.4s, v22.4s
+    str q21, [x14, x1]
+    fmul v20.4s, v20.4s, v1.4s
+    fsub v19.4s, v19.4s, v20.4s
+    fmul v20.4s, v18.4s, v2.4s
+    fadd v19.4s, v19.4s, v20.4s
+    str q19, [x14, x2]
+    fsub v6.4s, v16.4s, v6.4s
+    fmul v6.4s, v6.4s, v0.4s
+    fsub v5.4s, v7.4s, v5.4s
+    fmul v5.4s, v5.4s, v0.4s
+    fmul v7.4s, v18.4s, v3.4s
+    fadd v7.4s, v17.4s, v7.4s
+    fmul v16.4s, v5.4s, v4.4s
+    fadd v7.4s, v7.4s, v16.4s
+    str q7, [x11, x1]
+    fmul v5.4s, v5.4s, v3.4s
+    fsub v5.4s, v6.4s, v5.4s
+    fmul v6.4s, v18.4s, v4.4s
+    fadd v5.4s, v5.4s, v6.4s
+    str q5, [x11, x2]
+    add x1, x1, #16
+    cmp x1, x10
+    b.lo .Lnvol_rfft_split_batch_neon.L9
+.Lnvol_rfft_split_batch_neon.L10:
+    add x12, x12, x9
+    add x14, x14, x9
+    sub x13, x13, x9
+    sub x11, x11, x9
+    add x15, x15, #8
+    sub x0, x0, #8
+    cmp x12, x13
+    b.ls .Lnvol_rfft_split_batch_neon.L7
+.Lnvol_rfft_split_batch_neon.L8:
+    movz w0, #0
+.Lnvol_rfft_split_batch_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_rfft_split_batch_neon, .-nvol_rfft_split_batch_neon
+
+    nop
+    nop
+.globl nvol_rfft_split_batch
+.type nvol_rfft_split_batch, %function
+nvol_rfft_split_batch:
+L.nvol_rfft_split_batch:
+.cfi_startproc
+    b L.nvol_rfft_split_batch_neon
+    ret
+.cfi_endproc
+.size nvol_rfft_split_batch, .-nvol_rfft_split_batch
+
+    nop
+    nop
+.globl nvol_rfft_merge_batch_neon
+.type nvol_rfft_merge_batch_neon, %function
+.hidden nvol_rfft_merge_batch_neon
+nvol_rfft_merge_batch_neon:
+L.nvol_rfft_merge_batch_neon:
+.cfi_startproc
+    cbz x3, .Lnvol_rfft_merge_batch_neon.L4
+    cbnz x4, .Lnvol_rfft_merge_batch_neon.L2
+.Lnvol_rfft_merge_batch_neon.L4:
+    movz w0, #0
+    ret
+.Lnvol_rfft_merge_batch_neon.L2:
+    lsl x9, x4, #3
+    lsl x10, x4, #2
+    mul x11, x3, x9
+    orr w12, wzr, #1056964608
+    dup v0.4s, w12
+    ldr w12, [x2]
+    dup v1.4s, w12
+    ldr w12, [x2, #4]
+    dup v2.4s, w12
+    movz w12, #0
+    cmp x12, x10
+    b.hs .Lnvol_rfft_merge_batch_neon.L6
+.Lnvol_rfft_merge_batch_neon.L5:
+    add x13, x12, x10
+    ldr q3, [x1, x12]
+    ldr q4, [x1, x13]
+    add x14, x11, x12
+    ldr q5, [x1, x14]
+    add x14, x11, x13
+    ldr q6, [x1, x14]
+    fadd v7.4s, v3.4s, v5.4s
+    fmul v7.4s, v7.4s, v0.4s
+    fsub v16.4s, v4.4s, v6.4s
+    fmul v16.4s, v16.4s, v0.4s
+    fsub v3.4s, v3.4s, v5.4s
+    fmul v3.4s, v3.4s, v0.4s
+    fadd v4.4s, v4.4s, v6.4s
+    fmul v4.4s, v4.4s, v0.4s
+    fmul v5.4s, v4.4s, v1.4s
+    fmul v6.4s, v3.4s, v2.4s
+    fsub v5.4s, v5.4s, v6.4s
+    fsub v5.4s, v7.4s, v5.4s
+    str q5, [x0, x12]
+    fmul v3.4s, v3.4s, v1.4s
+    fmul v4.4s, v4.4s, v2.4s
+    fadd v3.4s, v3.4s, v4.4s
+    fadd v3.4s, v16.4s, v3.4s
+    str q3, [x0, x13]
+    add x12, x12, #16
+    cmp x12, x10
+    b.lo .Lnvol_rfft_merge_batch_neon.L5
+.Lnvol_rfft_merge_batch_neon.L6:
+    add x12, x1, x9
+    add x13, x1, x11
+    sub x13, x13, x9
+    add x14, x0, x9
+    add x11, x0, x11
+    sub x11, x11, x9
+    add x15, x2, #8
+    lsl x0, x3, #3
+    add x0, x2, x0
+    sub x0, x0, #8
+    cmp x12, x13
+    b.hi .Lnvol_rfft_merge_batch_neon.L8
+.Lnvol_rfft_merge_batch_neon.L7:
+    ldr w1, [x15]
+    dup v1.4s, w1
+    ldr w1, [x15, #4]
+    dup v2.4s, w1
+    ldr w1, [x0]
+    dup v3.4s, w1
+    ldr w1, [x0, #4]
+    dup v4.4s, w1
+    movz w1, #0
+    cmp x1, x10
+    b.hs .Lnvol_rfft_merge_batch_neon.L10
+    nop
+.Lnvol_rfft_merge_batch_neon.L9:
+    add x2, x1, x10
+    ldr q5, [x12, x1]
+    ldr q6, [x12, x2]
+    ldr q7, [x13, x1]
+    ldr q16, [x13, x2]
+    fadd v17.4s, v5.4s, v7.4s
+    fmul v17.4s, v17.4s, v0.4s
+    fadd v18.4s, v6.4s, v16.4s
+    fmul v18.4s, v18.4s, v0.4s
+    fsub v19.4s, v6.4s, v16.4s
+    fmul v19.4s, v19.4s, v0.4s
+    fsub v20.4s, v5.4s, v7.4s
+    fmul v20.4s, v20.4s, v0.4s
+    fmul v21.4s, v18.4s, v1.4s
+    fmul v22.4s, v20.4s, v2.4s
+    fsub v21.4s, v21.4s, v22.4s
+    fsub v21.4s, v17.4s, v21.4s
+    str q21, [x14, x1]
+    fmul v20.4s, v20.4s, v1.4s
+    fmul v21.4s, v18.4s, v2.4s
+    fadd v20.4s, v20.4s, v21.4s
+    fadd v19.4s, v19.4s, v20.4s
+    str q19, [x14, x2]
+    fsub v6.4s, v16.4s, v6.4s
+    fmul v6.4s, v6.4s, v0.4s
+    fsub v5.4s, v7.4s, v5.4s
+    fmul v5.4s, v5.4s, v0.4s
+    fmul v7.4s, v18.4s, v3.4s
+    fmul v16.4s, v5.4s, v4.4s
+    fsub v7.4s, v7.4s, v16.4s
+    fsub v7.4s, v17.4s, v7.4s
+    str q7, [x11, x1]
+    fmul v5.4s, v5.4s, v3.4s
+    fmul v7.4s, v18.4s, v4.4s
+    fadd v5.4s, v5.4s, v7.4s
+    fadd v5.4s, v6.4s, v5.4s
+    str q5, [x11, x2]
+    add x1, x1, #16
+    cmp x1, x10
+    b.lo .Lnvol_rfft_merge_batch_neon.L9
+.Lnvol_rfft_merge_batch_neon.L10:
+    add x12, x12, x9
+    add x14, x14, x9
+    sub x13, x13, x9
+    sub x11, x11, x9
+    add x15, x15, #8
+    sub x0, x0, #8
+    cmp x12, x13
+    b.ls .Lnvol_rfft_merge_batch_neon.L7
+.Lnvol_rfft_merge_batch_neon.L8:
+    movz w0, #0
+.Lnvol_rfft_merge_batch_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_rfft_merge_batch_neon, .-nvol_rfft_merge_batch_neon
+
+    nop
+    nop
+.globl nvol_rfft_merge_batch
+.type nvol_rfft_merge_batch, %function
+nvol_rfft_merge_batch:
+L.nvol_rfft_merge_batch:
+.cfi_startproc
+    b L.nvol_rfft_merge_batch_neon
+    ret
+.cfi_endproc
+.size nvol_rfft_merge_batch, .-nvol_rfft_merge_batch
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

@@ -525,6 +525,15 @@ def _gen(rng, name, maxlen):
         from test_transpose import _bytes as packed
         bank = Bank(rng, rng.randrange(9), rng.randrange(12), rng.choice(KINDS[:3]))    # no NaN: its bits differ
         return c, [_ptr(c.region(packed(a)), 0) for a in bank.arrays()] + [bank.stages, bank.frames]
+    if name.startswith("nvol_rfft"):
+        from test_rfft import KINDS, NAMES, Batch
+        from test_transpose import _bytes as packed
+        base = next(n for n in NAMES if name.startswith(n))
+        batch = Batch(rng, base, 1 << rng.randrange(6), 8 * rng.randrange(4), rng.choice(KINDS[:3]), rng.random() < 0.5)   # no NaN: its bits differ
+        source, size = packed(batch.source()), 8 * batch.count * batch.out_rows
+        both = c.region(source.ljust(size, b"\0")) if rng.random() < 0.5 else None
+        out, src = (both, both) if both is not None else (c.region(bytes(size)), c.region(source))
+        return c, [_ptr(out, 0), _ptr(src, 0), _ptr(c.region(packed(batch.post)), 0), batch.m, batch.count]
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

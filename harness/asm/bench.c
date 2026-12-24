@@ -11,7 +11,8 @@
  *         multiple of 4 up to 65536); mollify27 mollify27_walls (a row of SIZE cells, gs7's sizes: no
  *         wall near, and every term chosen by masks); transpose transpose_back transpose_square (8 rows
  *         of SIZE f32, SIZE rows of 8, SIZE x SIZE; the same sizes); biquad8_3 biquad8_4 biquad8_5 (eight
- *         cascades of 3, 4 and 5 stages over SIZE rows, the same sizes);
+ *         cascades of 3, 4 and 5 stages over SIZE rows, the same sizes); rfft_split rfft_merge (16
+ *         sequences of SIZE points in one array, fft's sizes);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -77,10 +78,10 @@ enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4); }
 
 static int transform_size_ok(const char *op, size_t size) {
-    if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
+    if (op[0] == 'f' || op[0] == 'r') return size >= 2 && size <= 1024 && !(size & (size - 1));
     if (!strcmp(op, "cossin")) return size <= WORK / 8 && size % 4 == 0;
     return size >= 16 && size <= 256 && size % 16 == 0;
 }
@@ -141,6 +142,8 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "transpose_back")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, 8, size);
     else if (!strcmp(op, "transpose_square")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, size);
     else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(work_out, work_in + 1024, work_out + (1 << 16) + 2560, (size_t)(op[8] - '0'), size);   /* no two at one offset in a page */
+    else if (!strcmp(op, "rfft_split")) for (i = 0; i < n; i++) sink += nvol_rfft_split_batch(work_out, work_out, work_in, size, 16);
+    else if (!strcmp(op, "rfft_merge")) for (i = 0; i < n; i++) sink += nvol_rfft_merge_batch(work_out, work_out, work_in, size, 16);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);

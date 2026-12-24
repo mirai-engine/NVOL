@@ -926,6 +926,7 @@ mod tests {
     const SIGN_MOLLIFY27: u64 = 0xa5f5afa048da233f;
     const SIGN_TRANSPOSE: u64 = 0x51e3c6e32decbbba;
     const SIGN_BIQUAD8: u64 = 0xbdd786fa576c72d9;
+    const SIGN_RFFT: u64 = 0xb8af13a2de6517cb;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1076,6 +1077,28 @@ mod tests {
             h = fnv(h, state.as_ptr() as *const u8, 4 * state.len());
         }
         assert_eq!(h, SIGN_BIQUAD8);
+    }) }
+
+    /// The split and the merge of 1 to 128 points, into another array and in place (tests/test_signatures.py _rfft).
+    #[test]
+    fn rfft() { paths(|| {
+        type Step = unsafe fn(*mut u8, *const u8, *const u8, usize, usize) -> usize;
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for (m, count) in [(1usize, 8usize), (2, 16), (16, 24), (128, 8)] {
+            for (kernel, rows, out_rows) in [(raw::nvol_rfft_split_batch as Step, m, m + 1), (raw::nvol_rfft_merge_batch, m + 1, m)] {
+                let (mut x, post) = (d.f32(2 * rows * count), d.f32(2 * m));
+                let mut out = vec![0u32; 2 * out_rows * count];
+                let p = post.as_ptr() as *const u8;
+                assert_eq!(unsafe { kernel(out.as_mut_ptr() as *mut u8, x.as_ptr() as *const u8, p, m, count) }, 0);
+                x.resize(2 * (m + 1) * count, 0);
+                let q = x.as_mut_ptr() as *mut u8;
+                assert_eq!(unsafe { kernel(q, q, p, m, count) }, 0);
+                assert_eq!(x[..out.len()], out[..]);
+                h = fnv(h, out.as_ptr() as *const u8, 4 * out.len());
+            }
+        }
+        assert_eq!(h, SIGN_RFFT);
     }) }
 
     #[test]

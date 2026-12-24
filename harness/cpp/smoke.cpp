@@ -517,6 +517,7 @@ constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
 constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
 constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
 constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
+constexpr std::uint64_t SIGN_RFFT = 0xb8af13a2de6517cbu;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -670,6 +671,29 @@ static void biquad8() {
     assert(h == SIGN_BIQUAD8);
 }
 
+// the split and the merge of 1 to 128 points, into another array and in place (tests/test_signatures.py _rfft)
+static void rfft() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    constexpr std::size_t shapes[][2] = {{1, 8}, {2, 16}, {16, 24}, {128, 8}};
+    for (const auto &[m, count] : shapes)
+        for (bool merge : {false, true}) {
+            const auto kernel = merge ? nvol::raw::nvol_rfft_merge_batch : nvol::raw::nvol_rfft_split_batch;
+            auto x = d.f32(2 * (m + merge) * count);
+            const auto post = d.f32(2 * m);
+            std::vector<std::uint32_t> out(2 * (m + !merge) * count);
+            std::size_t rc = kernel(bytes(out), bytes(std::as_const(x)), bytes(post), m, count);
+            assert(rc == 0);
+            x.resize(2 * (m + 1) * count);
+            rc = kernel(bytes(x), bytes(std::as_const(x)), bytes(post), m, count);
+            assert(rc == 0); (void)rc;
+            x.resize(out.size());
+            assert(x == out);
+            h = fnv(h, out);
+        }
+    assert(h == SIGN_RFFT);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -784,6 +808,7 @@ static void all() {
     if (want("mollify27")) mollify27();
     if (want("transpose")) transpose();
     if (want("biquad8")) biquad8();
+    if (want("rfft")) rfft();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();
