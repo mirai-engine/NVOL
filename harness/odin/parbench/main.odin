@@ -99,7 +99,8 @@ main :: proc() {
 	case "transpose_back":   for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, 8, z)) }
 	case "transpose_square": for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, z, z)) }
 	case "biquad8_3", "biquad8_4", "biquad8_5":
-		for _ in 0..<n { sink += int(nvol.nvol_biquad8_f32(wo, wi, wo[1 << 16:], uint(op[8] - '0'), z)) }
+		x, coeffs := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)          // aligned, as bench.c's
+		for _ in 0..<n { sink += int(nvol.nvol_biquad8_f32(x, coeffs[1024:], x[1 << 16 + 2560:], uint(op[8] - '0'), z)) }
 	case "json":
 		for _ in 0..<n {
 			jstate = {}

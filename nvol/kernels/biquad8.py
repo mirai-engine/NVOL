@@ -37,7 +37,8 @@ no less than 16 cycles, and from 4 stages on no less than 4.5 a stage. Hence, ea
 - The stages of an iteration work on different rows: the last on row t, the one before it on t + 1, and so
   on. None waits for another of its iteration. The first rows go in, and the last ones out, a stage less
   each.
-- More than 5 stages, which 16 registers do not hold, go in several passes over x, none under 3 stages.
+- 5 stages, the most a client has, are the most of a pass. More go in several passes over x, none under 3
+  stages, since a pass of 1 costs almost as much as one of 3.
 - Lanes of 4 take the two halves of a row in one iteration up to 3 stages, where one half leaves the CPU
   waiting. From 4 on SSE2 filters one half and then the other; NEON, with 32 registers, both at once.
 - Under 4 rows there are not enough for the stages to spread over: a row at a time, state in memory.
@@ -47,7 +48,7 @@ and state do not overlap. A NaN or an infinity stays in its filter; which NaN re
 
 Any place gives the same bits, but not the same time. It is least with coeffs and state aligned to 32 and at
 different offsets within a page of 4 KiB; at one offset the CPU takes a load of the one for a load of what it has
-just stored in the other. On AVX2 that costs 6-13 %, arrays off the 32 bytes up to 17 %, and both 35-38 %.
+just stored in the other. On AVX2 that costs 6-13 %, arrays off the 32 bytes up to 17 %, and both 35-39 %.
 
 Subnormals are part of the bits, and a filter that decays to silence reaches them. The kernel neither flushes them nor
 changes MXCSR or FPCR: it runs in the mode it is called in, and in each gives what the scalar loop

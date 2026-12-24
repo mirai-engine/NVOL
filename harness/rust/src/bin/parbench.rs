@@ -103,7 +103,8 @@ fn main() {
         "transpose_square" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), size, size) }),
         "biquad8_3" | "biquad8_4" | "biquad8_5" => {
             let stages = (op.as_bytes()[8] - b'0') as usize;
-            times!(unsafe { nvol::raw::nvol_biquad8_f32(black_box(wo), wi, wo.add(1 << 16), stages, size) })
+            let (x, coeffs) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64) + 1024)) };     // aligned, as bench.c's
+            times!(unsafe { nvol::raw::nvol_biquad8_f32(black_box(x), coeffs, x.add((1 << 16) + 2560), stages, size) })
         }
         "json" => times!({
             jstate.fill(0);

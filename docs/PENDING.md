@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O6 (real FFT), O8 (f32 <-> Q15), O10 and O13
-   (audio and fluid). The designs of O6, O10 and O13 are approved; two proposals about O5 wait.
+6. **Phase O's open kernels:** O6 (real FFT), O8 (f32 <-> Q15) and O13 (fluid). The designs of O6
+   and O13 are approved; two proposals about O5 wait, and one about the arrays of the benchmarks (O10).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1194,7 +1194,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
-| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, design approved; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 7.57×, 5.76× with the transpositions; design below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2; it loses in short chunks whose lines lie 256 apart ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); design and what it changed below |
 | O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, design approved; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; design below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1247,7 +1247,8 @@ nvol_transpose_strided_f32(out, stride_out, src, stride_src, w, h)
 - O10 can do without it. mirai's network copies its lines from their rings to a scratch array of 256 values a line, and
   filters the first n of each (`audio/reverb_network.odin`). In a whole chunk, n = 256, eight lines are contiguous. In a
   short one the caller either packs them n apart as it copies them, or transposes the 256 columns whole, which costs
-  373 ns there and back for any n.
+  about 340 ns there and back for any n. Measured ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)), O10 then loses to mirai's
+  loop on AVX2 up to 4 frames, and at 8 with 3 stages; packed, it gains from the first frame.
 - What it would add: short chunks with no change to the caller's arrays, lines inside larger structures, and any
   part of a matrix. The code is the kernel's own with two parameters more, since it already
   keeps the two strides in registers; `nvol_transpose_f32` would call it.
@@ -1427,7 +1428,7 @@ if total>0 {l.q[c]=sum/total}
    at here by measuring it against the other two layouts. If a publication with it is found, the header
    cites it (docs/NAMING.md, section 4).
 
-**O10, the design (2026-12-23, approved by the maintainer; not written).**
+**O10, the design (2026-12-23, approved by the maintainer; written on 2026-12-24).**
 
 ```
 nvol_biquad8_f32(x, coeffs, state, stages, frames)
@@ -1440,6 +1441,37 @@ nvol_biquad8_f32(x, coeffs, state, stages, frames)
   mirai already chooses among 3, 4 and 5. An identity stage would change the sign of a zero.
 - A caller whose lines are apart transposes with O5's kernel, `nvol_transpose_f32`: `frames` x 8 in, 8 x `frames` back.
 - No new primitive: sums, differences and products of f32.
+
+What writing it settled, each by a measurement (the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel) has the tables; cycles
+a row of 8, AVX2, NVOL's assembly):
+
+- **z1 in a register, z2 and the coefficients in memory.** z1 waits for four operations of the row before, 16 cycles, and
+  that chain is the floor up to 3 stages. Through memory it is 22. z2 is wanted a row later, so its trip delays nothing.
+- **The stages of an iteration work on different rows.** With the rows in order, 4 stages take 22.02 cycles a row and 5 take
+  28.06; staggered, 19.63 and 23.34. The floor is 18 and 22.5. At 3 stages it is 18.22 against 17.12.
+- **z2 in registers too was rejected.** At 4 stages it gains 3 % in Clang's C and nothing in the assembly (on SSE2 4 % and
+  6 %), and loses 15 % in GCC's C, which keeps part of the state on the stack. The forms are in `archive/biquad8_forms.py`.
+- **Passes of at most 5 stages,** the most a client has. Other counts go in several, none under 3 stages, since a pass of 1
+  costs 15.95 cycles and one of 3 17.12. A pass of 6 would fit in 16 registers and take 27.64 cycles, where two of 3 take 34:
+  left out, since nobody has 6 and the code of a pass grows with the square of its stages.
+- **Under 4 rows, a row at a time,** with the state in memory: the stages have too few rows to spread over.
+- **SSE2 does not always take two halves in turn.** Up to 3 stages both go in one iteration (30.90 cycles against 33.79 at
+  3); from 4 on, one after the other (50.49 against 54.77 at 5). NEON always takes both, since its 32 registers hold
+  them; that is a count of registers, not a measurement.
+- **The order of the factors.** On AVX2 the coefficient is the second one, which NVOL's assembly then takes from memory: 30 % fewer
+  instructions, and at 5 stages 5 % fewer cycles. On SSE2 it is the first one, which saves a copy.
+- **Subnormals.** The kernel leaves MXCSR and FPCR alone, so its bits are the scalar loop's in either mode. In the default
+  mode one filter that decays to silence makes the bank take 126 times longer, and the gain over the scalar loop is gone. The
+  kernel's docstring tells the caller to set the flush; mirai's mixer already does.
+- **NaN.** Which one results is not specified, as in every f32 kernel here (`nvol/floats.py`). It stays in its filter.
+- **Where the arrays lie changes the time, not the bits.** `coeffs` and `state` at one offset within a page of 4 KiB cost
+  6-13 % on AVX2, arrays off 32 bytes up to 17 %, both 35-39 %.
+
+**O10, open: the arrays of the parity benchmark (a proposal, waits for the maintainer's approval).** `parbench` in Rust and in Odin
+does not align its work arrays, and `bench.c` does. In O10, whose `coeffs` and `state` then lay at one offset, that made them
+look 18-28 % slower than the assembly; its operations now align their own, and keep the two apart. The other f32 families still run on the unaligned arrays. O5's report has 19 % and 23 %
+more cycles in Rust and Odin at 256 x 256, whose cause was not looked for: this may be it. Aligning the shared arrays asks for
+measuring the FFT, the correlation, O11, O12 and O5 again.
 
 **O11, the design (2026-12-23, approved by the maintainer and written the same day).**
 

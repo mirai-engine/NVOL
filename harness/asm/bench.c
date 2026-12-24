@@ -140,7 +140,7 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "transpose"))  for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, 8);
     else if (!strcmp(op, "transpose_back")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, 8, size);
     else if (!strcmp(op, "transpose_square")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, size);
-    else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(work_out, work_in, work_out + (1 << 16), (size_t)(op[8] - '0'), size);
+    else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(work_out, work_in + 1024, work_out + (1 << 16) + 2560, (size_t)(op[8] - '0'), size);   /* no two at one offset in a page */
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
