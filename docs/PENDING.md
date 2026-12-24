@@ -79,7 +79,7 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O9 (Walsh-Hadamard of 16). Two proposals about O5 wait, two about O6,
+6. **Phase O's open kernels:** O9 (Walsh-Hadamard of 16). Two proposals about O5 wait, two about O6,
    one about the arrays of the benchmarks (O10), and one about O13.
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
@@ -1192,7 +1192,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design, what it changed and two proposals below |
 | O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
-| O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O8 | `nvol_f32_to_q15`, `nvol_q15_to_f32`, `nvol_i32_to_f32` and `nvol_max_abs_f32`, the first two and the last also in batches with a scale a column (`kernels/convert.py`): what goes before and after the integer FFT and correlation (O4), mirai's loops bit for bit. The conversions between f32 and i32, the pack, the widening load and the greatest of two are primitives (`nvol/ints32.py`) | done, without a client: mirai no longer uses Q15. On AVX2 over mirai's loops, a batch of 128 transforms of 128: 13.8× to Q15, 9.7× back, 27× the greatest magnitudes, and the whole Q15 transform 6.5×; under 4 values they lose ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o8-the-kernels)); design and what it settled below |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2; it loses in short chunks whose lines lie 256 apart ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); design and what it changed below |
 | O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
@@ -1320,7 +1320,7 @@ f32, interleaved.
 
 **Order:** the three are done.
 
-#### O8: f32 to Q15 and back, the design (2026-12-24)
+#### O8: f32 to Q15 and back (designed and written on 2026-12-24)
 
 The scalar code around mirai's two integer kernels sets it (`std/simd/simd.odin`, `fft_batch` and
 `conv13`). Neither runs in mirai today, so O8 has no client. It is written because NVOL keeps every algorithm.
@@ -1348,6 +1348,20 @@ nvol_i32_to_f32(out, src, scale, n)
 7. **New primitives** (`nvol/ints32.py`): the widening load `load16sx`, the pack `vpacks32`, the conversions `vcvti32f32` and
    `vcvtf32i32`, and `vmaxf32`, with maxps's answer for a NaN on every ISA. The minimum is O13's `vminf32`.
 8. **Paths:** AVX2 (16 values a step), SSE2 and NEON (8). SSSE3 adds nothing to them.
+
+What writing it settled (the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o8-the-kernels) has the tables; cycles a value of NVOL's assembly):
+
+- **A NaN gives 0 at a price:** 11-25 % on AVX2 (0.508 against 0.409 over 1024 values) and 19-28 % on SSE2. Left to the instructions it
+  is 32767 on x86, a full-scale click, and 0 on A64. The alternative that costs nothing on x86 is 32767 everywhere, and A64 would pay.
+- **vmaxf32 is here after all.** O13 had no use for it. It has one answer for every operand, that of maxps, and takes two instructions on A64:
+  fmax gives a NaN for a NaN, and fmaxnm does for a signalling one.
+- **Eight greatest magnitudes at once.** The greater of two takes 4 cycles. A batch of 16 columns has two vectors a row on AVX2, so it goes
+  four rows a step: 0.142 cycles against 0.284.
+- **The names.** The kernels are the family `convert`, since `q15` already names tests of O4.
+- **The client's loops were scalar.** Its arrays were slices inside a structure, so LLVM vectorized none of the batches. Over arrays in plain
+  sight it does, and the kernels then gain 7.9-9.5× to Q15 and 1.6-3.2× back.
+- **What it changes for a caller of O4.** With scalar conversions the Q15 transform took 0.9-1.4 times the scalar f32 one. With these it takes
+  0.13-0.16 on AVX2: ahead of the f32 kernel at 128 x 128, level at 256 x 16, behind at 64 x 16.
 
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 
