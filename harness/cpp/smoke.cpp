@@ -520,6 +520,7 @@ constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
 constexpr std::uint64_t SIGN_RFFT = 0xb8af13a2de6517cbu;
 constexpr std::uint64_t SIGN_SHALLOW = 0x3861e20a68881e63u;
 constexpr std::uint64_t SIGN_CONVERT = 0x76eb542c41ad46d3u;
+constexpr std::uint64_t SIGN_FWHT16 = 0xa7ab85136b8c19c5u;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -746,6 +747,22 @@ static void convert() {
     assert(h == SIGN_CONVERT);
 }
 
+// the Walsh-Hadamard transforms of 1, 2 and 5 vectors of 16, into another array and in place (tests/test_signatures.py _fwht16)
+static void fwht16() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    for (std::size_t n : {1, 2, 5}) {
+        auto x = d.f32(16 * n);
+        std::vector<std::uint32_t> out(16 * n);
+        std::size_t rc = nvol::raw::nvol_fwht16_f32(bytes(out), bytes(std::as_const(x)), n);
+        rc |= nvol::raw::nvol_fwht16_f32(bytes(x), bytes(std::as_const(x)), n);
+        assert(rc == 0); (void)rc;
+        assert(x == out);
+        h = fnv(h, out);
+    }
+    assert(h == SIGN_FWHT16);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -863,6 +880,7 @@ static void all() {
     if (want("rfft")) rfft();
     if (want("shallow")) shallow();
     if (want("convert")) convert();
+    if (want("fwht16")) fwht16();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

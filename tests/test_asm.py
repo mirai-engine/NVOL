@@ -547,6 +547,13 @@ def _gen(rng, name, maxlen):
         size = {"shape": (rng.randrange(6), 16 * rng.randrange(3))} if base.endswith(BATCH) else {"n": rng.randrange(90)}
         case = Conversion(rng, base, rng.choice(KINDS[base.removesuffix(BATCH)][:3]), **size)           # no NaN on the way back: its bits differ
         return c, case.arguments(*(_ptr(c.region(a), 0) for a in [bytes(case.out_bytes())] + case.inputs()))
+    if name.startswith("nvol_fwht16"):
+        from test_fwht16 import KINDS, _row
+        from test_transpose import _bytes as packed
+        n = rng.randrange(6)
+        row = packed(_row(rng, n, rng.choice(KINDS[:3])))                           # no NaN: its bits differ
+        src = c.region(row)
+        return c, [_ptr(src if rng.random() < 0.5 else c.region(bytes(len(row))), 0), _ptr(src, 0), n]
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

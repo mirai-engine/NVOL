@@ -463,6 +463,9 @@ size_t nvol_f32_to_q15_batch_resolve(uint8_t *out, const uint8_t *src, const uin
 typedef size_t (*nvol_q15_to_f32_batch_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
 extern nvol_q15_to_f32_batch_fn_t nvol_q15_to_f32_batch_ptr;
 size_t nvol_q15_to_f32_batch_resolve(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+typedef size_t (*nvol_fwht16_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t n);
+extern nvol_fwht16_f32_fn_t nvol_fwht16_f32_ptr;
+size_t nvol_fwht16_f32_resolve(uint8_t *out, const uint8_t *src, size_t n);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -539,6 +542,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_max_abs_f32_batch_ptr = nvol_max_abs_f32_batch_resolve;
     nvol_f32_to_q15_batch_ptr = nvol_f32_to_q15_batch_resolve;
     nvol_q15_to_f32_batch_ptr = nvol_q15_to_f32_batch_resolve;
+    nvol_fwht16_f32_ptr = nvol_fwht16_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -43037,6 +43041,104 @@ NVOL_NOINLINE static size_t nvol_q15_to_f32_batch_neon(uint8_t *out, const uint8
 /* out[e count + t] = f32(src[e count + t]) scales[t], src of i16. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
 NVOL_API size_t nvol_q15_to_f32_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
     return nvol_q15_to_f32_batch_neon(out, src, scales, rows, count);
+}
+
+/* nvol_fwht16_f32: the neon lanes (4 vectors a transform) */
+NVOL_NOINLINE static size_t nvol_fwht16_f32_neon(uint8_t *out, const uint8_t *src, size_t n) {
+    const uint8x16_t ones = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 2147483648u, 0u, 2147483648u})));
+    const uint8x16_t twos = vreinterpretq_u8_u32(vld1q_u32(((const uint32_t[4]){0u, 0u, 2147483648u, 2147483648u})));
+    const uint8x16_t quarter = vreinterpretq_u8_u32(vdupq_n_u32(1048576000u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    size_t left = n;
+    while (left >= ((size_t)2u)) {
+        const uint8x16_t x = vld1q_u8((p + ((size_t)0u)));
+        const uint8x16_t x1 = vld1q_u8((p + ((size_t)16u)));
+        const uint8x16_t x2 = vld1q_u8((p + ((size_t)32u)));
+        const uint8x16_t x3 = vld1q_u8((p + ((size_t)48u)));
+        const uint8x16_t x4 = vld1q_u8((p + ((size_t)64u)));
+        const uint8x16_t x5 = vld1q_u8((p + ((size_t)80u)));
+        const uint8x16_t x6 = vld1q_u8((p + ((size_t)96u)));
+        const uint8x16_t x7 = vld1q_u8((p + ((size_t)112u)));
+        const uint8x16_t x8 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x, ones))));
+        const uint8x16_t x9 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x1, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x1, ones))));
+        const uint8x16_t x10 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x2, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x2, ones))));
+        const uint8x16_t x11 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x3, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x3, ones))));
+        const uint8x16_t x12 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x4, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x4, ones))));
+        const uint8x16_t x13 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x5, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x5, ones))));
+        const uint8x16_t x14 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x6, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x6, ones))));
+        const uint8x16_t x15 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x7, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x7, ones))));
+        const uint8x16_t x16 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x8, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x8, twos))));
+        const uint8x16_t x17 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x9, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x9, twos))));
+        const uint8x16_t x18 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x10, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x10, twos))));
+        const uint8x16_t x19 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x11, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x11, twos))));
+        const uint8x16_t x20 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x12, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x12, twos))));
+        const uint8x16_t x21 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x13, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x13, twos))));
+        const uint8x16_t x22 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x14, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x14, twos))));
+        const uint8x16_t x23 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x15, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x15, twos))));
+        const uint8x16_t y = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x16), vreinterpretq_f32_u8(x17)));
+        const uint8x16_t y1 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x16), vreinterpretq_f32_u8(x17)));
+        const uint8x16_t y2 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x18), vreinterpretq_f32_u8(x19)));
+        const uint8x16_t y3 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x18), vreinterpretq_f32_u8(x19)));
+        const uint8x16_t y4 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x20), vreinterpretq_f32_u8(x21)));
+        const uint8x16_t y5 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x20), vreinterpretq_f32_u8(x21)));
+        const uint8x16_t y6 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x22), vreinterpretq_f32_u8(x23)));
+        const uint8x16_t y7 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x22), vreinterpretq_f32_u8(x23)));
+        const uint8x16_t y8 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y), vreinterpretq_f32_u8(y2)));
+        const uint8x16_t y9 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y1), vreinterpretq_f32_u8(y3)));
+        const uint8x16_t y10 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y), vreinterpretq_f32_u8(y2)));
+        const uint8x16_t y11 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y1), vreinterpretq_f32_u8(y3)));
+        const uint8x16_t y12 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y4), vreinterpretq_f32_u8(y6)));
+        const uint8x16_t y13 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y5), vreinterpretq_f32_u8(y7)));
+        const uint8x16_t y14 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y4), vreinterpretq_f32_u8(y6)));
+        const uint8x16_t y15 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y5), vreinterpretq_f32_u8(y7)));
+        vst1q_u8((q + ((size_t)0u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y8), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)16u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y9), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)32u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y10), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)48u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y11), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)64u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y12), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)80u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y13), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)96u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y14), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)112u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y15), vreinterpretq_f32_u8(quarter))));
+        p = (p + ((size_t)128u));
+        q = (q + ((size_t)128u));
+        left = (left - ((size_t)2u));
+    }
+    while (left > ((size_t)0u)) {
+        const uint8x16_t x24 = vld1q_u8((p + ((size_t)0u)));
+        const uint8x16_t x25 = vld1q_u8((p + ((size_t)16u)));
+        const uint8x16_t x26 = vld1q_u8((p + ((size_t)32u)));
+        const uint8x16_t x27 = vld1q_u8((p + ((size_t)48u)));
+        const uint8x16_t x28 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x24, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x24, ones))));
+        const uint8x16_t x29 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x25, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x25, ones))));
+        const uint8x16_t x30 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x26, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x26, ones))));
+        const uint8x16_t x31 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x27, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})))), vreinterpretq_f32_u8(veorq_u8(x27, ones))));
+        const uint8x16_t x32 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x28, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x28, twos))));
+        const uint8x16_t x33 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x29, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x29, twos))));
+        const uint8x16_t x34 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x30, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x30, twos))));
+        const uint8x16_t x35 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vqtbl1q_u8(x31, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})))), vreinterpretq_f32_u8(veorq_u8(x31, twos))));
+        const uint8x16_t y16 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x32), vreinterpretq_f32_u8(x33)));
+        const uint8x16_t y17 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x32), vreinterpretq_f32_u8(x33)));
+        const uint8x16_t y18 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(x34), vreinterpretq_f32_u8(x35)));
+        const uint8x16_t y19 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(x34), vreinterpretq_f32_u8(x35)));
+        const uint8x16_t y20 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y16), vreinterpretq_f32_u8(y18)));
+        const uint8x16_t y21 = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(y17), vreinterpretq_f32_u8(y19)));
+        const uint8x16_t y22 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y16), vreinterpretq_f32_u8(y18)));
+        const uint8x16_t y23 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(y17), vreinterpretq_f32_u8(y19)));
+        vst1q_u8((q + ((size_t)0u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y20), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)16u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y21), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)32u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y22), vreinterpretq_f32_u8(quarter))));
+        vst1q_u8((q + ((size_t)48u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(y23), vreinterpretq_f32_u8(quarter))));
+        p = (p + ((size_t)64u));
+        q = (q + ((size_t)64u));
+        left = (left - ((size_t)1u));
+    }
+    return ((size_t)0u);
+}
+
+/* The Walsh-Hadamard transform of each of the n vectors of 16 f32 of src, by 1/4 (orthonormal, in the natural order). Bit for bit the scalar loop; which NaN results is not specified. Any n and alignment; out is src or does not overlap it. Returns 0. */
+NVOL_API size_t nvol_fwht16_f32(uint8_t *out, const uint8_t *src, size_t n) {
+    return nvol_fwht16_f32_neon(out, src, n);
 }
 
 /* stage 1, neon masks */

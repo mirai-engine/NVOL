@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py, transpose.py, biquad8.py, rfft.py, shallow.py, convert.py):
+mollify27.py, transpose.py, biquad8.py, rfft.py, shallow.py, convert.py, fwht16.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -501,3 +501,20 @@ def max_abs(src: list) -> int:
         if _f32(x & 0x7FFF_FFFF) > _f32(top):
             top = x & 0x7FFF_FFFF
     return top
+
+
+# ---- the Walsh-Hadamard transform of 16 (nvol/kernels/fwht16.py) ----
+
+def fwht16(values: list) -> list:
+    """mirai's hadamard as it was first written (audio/reverb_network.odin): each stage a pass over the 16 values that
+    tests which are the first of a pair, then a quarter of each (f32 bits)."""
+    s = list(values)
+    half = 1
+    while half < 16:
+        for i in range(16):
+            if i & half:
+                continue
+            a, b = s[i], s[i + half]
+            s[i], s[i + half] = _add(a, b), _sub(a, b)
+        half *= 2
+    return [_mul(x, 0x3E80_0000) for x in s]
