@@ -86,9 +86,9 @@ SIMDJSON = {"json", "utf8", "numbers", "strings"}
 HARNESSES = {
     "harness/odin/tests/main.odin": {"ct"},
     "harness/cpp/smoke.cpp": {"search", "memmem", "teddy", "ct"},
-    "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "ct"} | SIMDJSON,
-    "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "ct"} | SIMDJSON,
-    "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "ct"} | SIMDJSON,
+    "harness/ct/driver.c": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "shallow", "ct"} | SIMDJSON,
+    "harness/ct/driver.rs": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "shallow", "ct"} | SIMDJSON,
+    "harness/ct/odin/main.odin": {"search", "memmem", "teddy", "byteset", "fft", "conv", "fixed", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "shallow", "ct"} | SIMDJSON,
 }
 
 

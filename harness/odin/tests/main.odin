@@ -583,6 +583,7 @@ main :: proc() {
 			if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 			if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 			if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
+			if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -614,6 +615,7 @@ main :: proc() {
 		if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 		if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 		if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
+		if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1352,6 +1354,73 @@ rfft_tests :: proc() {
 	when ODIN_ARCH == .amd64 {
 		flush_subnormals(true)
 		all("rfft != mirai's, with FTZ and DAZ")
+		flush_subnormals(false)
+	}
+}
+
+// ---- the rows of shallow water (nvol/kernels/shallow.py) against mirai's shallow_minmod and shallow_velocity
+// (plugins/physics/runtime/sim/fluid_shallow.odin, verbatim but for theta, a parameter here), bit for bit; on x86-64 again
+// with FTZ and DAZ set
+
+ref_shallow_minmod :: #force_inline proc "contextless" (back,middle,ahead,theta:f32) -> f32 {
+    a,b,c:=theta*back,middle,theta*ahead
+    if a>0 && b>0 && c>0 {return min(a,b,c)}
+    if a<0 && b<0 && c<0 {return max(a,b,c)}
+    return 0
+}
+
+ref_shallow_velocity :: #force_inline proc "contextless" (h,q,eps:f32) -> f32 {
+    h4:=h*h*h*h
+    if h4>=eps {return q/h}
+    return math.SQRT_TWO*h*q/intrinsics.sqrt(h4+eps)
+}
+
+shallow_tests :: proc() {
+	MOST :: 65
+	bytes :: proc(v: []f32) -> [^]u8 { return ([^]u8)(raw_data(v)) }
+	nan :: proc(x: f32) -> bool { return x != x }
+	// a neighbour: equal, opposite, a little apart, any value, an infinity or a NaN
+	beside :: proc(rng: ^Rng, x, scale: f32) -> f32 {
+		switch below(rng, 24) {
+		case 0, 1: return x
+		case 2:    return -x
+		case 3:    return fft_value(rng) * scale
+		case 4:
+			odd := [3]u32{0x7F80_0000, 0xFF80_0000, 0x7FC0_0000}
+			return transmute(f32)odd[below(rng, 3)]
+		}
+		return x + scale * f32(below(rng, 2001) - 1000) / 1_000_000
+	}
+	all :: proc(what: string) {
+		rng := Rng{0x5EA5_0F5A_110C_4E11}
+		w, m, e, got, want: [MOST]f32
+		for round in 0..<8 { for n in 0..=MOST {
+			scale := round % 4 == 3 ? f32(1e-37) : 1
+			dx, theta, eps := round % 4 == 2 ? f32(0.25) : f32(0.2) / 32, round % 4 == 2 ? f32(1) : f32(1.3), f32(1e-4) * 1e-4 * 1e-4 * 1e-4
+			for i in 0..<n {
+				m[i] = fft_value(&rng) * 0.02 * scale
+				w[i], e[i] = beside(&rng, m[i], scale), beside(&rng, m[i], scale)
+				if round % 4 == 2 { m[i] = f32(below(&rng, 16)); w[i], e[i] = m[i] - f32(below(&rng, 3) - 1), m[i] + f32(below(&rng, 3) - 1) }
+				want[i] = ref_shallow_minmod((m[i] - w[i]) / dx, (e[i] - w[i]) / (2 * dx), (e[i] - m[i]) / dx, theta)
+			}
+			same := nvol.nvol_minmod_slopes_f32(bytes(got[:]), bytes(w[:]), bytes(m[:]), bytes(e[:]), transmute(u32)dx, transmute(u32)theta, uint(n)) == 0
+			for i in 0..<n { same &= transmute(u32)got[i] == transmute(u32)want[i] }
+			check(same, what, "minmod_slopes_f32 != mirai's", n, round)
+			for i in 0..<n {
+				m[i] = below(&rng, 3 + 60 * (round % 2)) != 0 ? 0.01 + f32(below(&rng, 1000)) / 100_000 : f32(below(&rng, 4)) * 5e-5
+				w[i] = beside(&rng, 0, scale)
+				if below(&rng, 200) == 0 { m[i] = beside(&rng, fft_value(&rng), scale) }
+				want[i] = ref_shallow_velocity(m[i], w[i], eps)
+			}
+			same = nvol.nvol_shallow_velocity_f32(bytes(got[:]), bytes(m[:]), bytes(w[:]), transmute(u32)eps, uint(n)) == 0
+			for i in 0..<n { same &= transmute(u32)got[i] == transmute(u32)want[i] || nan(got[i]) && nan(want[i]) }
+			check(same, what, "shallow_velocity_f32 != mirai's", n, round)
+		} }
+	}
+	all("shallow:")
+	when ODIN_ARCH == .amd64 {
+		flush_subnormals(true)
+		all("shallow, with FTZ and DAZ:")
 		flush_subnormals(false)
 	}
 }

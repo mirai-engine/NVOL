@@ -12,7 +12,9 @@
  *         wall near, and every term chosen by masks); transpose transpose_back transpose_square (8 rows
  *         of SIZE f32, SIZE rows of 8, SIZE x SIZE; the same sizes); biquad8_3 biquad8_4 biquad8_5 (eight
  *         cascades of 3, 4 and 5 stages over SIZE rows, the same sizes); rfft_split rfft_merge (16
- *         sequences of SIZE points in one array, fft's sizes);
+ *         sequences of SIZE points in one array, fft's sizes); shallow_slopes shallow_deep shallow_dry (a row
+ *         of SIZE cells: the limited slopes, the velocities with no cell under the threshold, and with all; gs7's
+ *         sizes);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -73,12 +75,12 @@ static uint8_t blob[4096];
 static nvol_teddy ted;
 
 /* the transforms: zeros (their time does not depend on the data) and a real bit reversal; the gs7
- * rows: ones (a division by 0 would end early), each array 64 KiB from the next */
+ * and shallow rows: ones (a division by 0 would end early), each array 64 KiB from the next */
 enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4) || !strncmp(op, "shallow", 7); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f' || op[0] == 'r') return size >= 2 && size <= 1024 && !(size & (size - 1));
@@ -96,6 +98,12 @@ static size_t gs7(char op, size_t n) {
 static size_t mollify27(const uint8_t *near_wall, size_t n) {       /* field and solid, zeros: rows of n + 2, slabs of 3 rows */
     const uint8_t *at = work_in + 4 * (4 * (n + 2) + 1);
     return nvol_mollify27_row_f32(work_out, at, at + (1 << 17), near_wall, n + 2, 3 * (n + 2), n);
+}
+
+static size_t shallow(char op, size_t n) {                          /* no two at one offset in a page */
+    const uint8_t *a = work_in, *b = work_in + (1 << 16) + 1024, *c = work_in + (2 << 16) + 2048;
+    if (op == 's') return nvol_minmod_slopes_f32(work_out + 3072, a, b, c, 0x3F800000, 0x3FA66666, n);
+    return nvol_shallow_velocity_f32(work_out + 3072, a, b, op == 'y' ? 0x40000000 : 0x3F000000, n);       /* h^4 = 1 under 2, over 1/2 */
 }
 
 static size_t run(const char *op, size_t size, size_t n) {
@@ -144,6 +152,7 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(work_out, work_in + 1024, work_out + (1 << 16) + 2560, (size_t)(op[8] - '0'), size);   /* no two at one offset in a page */
     else if (!strcmp(op, "rfft_split")) for (i = 0; i < n; i++) sink += nvol_rfft_split_batch(work_out, work_out, work_in, size, 16);
     else if (!strcmp(op, "rfft_merge")) for (i = 0; i < n; i++) sink += nvol_rfft_merge_batch(work_out, work_out, work_in, size, 16);
+    else if (!strncmp(op, "shallow_", 8)) for (i = 0; i < n; i++) sink += shallow(op[8] == 's' ? 's' : op[10], size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
@@ -163,7 +172,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < 1024 && is_transform(op); i++)      /* log2(size) bits reversed */
         for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) reverse[i] |= (uint32_t)r;
     const float one = 1;       /* not a compound literal: bench_cpp.cpp compiles this as C++ */
-    if (!strncmp(op, "gs7", 3)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &one, 4);
+    if (!strncmp(op, "gs7", 3) || !strncmp(op, "shallow", 7)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &one, 4);
     nvol_test_set_avx2(atoi(argv[4]));
     for (size_t i = 0; i < sizeof buf; i++) buf[i] = (uint8_t)('a' + i % 8);   /* a..h */
     memset(spaces, ' ', sizeof spaces);
