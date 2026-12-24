@@ -1,6 +1,7 @@
 // O9, O10, O11 and O13 of phase O (docs/PENDING.md): the loops of mirai's fluid gallery beside prototypes of their SIMD
-// form. None is a kernel of NVOL. The scalar code is mirai's (audio/reverb_network.odin, audio/direct.odin,
-// plugins/physics/runtime/sim/fluid_vof_forces.odin and fluid_shallow.odin), copied; each prototype is checked against
+// form. None is a kernel of NVOL; the one O11 led to is timed in harness/odin/mollbench. The scalar code is mirai's
+// (audio/reverb_network.odin, audio/direct.odin, plugins/physics/runtime/sim/fluid_vof_forces.odin and
+// fluid_shallow.odin), copied; each prototype is checked against
 // its bits before it is timed. Needs AVX2. Run:
 //   odin run harness/odin/gallerybench -o:speed
 // Times are the best of 9 rounds, the forms interleaved.
