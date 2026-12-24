@@ -1190,15 +1190,49 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O2 | `nvol_fft_complex_batch`: many complex f32 FFTs at once, one lane each, mirai's `fft_complex` bit for bit (`kernels/fft.py`, `oracle_fft.py`) | done |
 | O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
-| O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open |
-| O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open |
-| O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open |
-| O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open |
-| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
-| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
-| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design; measured: 14-17 % of a step with Capillary ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
-| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design; measured: 58-60 % of a Minimal step, 34 % of a Complete one ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
-| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)) |
+| O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open, needs design; prototype: with it, interleaved sequences gain 1.41-1.71× on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open, needs design and O5; prototype: 2.94× for eight of 512 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open, needs design; prototype: 4.80× `core:math`, reduced in turns ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 7.57×, 5.76× with the transpositions; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design; measured: 14-17 % of a step with Capillary ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 8.86×; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O12 | Red-black Gauss-Seidel of a 7-point operator over listed cells (the VOF's pressure, its multigrid and its viscosity) | open, needs design; measured: 58-60 % of a Minimal step, 34 % of a Complete one ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 3.14× with the colours split; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+
+#### O5-O7: the proposed designs (2026-12-23, wait for the maintainer's approval)
+
+Prototypes in `harness/odin/obench`, times in the
+[report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md).
+
+**O5.** `nvol_transpose_f32(out, in, w, h)`: out[x h + y] = in[y w + x], out of place.
+
+- Blocks of 8 x 8 on AVX2 (24 shuffles for 64 values), 4 x 4 on SSE2 and NEON. The rows and columns
+  past the last block go one value at a time.
+- It moves bits and computes nothing, so every path agrees. Interleaved complex sequences are the
+  matrix of `count` rows by `2 m` columns, so one kernel gathers and, with w and h exchanged, scatters.
+- No new primitive: `unpacklo32`, `unpackhi32`, their u64 forms and `vperm128` are in
+  `nvol/lanes.py`.
+
+**O6.** `nvol_rfft_split_batch(spectrum, z, post, m, count)` and its inverse: what turns the complex FFT
+of m into the real FFT of 2 m, for `count` sequences in O2's batch layout.
+
+- The real FFT of a caller is then O5, O2, this split and O5. The prototype left the split in scalar and
+  gained 2.94×, so this kernel would only take what is left of it (221 of 2125 ns).
+- The same bits as mirai's `fft_forward` and `fft_inverse`: their operations in their order.
+- No new primitive.
+
+**O7.** `nvol_cossin_turns(out, t, n)`: the cosine and the sine of 2 pi t, t in [0, 1) f64, each rounded to
+f32, interleaved.
+
+- r = t - round(4 t) / 4 is exact, so there is no reduction by pi. Taylor polynomials to r^17 and r^16,
+  then a swap and two signs by the quadrant.
+- Its bits are its own, the same on every path; they differ from a C library's in the last bit of a few
+  results. A caller that keeps a scalar path takes the scalar form of the same polynomial.
+- New primitives: f64 lanes (sum, difference, product, floor, narrowing to f32). It is the first kernel
+  with f64, so it is the most work of the three for the generator.
+
+**Order:** O5 first, since O6 and O10 use it; then O7 and O6.
 
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 
@@ -1297,11 +1331,100 @@ if total>0 {l.q[c]=sum/total}
   on every path.
 - `vof_operate` (out = A v) and `vof_residual_at` are the same stencil without the division.
 - To design: the gather (AVX2 has `vgatherdps`; SSE2 and NEON emulate it), or a dense layout of
-  the level instead of the list.
+  the level instead of the list. Both were prototyped, with a third that wins: the proposal below.
 - Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): the
   largest of the five. Minimal's `vof_relax_pressure` (the same stencil over faces) takes 58-60 % of
   a step without forces, 32-34 % with Capillary, at 14 ns a cell; Complete's `vof_relax` 23 %,
   `vof_residual_at` 6.6 %, `vof_operate` 4.5 %; `vof_viscous` 17-22 % with Capillary.
+
+**O12, the proposed design (2026-12-23, waits for the maintainer's approval).** The prototypes are in
+`harness/odin/gsbench`, their times in the
+[report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md).
+
+1. **Layout: the colours split.** The cell (i, j, k) of colour (i + j + k) mod 2 goes to its colour's
+   array at (k m + j) h + floor(i / 2), h being half a row padded to 8. With
+   s = (colour + j + k) mod 2, its neighbours are all in the other colour's array o:
+
+   | side | +x | -x | +y | -y | +z | -z |
+   |---|---|---|---|---|---|---|
+   | index | c + s | c + s - 1 | c + h | c - h | c + h m | c - h m |
+
+   So a vector of cells reads each side with one unaligned load. Times on AVX2 at 32 x 64 x 32,
+   against the scalar: split colours 3.14×, dense
+   rows 1.21×, the list with `vgatherdps` 0.99×.
+2. **The unit is a row of one colour**, so the caller splits the work among threads by rows and one
+   kernel serves every level:
+
+   ```
+   nvol_gs7_relax_row_f32(q, o, r, t, w, stride_w, h, hm, s, n)
+       q[c] = (r[c] + sum over the sides of w[side][c] o[neighbour]) / t[c]    where t[c] > 0
+   nvol_gs7_residual_row_f32(out, q, o, r, e, w, stride_w, h, hm, s, n)
+       out[c] = r[c] - e[c] q[c] - sum over the sides of w[side][c] (q[c] - o[neighbour])
+   nvol_gs7_apply_row_f32(out, q, o, e, w, stride_w, h, hm, s, n)
+       out[c] = e[c] q[c] + sum over the sides of w[side][c] (q[c] - o[neighbour])
+   ```
+
+   `w` is six arrays `stride_w` apart, in the order +x, -x, +y, -y, +z, -z. `n` is rounded up to a
+   vector: the padding has t = 0, w = 0. `t` is e plus the weights, added in that order and kept
+   from the setup.
+3. **The same bits as the scalar loop.** One rounding an operation, no fusing, the sides in order. A
+   skipped side (w = 0) adds -0 to the sum, since x + (-0) = x for every x; in the residual it takes
+   away +0. This costs 11 % against multiplying by the zero.
+4. **The division stays** (`divps`, IEEE). A reciprocal kept from the setup would give other bits.
+5. **Paths:** 8 lanes on AVX2; 4 on SSE2 and NEON.
+6. **New primitives:** f32 division and an f32 comparison (= 0, > 0). `vand` and `vandnot` select. The
+   phase has only sums, differences and products of f32 today.
+7. **What is kept.** The list with gathers and the dense rows lose here. They stay in
+   `harness/odin/gsbench`, runnable, since a CPU with a faster gather could change the order.
+8. **What the caller pays.** mirai's multigrid keeps its list of cells and an array of six weights a
+   cell; it would move to the split layout whole. `Minimal`'s `vof_relax_pressure` updates faces, not
+   cells, and `vof_viscous` relaxes faces by parity: neither fits these kernels, and each needs a
+   prototype of its own.
+9. **Reference for the header:** the layout follows the split of colours of red-black relaxation; the
+   source to cite is not chosen yet.
+
+**O10, the proposed design (2026-12-23, waits for the maintainer's approval).**
+
+```
+nvol_biquad8_f32(x, coeffs, state, stages, frames)
+```
+
+- `x` holds `frames` rows of 8 f32, one a filter; `coeffs`, for each stage, five rows of 8 (b0, b1, b2,
+  a1, a2); `state`, two rows of 8 (z1, z2). AVX2 runs a row at a time, SSE2 and NEON two halves.
+- The same bits: one rounding an operation, in the scalar's order: (b1 x - a1 y) + z2.
+- All eight filters have the same number of stages. The caller groups its lines by their count, as
+  mirai already chooses among 3, 4 and 5. An identity stage would change the sign of a zero.
+- A caller whose lines are apart transposes with O5's kernel, so O5 comes first.
+- No new primitive: sums, differences and products of f32.
+
+**O11, the proposed design (2026-12-23, waits for the maintainer's approval).**
+
+```
+nvol_mollify27_row_f32(out, f, solid, near, stride_y, stride_z, n)
+```
+
+- A row of `n` cells along i. `f` and `solid` (u32 masks, all ones a wall) are padded with one cell
+  of wall on every side; `near` is a byte a cell, not 0 where one of its 27 neighbours is a wall. The
+  walls do not move, so the caller makes `solid` and `near` once.
+- A vector with no wall near adds its 27 terms from straight neighbours. Any other takes, for each
+  term, the first of (di,dj,dk), (0,dj,dk), (di,dj,0) and (0,dj,0) that is not a wall, else the cell
+  itself, by four selects.
+- The same bits: the terms in the scalar's order (dk, dj, di from -1 to 1), then a product by 1/64,
+  which is exact as the division by 64 is.
+- Not taken: the separable form, [1 2 1] three times. It has 9 terms, but other bits.
+
+**O13, the proposed design (2026-12-23, waits for the maintainer's approval).**
+
+```
+nvol_minmod_slopes_f32(out, west, mine, east, dx, theta, n)
+nvol_shallow_velocity_f32(out, h, q, eps, n)
+```
+
+- The caller mirrors the neighbours that are walls into `west` and `east` first, as it does today.
+- New primitives: O12's (f32 division, comparison, select), and f32 min, max and square root. min and
+  max only meet operands of one sign, none of them 0; their result with a NaN or two zeros is not
+  specified.
+- The velocity gains little, so it goes last.
 
 **O13, shallow sheet** (`fluid_shallow.odin`, `shallow_minmod`, `shallow_velocity`, the
 loops of `shallow_step`; Kurganov & Petrova 2007, eqs. 3.18 and 3.24):
