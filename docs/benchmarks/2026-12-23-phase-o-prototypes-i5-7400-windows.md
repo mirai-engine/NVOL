@@ -188,8 +188,8 @@ together) and back to it. The cascades here all have three stages.
 
 ## O11, the kernel
 
-**Provisional: the machine was not idle.** Other sessions were open on it. The CPU's load read 11 % just
-before the runs and 1 % just after (2026-12-24). The rows are to be measured again on an idle machine.
+Measured on 2026-12-24 with other sessions open, and again the same day on an idle machine: no median moved more
+than 1.3 %. The table is of the first run.
 
 `nvol_mollify27_row_f32` (`nvol/kernels/mollify27.py`), a call a row, against mirai's `vof_mollify`
 copied with its arrays and its strides:
