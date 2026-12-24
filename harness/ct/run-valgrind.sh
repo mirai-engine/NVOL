@@ -69,7 +69,7 @@ build() {    # build N: compiles variant N to $W/N; its name on the first line
             echo "Odin, -o:$opt"
             # its own copy: main.odin's foreign import finds libpoison.a next to it
             mkdir "$W/odin-$opt" && cp "$HERE/odin/main.odin" "$W/libpoison.a" "$W/odin-$opt/" &&
-            odin build "$W/odin-$opt" -collection:nvol="$G" -o:$opt -out:"$W/$1" ;;
+            odin build "$W/odin-$opt" -collection:nvol="$G" -define:NVOL_TESTING=true -o:$opt -out:"$W/$1" ;;
         *) echo "no variant $1"; return 1 ;;
     esac
 }

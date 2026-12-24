@@ -12,7 +12,7 @@ T=$(rustc --print sysroot)/lib/rustlib
 SC=$T/aarch64-unknown-linux-musl/lib/self-contained
 LLD=$(command ls "$T"/*/bin/rust-lld* | head -1)
 CB=$(command ls "$T"/aarch64-unknown-linux-musl/lib/libcompiler_builtins-*.rlib | head -1)
-"$ODIN" build "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -target:linux_arm64 \
+"$ODIN" build "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -define:NVOL_TESTING=true -target:linux_arm64 \
     -build-mode:obj -o:speed -out:"$OUT/tests.o"
 "$LLD" -flavor gnu -static -o "$OUT/tests" "$SC/crt1.o" "$SC/crti.o" "$SC/crtbegin.o" "$OUT/tests.o" \
     --start-group "$SC/libc.a" "$CB" --end-group "$SC/crtend.o" "$SC/crtn.o"

@@ -68,7 +68,8 @@
 #   rust      harness/rust: cargo test, native
 #   rust-a64  harness/rust for aarch64 under QEMU (emulated: correctness only)
 #   odin      harness/odin/coexist (odin check, four targets), harness/odin/tests, native
-#             (every forced x86 path)
+#             (every forced x86 path); harness/odin/race, the first call from several
+#             threads under ThreadSanitizer (natively on Linux or through WSL)
 #   odin-a64  harness/odin/tests for aarch64 under QEMU
 #   asm       the committed generated/nasm, generated/masm and generated/gas (NVOL's own
 #             x86_64 assembly, Win64) assembled with NASM, ml64 and GNU as
@@ -446,25 +447,30 @@ c_msvc() {
 # then the Odin lowerings, primitive by primitive, against the interpreter (tests/odin_prims.py,
 # audit A16), at the same two levels
 # coexist: first the package with core:simd and core:crypto in one program, with -vet, on every
-# target it has a branch for (a drifted intrinsic declaration is a redeclaration error)
+# target it has a branch for (a drifted intrinsic declaration is a redeclaration error), without
+# the test hook, as a program builds it, and with it (NVOL_TESTING), as the tests do
 odin_native() {
     local o P t
     for t in windows_amd64 linux_amd64 linux_arm64 darwin_arm64; do
         odin check "$ROOT/harness/odin/coexist" -collection:nvol="$ROOT/generated" -vet -target:$t || return 1
+        odin check "$ROOT/harness/odin/coexist" -collection:nvol="$ROOT/generated" -define:NVOL_TESTING=true -vet -target:$t || return 1
     done
     P=$(mktemp -d) && "$PY" "$ROOT/tests/odin_prims.py" "$P" || return 1
     P=$(cygpath -m "$P" 2>/dev/null || echo "$P")
     for o in speed none; do
         echo "--- odin -o:$o"
-        odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -o:$o || return 1
+        odin run "$ROOT/harness/odin/tests" -collection:nvol="$ROOT/generated" -define:NVOL_TESTING=true -o:$o || return 1
         (cd "$P" && odin run main -collection:prims="$P" -o:$o) || return 1
     done
+    # the first call from several threads, under ThreadSanitizer (Linux)
+    arch_sh "$ROOT/harness/odin/race/run.sh"
 }
 odin_a64() { need_qemu && bash "$ROOT/harness/odin/run-aarch64.sh"; }
 asm_a64() { need_qemu && linux_sh "$ROOT/harness/asm/run-a64.sh"; }
-# valgrind, rustc and odin: in archlinux, not in Alpine (WSL_DISTRO, the QEMU steps' distro)
-ct_valgrind() {
-    local script="$ROOT/harness/ct/run-valgrind.sh"
+# a script that needs glibc, rustc or odin: in archlinux, not in Alpine (WSL_DISTRO, the QEMU
+# steps' distro)
+arch_sh() {
+    local script=$1
     if [[ "$(uname -s)" == Linux ]]; then sh "$script"
     elif command -v wsl >/dev/null 2>&1; then
         local win path
@@ -474,6 +480,7 @@ ct_valgrind() {
     else echo "no Linux and no WSL"; return 1
     fi
 }
+ct_valgrind() { arch_sh "$ROOT/harness/ct/run-valgrind.sh"; }
 
 # one worker per CPU when pytest-xdist is installed (each worker builds its own libraries);
 # PYTEST_K narrows it to the tests whose names match that -k expression

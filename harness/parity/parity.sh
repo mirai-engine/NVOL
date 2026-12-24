@@ -35,7 +35,7 @@ for b in $BUILDS; do
     clangxx) clang++ -O2 -std=c++17 -I"$ROOT/generated/cpp" -o "$W/bench-clangxx" "$ROOT/harness/parity/bench_cpp.cpp" ;;
     rust) CARGO_TARGET_DIR="$W/cargo" cargo build -q --release --manifest-path "$ROOT/harness/rust/Cargo.toml" --bin parbench
           cp "$W/cargo/release/parbench" "$W/bench-rust" ;;
-    odin) odin build "$ROOT/harness/odin/parbench" -collection:nvol="$ROOT/generated" -o:speed -out:"$W/bench-odin" ;;
+    odin) odin build "$ROOT/harness/odin/parbench" -collection:nvol="$ROOT/generated" -define:NVOL_TESTING=true -o:speed -out:"$W/bench-odin" ;;
     *) echo "unknown build $b" >&2; exit 2 ;;
     esac
 done

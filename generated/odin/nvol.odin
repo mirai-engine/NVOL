@@ -4,6 +4,12 @@ package nvol
 
 import "base:intrinsics"
 
+// true: the package has nvol_test_set_avx2, the hook its tests force each CPU path with. An
+// ordinary build has neither the hook nor its state. The CPU's features and the chosen
+// functions are kept in globals that any thread may fill, always with the same value: relaxed
+// atomics, whose loads are plain ones on x86_64 and aarch64.
+NVOL_TESTING :: #config(NVOL_TESTING, false)
+
 V16   :: #simd[16]u8
 V32   :: #simd[32]u8
 I8x16 :: #simd[16]i8
@@ -107,13 +113,15 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_rotl32_16_mask32 := V32{2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13}
 	@(private) nvol_rotl32_8_mask16 := V16{3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14}
 	@(private) nvol_rotl32_8_mask32 := V32{3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14, 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14}
-	@(private) nvol_test_avx2_override := -1
+	@(private) nvol_test_hook :: #force_inline proc "contextless" () -> int {
+		when NVOL_TESTING { return intrinsics.atomic_load_explicit(&nvol_test_hook_value, .Relaxed) } else { return -1 }
+	}
 	// the CPU checks ask cpuid (and xgetbv, for the OS's AVX state) themselves, once, as the C
 	// does: core:sys/info fills its features in an @(init) procedure, which does not run when
 	// the package is a library called from another language (it read no AVX2 there)
 	@(private) nvol_cpu_bits := -1          // bit 0 SSSE3, 1 SSE4.2, 2 AVX2, 3 PCLMULQDQ, 4 AES-NI, 5 BMI1
 	@(private) nvol_cpu_detect :: proc "contextless" () -> int {
-		v := nvol_cpu_bits
+		v := intrinsics.atomic_load_explicit(&nvol_cpu_bits, .Relaxed)
 		if v >= 0 { return v }
 		_, _, c1, _ := intrinsics.x86_cpuid(1, 0)
 		v = 0
@@ -127,31 +135,31 @@ when ODIN_ARCH == .amd64 {
 			if xcr0 & 6 == 6 && b7 & (1 << 5) != 0 { v |= 4 }     // XMM|YMM state, AVX2
 			if b7 & (1 << 3) != 0 { v |= 32 }                     // BMI1 (asked with AVX2 only)
 		}
-		nvol_cpu_bits = v
+		intrinsics.atomic_store_explicit(&nvol_cpu_bits, v, .Relaxed)
 		return v
 	}
 	@(private) nvol_cpu_avx2 :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
+		if h := nvol_test_hook(); h >= 0 { return h == 1 }
 		return nvol_cpu_detect() & 4 != 0
 	}
 	@(private) nvol_cpu_avx2_pclmul_bmi1 :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 }
+		if h := nvol_test_hook(); h >= 0 { return h == 1 }
 		return nvol_cpu_detect() & 44 == 44                     // AVX2, PCLMULQDQ, BMI1
 	}
 	@(private) nvol_cpu_sse42 :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 || nvol_test_avx2_override == 2 }
+		if h := nvol_test_hook(); h >= 0 { return h == 1 || h == 2 }
 		return nvol_cpu_detect() & 2 != 0
 	}
 	@(private) nvol_cpu_ssse3 :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		if nvol_test_hook() == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 1 != 0
 	}
 	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override == 3 { return false }      // the test hook's SSE2 alone
+		if nvol_test_hook() == 3 { return false }      // the test hook's SSE2 alone
 		return nvol_cpu_detect() & 25 == 25                     // AES-NI, PCLMULQDQ, SSSE3
 	}
 	@(private) nvol_cpu_sse42_pclmul :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override >= 0 { return nvol_test_avx2_override == 1 || nvol_test_avx2_override == 2 }
+		if h := nvol_test_hook(); h >= 0 { return h == 1 || h == 2 }
 		return nvol_cpu_detect() & 10 == 10                     // SSE4.2, PCLMULQDQ
 	}
 
@@ -375,10 +383,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memchr_raw_resolve :: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memchr_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memchr_entry_avx2 }
-		nvol_memchr_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memchr_raw_ptr, f, .Relaxed)
 		return f(n1, start, end)
 	}
-	nvol_memchr_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memchr_raw_ptr(n1, start, end) }
+	nvol_memchr_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memchr_raw_ptr, .Relaxed)(n1, start, end) }
 
 	// First index in hay[0..len) equal to any of 1 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memchr :: proc "contextless" (n1: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -596,10 +604,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memrchr_raw_resolve :: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memrchr_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memrchr_entry_avx2 }
-		nvol_memrchr_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memrchr_raw_ptr, f, .Relaxed)
 		return f(n1, start, end)
 	}
-	nvol_memrchr_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memrchr_raw_ptr(n1, start, end) }
+	nvol_memrchr_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memrchr_raw_ptr, .Relaxed)(n1, start, end) }
 
 	// Last index in hay[0..len) equal to any of 1 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memrchr :: proc "contextless" (n1: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -810,10 +818,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memchr2_raw_resolve :: proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memchr2_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memchr2_entry_avx2 }
-		nvol_memchr2_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memchr2_raw_ptr, f, .Relaxed)
 		return f(n1, n2, start, end)
 	}
-	nvol_memchr2_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memchr2_raw_ptr(n1, n2, start, end) }
+	nvol_memchr2_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memchr2_raw_ptr, .Relaxed)(n1, n2, start, end) }
 
 	// First index in hay[0..len) equal to any of 2 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memchr2 :: proc "contextless" (n1: u8, n2: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1022,10 +1030,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memrchr2_raw_resolve :: proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memrchr2_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memrchr2_entry_avx2 }
-		nvol_memrchr2_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memrchr2_raw_ptr, f, .Relaxed)
 		return f(n1, n2, start, end)
 	}
-	nvol_memrchr2_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memrchr2_raw_ptr(n1, n2, start, end) }
+	nvol_memrchr2_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memrchr2_raw_ptr, .Relaxed)(n1, n2, start, end) }
 
 	// Last index in hay[0..len) equal to any of 2 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memrchr2 :: proc "contextless" (n1: u8, n2: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1229,10 +1237,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memchr3_raw_resolve :: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memchr3_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memchr3_entry_avx2 }
-		nvol_memchr3_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memchr3_raw_ptr, f, .Relaxed)
 		return f(n1, n2, n3, start, end)
 	}
-	nvol_memchr3_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memchr3_raw_ptr(n1, n2, n3, start, end) }
+	nvol_memchr3_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memchr3_raw_ptr, .Relaxed)(n1, n2, n3, start, end) }
 
 	// First index in hay[0..len) equal to any of 3 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memchr3 :: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1434,10 +1442,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memrchr3_raw_resolve :: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_memrchr3_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memrchr3_entry_avx2 }
-		nvol_memrchr3_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memrchr3_raw_ptr, f, .Relaxed)
 		return f(n1, n2, n3, start, end)
 	}
-	nvol_memrchr3_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_memrchr3_raw_ptr(n1, n2, n3, start, end) }
+	nvol_memrchr3_raw :: #force_inline proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memrchr3_raw_ptr, .Relaxed)(n1, n2, n3, start, end) }
 
 	// Last index in hay[0..len) equal to any of 3 needle byte(s), or SIZE_MAX/usize::MAX if none.
 	nvol_memrchr3 :: proc "contextless" (n1: u8, n2: u8, n3: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1563,10 +1571,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_count_parity_raw_resolve :: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint {
 		f: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint = nvol_count_parity_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_count_parity_entry_avx2 }
-		nvol_count_parity_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_count_parity_raw_ptr, f, .Relaxed)
 		return f(n1, start, end)
 	}
-	nvol_count_parity_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint { return nvol_count_parity_raw_ptr(n1, start, end) }
+	nvol_count_parity_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_count_parity_raw_ptr, .Relaxed)(n1, start, end) }
 
 	// Number of bytes in hay[0..len) equal to n1 (parity strategy).
 	nvol_count_parity :: proc "contextless" (n1: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1701,10 +1709,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_count_raw_resolve :: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint {
 		f: proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint = nvol_count_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_count_entry_avx2 }
-		nvol_count_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_count_raw_ptr, f, .Relaxed)
 		return f(n1, start, end)
 	}
-	nvol_count_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint { return nvol_count_raw_ptr(n1, start, end) }
+	nvol_count_raw :: #force_inline proc "contextless" (n1: u8, start: [^]u8, end: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_count_raw_ptr, .Relaxed)(n1, start, end) }
 
 	// Number of bytes in hay[0..len) equal to n1 (sad strategy).
 	nvol_count :: proc "contextless" (n1: u8, start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -1858,10 +1866,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_first_non_ascii_raw_resolve :: proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 = nvol_first_non_ascii_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_first_non_ascii_entry_avx2 }
-		nvol_first_non_ascii_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_first_non_ascii_raw_ptr, f, .Relaxed)
 		return f(start, end)
 	}
-	nvol_first_non_ascii_raw :: #force_inline proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_first_non_ascii_raw_ptr(start, end) }
+	nvol_first_non_ascii_raw :: #force_inline proc "contextless" (start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_first_non_ascii_raw_ptr, .Relaxed)(start, end) }
 
 	// Index of the first byte >= 0x80 in hay[0..len), or SIZE_MAX/usize::MAX.
 	nvol_first_non_ascii :: proc "contextless" (start: [^]u8, len_: uint) -> uint #no_bounds_check {
@@ -2557,10 +2565,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_memmem_find_raw_resolve :: proc "contextless" (state: [^]u8, nstart: [^]u8, nend: [^]u8, hstart: [^]u8, hend: [^]u8) -> [^]u8 {
 		f: proc "contextless" (state: [^]u8, nstart: [^]u8, nend: [^]u8, hstart: [^]u8, hend: [^]u8) -> [^]u8 = nvol_memmem_find_entry_sse2
 		if nvol_cpu_avx2() { f = nvol_memmem_find_entry_avx2 }
-		nvol_memmem_find_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_memmem_find_raw_ptr, f, .Relaxed)
 		return f(state, nstart, nend, hstart, hend)
 	}
-	nvol_memmem_find_raw :: #force_inline proc "contextless" (state: [^]u8, nstart: [^]u8, nend: [^]u8, hstart: [^]u8, hend: [^]u8) -> [^]u8 { return nvol_memmem_find_raw_ptr(state, nstart, nend, hstart, hend) }
+	nvol_memmem_find_raw :: #force_inline proc "contextless" (state: [^]u8, nstart: [^]u8, nend: [^]u8, hstart: [^]u8, hend: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_memmem_find_raw_ptr, .Relaxed)(state, nstart, nend, hstart, hend) }
 
 	// x[0..n) == y[0..n), aho-corasick style
 	@(private)
@@ -8406,30 +8414,30 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_copy_until_byteset_raw_resolve :: proc "contextless" (cls: [^]u8, start: [^]u8, end: [^]u8, dst: [^]u8) -> [^]u8 {
 		f: proc "contextless" (cls: [^]u8, start: [^]u8, end: [^]u8, dst: [^]u8) -> [^]u8 = nvol_copy_until_byteset_entry_base
 		if nvol_cpu_avx2() { f = nvol_copy_until_byteset_entry_avx2 }
-		nvol_copy_until_byteset_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_copy_until_byteset_raw_ptr, f, .Relaxed)
 		return f(cls, start, end, dst)
 	}
-	nvol_copy_until_byteset_raw :: #force_inline proc "contextless" (cls: [^]u8, start: [^]u8, end: [^]u8, dst: [^]u8) -> [^]u8 { return nvol_copy_until_byteset_raw_ptr(cls, start, end, dst) }
+	nvol_copy_until_byteset_raw :: #force_inline proc "contextless" (cls: [^]u8, start: [^]u8, end: [^]u8, dst: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_copy_until_byteset_raw_ptr, .Relaxed)(cls, start, end, dst) }
 
 	// Every chunk with pair candidates, in order, to visit->fn(ctx, chunk, mask) (mask as in nvol_find_byteset_pair_mask_raw); returns the chunk where the visitor returned true, or NULL at the end. Inline the _visit kernels to fuse the visitor into their loop.
 	@(private) nvol_find_byteset_pair_visit_raw_ptr: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, visit: ^Visitor) -> [^]u8 = nvol_find_byteset_pair_visit_raw_resolve
 	@(private) nvol_find_byteset_pair_visit_raw_resolve :: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, visit: ^Visitor) -> [^]u8 {
 		f: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, visit: ^Visitor) -> [^]u8 = nvol_find_byteset_pair_visit_scalar
 		if nvol_cpu_avx2() { f = nvol_find_byteset_pair_visit_entry_avx2 }
-		nvol_find_byteset_pair_visit_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_visit_raw_ptr, f, .Relaxed)
 		return f(st, start, end, visit)
 	}
-	nvol_find_byteset_pair_visit_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, visit: ^Visitor) -> [^]u8 { return nvol_find_byteset_pair_visit_raw_ptr(st, start, end, visit) }
+	nvol_find_byteset_pair_visit_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, visit: ^Visitor) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_find_byteset_pair_visit_raw_ptr, .Relaxed)(st, start, end, visit) }
 
 	// First byte of [start, end) in the class built by nvol_byteset_init, or NULL.
 	@(private) nvol_find_byteset_raw_ptr: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_byteset_raw_resolve
 	@(private) nvol_find_byteset_raw_resolve :: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_byteset_entry_base
 		if nvol_cpu_avx2() { f = nvol_find_byteset_entry_avx2 }
-		nvol_find_byteset_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_find_byteset_raw_ptr, f, .Relaxed)
 		return f(st, start, end)
 	}
-	nvol_find_byteset_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_find_byteset_raw_ptr(st, start, end) }
+	nvol_find_byteset_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_find_byteset_raw_ptr, .Relaxed)(st, start, end) }
 
 	// First byte of [start, end) outside the class built by nvol_byteset_init, or NULL.
 	@(private) nvol_find_not_byteset_raw_ptr: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_not_byteset_raw_resolve
@@ -8437,30 +8445,30 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_not_byteset_entry_base
 		if nvol_cpu_sse42() { f = nvol_find_not_byteset_entry_sse42 }
 		if nvol_cpu_avx2() { f = nvol_find_not_byteset_entry_avx2 }
-		nvol_find_not_byteset_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_find_not_byteset_raw_ptr, f, .Relaxed)
 		return f(st, start, end)
 	}
-	nvol_find_not_byteset_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_find_not_byteset_raw_ptr(st, start, end) }
+	nvol_find_not_byteset_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_find_not_byteset_raw_ptr, .Relaxed)(st, start, end) }
 
 	// First p in [start, end) with p[i1] in set 1 and p[i2] in set 2 (state from nvol_byteset_pair_init), or NULL.
 	@(private) nvol_find_byteset_pair_raw_ptr: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_byteset_pair_raw_resolve
 	@(private) nvol_find_byteset_pair_raw_resolve :: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 {
 		f: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 = nvol_find_byteset_pair_scalar
 		if nvol_cpu_avx2() { f = nvol_find_byteset_pair_entry_avx2 }
-		nvol_find_byteset_pair_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_raw_ptr, f, .Relaxed)
 		return f(st, start, end)
 	}
-	nvol_find_byteset_pair_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return nvol_find_byteset_pair_raw_ptr(st, start, end) }
+	nvol_find_byteset_pair_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_find_byteset_pair_raw_ptr, .Relaxed)(st, start, end) }
 
 	// Like nvol_find_byteset_pair_raw, but returns the base of the first chunk with candidates and stores all its candidates to *out: position base + i is a candidate when bit i (x86_64) or bit 4i+3 (aarch64) is set. NULL when there is none.
 	@(private) nvol_find_byteset_pair_mask_raw_ptr: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 = nvol_find_byteset_pair_mask_raw_resolve
 	@(private) nvol_find_byteset_pair_mask_raw_resolve :: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 {
 		f: proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 = nvol_find_byteset_pair_mask_scalar
 		if nvol_cpu_avx2() { f = nvol_find_byteset_pair_mask_entry_avx2 }
-		nvol_find_byteset_pair_mask_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_mask_raw_ptr, f, .Relaxed)
 		return f(st, start, end, out)
 	}
-	nvol_find_byteset_pair_mask_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 { return nvol_find_byteset_pair_mask_raw_ptr(st, start, end, out) }
+	nvol_find_byteset_pair_mask_raw :: #force_inline proc "contextless" (st: [^]u8, start: [^]u8, end: [^]u8, out: [^]u8) -> [^]u8 { return intrinsics.atomic_load_explicit(&nvol_find_byteset_pair_mask_raw_ptr, .Relaxed)(st, start, end, out) }
 
 	// 1 if a[0..len) == b[0..len), else 0; the time depends on len only.
 	nvol_ct_eq :: proc "contextless" (a: [^]u8, b: [^]u8, len_: uint) -> u32 #no_bounds_check {
@@ -11231,10 +11239,10 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint = nvol_chacha_core_sse2
 		if nvol_cpu_ssse3() { f = nvol_chacha_core_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_chacha_core_avx2 }
-		nvol_chacha_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_chacha_core_ptr, f, .Relaxed)
 		return f(out, msg, len_, key, nonce, counter, mode)
 	}
-	nvol_chacha_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint { return nvol_chacha_core_ptr(out, msg, len_, key, nonce, counter, mode) }
+	nvol_chacha_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_chacha_core_ptr, .Relaxed)(out, msg, len_, key, nonce, counter, mode) }
 
 	// out[0..len) = msg[0..len) XOR the ChaCha key stream in RFC 8439's layout: 32-byte key, 12-byte nonce, 32-bit block counter (RFC 8439 caps a message at 2^32 blocks), rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^32 or rounds is not 8, 12 or 20.
 	nvol_chacha_ietf_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u32, rounds: u32) -> uint #no_bounds_check {
@@ -12634,20 +12642,20 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_poly1305_blocks_core_resolve :: proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) -> uint {
 		f: proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) -> uint = nvol_poly1305_blocks_core_scalar
 		if nvol_cpu_avx2() { f = nvol_poly1305_blocks_core_avx2 }
-		nvol_poly1305_blocks_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_poly1305_blocks_core_ptr, f, .Relaxed)
 		return f(st, msg, len_, hibit)
 	}
-	nvol_poly1305_blocks_core :: #force_inline proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) -> uint { return nvol_poly1305_blocks_core_ptr(st, msg, len_, hibit) }
+	nvol_poly1305_blocks_core :: #force_inline proc "contextless" (st: [^]u8, msg: [^]u8, len_: uint, hibit: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_poly1305_blocks_core_ptr, .Relaxed)(st, msg, len_, hibit) }
 
 	// nvol_poly1305_core of this CPU
 	@(private) nvol_poly1305_core_ptr: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint = nvol_poly1305_core_resolve
 	@(private) nvol_poly1305_core_resolve :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint {
 		f: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint = nvol_poly1305_core_scalar
 		if nvol_cpu_avx2() { f = nvol_poly1305_core_avx2 }
-		nvol_poly1305_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_poly1305_core_ptr, f, .Relaxed)
 		return f(out, msg, len_, key)
 	}
-	nvol_poly1305_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint { return nvol_poly1305_core_ptr(out, msg, len_, key) }
+	nvol_poly1305_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_poly1305_core_ptr, .Relaxed)(out, msg, len_, key) }
 
 	// st[0..64) = the Poly1305 state of the 32-byte key (r clamped, h = 0)
 	nvol_poly1305_init :: proc "contextless" (st: [^]u8, key: [^]u8) #no_bounds_check {
@@ -14068,10 +14076,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_chacha20_poly1305_ietf_encrypt_core_resolve :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint {
 		f: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint = nvol_chacha20_poly1305_ietf_encrypt_scalar
 		if nvol_cpu_avx2() { f = nvol_chacha20_poly1305_ietf_encrypt_avx2 }
-		nvol_chacha20_poly1305_ietf_encrypt_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_encrypt_core_ptr, f, .Relaxed)
 		return f(c, tag, m, mlen, ad, adlen, nonce, key)
 	}
-	nvol_chacha20_poly1305_ietf_encrypt_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return nvol_chacha20_poly1305_ietf_encrypt_core_ptr(c, tag, m, mlen, ad, adlen, nonce, key) }
+	nvol_chacha20_poly1305_ietf_encrypt_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_chacha20_poly1305_ietf_encrypt_core_ptr, .Relaxed)(c, tag, m, mlen, ad, adlen, nonce, key) }
 
 	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_chacha20poly1305_ietf_encrypt_detached): 32-byte key, 12-byte nonce. Returns 0; 1, with nothing written, when mlen is over 2^38 - 64 (RFC 8439's limit).
 	nvol_chacha20_poly1305_ietf_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint #no_bounds_check {
@@ -15370,10 +15378,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_chacha20_poly1305_ietf_decrypt_core_resolve :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_chacha20_poly1305_ietf_decrypt_scalar
 		if nvol_cpu_avx2() { f = nvol_chacha20_poly1305_ietf_decrypt_avx2 }
-		nvol_chacha20_poly1305_ietf_decrypt_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_decrypt_core_ptr, f, .Relaxed)
 		return f(m, c, clen, tag, ad, adlen, nonce, key)
 	}
-	nvol_chacha20_poly1305_ietf_decrypt_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_chacha20_poly1305_ietf_decrypt_core_ptr(m, c, clen, tag, ad, adlen, nonce, key) }
+	nvol_chacha20_poly1305_ietf_decrypt_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_chacha20_poly1305_ietf_decrypt_core_ptr, .Relaxed)(m, c, clen, tag, ad, adlen, nonce, key) }
 
 	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released); 1 with m untouched when clen is over 2^38 - 64 (RFC 8439's limit). libsodium's crypto_aead_chacha20poly1305_ietf_decrypt_detached; 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -16725,10 +16733,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_chacha20_poly1305_ietf_verify_core_resolve :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_chacha20_poly1305_ietf_verify_scalar
 		if nvol_cpu_avx2() { f = nvol_chacha20_poly1305_ietf_verify_avx2 }
-		nvol_chacha20_poly1305_ietf_verify_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_verify_core_ptr, f, .Relaxed)
 		return f(tag, c, clen, ad, adlen, nonce, key)
 	}
-	nvol_chacha20_poly1305_ietf_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_chacha20_poly1305_ietf_verify_core_ptr(tag, c, clen, ad, adlen, nonce, key) }
+	nvol_chacha20_poly1305_ietf_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_chacha20_poly1305_ietf_verify_core_ptr, .Relaxed)(tag, c, clen, ad, adlen, nonce, key) }
 
 	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0 (also when clen is over RFC 8439's 2^38 - 64), in constant time: 32-byte key, 12-byte nonce.
 	nvol_chacha20_poly1305_ietf_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -18243,10 +18251,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_xchacha20_poly1305_ietf_encrypt_core_resolve :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint {
 		f: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint = nvol_xchacha20_poly1305_ietf_encrypt_scalar
 		if nvol_cpu_avx2() { f = nvol_xchacha20_poly1305_ietf_encrypt_avx2 }
-		nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_encrypt_core_ptr, f, .Relaxed)
 		return f(c, tag, m, mlen, ad, adlen, nonce, key)
 	}
-	nvol_xchacha20_poly1305_ietf_encrypt_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return nvol_xchacha20_poly1305_ietf_encrypt_core_ptr(c, tag, m, mlen, ad, adlen, nonce, key) }
+	nvol_xchacha20_poly1305_ietf_encrypt_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_xchacha20_poly1305_ietf_encrypt_core_ptr, .Relaxed)(c, tag, m, mlen, ad, adlen, nonce, key) }
 
 	// c[0..mlen) = m XOR ChaCha20 from block 1, tag[0..16) = the Poly1305 tag of ad and c (RFC 8439 2.8, libsodium's crypto_aead_xchacha20poly1305_ietf_encrypt_detached): 32-byte key, 24-byte nonce. Returns 0.
 	nvol_xchacha20_poly1305_ietf_encrypt :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> uint #no_bounds_check {
@@ -19780,10 +19788,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_xchacha20_poly1305_ietf_decrypt_core_resolve :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_xchacha20_poly1305_ietf_decrypt_scalar
 		if nvol_cpu_avx2() { f = nvol_xchacha20_poly1305_ietf_decrypt_avx2 }
-		nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_decrypt_core_ptr, f, .Relaxed)
 		return f(m, c, clen, tag, ad, adlen, nonce, key)
 	}
-	nvol_xchacha20_poly1305_ietf_decrypt_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_xchacha20_poly1305_ietf_decrypt_core_ptr(m, c, clen, tag, ad, adlen, nonce, key) }
+	nvol_xchacha20_poly1305_ietf_decrypt_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_xchacha20_poly1305_ietf_decrypt_core_ptr, .Relaxed)(m, c, clen, tag, ad, adlen, nonce, key) }
 
 	// When tag[0..16) is c's tag under the key, nonce and ad: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_aead_xchacha20poly1305_ietf_decrypt_detached; 32-byte key, 24-byte nonce.
 	nvol_xchacha20_poly1305_ietf_decrypt :: proc "contextless" (m: [^]u8, c: [^]u8, clen: uint, tag: [^]u8, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -21370,10 +21378,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_xchacha20_poly1305_ietf_verify_core_resolve :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_xchacha20_poly1305_ietf_verify_scalar
 		if nvol_cpu_avx2() { f = nvol_xchacha20_poly1305_ietf_verify_avx2 }
-		nvol_xchacha20_poly1305_ietf_verify_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_verify_core_ptr, f, .Relaxed)
 		return f(tag, c, clen, ad, adlen, nonce, key)
 	}
-	nvol_xchacha20_poly1305_ietf_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_xchacha20_poly1305_ietf_verify_core_ptr(tag, c, clen, ad, adlen, nonce, key) }
+	nvol_xchacha20_poly1305_ietf_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_xchacha20_poly1305_ietf_verify_core_ptr, .Relaxed)(tag, c, clen, ad, adlen, nonce, key) }
 
 	// 1 when tag[0..16) is c[0..clen)'s tag under the key, nonce and ad (RFC 8439 2.8), else 0, in constant time: 32-byte key, 24-byte nonce.
 	nvol_xchacha20_poly1305_ietf_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, ad: [^]u8, adlen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -22814,10 +22822,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_salsa_core_resolve :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint {
 		f: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint = nvol_salsa_core_sse2
 		if nvol_cpu_avx2() { f = nvol_salsa_core_avx2 }
-		nvol_salsa_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_salsa_core_ptr, f, .Relaxed)
 		return f(out, msg, len_, key, nonce, counter, mode)
 	}
-	nvol_salsa_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint { return nvol_salsa_core_ptr(out, msg, len_, key, nonce, counter, mode) }
+	nvol_salsa_core :: #force_inline proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, mode: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_salsa_core_ptr, .Relaxed)(out, msg, len_, key, nonce, counter, mode) }
 
 	// out[0..len) = msg[0..len) XOR the Salsa20 key stream (libsodium's crypto_stream_salsa20 family): 32-byte key, 8-byte nonce, 64-bit block counter, rounds 8, 12 or 20. Returns 0; 1, with nothing written, when counter plus the blocks of len passes 2^64 or rounds is not 8, 12 or 20.
 	nvol_salsa_xor :: proc "contextless" (out: [^]u8, msg: [^]u8, len_: uint, key: [^]u8, nonce: [^]u8, counter: u64, rounds: u32) -> uint #no_bounds_check {
@@ -25193,10 +25201,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_secretbox_detached_core_resolve :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, nonce: [^]u8, key: [^]u8) -> uint {
 		f: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, nonce: [^]u8, key: [^]u8) -> uint = nvol_secretbox_detached_scalar
 		if nvol_cpu_avx2() { f = nvol_secretbox_detached_avx2 }
-		nvol_secretbox_detached_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_secretbox_detached_core_ptr, f, .Relaxed)
 		return f(c, tag, m, mlen, nonce, key)
 	}
-	nvol_secretbox_detached_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return nvol_secretbox_detached_core_ptr(c, tag, m, mlen, nonce, key) }
+	nvol_secretbox_detached_core :: #force_inline proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, nonce: [^]u8, key: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_secretbox_detached_core_ptr, .Relaxed)(c, tag, m, mlen, nonce, key) }
 
 	// c[0..mlen) = m XOR XSalsa20 from byte 32, tag[0..16) = the Poly1305 tag of c under the stream's first 32 bytes (NaCl's crypto_secretbox, libsodium's crypto_secretbox_detached): 32-byte key, 24-byte nonce. Returns 0.
 	nvol_secretbox_detached :: proc "contextless" (c: [^]u8, tag: [^]u8, m: [^]u8, mlen: uint, nonce: [^]u8, key: [^]u8) -> uint #no_bounds_check {
@@ -27474,10 +27482,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_secretbox_open_detached_core_resolve :: proc "contextless" (m: [^]u8, c: [^]u8, tag: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (m: [^]u8, c: [^]u8, tag: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_secretbox_open_detached_scalar
 		if nvol_cpu_avx2() { f = nvol_secretbox_open_detached_avx2 }
-		nvol_secretbox_open_detached_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_secretbox_open_detached_core_ptr, f, .Relaxed)
 		return f(m, c, tag, clen, nonce, key)
 	}
-	nvol_secretbox_open_detached_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, tag: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_secretbox_open_detached_core_ptr(m, c, tag, clen, nonce, key) }
+	nvol_secretbox_open_detached_core :: #force_inline proc "contextless" (m: [^]u8, c: [^]u8, tag: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_secretbox_open_detached_core_ptr, .Relaxed)(m, c, tag, clen, nonce, key) }
 
 	// When tag[0..16) is c's tag under the key and nonce: m[0..clen) = the plaintext and 0; else m[0..clen) = zeros and 1 (no plaintext byte is released). libsodium's crypto_secretbox_open_detached (which returns -1 where this returns 1); 32-byte key, 24-byte nonce.
 	nvol_secretbox_open_detached :: proc "contextless" (m: [^]u8, c: [^]u8, tag: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -28444,10 +28452,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_secretbox_verify_core_resolve :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 {
 		f: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 = nvol_secretbox_verify_scalar
 		if nvol_cpu_avx2() { f = nvol_secretbox_verify_avx2 }
-		nvol_secretbox_verify_core_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_secretbox_verify_core_ptr, f, .Relaxed)
 		return f(tag, c, clen, nonce, key)
 	}
-	nvol_secretbox_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return nvol_secretbox_verify_core_ptr(tag, c, clen, nonce, key) }
+	nvol_secretbox_verify_core :: #force_inline proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_secretbox_verify_core_ptr, .Relaxed)(tag, c, clen, nonce, key) }
 
 	// 1 when tag[0..16) is c[0..clen)'s secretbox tag under the key and nonce, else 0, in constant time: 32-byte key, 24-byte nonce.
 	nvol_secretbox_verify :: proc "contextless" (tag: [^]u8, c: [^]u8, clen: uint, nonce: [^]u8, key: [^]u8) -> u32 #no_bounds_check {
@@ -56347,10 +56355,10 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, counter: u64, flags: u32) -> uint = nvol_blake3_many_sse2
 		if nvol_cpu_ssse3() { f = nvol_blake3_many_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_blake3_many_avx2 }
-		nvol_blake3_many_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_blake3_many_ptr, f, .Relaxed)
 		return f(out, inp, n, key, counter, flags)
 	}
-	nvol_blake3_many :: #force_inline proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, counter: u64, flags: u32) -> uint { return nvol_blake3_many_ptr(out, inp, n, key, counter, flags) }
+	nvol_blake3_many :: #force_inline proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, counter: u64, flags: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_blake3_many_ptr, .Relaxed)(out, inp, n, key, counter, flags) }
 
 	// BLAKE3 parent nodes of this CPU
 	@(private) nvol_blake3_parents_ptr: proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, flags: u32) -> uint = nvol_blake3_parents_resolve
@@ -56358,10 +56366,10 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, flags: u32) -> uint = nvol_blake3_parents_sse2
 		if nvol_cpu_ssse3() { f = nvol_blake3_parents_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_blake3_parents_avx2 }
-		nvol_blake3_parents_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_blake3_parents_ptr, f, .Relaxed)
 		return f(out, inp, n, key, flags)
 	}
-	nvol_blake3_parents :: #force_inline proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, flags: u32) -> uint { return nvol_blake3_parents_ptr(out, inp, n, key, flags) }
+	nvol_blake3_parents :: #force_inline proc "contextless" (out: [^]u8, inp: [^]u8, n: uint, key: [^]u8, flags: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_blake3_parents_ptr, .Relaxed)(out, inp, n, key, flags) }
 
 	// BLAKE3: merge the chaining-value stack down to popcount(total)
 	@(private)
@@ -58261,10 +58269,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_blake2s_compress_resolve :: proc "contextless" (st: [^]u8, block: [^]u8, last: u32) -> u32 {
 		f: proc "contextless" (st: [^]u8, block: [^]u8, last: u32) -> u32 = nvol_blake2s_compress_sse2
 		if nvol_cpu_ssse3() { f = nvol_blake2s_compress_ssse3 }
-		nvol_blake2s_compress_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_blake2s_compress_ptr, f, .Relaxed)
 		return f(st, block, last)
 	}
-	nvol_blake2s_compress :: #force_inline proc "contextless" (st: [^]u8, block: [^]u8, last: u32) -> u32 { return nvol_blake2s_compress_ptr(st, block, last) }
+	nvol_blake2s_compress :: #force_inline proc "contextless" (st: [^]u8, block: [^]u8, last: u32) -> u32 { return intrinsics.atomic_load_explicit(&nvol_blake2s_compress_ptr, .Relaxed)(st, block, last) }
 
 	// st[0..256) = a BLAKE2S state for an outlen-byte digest (1-32) under key[0..keylen) (0-32 bytes). Returns 0; 1, with nothing written, for a length out of range.
 	nvol_blake2s_init :: proc "contextless" (st: [^]u8, outlen: uint, key: [^]u8, keylen: uint) -> u32 #no_bounds_check {
@@ -58653,10 +58661,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_fft_complex_batch_resolve :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint {
 		f: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_sse2
 		if nvol_cpu_avx2() { f = nvol_fft_complex_batch_avx2 }
-		nvol_fft_complex_batch_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_fft_complex_batch_ptr, f, .Relaxed)
 		return f(data, m, count, reverse, twiddle, inverse)
 	}
-	nvol_fft_complex_batch :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return nvol_fft_complex_batch_ptr(data, m, count, reverse, twiddle, inverse) }
+	nvol_fft_complex_batch :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_fft_complex_batch_ptr, .Relaxed)(data, m, count, reverse, twiddle, inverse) }
 
 	// nvol_conv13_f32: the sse2 lanes (4 outputs per vector)
 	@(private)
@@ -58755,10 +58763,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_conv13_f32_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint {
 		f: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_f32_sse2
 		if nvol_cpu_avx2() { f = nvol_conv13_f32_avx2 }
-		nvol_conv13_f32_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_conv13_f32_ptr, f, .Relaxed)
 		return f(out, src, taps, w, h)
 	}
-	nvol_conv13_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return nvol_conv13_f32_ptr(out, src, taps, w, h) }
+	nvol_conv13_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_conv13_f32_ptr, .Relaxed)(out, src, taps, w, h) }
 
 	// nvol_fft_complex_batch_q15: the sse2 lanes (8 transforms per pass)
 	@(private)
@@ -59156,10 +59164,10 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint = nvol_fft_complex_batch_q15_sse2
 		if nvol_cpu_ssse3() { f = nvol_fft_complex_batch_q15_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_fft_complex_batch_q15_avx2 }
-		nvol_fft_complex_batch_q15_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_fft_complex_batch_q15_ptr, f, .Relaxed)
 		return f(data, m, count, reverse, twiddle, inverse)
 	}
-	nvol_fft_complex_batch_q15 :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return nvol_fft_complex_batch_q15_ptr(data, m, count, reverse, twiddle, inverse) }
+	nvol_fft_complex_batch_q15 :: proc "contextless" (data: [^]u8, m: uint, count: uint, reverse: [^]u8, twiddle: [^]u8, inverse: u32) -> uint { return intrinsics.atomic_load_explicit(&nvol_fft_complex_batch_q15_ptr, .Relaxed)(data, m, count, reverse, twiddle, inverse) }
 
 	// nvol_conv13_q15: the sse2 lanes (8 outputs per pass)
 	@(private)
@@ -59306,10 +59314,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_conv13_q15_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint {
 		f: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint = nvol_conv13_q15_sse2
 		if nvol_cpu_avx2() { f = nvol_conv13_q15_avx2 }
-		nvol_conv13_q15_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_conv13_q15_ptr, f, .Relaxed)
 		return f(out, src, taps, w, h)
 	}
-	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return nvol_conv13_q15_ptr(out, src, taps, w, h) }
+	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_conv13_q15_ptr, .Relaxed)(out, src, taps, w, h) }
 
 	// stage 1, scalar masks
 	@(private)
@@ -61321,10 +61329,10 @@ when ODIN_ARCH == .amd64 {
 		if nvol_cpu_ssse3() { f = nvol_json_index_ssse3 }
 		if nvol_cpu_sse42_pclmul() { f = nvol_json_index_sse42 }
 		if nvol_cpu_avx2_pclmul_bmi1() { f = nvol_json_index_avx2 }
-		nvol_json_index_raw_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, f, .Relaxed)
 		return f(state, blocks, nblocks, idx, out)
 	}
-	nvol_json_index_raw :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint { return nvol_json_index_raw_ptr(state, blocks, nblocks, idx, out) }
+	nvol_json_index_raw :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint { return intrinsics.atomic_load_explicit(&nvol_json_index_raw_ptr, .Relaxed)(state, blocks, nblocks, idx, out) }
 
 	// UTF-8 validation, scalar
 	@(private)
@@ -61618,10 +61626,10 @@ when ODIN_ARCH == .amd64 {
 		f: proc "contextless" (p: [^]u8, len_: uint) -> uint = nvol_utf8_valid_scalar
 		if nvol_cpu_ssse3() { f = nvol_utf8_valid_ssse3 }
 		if nvol_cpu_avx2() { f = nvol_utf8_valid_avx2 }
-		nvol_utf8_valid_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, f, .Relaxed)
 		return f(p, len_)
 	}
-	nvol_utf8_valid :: #force_inline proc "contextless" (p: [^]u8, len_: uint) -> uint { return nvol_utf8_valid_ptr(p, len_) }
+	nvol_utf8_valid :: #force_inline proc "contextless" (p: [^]u8, len_: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_utf8_valid_ptr, .Relaxed)(p, len_) }
 
 	// 1 when p[0..8) are eight ASCII digits '0'..'9', else 0; reads exactly 8 bytes
 	nvol_is_eight_digits :: proc "contextless" (p: [^]u8) -> u32 #no_bounds_check {
@@ -61656,10 +61664,10 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_parse_eight_digits_resolve :: proc "contextless" (p: [^]u8) -> u32 {
 		f: proc "contextless" (p: [^]u8) -> u32 = nvol_parse_eight_digits_scalar
 		if nvol_cpu_sse42() { f = nvol_parse_eight_digits_sse42 }
-		nvol_parse_eight_digits_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, f, .Relaxed)
 		return f(p)
 	}
-	nvol_parse_eight_digits :: #force_inline proc "contextless" (p: [^]u8) -> u32 { return nvol_parse_eight_digits_ptr(p) }
+	nvol_parse_eight_digits :: #force_inline proc "contextless" (p: [^]u8) -> u32 { return intrinsics.atomic_load_explicit(&nvol_parse_eight_digits_ptr, .Relaxed)(p) }
 
 	// copies src[0..32) to dst[0..32) and returns the mask of '\\' (bits 0-31) and of '"' (bits 32-63), bit i for byte i; reads and writes exactly 32 bytes
 	@(private)
@@ -61688,54 +61696,57 @@ when ODIN_ARCH == .amd64 {
 	@(private) nvol_json_copy_and_find_resolve :: proc "contextless" (src: [^]u8, dst: [^]u8) -> u64 {
 		f: proc "contextless" (src: [^]u8, dst: [^]u8) -> u64 = nvol_json_copy_and_find_sse2
 		if nvol_cpu_avx2() { f = nvol_json_copy_and_find_avx2 }
-		nvol_json_copy_and_find_ptr = f
+		intrinsics.atomic_store_explicit(&nvol_json_copy_and_find_ptr, f, .Relaxed)
 		return f(src, dst)
 	}
-	nvol_json_copy_and_find :: #force_inline proc "contextless" (src: [^]u8, dst: [^]u8) -> u64 { return nvol_json_copy_and_find_ptr(src, dst) }
+	nvol_json_copy_and_find :: #force_inline proc "contextless" (src: [^]u8, dst: [^]u8) -> u64 { return intrinsics.atomic_load_explicit(&nvol_json_copy_and_find_ptr, .Relaxed)(src, dst) }
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = SSE2 alone (no AES); on aarch64 3 = no AES and PMULL
-	nvol_test_set_avx2 :: proc "contextless" (v: int) {
-		nvol_test_avx2_override = v
-		nvol_memchr_raw_ptr = nvol_memchr_raw_resolve
-		nvol_memrchr_raw_ptr = nvol_memrchr_raw_resolve
-		nvol_memchr2_raw_ptr = nvol_memchr2_raw_resolve
-		nvol_memrchr2_raw_ptr = nvol_memrchr2_raw_resolve
-		nvol_memchr3_raw_ptr = nvol_memchr3_raw_resolve
-		nvol_memrchr3_raw_ptr = nvol_memrchr3_raw_resolve
-		nvol_count_parity_raw_ptr = nvol_count_parity_raw_resolve
-		nvol_count_raw_ptr = nvol_count_raw_resolve
-		nvol_first_non_ascii_raw_ptr = nvol_first_non_ascii_raw_resolve
-		nvol_memmem_find_raw_ptr = nvol_memmem_find_raw_resolve
-		nvol_copy_until_byteset_raw_ptr = nvol_copy_until_byteset_raw_resolve
-		nvol_find_byteset_pair_visit_raw_ptr = nvol_find_byteset_pair_visit_raw_resolve
-		nvol_find_byteset_raw_ptr = nvol_find_byteset_raw_resolve
-		nvol_find_not_byteset_raw_ptr = nvol_find_not_byteset_raw_resolve
-		nvol_find_byteset_pair_raw_ptr = nvol_find_byteset_pair_raw_resolve
-		nvol_find_byteset_pair_mask_raw_ptr = nvol_find_byteset_pair_mask_raw_resolve
-		nvol_chacha_core_ptr = nvol_chacha_core_resolve
-		nvol_poly1305_blocks_core_ptr = nvol_poly1305_blocks_core_resolve
-		nvol_poly1305_core_ptr = nvol_poly1305_core_resolve
-		nvol_chacha20_poly1305_ietf_encrypt_core_ptr = nvol_chacha20_poly1305_ietf_encrypt_core_resolve
-		nvol_chacha20_poly1305_ietf_decrypt_core_ptr = nvol_chacha20_poly1305_ietf_decrypt_core_resolve
-		nvol_chacha20_poly1305_ietf_verify_core_ptr = nvol_chacha20_poly1305_ietf_verify_core_resolve
-		nvol_xchacha20_poly1305_ietf_encrypt_core_ptr = nvol_xchacha20_poly1305_ietf_encrypt_core_resolve
-		nvol_xchacha20_poly1305_ietf_decrypt_core_ptr = nvol_xchacha20_poly1305_ietf_decrypt_core_resolve
-		nvol_xchacha20_poly1305_ietf_verify_core_ptr = nvol_xchacha20_poly1305_ietf_verify_core_resolve
-		nvol_salsa_core_ptr = nvol_salsa_core_resolve
-		nvol_secretbox_detached_core_ptr = nvol_secretbox_detached_core_resolve
-		nvol_secretbox_open_detached_core_ptr = nvol_secretbox_open_detached_core_resolve
-		nvol_secretbox_verify_core_ptr = nvol_secretbox_verify_core_resolve
-		nvol_blake3_many_ptr = nvol_blake3_many_resolve
-		nvol_blake3_parents_ptr = nvol_blake3_parents_resolve
-		nvol_blake2s_compress_ptr = nvol_blake2s_compress_resolve
-		nvol_fft_complex_batch_ptr = nvol_fft_complex_batch_resolve
-		nvol_conv13_f32_ptr = nvol_conv13_f32_resolve
-		nvol_fft_complex_batch_q15_ptr = nvol_fft_complex_batch_q15_resolve
-		nvol_conv13_q15_ptr = nvol_conv13_q15_resolve
-		nvol_json_index_raw_ptr = nvol_json_index_raw_resolve
-		nvol_utf8_valid_ptr = nvol_utf8_valid_resolve
-		nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve
-		nvol_json_copy_and_find_ptr = nvol_json_copy_and_find_resolve
+	when NVOL_TESTING {
+		@(private) nvol_test_hook_value := -1
+		nvol_test_set_avx2 :: proc "contextless" (v: int) {
+			intrinsics.atomic_store_explicit(&nvol_test_hook_value, v, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memchr_raw_ptr, nvol_memchr_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memrchr_raw_ptr, nvol_memrchr_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memchr2_raw_ptr, nvol_memchr2_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memrchr2_raw_ptr, nvol_memrchr2_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memchr3_raw_ptr, nvol_memchr3_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memrchr3_raw_ptr, nvol_memrchr3_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_count_parity_raw_ptr, nvol_count_parity_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_count_raw_ptr, nvol_count_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_first_non_ascii_raw_ptr, nvol_first_non_ascii_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_memmem_find_raw_ptr, nvol_memmem_find_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_copy_until_byteset_raw_ptr, nvol_copy_until_byteset_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_visit_raw_ptr, nvol_find_byteset_pair_visit_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_find_byteset_raw_ptr, nvol_find_byteset_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_find_not_byteset_raw_ptr, nvol_find_not_byteset_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_raw_ptr, nvol_find_byteset_pair_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_find_byteset_pair_mask_raw_ptr, nvol_find_byteset_pair_mask_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_chacha_core_ptr, nvol_chacha_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_poly1305_blocks_core_ptr, nvol_poly1305_blocks_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_poly1305_core_ptr, nvol_poly1305_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_encrypt_core_ptr, nvol_chacha20_poly1305_ietf_encrypt_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_decrypt_core_ptr, nvol_chacha20_poly1305_ietf_decrypt_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_chacha20_poly1305_ietf_verify_core_ptr, nvol_chacha20_poly1305_ietf_verify_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_encrypt_core_ptr, nvol_xchacha20_poly1305_ietf_encrypt_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_decrypt_core_ptr, nvol_xchacha20_poly1305_ietf_decrypt_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_xchacha20_poly1305_ietf_verify_core_ptr, nvol_xchacha20_poly1305_ietf_verify_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_salsa_core_ptr, nvol_salsa_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_secretbox_detached_core_ptr, nvol_secretbox_detached_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_secretbox_open_detached_core_ptr, nvol_secretbox_open_detached_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_secretbox_verify_core_ptr, nvol_secretbox_verify_core_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_blake3_many_ptr, nvol_blake3_many_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_blake3_parents_ptr, nvol_blake3_parents_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_blake2s_compress_ptr, nvol_blake2s_compress_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_fft_complex_batch_ptr, nvol_fft_complex_batch_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_conv13_f32_ptr, nvol_conv13_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_fft_complex_batch_q15_ptr, nvol_fft_complex_batch_q15_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_conv13_q15_ptr, nvol_conv13_q15_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_json_copy_and_find_ptr, nvol_json_copy_and_find_resolve, .Relaxed)
+		}
 	}
 } else when ODIN_ARCH == .arm64 {
 	@(private, default_calling_convention = "none")
@@ -61771,11 +61782,13 @@ when ODIN_ARCH == .amd64 {
 			@(link_name = "getauxval") nvol_getauxval :: proc(type: uint) -> uint ---
 		}
 	}
-	@(private) nvol_test_avx2_override := -1
+	@(private) nvol_test_hook :: #force_inline proc "contextless" () -> int {
+		when NVOL_TESTING { return intrinsics.atomic_load_explicit(&nvol_test_hook_value, .Relaxed) } else { return -1 }
+	}
 	@(private) nvol_cpu_bits := -1          // 1 AES and PMULL
 	@(private) nvol_cpu_aes :: proc "contextless" () -> bool {
-		if nvol_test_avx2_override == 3 { return false }      // the test hook's "no AES"
-		v := nvol_cpu_bits
+		if nvol_test_hook() == 3 { return false }      // the test hook's "no AES"
+		v := intrinsics.atomic_load_explicit(&nvol_cpu_bits, .Relaxed)
 		if v < 0 {
 			v = 0
 			when ODIN_OS == .Linux {
@@ -61784,7 +61797,7 @@ when ODIN_ARCH == .amd64 {
 			} else when ODIN_OS == .Darwin {
 				v = 1
 			}
-			nvol_cpu_bits = v
+			intrinsics.atomic_store_explicit(&nvol_cpu_bits, v, .Relaxed)
 		}
 		return v == 1
 	}
@@ -103526,8 +103539,11 @@ when ODIN_ARCH == .amd64 {
 	nvol_json_copy_and_find :: #force_inline proc "contextless" (src: [^]u8, dst: [^]u8) -> u64 { return nvol_json_copy_and_find_neon(src, dst) }
 
 	// test hook: -1 = autodetect, 0 = force the SSE2/SSSE3 paths (no AVX2, no SSE4.2), 1 = force AVX2, 2 = force SSE4.2 without AVX2, 3 = SSE2 alone (no AES); on aarch64 3 = no AES and PMULL
-	nvol_test_set_avx2 :: proc "contextless" (v: int) {
-		nvol_test_avx2_override = v
+	when NVOL_TESTING {
+		@(private) nvol_test_hook_value := -1
+		nvol_test_set_avx2 :: proc "contextless" (v: int) {
+			intrinsics.atomic_store_explicit(&nvol_test_hook_value, v, .Relaxed)
+		}
 	}
 }
 
