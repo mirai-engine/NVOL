@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -91,6 +91,146 @@ With the 8 x 8 blocks a caller with interleaved sequences gains at every size. W
 loops it loses at all but the largest. mirai's spectral sea runs about 3200 transforms of 128 a step
 (4 cascades of 4 grids, 128 rows and 72 columns each) out of a scalar step of 4.50 ms
 (`bench_spectrum`), so O2 with O5 would save about 1.1 ms, a quarter of it (an estimate).
+
+## O5, the kernel
+
+Measured on 2026-12-24 on an idle machine. `nvol_transpose_f32` (`nvol/kernels/transpose.py`) against the two loops a
+caller would write, a plain one and one in square blocks:
+
+```sh
+odin run harness/odin/transbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+w x h is h rows of w values that become w rows of h. The forms run interleaved, in five rounds; the time of a round is
+the best of 5 laps of about 2 ms. The table gives ns a value: the median of the rounds and their range. The
+blocks are of 8, 16, 32 or 64 values a side, the best of the four for each shape (its side after the comma).
+The gains are over the plain loop, then over the blocks: the median of those of each round. Every form gives the plain
+loop's words. A second run gave medians within 4.3 % of these in every column.
+
+| w x h | plain loop | best blocks | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|---|
+| 512 x 8 | 0.303 (0.302-0.313) | 0.364 (0.359-0.366), 64 | 0.077 (0.077-0.079), 3.93×, 4.74× | 0.153 (0.153-0.157), 1.98×, 2.39× |
+| 8 x 512 | 0.453 (0.453-0.454) | 0.541 (0.541-0.541), 64 | 0.108 (0.107-0.109), 4.18×, 5.00× | 0.170 (0.170-0.171), 2.67×, 3.18× |
+| 8 x 514 | 0.451 (0.451-0.451) | 0.542 (0.542-0.542), 64 | 0.105 (0.105-0.106), 4.28×, 5.14× | 0.163 (0.163-0.164), 2.77×, 3.32× |
+| 256 x 8 | 0.296 (0.296-0.304) | 0.351 (0.351-0.355), 64 | 0.077 (0.077-0.077), 3.86×, 4.59× | 0.153 (0.153-0.153), 1.93×, 2.30× |
+| 8 x 256 | 0.453 (0.453-0.454) | 0.542 (0.542-0.542), 64 | 0.105 (0.104-0.105), 4.32×, 5.16× | 0.169 (0.169-0.170), 2.67×, 3.20× |
+| 256 x 16 | 0.295 (0.295-0.296) | 0.340 (0.336-0.364), 64 | 0.096 (0.096-0.099), 3.08×, 3.54× | 0.152 (0.151-0.152), 1.95×, 2.25× |
+| 16 x 256 | 0.342 (0.341-0.342) | 0.433 (0.433-0.433), 64 | 0.098 (0.098-0.098), 3.50×, 4.44× | 0.157 (0.157-0.157), 2.17×, 2.75× |
+| 256 x 128 | 2.089 (2.087-2.093) | 0.481 (0.481-0.483), 32 | 0.235 (0.235-0.236), 8.87×, 2.05× | 0.298 (0.297-0.298), 7.02×, 1.62× |
+| 128 x 256 | 2.522 (2.519-2.596) | 0.596 (0.595-0.613), 16 | 0.232 (0.231-0.233), 10.90×, 2.57× | 0.306 (0.305-0.307), 8.26×, 1.95× |
+| 128 x 128 | 2.074 (2.012-2.136) | 0.461 (0.451-0.465), 32 | 0.233 (0.218-0.236), 9.01×, 1.97× | 0.300 (0.288-0.304), 6.91×, 1.55× |
+| 256 x 256 | 2.649 (2.647-2.650) | 0.662 (0.662-0.662), 16 | 0.295 (0.295-0.296), 8.97×, 2.24× | 0.364 (0.364-0.364), 7.27×, 1.82× |
+| 512 x 512 | 3.758 (3.724-3.759) | 0.882 (0.869-0.883), 8 | 0.375 (0.364-0.377), 9.97×, 2.34× | 0.486 (0.480-0.486), 7.74×, 1.82× |
+| 2048 x 2048 | 7.875 (7.867-8.127) | 2.101 (2.084-2.424), 8 | 1.210 (1.199-1.363), 6.53×, 1.74× | 1.529 (1.527-1.655), 5.15×, 1.37× |
+| 250 x 250 | 0.596 (0.579-0.610) | 0.580 (0.580-0.598), 32 | 0.261 (0.261-0.265), 2.25×, 2.22× | 0.302 (0.301-0.302), 1.98×, 1.92× |
+| 500 x 500 | 0.974 (0.973-1.006) | 0.617 (0.615-0.641), 32 | 0.274 (0.274-0.287), 3.55×, 2.25× | 0.305 (0.304-0.316), 3.19×, 2.02× |
+| 2000 x 2000 | 5.748 (5.742-5.756) | 1.068 (1.064-1.074), 16 | 0.750 (0.745-0.766), 7.66×, 1.43× | 0.807 (0.799-0.808), 7.13×, 1.33× |
+| 4096 x 64 | 3.518 (3.513-3.670) | 0.566 (0.559-0.583), 64 | 0.352 (0.351-0.372), 10.01×, 1.59× | 0.375 (0.375-0.396), 9.39×, 1.49× |
+| 64 x 4096 | 3.238 (3.238-3.263) | 2.135 (2.132-2.149), 8 | 0.554 (0.553-0.555), 5.85×, 3.86× | 1.034 (1.033-1.035), 3.13×, 2.07× |
+| 1 x 1 | 7.421 (7.418-7.424) | 16.891 (16.890-16.900), 8 | 10.598 (10.598-10.599), 0.70×, 1.59× | 8.306 (8.306-8.307), 0.89×, 2.03× |
+| 2 x 2 | 2.588 (2.587-2.589) | 5.033 (5.031-5.033), 64 | 3.467 (3.466-3.467), 0.75×, 1.45× | 2.793 (2.793-2.793), 0.93×, 1.80× |
+| 3 x 3 | 1.515 (1.514-1.518) | 2.685 (2.681-2.772), 16 | 1.940 (1.940-1.940), 0.78×, 1.38× | 1.655 (1.655-1.655), 0.92×, 1.62× |
+| 4 x 4 | 1.032 (1.032-1.033) | 1.702 (1.702-1.703), 8 | 0.721 (0.721-0.721), 1.43×, 2.36× | 0.558 (0.557-0.559), 1.85×, 3.05× |
+| 5 x 5 | 0.909 (0.907-0.909) | 1.416 (1.412-1.420), 64 | 0.819 (0.819-0.819), 1.11×, 1.73× | 0.690 (0.685-0.690), 1.32×, 2.06× |
+| 7 x 7 | 0.717 (0.717-0.717) | 0.998 (0.997-1.006), 8 | 0.402 (0.402-0.402), 1.79×, 2.48× | 0.339 (0.337-0.339), 2.12×, 2.96× |
+| 8 x 8 | 0.534 (0.534-0.550) | 0.740 (0.740-0.761), 64 | 0.210 (0.208-0.214), 2.54×, 3.52× | 0.238 (0.237-0.244), 2.24×, 3.10× |
+| 9 x 9 | 0.548 (0.548-0.565) | 0.743 (0.743-0.764), 64 | 0.398 (0.397-0.412), 1.38×, 1.87× | 0.345 (0.345-0.356), 1.59×, 2.15× |
+| 12 x 12 | 0.409 (0.409-0.409) | 0.530 (0.530-0.532), 64 | 0.226 (0.225-0.226), 1.81×, 2.35× | 0.179 (0.179-0.179), 2.28×, 2.96× |
+| 15 x 15 | 0.417 (0.416-0.417) | 0.513 (0.512-0.519), 16 | 0.134 (0.133-0.134), 3.10×, 3.86× | 0.187 (0.187-0.191), 2.23×, 2.74× |
+| 256 x 1 | 0.105 (0.104-0.106) | 0.213 (0.213-0.219), 64 | 0.374 (0.374-0.385), 0.28×, 0.57× | 0.388 (0.388-0.390), 0.27×, 0.55× |
+| 256 x 3 | 0.308 (0.307-0.308) | 0.374 (0.374-0.386), 64 | 0.360 (0.360-0.361), 0.85×, 1.04× | 0.368 (0.362-0.368), 0.84×, 1.02× |
+| 3 x 256 | 0.906 (0.906-1.008) | 1.233 (1.230-1.267), 64 | 0.999 (0.999-1.029), 0.91×, 1.23× | 0.996 (0.995-0.996), 0.91×, 1.24× |
+| 256 x 9 | 0.295 (0.295-0.304) | 0.345 (0.345-0.356), 64 | 0.176 (0.176-0.182), 1.68×, 1.96× | 0.207 (0.207-0.213), 1.42×, 1.67× |
+| 256 x 15 | 0.296 (0.295-0.315) | 0.338 (0.337-0.340), 64 | 0.104 (0.104-0.104), 2.84×, 3.24× | 0.161 (0.160-0.161), 1.85×, 2.11× |
+| 257 x 8 | 0.297 (0.297-0.306) | 0.363 (0.363-0.374), 64 | 0.081 (0.081-0.081), 3.66×, 4.47× | 0.159 (0.159-0.159), 1.87×, 2.28× |
+| 441 x 8 | 0.305 (0.304-0.305) | 0.355 (0.354-0.355), 64 | 0.079 (0.079-0.079), 3.86×, 4.49× | 0.158 (0.157-0.158), 1.93×, 2.25× |
+| 8 x 441 | 0.451 (0.451-0.464) | 0.540 (0.540-0.556), 64 | 0.107 (0.107-0.107), 4.23×, 5.07× | 0.165 (0.165-0.165), 2.74×, 3.27× |
+
+- **The clients' shapes** are the first nine rows. O6 gathers eight sequences at 512 x 8 and returns them at 8 x 512
+  or, as spectra of 257 complex values, at 8 x 514; O10 has 8 or 16 lines of 256 frames; O2 has 128 transforms of 128.
+  On AVX2 the kernel gains 3.08-4.32× over the plain loop where the matrix fits in L1, and 2.05-2.57× over
+  the best blocks at 128 transforms, where the plain loop is another 4× behind.
+- **The large shapes.** 256 x 128 is 128 KiB each way and leaves the L1; 512 x 512, 1 MiB, leaves the L2;
+  2048 x 2048, 16 MiB, leaves the L3. The gain over the best blocks falls to 1.74× there and to 1.43× at
+  2000 x 2000 (SSE2: 1.37× and 1.33×).
+- **Where it loses to the plain loop:** a matrix under 4 values on a side. 1 x 1 to 3 x 3 give 0.70-0.78× on AVX2, a
+  call into a call for a few moves, 3 to 4 ns; 256 x 3 and 3 x 256 give 0.85× and 0.91×. One row of 256 gives
+  0.28×: it is a copy, which LLVM makes of the plain loop and the kernel does a value at a time.
+- **The least gains** past that are of the ragged ones: 5 x 5 1.11×, 9 x 9 1.38× and 256 x 9 1.68×, where a ninth row
+  costs a second row of blocks. SSE2 is faster than AVX2 at 12 x 12 and in the square ones under 8 or of 9.
+
+What each departure from the approved design gives (ns a value; the C of GCC 13, `harness/odin/transbench`'s method in a C
+program that was not kept). "As designed" goes one value at a time past the last block, and row of blocks by
+row of blocks. It exchanges the halves at the end, the others at the start, which GCC compiles to the same shuffles:
+
+| w x h | as designed | the last block backs up | and tiles of 32 columns | and tiles of 16: the kernel |
+|---|---|---|---|---|
+| 256 x 8 | 0.113 | 0.114 | 0.114 | 0.114 |
+| 8 x 256 | 0.116 | 0.128 | 0.128 | 0.128 |
+| 256 x 9 | 0.143 | 0.195 | 0.196 | 0.203 |
+| 256 x 12 | 0.207 | 0.146 | 0.147 | 0.149 |
+| 15 x 15 | 0.378 | 0.170 | 0.170 | 0.170 |
+| 128 x 128 | 0.262 | 0.254 | 0.144 | 0.157 |
+| 256 x 256 | 0.332 | 0.361 | 0.279 | 0.231 |
+| 512 x 512 | 0.473 | 0.478 | 0.391 | 0.314 |
+| 2048 x 2048 | 1.313 | 1.289 | 0.985 | 0.990 |
+| 2000 x 2000 | 1.132 | 1.033 | 0.735 | 0.771 |
+| 128 x 128, SSE2 | 0.516 | 0.509 | 0.189 | 0.191 |
+| 2048 x 2048, SSE2 | 2.280 | 2.278 | 1.237 | 1.216 |
+
+- As designed it lost to scalar blocks at 2000 x 2000 (1.132 against 1.041 ns) and, on SSE2, at 2048 x 2048 (2.280
+  against 1.548).
+- One row too many costs more than as designed (256 x 9); four (256 x 12) and seven (15 x 15) cost less. 8 x 256 costs GCC's C
+  10 % more, in the loop around each block.
+
+With interleaved sequences, the table of the section above again with the kernel (`harness/odin/obench`, ns per transform,
+best of 9 rounds):
+
+| m | count | scalar | transform alone | with the prototype's 8 x 8 | with the kernel |
+|---|---|---|---|---|---|
+| 64 | 128 | 383 | 168 | 238 (1.61×) | 223 (1.72×) |
+| 128 | 128 | 891 | 376 | 567 (1.57×) | 538 (1.66×) |
+| 256 | 128 | 1948 | 957 | 1424 (1.37×) | 1303 (1.50×) |
+| 512 | 64 | 4481 | 1884 | 2889 (1.55×) | 2737 (1.64×) |
+| 1024 | 32 | 9644 | 3581 | 5655 (1.71×) | 5459 (1.77×) |
+
+The real FFT of 512 (O6), eight at once with the split in scalar: 697 ns with the kernel, 728 with the prototype, 2132
+the scalar (3.06× and 2.93×). For O10, eight lines of 256 frames there and back cost 2048 x (0.077 + 0.105) = 373 ns, 47 ns a
+cascade, so its 169 ns of eight lines interleaved would be 216 (computed, not measured; the prototype with its own
+transpositions: 222).
+
+Every language beside NVOL's assembly (`harness/bench-family.sh transpose`, WSL Arch, right after; user-mode instructions /
+cycles a call, the others as their difference). `transpose` is 8 rows of `size` values, `transpose_back` `size` rows
+of 8, `transpose_square` `size` x `size`; path 1 is AVX2, 0 is SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| transpose | 16 | 1 | 234 / 73.6 | +2% / +0% | -21% / -24% | +2% / +0% | -22% / -24% | -19% / -19% | -19% / -19% |
+| transpose | 16 | 0 | 363 / 87.8 | +3% / +14% | -13% / -12% | — | — | — | -12% / -12% |
+| transpose | 64 | 1 | 606 / 216.1 | +2% / -1% | -21% / -32% | +2% / -1% | -21% / -32% | -20% / -30% | -20% / -29% |
+| transpose | 64 | 0 | 1272 / 299.3 | +5% / +15% | -11% / -9% | — | — | — | -11% / -11% |
+| transpose | 256 | 1 | 2094 / 793.1 | +2% / +2% | -21% / -31% | +2% / +2% | -21% / -33% | -21% / -32% | -21% / -32% |
+| transpose | 256 | 0 | 4908 / 1167.1 | +5% / +16% | -10% / -9% | — | — | — | -10% / -9% |
+| transpose_back | 16 | 1 | 262 / 77.7 | +1% / +9% | -21% / -22% | +1% / +8% | -22% / -22% | -19% / -18% | -19% / -15% |
+| transpose_back | 16 | 0 | 407 / 96.8 | +1% / +16% | -13% / -13% | — | — | — | -12% / -9% |
+| transpose_back | 64 | 1 | 790 / 243.6 | +1% / +9% | -20% / -25% | +1% / +9% | -20% / -25% | -19% / -20% | -20% / -17% |
+| transpose_back | 64 | 0 | 1391 / 324.5 | +2% / +13% | -11% / -5% | — | — | — | -10% / -11% |
+| transpose_back | 256 | 1 | 2902 / 917.5 | +1% / +10% | -19% / -24% | +1% / +10% | -20% / -25% | -19% / -20% | -20% / -16% |
+| transpose_back | 256 | 0 | 5327 / 1250.8 | +2% / +10% | -10% / -9% | — | — | — | -10% / -10% |
+| transpose_square | 16 | 1 | 386 / 123.8 | +1% / -1% | -21% / -27% | +1% / -2% | -22% / -27% | -20% / -23% | -20% / -20% |
+| transpose_square | 16 | 0 | 647 / 152.2 | +4% / +13% | -12% / -9% | — | — | — | -11% / -9% |
+| transpose_square | 64 | 1 | 4946 / 1610.6 | +1% / -2% | -20% / -29% | +1% / -1% | -20% / -30% | -20% / -25% | -20% / -25% |
+| transpose_square | 64 | 0 | 9224 / 2231.8 | +6% / +9% | -10% / -7% | — | — | — | -10% / -7% |
+| transpose_square | 256 | 1 | 77186 / 33377.0 | +1% / +5% | -20% / -6% | +1% / +7% | -20% / -4% | -20% / +19% | -21% / +23% |
+| transpose_square | 256 | 0 | 145772 / 43251.4 | +6% / +4% | -10% / -3% | — | — | — | -10% / -1% |
+
+- **On AVX2, NVOL's assembly and GCC are behind LLVM.** Clang, Rust and Odin take 15-33 % fewer cycles than the
+  assembly at every size but 256 x 256. A block joins two halves as it loads them. LLVM makes each pair a load and a
+  `vinsertf128` from memory, which needs no shuffle port on this CPU; the assembly and GCC make it two broadcasts and a
+  `vperm2i128`, which does: 24 uops for the one shuffle port, not 16. The lowering that would close it is in
+  [PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02) (O5).
+- **At 256 x 256 Rust and Odin take 19 % and 23 % more cycles** than the assembly with 20 % fewer instructions, and
+  Clang 6 % fewer. The cause was not looked for.
 
 ## O6: the real FFT
 

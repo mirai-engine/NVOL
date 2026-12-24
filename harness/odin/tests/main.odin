@@ -579,6 +579,7 @@ main :: proc() {
 			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 			if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 			if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
+			if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -607,6 +608,7 @@ main :: proc() {
 		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 		if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 		if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
+		if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1150,6 +1152,25 @@ mollify27_tests :: proc() {
 		for x, c in g.x { same &= transmute(u32)x == transmute(u32)g.got[c] }
 		check(same, "mollify27_row_f32 != mirai's vof_mollify", n, HEIGHT)
 	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the transposition (nvol/kernels/transpose.py) against two loops, word for word: every shape up to 20 x 20,
+// random words with NaNs among them, and the clients' shapes there and back
+
+transpose_tests :: proc() {
+	rng := Rng{0x0DDC_0FFE_E15B_AD00}
+	one :: proc(rng: ^Rng, w, h: int) -> bool {
+		src, out, back := make([]u32, w * h, context.temp_allocator), make([]u32, w * h + 1, context.temp_allocator), make([]u32, w * h + 1, context.temp_allocator)
+		for &x in src { x = u32(next(rng) >> 32) | (below(rng, 8) == 0 ? 0x7F80_0000 : 0) }
+		out[w * h], back[w * h] = 0xEEEE_EEEE, 0xEEEE_EEEE
+		same := nvol.nvol_transpose_f32(([^]u8)(raw_data(out)), ([^]u8)(raw_data(src)), uint(w), uint(h)) == 0
+		same &= nvol.nvol_transpose_f32(([^]u8)(raw_data(back)), ([^]u8)(raw_data(out)), uint(h), uint(w)) == 0
+		for y in 0..<h { for x in 0..<w { same &= out[x * h + y] == src[y * w + x] && back[y * w + x] == src[y * w + x] } }
+		return same && out[w * h] == 0xEEEE_EEEE && back[w * h] == 0xEEEE_EEEE
+	}
+	for w in 0..=20 { for h in 0..=20 { check(one(&rng, w, h), "transpose_f32", w, h) }; free_all(context.temp_allocator) }
+	for s in ([][2]int{{256, 8}, {512, 8}, {128, 128}, {257, 9}, {100, 33}, {1000, 3}}) { check(one(&rng, s[0], s[1]), "transpose_f32", s[0], s[1]) }
 	free_all(context.temp_allocator)
 }
 

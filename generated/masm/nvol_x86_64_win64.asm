@@ -127,6 +127,7 @@ _DRECTVE SEGMENT INFO ALIAS(".drectve")
     DB "-export:nvol_gs7_apply_row_f32 "
     DB "-export:nvol_cossin_turns "
     DB "-export:nvol_mollify27_row_f32 "
+    DB "-export:nvol_transpose_f32 "
     DB "-export:nvol_json_index_raw "
     DB "-export:nvol_utf8_valid "
     DB "-export:nvol_is_eight_digits "
@@ -612,6 +613,9 @@ nvol_cossin_turns_ptr DQ nvol_cossin_turns_resolve
 ALIGN 8
 PUBLIC nvol_mollify27_row_f32_ptr
 nvol_mollify27_row_f32_ptr DQ nvol_mollify27_row_f32_resolve
+ALIGN 8
+PUBLIC nvol_transpose_f32_ptr
+nvol_transpose_f32_ptr DQ nvol_transpose_f32_resolve
 ALIGN 8
 PUBLIC nvol_json_index_raw_ptr
 nvol_json_index_raw_ptr DQ nvol_json_index_raw_resolve
@@ -259751,6 +259755,455 @@ L_done:
     pop rcx
     jmp qword ptr [nvol_mollify27_row_f32_ptr]
 nvol_mollify27_row_f32_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_transpose_f32_sse2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 264
+    .ALLOCSTACK 264
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    mov r14, r8
+    mov rsi, r14
+    shl rsi, 2
+    mov rdi, r9
+    shl rdi, 2
+    cmp r14, 4
+    jb SHORT L_L4
+    cmp r9, 4
+    jae SHORT L_L2
+L_L4:
+    xor eax, eax
+    cmp rax, r9
+    jae SHORT L_L6
+    mov rbx, rcx
+    mov rbp, rdx
+    mov r12, rsi
+    DB 102, 144
+L_L5:
+    mov rcx, rax
+    imul rcx, r12
+    add rcx, rbp
+    xor edx, edx
+    mov r8, rax
+    shl r8, 2
+    cmp rdx, r14
+    jae SHORT L_L8
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+L_L7:
+    mov rsi, rdx
+    shl rsi, 2
+    mov esi, dword ptr [rcx + rsi]
+    mov dword ptr [rbx + r8], esi
+    add r8, rdi
+    add rdx, 1
+    cmp rdx, r14
+    jb SHORT L_L7
+L_L8:
+    add rax, 1
+    cmp rax, r9
+    jb SHORT L_L5
+L_L6:
+    xor eax, eax
+    jmp NEAR PTR L_L1
+L_L2:
+    mov rax, r14
+    shl rax, 3
+    lea rbx, [rsi + r14*8]
+    mov rbp, r9
+    shl rbp, 3
+    lea r12, [rdi + r9*8]
+    lea r13, [r14 - 4]
+    mov r11, r13
+    shl r11, 2
+    mov [rsp + 96], r11
+    lea r11, [r9 - 4]
+    mov [rsp + 128], r11
+    mov qword ptr [rsp + 160], r14
+    cmp r9, 4
+    jbe SHORT L_L9
+    mov r11d, 16
+    mov [rsp + 160], r11
+L_L9:
+    xor r11d, r11d
+    mov [rsp + 192], r11
+    cmp r11, r14
+    jae NEAR PTR L_L12
+    DB 15, 31, 64, 0
+L_L11:
+    mov r15, qword ptr [rsp + 160]
+    mov rdx, qword ptr [rsp + 64]
+    mov r11, [rsp + 192]
+    sub rdx, r11
+    cmp r15, rdx
+    cmova r15, rdx
+    mov r11, r15
+    shl r11, 2
+    mov [rsp + 224], r11
+    xor edx, edx
+    cmp rdx, r9
+    jae NEAR PTR L_L14
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L13:
+    mov r11, [rsp + 128]
+    cmp rdx, r11
+    jbe SHORT L_L15
+    mov rdx, qword ptr [rsp + 128]
+L_L15:
+    mov r13, rdx
+    imul r13, rsi
+    mov r11, [rsp + 32]
+    add r13, r11
+    mov r15, qword ptr [rsp + 192]
+    shl r15, 2
+    add r15, r13
+    mov r14, qword ptr [rsp + 192]
+    imul r14, rdi
+    lea r14, [r14 + rdx*4]
+    mov r11, [rsp + 224]
+    lea r8, [r15 + r11]
+    mov r11, [rsp + 96]
+    add r13, r11
+    cmp r15, r8
+    jae NEAR PTR L_L18
+L_L17:
+    cmp r15, r13
+    jbe SHORT L_L19
+    mov rcx, r15
+    sub rcx, r13
+    imul rcx, r9
+    sub r14, rcx
+    mov r15, r13
+L_L19:
+    mov r11, [rsp]
+    lea rcx, [r11 + r14]
+    movdqu xmm0, xmmword ptr [r15]
+    movdqu xmm1, xmmword ptr [r15 + rsi]
+    movdqu xmm2, xmmword ptr [r15 + rax]
+    movdqu xmm3, xmmword ptr [r15 + rbx]
+    movdqa xmm4, xmm0
+    punpckldq xmm4, xmm1
+    punpckhdq xmm0, xmm1
+    movdqa xmm1, xmm2
+    punpckldq xmm1, xmm3
+    punpckhdq xmm2, xmm3
+    movdqa xmm3, xmm4
+    punpcklqdq xmm3, xmm1
+    punpckhqdq xmm4, xmm1
+    movdqa xmm1, xmm0
+    punpcklqdq xmm1, xmm2
+    punpckhqdq xmm0, xmm2
+    movdqu xmmword ptr [rcx], xmm3
+    movdqu xmmword ptr [rcx + rdi], xmm4
+    movdqu xmmword ptr [rcx + rbp], xmm1
+    movdqu xmmword ptr [rcx + r12], xmm0
+    add r15, 16
+    mov rcx, r9
+    shl rcx, 4
+    add r14, rcx
+    cmp r15, r8
+    jb NEAR PTR L_L17
+L_L18:
+    add rdx, 4
+    cmp rdx, r9
+    jb NEAR PTR L_L13
+L_L14:
+    mov r11, [rsp + 192]
+    mov r10, [rsp + 160]
+    add r11, r10
+    mov [rsp + 192], r11
+    cmp r11, [rsp + 64]
+    jb NEAR PTR L_L11
+L_L12:
+    xor eax, eax
+L_L1:
+    add rsp, 264
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_transpose_f32_sse2 ENDP
+
+    DB 15, 31, 132, 0, 0, 0, 0, 0
+nvol_transpose_f32_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 360
+    .ALLOCSTACK 360
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r8
+    cmp r8, 8
+    jb SHORT L_L4
+    cmp r9, 8
+    jae SHORT L_L2
+L_L4:
+    vzeroupper
+    add rsp, 360
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    jmp NEAR PTR nvol_transpose_f32_sse2
+L_L2:
+    mov rax, r8
+    shl rax, 2
+    mov rsi, r9
+    shl rsi, 2
+    mov rdi, r8
+    shl rdi, 3
+    lea rbx, [rax + r8*8]
+    mov rbp, r9
+    shl rbp, 3
+    lea r12, [rsi + r9*8]
+    mov r11, r8
+    shl r11, 4
+    mov [rsp + 96], r11
+    mov r11, r9
+    shl r11, 4
+    mov [rsp + 128], r11
+    lea r15, [r8 - 8]
+    mov r11, r15
+    shl r11, 2
+    mov [rsp + 160], r11
+    lea r11, [r9 - 8]
+    mov [rsp + 192], r11
+    mov qword ptr [rsp + 224], r8
+    cmp r9, 8
+    jbe SHORT L_L5
+    mov r11d, 16
+    mov [rsp + 224], r11
+L_L5:
+    xor r11d, r11d
+    mov [rsp + 256], r11
+    cmp r11, r8
+    jae NEAR PTR L_L8
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
+L_L7:
+    mov r15, qword ptr [rsp + 224]
+    mov r8, qword ptr [rsp + 64]
+    mov r11, [rsp + 256]
+    sub r8, r11
+    cmp r15, r8
+    cmova r15, r8
+    mov r11, r15
+    shl r11, 2
+    mov [rsp + 288], r11
+    xor r11d, r11d
+    mov [rsp + 320], r11
+    cmp r11, r9
+    jae NEAR PTR L_L10
+    DB 102, 15, 31, 68, 0, 0
+L_L9:
+    mov r11, [rsp + 320]
+    cmp r11, [rsp + 192]
+    jbe SHORT L_L11
+    mov r11, qword ptr [rsp + 192]
+    mov qword ptr [rsp + 320], r11
+L_L11:
+    mov r15, qword ptr [rsp + 320]
+    imul r15, rax
+    mov r11, [rsp + 32]
+    add r15, r11
+    mov rdx, qword ptr [rsp + 256]
+    shl rdx, 2
+    add rdx, r15
+    mov rcx, qword ptr [rsp + 256]
+    imul rcx, rsi
+    mov r11, [rsp + 320]
+    lea rcx, [rcx + r11*4]
+    mov r11, [rsp + 288]
+    lea r13, [rdx + r11]
+    mov r11, [rsp + 160]
+    add r15, r11
+    cmp rdx, r13
+    jae NEAR PTR L_L14
+    DB 15, 31, 0
+L_L13:
+    cmp rdx, r15
+    jbe SHORT L_L15
+    mov r14, rdx
+    sub r14, r15
+    imul r14, r9
+    sub rcx, r14
+    mov rdx, r15
+L_L15:
+    mov r11, [rsp]
+    lea r14, [r11 + rcx]
+    mov r11, [rsp + 96]
+    lea r8, [rdx + r11]
+    vbroadcasti128 ymm0, xmmword ptr [rdx]
+    vbroadcasti128 ymm1, xmmword ptr [r8]
+    vperm2i128 ymm0, ymm0, ymm1, 32
+    vbroadcasti128 ymm1, xmmword ptr [rdx + rax]
+    vbroadcasti128 ymm2, xmmword ptr [r8 + rax]
+    vperm2i128 ymm1, ymm1, ymm2, 32
+    vbroadcasti128 ymm2, xmmword ptr [rdx + rdi]
+    vbroadcasti128 ymm3, xmmword ptr [r8 + rdi]
+    vperm2i128 ymm2, ymm2, ymm3, 32
+    vbroadcasti128 ymm3, xmmword ptr [rdx + rbx]
+    vbroadcasti128 ymm4, xmmword ptr [r8 + rbx]
+    vperm2i128 ymm3, ymm3, ymm4, 32
+    vpunpckldq ymm4, ymm0, ymm1
+    vpunpckhdq ymm0, ymm0, ymm1
+    vpunpckldq ymm1, ymm2, ymm3
+    vpunpckhdq ymm2, ymm2, ymm3
+    vpunpcklqdq ymm3, ymm4, ymm1
+    vpunpckhqdq ymm1, ymm4, ymm1
+    vpunpcklqdq ymm4, ymm0, ymm2
+    vpunpckhqdq ymm0, ymm0, ymm2
+    vmovdqu ymmword ptr [r14], ymm3
+    vmovdqu ymmword ptr [r14 + rsi], ymm1
+    vmovdqu ymmword ptr [r14 + rbp], ymm4
+    vmovdqu ymmword ptr [r14 + r12], ymm0
+    mov r11, [rsp + 128]
+    add r14, r11
+    vbroadcasti128 ymm0, xmmword ptr [rdx + 16]
+    vbroadcasti128 ymm1, xmmword ptr [r8 + 16]
+    vperm2i128 ymm0, ymm0, ymm1, 32
+    vbroadcasti128 ymm1, xmmword ptr [rdx + rax + 16]
+    vbroadcasti128 ymm2, xmmword ptr [r8 + rax + 16]
+    vperm2i128 ymm1, ymm1, ymm2, 32
+    vbroadcasti128 ymm2, xmmword ptr [rdx + rdi + 16]
+    vbroadcasti128 ymm3, xmmword ptr [r8 + rdi + 16]
+    vperm2i128 ymm2, ymm2, ymm3, 32
+    vbroadcasti128 ymm3, xmmword ptr [rdx + rbx + 16]
+    vbroadcasti128 ymm4, xmmword ptr [r8 + rbx + 16]
+    vperm2i128 ymm3, ymm3, ymm4, 32
+    vpunpckldq ymm4, ymm0, ymm1
+    vpunpckhdq ymm0, ymm0, ymm1
+    vpunpckldq ymm1, ymm2, ymm3
+    vpunpckhdq ymm2, ymm2, ymm3
+    vpunpcklqdq ymm3, ymm4, ymm1
+    vpunpckhqdq ymm1, ymm4, ymm1
+    vpunpcklqdq ymm4, ymm0, ymm2
+    vpunpckhqdq ymm0, ymm0, ymm2
+    vmovdqu ymmword ptr [r14], ymm3
+    vmovdqu ymmword ptr [r14 + rsi], ymm1
+    vmovdqu ymmword ptr [r14 + rbp], ymm4
+    vmovdqu ymmword ptr [r14 + r12], ymm0
+    add rdx, 32
+    mov r8, r9
+    shl r8, 5
+    add rcx, r8
+    cmp rdx, r13
+    jb NEAR PTR L_L13
+L_L14:
+    mov r11, [rsp + 320]
+    add r11, 8
+    mov [rsp + 320], r11
+    cmp r11, r9
+    jb NEAR PTR L_L9
+L_L10:
+    mov r11, [rsp + 256]
+    mov r10, [rsp + 224]
+    add r11, r10
+    mov [rsp + 256], r11
+    cmp r11, [rsp + 64]
+    jb NEAR PTR L_L7
+L_L8:
+    xor eax, eax
+    vzeroupper
+    add rsp, 360
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_transpose_f32_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
+nvol_transpose_f32 PROC PUBLIC
+    jmp qword ptr [nvol_transpose_f32_ptr]
+nvol_transpose_f32 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_transpose_f32_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_transpose_f32_sse2]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_transpose_f32_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_transpose_f32_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_transpose_f32_ptr]
+nvol_transpose_f32_resolve ENDP
 
     DB 15, 31, 64, 0
 nvol_json_index_scalar PROC PUBLIC FRAME

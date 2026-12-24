@@ -578,6 +578,10 @@ nvol_cossin_turns_ptr:
 nvol_mollify27_row_f32_ptr:
     .quad nvol_mollify27_row_f32_resolve
 .p2align 3
+.globl nvol_transpose_f32_ptr
+nvol_transpose_f32_ptr:
+    .quad nvol_transpose_f32_resolve
+.p2align 3
 .globl nvol_json_index_raw_ptr
 nvol_json_index_raw_ptr:
     .quad nvol_json_index_raw_resolve
@@ -713,6 +717,7 @@ nvol_json_copy_and_find_ptr:
     .ascii " -export:nvol_gs7_apply_row_f32"
     .ascii " -export:nvol_cossin_turns"
     .ascii " -export:nvol_mollify27_row_f32"
+    .ascii " -export:nvol_transpose_f32"
     .ascii " -export:nvol_json_index_raw"
     .ascii " -export:nvol_utf8_valid"
     .ascii " -export:nvol_is_eight_digits"
@@ -260964,6 +260969,465 @@ nvol_mollify27_row_f32_resolve:
     pop %rdx
     pop %rcx
     jmp *nvol_mollify27_row_f32_ptr(%rip)
+.seh_endproc
+
+    .byte 15, 31, 64, 0
+.globl nvol_transpose_f32_sse2
+.def nvol_transpose_f32_sse2; .scl 2; .type 32; .endef
+nvol_transpose_f32_sse2:
+.seh_proc nvol_transpose_f32_sse2
+    push %rbx
+.seh_pushreg %rbx
+    push %rbp
+.seh_pushreg %rbp
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    push %r12
+.seh_pushreg %r12
+    push %r13
+.seh_pushreg %r13
+    push %r14
+.seh_pushreg %r14
+    push %r15
+.seh_pushreg %r15
+    sub $264, %rsp
+.seh_stackalloc 264
+.seh_endprologue
+    mov %rcx, (%rsp)
+    mov %rdx, 32(%rsp)
+    mov %r8, 64(%rsp)
+    mov %r8, %r14
+    mov %r14, %rsi
+    shl $2, %rsi
+    mov %r9, %rdi
+    shl $2, %rdi
+    cmp $4, %r14
+    {disp8} jb .Lnvol_transpose_f32_sse2.L4
+    cmp $4, %r9
+    {disp8} jae .Lnvol_transpose_f32_sse2.L2
+.Lnvol_transpose_f32_sse2.L4:
+    xor %eax, %eax
+    cmp %r9, %rax
+    {disp8} jae .Lnvol_transpose_f32_sse2.L6
+    mov %rcx, %rbx
+    mov %rdx, %rbp
+    mov %rsi, %r12
+    .byte 102, 144
+.Lnvol_transpose_f32_sse2.L5:
+    mov %rax, %rcx
+    imul %r12, %rcx
+    add %rbp, %rcx
+    xor %edx, %edx
+    mov %rax, %r8
+    shl $2, %r8
+    cmp %r14, %rdx
+    {disp8} jae .Lnvol_transpose_f32_sse2.L8
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.Lnvol_transpose_f32_sse2.L7:
+    mov %rdx, %rsi
+    shl $2, %rsi
+    mov (%rcx,%rsi), %esi
+    mov %esi, (%rbx,%r8)
+    add %rdi, %r8
+    add $1, %rdx
+    cmp %r14, %rdx
+    {disp8} jb .Lnvol_transpose_f32_sse2.L7
+.Lnvol_transpose_f32_sse2.L8:
+    add $1, %rax
+    cmp %r9, %rax
+    {disp8} jb .Lnvol_transpose_f32_sse2.L5
+.Lnvol_transpose_f32_sse2.L6:
+    xor %eax, %eax
+    {disp32} jmp .Lnvol_transpose_f32_sse2.L1
+.Lnvol_transpose_f32_sse2.L2:
+    mov %r14, %rax
+    shl $3, %rax
+    lea (%rsi,%r14,8), %rbx
+    mov %r9, %rbp
+    shl $3, %rbp
+    lea (%rdi,%r9,8), %r12
+    lea -4(%r14), %r13
+    mov %r13, %r11
+    shl $2, %r11
+    mov %r11, 96(%rsp)
+    lea -4(%r9), %r11
+    mov %r11, 128(%rsp)
+    mov %r14, 160(%rsp)
+    cmp $4, %r9
+    {disp8} jbe .Lnvol_transpose_f32_sse2.L9
+    mov $16, %r11d
+    mov %r11, 160(%rsp)
+.Lnvol_transpose_f32_sse2.L9:
+    xor %r11d, %r11d
+    mov %r11, 192(%rsp)
+    cmp %r14, %r11
+    {disp32} jae .Lnvol_transpose_f32_sse2.L12
+    .byte 15, 31, 64, 0
+.Lnvol_transpose_f32_sse2.L11:
+    mov 160(%rsp), %r15
+    mov 64(%rsp), %rdx
+    mov 192(%rsp), %r11
+    sub %r11, %rdx
+    cmp %rdx, %r15
+    cmova %rdx, %r15
+    mov %r15, %r11
+    shl $2, %r11
+    mov %r11, 224(%rsp)
+    xor %edx, %edx
+    cmp %r9, %rdx
+    {disp32} jae .Lnvol_transpose_f32_sse2.L14
+    .byte 15, 31, 128, 0, 0, 0, 0
+.Lnvol_transpose_f32_sse2.L13:
+    mov 128(%rsp), %r11
+    cmp %r11, %rdx
+    {disp8} jbe .Lnvol_transpose_f32_sse2.L15
+    mov 128(%rsp), %rdx
+.Lnvol_transpose_f32_sse2.L15:
+    mov %rdx, %r13
+    imul %rsi, %r13
+    mov 32(%rsp), %r11
+    add %r11, %r13
+    mov 192(%rsp), %r15
+    shl $2, %r15
+    add %r13, %r15
+    mov 192(%rsp), %r14
+    imul %rdi, %r14
+    lea (%r14,%rdx,4), %r14
+    mov 224(%rsp), %r11
+    lea (%r15,%r11), %r8
+    mov 96(%rsp), %r11
+    add %r11, %r13
+    cmp %r8, %r15
+    {disp32} jae .Lnvol_transpose_f32_sse2.L18
+.Lnvol_transpose_f32_sse2.L17:
+    cmp %r13, %r15
+    {disp8} jbe .Lnvol_transpose_f32_sse2.L19
+    mov %r15, %rcx
+    sub %r13, %rcx
+    imul %r9, %rcx
+    sub %rcx, %r14
+    mov %r13, %r15
+.Lnvol_transpose_f32_sse2.L19:
+    mov (%rsp), %r11
+    lea (%r11,%r14), %rcx
+    movdqu (%r15), %xmm0
+    movdqu (%r15,%rsi), %xmm1
+    movdqu (%r15,%rax), %xmm2
+    movdqu (%r15,%rbx), %xmm3
+    movdqa %xmm0, %xmm4
+    punpckldq %xmm1, %xmm4
+    punpckhdq %xmm1, %xmm0
+    movdqa %xmm2, %xmm1
+    punpckldq %xmm3, %xmm1
+    punpckhdq %xmm3, %xmm2
+    movdqa %xmm4, %xmm3
+    punpcklqdq %xmm1, %xmm3
+    punpckhqdq %xmm1, %xmm4
+    movdqa %xmm0, %xmm1
+    punpcklqdq %xmm2, %xmm1
+    punpckhqdq %xmm2, %xmm0
+    movdqu %xmm3, (%rcx)
+    movdqu %xmm4, (%rcx,%rdi)
+    movdqu %xmm1, (%rcx,%rbp)
+    movdqu %xmm0, (%rcx,%r12)
+    add $16, %r15
+    mov %r9, %rcx
+    shl $4, %rcx
+    add %rcx, %r14
+    cmp %r8, %r15
+    {disp32} jb .Lnvol_transpose_f32_sse2.L17
+.Lnvol_transpose_f32_sse2.L18:
+    add $4, %rdx
+    cmp %r9, %rdx
+    {disp32} jb .Lnvol_transpose_f32_sse2.L13
+.Lnvol_transpose_f32_sse2.L14:
+    mov 192(%rsp), %r11
+    mov 160(%rsp), %r10
+    add %r10, %r11
+    mov %r11, 192(%rsp)
+    cmp 64(%rsp), %r11
+    {disp32} jb .Lnvol_transpose_f32_sse2.L11
+.Lnvol_transpose_f32_sse2.L12:
+    xor %eax, %eax
+.Lnvol_transpose_f32_sse2.L1:
+    add $264, %rsp
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rsi
+    pop %rdi
+    pop %rbp
+    pop %rbx
+    ret
+.seh_endproc
+
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
+.globl nvol_transpose_f32_avx2
+.def nvol_transpose_f32_avx2; .scl 2; .type 32; .endef
+nvol_transpose_f32_avx2:
+.seh_proc nvol_transpose_f32_avx2
+    push %rbx
+.seh_pushreg %rbx
+    push %rbp
+.seh_pushreg %rbp
+    push %rdi
+.seh_pushreg %rdi
+    push %rsi
+.seh_pushreg %rsi
+    push %r12
+.seh_pushreg %r12
+    push %r13
+.seh_pushreg %r13
+    push %r14
+.seh_pushreg %r14
+    push %r15
+.seh_pushreg %r15
+    sub $360, %rsp
+.seh_stackalloc 360
+.seh_endprologue
+    mov %rcx, (%rsp)
+    mov %rdx, 32(%rsp)
+    mov %r8, 64(%rsp)
+    cmp $8, %r8
+    {disp8} jb .Lnvol_transpose_f32_avx2.L4
+    cmp $8, %r9
+    {disp8} jae .Lnvol_transpose_f32_avx2.L2
+.Lnvol_transpose_f32_avx2.L4:
+    vzeroupper
+    add $360, %rsp
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rsi
+    pop %rdi
+    pop %rbp
+    pop %rbx
+    {disp32} jmp nvol_transpose_f32_sse2
+.Lnvol_transpose_f32_avx2.L2:
+    mov %r8, %rax
+    shl $2, %rax
+    mov %r9, %rsi
+    shl $2, %rsi
+    mov %r8, %rdi
+    shl $3, %rdi
+    lea (%rax,%r8,8), %rbx
+    mov %r9, %rbp
+    shl $3, %rbp
+    lea (%rsi,%r9,8), %r12
+    mov %r8, %r11
+    shl $4, %r11
+    mov %r11, 96(%rsp)
+    mov %r9, %r11
+    shl $4, %r11
+    mov %r11, 128(%rsp)
+    lea -8(%r8), %r15
+    mov %r15, %r11
+    shl $2, %r11
+    mov %r11, 160(%rsp)
+    lea -8(%r9), %r11
+    mov %r11, 192(%rsp)
+    mov %r8, 224(%rsp)
+    cmp $8, %r9
+    {disp8} jbe .Lnvol_transpose_f32_avx2.L5
+    mov $16, %r11d
+    mov %r11, 224(%rsp)
+.Lnvol_transpose_f32_avx2.L5:
+    xor %r11d, %r11d
+    mov %r11, 256(%rsp)
+    cmp %r8, %r11
+    {disp32} jae .Lnvol_transpose_f32_avx2.L8
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
+.Lnvol_transpose_f32_avx2.L7:
+    mov 224(%rsp), %r15
+    mov 64(%rsp), %r8
+    mov 256(%rsp), %r11
+    sub %r11, %r8
+    cmp %r8, %r15
+    cmova %r8, %r15
+    mov %r15, %r11
+    shl $2, %r11
+    mov %r11, 288(%rsp)
+    xor %r11d, %r11d
+    mov %r11, 320(%rsp)
+    cmp %r9, %r11
+    {disp32} jae .Lnvol_transpose_f32_avx2.L10
+    .byte 102, 15, 31, 68, 0, 0
+.Lnvol_transpose_f32_avx2.L9:
+    mov 320(%rsp), %r11
+    cmp 192(%rsp), %r11
+    {disp8} jbe .Lnvol_transpose_f32_avx2.L11
+    mov 192(%rsp), %r11
+    mov %r11, 320(%rsp)
+.Lnvol_transpose_f32_avx2.L11:
+    mov 320(%rsp), %r15
+    imul %rax, %r15
+    mov 32(%rsp), %r11
+    add %r11, %r15
+    mov 256(%rsp), %rdx
+    shl $2, %rdx
+    add %r15, %rdx
+    mov 256(%rsp), %rcx
+    imul %rsi, %rcx
+    mov 320(%rsp), %r11
+    lea (%rcx,%r11,4), %rcx
+    mov 288(%rsp), %r11
+    lea (%rdx,%r11), %r13
+    mov 160(%rsp), %r11
+    add %r11, %r15
+    cmp %r13, %rdx
+    {disp32} jae .Lnvol_transpose_f32_avx2.L14
+    .byte 15, 31, 0
+.Lnvol_transpose_f32_avx2.L13:
+    cmp %r15, %rdx
+    {disp8} jbe .Lnvol_transpose_f32_avx2.L15
+    mov %rdx, %r14
+    sub %r15, %r14
+    imul %r9, %r14
+    sub %r14, %rcx
+    mov %r15, %rdx
+.Lnvol_transpose_f32_avx2.L15:
+    mov (%rsp), %r11
+    lea (%r11,%rcx), %r14
+    mov 96(%rsp), %r11
+    lea (%rdx,%r11), %r8
+    vbroadcasti128 (%rdx), %ymm0
+    vbroadcasti128 (%r8), %ymm1
+    vperm2i128 $32, %ymm1, %ymm0, %ymm0
+    vbroadcasti128 (%rdx,%rax), %ymm1
+    vbroadcasti128 (%r8,%rax), %ymm2
+    vperm2i128 $32, %ymm2, %ymm1, %ymm1
+    vbroadcasti128 (%rdx,%rdi), %ymm2
+    vbroadcasti128 (%r8,%rdi), %ymm3
+    vperm2i128 $32, %ymm3, %ymm2, %ymm2
+    vbroadcasti128 (%rdx,%rbx), %ymm3
+    vbroadcasti128 (%r8,%rbx), %ymm4
+    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vpunpckldq %ymm1, %ymm0, %ymm4
+    vpunpckhdq %ymm1, %ymm0, %ymm0
+    vpunpckldq %ymm3, %ymm2, %ymm1
+    vpunpckhdq %ymm3, %ymm2, %ymm2
+    vpunpcklqdq %ymm1, %ymm4, %ymm3
+    vpunpckhqdq %ymm1, %ymm4, %ymm1
+    vpunpcklqdq %ymm2, %ymm0, %ymm4
+    vpunpckhqdq %ymm2, %ymm0, %ymm0
+    vmovdqu %ymm3, (%r14)
+    vmovdqu %ymm1, (%r14,%rsi)
+    vmovdqu %ymm4, (%r14,%rbp)
+    vmovdqu %ymm0, (%r14,%r12)
+    mov 128(%rsp), %r11
+    add %r11, %r14
+    vbroadcasti128 16(%rdx), %ymm0
+    vbroadcasti128 16(%r8), %ymm1
+    vperm2i128 $32, %ymm1, %ymm0, %ymm0
+    vbroadcasti128 16(%rdx,%rax), %ymm1
+    vbroadcasti128 16(%r8,%rax), %ymm2
+    vperm2i128 $32, %ymm2, %ymm1, %ymm1
+    vbroadcasti128 16(%rdx,%rdi), %ymm2
+    vbroadcasti128 16(%r8,%rdi), %ymm3
+    vperm2i128 $32, %ymm3, %ymm2, %ymm2
+    vbroadcasti128 16(%rdx,%rbx), %ymm3
+    vbroadcasti128 16(%r8,%rbx), %ymm4
+    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vpunpckldq %ymm1, %ymm0, %ymm4
+    vpunpckhdq %ymm1, %ymm0, %ymm0
+    vpunpckldq %ymm3, %ymm2, %ymm1
+    vpunpckhdq %ymm3, %ymm2, %ymm2
+    vpunpcklqdq %ymm1, %ymm4, %ymm3
+    vpunpckhqdq %ymm1, %ymm4, %ymm1
+    vpunpcklqdq %ymm2, %ymm0, %ymm4
+    vpunpckhqdq %ymm2, %ymm0, %ymm0
+    vmovdqu %ymm3, (%r14)
+    vmovdqu %ymm1, (%r14,%rsi)
+    vmovdqu %ymm4, (%r14,%rbp)
+    vmovdqu %ymm0, (%r14,%r12)
+    add $32, %rdx
+    mov %r9, %r8
+    shl $5, %r8
+    add %r8, %rcx
+    cmp %r13, %rdx
+    {disp32} jb .Lnvol_transpose_f32_avx2.L13
+.Lnvol_transpose_f32_avx2.L14:
+    mov 320(%rsp), %r11
+    add $8, %r11
+    mov %r11, 320(%rsp)
+    cmp %r9, %r11
+    {disp32} jb .Lnvol_transpose_f32_avx2.L9
+.Lnvol_transpose_f32_avx2.L10:
+    mov 256(%rsp), %r11
+    mov 224(%rsp), %r10
+    add %r10, %r11
+    mov %r11, 256(%rsp)
+    cmp 64(%rsp), %r11
+    {disp32} jb .Lnvol_transpose_f32_avx2.L7
+.Lnvol_transpose_f32_avx2.L8:
+    xor %eax, %eax
+    vzeroupper
+    add $360, %rsp
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rsi
+    pop %rdi
+    pop %rbp
+    pop %rbx
+    ret
+.seh_endproc
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
+.globl nvol_transpose_f32
+.def nvol_transpose_f32; .scl 2; .type 32; .endef
+nvol_transpose_f32:
+    jmp *nvol_transpose_f32_ptr(%rip)
+
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
+.globl nvol_transpose_f32_resolve
+.def nvol_transpose_f32_resolve; .scl 2; .type 32; .endef
+nvol_transpose_f32_resolve:
+.seh_proc nvol_transpose_f32_resolve
+    push %rcx
+.seh_pushreg %rcx
+    push %rdx
+.seh_pushreg %rdx
+    push %r8
+.seh_pushreg %r8
+    push %r9
+.seh_pushreg %r9
+    sub $40, %rsp
+.seh_stackalloc 40
+.seh_endprologue
+    call nvol_cpu_avx2
+    test %eax, %eax
+    {disp8} jne .Lnvol_transpose_f32_resolve.T0
+    lea nvol_transpose_f32_sse2(%rip), %rax
+    {disp8} jmp .Lnvol_transpose_f32_resolve.done
+.Lnvol_transpose_f32_resolve.T0:
+    lea nvol_transpose_f32_avx2(%rip), %rax
+    {disp8} jmp .Lnvol_transpose_f32_resolve.done
+.Lnvol_transpose_f32_resolve.done:
+    mov %rax, nvol_transpose_f32_ptr(%rip)
+    add $40, %rsp
+    pop %r9
+    pop %r8
+    pop %rdx
+    pop %rcx
+    jmp *nvol_transpose_f32_ptr(%rip)
 .seh_endproc
 
     .byte 15, 31, 64, 0

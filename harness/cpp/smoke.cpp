@@ -515,6 +515,7 @@ constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
 constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
 constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
 constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
+constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -637,6 +638,21 @@ static void mollify27() {
     assert(h == SIGN_MOLLIFY27);
 }
 
+// random words, NaNs among them, in seven shapes (tests/test_signatures.py _transpose)
+static void transpose() {
+    Draw d;
+    std::uint64_t sign = 0xCBF29CE484222325u;
+    constexpr std::size_t shapes[][2] = {{3, 5}, {5, 4}, {8, 8}, {17, 9}, {33, 20}, {256, 8}, {8, 256}};
+    for (const auto &[w, h] : shapes) {
+        std::vector<std::uint32_t> src(w * h), out(w * h);
+        for (auto &x : src) x = std::uint32_t(d.next() >> 32);
+        const std::size_t rc = nvol::raw::nvol_transpose_f32(bytes(out), bytes(std::as_const(src)), w, h);
+        assert(rc == 0); (void)rc;
+        sign = fnv(sign, out);
+    }
+    assert(sign == SIGN_TRANSPOSE);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -749,6 +765,7 @@ static void all() {
     if (want("gs7")) gs7();
     if (want("turns")) turns();
     if (want("mollify27")) mollify27();
+    if (want("transpose")) transpose();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

@@ -924,6 +924,7 @@ mod tests {
     const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
     const SIGN_TURNS: u64 = 0xb38ed0c56d3526e1;
     const SIGN_MOLLIFY27: u64 = 0xa5f5afa048da233f;
+    const SIGN_TRANSPOSE: u64 = 0x51e3c6e32decbbba;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1044,6 +1045,20 @@ mod tests {
             }
         }
         assert_eq!(h, SIGN_MOLLIFY27);
+    }) }
+
+    /// Random words, NaNs among them, in seven shapes (tests/test_signatures.py _transpose).
+    #[test]
+    fn transpose() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut sign = 0xCBF2_9CE4_8422_2325;
+        for (w, h) in [(3usize, 5usize), (5, 4), (8, 8), (17, 9), (33, 20), (256, 8), (8, 256)] {
+            let src: Vec<u32> = (0..w * h).map(|_| (d.next() >> 32) as u32).collect();
+            let mut out = vec![0u32; w * h];
+            assert_eq!(unsafe { raw::nvol_transpose_f32(out.as_mut_ptr() as *mut u8, src.as_ptr() as *const u8, w, h) }, 0);
+            sign = fnv(sign, out.as_ptr() as *const u8, 4 * w * h);
+        }
+        assert_eq!(sign, SIGN_TRANSPOSE);
     }) }
 
     #[test]

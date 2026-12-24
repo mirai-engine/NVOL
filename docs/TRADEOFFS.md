@@ -32,7 +32,7 @@ up to ±3 % (geomean ±0.3 %). "asm" is NVOL's own assembly (sysv NASM build of
 | [SWAR memchr, three needles](#17-swar-memchr-item-28) (item 28) | memchr3 1 B, +1.5 cycles (11.3 → 12.9) | memchr3 3-15 B −7…−53 % | 10 live values, one more than the caller-saved registers |
 | [SWAR memchr, word path from 4 B](#17-swar-memchr-item-28) (item 28) | asm memchr / memrchr 4-5 B, +0.5-0.8 cycles | Rust 4-5 B −13…−30 %, ahead of the crate | one threshold serves every backend; Rust's gain is the larger |
 | [Q15 FFT and correlation](#18-q15-fft-and-correlation-phase-o) (phase O, O4) | precision: SNR against an f64 DFT 75 dB (m = 4) to 54 dB (m = 256) on white noise, against ~130 dB for f32; its own bits, not the scalar's | FFT 6-11×, 13 × 13 correlation 32.7× the scalar on AVX2; the same bits on every path, SSE2 included | a separate kernel, never a replacement: the caller picks it knowing its error (mirai: `Fluid_Waves.simd = .Integer`) |
-| [f32 batch layout](#18-q15-fft-and-correlation-phase-o) (phase O, O2) | a caller holding interleaved sequences pays a gather and a scatter: 0.77-1.10× the scalar with two strided loops | 2.1-2.8× on AVX2 with the data already planar; the scalar's bits | the layout is what lets each lane run one sequence in the scalar's order; a transposition kernel (O5) removes the cost |
+| [f32 batch layout](#18-q15-fft-and-correlation-phase-o) (phase O, O2) | a caller holding interleaved sequences pays a gather and a scatter: 0.77-1.10× the scalar with two strided loops | 2.1-2.8× on AVX2 with the data already planar; the scalar's bits | the layout is what lets each lane run one sequence in the scalar's order; `nvol_transpose_f32` (O5) makes both and leaves 1.50-1.77× ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)) |
 
 ### 1.2 `cmov` for a select (item 17)
 
@@ -157,7 +157,9 @@ Machine and method for this entry: i5-7400, Windows 10, Odin dev-2026-12 `-o:spe
 The f32 batch layout has a cost of its own, listed above: the planar rows that let each lane run
 one sequence. A caller with interleaved data pays the gather (0.77-1.10× the scalar with two
 strided loops); mirai's spectrum already gathers its columns, and gets 0.87-0.89× of the scalar
-overall. A transposition kernel is O5 of [PENDING](PENDING.md).
+overall. With `nvol_transpose_f32` for the gather and the
+scatter, a caller with interleaved sequences gets 1.50-1.77× the scalar
+([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)).
 
 ## 2. Position losses
 

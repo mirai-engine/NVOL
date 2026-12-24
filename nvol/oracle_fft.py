@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py):
+mollify27.py, transpose.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -314,3 +314,11 @@ def mollify27_row(field: list, solid: list, at: int, stride_y: int, stride_z: in
             total = f32_op("div", total, from_f32(64.0))
         out.append(total)
     return out
+
+
+# ---- the transposition (nvol/kernels/transpose.py) ----
+
+def transpose(src: list, w: int, h: int) -> list:
+    """h rows of w words -> w rows of h: column x of src, from top to bottom, is row x."""
+    assert len(src) == w * h
+    return [src[y * w + x] for x in range(w) for y in range(h)]
