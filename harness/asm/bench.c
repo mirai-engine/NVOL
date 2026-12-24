@@ -9,7 +9,8 @@
  *         of two up to 1024) conv13 conv13_q15 (a SIZE x SIZE output, a multiple of 16 up to 256);
  *         gs7_relax gs7_residual gs7_apply (a row of SIZE cells, the same sizes); cossin (SIZE angles, a
  *         multiple of 4 up to 65536); mollify27 mollify27_walls (a row of SIZE cells, gs7's sizes: no
- *         wall near, and every term chosen by masks);
+ *         wall near, and every term chosen by masks); transpose transpose_back transpose_square (8 rows
+ *         of SIZE f32, SIZE rows of 8, SIZE x SIZE; the same sizes);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -75,7 +76,7 @@ enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
@@ -135,6 +136,9 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "cossin"))     for (i = 0; i < n; i++) sink += nvol_cossin_turns(work_out, work_in, size);
     else if (!strcmp(op, "mollify27"))  for (i = 0; i < n; i++) sink += mollify27(work_in, size);
     else if (!strcmp(op, "mollify27_walls")) for (i = 0; i < n; i++) sink += mollify27(buf, size);
+    else if (!strcmp(op, "transpose"))  for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, 8);
+    else if (!strcmp(op, "transpose_back")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, 8, size);
+    else if (!strcmp(op, "transpose_square")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);

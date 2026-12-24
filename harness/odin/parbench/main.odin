@@ -4,7 +4,7 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls; json utf8 digits copy_and_find (as in
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square; json utf8 digits copy_and_find (as in
 //     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
@@ -54,7 +54,7 @@ main :: proc() {
 	h := buf[:size]
 	p, e := raw_data(h), ([^]u8)(&buf[size])
 	sp, se := ([^]u8)(&spaces[0]), ([^]u8)(&spaces[size])
-	fft, conv := strings.has_prefix(op, "fft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27")
+	fft, conv := strings.has_prefix(op, "fft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27") || strings.has_prefix(op, "transpose")
 	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
 	if op == "cossin" && !(size <= 65536 && size % 4 == 0) { os.exit(2) }
 	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
@@ -95,6 +95,9 @@ main :: proc() {
 		mid := ([^]u8)(&wi[4 * (4 * (size + 2) + 1)])
 		near_wall := op == "mollify27" ? wi : p
 		for _ in 0..<n { sink += int(nvol.nvol_mollify27_row_f32(wo, mid, mid[1 << 17:], near_wall, z + 2, 3 * (z + 2), z)) }
+	case "transpose":        for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, z, 8)) }
+	case "transpose_back":   for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, 8, z)) }
+	case "transpose_square": for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, z, z)) }
 	case "json":
 		for _ in 0..<n {
 			jstate = {}

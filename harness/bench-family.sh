@@ -29,6 +29,7 @@ case $FAMILY in
     gs7)       OPS="gs7_relax gs7_residual gs7_apply"; SIZES="16 64 256" ;;
     turns)     OPS="cossin"; SIZES="16 64 1024" ;;
     mollify27) OPS="mollify27 mollify27_walls"; SIZES="16 32 256" ;;
+    transpose) OPS="transpose transpose_back transpose_square"; SIZES="16 64 256" ;;
     json)      OPS="json"; SIZES="64 256 4096 65536" ;;
     utf8)      OPS="utf8" ;;
     numbers)   OPS="digits"; SIZES="64 256 4096" ;;

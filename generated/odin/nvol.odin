@@ -60143,6 +60143,174 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_mollify27_row_f32 :: proc "contextless" (out: [^]u8, field: [^]u8, solid: [^]u8, near_wall: [^]u8, stride_y: uint, stride_z: uint, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_mollify27_row_f32_ptr, .Relaxed)(out, field, solid, near_wall, stride_y, stride_z, n) }
 
+	// nvol_transpose_f32: the sse2 blocks (4 x 4)
+	@(private)
+	nvol_transpose_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = (w << uint(2))
+		turned: uint = (h << uint(2))
+		if intrinsics.expect(((w < uint(4)) || (h < uint(4))), false) {
+			y: uint = uint(0)
+			for (y < h) {
+				row: [^]u8 = src[(y * pitch):]
+				x: uint = uint(0)
+				to: uint = (y << uint(2))
+				for (x < w) {
+					intrinsics.unaligned_store((^u32)(out[to:]), intrinsics.unaligned_load((^u32)(row[(x << uint(2)):])))
+					to = (to + turned)
+					x = (x + uint(1))
+				}
+				y = (y + uint(1))
+			}
+			return uint(0)
+		}
+		pitch2: uint = (w << uint(3))
+		pitch3: uint = (pitch + (w << uint(3)))
+		turned2: uint = (h << uint(3))
+		turned3: uint = (turned + (h << uint(3)))
+		last_x: uint = ((w - uint(4)) << uint(2))
+		last_y: uint = (h - uint(4))
+		tile: uint = w
+		if (h > uint(4)) {
+			tile = uint(16)
+		}
+		x0: uint = uint(0)
+		for (x0 < w) {
+			width: uint = (min(tile, (w - x0)) << uint(2))
+			y1: uint = uint(0)
+			for (y1 < h) {
+				if intrinsics.expect((y1 > last_y), false) {
+					y1 = last_y
+				}
+				row1: [^]u8 = src[(y1 * pitch):]
+				p: [^]u8 = row1[(x0 << uint(2)):]
+				to1: uint = ((x0 * turned) + (y1 << uint(2)))
+				end: [^]u8 = p[width:]
+				last: [^]u8 = row1[last_x:]
+				for (p < end) {
+					if intrinsics.expect((p > last), false) {
+						to1 = (to1 - (uint(intrinsics.ptr_sub((^u8)(p), (^u8)(last))) * h))
+						p = last
+					}
+					q: [^]u8 = out[to1:]
+					r: V16 = intrinsics.unaligned_load((^V16)(p))
+					r1: V16 = intrinsics.unaligned_load((^V16)(p[pitch:]))
+					r2: V16 = intrinsics.unaligned_load((^V16)(p[pitch2:]))
+					r3: V16 = intrinsics.unaligned_load((^V16)(p[pitch3:]))
+					t: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r, transmute(U32x4)r1, 0, 4, 1, 5)
+					t1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r, transmute(U32x4)r1, 2, 6, 3, 7)
+					t2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r2, transmute(U32x4)r3, 0, 4, 1, 5)
+					t3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r2, transmute(U32x4)r3, 2, 6, 3, 7)
+					u: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t, transmute(U64x2)t2, 0, 2)
+					u1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t, transmute(U64x2)t2, 1, 3)
+					u2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t1, transmute(U64x2)t3, 0, 2)
+					u3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t1, transmute(U64x2)t3, 1, 3)
+					intrinsics.unaligned_store((^V16)(q), u)
+					intrinsics.unaligned_store((^V16)(q[turned:]), u1)
+					intrinsics.unaligned_store((^V16)(q[turned2:]), u2)
+					intrinsics.unaligned_store((^V16)(q[turned3:]), u3)
+					p = p[uint(16):]
+					to1 = (to1 + (h << uint(4)))
+				}
+				y1 = (y1 + uint(4))
+			}
+			x0 = (x0 + tile)
+		}
+		return uint(0)
+	}
+
+	// nvol_transpose_f32: the avx2 blocks (8 x 8)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_transpose_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		if intrinsics.expect(((w < uint(8)) || (h < uint(8))), false) {
+			return nvol_transpose_f32_sse2(out, src, w, h)
+		}
+		pitch: uint = (w << uint(2))
+		turned: uint = (h << uint(2))
+		pitch2: uint = (w << uint(3))
+		pitch3: uint = (pitch + (w << uint(3)))
+		turned2: uint = (h << uint(3))
+		turned3: uint = (turned + (h << uint(3)))
+		four_right: uint = (w << uint(4))
+		four_down: uint = (h << uint(4))
+		last_x: uint = ((w - uint(8)) << uint(2))
+		last_y: uint = (h - uint(8))
+		tile: uint = w
+		if (h > uint(8)) {
+			tile = uint(16)
+		}
+		x0: uint = uint(0)
+		for (x0 < w) {
+			width: uint = (min(tile, (w - x0)) << uint(2))
+			y: uint = uint(0)
+			for (y < h) {
+				if intrinsics.expect((y > last_y), false) {
+					y = last_y
+				}
+				row: [^]u8 = src[(y * pitch):]
+				p: [^]u8 = row[(x0 << uint(2)):]
+				to: uint = ((x0 * turned) + (y << uint(2)))
+				end: [^]u8 = p[width:]
+				last: [^]u8 = row[last_x:]
+				for (p < end) {
+					if intrinsics.expect((p > last), false) {
+						to = (to - (uint(intrinsics.ptr_sub((^u8)(p), (^u8)(last))) * h))
+						p = last
+					}
+					q: [^]u8 = out[to:]
+					fifth: [^]u8 = p[four_right:]
+					r: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r1: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch:]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch:]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r2: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch2:]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch2:]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r3: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch3:]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch3:]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					t: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r, transmute(U32x8)r1, 0, 8, 1, 9, 4, 12, 5, 13)
+					t1: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r, transmute(U32x8)r1, 2, 10, 3, 11, 6, 14, 7, 15)
+					t2: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r2, transmute(U32x8)r3, 0, 8, 1, 9, 4, 12, 5, 13)
+					t3: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r2, transmute(U32x8)r3, 2, 10, 3, 11, 6, 14, 7, 15)
+					u: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t, transmute(U64x4)t2, 0, 4, 2, 6)
+					u1: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t, transmute(U64x4)t2, 1, 5, 3, 7)
+					u2: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t1, transmute(U64x4)t3, 0, 4, 2, 6)
+					u3: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t1, transmute(U64x4)t3, 1, 5, 3, 7)
+					intrinsics.unaligned_store((^V32)(q), u)
+					intrinsics.unaligned_store((^V32)(q[turned:]), u1)
+					intrinsics.unaligned_store((^V32)(q[turned2:]), u2)
+					intrinsics.unaligned_store((^V32)(q[turned3:]), u3)
+					fifth_out: [^]u8 = q[four_down:]
+					r4: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[uint(16):]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[uint(16):]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r5: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch:][uint(16):]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch:][uint(16):]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r6: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch2:][uint(16):]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch2:][uint(16):]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					r7: V32 = intrinsics.simd_shuffle(nvol_bcast128(intrinsics.unaligned_load((^V16)(p[pitch3:][uint(16):]))), nvol_bcast128(intrinsics.unaligned_load((^V16)(fifth[pitch3:][uint(16):]))), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+					t4: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r4, transmute(U32x8)r5, 0, 8, 1, 9, 4, 12, 5, 13)
+					t5: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r4, transmute(U32x8)r5, 2, 10, 3, 11, 6, 14, 7, 15)
+					t6: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r6, transmute(U32x8)r7, 0, 8, 1, 9, 4, 12, 5, 13)
+					t7: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)r6, transmute(U32x8)r7, 2, 10, 3, 11, 6, 14, 7, 15)
+					u4: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t4, transmute(U64x4)t6, 0, 4, 2, 6)
+					u5: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t4, transmute(U64x4)t6, 1, 5, 3, 7)
+					u6: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t5, transmute(U64x4)t7, 0, 4, 2, 6)
+					u7: V32 = transmute(V32)intrinsics.simd_shuffle(transmute(U64x4)t5, transmute(U64x4)t7, 1, 5, 3, 7)
+					intrinsics.unaligned_store((^V32)(fifth_out), u4)
+					intrinsics.unaligned_store((^V32)(fifth_out[turned:]), u5)
+					intrinsics.unaligned_store((^V32)(fifth_out[turned2:]), u6)
+					intrinsics.unaligned_store((^V32)(fifth_out[turned3:]), u7)
+					p = p[uint(32):]
+					to = (to + (h << uint(5)))
+				}
+				y = (y + uint(8))
+			}
+			x0 = (x0 + tile)
+		}
+		return uint(0)
+	}
+
+	// out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0.
+	@(private) nvol_transpose_f32_ptr: proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint = nvol_transpose_f32_resolve
+	@(private) nvol_transpose_f32_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint = nvol_transpose_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_transpose_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_transpose_f32_ptr, f, .Relaxed)
+		return f(out, src, w, h)
+	}
+	nvol_transpose_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_transpose_f32_ptr, .Relaxed)(out, src, w, h) }
+
 	// stage 1, scalar masks
 	@(private)
 	nvol_json_index_scalar :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint #no_bounds_check {
@@ -62571,6 +62739,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.atomic_store_explicit(&nvol_gs7_apply_row_f32_ptr, nvol_gs7_apply_row_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_cossin_turns_ptr, nvol_cossin_turns_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_mollify27_row_f32_ptr, nvol_mollify27_row_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_transpose_f32_ptr, nvol_transpose_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
@@ -104055,6 +104224,86 @@ when ODIN_ARCH == .amd64 {
 	// A row of the mollifier [1 2 1]^3 / 64 of a field between walls (nvol/kernels/mollify27.py): a wall neighbour (solid, u32 masks) takes the cell mirrored across it, a wall gives 0; near_wall is a byte a cell, not 0 with a wall among its 27; bit for bit the scalar loop. Rows readable from cell -1 to n; strides in cells; out apart from the rest. Returns 0.
 	nvol_mollify27_row_f32 :: proc "contextless" (out: [^]u8, field: [^]u8, solid: [^]u8, near_wall: [^]u8, stride_y: uint, stride_z: uint, n: uint) -> uint #no_bounds_check {
 		return nvol_mollify27_row_f32_neon(out, field, solid, near_wall, stride_y, stride_z, n)
+	}
+
+	// nvol_transpose_f32: the neon blocks (4 x 4)
+	@(private)
+	nvol_transpose_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		pitch: uint = (w << uint(2))
+		turned: uint = (h << uint(2))
+		if intrinsics.expect(((w < uint(4)) || (h < uint(4))), false) {
+			y: uint = uint(0)
+			for (y < h) {
+				row: [^]u8 = src[(y * pitch):]
+				x: uint = uint(0)
+				to: uint = (y << uint(2))
+				for (x < w) {
+					intrinsics.unaligned_store((^u32)(out[to:]), intrinsics.unaligned_load((^u32)(row[(x << uint(2)):])))
+					to = (to + turned)
+					x = (x + uint(1))
+				}
+				y = (y + uint(1))
+			}
+			return uint(0)
+		}
+		pitch2: uint = (w << uint(3))
+		pitch3: uint = (pitch + (w << uint(3)))
+		turned2: uint = (h << uint(3))
+		turned3: uint = (turned + (h << uint(3)))
+		last_x: uint = ((w - uint(4)) << uint(2))
+		last_y: uint = (h - uint(4))
+		tile: uint = w
+		if (h > uint(4)) {
+			tile = uint(16)
+		}
+		x0: uint = uint(0)
+		for (x0 < w) {
+			width: uint = (min(tile, (w - x0)) << uint(2))
+			y1: uint = uint(0)
+			for (y1 < h) {
+				if intrinsics.expect((y1 > last_y), false) {
+					y1 = last_y
+				}
+				row1: [^]u8 = src[(y1 * pitch):]
+				p: [^]u8 = row1[(x0 << uint(2)):]
+				to1: uint = ((x0 * turned) + (y1 << uint(2)))
+				end: [^]u8 = p[width:]
+				last: [^]u8 = row1[last_x:]
+				for (p < end) {
+					if intrinsics.expect((p > last), false) {
+						to1 = (to1 - (uint(intrinsics.ptr_sub((^u8)(p), (^u8)(last))) * h))
+						p = last
+					}
+					q: [^]u8 = out[to1:]
+					r: V16 = intrinsics.unaligned_load((^V16)(p))
+					r1: V16 = intrinsics.unaligned_load((^V16)(p[pitch:]))
+					r2: V16 = intrinsics.unaligned_load((^V16)(p[pitch2:]))
+					r3: V16 = intrinsics.unaligned_load((^V16)(p[pitch3:]))
+					t: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r, transmute(U32x4)r1, 0, 4, 1, 5)
+					t1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r, transmute(U32x4)r1, 2, 6, 3, 7)
+					t2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r2, transmute(U32x4)r3, 0, 4, 1, 5)
+					t3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)r2, transmute(U32x4)r3, 2, 6, 3, 7)
+					u: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t, transmute(U64x2)t2, 0, 2)
+					u1: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t, transmute(U64x2)t2, 1, 3)
+					u2: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t1, transmute(U64x2)t3, 0, 2)
+					u3: V16 = transmute(V16)intrinsics.simd_shuffle(transmute(U64x2)t1, transmute(U64x2)t3, 1, 3)
+					intrinsics.unaligned_store((^V16)(q), u)
+					intrinsics.unaligned_store((^V16)(q[turned:]), u1)
+					intrinsics.unaligned_store((^V16)(q[turned2:]), u2)
+					intrinsics.unaligned_store((^V16)(q[turned3:]), u3)
+					p = p[uint(16):]
+					to1 = (to1 + (h << uint(4)))
+				}
+				y1 = (y1 + uint(4))
+			}
+			x0 = (x0 + tile)
+		}
+		return uint(0)
+	}
+
+	// out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0.
+	nvol_transpose_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
+		return nvol_transpose_f32_neon(out, src, w, h)
 	}
 
 	// stage 1, neon masks

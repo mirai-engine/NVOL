@@ -424,6 +424,9 @@ size_t nvol_cossin_turns_resolve(uint8_t *out, const uint8_t *t, size_t n);
 typedef size_t (*nvol_mollify27_row_f32_fn_t)(uint8_t *out, const uint8_t *field, const uint8_t *solid, const uint8_t *near_wall, size_t stride_y, size_t stride_z, size_t n);
 extern nvol_mollify27_row_f32_fn_t nvol_mollify27_row_f32_ptr;
 size_t nvol_mollify27_row_f32_resolve(uint8_t *out, const uint8_t *field, const uint8_t *solid, const uint8_t *near_wall, size_t stride_y, size_t stride_z, size_t n);
+typedef size_t (*nvol_transpose_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t w, size_t h);
+extern nvol_transpose_f32_fn_t nvol_transpose_f32_ptr;
+size_t nvol_transpose_f32_resolve(uint8_t *out, const uint8_t *src, size_t w, size_t h);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -487,6 +490,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_gs7_apply_row_f32_ptr = nvol_gs7_apply_row_f32_resolve;
     nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
+    nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -41766,6 +41770,85 @@ NVOL_NOINLINE static size_t nvol_mollify27_row_f32_neon(uint8_t *out, const uint
 /* A row of the mollifier [1 2 1]^3 / 64 of a field between walls (nvol/kernels/mollify27.py): a wall neighbour (solid, u32 masks) takes the cell mirrored across it, a wall gives 0; near_wall is a byte a cell, not 0 with a wall among its 27; bit for bit the scalar loop. Rows readable from cell -1 to n; strides in cells; out apart from the rest. Returns 0. */
 NVOL_API size_t nvol_mollify27_row_f32(uint8_t *out, const uint8_t *field, const uint8_t *solid, const uint8_t *near_wall, size_t stride_y, size_t stride_z, size_t n) {
     return nvol_mollify27_row_f32_neon(out, field, solid, near_wall, stride_y, stride_z, n);
+}
+
+/* nvol_transpose_f32: the neon blocks (4 x 4) */
+NVOL_NOINLINE static size_t nvol_transpose_f32_neon(uint8_t *out, const uint8_t *src, size_t w, size_t h) {
+    const size_t pitch = (w << ((size_t)2u));
+    const size_t turned = (h << ((size_t)2u));
+    if (NVOL_UNLIKELY(((w < ((size_t)4u)) || (h < ((size_t)4u))))) {
+        size_t y = ((size_t)0u);
+        while (y < h) {
+            const uint8_t *const row = (src + ((size_t)(y * pitch)));
+            size_t x = ((size_t)0u);
+            size_t to = (y << ((size_t)2u));
+            while (x < w) {
+                nvol_store32((out + to), nvol_load32u((row + (x << ((size_t)2u)))));
+                to = (to + turned);
+                x = (x + ((size_t)1u));
+            }
+            y = (y + ((size_t)1u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t pitch2 = (w << ((size_t)3u));
+    const size_t pitch3 = (pitch + (w << ((size_t)3u)));
+    const size_t turned2 = (h << ((size_t)3u));
+    const size_t turned3 = (turned + (h << ((size_t)3u)));
+    const size_t last_x = ((w - ((size_t)4u)) << ((size_t)2u));
+    const size_t last_y = (h - ((size_t)4u));
+    size_t tile = w;
+    if (h > ((size_t)4u)) {
+        tile = ((size_t)16u);
+    }
+    size_t x0 = ((size_t)0u);
+    while (x0 < w) {
+        const size_t width = (((tile) < ((w - x0)) ? (tile) : ((w - x0))) << ((size_t)2u));
+        size_t y1 = ((size_t)0u);
+        while (y1 < h) {
+            if (NVOL_UNLIKELY((y1 > last_y))) {
+                y1 = last_y;
+            }
+            const uint8_t *const row1 = (src + ((size_t)(y1 * pitch)));
+            const uint8_t *p = (row1 + (x0 << ((size_t)2u)));
+            size_t to1 = (((size_t)(x0 * turned)) + (y1 << ((size_t)2u)));
+            const uint8_t *const end = (p + width);
+            const uint8_t *const last = (row1 + last_x);
+            while (p < end) {
+                if (NVOL_UNLIKELY((p > last))) {
+                    to1 = (to1 - ((size_t)(((size_t)(p - last)) * h)));
+                    p = last;
+                }
+                uint8_t *const q = (out + to1);
+                const uint8x16_t r = vld1q_u8(p);
+                const uint8x16_t r1 = vld1q_u8((p + pitch));
+                const uint8x16_t r2 = vld1q_u8((p + pitch2));
+                const uint8x16_t r3 = vld1q_u8((p + pitch3));
+                const uint8x16_t t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t1 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t2 = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t t3 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t u = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u1 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u2 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                const uint8x16_t u3 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                vst1q_u8(q, u);
+                vst1q_u8((q + turned), u1);
+                vst1q_u8((q + turned2), u2);
+                vst1q_u8((q + turned3), u3);
+                p = (p + ((size_t)16u));
+                to1 = (to1 + (h << ((size_t)4u)));
+            }
+            y1 = (y1 + ((size_t)4u));
+        }
+        x0 = (x0 + tile);
+    }
+    return ((size_t)0u);
+}
+
+/* out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0. */
+NVOL_API size_t nvol_transpose_f32(uint8_t *out, const uint8_t *src, size_t w, size_t h) {
+    return nvol_transpose_f32_neon(out, src, w, h);
 }
 
 /* stage 1, neon masks */

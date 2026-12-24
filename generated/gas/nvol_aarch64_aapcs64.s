@@ -137466,6 +137466,169 @@ L.nvol_mollify27_row_f32:
 
     nop
     nop
+.globl nvol_transpose_f32_neon
+.type nvol_transpose_f32_neon, %function
+.hidden nvol_transpose_f32_neon
+nvol_transpose_f32_neon:
+L.nvol_transpose_f32_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-32]!
+.cfi_def_cfa_offset 32
+.cfi_offset 19, -32
+.cfi_offset 20, -24
+    str x21, [sp, #16]
+.cfi_offset 21, -16
+    lsl x9, x2, #2
+    lsl x10, x3, #2
+    cmp x2, #4
+    b.lo .Lnvol_transpose_f32_neon.L4
+    cmp x3, #4
+    b.hs .Lnvol_transpose_f32_neon.L2
+.Lnvol_transpose_f32_neon.L4:
+    movz w11, #0
+    cmp x11, x3
+    b.hs .Lnvol_transpose_f32_neon.L6
+    nop
+.Lnvol_transpose_f32_neon.L5:
+    mul x12, x11, x9
+    add x12, x1, x12
+    movz w13, #0
+    lsl x14, x11, #2
+    cmp x13, x2
+    b.hs .Lnvol_transpose_f32_neon.L8
+    nop
+    nop
+.Lnvol_transpose_f32_neon.L7:
+    lsl x15, x13, #2
+    ldr w15, [x12, x15]
+    str w15, [x0, x14]
+    add x14, x14, x10
+    add x13, x13, #1
+    cmp x13, x2
+    b.lo .Lnvol_transpose_f32_neon.L7
+.Lnvol_transpose_f32_neon.L8:
+    add x11, x11, #1
+    cmp x11, x3
+    b.lo .Lnvol_transpose_f32_neon.L5
+.Lnvol_transpose_f32_neon.L6:
+    movz w0, #0
+.cfi_remember_state
+    ldr x21, [sp, #16]
+.cfi_restore 21
+    ldp x19, x20, [sp], #32
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_restore_state
+.Lnvol_transpose_f32_neon.L2:
+    lsl x11, x2, #3
+    add x12, x9, x11
+    lsl x13, x3, #3
+    add x14, x10, x13
+    sub x15, x2, #4
+    lsl x15, x15, #2
+    sub x4, x3, #4
+    mov x5, x2
+    cmp x3, #4
+    b.ls .Lnvol_transpose_f32_neon.L9
+    orr w5, wzr, #16
+.Lnvol_transpose_f32_neon.L9:
+    movz w6, #0
+    cmp x6, x2
+    b.hs .Lnvol_transpose_f32_neon.L12
+.Lnvol_transpose_f32_neon.L11:
+    sub x7, x2, x6
+    cmp x5, x7
+    csel x7, x5, x7, ls
+    lsl x7, x7, #2
+    movz w8, #0
+    cmp x8, x3
+    b.hs .Lnvol_transpose_f32_neon.L14
+    nop
+.Lnvol_transpose_f32_neon.L13:
+    cmp x8, x4
+    b.ls .Lnvol_transpose_f32_neon.L15
+    mov x8, x4
+.Lnvol_transpose_f32_neon.L15:
+    mul x16, x8, x9
+    add x16, x1, x16
+    lsl x17, x6, #2
+    add x17, x16, x17
+    mul x19, x6, x10
+    lsl x20, x8, #2
+    add x19, x19, x20
+    add x20, x17, x7
+    add x16, x16, x15
+    cmp x17, x20
+    b.hs .Lnvol_transpose_f32_neon.L18
+    nop
+    nop
+.Lnvol_transpose_f32_neon.L17:
+    cmp x17, x16
+    b.ls .Lnvol_transpose_f32_neon.L19
+    sub x21, x17, x16
+    mul x21, x21, x3
+    sub x19, x19, x21
+    mov x17, x16
+.Lnvol_transpose_f32_neon.L19:
+    add x21, x0, x19
+    ldr q0, [x17]
+    ldr q1, [x17, x9]
+    ldr q2, [x17, x11]
+    ldr q3, [x17, x12]
+    zip1 v4.4s, v0.4s, v1.4s
+    zip2 v0.4s, v0.4s, v1.4s
+    zip1 v1.4s, v2.4s, v3.4s
+    zip2 v2.4s, v2.4s, v3.4s
+    zip1 v3.2d, v4.2d, v1.2d
+    zip2 v1.2d, v4.2d, v1.2d
+    zip1 v4.2d, v0.2d, v2.2d
+    zip2 v0.2d, v0.2d, v2.2d
+    str q3, [x21]
+    str q1, [x21, x10]
+    str q4, [x21, x13]
+    str q0, [x21, x14]
+    add x17, x17, #16
+    lsl x21, x3, #4
+    add x19, x19, x21
+    cmp x17, x20
+    b.lo .Lnvol_transpose_f32_neon.L17
+.Lnvol_transpose_f32_neon.L18:
+    add x8, x8, #4
+    cmp x8, x3
+    b.lo .Lnvol_transpose_f32_neon.L13
+.Lnvol_transpose_f32_neon.L14:
+    add x6, x6, x5
+    cmp x6, x2
+    b.lo .Lnvol_transpose_f32_neon.L11
+.Lnvol_transpose_f32_neon.L12:
+    movz w0, #0
+.Lnvol_transpose_f32_neon.L1:
+    ldr x21, [sp, #16]
+.cfi_restore 21
+    ldp x19, x20, [sp], #32
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_transpose_f32_neon, .-nvol_transpose_f32_neon
+
+    nop
+    nop
+.globl nvol_transpose_f32
+.type nvol_transpose_f32, %function
+nvol_transpose_f32:
+L.nvol_transpose_f32:
+.cfi_startproc
+    b L.nvol_transpose_f32_neon
+    ret
+.cfi_endproc
+.size nvol_transpose_f32, .-nvol_transpose_f32
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

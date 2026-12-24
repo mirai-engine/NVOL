@@ -5,7 +5,7 @@
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
 //!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
-//!     mollify27 mollify27_walls;
+//!     mollify27 mollify27_walls transpose transpose_back transpose_square;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -45,7 +45,8 @@ fn main() {
     let ted = nvol::packed::Searcher::new(["foo", "bar", "quux", "zebra", "xylo", "jump", "wizard", "yoyo"])
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
-    let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27");
+    let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27")
+        || op.starts_with("transpose");
     let fft = op.starts_with("fft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
@@ -97,6 +98,9 @@ fn main() {
             times!(unsafe { let a = black_box(wi).add(4 * (4 * (size + 2) + 1));
                 nvol::raw::nvol_mollify27_row_f32(wo, a, a.add(1 << 17), near_wall, size + 2, 3 * (size + 2), size) })
         }
+        "transpose" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), size, 8) }),
+        "transpose_back" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), 8, size) }),
+        "transpose_square" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), size, size) }),
         "json" => times!({
             jstate.fill(0);
             unsafe { nvol::raw::nvol_json_index_raw(jstate.as_mut_ptr(), black_box(jbuf.as_ptr()), size / 64, 0, jout.as_mut_ptr()) }
