@@ -95,11 +95,18 @@ def _mollify27(d):
 
 def _transpose(d):
     """Random words, NaNs among them, in shapes under a block, of whole blocks and with tails, and there
-    and back between 8 lines of 256 and 256 rows of 8."""
+    and back between 8 lines of 256 and 256 rows of 8. Then with strides (w, rows, stride_out, stride_src), the
+    gaps of out hashed too."""
     h = 0xCBF29CE484222325
     for w, rows in ((3, 5), (5, 4), (8, 8), (17, 9), (33, 20), (256, 8), (8, 256)):
         h = _fnv(h, of.transpose([d.next() >> 32 for _ in range(w * rows)], w, rows), 4)
+    for w, rows, stride_out, stride_src in STRIDED:
+        src, out = [d.next() >> 32 for _ in range((rows - 1) * stride_src + w)], [0xEEEEEEEE] * ((w - 1) * stride_out + rows)
+        h = _fnv(h, of.transpose_strided(out, stride_out, src, stride_src, w, rows), 4)
     return h
+
+
+STRIDED = ((3, 5, 7, 4), (8, 8, 11, 13), (17, 9, 12, 20), (4, 8, 8, 256), (8, 4, 256, 8), (32, 8, 8, 256), (8, 32, 256, 8))
 
 
 

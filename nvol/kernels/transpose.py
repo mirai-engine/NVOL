@@ -1,14 +1,18 @@
 """The transposition of an f32 matrix, out of place, its values moved as 32-bit words.
 
+    nvol_transpose_strided_f32(out, stride_out, src, stride_src, w, h)
+        out[x stride_out + y] = src[y stride_src + x]        for x < w, y < h
     nvol_transpose_f32(out, src, w, h)
-        out[x h + y] = src[y w + x]        for x < w, y < h
+        the same with stride_out = h and stride_src = w: rows that lie one after another
 
-src is h rows of w values, out w rows of h. With w and h exchanged the same call goes back.
+src is h rows of w values, out w rows of h; a stride is the values from the start of a row to the next one's. With w and
+h exchanged, and out and src with their strides, the same call goes back.
 
 Who needs it: the kernels that run one sequence in each lane want element e of every sequence together,
 and a caller keeps each sequence together. `count` interleaved complex sequences of m values are a matrix
 of `count` rows by 2 m columns, so one call gathers them for nvol_fft_complex_batch's layout and another
-puts them back; eight lines of a chunk of audio are a matrix of 8 rows (docs/PENDING.md, phase O).
+puts them back; eight lines of a chunk of audio are a matrix of 8 rows (docs/PENDING.md, phase O). With strides the
+rows may be part of something larger: the first frames of lines that lie 256 apart, or a block of a matrix.
 
 It computes nothing: a NaN keeps its payload and a zero its sign, on every path and in every language.
 The words travel in integer registers and integer lanes, never as an f32 that a compiler could load
@@ -28,8 +32,18 @@ of halves (24 for 64).
   would not: rows of out a power of two apart share a few sets of the cache. A single row of blocks never
   comes back to a line, and takes its whole width.
 
+Two entries, one code: core() writes the blocks once, and makes them with the strides as parameters and with w and h in
+their place. nvol_transpose_f32 as a call to the other took 5-9 % longer at 8 columns on AVX2 and 6-16 % under 16 x 16
+(docs/benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md, "O5, with strides").
+
 Contract: any w and h, 0 included; any alignment; out and src do not overlap. Nothing is read or written
-outside the w h values of each.
+outside the w h values of each: what lies between two rows is neither read nor written.
+
+- stride_src may be anything, 0 included. Under w the rows of src overlap, which only means that some values
+  are read for several rows.
+- stride_out must be at least h where w > 1. Under it the rows of out overlap: nothing outside them is written, and a place
+  where several values fall keeps one of them, but which one is not specified and differs between paths.
+- The stride of a single row is not used: that of src where h < 2, that of out where w < 2.
 
 Paths: AVX2 (8 x 8; under 8 rows or columns it goes to SSE2's), SSE2 (4 x 4) on x86_64; NEON (4 x 4) on
 aarch64. Under 4 rows or columns it goes a value at a time."""
@@ -38,29 +52,40 @@ from __future__ import annotations
 from ..ir import MPTR, PTR, USIZE, Builder, Call, Function, Module, lor, min_, prim
 from ..isa import ISAS
 
-NAME = "nvol_transpose_f32"
+NAME, STRIDED = "nvol_transpose_f32", "nvol_transpose_strided_f32"
 DOC = ("out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as "
        "words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and "
        "src do not overlap. Returns 0.")
+STRIDED_DOC = ("out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and "
+               "stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which "
+               "of the values that fall on one place stays is not specified; any stride_src. Returns 0.")
 TILE = 16       # columns: a 64-byte line of a row of src
 
 
-def _params(b):
+def _params(b, name):
+    if name == STRIDED:
+        return (b.param("out", MPTR), b.param("stride_out", USIZE), b.param("src", PTR), b.param("stride_src", USIZE),
+                b.param("w", USIZE), b.param("h", USIZE))
     return b.param("out", MPTR), b.param("src", PTR), b.param("w", USIZE), b.param("h", USIZE)
 
 
-def core(isa) -> Function:
+def core(isa, name) -> Function:
+    """The blocks of either entry: without strides a row ends where the next one starts, and w and h are the strides."""
     lanes = isa.bytes // 4
-    b = Builder(f"{NAME}_{isa.name}", USIZE, isa=isa.name, noinline=True,
-                doc=f"{NAME}: the {isa.name} blocks ({lanes} x {lanes})")
-    params = _params(b)
-    out, src, w, h = params
+    b = Builder(f"{name}_{isa.name}", USIZE, isa=isa.name, noinline=True,
+                doc=f"{name}: the {isa.name} blocks ({lanes} x {lanes})")
+    params = _params(b, name)
+    strided = name == STRIDED
+    out, stride_out, src, stride_src, w, h = params if strided else (params[0], params[3], params[1], params[2], *params[2:])
     if lanes == 8:
         with b.if_(lor(w < lanes, h < lanes), likely=False):
-            b.ret(Call(f"{NAME}_sse2", list(params), USIZE))
-    pitch, turned = b.let("pitch", w << 2), b.let("turned", h << 2)       # bytes of a row of src, of out
+            b.ret(Call(f"{name}_sse2", list(params), USIZE))
+    pitch, turned = b.let("pitch", stride_src << 2), b.let("turned", stride_out << 2)     # in bytes
     if lanes == 4:
         with b.if_(lor(w < lanes, h < lanes), likely=False):
+            if strided:
+                with b.if_(w.eq(0)):        # no address of a row of nothing, stride_src after the last
+                    b.ret(0)
             y = b.var("y", 0)
             with b.while_(y < h):
                 row = b.let("row", src + y.wmul(pitch))
@@ -68,16 +93,16 @@ def core(isa) -> Function:
                 to = b.var("to", y << 2)
                 with b.while_(x < w):
                     b.store32(out + to, prim("load32u", row + (x << 2)))
-                    b.set(to, to + turned)
+                    b.set(to, to.wadd(turned) if strided else to + turned)      # a single row's stride may be anything
                     b.set(x, x + 1)
                 b.set(y, y + 1)
             b.ret(0)
 
     # a block's rows from its first and its fifth: few registers, and no address needs a scale
-    right = [0, pitch, b.let("pitch2", w << 3), b.let("pitch3", pitch + (w << 3))]
-    down = [0, turned, b.let("turned2", h << 3), b.let("turned3", turned + (h << 3))]
+    right = [0, pitch, b.let("pitch2", stride_src << 3), b.let("pitch3", pitch + (stride_src << 3))]
+    down = [0, turned, b.let("turned2", stride_out << 3), b.let("turned3", turned + (stride_out << 3))]
     if lanes == 8:
-        four_right, four_down = b.let("four_right", w << 4), b.let("four_down", h << 4)
+        four_right, four_down = b.let("four_right", stride_src << 4), b.let("four_down", stride_out << 4)
 
     def plus(p, o):
         return p + o if o else p                            # an expression is true: only the number 0 is not
@@ -120,32 +145,33 @@ def core(isa) -> Function:
             end, last = b.let("end", p + width), b.let("last", row + last_x)
             with b.while_(p < end):
                 with b.if_(p > last, likely=False):
-                    b.set(to, to - (p - last).wmul(h))
+                    b.set(to, to - (p - last).wmul(stride_out))
                     b.set(p, last)
                 block(b.let("q", out + to), p)
                 b.set(p, p + isa.bytes)
-                b.set(to, to + (h << (5 if lanes == 8 else 4)))
+                b.set(to, to + (stride_out << (5 if lanes == 8 else 4)))
             b.set(y, y + lanes)
         b.set(x0, x0 + tile)
     b.ret(0)
     return b.build()
 
 
-def dispatcher(mod: Module, arch: str) -> None:
+def dispatcher(mod: Module, arch: str, name: str, doc: str) -> None:
     """The public entry: once per process the AVX2 or SSE2 core (x86), NEON (aarch64)."""
-    b = Builder(NAME, USIZE, public=True, doc=DOC, noinline=True)
-    params = list(_params(b))
+    b = Builder(name, USIZE, public=True, doc=doc, noinline=True)
+    params = list(_params(b, name))
     if arch == "aarch64":
-        b.ret(Call(f"{NAME}_neon", params, USIZE))
+        b.ret(Call(f"{name}_neon", params, USIZE))
         mod.functions.append(b.build())
         return
     f = b.build()
-    f.ifunc = [(prim("cpu_avx2"), f"{NAME}_avx2"), (None, f"{NAME}_sse2")]
+    f.ifunc = [(prim("cpu_avx2"), f"{name}_avx2"), (None, f"{name}_sse2")]
     mod.functions.append(f)
 
 
 def build(isas: list, mod: Module) -> None:
     arch = getattr(mod, "arch", "x86_64")
-    for name in (("sse2", "avx2") if arch == "x86_64" else ("neon",)):
-        mod.functions.append(core(ISAS[name]))
-    dispatcher(mod, arch)
+    for name, doc in ((NAME, DOC), (STRIDED, STRIDED_DOC)):
+        for isa in (("sse2", "avx2") if arch == "x86_64" else ("neon",)):
+            mod.functions.append(core(ISAS[isa], name))
+        dispatcher(mod, arch, name, doc)

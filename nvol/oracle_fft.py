@@ -324,6 +324,15 @@ def transpose(src: list, w: int, h: int) -> list:
     return [src[y * w + x] for x in range(w) for y in range(h)]
 
 
+def transpose_strided(out: list, stride_out: int, src: list, stride_src: int, w: int, h: int) -> list:
+    """out after the transposition of rows that start a stride apart: what no value falls on stays."""
+    out = list(out)
+    for x in range(w):
+        for y in range(h):
+            out[x * stride_out + y] = src[y * stride_src + x]
+    return out
+
+
 # ---- the bank of eight cascades of biquads (nvol/kernels/biquad8.py) ----
 
 def biquad(samples: list, stages: list, state: list) -> tuple:

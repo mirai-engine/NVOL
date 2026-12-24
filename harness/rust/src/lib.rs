@@ -924,7 +924,7 @@ mod tests {
     const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
     const SIGN_TURNS: u64 = 0xb38ed0c56d3526e1;
     const SIGN_MOLLIFY27: u64 = 0xa5f5afa048da233f;
-    const SIGN_TRANSPOSE: u64 = 0x51e3c6e32decbbba;
+    const SIGN_TRANSPOSE: u64 = 0x55a89201ff74b3ba;
     const SIGN_BIQUAD8: u64 = 0xbdd786fa576c72d9;
     const SIGN_RFFT: u64 = 0xb8af13a2de6517cb;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
@@ -1049,7 +1049,7 @@ mod tests {
         assert_eq!(h, SIGN_MOLLIFY27);
     }) }
 
-    /// Random words, NaNs among them, in seven shapes (tests/test_signatures.py _transpose).
+    /// Random words, NaNs among them, in seven shapes and seven with strides (tests/test_signatures.py _transpose).
     #[test]
     fn transpose() { paths(|| {
         let mut d = Draw(SEED);
@@ -1059,6 +1059,15 @@ mod tests {
             let mut out = vec![0u32; w * h];
             assert_eq!(unsafe { raw::nvol_transpose_f32(out.as_mut_ptr() as *mut u8, src.as_ptr() as *const u8, w, h) }, 0);
             sign = fnv(sign, out.as_ptr() as *const u8, 4 * w * h);
+        }
+        for (w, h, stride_out, stride_src) in [(3usize, 5usize, 7usize, 4usize), (8, 8, 11, 13), (17, 9, 12, 20), (4, 8, 8, 256),
+                                               (8, 4, 256, 8), (32, 8, 8, 256), (8, 32, 256, 8)] {
+            let src: Vec<u32> = (0..(h - 1) * stride_src + w).map(|_| (d.next() >> 32) as u32).collect();
+            let mut out = vec![0xEEEE_EEEEu32; (w - 1) * stride_out + h];
+            assert_eq!(unsafe {
+                raw::nvol_transpose_strided_f32(out.as_mut_ptr() as *mut u8, stride_out, src.as_ptr() as *const u8, stride_src, w, h)
+            }, 0);
+            sign = fnv(sign, out.as_ptr() as *const u8, 4 * out.len());
         }
         assert_eq!(sign, SIGN_TRANSPOSE);
     }) }

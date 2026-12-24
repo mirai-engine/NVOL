@@ -422,6 +422,9 @@ size_t nvol_mollify27_row_f32_resolve(uint8_t *out, const uint8_t *field, const 
 typedef size_t (*nvol_transpose_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t w, size_t h);
 extern nvol_transpose_f32_fn_t nvol_transpose_f32_ptr;
 size_t nvol_transpose_f32_resolve(uint8_t *out, const uint8_t *src, size_t w, size_t h);
+typedef size_t (*nvol_transpose_strided_f32_fn_t)(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
+extern nvol_transpose_strided_f32_fn_t nvol_transpose_strided_f32_ptr;
+size_t nvol_transpose_strided_f32_resolve(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
 typedef size_t (*nvol_biquad8_f32_fn_t)(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
 extern nvol_biquad8_f32_fn_t nvol_biquad8_f32_ptr;
 size_t nvol_biquad8_f32_resolve(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
@@ -495,6 +498,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
+    nvol_transpose_strided_f32_ptr = nvol_transpose_strided_f32_resolve;
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
     nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
     nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;

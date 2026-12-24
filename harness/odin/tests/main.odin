@@ -1161,7 +1161,7 @@ mollify27_tests :: proc() {
 }
 
 // ---- the transposition (nvol/kernels/transpose.py) against two loops, word for word: every shape up to 20 x 20,
-// random words with NaNs among them, and the clients' shapes there and back
+// random words with NaNs among them, and the clients' shapes there and back; then with strides, the gaps of out included
 
 transpose_tests :: proc() {
 	rng := Rng{0x0DDC_0FFE_E15B_AD00}
@@ -1176,6 +1176,21 @@ transpose_tests :: proc() {
 	}
 	for w in 0..=20 { for h in 0..=20 { check(one(&rng, w, h), "transpose_f32", w, h) }; free_all(context.temp_allocator) }
 	for s in ([][2]int{{256, 8}, {512, 8}, {128, 128}, {257, 9}, {100, 33}, {1000, 3}}) { check(one(&rng, s[0], s[1]), "transpose_f32", s[0], s[1]) }
+	free_all(context.temp_allocator)
+	apart :: proc(rng: ^Rng, w, h, stride_out, stride_src: int) -> bool {
+		src, out, want := make([]u32, (h - 1) * stride_src + w, context.temp_allocator), make([]u32, (w - 1) * stride_out + h + 1, context.temp_allocator), make([]u32, (w - 1) * stride_out + h + 1, context.temp_allocator)
+		for &x in src { x = u32(next(rng) >> 32) | (below(rng, 8) == 0 ? 0x7F80_0000 : 0) }
+		for &x, i in out { x = u32(next(rng) >> 32); want[i] = x }
+		for y in 0..<h { for x in 0..<w { want[x * stride_out + y] = src[y * stride_src + x] } }
+		same := nvol.nvol_transpose_strided_f32(([^]u8)(raw_data(out)), uint(stride_out), ([^]u8)(raw_data(src)), uint(stride_src), uint(w), uint(h)) == 0
+		for x, i in out { same &= x == want[i] }
+		return same
+	}
+	for w in 1..=20 { for h in 1..=20 { check(apart(&rng, w, h, h + below(&rng, 9), w + below(&rng, 9)), "transpose_strided_f32", w, h) }; free_all(context.temp_allocator) }
+	for n in ([]int{1, 2, 4, 8, 16, 32, 64, 256}) {        // O10's lines, 256 apart, there and back
+		check(apart(&rng, n, 8, 8, 256), "transpose_strided_f32", n, 8)
+		check(apart(&rng, 8, n, 256, 8), "transpose_strided_f32", 8, n)
+	}
 	free_all(context.temp_allocator)
 }
 

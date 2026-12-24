@@ -137629,6 +137629,184 @@ L.nvol_transpose_f32:
 
     nop
     nop
+.globl nvol_transpose_strided_f32_neon
+.type nvol_transpose_strided_f32_neon, %function
+.hidden nvol_transpose_strided_f32_neon
+nvol_transpose_strided_f32_neon:
+L.nvol_transpose_strided_f32_neon:
+.cfi_startproc
+    stp x19, x20, [sp, #-32]!
+.cfi_def_cfa_offset 32
+.cfi_offset 19, -32
+.cfi_offset 20, -24
+    stp x21, x22, [sp, #16]
+.cfi_offset 21, -16
+.cfi_offset 22, -8
+    lsl x9, x3, #2
+    lsl x10, x1, #2
+    cmp x4, #4
+    b.lo .Lnvol_transpose_strided_f32_neon.L4
+    cmp x5, #4
+    b.hs .Lnvol_transpose_strided_f32_neon.L2
+.Lnvol_transpose_strided_f32_neon.L4:
+    cbnz x4, .Lnvol_transpose_strided_f32_neon.L5
+    movz w0, #0
+.cfi_remember_state
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x19, x20, [sp], #32
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_restore_state
+.Lnvol_transpose_strided_f32_neon.L5:
+    movz w11, #0
+    cmp x11, x5
+    b.hs .Lnvol_transpose_strided_f32_neon.L8
+.Lnvol_transpose_strided_f32_neon.L7:
+    mul x12, x11, x9
+    add x12, x2, x12
+    movz w13, #0
+    lsl x14, x11, #2
+    cmp x13, x4
+    b.hs .Lnvol_transpose_strided_f32_neon.L10
+    nop
+    nop
+.Lnvol_transpose_strided_f32_neon.L9:
+    lsl x15, x13, #2
+    ldr w15, [x12, x15]
+    str w15, [x0, x14]
+    add x14, x14, x10
+    add x13, x13, #1
+    cmp x13, x4
+    b.lo .Lnvol_transpose_strided_f32_neon.L9
+.Lnvol_transpose_strided_f32_neon.L10:
+    add x11, x11, #1
+    cmp x11, x5
+    b.lo .Lnvol_transpose_strided_f32_neon.L7
+.Lnvol_transpose_strided_f32_neon.L8:
+    movz w0, #0
+.cfi_remember_state
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x19, x20, [sp], #32
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_restore_state
+.Lnvol_transpose_strided_f32_neon.L2:
+    lsl x11, x3, #3
+    add x12, x9, x11
+    lsl x13, x1, #3
+    add x14, x10, x13
+    sub x15, x4, #4
+    lsl x15, x15, #2
+    sub x3, x5, #4
+    mov x6, x4
+    cmp x5, #4
+    b.ls .Lnvol_transpose_strided_f32_neon.L11
+    orr w6, wzr, #16
+.Lnvol_transpose_strided_f32_neon.L11:
+    movz w7, #0
+    cmp x7, x4
+    b.hs .Lnvol_transpose_strided_f32_neon.L14
+.Lnvol_transpose_strided_f32_neon.L13:
+    sub x8, x4, x7
+    cmp x6, x8
+    csel x8, x6, x8, ls
+    lsl x8, x8, #2
+    movz w16, #0
+    cmp x16, x5
+    b.hs .Lnvol_transpose_strided_f32_neon.L16
+    nop
+.Lnvol_transpose_strided_f32_neon.L15:
+    cmp x16, x3
+    b.ls .Lnvol_transpose_strided_f32_neon.L17
+    mov x16, x3
+.Lnvol_transpose_strided_f32_neon.L17:
+    mul x17, x16, x9
+    add x17, x2, x17
+    lsl x19, x7, #2
+    add x19, x17, x19
+    mul x20, x7, x10
+    lsl x21, x16, #2
+    add x20, x20, x21
+    add x21, x19, x8
+    add x17, x17, x15
+    cmp x19, x21
+    b.hs .Lnvol_transpose_strided_f32_neon.L20
+    nop
+    nop
+.Lnvol_transpose_strided_f32_neon.L19:
+    cmp x19, x17
+    b.ls .Lnvol_transpose_strided_f32_neon.L21
+    sub x22, x19, x17
+    mul x22, x22, x1
+    sub x20, x20, x22
+    mov x19, x17
+.Lnvol_transpose_strided_f32_neon.L21:
+    add x22, x0, x20
+    ldr q0, [x19]
+    ldr q1, [x19, x9]
+    ldr q2, [x19, x11]
+    ldr q3, [x19, x12]
+    zip1 v4.4s, v0.4s, v1.4s
+    zip2 v0.4s, v0.4s, v1.4s
+    zip1 v1.4s, v2.4s, v3.4s
+    zip2 v2.4s, v2.4s, v3.4s
+    zip1 v3.2d, v4.2d, v1.2d
+    zip2 v1.2d, v4.2d, v1.2d
+    zip1 v4.2d, v0.2d, v2.2d
+    zip2 v0.2d, v0.2d, v2.2d
+    str q3, [x22]
+    str q1, [x22, x10]
+    str q4, [x22, x13]
+    str q0, [x22, x14]
+    add x19, x19, #16
+    lsl x22, x1, #4
+    add x20, x20, x22
+    cmp x19, x21
+    b.lo .Lnvol_transpose_strided_f32_neon.L19
+.Lnvol_transpose_strided_f32_neon.L20:
+    add x16, x16, #4
+    cmp x16, x5
+    b.lo .Lnvol_transpose_strided_f32_neon.L15
+.Lnvol_transpose_strided_f32_neon.L16:
+    add x7, x7, x6
+    cmp x7, x4
+    b.lo .Lnvol_transpose_strided_f32_neon.L13
+.Lnvol_transpose_strided_f32_neon.L14:
+    movz w0, #0
+.Lnvol_transpose_strided_f32_neon.L1:
+    ldp x21, x22, [sp, #16]
+.cfi_restore 21
+.cfi_restore 22
+    ldp x19, x20, [sp], #32
+.cfi_restore 19
+.cfi_restore 20
+.cfi_def_cfa_offset 0
+    ret
+.cfi_endproc
+.size nvol_transpose_strided_f32_neon, .-nvol_transpose_strided_f32_neon
+
+    nop
+    nop
+.globl nvol_transpose_strided_f32
+.type nvol_transpose_strided_f32, %function
+nvol_transpose_strided_f32:
+L.nvol_transpose_strided_f32:
+.cfi_startproc
+    b L.nvol_transpose_strided_f32_neon
+    ret
+.cfi_endproc
+.size nvol_transpose_strided_f32, .-nvol_transpose_strided_f32
+
+    nop
+    nop
 .globl nvol_biquad8_f32_neon
 .type nvol_biquad8_f32_neon, %function
 .hidden nvol_biquad8_f32_neon

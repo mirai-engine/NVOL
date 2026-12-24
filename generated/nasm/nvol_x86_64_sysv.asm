@@ -504,6 +504,11 @@ nvol_transpose_f32_ptr:
 L.nvol_transpose_f32_ptr:
     dq L.nvol_transpose_f32_resolve
 align 8, db 0
+global nvol_transpose_strided_f32_ptr:data hidden
+nvol_transpose_strided_f32_ptr:
+L.nvol_transpose_strided_f32_ptr:
+    dq L.nvol_transpose_strided_f32_resolve
+align 8, db 0
 global nvol_biquad8_f32_ptr:data hidden
 nvol_biquad8_f32_ptr:
 L.nvol_biquad8_f32_ptr:
@@ -255243,6 +255248,439 @@ L.nvol_transpose_f32_resolve:
     pop rdi
     jmp qword [rel L.nvol_transpose_f32_ptr]
 
+global nvol_transpose_strided_f32_sse2:function hidden 656
+nvol_transpose_strided_f32_sse2:
+L.nvol_transpose_strided_f32_sse2:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 296
+    mov qword [rsp], rdi
+    mov qword [rsp + 32], rdx
+    mov qword [rsp + 64], r8
+    mov qword [rsp + 96], r9
+    mov rbx, rcx
+    shl rbx, 2
+    mov rbp, rsi
+    shl rbp, 2
+    cmp r8, 4
+    jb strict short L.nvol_transpose_strided_f32_sse2 + 62
+    cmp r9, 4
+    jae strict short L.nvol_transpose_strided_f32_sse2 + 170
+; .L4:
+    test r8, r8
+    jne strict short L.nvol_transpose_strided_f32_sse2 + 74
+    xor eax, eax
+    jmp strict near L.nvol_transpose_strided_f32_sse2 + 638
+; .L5:
+    xor eax, eax
+    cmp rax, r9
+    jae strict short L.nvol_transpose_strided_f32_sse2 + 163
+    mov r12, rdi
+    mov r13, rdx
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L7:
+    mov rcx, rax
+    imul rcx, rbx
+    add rcx, r13
+    xor edx, edx
+    mov rsi, rax
+    shl rsi, 2
+    cmp rdx, r8
+    jae strict short L.nvol_transpose_strided_f32_sse2 + 154
+    db 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L9:
+    mov rdi, rdx
+    shl rdi, 2
+    mov edi, dword [rcx + rdi]
+    mov dword [r12 + rsi], edi
+    add rsi, rbp
+    add rdx, 1
+    cmp rdx, r8
+    jb strict short L.nvol_transpose_strided_f32_sse2 + 128
+; .L10:
+    add rax, 1
+    cmp rax, r9
+    jb strict short L.nvol_transpose_strided_f32_sse2 + 96
+; .L8:
+    xor eax, eax
+    jmp strict near L.nvol_transpose_strided_f32_sse2 + 638
+; .L2:
+    mov rax, rcx
+    shl rax, 3
+    lea rcx, [rbx + rcx*8]
+    mov r12, rsi
+    shl r12, 3
+    lea r13, [rbp + rsi*8]
+    lea r14, [r8 - 4]
+    mov r11, r14
+    shl r11, 2
+    mov [rsp + 128], r11
+    lea r11, [r9 - 4]
+    mov [rsp + 160], r11
+    mov qword [rsp + 192], r8
+    cmp r9, 4
+    jbe strict short L.nvol_transpose_strided_f32_sse2 + 252
+    mov r11d, 16
+    mov [rsp + 192], r11
+; .L11:
+    xor r11d, r11d
+    mov [rsp + 224], r11
+    cmp r11, r8
+    jae strict near L.nvol_transpose_strided_f32_sse2 + 636
+; .L13:
+    mov rdx, qword [rsp + 192]
+    mov r9, qword [rsp + 64]
+    mov r11, [rsp + 224]
+    sub r9, r11
+    cmp rdx, r9
+    cmova rdx, r9
+    mov r11, rdx
+    shl r11, 2
+    mov [rsp + 256], r11
+    xor r9d, r9d
+    mov r11, [rsp + 96]
+    cmp r9, r11
+    jae strict near L.nvol_transpose_strided_f32_sse2 + 598
+    db 0x90
+; .L15:
+    mov r11, [rsp + 160]
+    cmp r9, r11
+    jbe strict short L.nvol_transpose_strided_f32_sse2 + 357
+    mov r9, qword [rsp + 160]
+; .L17:
+    mov r14, r9
+    imul r14, rbx
+    mov r11, [rsp + 32]
+    add r14, r11
+    mov rdx, qword [rsp + 224]
+    shl rdx, 2
+    add rdx, r14
+    mov r15, qword [rsp + 224]
+    imul r15, rbp
+    lea r15, [r15 + r9*4]
+    mov r11, [rsp + 256]
+    lea r8, [rdx + r11]
+    mov r11, [rsp + 128]
+    add r14, r11
+    cmp rdx, r8
+    jae strict near L.nvol_transpose_strided_f32_sse2 + 580
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L19:
+    cmp rdx, r14
+    jbe strict short L.nvol_transpose_strided_f32_sse2 + 461
+    mov rdi, rdx
+    sub rdi, r14
+    imul rdi, rsi
+    sub r15, rdi
+    mov rdx, r14
+; .L21:
+    mov r11, [rsp]
+    lea rdi, [r11 + r15]
+    movdqu xmm0, [rdx]
+    movdqu xmm1, [rdx + rbx]
+    movdqu xmm2, [rdx + rax]
+    movdqu xmm3, [rdx + rcx]
+    movdqa xmm4, xmm0
+    punpckldq xmm4, xmm1
+    punpckhdq xmm0, xmm1
+    movdqa xmm1, xmm2
+    punpckldq xmm1, xmm3
+    punpckhdq xmm2, xmm3
+    movdqa xmm3, xmm4
+    punpcklqdq xmm3, xmm1
+    punpckhqdq xmm4, xmm1
+    movdqa xmm1, xmm0
+    punpcklqdq xmm1, xmm2
+    punpckhqdq xmm0, xmm2
+    movdqu [rdi], xmm3
+    movdqu [rdi + rbp], xmm4
+    movdqu [rdi + r12], xmm1
+    movdqu [rdi + r13], xmm0
+    add rdx, 16
+    mov rdi, rsi
+    shl rdi, 4
+    add r15, rdi
+    cmp rdx, r8
+    jb strict near L.nvol_transpose_strided_f32_sse2 + 440
+; .L20:
+    add r9, 4
+    mov r11, [rsp + 96]
+    cmp r9, r11
+    jb strict near L.nvol_transpose_strided_f32_sse2 + 336
+; .L16:
+    mov r11, [rsp + 224]
+    mov r10, [rsp + 192]
+    add r11, r10
+    mov [rsp + 224], r11
+    cmp r11, [rsp + 64]
+    jb strict near L.nvol_transpose_strided_f32_sse2 + 272
+; .L14:
+    xor eax, eax
+; .L1:
+    add rsp, 296
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
+global nvol_transpose_strided_f32_avx2:function hidden 857
+nvol_transpose_strided_f32_avx2:
+L.nvol_transpose_strided_f32_avx2:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 392
+    mov qword [rsp], rdi
+    mov qword [rsp + 32], rdx
+    mov qword [rsp + 64], r8
+    mov r15, r8
+    mov qword [rsp + 96], r9
+    cmp r15, 8
+    jb strict short L.nvol_transpose_strided_f32_avx2 + 51
+    cmp r9, 8
+    jae strict short L.nvol_transpose_strided_f32_avx2 + 79
+; .L4:
+    mov r8, r15
+    vzeroupper
+    add rsp, 392
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    jmp strict near L.nvol_transpose_strided_f32_sse2
+; .L2:
+    mov rax, rcx
+    shl rax, 2
+    mov rbx, rsi
+    shl rbx, 2
+    mov rbp, rcx
+    shl rbp, 3
+    lea r12, [rax + rcx*8]
+    mov r13, rsi
+    shl r13, 3
+    lea r14, [rbx + rsi*8]
+    mov r11, rcx
+    shl r11, 4
+    mov [rsp + 128], r11
+    mov r11, rsi
+    shl r11, 4
+    mov [rsp + 160], r11
+    lea r8, [r15 - 8]
+    mov r11, r8
+    shl r11, 2
+    mov [rsp + 192], r11
+    mov r11, r9
+    lea r10, [r11 - 8]
+    mov [rsp + 224], r10
+    mov qword [rsp + 256], r15
+    cmp r11, 8
+    jbe strict short L.nvol_transpose_strided_f32_avx2 + 207
+    mov r11d, 16
+    mov [rsp + 256], r11
+; .L5:
+    xor r11d, r11d
+    mov [rsp + 288], r11
+    cmp r11, r15
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 834
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L7:
+    mov r8, qword [rsp + 256]
+    mov rdx, qword [rsp + 64]
+    mov r11, [rsp + 288]
+    sub rdx, r11
+    cmp r8, rdx
+    cmova r8, rdx
+    mov r11, r8
+    shl r11, 2
+    mov [rsp + 320], r11
+    xor r11d, r11d
+    mov [rsp + 352], r11
+    cmp r11, [rsp + 96]
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 796
+    db 0xf, 0x1f, 0x40, 0x0
+; .L9:
+    mov r11, [rsp + 352]
+    cmp r11, [rsp + 224]
+    jbe strict short L.nvol_transpose_strided_f32_avx2 + 338
+    mov r11, qword [rsp + 224]
+    mov qword [rsp + 352], r11
+; .L11:
+    mov r8, qword [rsp + 352]
+    imul r8, rax
+    mov r11, [rsp + 32]
+    add r8, r11
+    mov r9, qword [rsp + 288]
+    shl r9, 2
+    add r9, r8
+    mov rdi, qword [rsp + 288]
+    imul rdi, rbx
+    mov r11, [rsp + 352]
+    lea rdi, [rdi + r11*4]
+    mov r11, [rsp + 320]
+    lea rcx, [r9 + r11]
+    mov r11, [rsp + 192]
+    add r8, r11
+    cmp r9, rcx
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 765
+    db 0xf, 0x1f, 0x0
+; .L13:
+    cmp r9, r8
+    jbe strict short L.nvol_transpose_strided_f32_avx2 + 453
+    mov r15, r9
+    sub r15, r8
+    imul r15, rsi
+    sub rdi, r15
+    mov r9, r8
+; .L15:
+    mov r11, [rsp]
+    lea r15, [r11 + rdi]
+    mov r11, [rsp + 128]
+    lea rdx, [r9 + r11]
+    vbroadcasti128 ymm0, oword [r9]
+    vbroadcasti128 ymm1, oword [rdx]
+    vperm2i128 ymm0, ymm0, ymm1, 32
+    vbroadcasti128 ymm1, oword [r9 + rax]
+    vbroadcasti128 ymm2, oword [rdx + rax]
+    vperm2i128 ymm1, ymm1, ymm2, 32
+    vbroadcasti128 ymm2, oword [r9 + rbp]
+    vbroadcasti128 ymm3, oword [rdx + rbp]
+    vperm2i128 ymm2, ymm2, ymm3, 32
+    vbroadcasti128 ymm3, oword [r9 + r12]
+    vbroadcasti128 ymm4, oword [rdx + r12]
+    vperm2i128 ymm3, ymm3, ymm4, 32
+    vpunpckldq ymm4, ymm0, ymm1
+    vpunpckhdq ymm0, ymm0, ymm1
+    vpunpckldq ymm1, ymm2, ymm3
+    vpunpckhdq ymm2, ymm2, ymm3
+    vpunpcklqdq ymm3, ymm4, ymm1
+    vpunpckhqdq ymm1, ymm4, ymm1
+    vpunpcklqdq ymm4, ymm0, ymm2
+    vpunpckhqdq ymm0, ymm0, ymm2
+    vmovdqu [r15], ymm3
+    vmovdqu [r15 + rbx], ymm1
+    vmovdqu [r15 + r13], ymm4
+    vmovdqu [r15 + r14], ymm0
+    mov r11, [rsp + 160]
+    add r15, r11
+    vbroadcasti128 ymm0, oword [r9 + 16]
+    vbroadcasti128 ymm1, oword [rdx + 16]
+    vperm2i128 ymm0, ymm0, ymm1, 32
+    vbroadcasti128 ymm1, oword [r9 + rax + 16]
+    vbroadcasti128 ymm2, oword [rdx + rax + 16]
+    vperm2i128 ymm1, ymm1, ymm2, 32
+    vbroadcasti128 ymm2, oword [r9 + rbp + 16]
+    vbroadcasti128 ymm3, oword [rdx + rbp + 16]
+    vperm2i128 ymm2, ymm2, ymm3, 32
+    vbroadcasti128 ymm3, oword [r9 + r12 + 16]
+    vbroadcasti128 ymm4, oword [rdx + r12 + 16]
+    vperm2i128 ymm3, ymm3, ymm4, 32
+    vpunpckldq ymm4, ymm0, ymm1
+    vpunpckhdq ymm0, ymm0, ymm1
+    vpunpckldq ymm1, ymm2, ymm3
+    vpunpckhdq ymm2, ymm2, ymm3
+    vpunpcklqdq ymm3, ymm4, ymm1
+    vpunpckhqdq ymm1, ymm4, ymm1
+    vpunpcklqdq ymm4, ymm0, ymm2
+    vpunpckhqdq ymm0, ymm0, ymm2
+    vmovdqu [r15], ymm3
+    vmovdqu [r15 + rbx], ymm1
+    vmovdqu [r15 + r13], ymm4
+    vmovdqu [r15 + r14], ymm0
+    add r9, 32
+    mov rdx, rsi
+    shl rdx, 5
+    add rdi, rdx
+    cmp r9, rcx
+    jb strict near L.nvol_transpose_strided_f32_avx2 + 432
+; .L14:
+    mov r11, [rsp + 352]
+    add r11, 8
+    mov [rsp + 352], r11
+    cmp r11, [rsp + 96]
+    jb strict near L.nvol_transpose_strided_f32_avx2 + 304
+; .L10:
+    mov r11, [rsp + 288]
+    mov r10, [rsp + 256]
+    add r11, r10
+    mov [rsp + 288], r11
+    cmp r11, [rsp + 64]
+    jb strict near L.nvol_transpose_strided_f32_avx2 + 232
+; .L8:
+    xor eax, eax
+    vzeroupper
+    add rsp, 392
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x0
+global nvol_transpose_strided_f32:function 6
+nvol_transpose_strided_f32:
+L.nvol_transpose_strided_f32:
+    jmp qword [rel L.nvol_transpose_strided_f32_ptr]
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_transpose_strided_f32_resolve:function hidden 64
+nvol_transpose_strided_f32_resolve:
+L.nvol_transpose_strided_f32_resolve:
+    push rdi
+    push rsi
+    push rdx
+    push rcx
+    push r8
+    push r9
+    sub rsp, 8
+    call nvol_cpu_avx2 wrt ..plt
+    test eax, eax
+    jne strict short L.nvol_transpose_strided_f32_resolve + 30
+    lea rax, [rel L.nvol_transpose_strided_f32_sse2]
+    jmp strict short L.nvol_transpose_strided_f32_resolve + 39
+; .T0:
+    lea rax, [rel L.nvol_transpose_strided_f32_avx2]
+    jmp strict short L.nvol_transpose_strided_f32_resolve + 39
+; .done:
+    mov qword [rel L.nvol_transpose_strided_f32_ptr], rax
+    add rsp, 8
+    pop r9
+    pop r8
+    pop rcx
+    pop rdx
+    pop rsi
+    pop rdi
+    jmp qword [rel L.nvol_transpose_strided_f32_ptr]
+
 global nvol_biquad8_f32_sse2:function hidden 11483
 nvol_biquad8_f32_sse2:
 L.nvol_biquad8_f32_sse2:
@@ -268742,6 +269180,26 @@ nvol_cie:
     dd L.nvol_transpose_f32_resolve - $
     dd 64
     db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 72
+    dd $ - nvol_cie
+    dd L.nvol_transpose_strided_f32_sse2 - $
+    dd 656
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 224, 2, 3, 116, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0
+    dd 96
+    dd $ - nvol_cie
+    dd L.nvol_transpose_strided_f32_avx2 - $
+    dd 857
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 3, 104, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 69, 11, 3, 255, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 16
+    dd $ - nvol_cie
+    dd L.nvol_transpose_strided_f32 - $
+    dd 6
+    db 0, 0, 0, 0
+    dd 68
+    dd $ - nvol_cie
+    dd L.nvol_transpose_strided_f32_resolve - $
+    dd 64
+    db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
     dd 56
     dd $ - nvol_cie
     dd L.nvol_biquad8_f32_sse2 - $
@@ -268897,8 +269355,8 @@ nvol_cie:
     dd L.nvol_json_copy_and_find - $
     dd 6
     db 0, 0, 0, 0
-    dd 68
+    dd 72
     dd $ - nvol_cie
     dd L.nvol_json_copy_and_find_resolve - $
     dd 64
-    db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0, 0, 0, 0, 0

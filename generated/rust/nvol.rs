@@ -61577,6 +61577,196 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(out, src, w, h) }
     }
 
+    /// nvol_transpose_strided_f32: the sse2 blocks (4 x 4)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_transpose_strided_f32_sse2(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = (stride_src << 2usize);
+            let turned: usize = (stride_out << 2usize);
+            if ((w < 4usize) || (h < 4usize)) {
+                core::hint::cold_path();
+                if (w == 0usize) {
+                    return 0usize;
+                }
+                let mut y: usize = 0usize;
+                while (y < h) {
+                    let row: *const u8 = src.add(y.wrapping_mul(pitch));
+                    let mut x: usize = 0usize;
+                    let mut to: usize = (y << 2usize);
+                    while (x < w) {
+                        (out.add(to) as *mut u32).write_unaligned((row.add((x << 2usize)) as *const u32).read_unaligned());
+                        to = to.wrapping_add(turned);
+                        x = (x + 1usize);
+                    }
+                    y = (y + 1usize);
+                }
+                return 0usize;
+            }
+            let pitch2: usize = (stride_src << 3usize);
+            let pitch3: usize = (pitch + (stride_src << 3usize));
+            let turned2: usize = (stride_out << 3usize);
+            let turned3: usize = (turned + (stride_out << 3usize));
+            let last_x: usize = ((w - 4usize) << 2usize);
+            let last_y: usize = (h - 4usize);
+            let mut tile: usize = w;
+            if (h > 4usize) {
+                tile = 16usize;
+            }
+            let mut x0: usize = 0usize;
+            while (x0 < w) {
+                let width: usize = (tile.min((w - x0)) << 2usize);
+                let mut y1: usize = 0usize;
+                while (y1 < h) {
+                    if (y1 > last_y) {
+                        core::hint::cold_path();
+                        y1 = last_y;
+                    }
+                    let row1: *const u8 = src.add(y1.wrapping_mul(pitch));
+                    let mut p: *const u8 = row1.add((x0 << 2usize));
+                    let mut to1: usize = (x0.wrapping_mul(turned) + (y1 << 2usize));
+                    let end: *const u8 = p.add(width);
+                    let last: *const u8 = row1.add(last_x);
+                    while (p < end) {
+                        if (p > last) {
+                            core::hint::cold_path();
+                            to1 = (to1 - ((p as usize) - (last as usize)).wrapping_mul(stride_out));
+                            p = last;
+                        }
+                        let q: *mut u8 = out.add(to1);
+                        let r: __m128i = _mm_loadu_si128(p as *const __m128i);
+                        let r1: __m128i = _mm_loadu_si128(p.add(pitch) as *const __m128i);
+                        let r2: __m128i = _mm_loadu_si128(p.add(pitch2) as *const __m128i);
+                        let r3: __m128i = _mm_loadu_si128(p.add(pitch3) as *const __m128i);
+                        let t: __m128i = _mm_unpacklo_epi32(r, r1);
+                        let t1: __m128i = _mm_unpackhi_epi32(r, r1);
+                        let t2: __m128i = _mm_unpacklo_epi32(r2, r3);
+                        let t3: __m128i = _mm_unpackhi_epi32(r2, r3);
+                        let u: __m128i = _mm_unpacklo_epi64(t, t2);
+                        let u1: __m128i = _mm_unpackhi_epi64(t, t2);
+                        let u2: __m128i = _mm_unpacklo_epi64(t1, t3);
+                        let u3: __m128i = _mm_unpackhi_epi64(t1, t3);
+                        _mm_storeu_si128(q as *mut __m128i, u);
+                        _mm_storeu_si128(q.add(turned) as *mut __m128i, u1);
+                        _mm_storeu_si128(q.add(turned2) as *mut __m128i, u2);
+                        _mm_storeu_si128(q.add(turned3) as *mut __m128i, u3);
+                        p = p.add(16usize);
+                        to1 = (to1 + (stride_out << 4usize));
+                    }
+                    y1 = (y1 + 4usize);
+                }
+                x0 = (x0 + tile);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_transpose_strided_f32: the avx2 blocks (8 x 8)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_transpose_strided_f32_avx2(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+        unsafe {
+            if ((w < 8usize) || (h < 8usize)) {
+                core::hint::cold_path();
+                return nvol_transpose_strided_f32_sse2(out, stride_out, src, stride_src, w, h);
+            }
+            let pitch: usize = (stride_src << 2usize);
+            let turned: usize = (stride_out << 2usize);
+            let pitch2: usize = (stride_src << 3usize);
+            let pitch3: usize = (pitch + (stride_src << 3usize));
+            let turned2: usize = (stride_out << 3usize);
+            let turned3: usize = (turned + (stride_out << 3usize));
+            let four_right: usize = (stride_src << 4usize);
+            let four_down: usize = (stride_out << 4usize);
+            let last_x: usize = ((w - 8usize) << 2usize);
+            let last_y: usize = (h - 8usize);
+            let mut tile: usize = w;
+            if (h > 8usize) {
+                tile = 16usize;
+            }
+            let mut x0: usize = 0usize;
+            while (x0 < w) {
+                let width: usize = (tile.min((w - x0)) << 2usize);
+                let mut y: usize = 0usize;
+                while (y < h) {
+                    if (y > last_y) {
+                        core::hint::cold_path();
+                        y = last_y;
+                    }
+                    let row: *const u8 = src.add(y.wrapping_mul(pitch));
+                    let mut p: *const u8 = row.add((x0 << 2usize));
+                    let mut to: usize = (x0.wrapping_mul(turned) + (y << 2usize));
+                    let end: *const u8 = p.add(width);
+                    let last: *const u8 = row.add(last_x);
+                    while (p < end) {
+                        if (p > last) {
+                            core::hint::cold_path();
+                            to = (to - ((p as usize) - (last as usize)).wrapping_mul(stride_out));
+                            p = last;
+                        }
+                        let q: *mut u8 = out.add(to);
+                        let fifth: *const u8 = p.add(four_right);
+                        let r: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth as *const __m128i)));
+                        let r1: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch) as *const __m128i)));
+                        let r2: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch2) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch2) as *const __m128i)));
+                        let r3: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch3) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch3) as *const __m128i)));
+                        let t: __m256i = _mm256_unpacklo_epi32(r, r1);
+                        let t1: __m256i = _mm256_unpackhi_epi32(r, r1);
+                        let t2: __m256i = _mm256_unpacklo_epi32(r2, r3);
+                        let t3: __m256i = _mm256_unpackhi_epi32(r2, r3);
+                        let u: __m256i = _mm256_unpacklo_epi64(t, t2);
+                        let u1: __m256i = _mm256_unpackhi_epi64(t, t2);
+                        let u2: __m256i = _mm256_unpacklo_epi64(t1, t3);
+                        let u3: __m256i = _mm256_unpackhi_epi64(t1, t3);
+                        _mm256_storeu_si256(q as *mut __m256i, u);
+                        _mm256_storeu_si256(q.add(turned) as *mut __m256i, u1);
+                        _mm256_storeu_si256(q.add(turned2) as *mut __m256i, u2);
+                        _mm256_storeu_si256(q.add(turned3) as *mut __m256i, u3);
+                        let fifth_out: *mut u8 = q.add(four_down);
+                        let r4: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(16usize) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(16usize) as *const __m128i)));
+                        let r5: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch).add(16usize) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch).add(16usize) as *const __m128i)));
+                        let r6: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch2).add(16usize) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch2).add(16usize) as *const __m128i)));
+                        let r7: __m256i = _mm256_permute2x128_si256::<0x20>(_mm256_broadcastsi128_si256(_mm_loadu_si128(p.add(pitch3).add(16usize) as *const __m128i)), _mm256_broadcastsi128_si256(_mm_loadu_si128(fifth.add(pitch3).add(16usize) as *const __m128i)));
+                        let t4: __m256i = _mm256_unpacklo_epi32(r4, r5);
+                        let t5: __m256i = _mm256_unpackhi_epi32(r4, r5);
+                        let t6: __m256i = _mm256_unpacklo_epi32(r6, r7);
+                        let t7: __m256i = _mm256_unpackhi_epi32(r6, r7);
+                        let u4: __m256i = _mm256_unpacklo_epi64(t4, t6);
+                        let u5: __m256i = _mm256_unpackhi_epi64(t4, t6);
+                        let u6: __m256i = _mm256_unpacklo_epi64(t5, t7);
+                        let u7: __m256i = _mm256_unpackhi_epi64(t5, t7);
+                        _mm256_storeu_si256(fifth_out as *mut __m256i, u4);
+                        _mm256_storeu_si256(fifth_out.add(turned) as *mut __m256i, u5);
+                        _mm256_storeu_si256(fifth_out.add(turned2) as *mut __m256i, u6);
+                        _mm256_storeu_si256(fifth_out.add(turned3) as *mut __m256i, u7);
+                        p = p.add(32usize);
+                        to = (to + (stride_out << 5usize));
+                    }
+                    y = (y + 8usize);
+                }
+                x0 = (x0 + tile);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which of the values that fall on one place stays is not specified; any stride_src. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_transpose_strided_f32(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, usize, *const u8, usize, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, stride_out, src, stride_src, w, h) }; }
+        unsafe fn resolve(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+            let mut f: F = nvol_transpose_strided_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_transpose_strided_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, stride_out, src, stride_src, w, h) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, stride_out, src, stride_src, w, h) }
+    }
+
     /// nvol_biquad8_f32: the sse2 lanes (4 filters per vector)
     #[inline(never)]
     pub(crate) unsafe fn nvol_biquad8_f32_sse2(x: *mut u8, coeffs: *const u8, state: *mut u8, stages: usize, frames: usize) -> usize {
@@ -107550,6 +107740,97 @@ pub mod raw {
     pub unsafe fn nvol_transpose_f32(out: *mut u8, src: *const u8, w: usize, h: usize) -> usize {
         unsafe {
             return nvol_transpose_f32_neon(out, src, w, h);
+        }
+    }
+
+    /// nvol_transpose_strided_f32: the neon blocks (4 x 4)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_transpose_strided_f32_neon(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+        unsafe {
+            let pitch: usize = (stride_src << 2usize);
+            let turned: usize = (stride_out << 2usize);
+            if ((w < 4usize) || (h < 4usize)) {
+                core::hint::cold_path();
+                if (w == 0usize) {
+                    return 0usize;
+                }
+                let mut y: usize = 0usize;
+                while (y < h) {
+                    let row: *const u8 = src.add(y.wrapping_mul(pitch));
+                    let mut x: usize = 0usize;
+                    let mut to: usize = (y << 2usize);
+                    while (x < w) {
+                        (out.add(to) as *mut u32).write_unaligned((row.add((x << 2usize)) as *const u32).read_unaligned());
+                        to = to.wrapping_add(turned);
+                        x = (x + 1usize);
+                    }
+                    y = (y + 1usize);
+                }
+                return 0usize;
+            }
+            let pitch2: usize = (stride_src << 3usize);
+            let pitch3: usize = (pitch + (stride_src << 3usize));
+            let turned2: usize = (stride_out << 3usize);
+            let turned3: usize = (turned + (stride_out << 3usize));
+            let last_x: usize = ((w - 4usize) << 2usize);
+            let last_y: usize = (h - 4usize);
+            let mut tile: usize = w;
+            if (h > 4usize) {
+                tile = 16usize;
+            }
+            let mut x0: usize = 0usize;
+            while (x0 < w) {
+                let width: usize = (tile.min((w - x0)) << 2usize);
+                let mut y1: usize = 0usize;
+                while (y1 < h) {
+                    if (y1 > last_y) {
+                        core::hint::cold_path();
+                        y1 = last_y;
+                    }
+                    let row1: *const u8 = src.add(y1.wrapping_mul(pitch));
+                    let mut p: *const u8 = row1.add((x0 << 2usize));
+                    let mut to1: usize = (x0.wrapping_mul(turned) + (y1 << 2usize));
+                    let end: *const u8 = p.add(width);
+                    let last: *const u8 = row1.add(last_x);
+                    while (p < end) {
+                        if (p > last) {
+                            core::hint::cold_path();
+                            to1 = (to1 - ((p as usize) - (last as usize)).wrapping_mul(stride_out));
+                            p = last;
+                        }
+                        let q: *mut u8 = out.add(to1);
+                        let r: uint8x16_t = vld1q_u8(p);
+                        let r1: uint8x16_t = vld1q_u8(p.add(pitch));
+                        let r2: uint8x16_t = vld1q_u8(p.add(pitch2));
+                        let r3: uint8x16_t = vld1q_u8(p.add(pitch3));
+                        let t: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                        let t1: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                        let t2: uint8x16_t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                        let t3: uint8x16_t = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                        let u: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                        let u1: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                        let u2: uint8x16_t = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                        let u3: uint8x16_t = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                        vst1q_u8(q, u);
+                        vst1q_u8(q.add(turned), u1);
+                        vst1q_u8(q.add(turned2), u2);
+                        vst1q_u8(q.add(turned3), u3);
+                        p = p.add(16usize);
+                        to1 = (to1 + (stride_out << 4usize));
+                    }
+                    y1 = (y1 + 4usize);
+                }
+                x0 = (x0 + tile);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which of the values that fall on one place stays is not specified; any stride_src. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_transpose_strided_f32(out: *mut u8, stride_out: usize, src: *const u8, stride_src: usize, w: usize, h: usize) -> usize {
+        unsafe {
+            return nvol_transpose_strided_f32_neon(out, stride_out, src, stride_src, w, h);
         }
     }
 

@@ -427,6 +427,9 @@ size_t nvol_mollify27_row_f32_resolve(uint8_t *out, const uint8_t *field, const 
 typedef size_t (*nvol_transpose_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t w, size_t h);
 extern nvol_transpose_f32_fn_t nvol_transpose_f32_ptr;
 size_t nvol_transpose_f32_resolve(uint8_t *out, const uint8_t *src, size_t w, size_t h);
+typedef size_t (*nvol_transpose_strided_f32_fn_t)(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
+extern nvol_transpose_strided_f32_fn_t nvol_transpose_strided_f32_ptr;
+size_t nvol_transpose_strided_f32_resolve(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
 typedef size_t (*nvol_biquad8_f32_fn_t)(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
 extern nvol_biquad8_f32_fn_t nvol_biquad8_f32_ptr;
 size_t nvol_biquad8_f32_resolve(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
@@ -500,6 +503,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
+    nvol_transpose_strided_f32_ptr = nvol_transpose_strided_f32_resolve;
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
     nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
     nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
@@ -41861,6 +41865,88 @@ NVOL_NOINLINE static size_t nvol_transpose_f32_neon(uint8_t *out, const uint8_t 
 /* out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0. */
 NVOL_API size_t nvol_transpose_f32(uint8_t *out, const uint8_t *src, size_t w, size_t h) {
     return nvol_transpose_f32_neon(out, src, w, h);
+}
+
+/* nvol_transpose_strided_f32: the neon blocks (4 x 4) */
+NVOL_NOINLINE static size_t nvol_transpose_strided_f32_neon(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    const size_t pitch = (stride_src << ((size_t)2u));
+    const size_t turned = (stride_out << ((size_t)2u));
+    if (NVOL_UNLIKELY(((w < ((size_t)4u)) || (h < ((size_t)4u))))) {
+        if (w == ((size_t)0u)) {
+            return ((size_t)0u);
+        }
+        size_t y = ((size_t)0u);
+        while (y < h) {
+            const uint8_t *const row = (src + ((size_t)(y * pitch)));
+            size_t x = ((size_t)0u);
+            size_t to = (y << ((size_t)2u));
+            while (x < w) {
+                nvol_store32((out + to), nvol_load32u((row + (x << ((size_t)2u)))));
+                to = ((size_t)(to + turned));
+                x = (x + ((size_t)1u));
+            }
+            y = (y + ((size_t)1u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t pitch2 = (stride_src << ((size_t)3u));
+    const size_t pitch3 = (pitch + (stride_src << ((size_t)3u)));
+    const size_t turned2 = (stride_out << ((size_t)3u));
+    const size_t turned3 = (turned + (stride_out << ((size_t)3u)));
+    const size_t last_x = ((w - ((size_t)4u)) << ((size_t)2u));
+    const size_t last_y = (h - ((size_t)4u));
+    size_t tile = w;
+    if (h > ((size_t)4u)) {
+        tile = ((size_t)16u);
+    }
+    size_t x0 = ((size_t)0u);
+    while (x0 < w) {
+        const size_t width = (((tile) < ((w - x0)) ? (tile) : ((w - x0))) << ((size_t)2u));
+        size_t y1 = ((size_t)0u);
+        while (y1 < h) {
+            if (NVOL_UNLIKELY((y1 > last_y))) {
+                y1 = last_y;
+            }
+            const uint8_t *const row1 = (src + ((size_t)(y1 * pitch)));
+            const uint8_t *p = (row1 + (x0 << ((size_t)2u)));
+            size_t to1 = (((size_t)(x0 * turned)) + (y1 << ((size_t)2u)));
+            const uint8_t *const end = (p + width);
+            const uint8_t *const last = (row1 + last_x);
+            while (p < end) {
+                if (NVOL_UNLIKELY((p > last))) {
+                    to1 = (to1 - ((size_t)(((size_t)(p - last)) * stride_out)));
+                    p = last;
+                }
+                uint8_t *const q = (out + to1);
+                const uint8x16_t r = vld1q_u8(p);
+                const uint8x16_t r1 = vld1q_u8((p + pitch));
+                const uint8x16_t r2 = vld1q_u8((p + pitch2));
+                const uint8x16_t r3 = vld1q_u8((p + pitch3));
+                const uint8x16_t t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t1 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t2 = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t t3 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t u = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u1 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u2 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                const uint8x16_t u3 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                vst1q_u8(q, u);
+                vst1q_u8((q + turned), u1);
+                vst1q_u8((q + turned2), u2);
+                vst1q_u8((q + turned3), u3);
+                p = (p + ((size_t)16u));
+                to1 = (to1 + (stride_out << ((size_t)4u)));
+            }
+            y1 = (y1 + ((size_t)4u));
+        }
+        x0 = (x0 + tile);
+    }
+    return ((size_t)0u);
+}
+
+/* out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which of the values that fall on one place stays is not specified; any stride_src. Returns 0. */
+NVOL_API size_t nvol_transpose_strided_f32(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    return nvol_transpose_strided_f32_neon(out, stride_out, src, stride_src, w, h);
 }
 
 /* nvol_biquad8_f32: the neon lanes (4 filters per vector) */

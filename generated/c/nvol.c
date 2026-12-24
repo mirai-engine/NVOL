@@ -60257,6 +60257,177 @@ static size_t nvol_transpose_f32_resolve(uint8_t * out, const uint8_t *src, size
 /* out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0. */
 NVOL_API size_t nvol_transpose_f32(uint8_t *out, const uint8_t *src, size_t w, size_t h) { return nvol_transpose_f32_ptr(out, src, w, h); }
 
+/* nvol_transpose_strided_f32: the sse2 blocks (4 x 4) */
+NVOL_NOINLINE static size_t nvol_transpose_strided_f32_sse2(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    const size_t pitch = (stride_src << ((size_t)2u));
+    const size_t turned = (stride_out << ((size_t)2u));
+    if (NVOL_UNLIKELY(((w < ((size_t)4u)) || (h < ((size_t)4u))))) {
+        if (w == ((size_t)0u)) {
+            return ((size_t)0u);
+        }
+        size_t y = ((size_t)0u);
+        while (y < h) {
+            const uint8_t *const row = (src + ((size_t)(y * pitch)));
+            size_t x = ((size_t)0u);
+            size_t to = (y << ((size_t)2u));
+            while (x < w) {
+                nvol_store32((out + to), nvol_load32u((row + (x << ((size_t)2u)))));
+                to = ((size_t)(to + turned));
+                x = (x + ((size_t)1u));
+            }
+            y = (y + ((size_t)1u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t pitch2 = (stride_src << ((size_t)3u));
+    const size_t pitch3 = (pitch + (stride_src << ((size_t)3u)));
+    const size_t turned2 = (stride_out << ((size_t)3u));
+    const size_t turned3 = (turned + (stride_out << ((size_t)3u)));
+    const size_t last_x = ((w - ((size_t)4u)) << ((size_t)2u));
+    const size_t last_y = (h - ((size_t)4u));
+    size_t tile = w;
+    if (h > ((size_t)4u)) {
+        tile = ((size_t)16u);
+    }
+    size_t x0 = ((size_t)0u);
+    while (x0 < w) {
+        const size_t width = (((tile) < ((w - x0)) ? (tile) : ((w - x0))) << ((size_t)2u));
+        size_t y1 = ((size_t)0u);
+        while (y1 < h) {
+            if (NVOL_UNLIKELY((y1 > last_y))) {
+                y1 = last_y;
+            }
+            const uint8_t *const row1 = (src + ((size_t)(y1 * pitch)));
+            const uint8_t *p = (row1 + (x0 << ((size_t)2u)));
+            size_t to1 = (((size_t)(x0 * turned)) + (y1 << ((size_t)2u)));
+            const uint8_t *const end = (p + width);
+            const uint8_t *const last = (row1 + last_x);
+            while (p < end) {
+                if (NVOL_UNLIKELY((p > last))) {
+                    to1 = (to1 - ((size_t)(((size_t)(p - last)) * stride_out)));
+                    p = last;
+                }
+                uint8_t *const q = (out + to1);
+                const __m128i r = _mm_loadu_si128((const __m128i *)(p));
+                const __m128i r1 = _mm_loadu_si128((const __m128i *)((p + pitch)));
+                const __m128i r2 = _mm_loadu_si128((const __m128i *)((p + pitch2)));
+                const __m128i r3 = _mm_loadu_si128((const __m128i *)((p + pitch3)));
+                const __m128i t = _mm_unpacklo_epi32(r, r1);
+                const __m128i t1 = _mm_unpackhi_epi32(r, r1);
+                const __m128i t2 = _mm_unpacklo_epi32(r2, r3);
+                const __m128i t3 = _mm_unpackhi_epi32(r2, r3);
+                const __m128i u = _mm_unpacklo_epi64(t, t2);
+                const __m128i u1 = _mm_unpackhi_epi64(t, t2);
+                const __m128i u2 = _mm_unpacklo_epi64(t1, t3);
+                const __m128i u3 = _mm_unpackhi_epi64(t1, t3);
+                _mm_storeu_si128((__m128i *)(q), u);
+                _mm_storeu_si128((__m128i *)((q + turned)), u1);
+                _mm_storeu_si128((__m128i *)((q + turned2)), u2);
+                _mm_storeu_si128((__m128i *)((q + turned3)), u3);
+                p = (p + ((size_t)16u));
+                to1 = (to1 + (stride_out << ((size_t)4u)));
+            }
+            y1 = (y1 + ((size_t)4u));
+        }
+        x0 = (x0 + tile);
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_transpose_strided_f32: the avx2 blocks (8 x 8) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_transpose_strided_f32_avx2(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    if (NVOL_UNLIKELY(((w < ((size_t)8u)) || (h < ((size_t)8u))))) {
+        return nvol_transpose_strided_f32_sse2(out, stride_out, src, stride_src, w, h);
+    }
+    const size_t pitch = (stride_src << ((size_t)2u));
+    const size_t turned = (stride_out << ((size_t)2u));
+    const size_t pitch2 = (stride_src << ((size_t)3u));
+    const size_t pitch3 = (pitch + (stride_src << ((size_t)3u)));
+    const size_t turned2 = (stride_out << ((size_t)3u));
+    const size_t turned3 = (turned + (stride_out << ((size_t)3u)));
+    const size_t four_right = (stride_src << ((size_t)4u));
+    const size_t four_down = (stride_out << ((size_t)4u));
+    const size_t last_x = ((w - ((size_t)8u)) << ((size_t)2u));
+    const size_t last_y = (h - ((size_t)8u));
+    size_t tile = w;
+    if (h > ((size_t)8u)) {
+        tile = ((size_t)16u);
+    }
+    size_t x0 = ((size_t)0u);
+    while (x0 < w) {
+        const size_t width = (((tile) < ((w - x0)) ? (tile) : ((w - x0))) << ((size_t)2u));
+        size_t y = ((size_t)0u);
+        while (y < h) {
+            if (NVOL_UNLIKELY((y > last_y))) {
+                y = last_y;
+            }
+            const uint8_t *const row = (src + ((size_t)(y * pitch)));
+            const uint8_t *p = (row + (x0 << ((size_t)2u)));
+            size_t to = (((size_t)(x0 * turned)) + (y << ((size_t)2u)));
+            const uint8_t *const end = (p + width);
+            const uint8_t *const last = (row + last_x);
+            while (p < end) {
+                if (NVOL_UNLIKELY((p > last))) {
+                    to = (to - ((size_t)(((size_t)(p - last)) * stride_out)));
+                    p = last;
+                }
+                uint8_t *const q = (out + to);
+                const uint8_t *const fifth = (p + four_right);
+                const __m256i r = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(p))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(fifth))), 0x20);
+                const __m256i r1 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch)))), 0x20);
+                const __m256i r2 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch2)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch2)))), 0x20);
+                const __m256i r3 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch3)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch3)))), 0x20);
+                const __m256i t = _mm256_unpacklo_epi32(r, r1);
+                const __m256i t1 = _mm256_unpackhi_epi32(r, r1);
+                const __m256i t2 = _mm256_unpacklo_epi32(r2, r3);
+                const __m256i t3 = _mm256_unpackhi_epi32(r2, r3);
+                const __m256i u = _mm256_unpacklo_epi64(t, t2);
+                const __m256i u1 = _mm256_unpackhi_epi64(t, t2);
+                const __m256i u2 = _mm256_unpacklo_epi64(t1, t3);
+                const __m256i u3 = _mm256_unpackhi_epi64(t1, t3);
+                _mm256_storeu_si256((__m256i *)(q), u);
+                _mm256_storeu_si256((__m256i *)((q + turned)), u1);
+                _mm256_storeu_si256((__m256i *)((q + turned2)), u2);
+                _mm256_storeu_si256((__m256i *)((q + turned3)), u3);
+                uint8_t *const fifth_out = (q + four_down);
+                const __m256i r4 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + ((size_t)16u))))), 0x20);
+                const __m256i r5 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch) + ((size_t)16u))))), 0x20);
+                const __m256i r6 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch2) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch2) + ((size_t)16u))))), 0x20);
+                const __m256i r7 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch3) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch3) + ((size_t)16u))))), 0x20);
+                const __m256i t4 = _mm256_unpacklo_epi32(r4, r5);
+                const __m256i t5 = _mm256_unpackhi_epi32(r4, r5);
+                const __m256i t6 = _mm256_unpacklo_epi32(r6, r7);
+                const __m256i t7 = _mm256_unpackhi_epi32(r6, r7);
+                const __m256i u4 = _mm256_unpacklo_epi64(t4, t6);
+                const __m256i u5 = _mm256_unpackhi_epi64(t4, t6);
+                const __m256i u6 = _mm256_unpacklo_epi64(t5, t7);
+                const __m256i u7 = _mm256_unpackhi_epi64(t5, t7);
+                _mm256_storeu_si256((__m256i *)(fifth_out), u4);
+                _mm256_storeu_si256((__m256i *)((fifth_out + turned)), u5);
+                _mm256_storeu_si256((__m256i *)((fifth_out + turned2)), u6);
+                _mm256_storeu_si256((__m256i *)((fifth_out + turned3)), u7);
+                p = (p + ((size_t)32u));
+                to = (to + (stride_out << ((size_t)5u)));
+            }
+            y = (y + ((size_t)8u));
+        }
+        x0 = (x0 + tile);
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_transpose_strided_f32_fn_t)(uint8_t * out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
+static size_t nvol_transpose_strided_f32_resolve(uint8_t * out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h);
+static nvol_transpose_strided_f32_fn_t nvol_transpose_strided_f32_ptr = nvol_transpose_strided_f32_resolve;
+static size_t nvol_transpose_strided_f32_resolve(uint8_t * out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    nvol_transpose_strided_f32_fn_t f = nvol_transpose_strided_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_transpose_strided_f32_avx2;
+    nvol_transpose_strided_f32_ptr = f;
+    return f(out, stride_out, src, stride_src, w, h);
+}
+/* out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which of the values that fall on one place stays is not specified; any stride_src. Returns 0. */
+NVOL_API size_t nvol_transpose_strided_f32(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) { return nvol_transpose_strided_f32_ptr(out, stride_out, src, stride_src, w, h); }
+
 /* nvol_biquad8_f32: the sse2 lanes (4 filters per vector) */
 NVOL_NOINLINE static size_t nvol_biquad8_f32_sse2(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames) {
     if (NVOL_UNLIKELY(((stages == ((size_t)0u)) || (frames == ((size_t)0u))))) {
@@ -63914,6 +64085,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
+    nvol_transpose_strided_f32_ptr = nvol_transpose_strided_f32_resolve;
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
     nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
     nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
@@ -105275,6 +105447,88 @@ NVOL_NOINLINE static size_t nvol_transpose_f32_neon(uint8_t *out, const uint8_t 
 /* out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0. */
 NVOL_API size_t nvol_transpose_f32(uint8_t *out, const uint8_t *src, size_t w, size_t h) {
     return nvol_transpose_f32_neon(out, src, w, h);
+}
+
+/* nvol_transpose_strided_f32: the neon blocks (4 x 4) */
+NVOL_NOINLINE static size_t nvol_transpose_strided_f32_neon(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    const size_t pitch = (stride_src << ((size_t)2u));
+    const size_t turned = (stride_out << ((size_t)2u));
+    if (NVOL_UNLIKELY(((w < ((size_t)4u)) || (h < ((size_t)4u))))) {
+        if (w == ((size_t)0u)) {
+            return ((size_t)0u);
+        }
+        size_t y = ((size_t)0u);
+        while (y < h) {
+            const uint8_t *const row = (src + ((size_t)(y * pitch)));
+            size_t x = ((size_t)0u);
+            size_t to = (y << ((size_t)2u));
+            while (x < w) {
+                nvol_store32((out + to), nvol_load32u((row + (x << ((size_t)2u)))));
+                to = ((size_t)(to + turned));
+                x = (x + ((size_t)1u));
+            }
+            y = (y + ((size_t)1u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t pitch2 = (stride_src << ((size_t)3u));
+    const size_t pitch3 = (pitch + (stride_src << ((size_t)3u)));
+    const size_t turned2 = (stride_out << ((size_t)3u));
+    const size_t turned3 = (turned + (stride_out << ((size_t)3u)));
+    const size_t last_x = ((w - ((size_t)4u)) << ((size_t)2u));
+    const size_t last_y = (h - ((size_t)4u));
+    size_t tile = w;
+    if (h > ((size_t)4u)) {
+        tile = ((size_t)16u);
+    }
+    size_t x0 = ((size_t)0u);
+    while (x0 < w) {
+        const size_t width = (((tile) < ((w - x0)) ? (tile) : ((w - x0))) << ((size_t)2u));
+        size_t y1 = ((size_t)0u);
+        while (y1 < h) {
+            if (NVOL_UNLIKELY((y1 > last_y))) {
+                y1 = last_y;
+            }
+            const uint8_t *const row1 = (src + ((size_t)(y1 * pitch)));
+            const uint8_t *p = (row1 + (x0 << ((size_t)2u)));
+            size_t to1 = (((size_t)(x0 * turned)) + (y1 << ((size_t)2u)));
+            const uint8_t *const end = (p + width);
+            const uint8_t *const last = (row1 + last_x);
+            while (p < end) {
+                if (NVOL_UNLIKELY((p > last))) {
+                    to1 = (to1 - ((size_t)(((size_t)(p - last)) * stride_out)));
+                    p = last;
+                }
+                uint8_t *const q = (out + to1);
+                const uint8x16_t r = vld1q_u8(p);
+                const uint8x16_t r1 = vld1q_u8((p + pitch));
+                const uint8x16_t r2 = vld1q_u8((p + pitch2));
+                const uint8x16_t r3 = vld1q_u8((p + pitch3));
+                const uint8x16_t t = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t1 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r), vreinterpretq_u32_u8(r1)));
+                const uint8x16_t t2 = vreinterpretq_u8_u32(vzip1q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t t3 = vreinterpretq_u8_u32(vzip2q_u32(vreinterpretq_u32_u8(r2), vreinterpretq_u32_u8(r3)));
+                const uint8x16_t u = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u1 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t), vreinterpretq_u64_u8(t2)));
+                const uint8x16_t u2 = vreinterpretq_u8_u64(vzip1q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                const uint8x16_t u3 = vreinterpretq_u8_u64(vzip2q_u64(vreinterpretq_u64_u8(t1), vreinterpretq_u64_u8(t3)));
+                vst1q_u8(q, u);
+                vst1q_u8((q + turned), u1);
+                vst1q_u8((q + turned2), u2);
+                vst1q_u8((q + turned3), u3);
+                p = (p + ((size_t)16u));
+                to1 = (to1 + (stride_out << ((size_t)4u)));
+            }
+            y1 = (y1 + ((size_t)4u));
+        }
+        x0 = (x0 + tile);
+    }
+    return ((size_t)0u);
+}
+
+/* out[x stride_out + y] = src[y stride_src + x]: nvol_transpose_f32 for rows that start stride_src and stride_out values apart; what lies between them is neither read nor written. stride_out >= h, or which of the values that fall on one place stays is not specified; any stride_src. Returns 0. */
+NVOL_API size_t nvol_transpose_strided_f32(uint8_t *out, size_t stride_out, const uint8_t *src, size_t stride_src, size_t w, size_t h) {
+    return nvol_transpose_strided_f32_neon(out, stride_out, src, stride_src, w, h);
 }
 
 /* nvol_biquad8_f32: the neon lanes (4 filters per vector) */

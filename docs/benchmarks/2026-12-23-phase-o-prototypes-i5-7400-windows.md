@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O5, with strides", "O6, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -231,6 +231,97 @@ of 8, `transpose_square` `size` x `size`; path 1 is AVX2, 0 is SSE2:
   [PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02) (O5).
 - **At 256 x 256 Rust and Odin take 19 % and 23 % more cycles** than the assembly with 20 % fewer instructions, and
   Clang 6 % fewer. The cause was not looked for.
+
+## O5, with strides
+
+Measured on 2026-12-24 on an idle machine. `nvol_transpose_strided_f32` moves rows that start a stride apart, and
+`nvol_transpose_f32` those that lie one after another. The generator writes their blocks once and emits them for each.
+
+**O10's short chunks,** the reason for it (`harness/odin/biquadbench`, the method of "O10, the kernel" below). ns a call for eight
+cascades, the transpositions there and back included, and the gain over mirai's loop. "Packed" is from lines `frames`
+apart. The next column is from lines 256 apart without strides, which moves all their columns; "with strides" is from
+the same lines. A second run gave medians within 6 % of these.
+
+| stages | frames | scalar | packed, AVX2 | from lines 256 apart: all their columns | with strides, AVX2 | packed, SSE2 | all the columns | with strides, SSE2 |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 77 (77-77) | 51 (51-52), 1.50× | 361 (360-362), 0.21× | 55 (54-55), 1.42× | 49 (49-49), 1.58× | 656 (656-656), 0.12× | 49 (49-51), 1.57× |
+| 3 | 2 | 112 (112-116) | 65 (65-67), 1.73× | 369 (369-379), 0.30× | 70 (70-70), 1.61× | 64 (64-66), 1.76× | 668 (667-677), 0.17× | 66 (66-66), 1.70× |
+| 3 | 4 | 191 (191-191) | 58 (58-58), 3.32× | 379 (379-381), 0.50× | 60 (60-62), 3.17× | 63 (63-65), 3.03× | 682 (682-702), 0.28× | 65 (65-67), 2.96× |
+| 3 | 8 | 348 (348-348) | 74 (74-76), 4.71× | 395 (395-395), 0.88× | 72 (71-72), 4.86× | 107 (107-107), 3.26× | 718 (718-739), 0.48× | 105 (105-108), 3.31× |
+| 3 | 16 | 665 (665-684) | 122 (122-122), 5.43× | 433 (433-434), 1.53× | 119 (119-119), 5.60× | 193 (193-193), 3.44× | 782 (782-783), 0.85× | 191 (191-191), 3.47× |
+| 3 | 32 | 1288 (1284-1289) | 218 (218-218), 5.91× | 512 (512-528), 2.51× | 219 (219-219), 5.88× | 368 (368-368), 3.50× | 918 (916-945), 1.40× | 368 (367-368), 3.50× |
+| 3 | 64 | 2589 (2576-2601) | 415 (415-416), 6.23× | 671 (671-671), 3.86× | 419 (418-430), 6.19× | 721 (721-742), 3.59× | 1193 (1192-1225), 2.17× | 722 (722-744), 3.59× |
+| 3 | 256 | 10165 (10152-10173) | 1606 (1605-1607), 6.33× | 1608 (1608-1609), 6.32× | 1618 (1616-1619), 6.28× | 2898 (2896-2899), 3.51× | 2895 (2895-2897), 3.51× | 2903 (2901-2903), 3.50× |
+| 4 | 1 | 76 (76-79) | 54 (54-54), 1.41× | 364 (364-375), 0.21× | 57 (57-58), 1.35× | 52 (52-53), 1.47× | 661 (661-680), 0.12× | 52 (52-54), 1.46× |
+| 4 | 2 | 137 (137-141) | 68 (68-70), 2.01× | 374 (373-396), 0.37× | 73 (73-75), 1.89× | 69 (69-72), 1.97× | 672 (672-692), 0.20× | 72 (72-76), 1.89× |
+| 4 | 4 | 289 (289-297) | 63 (62-64), 4.64× | 384 (384-395), 0.75× | 65 (65-65), 4.46× | 78 (78-78), 3.72× | 699 (698-719), 0.41× | 79 (79-81), 3.67× |
+| 4 | 8 | 666 (666-685) | 81 (81-84), 8.21× | 404 (403-404), 1.65× | 79 (79-79), 8.41× | 132 (132-136), 5.03× | 746 (746-769), 0.89× | 132 (132-136), 5.04× |
+| 4 | 16 | 1424 (1424-1424) | 138 (138-138), 10.36× | 447 (447-448), 3.19× | 134 (133-134), 10.61× | 243 (243-243), 5.86× | 833 (833-834), 1.71× | 244 (243-251), 5.84× |
+| 4 | 32 | 2971 (2970-2971) | 241 (241-241), 12.32× | 536 (536-537), 5.54× | 243 (243-243), 12.24× | 468 (467-468), 6.35× | 1016 (1016-1018), 2.92× | 469 (469-469), 6.34× |
+| 4 | 64 | 5976 (5976-6153) | 460 (460-473), 13.00× | 718 (717-739), 8.32× | 474 (474-474), 12.61× | 920 (920-948), 6.49× | 1393 (1389-1396), 4.29× | 920 (920-922), 6.49× |
+| 4 | 256 | 24023 (24022-24024) | 1771 (1771-1772), 13.56× | 1774 (1774-1775), 13.54× | 1784 (1784-1784), 13.46× | 3700 (3697-3702), 6.49× | 3692 (3684-3705), 6.51× | 3711 (3709-3712), 6.47× |
+| 5 | 1 | 97 (97-97) | 57 (57-58), 1.72× | 366 (365-378), 0.27× | 59 (59-60), 1.64× | 55 (55-55), 1.77× | 662 (662-663), 0.15× | 55 (55-55), 1.76× |
+| 5 | 2 | 175 (175-175) | 72 (72-72), 2.43× | 378 (376-378), 0.46× | 76 (76-76), 2.29× | 76 (75-76), 2.31× | 679 (679-680), 0.26× | 78 (78-79), 2.23× |
+| 5 | 4 | 366 (366-377) | 68 (68-68), 5.38× | 391 (390-403), 0.94× | 71 (70-71), 5.20× | 91 (91-91), 4.03× | 712 (711-713), 0.51× | 92 (92-92), 3.97× |
+| 5 | 8 | 745 (745-745) | 92 (92-94), 8.13× | 414 (413-415), 1.80× | 90 (89-90), 8.32× | 156 (156-156), 4.78× | 768 (761-769), 0.97× | 156 (156-156), 4.79× |
+| 5 | 16 | 1554 (1551-1599) | 156 (156-156), 9.99× | 467 (466-467), 3.33× | 152 (151-157), 10.25× | 287 (287-297), 5.41× | 879 (878-910), 1.77× | 286 (286-295), 5.43× |
+| 5 | 32 | 3066 (3065-3155) | 279 (279-288), 10.97× | 574 (574-591), 5.34× | 281 (280-281), 10.93× | 551 (551-552), 5.56× | 1103 (1102-1104), 2.78× | 553 (553-554), 5.55× |
+| 5 | 64 | 6094 (6090-6422) | 534 (534-550), 11.40× | 790 (790-814), 7.71× | 539 (538-554), 11.32× | 1084 (1083-1115), 5.62× | 1606 (1604-1606), 3.80× | 1088 (1088-1089), 5.60× |
+| 5 | 256 | 24267 (24260-24273) | 2070 (2070-2132), 11.72× | 2073 (2073-2134), 11.71× | 2084 (2083-2145), 11.65× | 4333 (4331-4338), 5.60× | 4338 (4336-4340), 5.59× | 4338 (4333-4340), 5.60× |
+
+- **With strides it gains from the first frame at every count of stages:** at 1, 2, 4 and 8 frames, 1.42×, 1.61×, 3.17×
+  and 4.86× on AVX2 at 3 stages, where moving all the columns gave 0.21×, 0.30×, 0.50× and 0.88×. The least is 1.35× on AVX2
+  (4 stages, 1 frame) and 1.46× on SSE2.
+- It costs up to 5 ns more than lines already packed, and nothing past that from 8 frames on (within 3 %).
+- Over 256 frames there are no gaps, and it takes what `nvol_transpose_f32` does, within 1 %.
+
+**`nvol_transpose_f32` keeps its times,** since it keeps its code: `generated/` only gains lines, but for two of data at the end of an
+unwind table. ns a value in Odin on AVX2, programs of before and of now run in turn, five rounds: the median, its range, and the
+change. The last column is a form that was rejected, where it was a call to the strided entry (`archive/transpose_called.py`):
+
+| w x h | before | now | second run | as a call to the other |
+|---|---|---|---|---|
+| 512 x 8 | 0.076 (0.073-0.076) | 0.077 (0.077-0.079) +1.9 % | -1.2 % | +0.4 % |
+| 8 x 512 | 0.095 (0.092-0.097) | 0.097 (0.094-0.100) +2.9 % | +0.6 % | +7.2 % |
+| 8 x 514 | 0.107 (0.103-0.108) | 0.107 (0.105-0.110) -0.3 % | -0.1 % | +5.2 % |
+| 256 x 8 | 0.077 (0.075-0.077) | 0.079 (0.077-0.079) +2.9 % | +2.8 % | +0.7 % |
+| 8 x 256 | 0.096 (0.093-0.097) | 0.098 (0.096-0.099) +2.2 % | +1.2 % | +9.1 % |
+| 256 x 16 | 0.089 (0.086-0.090) | 0.090 (0.087-0.093) +0.8 % | +0.1 % | +0.9 % |
+| 16 x 256 | 0.084 (0.082-0.086) | 0.084 (0.082-0.086) -0.1 % | -0.2 % | +0.6 % |
+| 256 x 128 | 0.161 (0.153-0.172) | 0.159 (0.155-0.170) -1.1 % | -5.6 % | -1.1 % |
+| 128 x 256 | 0.175 (0.165-0.182) | 0.170 (0.167-0.181) -2.9 % | -5.1 % | -1.2 % |
+| 128 x 128 | 0.153 (0.153-0.156) | 0.152 (0.150-0.155) -0.6 % | +2.5 % | -0.8 % |
+| 256 x 256 | 0.224 (0.216-0.229) | 0.225 (0.215-0.234) +0.6 % | -0.6 % | +1.6 % |
+| 512 x 512 | 0.309 (0.280-0.312) | 0.308 (0.296-0.313) -0.2 % | -1.6 % | +0.8 % |
+| 2048 x 2048 | 1.008 (0.983-1.014) | 1.007 (1.003-1.025) -0.1 % | +0.0 % | -1.2 % |
+| 250 x 250 | 0.266 (0.256-0.268) | 0.265 (0.259-0.269) -0.6 % | +0.2 % | +1.0 % |
+| 500 x 500 | 0.242 (0.237-0.251) | 0.253 (0.241-0.260) +4.8 % | +1.5 % | +0.4 % |
+| 2000 x 2000 | 0.773 (0.731-0.780) | 0.784 (0.774-0.798) +1.4 % | -0.2 % | +0.9 % |
+| 4096 x 64 | 0.243 (0.229-0.256) | 0.246 (0.242-0.260) +0.9 % | -2.7 % | +0.4 % |
+| 64 x 4096 | 0.431 (0.396-0.439) | 0.433 (0.415-0.451) +0.6 % | +0.7 % | +0.7 % |
+| 1 x 1 | 10.630 (10.326-11.185) | 10.615 (10.312-10.940) -0.1 % | -0.1 % | +16.2 % |
+| 2 x 2 | 3.401 (3.304-3.407) | 3.393 (3.294-3.495) -0.2 % | -0.4 % | +11.3 % |
+| 3 x 3 | 1.934 (1.879-1.937) | 1.935 (1.879-1.995) +0.0 % | -0.2 % | +8.7 % |
+| 4 x 4 | 0.704 (0.684-0.704) | 0.704 (0.689-0.725) -0.0 % | -0.1 % | +7.5 % |
+| 5 x 5 | 0.838 (0.814-0.838) | 0.852 (0.838-0.873) +1.7 % | +5.8 % | +10.3 % |
+| 7 x 7 | 0.402 (0.400-0.412) | 0.424 (0.412-0.431) +5.7 % | -7.4 % | +11.4 % |
+| 8 x 8 | 0.188 (0.187-0.194) | 0.194 (0.193-0.234) +3.0 % | -0.7 % | +7.9 % |
+| 9 x 9 | 0.399 (0.396-0.409) | 0.407 (0.407-0.448) +2.0 % | -1.9 % | +8.9 % |
+| 12 x 12 | 0.220 (0.201-0.225) | 0.206 (0.206-0.231) -6.4 % | -10.3 % | +14.2 % |
+| 15 x 15 | 0.144 (0.133-0.156) | 0.144 (0.136-0.153) +0.0 % | -7.8 % | +12.7 % |
+| 256 x 1 | 0.388 (0.376-0.389) | 0.388 (0.373-0.389) -0.1 % | -1.1 % | -2.9 % |
+| 256 x 3 | 0.366 (0.359-0.370) | 0.371 (0.358-0.372) +1.2 % | -0.0 % | -5.5 % |
+| 3 x 256 | 0.999 (0.999-1.028) | 1.026 (0.997-1.027) +2.8 % | -0.2 % | +0.1 % |
+| 256 x 9 | 0.167 (0.165-0.172) | 0.169 (0.161-0.173) +1.1 % | -1.1 % | +3.7 % |
+| 256 x 15 | 0.098 (0.098-0.101) | 0.099 (0.099-0.101) +1.4 % | -2.8 % | +2.1 % |
+| 257 x 8 | 0.081 (0.080-0.082) | 0.082 (0.080-0.083) +1.1 % | -1.6 % | +0.5 % |
+| 441 x 8 | 0.076 (0.076-0.078) | 0.078 (0.078-0.079) +2.9 % | -0.1 % | +0.6 % |
+| 8 x 441 | 0.099 (0.098-0.102) | 0.102 (0.098-0.102) +2.2 % | -2.6 % | +4.7 % |
+
+- What moves between the runs is noise: 7 x 7 gives +5.7 % and then -7.4 %, 12 x 12 -6.4 % and -10.3 %, for the same instructions.
+- **As a call it lost,** 5-9 % at 8 columns, 6-16 % under 16 x 16, and gained 3-6 % at 256 x 1 and 256 x 3. In NVOL's assembly and in
+  the C of GCC and Clang too it took 0-6 % more cycles at 8 columns. A caller's w and h then take registers of their own beside
+  the strides, and the call takes 1.7 ns. The price of the two copies is 0.6 KiB of code on SSE2 and 0.9 on AVX2.
 
 ## O6: the real FFT
 
@@ -526,7 +617,7 @@ state. The arrays are aligned to 64 bytes. A second run gave medians within 3 % 
 - **With its transpositions:** `nvol_transpose_f32`, the kernel, `nvol_transpose_f32`, from eight lines `frames` values
   apart and back to them.
 - **From lines 256 apart:** the same from the scratch array of mirai's network. In a chunk of fewer frames its lines are
-  not contiguous, so this transposes all 256 columns both ways.
+  not contiguous, so this transposes all 256 columns both ways. The form with strides is in "O5, with strides" above.
 
 | stages | frames | scalar | the kernel, AVX2 | with its transpositions, AVX2 | from lines 256 apart, AVX2 | the kernel, SSE2 | with its transpositions, SSE2 | from lines 256 apart, SSE2 |
 |---|---|---|---|---|---|---|---|---|
@@ -560,9 +651,11 @@ state. The arrays are aligned to 64 bytes. A second run gave medians within 3 % 
   what it takes at 3.
 - **The transpositions** cost 336-340 ns there and back at 256 frames on AVX2, 27 % of the kernel's own time at 3 stages and
   20 % at 5.
-- **Where it loses:** short chunks from lines 256 apart. On AVX2 that is up to 4 frames at any of the three counts (0.22× to
-  0.97×), and 8 frames at 3 stages (0.93×). On SSE2 it is up to 8 frames at any count (0.12× to 0.97×), and 16 at 3 stages
-  (0.85×). With the lines packed `frames` apart it does not lose at any size measured, one frame included (1.41-1.78×).
+- **Where it lost:** short chunks from lines 256 apart, all their columns moved. On AVX2 that was up to 4 frames at any of the three
+  counts (0.22× to 0.97×), and 8 frames at 3 stages (0.93×). On SSE2 it was up to 8 frames at any count (0.12× to 0.97×), and 16
+  at 3 stages (0.85×). `nvol_transpose_strided_f32`, written later the same day, moves only the chunk's columns, and it does not lose
+  at any size measured (["O5, with strides"](#o5-with-strides)). Nor does it with the lines packed `frames` apart, one frame
+  included (1.41-1.78×).
 - Nothing here was measured inside mirai.
 
 Counts of stages that no client has, over 256 frames (6, 7 and 8 go in two passes):

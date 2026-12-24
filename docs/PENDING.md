@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. Two proposals about
-   O5 wait, two about O6, and one about the arrays of the benchmarks (O10).
+6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. One proposal about
+   O5 waits, two about O6, and one about the arrays of the benchmarks (O10).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1189,12 +1189,12 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O2 | `nvol_fft_complex_batch`: many complex f32 FFTs at once, one lane each, mirai's `fft_complex` bit for bit (`kernels/fft.py`, `oracle_fft.py`) | done |
 | O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
-| O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design, what it changed and two proposals below |
+| O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back; `nvol_transpose_strided_f32`, the same for rows a stride apart | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design and what it changed below, and one proposal |
 | O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
-| O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2; it loses in short chunks whose lines lie 256 apart ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); design and what it changed below |
+| O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); from lines 256 apart, 1.35-1.64× at one frame ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-with-strides)); design and what it changed below |
 | O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, design approved; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; design below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1236,22 +1236,23 @@ assembly, but for matrices past the L1. Two lowerings would close it: `vperm128_
 `vmovdqu xmm` and `vinserti128 ymm, m128` in `nvol/asm/x86.py`, and the same in the C templates. No other kernel has the
 pattern, but the code is shared, so it asks for the whole verify.
 
-**O5, open: rows that are not contiguous (a proposal, waits for the maintainer's approval).**
+**O5, rows that are not contiguous (proposed with O5, approved and done on 2026-12-24).**
 
 ```
 nvol_transpose_strided_f32(out, stride_out, src, stride_src, w, h)
-    out[x stride_out + y] = src[y stride_src + x]        stride_out >= h, stride_src >= w
+    out[x stride_out + y] = src[y stride_src + x]
 ```
 
-- O6 does not need it: its caller fills the sequences, and lays them one after another.
-- O10 can do without it. mirai's network copies its lines from their rings to a scratch array of 256 values a line, and
-  filters the first n of each (`audio/reverb_network.odin`). In a whole chunk, n = 256, eight lines are contiguous. In a
-  short one the caller either packs them n apart as it copies them, or transposes the 256 columns whole, which costs
-  about 340 ns there and back for any n. Measured ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)), O10 then loses to mirai's
-  loop on AVX2 up to 4 frames, and at 8 with 3 stages; packed, it gains from the first frame.
-- What it would add: short chunks with no change to the caller's arrays, lines inside larger structures, and any
-  part of a matrix. The code is the kernel's own with two parameters more, since it already
-  keeps the two strides in registers; `nvol_transpose_f32` would call it.
+- What it gave ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-with-strides)): O10 from lines 256 values apart gains from
+  the first frame, 1.42×, 1.61×, 3.17× and 4.86× mirai's loop at 1, 2, 4 and 8 frames of 3 stages on AVX2. Moving all their
+  columns gave 0.21×, 0.30×, 0.50× and 0.88×.
+- **The proposal had `nvol_transpose_f32` call it.** That took 5-9 % longer at 8 columns on AVX2 and 6-16 % under 16 x 16, so the
+  generator writes the blocks once and emits them for both. `nvol_transpose_f32` is the same instructions as before. The
+  form that calls is in `archive/transpose_called.py`.
+- **A stride less than the row.** In src it may be anything, 0 included: rows that overlap are only read more than once. In out
+  it may not, where w > 1: a place on which several values fall keeps one of them, which one differs between paths, and
+  nothing else is written. The proposal asked for stride_src >= w, which nothing needs.
+- The stride of a single row is not used, whatever it is. An empty matrix forms no address.
 - It does not gather eight lines at unrelated addresses, as when the lines of one stage count are not neighbours. The
   caller orders its lines by count, or O10 takes eight pointers.
 
@@ -1483,7 +1484,7 @@ nvol_biquad8_f32(x, coeffs, state, stages, frames)
 - The same bits: one rounding an operation, in the scalar's order: (b1 x - a1 y) + z2.
 - All eight filters have the same number of stages. The caller groups its lines by their count, as
   mirai already chooses among 3, 4 and 5. An identity stage would change the sign of a zero.
-- A caller whose lines are apart transposes with O5's kernel, `nvol_transpose_f32`: `frames` x 8 in, 8 x `frames` back.
+- A caller whose lines are apart transposes with O5's kernel, `nvol_transpose_strided_f32`: `frames` x 8 in, 8 x `frames` back.
 - No new primitive: sums, differences and products of f32.
 
 What writing it settled, each by a measurement (the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel) has the tables; cycles
