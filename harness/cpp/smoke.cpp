@@ -519,6 +519,7 @@ constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
 constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
 constexpr std::uint64_t SIGN_RFFT = 0xb8af13a2de6517cbu;
 constexpr std::uint64_t SIGN_SHALLOW = 0x3861e20a68881e63u;
+constexpr std::uint64_t SIGN_CONVERT = 0x76eb542c41ad46d3u;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -713,6 +714,38 @@ static void shallow() {
     assert(h == SIGN_SHALLOW);
 }
 
+// f32 to Q15 and back, their greatest magnitudes, and from i32: 3 to 40 values, then batches (tests/test_signatures.py _convert)
+static void convert() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    std::size_t rc = 0;
+    for (std::size_t n : {3, 5, 13, 40}) {
+        const auto x = d.f32(n);
+        std::vector<std::uint32_t> top(1), back(n);
+        std::vector<std::int16_t> q(n);
+        rc |= nvol::raw::nvol_max_abs_f32(bytes(top), bytes(x), n);
+        rc |= nvol::raw::nvol_f32_to_q15(bytes(q), bytes(x), 0x46B50400u, n);
+        rc |= nvol::raw::nvol_q15_to_f32(bytes(back), bytes(std::as_const(q)), 0x383504F3u, n);
+        h = fnv(fnv(fnv(h, top), q), back);
+        rc |= nvol::raw::nvol_i32_to_f32(bytes(back), bytes(x), 0x2F800000u, n);
+        h = fnv(h, back);
+    }
+    constexpr std::size_t shapes[][2] = {{1, 16}, {3, 16}, {6, 32}};
+    for (const auto &[rows, count] : shapes) {
+        const auto x = d.f32(rows * count), down = d.f32(count);
+        auto up = down;
+        for (auto &w : up) w += 15u << 23;
+        std::vector<std::uint32_t> top(count), back(rows * count);
+        std::vector<std::int16_t> q(rows * count);
+        rc |= nvol::raw::nvol_max_abs_f32_batch(bytes(top), bytes(x), rows, count);
+        rc |= nvol::raw::nvol_f32_to_q15_batch(bytes(q), bytes(x), bytes(std::as_const(up)), rows, count);
+        rc |= nvol::raw::nvol_q15_to_f32_batch(bytes(back), bytes(std::as_const(q)), bytes(down), rows, count);
+        h = fnv(fnv(fnv(h, top), q), back);
+    }
+    assert(rc == 0); (void)rc;
+    assert(h == SIGN_CONVERT);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -829,6 +862,7 @@ static void all() {
     if (want("biquad8")) biquad8();
     if (want("rfft")) rfft();
     if (want("shallow")) shallow();
+    if (want("convert")) convert();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

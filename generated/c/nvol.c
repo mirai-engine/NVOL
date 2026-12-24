@@ -61649,6 +61649,622 @@ static size_t nvol_shallow_velocity_f32_resolve(uint8_t * out, const uint8_t *h,
 /* The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
 NVOL_API size_t nvol_shallow_velocity_f32(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) { return nvol_shallow_velocity_f32_ptr(out, h, q, eps, n); }
 
+/* nvol_max_abs_f32: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_max_abs_f32_sse2(uint8_t *out, const uint8_t *src, size_t n) {
+    const __m128i mask = _mm_set1_epi32((int)(2147483647u));
+    const uint8_t *p = (src + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    __m128i top = _mm_setzero_si128();
+    __m128i top1 = _mm_setzero_si128();
+    __m128i top2 = _mm_setzero_si128();
+    __m128i top3 = _mm_setzero_si128();
+    __m128i top4 = _mm_setzero_si128();
+    __m128i top5 = _mm_setzero_si128();
+    __m128i top6 = _mm_setzero_si128();
+    __m128i top7 = _mm_setzero_si128();
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const __m128i x = _mm_and_si128(_mm_set1_epi32((int)(nvol_load32u(p))), mask);
+            top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x), _mm_castsi128_ps(top)));
+            p = (p + ((size_t)4u));
+        }
+        const __m128i x1 = top;
+        nvol_store32(out, ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(x1)) & UINT64_C(4294967295)))));
+        return ((size_t)0u);
+    }
+    size_t left = n;
+    while (left >= ((size_t)32u)) {
+        const __m128i x2 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)0u)))), mask);
+        top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x2), _mm_castsi128_ps(top)));
+        const __m128i x3 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u)))), mask);
+        top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x3), _mm_castsi128_ps(top1)));
+        const __m128i x4 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)32u)))), mask);
+        top2 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x4), _mm_castsi128_ps(top2)));
+        const __m128i x5 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)48u)))), mask);
+        top3 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x5), _mm_castsi128_ps(top3)));
+        const __m128i x6 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)64u)))), mask);
+        top4 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x6), _mm_castsi128_ps(top4)));
+        const __m128i x7 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)80u)))), mask);
+        top5 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x7), _mm_castsi128_ps(top5)));
+        const __m128i x8 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)96u)))), mask);
+        top6 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x8), _mm_castsi128_ps(top6)));
+        const __m128i x9 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)112u)))), mask);
+        top7 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x9), _mm_castsi128_ps(top7)));
+        p = (p + ((size_t)128u));
+        left = (left - ((size_t)32u));
+    }
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top), _mm_castsi128_ps(top4)));
+    top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top1), _mm_castsi128_ps(top5)));
+    top2 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top2), _mm_castsi128_ps(top6)));
+    top3 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top3), _mm_castsi128_ps(top7)));
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top), _mm_castsi128_ps(top2)));
+    top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top1), _mm_castsi128_ps(top3)));
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top), _mm_castsi128_ps(top1)));
+    while (left >= ((size_t)4u)) {
+        const __m128i x10 = _mm_and_si128(_mm_loadu_si128((const __m128i *)(p)), mask);
+        top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x10), _mm_castsi128_ps(top)));
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)4u));
+    }
+    const __m128i x11 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((end - ((size_t)16u)))), mask);
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x11), _mm_castsi128_ps(top)));
+    const __m128i x12 = _mm_shuffle_epi32(top, 0x4e);
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x12), _mm_castsi128_ps(top)));
+    const __m128i x13 = _mm_shuffle_epi32(top, 0xb1);
+    top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x13), _mm_castsi128_ps(top)));
+    const __m128i x14 = top;
+    nvol_store32(out, ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(x14)) & UINT64_C(4294967295)))));
+    return ((size_t)0u);
+}
+
+/* nvol_max_abs_f32: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_max_abs_f32_avx2(uint8_t *out, const uint8_t *src, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        return nvol_max_abs_f32_sse2(out, src, n);
+    }
+    const __m256i mask = _mm256_set1_epi32((int)(2147483647u));
+    const uint8_t *p = (src + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    __m256i top = _mm256_setzero_si256();
+    __m256i top1 = _mm256_setzero_si256();
+    __m256i top2 = _mm256_setzero_si256();
+    __m256i top3 = _mm256_setzero_si256();
+    __m256i top4 = _mm256_setzero_si256();
+    __m256i top5 = _mm256_setzero_si256();
+    __m256i top6 = _mm256_setzero_si256();
+    __m256i top7 = _mm256_setzero_si256();
+    size_t left = n;
+    while (left >= ((size_t)64u)) {
+        const __m256i x = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)0u)))));
+        top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x), _mm256_castsi256_ps(top)));
+        const __m256i x1 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)32u)))));
+        top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x1), _mm256_castsi256_ps(top1)));
+        const __m256i x2 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)64u)))));
+        top2 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x2), _mm256_castsi256_ps(top2)));
+        const __m256i x3 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)96u)))));
+        top3 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x3), _mm256_castsi256_ps(top3)));
+        const __m256i x4 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)128u)))));
+        top4 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x4), _mm256_castsi256_ps(top4)));
+        const __m256i x5 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)160u)))));
+        top5 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x5), _mm256_castsi256_ps(top5)));
+        const __m256i x6 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)192u)))));
+        top6 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x6), _mm256_castsi256_ps(top6)));
+        const __m256i x7 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)224u)))));
+        top7 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x7), _mm256_castsi256_ps(top7)));
+        p = (p + ((size_t)256u));
+        left = (left - ((size_t)64u));
+    }
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top), _mm256_castsi256_ps(top4)));
+    top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top1), _mm256_castsi256_ps(top5)));
+    top2 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top2), _mm256_castsi256_ps(top6)));
+    top3 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top3), _mm256_castsi256_ps(top7)));
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top), _mm256_castsi256_ps(top2)));
+    top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top1), _mm256_castsi256_ps(top3)));
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top), _mm256_castsi256_ps(top1)));
+    while (left >= ((size_t)8u)) {
+        const __m256i x8 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(p)));
+        top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x8), _mm256_castsi256_ps(top)));
+        p = (p + ((size_t)32u));
+        left = (left - ((size_t)8u));
+    }
+    const __m256i x9 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((end - ((size_t)32u)))));
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x9), _mm256_castsi256_ps(top)));
+    const __m256i x10 = _mm256_permute4x64_epi64(top, 0x4E);
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x10), _mm256_castsi256_ps(top)));
+    const __m256i x11 = _mm256_shuffle_epi32(top, 0x4e);
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x11), _mm256_castsi256_ps(top)));
+    const __m256i x12 = _mm256_shuffle_epi32(top, 0xb1);
+    top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x12), _mm256_castsi256_ps(top)));
+    const __m256i x13 = top;
+    nvol_store32(out, ((uint32_t)((((uint64_t)_mm256_extract_epi64(x13, 0)) & UINT64_C(4294967295)))));
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_max_abs_f32_fn_t)(uint8_t * out, const uint8_t *src, size_t n);
+static size_t nvol_max_abs_f32_resolve(uint8_t * out, const uint8_t *src, size_t n);
+static nvol_max_abs_f32_fn_t nvol_max_abs_f32_ptr = nvol_max_abs_f32_resolve;
+static size_t nvol_max_abs_f32_resolve(uint8_t * out, const uint8_t *src, size_t n) {
+    nvol_max_abs_f32_fn_t f = nvol_max_abs_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_max_abs_f32_avx2;
+    nvol_max_abs_f32_ptr = f;
+    return f(out, src, n);
+}
+/* out[0] = the greatest |src[i]|, NaN passed over; +0 if there is none. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32(uint8_t *out, const uint8_t *src, size_t n) { return nvol_max_abs_f32_ptr(out, src, n); }
+
+/* nvol_f32_to_q15: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_f32_to_q15_sse2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const __m128i by = _mm_set1_epi32((int)(scale));
+    const __m128i sign = _mm_set1_epi32((int)(2147483648u));
+    const __m128i under = _mm_set1_epi32((int)(1056964607u));
+    const __m128i most = _mm_set1_epi32((int)(1191181824u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        while (p < end) {
+            const __m128i v = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_set1_epi32((int)(nvol_load32u(p)))), _mm_castsi128_ps(by)));
+            const __m128i x = _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v, sign), under)), _mm_castsi128_ps(v)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v), _mm_castsi128_ps(v))));
+            const uint64_t w = ((uint64_t)_mm_cvtsi128_si64(_mm_packs_epi32(x, x)));
+            nvol_store8(q, (uint8_t)(((uint8_t)((w & UINT64_C(255))))));
+            nvol_store8((q + ((size_t)1u)), (uint8_t)(((uint8_t)(((w >> UINT64_C(8)) & UINT64_C(255))))));
+            p = (p + ((size_t)4u));
+            q = (q + ((size_t)2u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)32u));
+    while (p < last) {
+        const __m128i v1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((p + ((size_t)0u))))), _mm_castsi128_ps(by)));
+        const __m128i v2 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm_castsi128_ps(by)));
+        const __m128i x1 = _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v1, sign), under)), _mm_castsi128_ps(v1)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v1), _mm_castsi128_ps(v1))));
+        _mm_storeu_si128((__m128i *)(q), _mm_packs_epi32(x1, _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v2, sign), under)), _mm_castsi128_ps(v2)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v2), _mm_castsi128_ps(v2))))));
+        p = (p + ((size_t)32u));
+        q = (q + ((size_t)16u));
+    }
+    uint8_t *const out_last = (out + ((n << ((size_t)1u)) - ((size_t)16u)));
+    const __m128i v3 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((last + ((size_t)0u))))), _mm_castsi128_ps(by)));
+    const __m128i v4 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((last + ((size_t)16u))))), _mm_castsi128_ps(by)));
+    const __m128i x2 = _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v3, sign), under)), _mm_castsi128_ps(v3)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v3), _mm_castsi128_ps(v3))));
+    _mm_storeu_si128((__m128i *)(out_last), _mm_packs_epi32(x2, _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v4, sign), under)), _mm_castsi128_ps(v4)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v4), _mm_castsi128_ps(v4))))));
+    return ((size_t)0u);
+}
+
+/* nvol_f32_to_q15: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_f32_to_q15_avx2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)16u)))) {
+        return nvol_f32_to_q15_sse2(out, src, scale, n);
+    }
+    const __m256i by = _mm256_set1_epi32((int)(scale));
+    const __m256i sign = _mm256_set1_epi32((int)(2147483648u));
+    const __m256i under = _mm256_set1_epi32((int)(1056964607u));
+    const __m256i most = _mm256_set1_epi32((int)(1191181824u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    const uint8_t *const last = (end - ((size_t)64u));
+    while (p < last) {
+        const __m256i v = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((p + ((size_t)0u)))))));
+        const __m256i v1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((p + ((size_t)32u)))))));
+        const __m256i x = _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v, sign), under)), _mm256_castsi256_ps(v)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v), _mm256_castsi256_ps(v), _CMP_EQ_OQ)));
+        _mm256_storeu_si256((__m256i *)(q), _mm256_permute4x64_epi64(_mm256_packs_epi32(x, _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v1, sign), under)), _mm256_castsi256_ps(v1)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v1), _mm256_castsi256_ps(v1), _CMP_EQ_OQ)))), 0xd8));
+        p = (p + ((size_t)64u));
+        q = (q + ((size_t)32u));
+    }
+    uint8_t *const out_last = (out + ((n << ((size_t)1u)) - ((size_t)32u)));
+    const __m256i v2 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((last + ((size_t)0u)))))));
+    const __m256i v3 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((last + ((size_t)32u)))))));
+    const __m256i x1 = _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v2, sign), under)), _mm256_castsi256_ps(v2)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v2), _mm256_castsi256_ps(v2), _CMP_EQ_OQ)));
+    _mm256_storeu_si256((__m256i *)(out_last), _mm256_permute4x64_epi64(_mm256_packs_epi32(x1, _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v3, sign), under)), _mm256_castsi256_ps(v3)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v3), _mm256_castsi256_ps(v3), _CMP_EQ_OQ)))), 0xd8));
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_f32_to_q15_fn_t)(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static size_t nvol_f32_to_q15_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static nvol_f32_to_q15_fn_t nvol_f32_to_q15_ptr = nvol_f32_to_q15_resolve;
+static size_t nvol_f32_to_q15_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n) {
+    nvol_f32_to_q15_fn_t f = nvol_f32_to_q15_sse2;
+    if (nvol_cpu_avx2()) f = nvol_f32_to_q15_avx2;
+    nvol_f32_to_q15_ptr = f;
+    return f(out, src, scale, n);
+}
+/* out[i] = src[i] scale (its f32 bits), rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) { return nvol_f32_to_q15_ptr(out, src, scale, n); }
+
+/* nvol_q15_to_f32: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_q15_to_f32_sse2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const __m128i by = _mm_set1_epi32((int)(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)1u)));
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const __m128i x = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_set1_epi32((int)(((uint32_t)((nvol_load16u(p) ^ 32768u) - 32768u))))))), _mm_castsi128_ps(by)));
+            nvol_store32(q, ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(x)) & UINT64_C(4294967295)))));
+            p = (p + ((size_t)2u));
+            q = (q + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)8u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)16u)));
+    size_t left = n;
+    while (left > ((size_t)8u)) {
+        _mm_storeu_si128((__m128i *)(q), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)(p))), 16)))), _mm_castsi128_ps(by))));
+        _mm_storeu_si128((__m128i *)((q + ((size_t)16u))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)((p + ((size_t)8u))))), 16)))), _mm_castsi128_ps(by))));
+        p = (p + ((size_t)16u));
+        q = (q + ((size_t)32u));
+        left = (left - ((size_t)8u));
+    }
+    if (left > ((size_t)4u)) {
+        _mm_storeu_si128((__m128i *)(q), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)(p))), 16)))), _mm_castsi128_ps(by))));
+    }
+    _mm_storeu_si128((__m128i *)(out_last), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)(last))), 16)))), _mm_castsi128_ps(by))));
+    return ((size_t)0u);
+}
+
+/* nvol_q15_to_f32: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_q15_to_f32_avx2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        return nvol_q15_to_f32_sse2(out, src, scale, n);
+    }
+    const __m256i by = _mm256_set1_epi32((int)(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)1u)));
+    const uint8_t *const last = (end - ((size_t)16u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)32u)));
+    size_t left = n;
+    while (left > ((size_t)16u)) {
+        _mm256_storeu_si256((__m256i *)(q), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)(p)))))))));
+        _mm256_storeu_si256((__m256i *)((q + ((size_t)32u))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u)))))))))));
+        p = (p + ((size_t)32u));
+        q = (q + ((size_t)64u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)8u)) {
+        _mm256_storeu_si256((__m256i *)(q), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)(p)))))))));
+    }
+    _mm256_storeu_si256((__m256i *)(out_last), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)(last)))))))));
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_q15_to_f32_fn_t)(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static size_t nvol_q15_to_f32_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static nvol_q15_to_f32_fn_t nvol_q15_to_f32_ptr = nvol_q15_to_f32_resolve;
+static size_t nvol_q15_to_f32_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n) {
+    nvol_q15_to_f32_fn_t f = nvol_q15_to_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_q15_to_f32_avx2;
+    nvol_q15_to_f32_ptr = f;
+    return f(out, src, scale, n);
+}
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i16. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) { return nvol_q15_to_f32_ptr(out, src, scale, n); }
+
+/* nvol_i32_to_f32: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_i32_to_f32_sse2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const __m128i by = _mm_set1_epi32((int)(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const __m128i x = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_set1_epi32((int)(nvol_load32u(p)))))), _mm_castsi128_ps(by)));
+            nvol_store32(q, ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(x)) & UINT64_C(4294967295)))));
+            p = (p + ((size_t)4u));
+            q = (q + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)16u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)16u)));
+    size_t left = n;
+    while (left > ((size_t)8u)) {
+        _mm_storeu_si128((__m128i *)(q), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_loadu_si128((const __m128i *)(p))))), _mm_castsi128_ps(by))));
+        _mm_storeu_si128((__m128i *)((q + ((size_t)16u))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))))), _mm_castsi128_ps(by))));
+        p = (p + ((size_t)32u));
+        q = (q + ((size_t)32u));
+        left = (left - ((size_t)8u));
+    }
+    if (left > ((size_t)4u)) {
+        _mm_storeu_si128((__m128i *)(q), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_loadu_si128((const __m128i *)(p))))), _mm_castsi128_ps(by))));
+    }
+    _mm_storeu_si128((__m128i *)(out_last), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_loadu_si128((const __m128i *)(last))))), _mm_castsi128_ps(by))));
+    return ((size_t)0u);
+}
+
+/* nvol_i32_to_f32: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_i32_to_f32_avx2(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        return nvol_i32_to_f32_sse2(out, src, scale, n);
+    }
+    const __m256i by = _mm256_set1_epi32((int)(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    const uint8_t *const last = (end - ((size_t)32u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)32u)));
+    size_t left = n;
+    while (left > ((size_t)16u)) {
+        _mm256_storeu_si256((__m256i *)(q), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_loadu_si256((const __m256i *)(p))))))));
+        _mm256_storeu_si256((__m256i *)((q + ((size_t)32u))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_loadu_si256((const __m256i *)((p + ((size_t)32u))))))))));
+        p = (p + ((size_t)64u));
+        q = (q + ((size_t)64u));
+        left = (left - ((size_t)16u));
+    }
+    if (left > ((size_t)8u)) {
+        _mm256_storeu_si256((__m256i *)(q), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_loadu_si256((const __m256i *)(p))))))));
+    }
+    _mm256_storeu_si256((__m256i *)(out_last), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(by), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_loadu_si256((const __m256i *)(last))))))));
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_i32_to_f32_fn_t)(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static size_t nvol_i32_to_f32_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n);
+static nvol_i32_to_f32_fn_t nvol_i32_to_f32_ptr = nvol_i32_to_f32_resolve;
+static size_t nvol_i32_to_f32_resolve(uint8_t * out, const uint8_t *src, uint32_t scale, size_t n) {
+    nvol_i32_to_f32_fn_t f = nvol_i32_to_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_i32_to_f32_avx2;
+    nvol_i32_to_f32_ptr = f;
+    return f(out, src, scale, n);
+}
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i32; each of the two rounded to nearest even. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_i32_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) { return nvol_i32_to_f32_ptr(out, src, scale, n); }
+
+/* nvol_max_abs_f32_batch: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_max_abs_f32_batch_sse2(uint8_t *out, const uint8_t *src, size_t rows, size_t count) {
+    const __m128i mask = _mm_set1_epi32((int)(2147483647u));
+    const size_t row = (count << ((size_t)2u));
+    const size_t several = ((size_t)(count * ((size_t)8u)));
+    size_t c = ((size_t)0u);
+    while (c < row) {
+        __m128i top = _mm_setzero_si128();
+        __m128i top1 = _mm_setzero_si128();
+        __m128i top2 = _mm_setzero_si128();
+        __m128i top3 = _mm_setzero_si128();
+        __m128i top4 = _mm_setzero_si128();
+        __m128i top5 = _mm_setzero_si128();
+        __m128i top6 = _mm_setzero_si128();
+        __m128i top7 = _mm_setzero_si128();
+        size_t at = c;
+        size_t left = rows;
+        while (left >= ((size_t)2u)) {
+            const uint8_t *const p = (src + at);
+            const __m128i x = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)0u)))), mask);
+            top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x), _mm_castsi128_ps(top)));
+            const __m128i x1 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u)))), mask);
+            top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x1), _mm_castsi128_ps(top1)));
+            const __m128i x2 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)32u)))), mask);
+            top2 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x2), _mm_castsi128_ps(top2)));
+            const __m128i x3 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p + ((size_t)48u)))), mask);
+            top3 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x3), _mm_castsi128_ps(top3)));
+            const __m128i x4 = _mm_and_si128(_mm_loadu_si128((const __m128i *)(((p + row) + ((size_t)0u)))), mask);
+            top4 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x4), _mm_castsi128_ps(top4)));
+            const __m128i x5 = _mm_and_si128(_mm_loadu_si128((const __m128i *)(((p + row) + ((size_t)16u)))), mask);
+            top5 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x5), _mm_castsi128_ps(top5)));
+            const __m128i x6 = _mm_and_si128(_mm_loadu_si128((const __m128i *)(((p + row) + ((size_t)32u)))), mask);
+            top6 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x6), _mm_castsi128_ps(top6)));
+            const __m128i x7 = _mm_and_si128(_mm_loadu_si128((const __m128i *)(((p + row) + ((size_t)48u)))), mask);
+            top7 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x7), _mm_castsi128_ps(top7)));
+            at = (at + several);
+            left = (left - ((size_t)2u));
+        }
+        top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top4), _mm_castsi128_ps(top)));
+        top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top5), _mm_castsi128_ps(top1)));
+        top2 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top6), _mm_castsi128_ps(top2)));
+        top3 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(top7), _mm_castsi128_ps(top3)));
+        while (left > ((size_t)0u)) {
+            const uint8_t *const p1 = (src + at);
+            const __m128i x8 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p1 + ((size_t)0u)))), mask);
+            top = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x8), _mm_castsi128_ps(top)));
+            const __m128i x9 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p1 + ((size_t)16u)))), mask);
+            top1 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x9), _mm_castsi128_ps(top1)));
+            const __m128i x10 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p1 + ((size_t)32u)))), mask);
+            top2 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x10), _mm_castsi128_ps(top2)));
+            const __m128i x11 = _mm_and_si128(_mm_loadu_si128((const __m128i *)((p1 + ((size_t)48u)))), mask);
+            top3 = _mm_castps_si128(_mm_max_ps(_mm_castsi128_ps(x11), _mm_castsi128_ps(top3)));
+            at = (at + row);
+            left = (left - ((size_t)1u));
+        }
+        uint8_t *const q = (out + c);
+        _mm_storeu_si128((__m128i *)((q + ((size_t)0u))), top);
+        _mm_storeu_si128((__m128i *)((q + ((size_t)16u))), top1);
+        _mm_storeu_si128((__m128i *)((q + ((size_t)32u))), top2);
+        _mm_storeu_si128((__m128i *)((q + ((size_t)48u))), top3);
+        c = (c + ((size_t)64u));
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_max_abs_f32_batch: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_max_abs_f32_batch_avx2(uint8_t *out, const uint8_t *src, size_t rows, size_t count) {
+    const __m256i mask = _mm256_set1_epi32((int)(2147483647u));
+    const size_t row = (count << ((size_t)2u));
+    const size_t row2 = (count << ((size_t)3u));
+    const size_t row3 = (row + (count << ((size_t)3u)));
+    const size_t several = ((size_t)(count * ((size_t)16u)));
+    size_t c = ((size_t)0u);
+    while (c < row) {
+        __m256i top = _mm256_setzero_si256();
+        __m256i top1 = _mm256_setzero_si256();
+        __m256i top2 = _mm256_setzero_si256();
+        __m256i top3 = _mm256_setzero_si256();
+        __m256i top4 = _mm256_setzero_si256();
+        __m256i top5 = _mm256_setzero_si256();
+        __m256i top6 = _mm256_setzero_si256();
+        __m256i top7 = _mm256_setzero_si256();
+        size_t at = c;
+        size_t left = rows;
+        while (left >= ((size_t)4u)) {
+            const uint8_t *const p = (src + at);
+            const __m256i x = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)0u)))));
+            top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x), _mm256_castsi256_ps(top)));
+            const __m256i x1 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p + ((size_t)32u)))));
+            top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x1), _mm256_castsi256_ps(top1)));
+            const __m256i x2 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row) + ((size_t)0u)))));
+            top2 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x2), _mm256_castsi256_ps(top2)));
+            const __m256i x3 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row) + ((size_t)32u)))));
+            top3 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x3), _mm256_castsi256_ps(top3)));
+            const __m256i x4 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row2) + ((size_t)0u)))));
+            top4 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x4), _mm256_castsi256_ps(top4)));
+            const __m256i x5 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row2) + ((size_t)32u)))));
+            top5 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x5), _mm256_castsi256_ps(top5)));
+            const __m256i x6 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row3) + ((size_t)0u)))));
+            top6 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x6), _mm256_castsi256_ps(top6)));
+            const __m256i x7 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)(((p + row3) + ((size_t)32u)))));
+            top7 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x7), _mm256_castsi256_ps(top7)));
+            at = (at + several);
+            left = (left - ((size_t)4u));
+        }
+        top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top2), _mm256_castsi256_ps(top)));
+        top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top3), _mm256_castsi256_ps(top1)));
+        top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top4), _mm256_castsi256_ps(top)));
+        top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top5), _mm256_castsi256_ps(top1)));
+        top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top6), _mm256_castsi256_ps(top)));
+        top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(top7), _mm256_castsi256_ps(top1)));
+        while (left > ((size_t)0u)) {
+            const uint8_t *const p1 = (src + at);
+            const __m256i x8 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p1 + ((size_t)0u)))));
+            top = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x8), _mm256_castsi256_ps(top)));
+            const __m256i x9 = _mm256_and_si256(mask, _mm256_loadu_si256((const __m256i *)((p1 + ((size_t)32u)))));
+            top1 = _mm256_castps_si256(_mm256_max_ps(_mm256_castsi256_ps(x9), _mm256_castsi256_ps(top1)));
+            at = (at + row);
+            left = (left - ((size_t)1u));
+        }
+        uint8_t *const q = (out + c);
+        _mm256_storeu_si256((__m256i *)((q + ((size_t)0u))), top);
+        _mm256_storeu_si256((__m256i *)((q + ((size_t)32u))), top1);
+        c = (c + ((size_t)64u));
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_max_abs_f32_batch_fn_t)(uint8_t * out, const uint8_t *src, size_t rows, size_t count);
+static size_t nvol_max_abs_f32_batch_resolve(uint8_t * out, const uint8_t *src, size_t rows, size_t count);
+static nvol_max_abs_f32_batch_fn_t nvol_max_abs_f32_batch_ptr = nvol_max_abs_f32_batch_resolve;
+static size_t nvol_max_abs_f32_batch_resolve(uint8_t * out, const uint8_t *src, size_t rows, size_t count) {
+    nvol_max_abs_f32_batch_fn_t f = nvol_max_abs_f32_batch_sse2;
+    if (nvol_cpu_avx2()) f = nvol_max_abs_f32_batch_avx2;
+    nvol_max_abs_f32_batch_ptr = f;
+    return f(out, src, rows, count);
+}
+/* out[t] = the greatest |src[e count + t]| of column t, NaN passed over; +0 if there is none. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32_batch(uint8_t *out, const uint8_t *src, size_t rows, size_t count) { return nvol_max_abs_f32_batch_ptr(out, src, rows, count); }
+
+/* nvol_f32_to_q15_batch: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_f32_to_q15_batch_sse2(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const __m128i sign = _mm_set1_epi32((int)(2147483648u));
+    const __m128i under = _mm_set1_epi32((int)(1056964607u));
+    const __m128i most = _mm_set1_epi32((int)(1191181824u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)2u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            const __m128i v = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((p + ((size_t)0u))))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((at + ((size_t)0u)))))));
+            const __m128i v1 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((at + ((size_t)16u)))))));
+            const __m128i x = _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v, sign), under)), _mm_castsi128_ps(v)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v), _mm_castsi128_ps(v))));
+            _mm_storeu_si128((__m128i *)(q), _mm_packs_epi32(x, _mm_and_si128(_mm_cvttps_epi32(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(v1, sign), under)), _mm_castsi128_ps(v1)))), _mm_castsi128_ps(most))))), _mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(v1), _mm_castsi128_ps(v1))))));
+            p = (p + ((size_t)32u));
+            q = (q + ((size_t)16u));
+            c = (c + ((size_t)32u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_f32_to_q15_batch: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_f32_to_q15_batch_avx2(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const __m256i sign = _mm256_set1_epi32((int)(2147483648u));
+    const __m256i under = _mm256_set1_epi32((int)(1056964607u));
+    const __m256i most = _mm256_set1_epi32((int)(1191181824u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)2u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            const __m256i v = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((at + ((size_t)0u))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((p + ((size_t)0u)))))));
+            const __m256i v1 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((at + ((size_t)32u))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((p + ((size_t)32u)))))));
+            const __m256i x = _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v, sign), under)), _mm256_castsi256_ps(v)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v), _mm256_castsi256_ps(v), _CMP_EQ_OQ)));
+            _mm256_storeu_si256((__m256i *)(q), _mm256_permute4x64_epi64(_mm256_packs_epi32(x, _mm256_and_si256(_mm256_cvttps_epi32(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(v1, sign), under)), _mm256_castsi256_ps(v1)))), _mm256_castsi256_ps(most))))), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(v1), _mm256_castsi256_ps(v1), _CMP_EQ_OQ)))), 0xd8));
+            p = (p + ((size_t)64u));
+            q = (q + ((size_t)32u));
+            c = (c + ((size_t)64u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_f32_to_q15_batch_fn_t)(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+static size_t nvol_f32_to_q15_batch_resolve(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+static nvol_f32_to_q15_batch_fn_t nvol_f32_to_q15_batch_ptr = nvol_f32_to_q15_batch_resolve;
+static size_t nvol_f32_to_q15_batch_resolve(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    nvol_f32_to_q15_batch_fn_t f = nvol_f32_to_q15_batch_sse2;
+    if (nvol_cpu_avx2()) f = nvol_f32_to_q15_batch_avx2;
+    nvol_f32_to_q15_batch_ptr = f;
+    return f(out, src, scales, rows, count);
+}
+/* out[e count + t] = src[e count + t] scales[t], rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) { return nvol_f32_to_q15_batch_ptr(out, src, scales, rows, count); }
+
+/* nvol_q15_to_f32_batch: the sse2 lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_q15_to_f32_batch_sse2(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)1u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            _mm_storeu_si128((__m128i *)((q + ((size_t)0u))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((at + ((size_t)0u))))), _mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)((p + ((size_t)0u))))), 16)))))));
+            _mm_storeu_si128((__m128i *)((q + ((size_t)16u))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((at + ((size_t)16u))))), _mm_castsi128_ps(_mm_castps_si128(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(_mm_setzero_si128(), _mm_loadl_epi64((const __m128i *)((p + ((size_t)8u))))), 16)))))));
+            p = (p + ((size_t)16u));
+            q = (q + ((size_t)32u));
+            c = (c + ((size_t)32u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_q15_to_f32_batch: the avx2 lanes (8 values per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE static size_t nvol_q15_to_f32_batch_avx2(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)1u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            _mm256_storeu_si256((__m256i *)((q + ((size_t)0u))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)((p + ((size_t)0u)))))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((at + ((size_t)0u))))))));
+            _mm256_storeu_si256((__m256i *)((q + ((size_t)32u))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u)))))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((at + ((size_t)32u))))))));
+            p = (p + ((size_t)32u));
+            q = (q + ((size_t)64u));
+            c = (c + ((size_t)64u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_q15_to_f32_batch_fn_t)(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+static size_t nvol_q15_to_f32_batch_resolve(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+static nvol_q15_to_f32_batch_fn_t nvol_q15_to_f32_batch_ptr = nvol_q15_to_f32_batch_resolve;
+static size_t nvol_q15_to_f32_batch_resolve(uint8_t * out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    nvol_q15_to_f32_batch_fn_t f = nvol_q15_to_f32_batch_sse2;
+    if (nvol_cpu_avx2()) f = nvol_q15_to_f32_batch_avx2;
+    nvol_q15_to_f32_batch_ptr = f;
+    return f(out, src, scales, rows, count);
+}
+/* out[e count + t] = f32(src[e count + t]) scales[t], src of i16. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) { return nvol_q15_to_f32_batch_ptr(out, src, scales, rows, count); }
+
 /* stage 1, scalar masks */
 NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out) {
     uint64_t nie = nvol_load64(state);
@@ -64084,6 +64700,13 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
     nvol_minmod_slopes_f32_ptr = nvol_minmod_slopes_f32_resolve;
     nvol_shallow_velocity_f32_ptr = nvol_shallow_velocity_f32_resolve;
+    nvol_max_abs_f32_ptr = nvol_max_abs_f32_resolve;
+    nvol_f32_to_q15_ptr = nvol_f32_to_q15_resolve;
+    nvol_q15_to_f32_ptr = nvol_q15_to_f32_resolve;
+    nvol_i32_to_f32_ptr = nvol_i32_to_f32_resolve;
+    nvol_max_abs_f32_batch_ptr = nvol_max_abs_f32_batch_resolve;
+    nvol_f32_to_q15_batch_ptr = nvol_f32_to_q15_batch_resolve;
+    nvol_q15_to_f32_batch_ptr = nvol_q15_to_f32_batch_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -106269,6 +106892,319 @@ NVOL_NOINLINE static size_t nvol_shallow_velocity_f32_neon(uint8_t *out, const u
 /* The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
 NVOL_API size_t nvol_shallow_velocity_f32(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
     return nvol_shallow_velocity_f32_neon(out, h, q, eps, n);
+}
+
+/* nvol_max_abs_f32: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_max_abs_f32_neon(uint8_t *out, const uint8_t *src, size_t n) {
+    const uint8x16_t mask = vreinterpretq_u8_u32(vdupq_n_u32(2147483647u));
+    const uint8_t *p = (src + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    uint8x16_t top = vdupq_n_u8(0);
+    uint8x16_t top1 = vdupq_n_u8(0);
+    uint8x16_t top2 = vdupq_n_u8(0);
+    uint8x16_t top3 = vdupq_n_u8(0);
+    uint8x16_t top4 = vdupq_n_u8(0);
+    uint8x16_t top5 = vdupq_n_u8(0);
+    uint8x16_t top6 = vdupq_n_u8(0);
+    uint8x16_t top7 = vdupq_n_u8(0);
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const uint8x16_t x = vandq_u8(vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(p))), mask);
+            top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x), vreinterpretq_f32_u8(top))), x, top);
+            p = (p + ((size_t)4u));
+        }
+        const uint8x16_t x1 = top;
+        nvol_store32(out, ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(x1), 0) & UINT64_C(4294967295)))));
+        return ((size_t)0u);
+    }
+    size_t left = n;
+    while (left >= ((size_t)32u)) {
+        const uint8x16_t x2 = vandq_u8(vld1q_u8((p + ((size_t)0u))), mask);
+        top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x2), vreinterpretq_f32_u8(top))), x2, top);
+        const uint8x16_t x3 = vandq_u8(vld1q_u8((p + ((size_t)16u))), mask);
+        top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x3), vreinterpretq_f32_u8(top1))), x3, top1);
+        const uint8x16_t x4 = vandq_u8(vld1q_u8((p + ((size_t)32u))), mask);
+        top2 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x4), vreinterpretq_f32_u8(top2))), x4, top2);
+        const uint8x16_t x5 = vandq_u8(vld1q_u8((p + ((size_t)48u))), mask);
+        top3 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x5), vreinterpretq_f32_u8(top3))), x5, top3);
+        const uint8x16_t x6 = vandq_u8(vld1q_u8((p + ((size_t)64u))), mask);
+        top4 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x6), vreinterpretq_f32_u8(top4))), x6, top4);
+        const uint8x16_t x7 = vandq_u8(vld1q_u8((p + ((size_t)80u))), mask);
+        top5 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x7), vreinterpretq_f32_u8(top5))), x7, top5);
+        const uint8x16_t x8 = vandq_u8(vld1q_u8((p + ((size_t)96u))), mask);
+        top6 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x8), vreinterpretq_f32_u8(top6))), x8, top6);
+        const uint8x16_t x9 = vandq_u8(vld1q_u8((p + ((size_t)112u))), mask);
+        top7 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x9), vreinterpretq_f32_u8(top7))), x9, top7);
+        p = (p + ((size_t)128u));
+        left = (left - ((size_t)32u));
+    }
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top), vreinterpretq_f32_u8(top4))), top, top4);
+    top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top1), vreinterpretq_f32_u8(top5))), top1, top5);
+    top2 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top2), vreinterpretq_f32_u8(top6))), top2, top6);
+    top3 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top3), vreinterpretq_f32_u8(top7))), top3, top7);
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top), vreinterpretq_f32_u8(top2))), top, top2);
+    top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top1), vreinterpretq_f32_u8(top3))), top1, top3);
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top), vreinterpretq_f32_u8(top1))), top, top1);
+    while (left >= ((size_t)4u)) {
+        const uint8x16_t x10 = vandq_u8(vld1q_u8(p), mask);
+        top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x10), vreinterpretq_f32_u8(top))), x10, top);
+        p = (p + ((size_t)16u));
+        left = (left - ((size_t)4u));
+    }
+    const uint8x16_t x11 = vandq_u8(vld1q_u8((end - ((size_t)16u))), mask);
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x11), vreinterpretq_f32_u8(top))), x11, top);
+    const uint8x16_t x12 = vqtbl1q_u8(top, vld1q_u8(((const uint8_t[16]){8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7})));
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x12), vreinterpretq_f32_u8(top))), x12, top);
+    const uint8x16_t x13 = vqtbl1q_u8(top, vld1q_u8(((const uint8_t[16]){4, 5, 6, 7, 0, 1, 2, 3, 12, 13, 14, 15, 8, 9, 10, 11})));
+    top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x13), vreinterpretq_f32_u8(top))), x13, top);
+    const uint8x16_t x14 = top;
+    nvol_store32(out, ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(x14), 0) & UINT64_C(4294967295)))));
+    return ((size_t)0u);
+}
+
+/* out[0] = the greatest |src[i]|, NaN passed over; +0 if there is none. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32(uint8_t *out, const uint8_t *src, size_t n) {
+    return nvol_max_abs_f32_neon(out, src, n);
+}
+
+/* nvol_f32_to_q15: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_f32_to_q15_neon(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const uint8x16_t by = vreinterpretq_u8_u32(vdupq_n_u32(scale));
+    const uint8x16_t sign = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u));
+    const uint8x16_t under = vreinterpretq_u8_u32(vdupq_n_u32(1056964607u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        while (p < end) {
+            const uint8x16_t v = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(p)))), vreinterpretq_f32_u8(by)));
+            const uint8x16_t x = vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v, sign), under)), vreinterpretq_f32_u8(v))))));
+            const uint64_t w = vgetq_lane_u64(vreinterpretq_u64_u8(vreinterpretq_u8_s16(vqmovn_high_s32(vqmovn_s32(vreinterpretq_s32_u8(x)), vreinterpretq_s32_u8(x)))), 0);
+            nvol_store8(q, (uint8_t)(((uint8_t)((w & UINT64_C(255))))));
+            nvol_store8((q + ((size_t)1u)), (uint8_t)(((uint8_t)(((w >> UINT64_C(8)) & UINT64_C(255))))));
+            p = (p + ((size_t)4u));
+            q = (q + ((size_t)2u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)32u));
+    while (p < last) {
+        const uint8x16_t v1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((p + ((size_t)0u)))), vreinterpretq_f32_u8(by)));
+        const uint8x16_t v2 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((p + ((size_t)16u)))), vreinterpretq_f32_u8(by)));
+        const uint8x16_t x1 = vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v1, sign), under)), vreinterpretq_f32_u8(v1))))));
+        vst1q_u8(q, vreinterpretq_u8_s16(vqmovn_high_s32(vqmovn_s32(vreinterpretq_s32_u8(x1)), vreinterpretq_s32_u8(vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v2, sign), under)), vreinterpretq_f32_u8(v2))))))))));
+        p = (p + ((size_t)32u));
+        q = (q + ((size_t)16u));
+    }
+    uint8_t *const out_last = (out + ((n << ((size_t)1u)) - ((size_t)16u)));
+    const uint8x16_t v3 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((last + ((size_t)0u)))), vreinterpretq_f32_u8(by)));
+    const uint8x16_t v4 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((last + ((size_t)16u)))), vreinterpretq_f32_u8(by)));
+    const uint8x16_t x2 = vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v3, sign), under)), vreinterpretq_f32_u8(v3))))));
+    vst1q_u8(out_last, vreinterpretq_u8_s16(vqmovn_high_s32(vqmovn_s32(vreinterpretq_s32_u8(x2)), vreinterpretq_s32_u8(vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v4, sign), under)), vreinterpretq_f32_u8(v4))))))))));
+    return ((size_t)0u);
+}
+
+/* out[i] = src[i] scale (its f32 bits), rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    return nvol_f32_to_q15_neon(out, src, scale, n);
+}
+
+/* nvol_q15_to_f32: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_q15_to_f32_neon(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const uint8x16_t by = vreinterpretq_u8_u32(vdupq_n_u32(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)1u)));
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const uint8x16_t x = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_u32(vdupq_n_u32(((uint32_t)((nvol_load16u(p) ^ 32768u) - 32768u)))))))), vreinterpretq_f32_u8(by)));
+            nvol_store32(q, ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(x), 0) & UINT64_C(4294967295)))));
+            p = (p + ((size_t)2u));
+            q = (q + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)8u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)16u)));
+    size_t left = n;
+    while (left > ((size_t)8u)) {
+        vst1q_u8(q, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8(p)))))))), vreinterpretq_f32_u8(by))));
+        vst1q_u8((q + ((size_t)16u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8((p + ((size_t)8u)))))))))), vreinterpretq_f32_u8(by))));
+        p = (p + ((size_t)16u));
+        q = (q + ((size_t)32u));
+        left = (left - ((size_t)8u));
+    }
+    if (left > ((size_t)4u)) {
+        vst1q_u8(q, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8(p)))))))), vreinterpretq_f32_u8(by))));
+    }
+    vst1q_u8(out_last, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8(last)))))))), vreinterpretq_f32_u8(by))));
+    return ((size_t)0u);
+}
+
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i16. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    return nvol_q15_to_f32_neon(out, src, scale, n);
+}
+
+/* nvol_i32_to_f32: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_i32_to_f32_neon(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    const uint8x16_t by = vreinterpretq_u8_u32(vdupq_n_u32(scale));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (n << ((size_t)2u)));
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (p < end) {
+            const uint8x16_t x = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u(p))))))), vreinterpretq_f32_u8(by)));
+            nvol_store32(q, ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(x), 0) & UINT64_C(4294967295)))));
+            p = (p + ((size_t)4u));
+            q = (q + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const uint8_t *const last = (end - ((size_t)16u));
+    uint8_t *const out_last = (out + ((n << ((size_t)2u)) - ((size_t)16u)));
+    size_t left = n;
+    while (left > ((size_t)8u)) {
+        vst1q_u8(q, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vld1q_u8(p))))), vreinterpretq_f32_u8(by))));
+        vst1q_u8((q + ((size_t)16u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vld1q_u8((p + ((size_t)16u))))))), vreinterpretq_f32_u8(by))));
+        p = (p + ((size_t)32u));
+        q = (q + ((size_t)32u));
+        left = (left - ((size_t)8u));
+    }
+    if (left > ((size_t)4u)) {
+        vst1q_u8(q, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vld1q_u8(p))))), vreinterpretq_f32_u8(by))));
+    }
+    vst1q_u8(out_last, vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vld1q_u8(last))))), vreinterpretq_f32_u8(by))));
+    return ((size_t)0u);
+}
+
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i32; each of the two rounded to nearest even. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_i32_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n) {
+    return nvol_i32_to_f32_neon(out, src, scale, n);
+}
+
+/* nvol_max_abs_f32_batch: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_max_abs_f32_batch_neon(uint8_t *out, const uint8_t *src, size_t rows, size_t count) {
+    const uint8x16_t mask = vreinterpretq_u8_u32(vdupq_n_u32(2147483647u));
+    const size_t row = (count << ((size_t)2u));
+    const size_t several = ((size_t)(count * ((size_t)8u)));
+    size_t c = ((size_t)0u);
+    while (c < row) {
+        uint8x16_t top = vdupq_n_u8(0);
+        uint8x16_t top1 = vdupq_n_u8(0);
+        uint8x16_t top2 = vdupq_n_u8(0);
+        uint8x16_t top3 = vdupq_n_u8(0);
+        uint8x16_t top4 = vdupq_n_u8(0);
+        uint8x16_t top5 = vdupq_n_u8(0);
+        uint8x16_t top6 = vdupq_n_u8(0);
+        uint8x16_t top7 = vdupq_n_u8(0);
+        size_t at = c;
+        size_t left = rows;
+        while (left >= ((size_t)2u)) {
+            const uint8_t *const p = (src + at);
+            const uint8x16_t x = vandq_u8(vld1q_u8((p + ((size_t)0u))), mask);
+            top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x), vreinterpretq_f32_u8(top))), x, top);
+            const uint8x16_t x1 = vandq_u8(vld1q_u8((p + ((size_t)16u))), mask);
+            top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x1), vreinterpretq_f32_u8(top1))), x1, top1);
+            const uint8x16_t x2 = vandq_u8(vld1q_u8((p + ((size_t)32u))), mask);
+            top2 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x2), vreinterpretq_f32_u8(top2))), x2, top2);
+            const uint8x16_t x3 = vandq_u8(vld1q_u8((p + ((size_t)48u))), mask);
+            top3 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x3), vreinterpretq_f32_u8(top3))), x3, top3);
+            const uint8x16_t x4 = vandq_u8(vld1q_u8(((p + row) + ((size_t)0u))), mask);
+            top4 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x4), vreinterpretq_f32_u8(top4))), x4, top4);
+            const uint8x16_t x5 = vandq_u8(vld1q_u8(((p + row) + ((size_t)16u))), mask);
+            top5 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x5), vreinterpretq_f32_u8(top5))), x5, top5);
+            const uint8x16_t x6 = vandq_u8(vld1q_u8(((p + row) + ((size_t)32u))), mask);
+            top6 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x6), vreinterpretq_f32_u8(top6))), x6, top6);
+            const uint8x16_t x7 = vandq_u8(vld1q_u8(((p + row) + ((size_t)48u))), mask);
+            top7 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x7), vreinterpretq_f32_u8(top7))), x7, top7);
+            at = (at + several);
+            left = (left - ((size_t)2u));
+        }
+        top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top4), vreinterpretq_f32_u8(top))), top4, top);
+        top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top5), vreinterpretq_f32_u8(top1))), top5, top1);
+        top2 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top6), vreinterpretq_f32_u8(top2))), top6, top2);
+        top3 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(top7), vreinterpretq_f32_u8(top3))), top7, top3);
+        while (left > ((size_t)0u)) {
+            const uint8_t *const p1 = (src + at);
+            const uint8x16_t x8 = vandq_u8(vld1q_u8((p1 + ((size_t)0u))), mask);
+            top = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x8), vreinterpretq_f32_u8(top))), x8, top);
+            const uint8x16_t x9 = vandq_u8(vld1q_u8((p1 + ((size_t)16u))), mask);
+            top1 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x9), vreinterpretq_f32_u8(top1))), x9, top1);
+            const uint8x16_t x10 = vandq_u8(vld1q_u8((p1 + ((size_t)32u))), mask);
+            top2 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x10), vreinterpretq_f32_u8(top2))), x10, top2);
+            const uint8x16_t x11 = vandq_u8(vld1q_u8((p1 + ((size_t)48u))), mask);
+            top3 = vbslq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(x11), vreinterpretq_f32_u8(top3))), x11, top3);
+            at = (at + row);
+            left = (left - ((size_t)1u));
+        }
+        uint8_t *const q = (out + c);
+        vst1q_u8((q + ((size_t)0u)), top);
+        vst1q_u8((q + ((size_t)16u)), top1);
+        vst1q_u8((q + ((size_t)32u)), top2);
+        vst1q_u8((q + ((size_t)48u)), top3);
+        c = (c + ((size_t)64u));
+    }
+    return ((size_t)0u);
+}
+
+/* out[t] = the greatest |src[e count + t]| of column t, NaN passed over; +0 if there is none. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32_batch(uint8_t *out, const uint8_t *src, size_t rows, size_t count) {
+    return nvol_max_abs_f32_batch_neon(out, src, rows, count);
+}
+
+/* nvol_f32_to_q15_batch: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_f32_to_q15_batch_neon(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const uint8x16_t sign = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u));
+    const uint8x16_t under = vreinterpretq_u8_u32(vdupq_n_u32(1056964607u));
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)2u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            const uint8x16_t v = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((p + ((size_t)0u)))), vreinterpretq_f32_u8(vld1q_u8((at + ((size_t)0u))))));
+            const uint8x16_t v1 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((p + ((size_t)16u)))), vreinterpretq_f32_u8(vld1q_u8((at + ((size_t)16u))))));
+            const uint8x16_t x = vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v, sign), under)), vreinterpretq_f32_u8(v))))));
+            vst1q_u8(q, vreinterpretq_u8_s16(vqmovn_high_s32(vqmovn_s32(vreinterpretq_s32_u8(x)), vreinterpretq_s32_u8(vreinterpretq_u8_s32(vcvtq_s32_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(v1, sign), under)), vreinterpretq_f32_u8(v1))))))))));
+            p = (p + ((size_t)32u));
+            q = (q + ((size_t)16u));
+            c = (c + ((size_t)32u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* out[e count + t] = src[e count + t] scales[t], rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    return nvol_f32_to_q15_batch_neon(out, src, scales, rows, count);
+}
+
+/* nvol_q15_to_f32_batch: the neon lanes (4 values per vector) */
+NVOL_NOINLINE static size_t nvol_q15_to_f32_batch_neon(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    const uint8_t *p = (src + ((size_t)0u));
+    uint8_t *q = (out + ((size_t)0u));
+    const uint8_t *const end = (src + (((size_t)(rows * count)) << ((size_t)1u)));
+    const size_t row = (count << ((size_t)2u));
+    while (p < end) {
+        size_t c = ((size_t)0u);
+        while (c < row) {
+            const uint8_t *const at = (scales + c);
+            vst1q_u8((q + ((size_t)0u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((at + ((size_t)0u)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8((p + ((size_t)0u)))))))))))));
+            vst1q_u8((q + ((size_t)16u)), vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((at + ((size_t)16u)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vcvtq_f32_s32(vreinterpretq_s32_u8(vreinterpretq_u8_s32(vmovl_s16(vreinterpret_s16_u8(vld1_u8((p + ((size_t)8u)))))))))))));
+            p = (p + ((size_t)16u));
+            q = (q + ((size_t)32u));
+            c = (c + ((size_t)32u));
+        }
+    }
+    return ((size_t)0u);
+}
+
+/* out[e count + t] = f32(src[e count + t]) scales[t], src of i16. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count) {
+    return nvol_q15_to_f32_batch_neon(out, src, scales, rows, count);
 }
 
 /* stage 1, neon masks */

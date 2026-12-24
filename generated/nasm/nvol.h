@@ -238,6 +238,20 @@ NVOL_API size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const
 NVOL_API size_t nvol_minmod_slopes_f32(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n);
 /* The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
 NVOL_API size_t nvol_shallow_velocity_f32(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n);
+/* out[0] = the greatest |src[i]|, NaN passed over; +0 if there is none. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32(uint8_t *out, const uint8_t *src, size_t n);
+/* out[i] = src[i] scale (its f32 bits), rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n);
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i16. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n);
+/* out[i] = f32(src[i]) scale (its f32 bits), src of i32; each of the two rounded to nearest even. Any n; out does not overlap src. Returns 0. */
+NVOL_API size_t nvol_i32_to_f32(uint8_t *out, const uint8_t *src, uint32_t scale, size_t n);
+/* out[t] = the greatest |src[e count + t]| of column t, NaN passed over; +0 if there is none. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_max_abs_f32_batch(uint8_t *out, const uint8_t *src, size_t rows, size_t count);
+/* out[e count + t] = src[e count + t] scales[t], rounded to the nearest i16, halves away from zero; past the ends of i16 the end, and 0 for a NaN, the same on every path. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_f32_to_q15_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+/* out[e count + t] = f32(src[e count + t]) scales[t], src of i16. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0. */
+NVOL_API size_t nvol_q15_to_f32_batch(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
 /* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
 NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 /* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */

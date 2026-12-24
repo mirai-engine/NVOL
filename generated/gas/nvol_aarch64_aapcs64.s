@@ -140294,6 +140294,751 @@ L.nvol_shallow_velocity_f32:
 
     nop
     nop
+.globl nvol_max_abs_f32_neon
+.type nvol_max_abs_f32_neon, %function
+.hidden nvol_max_abs_f32_neon
+nvol_max_abs_f32_neon:
+L.nvol_max_abs_f32_neon:
+.cfi_startproc
+    orr w9, wzr, #2147483647
+    dup v0.4s, w9
+    mov x9, x1
+    lsl x10, x2, #2
+    add x10, x1, x10
+    movi v1.16b, #0
+    movi v2.16b, #0
+    movi v3.16b, #0
+    movi v4.16b, #0
+    movi v5.16b, #0
+    movi v6.16b, #0
+    movi v7.16b, #0
+    movi v16.16b, #0
+    cmp x2, #4
+    b.hs .Lnvol_max_abs_f32_neon.L2
+    cmp x9, x10
+    b.hs .Lnvol_max_abs_f32_neon.L5
+    nop
+.Lnvol_max_abs_f32_neon.L4:
+    ldr w11, [x9]
+    dup v2.4s, w11
+    and v2.16b, v2.16b, v0.16b
+    fcmgt v3.4s, v2.4s, v1.4s
+    bsl v3.16b, v2.16b, v1.16b
+    mov v1.16b, v3.16b
+    add x9, x9, #4
+    cmp x9, x10
+    b.lo .Lnvol_max_abs_f32_neon.L4
+.Lnvol_max_abs_f32_neon.L5:
+    umov x9, v1.d[0]
+    and x9, x9, #4294967295
+    str w9, [x0]
+    movz w0, #0
+    ret
+.Lnvol_max_abs_f32_neon.L2:
+    cmp x2, #32
+    b.lo .Lnvol_max_abs_f32_neon.L7
+    nop
+    nop
+.Lnvol_max_abs_f32_neon.L6:
+    ldr q17, [x9]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v1.4s
+    bsl v18.16b, v17.16b, v1.16b
+    mov v1.16b, v18.16b
+    ldr q17, [x9, #16]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v2.4s
+    bsl v18.16b, v17.16b, v2.16b
+    mov v2.16b, v18.16b
+    ldr q17, [x9, #32]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v3.4s
+    bsl v18.16b, v17.16b, v3.16b
+    mov v3.16b, v18.16b
+    ldr q17, [x9, #48]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v4.4s
+    bsl v18.16b, v17.16b, v4.16b
+    mov v4.16b, v18.16b
+    ldr q17, [x9, #64]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v5.4s
+    bsl v18.16b, v17.16b, v5.16b
+    mov v5.16b, v18.16b
+    ldr q17, [x9, #80]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v6.4s
+    bsl v18.16b, v17.16b, v6.16b
+    mov v6.16b, v18.16b
+    ldr q17, [x9, #96]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v7.4s
+    bsl v18.16b, v17.16b, v7.16b
+    mov v7.16b, v18.16b
+    ldr q17, [x9, #112]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v16.4s
+    bsl v18.16b, v17.16b, v16.16b
+    mov v16.16b, v18.16b
+    add x9, x9, #128
+    sub x2, x2, #32
+    cmp x2, #32
+    b.hs .Lnvol_max_abs_f32_neon.L6
+.Lnvol_max_abs_f32_neon.L7:
+    fcmgt v17.4s, v1.4s, v5.4s
+    bsl v17.16b, v1.16b, v5.16b
+    mov v1.16b, v17.16b
+    fcmgt v5.4s, v2.4s, v6.4s
+    bsl v5.16b, v2.16b, v6.16b
+    mov v2.16b, v5.16b
+    fcmgt v5.4s, v3.4s, v7.4s
+    bsl v5.16b, v3.16b, v7.16b
+    mov v3.16b, v5.16b
+    fcmgt v5.4s, v4.4s, v16.4s
+    bsl v5.16b, v4.16b, v16.16b
+    mov v4.16b, v5.16b
+    fcmgt v5.4s, v1.4s, v3.4s
+    bsl v5.16b, v1.16b, v3.16b
+    mov v1.16b, v5.16b
+    fcmgt v3.4s, v2.4s, v4.4s
+    bsl v3.16b, v2.16b, v4.16b
+    mov v2.16b, v3.16b
+    fcmgt v3.4s, v1.4s, v2.4s
+    bsl v3.16b, v1.16b, v2.16b
+    mov v1.16b, v3.16b
+    cmp x2, #4
+    b.lo .Lnvol_max_abs_f32_neon.L9
+    nop
+.Lnvol_max_abs_f32_neon.L8:
+    ldr q2, [x9]
+    and v2.16b, v2.16b, v0.16b
+    fcmgt v3.4s, v2.4s, v1.4s
+    bsl v3.16b, v2.16b, v1.16b
+    mov v1.16b, v3.16b
+    add x9, x9, #16
+    sub x2, x2, #4
+    cmp x2, #4
+    b.hs .Lnvol_max_abs_f32_neon.L8
+.Lnvol_max_abs_f32_neon.L9:
+    ldur q2, [x10, #-16]
+    and v0.16b, v2.16b, v0.16b
+    fcmgt v2.4s, v0.4s, v1.4s
+    bsl v2.16b, v0.16b, v1.16b
+    mov v1.16b, v2.16b
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d0, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v0.d[1], x9
+    tbl v0.16b, {v1.16b}, v0.16b
+    fcmgt v2.4s, v0.4s, v1.4s
+    bsl v2.16b, v0.16b, v1.16b
+    mov v1.16b, v2.16b
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d0, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v0.d[1], x9
+    tbl v0.16b, {v1.16b}, v0.16b
+    fcmgt v2.4s, v0.4s, v1.4s
+    bsl v2.16b, v0.16b, v1.16b
+    mov v1.16b, v2.16b
+    umov x9, v1.d[0]
+    and x9, x9, #4294967295
+    str w9, [x0]
+    movz w0, #0
+.Lnvol_max_abs_f32_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_max_abs_f32_neon, .-nvol_max_abs_f32_neon
+
+    nop
+.globl nvol_max_abs_f32
+.type nvol_max_abs_f32, %function
+nvol_max_abs_f32:
+L.nvol_max_abs_f32:
+.cfi_startproc
+    b L.nvol_max_abs_f32_neon
+    ret
+.cfi_endproc
+.size nvol_max_abs_f32, .-nvol_max_abs_f32
+
+    nop
+    nop
+.globl nvol_f32_to_q15_neon
+.type nvol_f32_to_q15_neon, %function
+.hidden nvol_f32_to_q15_neon
+nvol_f32_to_q15_neon:
+L.nvol_f32_to_q15_neon:
+.cfi_startproc
+    mov w2, w2
+    dup v0.4s, w2
+    orr w9, wzr, #2147483648
+    dup v1.4s, w9
+    movn w9, #49408, lsl #16
+    dup v2.4s, w9
+    mov x9, x1
+    mov x10, x0
+    lsl x11, x3, #2
+    add x11, x1, x11
+    cmp x3, #8
+    b.hs .Lnvol_f32_to_q15_neon.L2
+    cmp x9, x11
+    b.hs .Lnvol_f32_to_q15_neon.L5
+    nop
+    nop
+.Lnvol_f32_to_q15_neon.L4:
+    ldr w12, [x9]
+    dup v3.4s, w12
+    fmul v3.4s, v3.4s, v0.4s
+    and v4.16b, v3.16b, v1.16b
+    orr v4.16b, v4.16b, v2.16b
+    fadd v3.4s, v4.4s, v3.4s
+    fcvtzs v3.4s, v3.4s
+    sqxtn v4.4h, v3.4s
+    sqxtn2 v4.8h, v3.4s
+    umov x12, v4.d[0]
+    and x13, x12, #255
+    strb w13, [x10]
+    lsr x12, x12, #8
+    and x12, x12, #255
+    strb w12, [x10, #1]
+    add x9, x9, #4
+    add x10, x10, #2
+    cmp x9, x11
+    b.lo .Lnvol_f32_to_q15_neon.L4
+.Lnvol_f32_to_q15_neon.L5:
+    movz w0, #0
+    ret
+.Lnvol_f32_to_q15_neon.L2:
+    sub x11, x11, #32
+    cmp x9, x11
+    b.hs .Lnvol_f32_to_q15_neon.L7
+.Lnvol_f32_to_q15_neon.L6:
+    ldr q3, [x9]
+    fmul v3.4s, v3.4s, v0.4s
+    ldr q4, [x9, #16]
+    fmul v4.4s, v4.4s, v0.4s
+    and v5.16b, v3.16b, v1.16b
+    orr v5.16b, v5.16b, v2.16b
+    fadd v3.4s, v5.4s, v3.4s
+    fcvtzs v3.4s, v3.4s
+    and v5.16b, v4.16b, v1.16b
+    orr v5.16b, v5.16b, v2.16b
+    fadd v4.4s, v5.4s, v4.4s
+    fcvtzs v4.4s, v4.4s
+    sqxtn v3.4h, v3.4s
+    sqxtn2 v3.8h, v4.4s
+    str q3, [x10]
+    add x9, x9, #32
+    add x10, x10, #16
+    cmp x9, x11
+    b.lo .Lnvol_f32_to_q15_neon.L6
+.Lnvol_f32_to_q15_neon.L7:
+    lsl x9, x3, #1
+    sub x9, x9, #16
+    add x9, x0, x9
+    ldr q3, [x11]
+    fmul v3.4s, v3.4s, v0.4s
+    ldr q4, [x11, #16]
+    fmul v0.4s, v4.4s, v0.4s
+    and v4.16b, v3.16b, v1.16b
+    orr v4.16b, v4.16b, v2.16b
+    fadd v3.4s, v4.4s, v3.4s
+    fcvtzs v3.4s, v3.4s
+    and v1.16b, v0.16b, v1.16b
+    orr v1.16b, v1.16b, v2.16b
+    fadd v0.4s, v1.4s, v0.4s
+    fcvtzs v0.4s, v0.4s
+    sqxtn v1.4h, v3.4s
+    sqxtn2 v1.8h, v0.4s
+    str q1, [x9]
+    movz w0, #0
+.Lnvol_f32_to_q15_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_f32_to_q15_neon, .-nvol_f32_to_q15_neon
+
+    nop
+.globl nvol_f32_to_q15
+.type nvol_f32_to_q15, %function
+nvol_f32_to_q15:
+L.nvol_f32_to_q15:
+.cfi_startproc
+    b L.nvol_f32_to_q15_neon
+    ret
+.cfi_endproc
+.size nvol_f32_to_q15, .-nvol_f32_to_q15
+
+    nop
+    nop
+.globl nvol_q15_to_f32_neon
+.type nvol_q15_to_f32_neon, %function
+.hidden nvol_q15_to_f32_neon
+nvol_q15_to_f32_neon:
+L.nvol_q15_to_f32_neon:
+.cfi_startproc
+    mov w2, w2
+    dup v0.4s, w2
+    mov x9, x1
+    mov x10, x0
+    lsl x11, x3, #1
+    add x11, x1, x11
+    cmp x3, #4
+    b.hs .Lnvol_q15_to_f32_neon.L2
+    cmp x9, x11
+    b.hs .Lnvol_q15_to_f32_neon.L5
+    nop
+    nop
+.Lnvol_q15_to_f32_neon.L4:
+    ldrh w12, [x9]
+    eor x12, x12, #32768
+    sub w12, w12, #8, lsl #12
+    dup v1.4s, w12
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    umov x12, v1.d[0]
+    and x12, x12, #4294967295
+    str w12, [x10]
+    add x9, x9, #2
+    add x10, x10, #4
+    cmp x9, x11
+    b.lo .Lnvol_q15_to_f32_neon.L4
+.Lnvol_q15_to_f32_neon.L5:
+    movz w0, #0
+    ret
+.Lnvol_q15_to_f32_neon.L2:
+    sub x11, x11, #8
+    lsl x12, x3, #2
+    sub x12, x12, #16
+    add x12, x0, x12
+    cmp x3, #8
+    b.ls .Lnvol_q15_to_f32_neon.L7
+    nop
+.Lnvol_q15_to_f32_neon.L6:
+    ldr d1, [x9]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10]
+    ldr d1, [x9, #8]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10, #16]
+    add x9, x9, #16
+    add x10, x10, #32
+    sub x3, x3, #8
+    cmp x3, #8
+    b.hi .Lnvol_q15_to_f32_neon.L6
+.Lnvol_q15_to_f32_neon.L7:
+    cmp x3, #4
+    b.ls .Lnvol_q15_to_f32_neon.L8
+    ldr d1, [x9]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10]
+.Lnvol_q15_to_f32_neon.L8:
+    ldr d1, [x11]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v0.4s, v1.4s, v0.4s
+    str q0, [x12]
+    movz w0, #0
+.Lnvol_q15_to_f32_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_q15_to_f32_neon, .-nvol_q15_to_f32_neon
+
+    nop
+.globl nvol_q15_to_f32
+.type nvol_q15_to_f32, %function
+nvol_q15_to_f32:
+L.nvol_q15_to_f32:
+.cfi_startproc
+    b L.nvol_q15_to_f32_neon
+    ret
+.cfi_endproc
+.size nvol_q15_to_f32, .-nvol_q15_to_f32
+
+    nop
+    nop
+.globl nvol_i32_to_f32_neon
+.type nvol_i32_to_f32_neon, %function
+.hidden nvol_i32_to_f32_neon
+nvol_i32_to_f32_neon:
+L.nvol_i32_to_f32_neon:
+.cfi_startproc
+    mov w2, w2
+    dup v0.4s, w2
+    mov x9, x1
+    mov x10, x0
+    lsl x11, x3, #2
+    add x11, x1, x11
+    cmp x3, #4
+    b.hs .Lnvol_i32_to_f32_neon.L2
+    cmp x9, x11
+    b.hs .Lnvol_i32_to_f32_neon.L5
+    nop
+    nop
+.Lnvol_i32_to_f32_neon.L4:
+    ldr w12, [x9]
+    dup v1.4s, w12
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    umov x12, v1.d[0]
+    and x12, x12, #4294967295
+    str w12, [x10]
+    add x9, x9, #4
+    add x10, x10, #4
+    cmp x9, x11
+    b.lo .Lnvol_i32_to_f32_neon.L4
+.Lnvol_i32_to_f32_neon.L5:
+    movz w0, #0
+    ret
+.Lnvol_i32_to_f32_neon.L2:
+    sub x11, x11, #16
+    lsl x12, x3, #2
+    sub x12, x12, #16
+    add x12, x0, x12
+    cmp x3, #8
+    b.ls .Lnvol_i32_to_f32_neon.L7
+    nop
+.Lnvol_i32_to_f32_neon.L6:
+    ldr q1, [x9]
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10]
+    ldr q1, [x9, #16]
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10, #16]
+    add x9, x9, #32
+    add x10, x10, #32
+    sub x3, x3, #8
+    cmp x3, #8
+    b.hi .Lnvol_i32_to_f32_neon.L6
+.Lnvol_i32_to_f32_neon.L7:
+    cmp x3, #4
+    b.ls .Lnvol_i32_to_f32_neon.L8
+    ldr q1, [x9]
+    scvtf v1.4s, v1.4s
+    fmul v1.4s, v1.4s, v0.4s
+    str q1, [x10]
+.Lnvol_i32_to_f32_neon.L8:
+    ldr q1, [x11]
+    scvtf v1.4s, v1.4s
+    fmul v0.4s, v1.4s, v0.4s
+    str q0, [x12]
+    movz w0, #0
+.Lnvol_i32_to_f32_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_i32_to_f32_neon, .-nvol_i32_to_f32_neon
+
+    nop
+    nop
+    nop
+.globl nvol_i32_to_f32
+.type nvol_i32_to_f32, %function
+nvol_i32_to_f32:
+L.nvol_i32_to_f32:
+.cfi_startproc
+    b L.nvol_i32_to_f32_neon
+    ret
+.cfi_endproc
+.size nvol_i32_to_f32, .-nvol_i32_to_f32
+
+    nop
+    nop
+.globl nvol_max_abs_f32_batch_neon
+.type nvol_max_abs_f32_batch_neon, %function
+.hidden nvol_max_abs_f32_batch_neon
+nvol_max_abs_f32_batch_neon:
+L.nvol_max_abs_f32_batch_neon:
+.cfi_startproc
+    orr w9, wzr, #2147483647
+    dup v0.4s, w9
+    lsl x9, x3, #2
+    orr w10, wzr, #8
+    mul x10, x3, x10
+    movz w11, #0
+    cmp x11, x9
+    b.hs .Lnvol_max_abs_f32_batch_neon.L3
+.Lnvol_max_abs_f32_batch_neon.L2:
+    movi v1.16b, #0
+    movi v2.16b, #0
+    movi v3.16b, #0
+    movi v4.16b, #0
+    movi v5.16b, #0
+    movi v6.16b, #0
+    movi v7.16b, #0
+    movi v16.16b, #0
+    mov x12, x11
+    mov x13, x2
+    cmp x13, #2
+    b.lo .Lnvol_max_abs_f32_batch_neon.L5
+.Lnvol_max_abs_f32_batch_neon.L4:
+    add x14, x1, x12
+    ldr q17, [x14]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v1.4s
+    bsl v18.16b, v17.16b, v1.16b
+    mov v1.16b, v18.16b
+    ldr q17, [x14, #16]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v2.4s
+    bsl v18.16b, v17.16b, v2.16b
+    mov v2.16b, v18.16b
+    ldr q17, [x14, #32]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v3.4s
+    bsl v18.16b, v17.16b, v3.16b
+    mov v3.16b, v18.16b
+    ldr q17, [x14, #48]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v4.4s
+    bsl v18.16b, v17.16b, v4.16b
+    mov v4.16b, v18.16b
+    ldr q17, [x14, x9]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v5.4s
+    bsl v18.16b, v17.16b, v5.16b
+    mov v5.16b, v18.16b
+    add x15, x14, x9
+    ldr q17, [x15, #16]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v6.4s
+    bsl v18.16b, v17.16b, v6.16b
+    mov v6.16b, v18.16b
+    add x15, x14, x9
+    ldr q17, [x15, #32]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v7.4s
+    bsl v18.16b, v17.16b, v7.16b
+    mov v7.16b, v18.16b
+    add x14, x14, x9
+    ldr q17, [x14, #48]
+    and v17.16b, v17.16b, v0.16b
+    fcmgt v18.4s, v17.4s, v16.4s
+    bsl v18.16b, v17.16b, v16.16b
+    mov v16.16b, v18.16b
+    add x12, x12, x10
+    sub x13, x13, #2
+    cmp x13, #2
+    b.hs .Lnvol_max_abs_f32_batch_neon.L4
+.Lnvol_max_abs_f32_batch_neon.L5:
+    fcmgt v17.4s, v5.4s, v1.4s
+    bsl v17.16b, v5.16b, v1.16b
+    mov v1.16b, v17.16b
+    fcmgt v5.4s, v6.4s, v2.4s
+    bsl v5.16b, v6.16b, v2.16b
+    mov v2.16b, v5.16b
+    fcmgt v5.4s, v7.4s, v3.4s
+    bsl v5.16b, v7.16b, v3.16b
+    mov v3.16b, v5.16b
+    fcmgt v5.4s, v16.4s, v4.4s
+    bsl v5.16b, v16.16b, v4.16b
+    mov v4.16b, v5.16b
+    cmp x13, #0
+    b.ls .Lnvol_max_abs_f32_batch_neon.L7
+    nop
+    nop
+.Lnvol_max_abs_f32_batch_neon.L6:
+    add x14, x1, x12
+    ldr q5, [x14]
+    and v5.16b, v5.16b, v0.16b
+    fcmgt v6.4s, v5.4s, v1.4s
+    bsl v6.16b, v5.16b, v1.16b
+    mov v1.16b, v6.16b
+    ldr q5, [x14, #16]
+    and v5.16b, v5.16b, v0.16b
+    fcmgt v6.4s, v5.4s, v2.4s
+    bsl v6.16b, v5.16b, v2.16b
+    mov v2.16b, v6.16b
+    ldr q5, [x14, #32]
+    and v5.16b, v5.16b, v0.16b
+    fcmgt v6.4s, v5.4s, v3.4s
+    bsl v6.16b, v5.16b, v3.16b
+    mov v3.16b, v6.16b
+    ldr q5, [x14, #48]
+    and v5.16b, v5.16b, v0.16b
+    fcmgt v6.4s, v5.4s, v4.4s
+    bsl v6.16b, v5.16b, v4.16b
+    mov v4.16b, v6.16b
+    add x12, x12, x9
+    sub x13, x13, #1
+    cmp x13, #0
+    b.hi .Lnvol_max_abs_f32_batch_neon.L6
+.Lnvol_max_abs_f32_batch_neon.L7:
+    add x12, x0, x11
+    str q1, [x12]
+    str q2, [x12, #16]
+    str q3, [x12, #32]
+    str q4, [x12, #48]
+    add x11, x11, #64
+    cmp x11, x9
+    b.lo .Lnvol_max_abs_f32_batch_neon.L2
+.Lnvol_max_abs_f32_batch_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_max_abs_f32_batch_neon, .-nvol_max_abs_f32_batch_neon
+
+    nop
+.globl nvol_max_abs_f32_batch
+.type nvol_max_abs_f32_batch, %function
+nvol_max_abs_f32_batch:
+L.nvol_max_abs_f32_batch:
+.cfi_startproc
+    b L.nvol_max_abs_f32_batch_neon
+    ret
+.cfi_endproc
+.size nvol_max_abs_f32_batch, .-nvol_max_abs_f32_batch
+
+    nop
+    nop
+.globl nvol_f32_to_q15_batch_neon
+.type nvol_f32_to_q15_batch_neon, %function
+.hidden nvol_f32_to_q15_batch_neon
+nvol_f32_to_q15_batch_neon:
+L.nvol_f32_to_q15_batch_neon:
+.cfi_startproc
+    orr w9, wzr, #2147483648
+    dup v0.4s, w9
+    movn w9, #49408, lsl #16
+    dup v1.4s, w9
+    mov x9, x1
+    mul x10, x3, x4
+    lsl x10, x10, #2
+    add x10, x1, x10
+    lsl x11, x4, #2
+    cmp x9, x10
+    b.hs .Lnvol_f32_to_q15_batch_neon.L3
+    nop
+.Lnvol_f32_to_q15_batch_neon.L2:
+    movz w12, #0
+    cmp x12, x11
+    b.hs .Lnvol_f32_to_q15_batch_neon.L5
+    nop
+.Lnvol_f32_to_q15_batch_neon.L4:
+    add x13, x2, x12
+    ldr q2, [x9]
+    ldr q3, [x13]
+    fmul v2.4s, v2.4s, v3.4s
+    ldr q3, [x9, #16]
+    ldr q4, [x13, #16]
+    fmul v3.4s, v3.4s, v4.4s
+    and v4.16b, v2.16b, v0.16b
+    orr v4.16b, v4.16b, v1.16b
+    fadd v2.4s, v4.4s, v2.4s
+    fcvtzs v2.4s, v2.4s
+    and v4.16b, v3.16b, v0.16b
+    orr v4.16b, v4.16b, v1.16b
+    fadd v3.4s, v4.4s, v3.4s
+    fcvtzs v3.4s, v3.4s
+    sqxtn v2.4h, v2.4s
+    sqxtn2 v2.8h, v3.4s
+    str q2, [x0]
+    add x9, x9, #32
+    add x0, x0, #16
+    add x12, x12, #32
+    cmp x12, x11
+    b.lo .Lnvol_f32_to_q15_batch_neon.L4
+.Lnvol_f32_to_q15_batch_neon.L5:
+    cmp x9, x10
+    b.lo .Lnvol_f32_to_q15_batch_neon.L2
+.Lnvol_f32_to_q15_batch_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_f32_to_q15_batch_neon, .-nvol_f32_to_q15_batch_neon
+
+    nop
+.globl nvol_f32_to_q15_batch
+.type nvol_f32_to_q15_batch, %function
+nvol_f32_to_q15_batch:
+L.nvol_f32_to_q15_batch:
+.cfi_startproc
+    b L.nvol_f32_to_q15_batch_neon
+    ret
+.cfi_endproc
+.size nvol_f32_to_q15_batch, .-nvol_f32_to_q15_batch
+
+    nop
+    nop
+.globl nvol_q15_to_f32_batch_neon
+.type nvol_q15_to_f32_batch_neon, %function
+.hidden nvol_q15_to_f32_batch_neon
+nvol_q15_to_f32_batch_neon:
+L.nvol_q15_to_f32_batch_neon:
+.cfi_startproc
+    mov x9, x1
+    mul x10, x3, x4
+    lsl x10, x10, #1
+    add x10, x1, x10
+    lsl x11, x4, #2
+    cmp x9, x10
+    b.hs .Lnvol_q15_to_f32_batch_neon.L3
+    nop
+.Lnvol_q15_to_f32_batch_neon.L2:
+    movz w12, #0
+    cmp x12, x11
+    b.hs .Lnvol_q15_to_f32_batch_neon.L5
+    nop
+.Lnvol_q15_to_f32_batch_neon.L4:
+    add x13, x2, x12
+    ldr q0, [x13]
+    ldr d1, [x9]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v0.4s, v0.4s, v1.4s
+    str q0, [x0]
+    ldr q0, [x13, #16]
+    ldr d1, [x9, #8]
+    sshll v1.4s, v1.4h, #0
+    scvtf v1.4s, v1.4s
+    fmul v0.4s, v0.4s, v1.4s
+    str q0, [x0, #16]
+    add x9, x9, #16
+    add x0, x0, #32
+    add x12, x12, #32
+    cmp x12, x11
+    b.lo .Lnvol_q15_to_f32_batch_neon.L4
+.Lnvol_q15_to_f32_batch_neon.L5:
+    cmp x9, x10
+    b.lo .Lnvol_q15_to_f32_batch_neon.L2
+.Lnvol_q15_to_f32_batch_neon.L3:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_q15_to_f32_batch_neon, .-nvol_q15_to_f32_batch_neon
+
+    nop
+    nop
+.globl nvol_q15_to_f32_batch
+.type nvol_q15_to_f32_batch, %function
+nvol_q15_to_f32_batch:
+L.nvol_q15_to_f32_batch:
+.cfi_startproc
+    b L.nvol_q15_to_f32_batch_neon
+    ret
+.cfi_endproc
+.size nvol_q15_to_f32_batch, .-nvol_q15_to_f32_batch
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

@@ -6,7 +6,8 @@
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
 //!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
 //!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge
-//!     shallow_slopes shallow_deep shallow_dry;
+//!     shallow_slopes shallow_deep shallow_dry
+//!     convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -47,7 +48,8 @@ fn main() {
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
     let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27")
-        || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft") || op.starts_with("shallow");
+        || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft") || op.starts_with("shallow")
+        || op.starts_with("convert");
     let fft = op.starts_with("fft") || op.starts_with("rfft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
@@ -119,6 +121,19 @@ fn main() {
             let eps = if op == "shallow_dry" { 0x4000_0000 } else { 0x3F00_0000 };
             if op == "shallow_slopes" { times!(unsafe { nvol::raw::nvol_minmod_slopes_f32(black_box(out), a, b, c, 0x3F80_0000, 0x3FA6_6666, size) }) }
             else { times!(unsafe { nvol::raw::nvol_shallow_velocity_f32(black_box(out), a, b, eps, size) }) }
+        }
+        "convert_to" | "convert_from" | "convert_max" | "convert_to_16" | "convert_from_16" | "convert_max_16" => {
+            // aligned, and no two at one offset in a page, as bench.c's
+            let (out, src) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };
+            let scales = unsafe { src.add((1 << 16) + 2048) };
+            match op {
+                "convert_to" => times!(unsafe { nvol::raw::nvol_f32_to_q15(black_box(out), src, 0x3F80_0000, size) }),
+                "convert_from" => times!(unsafe { nvol::raw::nvol_q15_to_f32(black_box(out), src, 0x3F80_0000, size) }),
+                "convert_max" => times!(unsafe { nvol::raw::nvol_max_abs_f32(black_box(out), src, size) }),
+                "convert_to_16" => times!(unsafe { nvol::raw::nvol_f32_to_q15_batch(black_box(out), src, scales, size, 16) }),
+                "convert_from_16" => times!(unsafe { nvol::raw::nvol_q15_to_f32_batch(black_box(out), src, scales, size, 16) }),
+                _ => times!(unsafe { nvol::raw::nvol_max_abs_f32_batch(black_box(out), src, size, 16) }),
+            }
         }
         "json" => times!({
             jstate.fill(0);

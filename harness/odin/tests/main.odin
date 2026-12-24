@@ -11,6 +11,7 @@ import "core:fmt"
 import "core:math"
 import "core:os"
 import "core:simd/x86"
+import "core:slice"
 import "core:strings"
 import nvol "nvol:odin"
 
@@ -584,6 +585,7 @@ main :: proc() {
 			if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 			if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 			if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
+			if want("convert") { convert_tests(); fmt.printfln("[%v] convert ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -616,6 +618,7 @@ main :: proc() {
 		if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 		if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 		if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
+		if want("convert") { convert_tests(); fmt.printfln("[%v] convert ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1422,6 +1425,95 @@ shallow_tests :: proc() {
 		flush_subnormals(true)
 		all("shallow, with FTZ and DAZ:")
 		flush_subnormals(false)
+	}
+}
+
+// ---- between f32 and Q15 (nvol/kernels/convert.py) against the loops of mirai's fft_batch and conv13 (std/simd/simd.odin:
+// the conversions of their Integer forms, verbatim but for the structure, whose arrays come as parameters), bit for bit; on
+// x86-64 the conversions again with FTZ and DAZ set. Then what those loops leave undefined
+
+ref_batch_to_q15 :: proc "contextless" (planar:[]f32,q15:[]i16,tops,scale:[]f32,rows,n:int) #no_bounds_check {
+    for t in 0..<n {
+        top:f32
+        for e in 0..<rows {top=max(top,abs(planar[e*n+t]))}
+        tops[t]=top
+        scale[t]=top>0?23170/top:0
+    }
+    for e in 0..<rows {
+        for t in 0..<n {q15[e*n+t]=i16(math.round(planar[e*n+t]*scale[t]))}
+    }
+}
+
+ref_batch_from_q15 :: proc "contextless" (q15:[]i16,planar,scale:[]f32,rows,n:int) #no_bounds_check {
+    for e in 0..<rows {
+        for t in 0..<n {planar[e*n+t]=f32(q15[e*n+t])*scale[t]}
+    }
+}
+
+convert_tests :: proc() {
+	bytes :: proc(v: $T/[]$E) -> [^]u8 { return ([^]u8)(raw_data(v)) }
+	equal :: proc(a, b: []f32) -> bool {
+		for x, i in a { if transmute(u32)x != transmute(u32)b[i] { return false } }
+		return len(a) == len(b)
+	}
+	all :: proc(what: string, flushed: bool) {
+		rng := Rng{0x0B5E_55ED_5CA1_AB1E}
+		alloc := context.temp_allocator
+		for n in 0..=80 { for scale in ([]f32{1, 1e-20, 1e-37}) {
+			x, wide := make([]f32, n, alloc), make([]i32, n, alloc)
+			for &v in x { v = fft_value(&rng) * scale }
+			for &v in wide { v = i32(next(&rng)) }
+			top: f32
+			for v in x { top = max(top, abs(v)) }
+			s := top > 1e-34 ? 32767 / top : 1
+			q, got_q := make([]i16, n, alloc), make([]i16, n, alloc)
+			back, got := make([]f32, n, alloc), make([]f32, n, alloc)
+			got_top := []f32{-1}
+			rc := nvol.nvol_max_abs_f32(bytes(got_top), bytes(x), uint(n))
+			check(rc == 0 && (flushed || got_top[0] == top), what, "max_abs_f32 != mirai's", n, scale)
+			for v, i in x { q[i] = i16(math.round(v * s)) }
+			rc = nvol.nvol_f32_to_q15(bytes(got_q), bytes(x), transmute(u32)s, uint(n))
+			check(rc == 0 && slice.equal(got_q, q), what, "f32_to_q15 != mirai's", n, scale)
+			for v, i in q { back[i] = f32(v) * (scale / 23170) }
+			rc = nvol.nvol_q15_to_f32(bytes(got), bytes(q), transmute(u32)(scale / 23170), uint(n))
+			check(rc == 0 && equal(got, back), what, "q15_to_f32 != mirai's", n, scale)
+			for v, i in wide { back[i] = f32(v) * scale }
+			rc = nvol.nvol_i32_to_f32(bytes(got), bytes(wide), transmute(u32)scale, uint(n))
+			check(rc == 0 && equal(got, back), what, "i32_to_f32 != mirai's", n, scale)
+			free_all(alloc)
+		} }
+		for rows in ([]int{1, 2, 3, 7, 32, 512}) { for count in ([]int{16, 48}) {
+			n := rows * count
+			x, tops, scale := make([]f32, n, alloc), make([]f32, count, alloc), make([]f32, count, alloc)
+			q, got_q := make([]i16, n, alloc), make([]i16, n, alloc)
+			back, got, got_tops := make([]f32, n, alloc), make([]f32, n, alloc), make([]f32, count, alloc)
+			for &v, i in x { v = i % count == 5 ? 0 : fft_value(&rng) * f32(math.ldexp(1.0, i % count - 8)) }
+			ref_batch_to_q15(x, q, tops, scale, rows, count)
+			rc := nvol.nvol_max_abs_f32_batch(bytes(got_tops), bytes(x), uint(rows), uint(count))
+			check(rc == 0 && (flushed || equal(got_tops, tops)), what, "max_abs_f32_batch != mirai's", rows, count)
+			rc = nvol.nvol_f32_to_q15_batch(bytes(got_q), bytes(x), bytes(scale), uint(rows), uint(count))
+			check(rc == 0 && slice.equal(got_q, q), what, "f32_to_q15_batch != mirai's", rows, count)
+			for &s in scale { s = s > 0 ? f32(rows / 2) / s : 0 }
+			ref_batch_from_q15(q, back, scale, rows, count)
+			rc = nvol.nvol_q15_to_f32_batch(bytes(got), bytes(q), bytes(scale), uint(rows), uint(count))
+			check(rc == 0 && equal(got, back), what, "q15_to_f32_batch != mirai's", rows, count)
+			free_all(alloc)
+		} }
+	}
+	all("convert:", false)
+	when ODIN_ARCH == .amd64 {
+		flush_subnormals(true)
+		all("convert, with FTZ and DAZ:", true)
+		flush_subnormals(false)
+	}
+	inf, nan := math.INF_F32, math.QNAN_F32
+	under := transmute(f32)u32(0x3EFF_FFFF)                   // 0.49999997
+	x := [?]f32{under, -under, 0.5, -0.5, 2.5, -2.5, 32767.5, -32768.5, 1e10, -1e10, inf, -inf, nan, -nan, -0.0, 7, nan, 1.5}
+	want := [?]i16{0, 0, 1, -1, 3, -3, 32767, -32768, 32767, -32768, 32767, -32768, 0, 0, 0, 7, 0, 2}
+	got: [len(x)]i16
+	for n in ([]int{7, 16, len(x)}) {
+		rc := nvol.nvol_f32_to_q15(bytes(got[:]), bytes(x[:]), 0x3F80_0000, uint(n))
+		check(rc == 0 && slice.equal(got[:n], want[:n]), "f32_to_q15 at the halves and past the ends", n, got)
 	}
 }
 

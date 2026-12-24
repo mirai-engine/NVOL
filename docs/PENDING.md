@@ -1320,6 +1320,35 @@ f32, interleaved.
 
 **Order:** the three are done.
 
+#### O8: f32 to Q15 and back, the design (2026-12-24)
+
+The scalar code around mirai's two integer kernels sets it (`std/simd/simd.odin`, `fft_batch` and
+`conv13`). Neither runs in mirai today, so O8 has no client. It is written because NVOL keeps every algorithm.
+
+```
+nvol_max_abs_f32(out, src, n)               nvol_max_abs_f32_batch(out, src, rows, count)
+nvol_f32_to_q15(out, src, scale, n)         nvol_f32_to_q15_batch(out, src, scales, rows, count)
+nvol_q15_to_f32(out, src, scale, n)         nvol_q15_to_f32_batch(out, src, scales, rows, count)
+nvol_i32_to_f32(out, src, scale, n)
+```
+
+1. **Two shapes, because the client had two.** The FFT scales each sequence by its own exponent, so its batches (rows of `count`
+   columns, the layout of `nvol_fft_complex_batch_q15`) take a scale a column. The correlation has one scale for the field, one
+   for its 169 taps and one for its sums. One scale is not a batch of one column: the lanes go along the array.
+2. **The greatest magnitude is in the kernel.** The scalar finds it first, over as many values as it then converts, and in the
+   batch it walks each column with a stride. Left in scalar it would cost more than both conversions.
+3. **From i32 too.** The sums of `nvol_conv13_q15` are i32, and the client's way back is the same loop.
+4. **The lengths.** Any n for the arrays: 169 taps, and a field of (w + 12)(h + 12), are not multiples of a vector. The last vector
+   backs up. The batches keep the FFT's rule, count a multiple of 16, and take any rows.
+5. **The rounding is mirai's:** halves away from zero, by v + copysign(0.5 - 2^-25, v) with its fraction dropped. The CPU's own
+   conversion takes halves to even. With 0.5 in place of 0.5 - 2^-25, 0.49999997 gives 1.
+6. **What the scalar leaves undefined.** Past the ends of i16 the result is the end; a NaN gives 0. The conversion of x86 gives -2^31
+   for both, and A64's saturates and gives 0, so x86 pays for it: one minimum, and one comparison with its AND. 0 is what mirai's
+   cast gave on x86 (the low 16 bits of -2^31), and what the instruction of A64 gives. The greatest magnitude passes over a NaN: the rest of the sequence keeps its scale.
+7. **New primitives** (`nvol/ints32.py`): the widening load `load16sx`, the pack `vpacks32`, the conversions `vcvti32f32` and
+   `vcvtf32i32`, and `vmaxf32`, with maxps's answer for a NaN on every ISA. The minimum is O13's `vminf32`.
+8. **Paths:** AVX2 (16 values a step), SSE2 and NEON (8). SSSE3 adds nothing to them.
+
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 
 These were found by reading the CPU loops of mirai's fluid gallery work and choosing the ones that

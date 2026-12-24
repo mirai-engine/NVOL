@@ -14,7 +14,8 @@
  *         cascades of 3, 4 and 5 stages over SIZE rows, the same sizes); rfft_split rfft_merge (16
  *         sequences of SIZE points in one array, fft's sizes); shallow_slopes shallow_deep shallow_dry (a row
  *         of SIZE cells: the limited slopes, the velocities with no cell under the threshold, and with all; gs7's
- *         sizes);
+ *         sizes); convert_to convert_from convert_max (SIZE f32 to Q15, back, and their greatest magnitude, gs7's
+ *         sizes; with _16, SIZE rows of 16 columns, a scale each);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -80,7 +81,7 @@ enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4) || !strncmp(op, "shallow", 7); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4) || !strncmp(op, "shallow", 7) || !strncmp(op, "convert", 7); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f' || op[0] == 'r') return size >= 2 && size <= 1024 && !(size & (size - 1));
@@ -104,6 +105,19 @@ static size_t shallow(char op, size_t n) {                          /* no two at
     const uint8_t *a = work_in, *b = work_in + (1 << 16) + 1024, *c = work_in + (2 << 16) + 2048;
     if (op == 's') return nvol_minmod_slopes_f32(work_out + 3072, a, b, c, 0x3F800000, 0x3FA66666, n);
     return nvol_shallow_velocity_f32(work_out + 3072, a, b, op == 'y' ? 0x40000000 : 0x3F000000, n);       /* h^4 = 1 under 2, over 1/2 */
+}
+
+static size_t convert(const char *op, size_t n) {                   /* no two at one offset in a page */
+    uint8_t *out = work_out + 3072;
+    const uint8_t *src = work_in, *scales = work_in + (1 << 16) + 2048;
+    if (strstr(op, "_16")) {
+        if (op[8] == 't') return nvol_f32_to_q15_batch(out, src, scales, n, 16);
+        if (op[8] == 'f') return nvol_q15_to_f32_batch(out, src, scales, n, 16);
+        return nvol_max_abs_f32_batch(out, src, n, 16);
+    }
+    if (op[8] == 't') return nvol_f32_to_q15(out, src, 0x3F800000, n);
+    if (op[8] == 'f') return nvol_q15_to_f32(out, src, 0x3F800000, n);
+    return nvol_max_abs_f32(out, src, n);
 }
 
 static size_t run(const char *op, size_t size, size_t n) {
@@ -153,6 +167,7 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "rfft_split")) for (i = 0; i < n; i++) sink += nvol_rfft_split_batch(work_out, work_out, work_in, size, 16);
     else if (!strcmp(op, "rfft_merge")) for (i = 0; i < n; i++) sink += nvol_rfft_merge_batch(work_out, work_out, work_in, size, 16);
     else if (!strncmp(op, "shallow_", 8)) for (i = 0; i < n; i++) sink += shallow(op[8] == 's' ? 's' : op[10], size);
+    else if (!strncmp(op, "convert_", 8)) for (i = 0; i < n; i++) sink += convert(op, size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
