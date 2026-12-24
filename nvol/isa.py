@@ -371,6 +371,10 @@ for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
 from . import ints16 as _ints16  # noqa: E402
 for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
     _isa.lower.update(_ints16.isa_lowerings(_isa.name))
+# between f32 and integers, by i32 lanes (nvol/ints32.py)
+from . import ints32 as _ints32  # noqa: E402
+for _isa in (SSE2, SSSE3, SSE42, AVX2, NEON):
+    _isa.lower.update(_ints32.isa_lowerings(_isa.name))
 
 # AES-NI (nvol/aesni.py): SSE2 plus the AES instructions, 16-byte vectors; the kernels that use it
 # dispatch on cpu_aes

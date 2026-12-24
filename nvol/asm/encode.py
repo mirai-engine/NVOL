@@ -38,15 +38,18 @@ _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2,
         "pmulhw": 2, "pmullw": 2, "paddw": 2,
         # simdjson's eight digits
         "pmaddubsw": 3, "packusdw": 3,
+        # between f32 and integers (nvol/ints32.py)
+        "packssdw": 2, "cvttps2dq": 2,
         # f64 lanes (nvol/floats.py)
         "addpd": 2, "subpd": 2, "mulpd": 2, "cvtpd2ps": 2}
 # legacy SSE with no mandatory prefix (the packed-single operations: 0F 51/58/59/5C/5D/5E, and
 # cmpps, 0F C2 ib)
-_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2, "minps": 2, "sqrtps": 2}
+_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2, "minps": 2, "sqrtps": 2,
+           "maxps": 2, "cvtdq2ps": 2}      # nvol/ints32.py
 _SSE_NP_IMM = {"cmpps": 2}
 _SSE_IMM = {"pshufd": 2, "psrlw": 2, "palignr": 3, "pcmpistri": 3, "pclmulqdq": 3, "aeskeygenassist": 3,
             "pslld": 2, "psrld": 2, "psllq": 2, "psrlq": 2, "pslldq": 2, "psrldq": 2, "psraw": 2,
-            "pshuflw": 2}
+            "pshuflw": 2, "psrad": 2}
 # VEX: map (1 = 0F, 2 = 0F38, 3 = 0F3A), W1, immediate
 _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": (1, 0, 0), "vpsubusb": (1, 0, 0), "vpaddb": (1, 0, 0),
         "vpminub": (1, 0, 0), "vpaddq": (1, 0, 0), "vpsadbw": (1, 0, 0), "vpxor": (1, 0, 0), "vpandn": (1, 0, 0),
@@ -66,7 +69,8 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vaddpd": (1, 0, 0), "vsubpd": (1, 0, 0), "vmulpd": (1, 0, 0), "vcvtpd2ps": (1, 0, 0), "vinserti128": (3, 0, 1),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
         "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
-        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0), "andn": (2, 1, 0)}
+        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "vpackssdw": (1, 0, 0), "vcvttps2dq": (1, 0, 0), "vcvtdq2ps": (1, 0, 0),
+        "vmaxps": (1, 0, 0), "vpmovsxwd": (2, 0, 0), "blsr": (2, 1, 0), "andn": (2, 1, 0)}
 _ALU = {"add", "sub", "and", "or", "xor", "cmp"}
 
 

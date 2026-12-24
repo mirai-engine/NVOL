@@ -60,7 +60,9 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             # i16 lanes (nvol/ints16.py)
             "paddsw", "psubsw", "pmaddwd", "punpcklwd", "punpckhwd", "pmulhrsw", "pmulhw", "pmullw",
             "paddw", "psraw", "pshuflw", "vpaddsw", "vpsubsw", "vpmaddwd", "vpunpcklwd",
-            "vpunpckhwd", "vpmulhrsw", "vpsraw", "vpbroadcastw"}
+            "vpunpckhwd", "vpmulhrsw", "vpsraw", "vpbroadcastw",
+            # between f32 and integers (nvol/ints32.py)
+            "packssdw", "vpackssdw", "cvttps2dq", "vcvttps2dq", "cvtdq2ps", "vcvtdq2ps", "maxps", "vmaxps", "psrad", "vpmovsxwd"}
 X86_SETCC = {"sete", "setne"}
 X86_CMOV = {"cmova", "cmovb", "cmovne"}
 X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vmovdqu", "vmovq",
@@ -83,6 +85,8 @@ A64_KEEP = {"add", "adrl", "align", "and", "bic", "cfi", "clz", "dup", "eor", "f
             # i16 lanes (nvol/ints16.py)
             "vsqadd8h", "vsqsub8h", "vsqrdmulh8h", "vzip1h", "vzip2h", "vsshr8h", "vsmull4s",
             "vsmull2_4s", "vaddp4s", "dup8h",
+            # between f32 and integers (nvol/ints32.py)
+            "vscvtf4s", "vfcvtzs4s", "vsxtl4s", "vsqxtn4h", "vsqxtn2_8h", "vbsl",
             # ARMv8 AES and PMULL (no data-dependent timing, as AES-NI's)
             "vaese", "vaesd", "vaesmc", "vaesimc", "vpmull", "vpmull2", "umovs"}
 A64_SETCC = {"cset"}

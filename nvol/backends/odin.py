@@ -15,6 +15,7 @@ from __future__ import annotations
 from .. import ir
 from .. import floats as _floats
 from .. import ints16 as _ints16
+from .. import ints32 as _ints32
 from .. import lanes as _lanes
 from ..kernels.memmem import STATE_WORDS
 from ..kernels.teddy import STATE_BYTES as TEDDY_STATE_BYTES
@@ -149,6 +150,7 @@ for _t, _n in ((X86_16, 16), (X86_16_SSE42, 16), (X86_32, 32), (NEON_16, 16)):
 # i16 lanes (nvol/ints16.py): SSE2 emulates pmulhrsw, the others have it
 for _t, _n, _i in ((X86_16, 16, "sse2"), (X86_16_SSE42, 16, "sse42"), (X86_32, 32, "avx2"), (NEON_16, 16, "neon")):
     _t.update(_ints16.odin_lowerings(_n, _i))
+    _t.update(_ints32.odin_lowerings(_n, _i))           # between f32 and integers
 X86_16_SSSE3 = {**X86_16, **_lanes.odin_rot_pshufb(16), **_ints16.odin_lowerings(16, "ssse3")}
 X86_32.update(_lanes.odin_rot_pshufb(32))
 # AES-NI (nvol/aesni.py): SSSE3 and PCLMULQDQ plus the AES round instructions
@@ -199,7 +201,7 @@ FOREIGN = {
 		@(link_name = "llvm.x86.pclmulqdq")         nvol_pclmulqdq_raw :: proc(a, b: I64x2, #const imm8: u8) -> I64x2 ---
 		@(link_name = "llvm.x86.ssse3.pmadd.ub.sw.128") nvol_pmaddubsw128_raw :: proc(a: V16, b: I8x16) -> I16x8 ---
 		@(link_name = "llvm.x86.sse41.packusdw")    nvol_packusdw128_raw :: proc(a, b: I32x4) -> U16x8 ---
-@AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private, enable_target_feature = "sse4.2") nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
+@AES_FOREIGN@""" + _ints16.ODIN_FOREIGN_X86 + _ints32.ODIN_FOREIGN_X86 + """	}""" + _ints16.ODIN_SSE2.replace(chr(10) + "@", chr(10) + chr(9) + "@") + """	@(private, enable_target_feature = "sse4.2") nvol_pcmpistri128 :: #force_inline proc "contextless" (a, b: V16, $IMM: i8) -> i32 {
 		return nvol_pcmpistri128_raw(transmute(I8x16)a, transmute(I8x16)b, IMM)
 	}
 	@(private, enable_target_feature = "pclmul") nvol_pclmulqdq :: #force_inline proc "contextless" (a, b: U64x2, $IMM: u8) -> U64x2 {
@@ -278,7 +280,7 @@ FOREIGN = {
 		@(link_name = "llvm.aarch64.neon.uaddlp.v8i16.v16i8") nvol_uaddlp8 :: proc(a: V16) -> U16x8 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v4i32.v8i16") nvol_uaddlp16 :: proc(a: U16x8) -> U32x4 ---
 		@(link_name = "llvm.aarch64.neon.uaddlp.v2i64.v4i32") nvol_uaddlp32 :: proc(a: U32x4) -> U64x2 ---
-""" + _ints16.ODIN_FOREIGN_A64 + """@AES_FOREIGN@	}
+""" + _ints16.ODIN_FOREIGN_A64 + _ints32.ODIN_FOREIGN_A64 + """@AES_FOREIGN@	}
 	@(private) nvol_tbl1 :: #force_inline proc "contextless" (a, b: V16) -> V16 {
 		return transmute(V16)nvol_tbl1_raw(transmute(I8x16)a, b)
 	}

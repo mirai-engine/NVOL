@@ -930,6 +930,8 @@ def test_primitive(primlib, name):
             src = test_prims._set16_operands(rng)
         elif prim in test_prims.INT16_VEC or prim == "vsplat16":    # i16 lanes: their contracts
             src = test_prims.i16_operands(rng, V)
+        elif prim in test_prims.INT32:                                # between f32 and integers
+            src = test_prims.i32_operands(rng, prim, V)
         elif prim in test_prims.FLOAT_PRIMS or prim == "muladd":     # f32 lanes: finite operands
             src = test_prims.float_operands(rng, prim, V)
         elif prim in test_prims.MASK_ONLY:

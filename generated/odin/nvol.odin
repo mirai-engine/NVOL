@@ -73,6 +73,10 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.x86.sse2.pmadd.wd")        nvol_pmaddwd128 :: proc(a, b: I16x8) -> I32x4 ---
 		@(link_name = "llvm.x86.avx2.pmadd.wd")        nvol_pmaddwd256 :: proc(a, b: I16x16) -> I32x8 ---
 		@(link_name = "llvm.x86.sse2.pmulh.w")         nvol_pmulhw128 :: proc(a, b: I16x8) -> I16x8 ---
+		@(link_name = "llvm.x86.sse2.packssdw.128")    nvol_packssdw128 :: proc(a, b: I32x4) -> I16x8 ---
+		@(link_name = "llvm.x86.avx2.packssdw")        nvol_packssdw256 :: proc(a, b: I32x8) -> I16x16 ---
+		@(link_name = "llvm.x86.sse2.cvttps2dq")       nvol_cvttps2dq128 :: proc(a: F32x4) -> I32x4 ---
+		@(link_name = "llvm.x86.avx.cvtt.ps2dq.256")   nvol_cvttps2dq256 :: proc(a: F32x8) -> I32x8 ---
 	}
 // pmulhrsw without SSSE3 (nvol/ints16.py): 2*hi + (((lo >> 14) + 1) >> 1), 16-bit wrap
 	@(private) nvol_mulhrs_sse2 :: #force_inline proc "contextless" (a, b: I16x8) -> I16x8 {
@@ -64155,6 +64159,8 @@ when ODIN_ARCH == .amd64 {
 		@(link_name = "llvm.aarch64.neon.sqrdmulh.v8i16") nvol_sqrdmulh16 :: proc(a, b: I16x8) -> I16x8 ---
 		@(link_name = "llvm.aarch64.neon.smull.v4i32")   nvol_smull16 :: proc(a, b: I16x4) -> I32x4 ---
 		@(link_name = "llvm.aarch64.neon.addp.v4i32")    nvol_addp32 :: proc(a, b: I32x4) -> I32x4 ---
+		@(link_name = "llvm.aarch64.neon.sqxtn.v4i16")   nvol_sqxtn32 :: proc(a: I32x4) -> I16x4 ---
+		@(link_name = "llvm.aarch64.neon.fcvtzs.v4i32.v4f32") nvol_fcvtzs32 :: proc(a: F32x4) -> I32x4 ---
 		@(link_name = "llvm.aarch64.crypto.aese")     nvol_aese :: proc(a, k: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.crypto.aesd")     nvol_aesd :: proc(a, k: V16) -> V16 ---
 		@(link_name = "llvm.aarch64.crypto.aesmc")    nvol_aesmc :: proc(a: V16) -> V16 ---

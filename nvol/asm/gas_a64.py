@@ -11,6 +11,7 @@ from __future__ import annotations
 from .a64 import COND, JCC, align_pad, code_size, length, mov_parts
 from .. import floats as _floats
 from .. import ints16 as _ints16
+from .. import ints32 as _ints32
 from .mir import Imm, Lab, Mem, Reg
 
 # vector op -> (mnemonic, arrangement of each register operand)
@@ -66,6 +67,7 @@ _VOPS = {
 }
 _VOPS.update(_floats.A64_PRINT)     # f32 lanes (nvol/floats.py)
 _VOPS.update(_ints16.A64_PRINT)     # i16 lanes (nvol/ints16.py)
+_VOPS.update(_ints32.A64_PRINT)     # between f32 and integers (nvol/ints32.py)
 _SCALAR_V = {8: "b", 16: "h", 32: "s", 64: "d", 128: "q"}
 
 

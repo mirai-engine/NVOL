@@ -92,6 +92,11 @@ def _cases() -> list:
                 Ins("cmpps", [_v(a, 128), _v(b, 128), Imm(1)]), Ins("vcmpps", [_v(a), _v(5), _v(b), Imm(0)]),
                 Ins("minps", [_v(a, 128), _v(b, 128)]), Ins("vminps", [_v(a), _v(5), _v(b)]),
                 Ins("sqrtps", [_v(a, 128), _v(b, 128)]), Ins("vsqrtps", [_v(a), _v(b)]),
+                Ins("maxps", [_v(a, 128), _v(b, 128)]), Ins("vmaxps", [_v(a), _v(5), _v(b)]),
+                Ins("cvtdq2ps", [_v(a, 128), _v(b, 128)]), Ins("vcvtdq2ps", [_v(a), _v(b)]),
+                Ins("cvttps2dq", [_v(a, 128), _v(b, 128)]), Ins("vcvttps2dq", [_v(a), _v(b)]),
+                Ins("packssdw", [_v(a, 128), _v(b, 128)]), Ins("vpackssdw", [_v(a), _v(5), _v(b)]),
+                Ins("psrad", [_v(a, 128), Imm(16)]), Ins("vpmovsxwd", [_v(a), Mem(R["rax" if b < 8 else "r9"], None, 1, 16, w=128)]),
                 Ins("mulpd", [_v(a, 128), _v(b, 128)]), Ins("vaddpd", [_v(a), _v(5), _v(b)]),
                 Ins("cvtpd2ps", [_v(a, 128), _v(b, 128)]), Ins("vcvtpd2ps", [_v(a, 128), _v(b)]),
                 Ins("vinserti128", [_v(a), _v(5), _v(b, 128), Imm(1)])]
