@@ -141039,6 +141039,431 @@ L.nvol_q15_to_f32_batch:
 
     nop
     nop
+.globl nvol_fwht16_f32_neon
+.type nvol_fwht16_f32_neon, %function
+.hidden nvol_fwht16_f32_neon
+nvol_fwht16_f32_neon:
+L.nvol_fwht16_f32_neon:
+.cfi_startproc
+    orr x9, xzr, #9223372036854775808
+    fmov d0, x9
+    orr x9, xzr, #9223372036854775808
+    mov v0.d[1], x9
+    movz w9, #0
+    fmov d1, x9
+    orr x9, xzr, #9223372039002259456
+    mov v1.d[1], x9
+    movz w9, #16000, lsl #16
+    dup v2.4s, w9
+    cmp x2, #2
+    b.lo .Lnvol_fwht16_f32_neon.L3
+.Lnvol_fwht16_f32_neon.L2:
+    ldr q3, [x1]
+    ldr q4, [x1, #16]
+    ldr q5, [x1, #32]
+    ldr q6, [x1, #48]
+    ldr q7, [x1, #64]
+    ldr q16, [x1, #80]
+    ldr q17, [x1, #96]
+    ldr q18, [x1, #112]
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v3.16b}, v19.16b
+    eor v3.16b, v3.16b, v0.16b
+    fadd v3.4s, v19.4s, v3.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v4.16b}, v19.16b
+    eor v4.16b, v4.16b, v0.16b
+    fadd v4.4s, v19.4s, v4.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v5.16b}, v19.16b
+    eor v5.16b, v5.16b, v0.16b
+    fadd v5.4s, v19.4s, v5.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v6.16b}, v19.16b
+    eor v6.16b, v6.16b, v0.16b
+    fadd v6.4s, v19.4s, v6.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v7.16b}, v19.16b
+    eor v7.16b, v7.16b, v0.16b
+    fadd v7.4s, v19.4s, v7.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v16.16b}, v19.16b
+    eor v16.16b, v16.16b, v0.16b
+    fadd v16.4s, v19.4s, v16.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v17.16b}, v19.16b
+    eor v17.16b, v17.16b, v0.16b
+    fadd v17.4s, v19.4s, v17.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d19, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v18.16b}, v19.16b
+    eor v18.16b, v18.16b, v0.16b
+    fadd v18.4s, v19.4s, v18.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v3.16b}, v19.16b
+    eor v3.16b, v3.16b, v1.16b
+    fadd v3.4s, v19.4s, v3.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v4.16b}, v19.16b
+    eor v4.16b, v4.16b, v1.16b
+    fadd v4.4s, v19.4s, v4.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v5.16b}, v19.16b
+    eor v5.16b, v5.16b, v1.16b
+    fadd v5.4s, v19.4s, v5.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v6.16b}, v19.16b
+    eor v6.16b, v6.16b, v1.16b
+    fadd v6.4s, v19.4s, v6.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v7.16b}, v19.16b
+    eor v7.16b, v7.16b, v1.16b
+    fadd v7.4s, v19.4s, v7.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v16.16b}, v19.16b
+    eor v16.16b, v16.16b, v1.16b
+    fadd v16.4s, v19.4s, v16.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v17.16b}, v19.16b
+    eor v17.16b, v17.16b, v1.16b
+    fadd v17.4s, v19.4s, v17.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d19, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v19.d[1], x9
+    tbl v19.16b, {v18.16b}, v19.16b
+    eor v18.16b, v18.16b, v1.16b
+    fadd v18.4s, v19.4s, v18.4s
+    fadd v19.4s, v3.4s, v4.4s
+    fsub v3.4s, v3.4s, v4.4s
+    fadd v4.4s, v5.4s, v6.4s
+    fsub v5.4s, v5.4s, v6.4s
+    fadd v6.4s, v7.4s, v16.4s
+    fsub v7.4s, v7.4s, v16.4s
+    fadd v16.4s, v17.4s, v18.4s
+    fsub v17.4s, v17.4s, v18.4s
+    fadd v18.4s, v19.4s, v4.4s
+    fadd v20.4s, v3.4s, v5.4s
+    fsub v4.4s, v19.4s, v4.4s
+    fsub v3.4s, v3.4s, v5.4s
+    fadd v5.4s, v6.4s, v16.4s
+    fadd v19.4s, v7.4s, v17.4s
+    fsub v6.4s, v6.4s, v16.4s
+    fsub v7.4s, v7.4s, v17.4s
+    fmul v16.4s, v18.4s, v2.4s
+    str q16, [x0]
+    fmul v16.4s, v20.4s, v2.4s
+    str q16, [x0, #16]
+    fmul v4.4s, v4.4s, v2.4s
+    str q4, [x0, #32]
+    fmul v3.4s, v3.4s, v2.4s
+    str q3, [x0, #48]
+    fmul v3.4s, v5.4s, v2.4s
+    str q3, [x0, #64]
+    fmul v3.4s, v19.4s, v2.4s
+    str q3, [x0, #80]
+    fmul v3.4s, v6.4s, v2.4s
+    str q3, [x0, #96]
+    fmul v3.4s, v7.4s, v2.4s
+    str q3, [x0, #112]
+    add x1, x1, #128
+    add x0, x0, #128
+    sub x2, x2, #2
+    cmp x2, #2
+    b.hs .Lnvol_fwht16_f32_neon.L2
+.Lnvol_fwht16_f32_neon.L3:
+    cmp x2, #0
+    b.ls .Lnvol_fwht16_f32_neon.L5
+    nop
+.Lnvol_fwht16_f32_neon.L4:
+    ldr q3, [x1]
+    ldr q4, [x1, #16]
+    ldr q5, [x1, #32]
+    ldr q6, [x1, #48]
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d7, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v3.16b}, v7.16b
+    eor v3.16b, v3.16b, v0.16b
+    fadd v3.4s, v7.4s, v3.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d7, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v4.16b}, v7.16b
+    eor v4.16b, v4.16b, v0.16b
+    fadd v4.4s, v7.4s, v4.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d7, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v5.16b}, v7.16b
+    eor v5.16b, v5.16b, v0.16b
+    fadd v5.4s, v7.4s, v5.4s
+    movz x9, #1284
+    movk x9, #1798, lsl #16
+    movk x9, #256, lsl #32
+    movk x9, #770, lsl #48
+    fmov d7, x9
+    movz x9, #3340
+    movk x9, #3854, lsl #16
+    movk x9, #2312, lsl #32
+    movk x9, #2826, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v6.16b}, v7.16b
+    eor v6.16b, v6.16b, v0.16b
+    fadd v6.4s, v7.4s, v6.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d7, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v3.16b}, v7.16b
+    eor v3.16b, v3.16b, v1.16b
+    fadd v3.4s, v7.4s, v3.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d7, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v4.16b}, v7.16b
+    eor v4.16b, v4.16b, v1.16b
+    fadd v4.4s, v7.4s, v4.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d7, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v5.16b}, v7.16b
+    eor v5.16b, v5.16b, v1.16b
+    fadd v5.4s, v7.4s, v5.4s
+    movz x9, #2312
+    movk x9, #2826, lsl #16
+    movk x9, #3340, lsl #32
+    movk x9, #3854, lsl #48
+    fmov d7, x9
+    movz x9, #256
+    movk x9, #770, lsl #16
+    movk x9, #1284, lsl #32
+    movk x9, #1798, lsl #48
+    mov v7.d[1], x9
+    tbl v7.16b, {v6.16b}, v7.16b
+    eor v6.16b, v6.16b, v1.16b
+    fadd v6.4s, v7.4s, v6.4s
+    fadd v7.4s, v3.4s, v4.4s
+    fsub v3.4s, v3.4s, v4.4s
+    fadd v4.4s, v5.4s, v6.4s
+    fsub v5.4s, v5.4s, v6.4s
+    fadd v6.4s, v7.4s, v4.4s
+    fadd v16.4s, v3.4s, v5.4s
+    fsub v4.4s, v7.4s, v4.4s
+    fsub v3.4s, v3.4s, v5.4s
+    fmul v5.4s, v6.4s, v2.4s
+    str q5, [x0]
+    fmul v5.4s, v16.4s, v2.4s
+    str q5, [x0, #16]
+    fmul v4.4s, v4.4s, v2.4s
+    str q4, [x0, #32]
+    fmul v3.4s, v3.4s, v2.4s
+    str q3, [x0, #48]
+    add x1, x1, #64
+    add x0, x0, #64
+    sub x2, x2, #1
+    cmp x2, #0
+    b.hi .Lnvol_fwht16_f32_neon.L4
+.Lnvol_fwht16_f32_neon.L5:
+    movz w0, #0
+    ret
+.cfi_endproc
+.size nvol_fwht16_f32_neon, .-nvol_fwht16_f32_neon
+
+    nop
+.globl nvol_fwht16_f32
+.type nvol_fwht16_f32, %function
+nvol_fwht16_f32:
+L.nvol_fwht16_f32:
+.cfi_startproc
+    b L.nvol_fwht16_f32_neon
+    ret
+.cfi_endproc
+.size nvol_fwht16_f32, .-nvol_fwht16_f32
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

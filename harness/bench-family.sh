@@ -34,6 +34,7 @@ case $FAMILY in
     rfft)      OPS="rfft_split rfft_merge"; SIZES="64 256 512" ;;
     shallow)   OPS="shallow_slopes shallow_deep shallow_dry"; SIZES="16 32 256" ;;
     convert)   OPS="convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16"; SIZES="16 64 256" ;;
+    fwht16)    OPS="fwht16"; SIZES="16 64 256" ;;
     json)      OPS="json"; SIZES="64 256 4096 65536" ;;
     utf8)      OPS="utf8" ;;
     numbers)   OPS="digits"; SIZES="64 256 4096" ;;

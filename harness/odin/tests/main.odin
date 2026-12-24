@@ -586,6 +586,7 @@ main :: proc() {
 			if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 			if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
 			if want("convert") { convert_tests(); fmt.printfln("[%v] convert ok=%v", path, failures == 0) }
+			if want("fwht16") { fwht16_tests(); fmt.printfln("[%v] fwht16 ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -619,6 +620,7 @@ main :: proc() {
 		if want("rfft") { rfft_tests(); fmt.printfln("[%v] rfft ok=%v", path, failures == 0) }
 		if want("shallow") { shallow_tests(); fmt.printfln("[%v] shallow ok=%v", path, failures == 0) }
 		if want("convert") { convert_tests(); fmt.printfln("[%v] convert ok=%v", path, failures == 0) }
+		if want("fwht16") { fwht16_tests(); fmt.printfln("[%v] fwht16 ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1514,6 +1516,57 @@ convert_tests :: proc() {
 	for n in ([]int{7, 16, len(x)}) {
 		rc := nvol.nvol_f32_to_q15(bytes(got[:]), bytes(x[:]), 0x3F80_0000, uint(n))
 		check(rc == 0 && slice.equal(got[:n], want[:n]), "f32_to_q15 at the halves and past the ends", n, got)
+	}
+}
+
+// ---- the Walsh-Hadamard transform of 16 (nvol/kernels/fwht16.py) against mirai's hadamard (audio/reverb_network.odin) in
+// its two versions, verbatim but for the name of the size: the loop it had and the straight code it has, bit for bit; on
+// x86-64 again with FTZ and DAZ set, as mirai's mixer runs it
+
+ref_hadamard_loop :: proc "contextless" (s:^[16]f32) {
+    for half:=1;half<16;half*=2 {
+        for i in 0..<16 {
+            if i&half!=0 {continue}
+            a,b:=s[i],s[i+half]
+            s[i],s[i+half]=a+b,a-b
+        }
+    }
+    for &x in s {x*=0.25}
+}
+
+ref_hadamard :: proc "contextless" (s:^[16]f32) {
+    v:=s^
+    #unroll for i in 0..<8 {a,b:=v[2*i],v[2*i+1];v[2*i],v[2*i+1]=a+b,a-b}
+    #unroll for i in 0..<4 {#unroll for j in 0..<2 {a,b:=v[4*i+j],v[4*i+j+2];v[4*i+j],v[4*i+j+2]=a+b,a-b}}
+    #unroll for i in 0..<2 {#unroll for j in 0..<4 {a,b:=v[8*i+j],v[8*i+j+4];v[8*i+j],v[8*i+j+4]=a+b,a-b}}
+    #unroll for j in 0..<8 {a,b:=v[j],v[j+8];v[j],v[j+8]=a+b,a-b}
+    #unroll for i in 0..<16 {v[i]*=0.25}
+    s^=v
+}
+
+fwht16_tests :: proc() {
+	MOST :: 9
+	Rows :: [MOST][16]f32
+	bytes :: proc(v: ^Rows) -> [^]u8 { return ([^]u8)(v) }
+	equal :: proc(a, b: [][16]f32) -> bool { return slice.equal(slice.to_bytes(a), slice.to_bytes(b)) }
+	all :: proc(what: string) {
+		rng := Rng{0x16AD_A3A2_D00D_1E55}
+		for round in 0..<40 { for n in 0..=MOST {
+			x, want, straight, got: Rows
+			for &v in x[:n] { for &s in v { s = fft_value(&rng) * (round % 4 == 3 ? 1e-37 : 1) } }
+			want, straight = x, x
+			for i in 0..<n { ref_hadamard_loop(&want[i]); ref_hadamard(&straight[i]) }
+			rc := nvol.nvol_fwht16_f32(bytes(&got), bytes(&x), uint(n))
+			check(rc == 0 && equal(got[:n], want[:n]) && equal(got[:n], straight[:n]), what, "apart", n, round)
+			rc = nvol.nvol_fwht16_f32(bytes(&x), bytes(&x), uint(n))
+			check(rc == 0 && equal(x[:n], want[:n]), what, "in place", n, round)
+		} }
+	}
+	all("fwht16_f32 != mirai's")
+	when ODIN_ARCH == .amd64 {
+		flush_subnormals(true)
+		all("fwht16_f32 != mirai's, with FTZ and DAZ")
+		flush_subnormals(false)
 	}
 }
 

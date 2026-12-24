@@ -1399,6 +1399,23 @@ for &x in s {x*=0.25}
 - Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): 10 % of a
   chunk of 64 voices with the network, 50 ns a sample (53 ns alone); the Plate model runs none.
 
+**O9, the design (2026-12-24).** mirai rewrote its loop in straight code and calls no kernel, so O9 has no client either. It is written
+because NVOL keeps every algorithm.
+
+```
+nvol_fwht16_f32(out, src, n)        n vectors of 16 values in a row, each transformed; out is src or apart from it
+```
+
+1. **One entry, with a count.** The client would call it with n = 1, because each sample needs the result of the one before. A call for 16
+   values costs about as much as their work, so a caller with several vectors gives them all at once.
+2. **The same bits as `hadamard`:** its four stages in its order, then the quarter, which rounds only a subnormal. The matrix is
+   Sylvester's, in its natural order, and is its own inverse.
+3. **A stage inside a register** is one shuffle that brings each lane its partner, one XOR that negates the lanes of the differences,
+   and one sum. b + a has the bits of a + b, and b + (-a) those of b - a. Two shuffles that feed a sum and a difference would
+   take the only shuffle port of these CPUs twice.
+4. **Paths:** AVX2 (2 vectors a transform), SSE2 and NEON (4).
+5. **No new primitive.**
+
 **O10, biquad bank** (`audio/direct.odin`, `eq_stages`). Each cascade of N = 3 to 5 stages, in
 transposed direct form II, runs in place over a chunk:
 

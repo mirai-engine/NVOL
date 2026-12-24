@@ -929,6 +929,7 @@ mod tests {
     const SIGN_RFFT: u64 = 0xb8af13a2de6517cb;
     const SIGN_SHALLOW: u64 = 0x3861e20a68881e63;
     const SIGN_CONVERT: u64 = 0x76eb542c41ad46d3;
+    const SIGN_FWHT16: u64 = 0xa7ab85136b8c19c5;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1154,6 +1155,23 @@ mod tests {
         }
         assert_eq!(rc, 0);
         assert_eq!(h, SIGN_CONVERT);
+    }) }
+
+    /// The Walsh-Hadamard transforms of 1, 2 and 5 vectors of 16, into another array and in place
+    /// (tests/test_signatures.py _fwht16).
+    #[test]
+    fn fwht16() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for n in [1usize, 2, 5] {
+            let mut x = d.f32(16 * n);
+            let mut out = vec![0u32; 16 * n];
+            let (o, p) = (out.as_mut_ptr() as *mut u8, x.as_mut_ptr() as *mut u8);
+            assert_eq!(unsafe { raw::nvol_fwht16_f32(o, p, n) | raw::nvol_fwht16_f32(p, p, n) }, 0);
+            assert_eq!(x, out);
+            h = fnv(h, o, 64 * n);
+        }
+        assert_eq!(h, SIGN_FWHT16);
     }) }
 
     #[test]

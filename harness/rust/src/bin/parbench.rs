@@ -7,7 +7,7 @@
 //!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
 //!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge
 //!     shallow_slopes shallow_deep shallow_dry
-//!     convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16;
+//!     convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16 fwht16;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -49,7 +49,7 @@ fn main() {
     // the transforms: bench.c's zeros and bit reversal
     let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27")
         || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft") || op.starts_with("shallow")
-        || op.starts_with("convert");
+        || op.starts_with("convert") || op == "fwht16";
     let fft = op.starts_with("fft") || op.starts_with("rfft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
@@ -134,6 +134,10 @@ fn main() {
                 "convert_from_16" => times!(unsafe { nvol::raw::nvol_q15_to_f32_batch(black_box(out), src, scales, size, 16) }),
                 _ => times!(unsafe { nvol::raw::nvol_max_abs_f32_batch(black_box(out), src, size, 16) }),
             }
+        }
+        "fwht16" => {
+            let (out, src) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };         // aligned, as bench.c's
+            times!(unsafe { nvol::raw::nvol_fwht16_f32(black_box(out), src, size) })
         }
         "json" => times!({
             jstate.fill(0);

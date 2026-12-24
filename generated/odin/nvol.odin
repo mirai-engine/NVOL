@@ -62323,6 +62323,193 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_q15_to_f32_batch :: proc "contextless" (out: [^]u8, src: [^]u8, scales: [^]u8, rows: uint, count: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_q15_to_f32_batch_ptr, .Relaxed)(out, src, scales, rows, count) }
 
+	// nvol_fwht16_f32: the sse2 lanes (4 vectors a transform)
+	@(private)
+	nvol_fwht16_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint #no_bounds_check {
+		ones: V16 = transmute(V16)U32x4{u32(0), u32(2147483648), u32(0), u32(2147483648)}
+		twos: V16 = transmute(V16)U32x4{u32(0), u32(0), u32(2147483648), u32(2147483648)}
+		quarter: V16 = transmute(V16)U32x4(u32(1048576000))
+		p: [^]u8 = src[uint(0):]
+		q: [^]u8 = out[uint(0):]
+		left: uint = n
+		for (left >= uint(2)) {
+			x: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):]))
+			x1: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			x2: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			x3: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			x4: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			x5: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			x6: V16 = intrinsics.unaligned_load((^V16)(p[uint(96):]))
+			x7: V16 = intrinsics.unaligned_load((^V16)(p[uint(112):]))
+			x8: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x, transmute(U32x4)x, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x, ones))
+			x9: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x1, transmute(U32x4)x1, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x1, ones))
+			x10: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x2, transmute(U32x4)x2, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x2, ones))
+			x11: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x3, transmute(U32x4)x3, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x3, ones))
+			x12: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x4, transmute(U32x4)x4, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x4, ones))
+			x13: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x5, transmute(U32x4)x5, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x5, ones))
+			x14: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x6, transmute(U32x4)x6, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x6, ones))
+			x15: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x7, transmute(U32x4)x7, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x7, ones))
+			x16: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x8, transmute(U32x4)x8, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x8, twos))
+			x17: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x9, transmute(U32x4)x9, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x9, twos))
+			x18: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x10, transmute(U32x4)x10, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x10, twos))
+			x19: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x11, transmute(U32x4)x11, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x11, twos))
+			x20: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x12, transmute(U32x4)x12, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x12, twos))
+			x21: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x13, transmute(U32x4)x13, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x13, twos))
+			x22: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x14, transmute(U32x4)x14, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x14, twos))
+			x23: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x15, transmute(U32x4)x15, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x15, twos))
+			y: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x16, transmute(F32x4)x17)
+			y1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x16, transmute(F32x4)x17)
+			y2: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x18, transmute(F32x4)x19)
+			y3: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x18, transmute(F32x4)x19)
+			y4: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x20, transmute(F32x4)x21)
+			y5: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x20, transmute(F32x4)x21)
+			y6: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x22, transmute(F32x4)x23)
+			y7: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x22, transmute(F32x4)x23)
+			y8: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y, transmute(F32x4)y2)
+			y9: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y1, transmute(F32x4)y3)
+			y10: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y, transmute(F32x4)y2)
+			y11: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y1, transmute(F32x4)y3)
+			y12: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y4, transmute(F32x4)y6)
+			y13: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y5, transmute(F32x4)y7)
+			y14: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y4, transmute(F32x4)y6)
+			y15: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y5, transmute(F32x4)y7)
+			intrinsics.unaligned_store((^V16)(q[uint(0):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y8, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(16):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y9, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(32):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y10, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(48):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y11, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(64):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y12, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(80):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y13, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(96):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y14, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(112):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y15, transmute(F32x4)quarter))
+			p = p[uint(128):]
+			q = q[uint(128):]
+			left = (left - uint(2))
+		}
+		for (left > uint(0)) {
+			x24: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):]))
+			x25: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			x26: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			x27: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			x28: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x24, transmute(U32x4)x24, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x24, ones))
+			x29: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x25, transmute(U32x4)x25, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x25, ones))
+			x30: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x26, transmute(U32x4)x26, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x26, ones))
+			x31: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x27, transmute(U32x4)x27, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x27, ones))
+			x32: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x28, transmute(U32x4)x28, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x28, twos))
+			x33: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x29, transmute(U32x4)x29, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x29, twos))
+			x34: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x30, transmute(U32x4)x30, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x30, twos))
+			x35: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x31, transmute(U32x4)x31, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x31, twos))
+			y16: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x32, transmute(F32x4)x33)
+			y17: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x32, transmute(F32x4)x33)
+			y18: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x34, transmute(F32x4)x35)
+			y19: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x34, transmute(F32x4)x35)
+			y20: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y16, transmute(F32x4)y18)
+			y21: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y17, transmute(F32x4)y19)
+			y22: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y16, transmute(F32x4)y18)
+			y23: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y17, transmute(F32x4)y19)
+			intrinsics.unaligned_store((^V16)(q[uint(0):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y20, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(16):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y21, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(32):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y22, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(48):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y23, transmute(F32x4)quarter))
+			p = p[uint(64):]
+			q = q[uint(64):]
+			left = (left - uint(1))
+		}
+		return uint(0)
+	}
+
+	// nvol_fwht16_f32: the avx2 lanes (2 vectors a transform)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_fwht16_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint #no_bounds_check {
+		ones: V32 = transmute(V32)U32x8{u32(0), u32(2147483648), u32(0), u32(2147483648), u32(0), u32(2147483648), u32(0), u32(2147483648)}
+		twos: V32 = transmute(V32)U32x8{u32(0), u32(0), u32(2147483648), u32(2147483648), u32(0), u32(0), u32(2147483648), u32(2147483648)}
+		fours: V32 = transmute(V32)U32x8{u32(0), u32(0), u32(0), u32(0), u32(2147483648), u32(2147483648), u32(2147483648), u32(2147483648)}
+		quarter: V32 = transmute(V32)U32x8(u32(1048576000))
+		p: [^]u8 = src[uint(0):]
+		q: [^]u8 = out[uint(0):]
+		left: uint = n
+		for (left >= uint(4)) {
+			x: V32 = intrinsics.unaligned_load((^V32)(p[uint(0):]))
+			x1: V32 = intrinsics.unaligned_load((^V32)(p[uint(32):]))
+			x2: V32 = intrinsics.unaligned_load((^V32)(p[uint(64):]))
+			x3: V32 = intrinsics.unaligned_load((^V32)(p[uint(96):]))
+			x4: V32 = intrinsics.unaligned_load((^V32)(p[uint(128):]))
+			x5: V32 = intrinsics.unaligned_load((^V32)(p[uint(160):]))
+			x6: V32 = intrinsics.unaligned_load((^V32)(p[uint(192):]))
+			x7: V32 = intrinsics.unaligned_load((^V32)(p[uint(224):]))
+			x8: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x, transmute(U32x8)x, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x, ones))
+			x9: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x1, transmute(U32x8)x1, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x1, ones))
+			x10: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x2, transmute(U32x8)x2, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x2, ones))
+			x11: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x3, transmute(U32x8)x3, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x3, ones))
+			x12: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x4, transmute(U32x8)x4, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x4, ones))
+			x13: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x5, transmute(U32x8)x5, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x5, ones))
+			x14: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x6, transmute(U32x8)x6, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x6, ones))
+			x15: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x7, transmute(U32x8)x7, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x7, ones))
+			x16: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x8, transmute(U32x8)x8, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x8, twos))
+			x17: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x9, transmute(U32x8)x9, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x9, twos))
+			x18: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x10, transmute(U32x8)x10, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x10, twos))
+			x19: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x11, transmute(U32x8)x11, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x11, twos))
+			x20: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x12, transmute(U32x8)x12, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x12, twos))
+			x21: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x13, transmute(U32x8)x13, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x13, twos))
+			x22: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x14, transmute(U32x8)x14, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x14, twos))
+			x23: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x15, transmute(U32x8)x15, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x15, twos))
+			x24: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x16, x16, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x16, fours))
+			x25: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x17, x17, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x17, fours))
+			x26: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x18, x18, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x18, fours))
+			x27: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x19, x19, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x19, fours))
+			x28: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x20, x20, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x20, fours))
+			x29: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x21, x21, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x21, fours))
+			x30: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x22, x22, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x22, fours))
+			x31: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x23, x23, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x23, fours))
+			y: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)x24, transmute(F32x8)x25)
+			y1: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)x24, transmute(F32x8)x25)
+			y2: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)x26, transmute(F32x8)x27)
+			y3: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)x26, transmute(F32x8)x27)
+			y4: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)x28, transmute(F32x8)x29)
+			y5: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)x28, transmute(F32x8)x29)
+			y6: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)x30, transmute(F32x8)x31)
+			y7: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)x30, transmute(F32x8)x31)
+			intrinsics.unaligned_store((^V32)(q[uint(0):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(32):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y1, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(64):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y2, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(96):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y3, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(128):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y4, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(160):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y5, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(192):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y6, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(224):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y7, transmute(F32x8)quarter))
+			p = p[uint(256):]
+			q = q[uint(256):]
+			left = (left - uint(4))
+		}
+		for (left > uint(0)) {
+			x32: V32 = intrinsics.unaligned_load((^V32)(p[uint(0):]))
+			x33: V32 = intrinsics.unaligned_load((^V32)(p[uint(32):]))
+			x34: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x32, transmute(U32x8)x32, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x32, ones))
+			x35: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x33, transmute(U32x8)x33, 1, 0, 3, 2, 5, 4, 7, 6), transmute(F32x8)intrinsics.simd_bit_xor(x33, ones))
+			x36: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x34, transmute(U32x8)x34, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x34, twos))
+			x37: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)transmute(V32)intrinsics.simd_shuffle(transmute(U32x8)x35, transmute(U32x8)x35, 2, 3, 0, 1, 6, 7, 4, 5), transmute(F32x8)intrinsics.simd_bit_xor(x35, twos))
+			x38: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x36, x36, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x36, fours))
+			x39: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)intrinsics.simd_shuffle(x37, x37, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), transmute(F32x8)intrinsics.simd_bit_xor(x37, fours))
+			y8: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)x38, transmute(F32x8)x39)
+			y9: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)x38, transmute(F32x8)x39)
+			intrinsics.unaligned_store((^V32)(q[uint(0):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y8, transmute(F32x8)quarter))
+			intrinsics.unaligned_store((^V32)(q[uint(32):]), transmute(V32)intrinsics.simd_mul(transmute(F32x8)y9, transmute(F32x8)quarter))
+			p = p[uint(64):]
+			q = q[uint(64):]
+			left = (left - uint(1))
+		}
+		return uint(0)
+	}
+
+	// The Walsh-Hadamard transform of each of the n vectors of 16 f32 of src, by 1/4 (orthonormal, in the natural order). Bit for bit the scalar loop; which NaN results is not specified. Any n and alignment; out is src or does not overlap it. Returns 0.
+	@(private) nvol_fwht16_f32_ptr: proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint = nvol_fwht16_f32_resolve
+	@(private) nvol_fwht16_f32_resolve :: proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint = nvol_fwht16_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_fwht16_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_fwht16_f32_ptr, f, .Relaxed)
+		return f(out, src, n)
+	}
+	nvol_fwht16_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_fwht16_f32_ptr, .Relaxed)(out, src, n) }
+
 	// stage 1, scalar masks
 	@(private)
 	nvol_json_index_scalar :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint #no_bounds_check {
@@ -64764,6 +64951,7 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.atomic_store_explicit(&nvol_max_abs_f32_batch_ptr, nvol_max_abs_f32_batch_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_f32_to_q15_batch_ptr, nvol_f32_to_q15_batch_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_q15_to_f32_batch_ptr, nvol_q15_to_f32_batch_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_fwht16_f32_ptr, nvol_fwht16_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
@@ -107482,6 +107670,105 @@ when ODIN_ARCH == .amd64 {
 	// out[e count + t] = f32(src[e count + t]) scales[t], src of i16. Rows of count values, count a multiple of 16; out does not overlap the inputs. Returns 0.
 	nvol_q15_to_f32_batch :: proc "contextless" (out: [^]u8, src: [^]u8, scales: [^]u8, rows: uint, count: uint) -> uint #no_bounds_check {
 		return nvol_q15_to_f32_batch_neon(out, src, scales, rows, count)
+	}
+
+	// nvol_fwht16_f32: the neon lanes (4 vectors a transform)
+	@(private)
+	nvol_fwht16_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint #no_bounds_check {
+		ones: V16 = transmute(V16)U32x4{u32(0), u32(2147483648), u32(0), u32(2147483648)}
+		twos: V16 = transmute(V16)U32x4{u32(0), u32(0), u32(2147483648), u32(2147483648)}
+		quarter: V16 = transmute(V16)U32x4(u32(1048576000))
+		p: [^]u8 = src[uint(0):]
+		q: [^]u8 = out[uint(0):]
+		left: uint = n
+		for (left >= uint(2)) {
+			x: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):]))
+			x1: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			x2: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			x3: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			x4: V16 = intrinsics.unaligned_load((^V16)(p[uint(64):]))
+			x5: V16 = intrinsics.unaligned_load((^V16)(p[uint(80):]))
+			x6: V16 = intrinsics.unaligned_load((^V16)(p[uint(96):]))
+			x7: V16 = intrinsics.unaligned_load((^V16)(p[uint(112):]))
+			x8: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x, transmute(U32x4)x, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x, ones))
+			x9: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x1, transmute(U32x4)x1, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x1, ones))
+			x10: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x2, transmute(U32x4)x2, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x2, ones))
+			x11: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x3, transmute(U32x4)x3, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x3, ones))
+			x12: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x4, transmute(U32x4)x4, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x4, ones))
+			x13: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x5, transmute(U32x4)x5, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x5, ones))
+			x14: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x6, transmute(U32x4)x6, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x6, ones))
+			x15: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x7, transmute(U32x4)x7, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x7, ones))
+			x16: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x8, transmute(U32x4)x8, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x8, twos))
+			x17: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x9, transmute(U32x4)x9, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x9, twos))
+			x18: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x10, transmute(U32x4)x10, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x10, twos))
+			x19: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x11, transmute(U32x4)x11, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x11, twos))
+			x20: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x12, transmute(U32x4)x12, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x12, twos))
+			x21: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x13, transmute(U32x4)x13, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x13, twos))
+			x22: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x14, transmute(U32x4)x14, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x14, twos))
+			x23: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x15, transmute(U32x4)x15, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x15, twos))
+			y: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x16, transmute(F32x4)x17)
+			y1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x16, transmute(F32x4)x17)
+			y2: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x18, transmute(F32x4)x19)
+			y3: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x18, transmute(F32x4)x19)
+			y4: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x20, transmute(F32x4)x21)
+			y5: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x20, transmute(F32x4)x21)
+			y6: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x22, transmute(F32x4)x23)
+			y7: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x22, transmute(F32x4)x23)
+			y8: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y, transmute(F32x4)y2)
+			y9: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y1, transmute(F32x4)y3)
+			y10: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y, transmute(F32x4)y2)
+			y11: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y1, transmute(F32x4)y3)
+			y12: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y4, transmute(F32x4)y6)
+			y13: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y5, transmute(F32x4)y7)
+			y14: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y4, transmute(F32x4)y6)
+			y15: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y5, transmute(F32x4)y7)
+			intrinsics.unaligned_store((^V16)(q[uint(0):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y8, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(16):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y9, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(32):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y10, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(48):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y11, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(64):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y12, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(80):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y13, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(96):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y14, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(112):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y15, transmute(F32x4)quarter))
+			p = p[uint(128):]
+			q = q[uint(128):]
+			left = (left - uint(2))
+		}
+		for (left > uint(0)) {
+			x24: V16 = intrinsics.unaligned_load((^V16)(p[uint(0):]))
+			x25: V16 = intrinsics.unaligned_load((^V16)(p[uint(16):]))
+			x26: V16 = intrinsics.unaligned_load((^V16)(p[uint(32):]))
+			x27: V16 = intrinsics.unaligned_load((^V16)(p[uint(48):]))
+			x28: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x24, transmute(U32x4)x24, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x24, ones))
+			x29: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x25, transmute(U32x4)x25, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x25, ones))
+			x30: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x26, transmute(U32x4)x26, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x26, ones))
+			x31: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x27, transmute(U32x4)x27, 1, 0, 3, 2), transmute(F32x4)intrinsics.simd_bit_xor(x27, ones))
+			x32: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x28, transmute(U32x4)x28, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x28, twos))
+			x33: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x29, transmute(U32x4)x29, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x29, twos))
+			x34: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x30, transmute(U32x4)x30, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x30, twos))
+			x35: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)transmute(V16)intrinsics.simd_shuffle(transmute(U32x4)x31, transmute(U32x4)x31, 2, 3, 0, 1), transmute(F32x4)intrinsics.simd_bit_xor(x31, twos))
+			y16: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x32, transmute(F32x4)x33)
+			y17: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x32, transmute(F32x4)x33)
+			y18: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)x34, transmute(F32x4)x35)
+			y19: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)x34, transmute(F32x4)x35)
+			y20: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y16, transmute(F32x4)y18)
+			y21: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)y17, transmute(F32x4)y19)
+			y22: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y16, transmute(F32x4)y18)
+			y23: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)y17, transmute(F32x4)y19)
+			intrinsics.unaligned_store((^V16)(q[uint(0):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y20, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(16):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y21, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(32):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y22, transmute(F32x4)quarter))
+			intrinsics.unaligned_store((^V16)(q[uint(48):]), transmute(V16)intrinsics.simd_mul(transmute(F32x4)y23, transmute(F32x4)quarter))
+			p = p[uint(64):]
+			q = q[uint(64):]
+			left = (left - uint(1))
+		}
+		return uint(0)
+	}
+
+	// The Walsh-Hadamard transform of each of the n vectors of 16 f32 of src, by 1/4 (orthonormal, in the natural order). Bit for bit the scalar loop; which NaN results is not specified. Any n and alignment; out is src or does not overlap it. Returns 0.
+	nvol_fwht16_f32 :: proc "contextless" (out: [^]u8, src: [^]u8, n: uint) -> uint #no_bounds_check {
+		return nvol_fwht16_f32_neon(out, src, n)
 	}
 
 	// stage 1, neon masks

@@ -458,6 +458,9 @@ size_t nvol_f32_to_q15_batch_resolve(uint8_t *out, const uint8_t *src, const uin
 typedef size_t (*nvol_q15_to_f32_batch_fn_t)(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
 extern nvol_q15_to_f32_batch_fn_t nvol_q15_to_f32_batch_ptr;
 size_t nvol_q15_to_f32_batch_resolve(uint8_t *out, const uint8_t *src, const uint8_t *scales, size_t rows, size_t count);
+typedef size_t (*nvol_fwht16_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t n);
+extern nvol_fwht16_f32_fn_t nvol_fwht16_f32_ptr;
+size_t nvol_fwht16_f32_resolve(uint8_t *out, const uint8_t *src, size_t n);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -534,6 +537,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_max_abs_f32_batch_ptr = nvol_max_abs_f32_batch_resolve;
     nvol_f32_to_q15_batch_ptr = nvol_f32_to_q15_batch_resolve;
     nvol_q15_to_f32_batch_ptr = nvol_q15_to_f32_batch_resolve;
+    nvol_fwht16_f32_ptr = nvol_fwht16_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
