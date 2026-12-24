@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel", "O11, the kernel" and "O13, the kernels" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -773,8 +773,172 @@ The velocity:
 | x4 | 0.64 | 1.00× |
 | x8 | 0.57 | 1.12× |
 
+**The scalar of these two tables is not what mirai runs.** LLVM turned it into four lanes, which was seen on 2026-12-24: it
+takes the times of the column "the same, by LLVM" below. mirai's loop, one cell after another, takes 2.4 times as long for
+the slopes and 1.5 times for the velocity.
+
 The three slopes are divided by constants and their minmod is two comparisons and two selects. When
 all three agree in sign none is a zero, so min and max have no signed zeros to order.
+
+## O13, the kernels
+
+Measured on 2026-12-24 on an idle machine. `nvol_minmod_slopes_f32` and `nvol_shallow_velocity_f32`
+(`nvol/kernels/shallow.py`) against mirai's `shallow_minmod`, with its slopes, and `shallow_velocity`, copied:
+
+```sh
+odin run harness/odin/shallowbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+ns a cell: the median of five rounds with the forms interleaved, and their range; the time of a round is the best of 5 laps
+of about 2 ms. The gains are over mirai's loop, the median of those of each round. Every form gives its bits. In a second run
+the medians were within 3.5 % of these from n = 8 on, and within 5.2 % under it.
+
+- **The data:** 8192 cells in rows of n, all different, one row after another and again from the first. A substep of mirai takes 6144
+  slopes and 8192 velocities, whose values change little from one substep to the next.
+- **mirai's loop** goes one cell after another, as its step does, which makes everything of a cell before the next.
+- **The same, by LLVM,** is that loop over a row. LLVM vectorizes it, with 4 lanes, from n = 4 on. It is what mirai would have by
+  laying its cells in rows, without a kernel.
+- **Not timed,** in any form: gathering the neighbours, with the walls mirrored.
+
+The slopes. "Waves" are three waves a few cells long, so signs agree over stretches; "noise" has neighbours at random:
+
+| slopes | n | mirai's loop | the same, by LLVM | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|---|---|
+| waves | 1 | 5.755 (5.754-5.756) | 6.869 (6.809-6.872), 0.84× | 8.972 (8.968-8.976), 0.64× | 5.988 (5.987-5.988), 0.96× |
+| waves | 3 | 4.664 (4.641-4.668) | 4.937 (4.936-4.938), 0.94× | 4.495 (4.495-4.495), 1.04× | 3.825 (3.825-3.826), 1.22× |
+| waves | 4 | 4.330 (4.327-4.452) | 2.559 (2.559-2.635), 1.69× | 2.200 (2.199-2.265), 1.97× | 1.536 (1.533-1.586), 2.82× |
+| waves | 7 | 3.939 (3.935-3.943) | 3.065 (3.064-3.067), 1.29× | 1.730 (1.730-1.731), 2.28× | 1.363 (1.362-1.363), 2.89× |
+| waves | 8 | 3.890 (3.885-3.896) | 2.013 (2.013-2.014), 1.93× | 0.846 (0.846-0.846), 4.60× | 1.070 (1.070-1.070), 3.64× |
+| waves | 13 | 3.700 (3.695-3.704) | 1.996 (1.995-1.997), 1.85× | 0.812 (0.811-0.812), 4.56× | 1.084 (1.084-1.084), 3.41× |
+| waves | 16 | 3.664 (3.653-3.772) | 1.664 (1.663-1.712), 2.20× | 0.562 (0.562-0.578), 6.52× | 0.831 (0.831-0.856), 4.41× |
+| waves | 32 | 3.592 (3.589-3.596) | 1.510 (1.510-1.510), 2.38× | 0.452 (0.452-0.452), 7.95× | 0.750 (0.750-0.750), 4.79× |
+| waves | 64 | 3.606 (3.594-3.624) | 1.432 (1.431-1.432), 2.52× | 0.418 (0.418-0.423), 8.63× | 0.708 (0.708-0.710), 5.10× |
+| waves | 256 | 3.800 (3.784-3.845) | 1.374 (1.373-1.375), 2.77× | 0.390 (0.390-0.390), 9.74× | 0.671 (0.670-0.671), 5.67× |
+| noise | 1 | 5.591 (5.591-5.592) | 6.675 (6.674-6.675), 0.84× | 8.713 (8.709-8.723), 0.64× | 5.817 (5.816-5.818), 0.96× |
+| noise | 3 | 8.712 (8.701-8.742) | 8.952 (8.936-8.962), 0.97× | 4.366 (4.366-4.367), 2.00× | 3.716 (3.716-3.717), 2.34× |
+| noise | 4 | 8.591 (8.544-8.705) | 2.559 (2.559-2.560), 3.36× | 2.200 (2.199-2.201), 3.91× | 1.537 (1.535-1.539), 5.59× |
+| noise | 7 | 9.050 (8.961-9.680) | 5.168 (5.155-5.352), 1.75× | 1.730 (1.730-1.790), 5.21× | 1.362 (1.362-1.412), 6.62× |
+| noise | 8 | 9.657 (9.488-9.923) | 2.014 (2.013-2.072), 4.79× | 0.846 (0.846-0.871), 11.39× | 1.070 (1.070-1.117), 8.95× |
+| noise | 13 | 9.273 (9.219-9.326) | 2.256 (2.251-2.262), 4.11× | 0.812 (0.811-0.813), 11.44× | 1.084 (1.084-1.084), 8.55× |
+| noise | 16 | 9.069 (9.052-9.612) | 1.664 (1.663-1.712), 5.45× | 0.561 (0.561-0.578), 16.15× | 0.831 (0.831-0.855), 10.91× |
+| noise | 32 | 8.694 (8.667-8.947) | 1.510 (1.509-1.555), 5.76× | 0.452 (0.452-0.465), 19.21× | 0.750 (0.750-0.772), 11.58× |
+| noise | 64 | 8.506 (8.453-8.544) | 1.432 (1.432-1.432), 5.94× | 0.418 (0.418-0.418), 20.36× | 0.708 (0.707-0.708), 12.02× |
+| noise | 256 | 8.266 (8.210-8.301) | 1.374 (1.374-1.374), 6.02× | 0.390 (0.390-0.390), 21.20× | 0.670 (0.670-0.671), 12.33× |
+
+The velocities. "Deep" has no cell under the threshold; in "shore" one row in four is dry from some cell on; in "scattered" one
+cell in 7 is dry:
+
+| velocities | n | mirai's loop | the same, by LLVM | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|---|---|
+| deep | 1 | 3.160 (3.152-3.160) | 3.440 (3.440-3.441), 0.92× | 5.984 (5.984-5.985), 0.53× | 4.897 (4.895-4.897), 0.65× |
+| deep | 3 | 1.624 (1.624-1.625) | 1.817 (1.814-1.818), 0.89× | 3.671 (3.670-3.672), 0.44× | 3.319 (3.318-3.319), 0.49× |
+| deep | 4 | 1.365 (1.365-1.365) | 1.207 (1.207-1.207), 1.13× | 1.155 (1.155-1.155), 1.18× | 0.867 (0.867-0.867), 1.57× |
+| deep | 7 | 1.188 (1.188-1.188) | 1.140 (1.140-1.140), 1.04× | 1.132 (1.132-1.132), 1.05× | 0.911 (0.911-0.912), 1.30× |
+| deep | 8 | 1.150 (1.149-1.150) | 0.814 (0.814-0.814), 1.41× | 0.439 (0.439-0.439), 2.62× | 0.546 (0.545-0.546), 2.11× |
+| deep | 13 | 1.061 (1.061-1.061) | 0.739 (0.739-0.740), 1.44× | 0.509 (0.509-0.510), 2.08× | 0.629 (0.629-0.629), 1.69× |
+| deep | 16 | 1.041 (1.041-1.041) | 0.648 (0.648-0.648), 1.61× | 0.281 (0.281-0.281), 3.70× | 0.389 (0.389-0.389), 2.67× |
+| deep | 32 | 0.987 (0.987-0.987) | 0.645 (0.645-0.645), 1.53× | 0.215 (0.213-0.215), 4.60× | 0.317 (0.317-0.317), 3.11× |
+| deep | 64 | 0.961 (0.961-0.961) | 0.645 (0.645-0.645), 1.49× | 0.188 (0.187-0.189), 5.10× | 0.288 (0.288-0.288), 3.34× |
+| deep | 256 | 0.963 (0.963-0.963) | 0.644 (0.644-0.645), 1.49× | 0.183 (0.183-0.184), 5.25× | 0.266 (0.266-0.266), 3.62× |
+| shore | 1 | 3.226 (3.226-3.226) | 3.592 (3.591-3.593), 0.90× | 5.984 (5.984-5.985), 0.54× | 4.896 (4.895-4.897), 0.66× |
+| shore | 3 | 2.305 (2.303-2.305) | 2.504 (2.496-2.507), 0.92× | 3.670 (3.670-3.671), 0.63× | 3.318 (3.317-3.318), 0.69× |
+| shore | 4 | 2.070 (2.067-2.131) | 1.207 (1.207-1.242), 1.71× | 1.310 (1.309-1.349), 1.58× | 0.998 (0.997-1.028), 2.07× |
+| shore | 7 | 1.632 (1.630-1.635) | 1.356 (1.355-1.356), 1.20× | 1.363 (1.360-1.364), 1.20× | 1.119 (1.118-1.119), 1.46× |
+| shore | 8 | 1.572 (1.570-1.574) | 0.814 (0.814-0.814), 1.93× | 0.515 (0.515-0.516), 3.05× | 0.797 (0.797-0.801), 1.97× |
+| shore | 13 | 1.359 (1.358-1.361) | 0.737 (0.737-0.737), 1.84× | 0.619 (0.618-0.620), 2.20× | 0.815 (0.811-0.816), 1.67× |
+| shore | 16 | 1.292 (1.289-1.294) | 0.648 (0.648-0.648), 2.00× | 0.409 (0.408-0.409), 3.16× | 0.535 (0.534-0.536), 2.41× |
+| shore | 32 | 1.178 (1.177-1.179) | 0.645 (0.645-0.645), 1.83× | 0.273 (0.272-0.273), 4.32× | 0.410 (0.409-0.411), 2.88× |
+| shore | 64 | 1.105 (1.105-1.106) | 0.645 (0.645-0.645), 1.72× | 0.223 (0.223-0.223), 4.95× | 0.361 (0.361-0.363), 3.06× |
+| shore | 256 | 1.069 (1.069-1.069) | 0.644 (0.644-0.645), 1.66× | 0.220 (0.219-0.221), 4.85× | 0.320 (0.320-0.320), 3.34× |
+| scattered | 1 | 5.171 (5.165-5.175) | 5.255 (5.255-5.305), 0.98× | 5.984 (5.984-5.985), 0.86× | 4.896 (4.894-4.897), 1.06× |
+| scattered | 3 | 3.337 (3.332-3.435) | 3.287 (3.247-3.325), 1.02× | 3.671 (3.670-3.778), 0.91× | 3.319 (3.318-3.416), 1.01× |
+| scattered | 4 | 2.540 (2.539-2.540) | 1.207 (1.207-1.207), 2.10× | 2.540 (2.535-2.546), 1.00× | 1.964 (1.944-1.990), 1.29× |
+| scattered | 7 | 2.050 (2.038-2.064) | 1.512 (1.509-1.515), 1.35× | 1.813 (1.806-1.833), 1.13× | 1.526 (1.521-1.537), 1.34× |
+| scattered | 8 | 1.979 (1.947-2.029) | 0.814 (0.814-0.838), 2.41× | 0.746 (0.745-0.770), 2.64× | 1.048 (1.027-1.061), 1.89× |
+| scattered | 13 | 1.685 (1.680-1.697) | 0.842 (0.842-0.842), 2.00× | 0.820 (0.813-0.822), 2.06× | 1.078 (1.070-1.086), 1.57× |
+| scattered | 16 | 1.674 (1.664-1.728) | 0.648 (0.648-0.667), 2.58× | 0.486 (0.483-0.502), 3.45× | 0.835 (0.827-0.881), 2.00× |
+| scattered | 32 | 1.520 (1.503-1.528) | 0.645 (0.645-0.645), 2.36× | 0.468 (0.467-0.468), 3.25× | 0.679 (0.678-0.680), 2.24× |
+| scattered | 64 | 1.493 (1.478-1.518) | 0.645 (0.645-0.645), 2.32× | 0.406 (0.406-0.406), 3.67× | 0.656 (0.656-0.656), 2.28× |
+| scattered | 256 | 1.559 (1.531-1.568) | 0.644 (0.644-0.645), 2.42× | 0.403 (0.401-0.403), 3.87× | 0.617 (0.617-0.617), 2.53× |
+
+- **At the client's 32 cells** the slopes gain 7.95× on AVX2 and 4.79× on SSE2 on waves, and 19.2× and 11.6× on noise, where the
+  loop pays for its branches. Inside its step mirai's minmod was measured at 6.2 ns a call, and by the shares of that report (34 % and 47 %)
+  it is 8.6 with the three divisions: nearer the noise, 8.7, than the waves, 3.6.
+  The velocities gain 3.25-4.60× on AVX2 and 2.24-3.11× on SSE2.
+- **Against LLVM's own four lanes** at 32 cells the slopes gain 3.34× on AVX2 and 2.01× on SSE2, the velocities 1.38-3.00× on AVX2,
+  and on SSE2 2.03× deep, 1.57× with shores and 0.95× scattered.
+- **Where the kernels lose to mirai's loop:** the slopes at n = 1 (0.64× on AVX2, 0.96× on SSE2); the velocities at n = 1 and n = 3
+  (0.44-0.91× on AVX2, 0.49-0.69× on SSE2 but for scattered cells, 1.01-1.06×). They tie at n = 4 with scattered cells on AVX2. A row
+  under 4 goes a cell at a time through the whole formula in lanes.
+- **Where they lose to LLVM's loop too:** the slopes at n = 1 on AVX2. The velocities under 4 cells (scattered ones on SSE2 tie or gain); with shores at n = 4 on AVX2 (0.92×) and at
+  n = 13 on SSE2 (0.90×), and a tie at n = 7 on AVX2; with scattered cells at n = 4 and 7 on both (0.48-0.99×) and from 8 to 64 on SSE2 (0.78-0.98×).
+- Nothing here was measured inside mirai, whose step goes cell by cell. The slopes are 47 % of that step and the
+  velocity 4 % ([report](2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); what a step by rows would gain depends on
+  what gathering the rows costs.
+
+**The forms the kernels were chosen from** (`archive/shallow_forms.py` and `.c`). Cycles a cell, user mode, 256 rows of 32 cells in another
+order at each pass, the median of 201 passes; WSL Arch, GCC 16.2.1, Clang 23.1.5. The slopes, neighbours at random, AVX2 and SSE2:
+
+| form | GCC's C | Clang's C | NVOL's assembly |
+|---|---|---|---|
+| scalar (mirai) | 45.68 | 54.63 | 45.47 |
+| avx2_slopes_design | 3.41 | 3.45 | 3.57 |
+| avx2_slopes_three | 2.08 | 2.17 | 2.15 |
+| avx2_slopes_two | 1.73 | 1.85 | 1.77 |
+| avx2_slopes_two_select | 2.23 | 2.31 | 2.29 |
+| sse2_slopes_design | 6.19 | 5.73 | 5.92 |
+| sse2_slopes_three | 3.17 | 3.36 | 3.40 |
+| sse2_slopes_two | 2.82 | 2.91 | 2.94 |
+| sse2_slopes_two_select | 3.75 | 3.84 | 3.90 |
+
+The velocities, NVOL's assembly. "Dry ends" is a row across a round vessel:
+
+| form | no dry cell | a shore | dry ends | 1 cell in 7 | 1 row in 8 with a shore |
+|---|---|---|---|---|---|
+| scalar (mirai) | 3.48 | 6.77 | 6.00 | 9.53 | 3.87 |
+| avx2_velocity_design | 2.01 | 2.01 | 2.04 | 2.10 | 2.01 |
+| avx2_velocity_one | 1.47 | 1.47 | 1.47 | 1.47 | 1.47 |
+| avx2_velocity_skip | 0.79 | 2.31 | 1.40 | 3.08 | 1.06 |
+| avx2_velocity_run | 0.82 | 2.35 | 1.57 | 2.08 | 1.04 |
+| avx2_velocity_look | 0.86 | 1.76 | 1.78 | 1.78 | 1.18 |
+| sse2_velocity_design | 2.33 | 2.33 | 2.33 | 2.33 | 2.33 |
+| sse2_velocity_one | 2.31 | 2.30 | 2.29 | 2.30 | 2.29 |
+| sse2_velocity_skip | 1.30 | 3.24 | 2.52 | 7.62 | 1.55 |
+| sse2_velocity_run | 1.33 | 3.19 | 2.45 | 3.62 | 1.57 |
+| sse2_velocity_look | 1.38 | 2.95 | 2.95 | 2.95 | 1.75 |
+
+- The divider sets the floor: `vdivps` takes one vector of 8 each 5 cycles and `vsqrtps` each 6. So two divisions a slope cannot go under
+  1.25 cycles a cell, and three under 1.88.
+- `velocity_run` was taken: the best with `velocity_skip` where no cell is dry, and no worse than one mispredicted branch a row elsewhere.
+  `velocity_one`, whose time does not depend on the data, wins from about four rows of ten with a dry cell on. `velocity_look` reads
+  each row twice, and its branch, one a row too, is predicted when the rows are alike.
+
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh shallow`). Path 1 is AVX2, 0
+SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| shallow_slopes | 16 | 1 | 97 / 28.6 | +0% / +14% | +3% / +3% | +0% / +16% | +0% / -1% | -3% / -8% | -7% / -10% |
+| shallow_slopes | 16 | 0 | 178 / 47.1 | -1% / +7% | -8% / -4% | — | — | — | -13% / -10% |
+| shallow_slopes | 32 | 1 | 149 / 47.1 | +0% / +13% | +2% / +0% | +0% / +12% | +0% / -1% | -2% / -5% | -5% / -6% |
+| shallow_slopes | 32 | 0 | 314 / 84.9 | -2% / +7% | -10% / -2% | — | — | — | -13% / -5% |
+| shallow_slopes | 256 | 1 | 877 / 342.4 | +0% / +5% | +0% / +3% | +0% / +3% | +0% / -0% | -0% / +2% | -1% / +1% |
+| shallow_slopes | 256 | 0 | 2218 / 628.2 | -3% / +4% | -11% / -5% | — | — | — | -12% / -5% |
+| shallow_deep | 16 | 1 | 65 / 17.1 | -6% / -12% | -3% / +9% | -2% / -6% | -5% / -6% | -18% / -18% | -22% / -24% |
+| shallow_deep | 16 | 0 | 102 / 24.2 | -6% / -5% | -6% / -5% | — | — | — | -20% / -21% |
+| shallow_deep | 32 | 1 | 93 / 24.1 | -4% / -11% | -4% / -8% | -1% / -8% | -5% / -8% | -15% / -17% | -17% / -17% |
+| shallow_deep | 32 | 0 | 166 / 38.8 | -6% / -7% | -6% / -7% | — | — | — | -14% / -17% |
+| shallow_deep | 256 | 1 | 485 / 161.4 | -1% / +0% | -7% / -1% | -0% / -0% | -7% / -1% | -9% / -0% | -9% / -1% |
+| shallow_deep | 256 | 0 | 1062 / 260.0 | -6% / -9% | -6% / -9% | — | — | — | -8% / -11% |
+| shallow_dry | 16 | 1 | 91 / 26.2 | -1% / +5% | -7% / -2% | +2% / +8% | -8% / -2% | -9% / -6% | -11% / -10% |
+| shallow_dry | 16 | 0 | 154 / 41.7 | +0% / +8% | +1% / +2% | — | — | — | -8% / -9% |
+| shallow_dry | 32 | 1 | 137 / 44.1 | -1% / +9% | -10% / +0% | +1% / +10% | -11% / +0% | -6% / +0% | -7% / +0% |
+| shallow_dry | 32 | 0 | 262 / 73.3 | +0% / +10% | +1% / +2% | — | — | — | -5% / -4% |
+| shallow_dry | 256 | 1 | 781 / 354.3 | -0% / -0% | -16% / -1% | +0% / -2% | -16% / -0% | -1% / -0% | -1% / -2% |
+| shallow_dry | 256 | 0 | 1774 / 556.2 | +0% / +3% | +0% / -4% | — | — | — | -1% / -5% |
+
+- GCC's C and C++ take up to 16 % more cycles than the assembly in the slopes. Rust and Odin inline the kernel into the program's loop, which
+  saves the call: up to 24 % at 16 cells, and 2 % at 256 on AVX2.
 
 ## What this says about the order
 

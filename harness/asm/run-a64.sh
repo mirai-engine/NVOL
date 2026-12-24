@@ -42,7 +42,7 @@ if [ $# -eq 0 ]; then
     set -- tests/test_asm.py tests/test_asm_fuzz.py tests/test_prims.py tests/test_differential.py tests/test_byteset.py \
         tests/test_memmem.py tests/test_teddy.py tests/test_chacha.py tests/test_salsa.py tests/test_poly1305.py \
         tests/test_aead.py tests/test_secretbox.py tests/test_aes.py tests/test_gcm.py tests/test_xts.py tests/test_aegis.py tests/test_blake3.py tests/test_blake2.py tests/test_ct.py \
-        tests/test_fft.py tests/test_conv.py tests/test_fixed.py tests/test_gs7.py tests/test_turns.py tests/test_mollify27.py tests/test_transpose.py tests/test_biquad8.py tests/test_rfft.py tests/test_json.py tests/test_utf8.py tests/test_numbers.py tests/test_strings.py
+        tests/test_fft.py tests/test_conv.py tests/test_fixed.py tests/test_gs7.py tests/test_turns.py tests/test_mollify27.py tests/test_transpose.py tests/test_biquad8.py tests/test_rfft.py tests/test_shallow.py tests/test_json.py tests/test_utf8.py tests/test_numbers.py tests/test_strings.py
 fi
 if [ -n "${PYTEST_K:-}" ]; then set -- "$@" -k "$PYTEST_K"; fi     # verify.sh's PYTEST_K
 # the generated sources, before the emulated Python would need ten times as long for them

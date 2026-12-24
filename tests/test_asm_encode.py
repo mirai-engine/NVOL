@@ -90,6 +90,8 @@ def _cases() -> list:
                 Ins("packusdw", [_v(a, 128), _v(b, 128)]),
                 Ins("divps", [_v(a, 128), _v(b, 128)]), Ins("vdivps", [_v(a), _v(5), _v(b)]),
                 Ins("cmpps", [_v(a, 128), _v(b, 128), Imm(1)]), Ins("vcmpps", [_v(a), _v(5), _v(b), Imm(0)]),
+                Ins("minps", [_v(a, 128), _v(b, 128)]), Ins("vminps", [_v(a), _v(5), _v(b)]),
+                Ins("sqrtps", [_v(a, 128), _v(b, 128)]), Ins("vsqrtps", [_v(a), _v(b)]),
                 Ins("mulpd", [_v(a, 128), _v(b, 128)]), Ins("vaddpd", [_v(a), _v(5), _v(b)]),
                 Ins("cvtpd2ps", [_v(a, 128), _v(b, 128)]), Ins("vcvtpd2ps", [_v(a, 128), _v(b)]),
                 Ins("vinserti128", [_v(a), _v(5), _v(b, 128), Imm(1)])]

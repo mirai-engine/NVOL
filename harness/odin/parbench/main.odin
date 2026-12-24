@@ -4,7 +4,7 @@
 //     parbench OP SIZE N PATH
 //
 // OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge; json utf8 digits copy_and_find (as in
+//     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge shallow_slopes shallow_deep shallow_dry; json utf8 digits copy_and_find (as in
 //     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
@@ -54,7 +54,7 @@ main :: proc() {
 	h := buf[:size]
 	p, e := raw_data(h), ([^]u8)(&buf[size])
 	sp, se := ([^]u8)(&spaces[0]), ([^]u8)(&spaces[size])
-	fft, conv := strings.has_prefix(op, "fft") || strings.has_prefix(op, "rfft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27") || strings.has_prefix(op, "transpose") || strings.has_prefix(op, "biquad8")
+	fft, conv := strings.has_prefix(op, "fft") || strings.has_prefix(op, "rfft"), strings.has_prefix(op, "conv13") || strings.has_prefix(op, "gs7") || strings.has_prefix(op, "mollify27") || strings.has_prefix(op, "transpose") || strings.has_prefix(op, "biquad8") || strings.has_prefix(op, "shallow")
 	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
 	if op == "cossin" && !(size <= 65536 && size % 4 == 0) { os.exit(2) }
 	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
@@ -66,7 +66,7 @@ main :: proc() {
 	}
 	wi, wo := ([^]u8)(&work_in[0]), ([^]u8)(&work_out[0])
 	tp, rp := ([^]u8)(&taps[0]), ([^]u8)(&reverse[0])
-	if strings.has_prefix(op, "gs7") { for i in 0..<len(work_in) { work_in[i] = 0x3F80_0000_3F80_0000 } }       // ones, as bench.c's
+	if strings.has_prefix(op, "gs7") || strings.has_prefix(op, "shallow") { for i in 0..<len(work_in) { work_in[i] = 0x3F80_0000_3F80_0000 } }       // ones, as bench.c's
 	at, z := ([^]u8)(&wi[4 * (2 * size + 8)]), uint(size)
 	sink := 0
 	switch op {
@@ -105,6 +105,12 @@ main :: proc() {
 		x, post := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)            // aligned, as bench.c's
 		if op == "rfft_split" { for _ in 0..<n { sink += int(nvol.nvol_rfft_split_batch(x, x, post, z, 16)) } }
 		else { for _ in 0..<n { sink += int(nvol.nvol_rfft_merge_batch(x, x, post, z, 16)) } }
+	case "shallow_slopes", "shallow_deep", "shallow_dry":
+		// aligned, and no two at one offset in a page, as bench.c's
+		out, a := ([^]u8)((uintptr(wo) + 63) &~ 63)[3072:], ([^]u8)((uintptr(wi) + 63) &~ 63)
+		b, c, eps := a[1 << 16 + 1024:], a[2 << 16 + 2048:], u32(op == "shallow_dry" ? 0x4000_0000 : 0x3F00_0000)
+		if op == "shallow_slopes" { for _ in 0..<n { sink += int(nvol.nvol_minmod_slopes_f32(out, a, b, c, 0x3F80_0000, 0x3FA6_6666, z)) } }
+		else { for _ in 0..<n { sink += int(nvol.nvol_shallow_velocity_f32(out, a, b, eps, z)) } }
 	case "json":
 		for _ in 0..<n {
 			jstate = {}

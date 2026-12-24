@@ -534,6 +534,13 @@ def _gen(rng, name, maxlen):
         both = c.region(source.ljust(size, b"\0")) if rng.random() < 0.5 else None
         out, src = (both, both) if both is not None else (c.region(bytes(size)), c.region(source))
         return c, [_ptr(out, 0), _ptr(src, 0), _ptr(c.region(packed(batch.post)), 0), batch.m, batch.count]
+    if name.startswith(("nvol_minmod_slopes", "nvol_shallow_velocity")):
+        from test_shallow import KINDS, NAMES, Row
+        from test_transpose import _bytes as packed
+        base = next(n for n in NAMES if name.startswith(n))
+        row = Row(rng, base, rng.randrange(20), rng.choice(KINDS[base][:-1]))       # no NaN: its bits differ
+        arrays = [bytes(4 * row.n)] + [packed(a) for a in row.arrays]
+        return c, [_ptr(c.region(a), 0) for a in arrays] + row.scalars + [row.n]
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

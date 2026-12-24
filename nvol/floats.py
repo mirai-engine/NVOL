@@ -4,10 +4,13 @@ make its result depend on the machine.
 VEC stays a tuple of bytes (nvol/primitives.py) and floats never leave it: a float kernel loads
 its data as bytes (load_u), splats a constant from its u32 bits (load32u + vsplat32), flips a sign
 with vxor and moves lanes with the u32 shuffles of nvol/lanes.py, all of which are exact. The
-operations here are the only ones that round, and the two comparisons give lane masks:
+operations here are the only ones that round, the two comparisons give lane masks, and the minimum
+returns one of its operands:
 
   vaddf32, vsubf32, vmulf32, vdivf32   f32 lanes: a + b, a - b, a * b, a / b, each rounded to
                                        nearest even
+  vsqrtf32                             f32 lanes: the square root of a, rounded to nearest even
+  vminf32                              f32 lanes: the lesser of a and b (its contract: below)
   vcmpeqf32, vcmpgtf32                 f32 lanes: all ones where a == b, a > b, else 0 (ordered:
                                        false with a NaN; -0 == +0). `vand` and `vandnot` select
   vaddf64, vsubf64, vmulf64            the same in f64 lanes (addpd/..., fadd/... .2d)
@@ -15,8 +18,8 @@ operations here are the only ones that round, and the two comparisons give lane 
                                        f32 lane 2i = a's lane i, 2i + 1 = b's, each rounded once
 
 Determinism. Each one is a single IEEE 754 binary32 operation, rounded once, on every ISA
-(addps/subps/mulps/divps, vaddps/..., fadd/fsub/fmul/fdiv .4s, the same in the C, Rust and Odin
-intrinsics; the division is the instruction, never a reciprocal estimate):
+(addps/subps/mulps/divps/sqrtps, vaddps/..., fadd/fsub/fmul/fdiv/fsqrt .4s, the same in the C, Rust
+and Odin intrinsics; the division and the root are the instructions, never an estimate):
 no fused multiply-add, no reassociation, no flush of subnormals (the default MXCSR and FPCR). A
 kernel built from them therefore gives the same bits whatever the vector width, which is what lets
 a batched SIMD kernel equal a scalar loop bit for bit (nvol/kernels/fft.py). The C backend forbids
@@ -29,10 +32,21 @@ NaN: the bits of a NaN result are not specified (x86 makes 0xFFC00000 from inf -
 NaN 0x7FC00000 and the tests compare a NaN lane only as a NaN. A kernel whose bits must match
 across machines keeps NaN out of its data.
 
+vminf32, one instruction everywhere (minps; fmin on A64; in Odin a comparison and a select, which LLVM
+turns into minps), so it promises only what they share:
+
+- a NaN in b gives a NaN;
+- a NaN in a alone gives b or a NaN, and two zeros of unlike sign give either: not specified. A kernel
+  may let them meet only in a lane whose result it discards.
+
+The reference gives b there, as minps does, and a when the interpreter's cpu flags have `min_other`: a
+kernel is right when the two runs agree, and a kernel's test makes both.
+
 The reference computes in Python's f64 and rounds to f32 once: a sum, difference, product or
-quotient of two f32 values rounded to f64 and then to f32 equals the correctly rounded f32 result
-(53 >= 2*24 + 2: double rounding is innocuous for these operations). Python raises on a division by
-zero, so the reference answers those itself, as IEEE 754 does. The f64 operations are Python's own.
+quotient of two f32 values, or the root of one, rounded to f64 and then to f32 equals the correctly
+rounded f32 result (53 >= 2*24 + 2: double rounding is innocuous for these operations). Python raises
+on a division by zero and on the root of a negative, so the reference answers those itself, as IEEE 754
+does. The f64 operations are Python's own.
 """
 from __future__ import annotations
 
@@ -94,6 +108,21 @@ def f32_cmp(op, x: int, y: int) -> int:
     return 0xFFFF_FFFF if (a == b if op == "eq" else a > b) else 0
 
 
+def f32_sqrt(x: int) -> int:
+    """The square root of one f32, on its bits: that of -0 is -0, and of a negative NaN."""
+    a = to_f32(x)
+    return from_f32(math.nan if a < 0 else math.sqrt(a))
+
+
+def f32_min(x: int, y: int, other: bool = False) -> int:
+    """The lesser of two f32, on their bits. Where the result is not specified (a NaN in x alone, two
+    zeros of unlike sign), y, or x with `other`."""
+    a, b = to_f32(x), to_f32(y)
+    if a < b or other and not math.isnan(b) and (math.isnan(a) or a == b == 0):
+        return x
+    return y
+
+
 def _q(v):
     return struct.unpack(f"<{len(v) // 8}d", bytes(v))
 
@@ -110,6 +139,15 @@ def _narrow(c, a, b):
 def _lanes(op):
     f = f32_cmp if op in ("eq", "gt") else f32_op
     return lambda c, a, b: _b([f(op, x, y) for x, y in zip(_w(a), _w(b))])
+
+
+def _root(c, a):
+    return _b([f32_sqrt(x) for x in _w(a)])
+
+
+def _least(c, a, b):
+    other = getattr(c, "cpu", {}).get("min_other", False)
+    return _b([f32_min(x, y, other) for x, y in zip(_w(a), _w(b))])
 
 
 OPS = {"vaddf32": "add", "vsubf32": "sub", "vmulf32": "mul", "vdivf32": "div"}
@@ -133,7 +171,14 @@ def prim_defs(PrimDef):
                     _lanes64(op))
             for name, op in OPS64.items()] + \
            [PrimDef("vcvtf64f32x2", (VEC, VEC), VEC,
-                    "f32 lane 2i = a's f64 lane i, 2i + 1 = b's, each rounded to nearest even", _narrow)]
+                    "f32 lane 2i = a's f64 lane i, 2i + 1 = b's, each rounded to nearest even", _narrow),
+            PrimDef("vsqrtf32", (VEC,), VEC,
+                    "f32 lanes: the square root of a, rounded to nearest even (one IEEE operation, no "
+                    "estimate; -0 gives -0, a negative some NaN)", _root),
+            PrimDef("vminf32", (VEC, VEC), VEC,
+                    "f32 lanes: the lesser of a and b; a NaN in b gives a NaN; with a NaN in a alone, or "
+                    "two zeros of unlike sign, not specified", _least,
+                    pre="a lane with a NaN in a alone, or two zeros of unlike sign, is discarded")]
 
 
 # ---- C and Rust templates ----
@@ -181,6 +226,15 @@ def isa_lowerings(isa_name):
         a, b = (f"_mm_castps_si128(_mm_cvtpd_ps(_mm_castsi128_pd({{{k}}})))" for k in (0, 1))
         c = r = f"_mm_unpacklo_epi32({a}, {b})"
     out[("c", "vcvtf64f32x2")], out[("rust", "vcvtf64f32x2")] = c, r
+    if isa_name == "neon":
+        root = "vreinterpretq_u8_f32(vsqrtq_f32(vreinterpretq_f32_u8({0})))"
+        least = "vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8({0}), vreinterpretq_f32_u8({1})))"
+    else:
+        p, s = ("_mm256", "256") if isa_name == "avx2" else ("_mm", "128")
+        root = f"{p}_castps_si{s}({p}_sqrt_ps({p}_castsi{s}_ps({{0}})))"
+        least = f"{p}_castps_si{s}({p}_min_ps({p}_castsi{s}_ps({{0}}), {p}_castsi{s}_ps({{1}})))"
+    out[("c", "vsqrtf32")] = out[("rust", "vsqrtf32")] = root
+    out[("c", "vminf32")] = out[("rust", "vminf32")] = least
     return out
 
 
@@ -201,6 +255,10 @@ def odin_lowerings(n):
     turns = ", ".join(f"{i}, {k + i}" for i in range(k))
     out["vcvtf64f32x2"] = (f"transmute({t})intrinsics.simd_shuffle({half}(transmute({d}){{0}}), "
                            f"{half}(transmute({d}){{1}}), {turns})")
+    out["vsqrtf32"] = f"transmute({t})intrinsics.sqrt(transmute({f}){{0}})"
+    # not simd_min, LLVM's minnum: it gives the other operand of a NaN, which takes x86 three instructions
+    out["vminf32"] = (f"transmute({t})intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute({f}){{0}}, "
+                      f"transmute({f}){{1}}), transmute({f}){{0}}, transmute({f}){{1}})")
     return out
 
 
@@ -210,14 +268,17 @@ ODIN_TYPES = ("F32x2 :: #simd[2]f32\nF32x4 :: #simd[4]f32\nF32x8 :: #simd[8]f32\
 # ---- NVOL's assembly ----
 
 X86_VBIN = {"vaddf32": "addps", "vsubf32": "subps", "vmulf32": "mulps", "vdivf32": "divps",
-            "vaddf64": "addpd", "vsubf64": "subpd", "vmulf64": "mulpd"}
+            "vminf32": "minps", "vaddf64": "addpd", "vsubf64": "subpd", "vmulf64": "mulpd"}
+X86_UN = {"vsqrtf32": "sqrtps"}             # one source, and no copy of it: the destination is only written
 # cmpps's predicate (its immediate; SSE has 0-7) and whether the operands swap: a > b is b < a
 X86_CMP = {"vcmpeqf32": (0, False), "vcmpgtf32": (1, True)}
 A64_VBIN = {"vaddf32": "vfadd4s", "vsubf32": "vfsub4s", "vmulf32": "vfmul4s", "vdivf32": "vfdiv4s",
-            "vcmpeqf32": "vfcmeq4s", "vcmpgtf32": "vfcmgt4s",
+            "vcmpeqf32": "vfcmeq4s", "vcmpgtf32": "vfcmgt4s", "vminf32": "vfmin4s",
             "vaddf64": "vfadd2d", "vsubf64": "vfsub2d", "vmulf64": "vfmul2d"}
+A64_UN = {"vsqrtf32": "vfsqrt4s"}
 A64_PRINT = {"vfadd4s": ("fadd", "4s", "4s", "4s"), "vfsub4s": ("fsub", "4s", "4s", "4s"),
              "vfmul4s": ("fmul", "4s", "4s", "4s"), "vfdiv4s": ("fdiv", "4s", "4s", "4s"),
              "vfcmeq4s": ("fcmeq", "4s", "4s", "4s"), "vfcmgt4s": ("fcmgt", "4s", "4s", "4s"),
              "vfadd2d": ("fadd", "2d", "2d", "2d"), "vfsub2d": ("fsub", "2d", "2d", "2d"),
-             "vfmul2d": ("fmul", "2d", "2d", "2d"), "vfcvtn": ("fcvtn", "2s", "2d")}
+             "vfmul2d": ("fmul", "2d", "2d", "2d"), "vfcvtn": ("fcvtn", "2s", "2d"),
+             "vfmin4s": ("fmin", "4s", "4s", "4s"), "vfsqrt4s": ("fsqrt", "4s", "4s")}

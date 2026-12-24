@@ -518,6 +518,7 @@ constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
 constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
 constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
 constexpr std::uint64_t SIGN_RFFT = 0xb8af13a2de6517cbu;
+constexpr std::uint64_t SIGN_SHALLOW = 0x3861e20a68881e63u;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -694,6 +695,24 @@ static void rfft() {
     assert(h == SIGN_RFFT);
 }
 
+// the slopes and the velocities of rows of 3 to 32 cells of shallow water (tests/test_signatures.py _shallow)
+static void shallow() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    for (std::size_t n : {3, 5, 13, 32}) {
+        const auto west = d.f32(n), mine = d.f32(n), east = d.f32(n);
+        std::vector<std::uint32_t> out(n);
+        std::size_t rc = nvol::raw::nvol_minmod_slopes_f32(bytes(out), bytes(west), bytes(mine), bytes(east), 0x3C23D70Au, 0x3FA66666u, n);
+        assert(rc == 0);
+        h = fnv(h, out);
+        const auto depth = d.f32(n), flow = d.f32(n);
+        rc = nvol::raw::nvol_shallow_velocity_f32(bytes(out), bytes(depth), bytes(flow), 0x3E800000u, n);
+        assert(rc == 0); (void)rc;
+        h = fnv(h, out);
+    }
+    assert(h == SIGN_SHALLOW);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -809,6 +828,7 @@ static void all() {
     if (want("transpose")) transpose();
     if (want("biquad8")) biquad8();
     if (want("rfft")) rfft();
+    if (want("shallow")) shallow();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

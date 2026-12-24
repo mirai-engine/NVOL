@@ -521,6 +521,8 @@ class A64Lower(Lower):
             return d
         if n in VBIN:
             return self.v2(VBIN[n], self.gen(e.args[0]), self.gen(e.args[1]))
+        if n in _floats.A64_UN:
+            return self.v1(_floats.A64_UN[n], self.gen(e.args[0]))
         if n == "vcvtf64f32x2":     # fcvtn clears the upper half; zip1 takes the lower ones in turn
             a, b = self.v1("vfcvtn", self.gen(e.args[0])), self.v1("vfcvtn", self.gen(e.args[1]))
             return self.v2("vzip1s", a, b)

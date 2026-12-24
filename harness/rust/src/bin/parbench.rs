@@ -5,7 +5,8 @@
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
 //!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
-//!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge;
+//!     mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge
+//!     shallow_slopes shallow_deep shallow_dry;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -46,13 +47,13 @@ fn main() {
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
     let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27")
-        || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft");
+        || op.starts_with("transpose") || op.starts_with("biquad8") || op.starts_with("rfft") || op.starts_with("shallow");
     let fft = op.starts_with("fft") || op.starts_with("rfft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
         std::process::exit(2);
     }
-    let (mut work_in, mut work_out) = (vec![if op.starts_with("gs7") { 0x3F80_0000_3F80_0000 } else { 0u64 }; 1 << 16], vec![0u64; 1 << 16]);
+    let (mut work_in, mut work_out) = (vec![if op.starts_with("gs7") || op.starts_with("shallow") { 0x3F80_0000_3F80_0000 } else { 0u64 }; 1 << 16], vec![0u64; 1 << 16]);
     let taps = [0u64; 13 * 13 / 2 + 1];
     let bits = size.trailing_zeros();
     let reverse: Vec<u32> = if fft { (0..size as u32).map(|i| i.reverse_bits() >> (32 - bits)).collect() } else { vec![] };
@@ -110,6 +111,14 @@ fn main() {
             let (x, post) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64)) as *const u8) };         // aligned, as bench.c's
             if op == "rfft_split" { times!(unsafe { nvol::raw::nvol_rfft_split_batch(black_box(x), x, post, size, 16) }) }
             else { times!(unsafe { nvol::raw::nvol_rfft_merge_batch(black_box(x), x, post, size, 16) }) }
+        }
+        "shallow_slopes" | "shallow_deep" | "shallow_dry" => {
+            // aligned, and no two at one offset in a page, as bench.c's
+            let (out, a) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };
+            let (b, c) = unsafe { (a.add((1 << 16) + 1024), a.add((2 << 16) + 2048)) };
+            let eps = if op == "shallow_dry" { 0x4000_0000 } else { 0x3F00_0000 };
+            if op == "shallow_slopes" { times!(unsafe { nvol::raw::nvol_minmod_slopes_f32(black_box(out), a, b, c, 0x3F80_0000, 0x3FA6_6666, size) }) }
+            else { times!(unsafe { nvol::raw::nvol_shallow_velocity_f32(black_box(out), a, b, eps, size) }) }
         }
         "json" => times!({
             jstate.fill(0);

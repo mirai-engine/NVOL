@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. Two proposals about
-   O5 wait, two about O6, and one about the arrays of the benchmarks (O10).
+6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O9 (Walsh-Hadamard of 16). Two proposals about O5 wait, two about O6,
+   one about the arrays of the benchmarks (O10), and one about O13.
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1197,7 +1197,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2; it loses in short chunks whose lines lie 256 apart ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); design and what it changed below |
 | O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
-| O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, design approved; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; design below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O13 | `nvol_minmod_slopes_f32` and `nvol_shallow_velocity_f32`: the slopes of a row of a shallow sheet limited by the generalized minmod, and its velocities where it may be nearly dry (`kernels/shallow.py`), mirai's `shallow_minmod` and `shallow_velocity` bit for bit. The f32 square root and the least of two are primitives (`nvol/floats.py`) | done: rows of 32 cells on AVX2, the slopes 7.95× mirai's loop, 3.34× the same loop as LLVM vectorizes it; the velocities 4.60× and 3.00× with no dry cell; under 4 cells both lose or tie ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o13-the-kernels)); design, what it changed and a proposal below |
 
 #### O5-O7: the designs (2026-12-23, approved by the maintainer; all three written)
 
@@ -1556,7 +1556,7 @@ What writing it changed:
 - **Two names.** `f` is `field`: Odin's dispatcher has a local `f`, which hid the parameter and did not
   compile. `near` is `near_wall`: `near` is a macro of `windows.h`.
 
-**O13, the design (2026-12-23, approved by the maintainer; not written).**
+**O13, the design (2026-12-23, approved by the maintainer; written on 2026-12-24).**
 
 ```
 nvol_minmod_slopes_f32(out, west, mine, east, dx, theta, n)
@@ -1568,6 +1568,38 @@ nvol_shallow_velocity_f32(out, h, q, eps, n)
   max only meet operands of one sign, none of them 0; their result with a NaN or two zeros is not
   specified.
 - The velocity gains little, so it goes last.
+
+What writing it changed, each by a measurement (the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o13-the-kernels) has the
+tables; cycles a cell of NVOL's assembly, rows of 32 cells):
+
+- **Two divisions a slope, not three.** x -> theta (x / dx), each step rounded, never decreases, so the lesser of the two
+  one-sided slopes is that of the lesser difference, bit for bit. 1.77 cycles on AVX2 against 2.15.
+- **One sign for the three slopes.** Where the one-sided ones agree in sign the central one has it too, or is 0. Its sign comes
+  off the three differences, one least serves both signs, and it goes back on. The design, which took both signs, takes
+  3.57 cycles with a comparison and a select for each least and greatest; with minps and maxps it was not measured.
+- **vminf32 is a new primitive, and there is no vmaxf32,** which nothing would use. The least by a comparison and a select, with what
+  there was, gives the same bits and takes 2.29 cycles on AVX2 (+29 %) and 3.90 against 2.94 on SSE2 (+32 %).
+- **vminf32's contract.** It says one thing more than the design: a NaN in the second operand gives a NaN. minps, fmin and
+  the comparison Odin uses all do, and it saves the kernel a comparison. A NaN in the first alone, or two zeros of unlike
+  sign, give either operand. The interpreter cannot refuse them, for a lane whose result is discarded may meet them. It gives one answer or the
+  other (`min_other`), and the kernel's test runs with both.
+- **One division a velocity.** Both forms are quotients, so the numerator and the denominator are chosen first: 1.47
+  cycles against 2.01 on AVX2, a tie on SSE2 (2.31 and 2.33).
+- **No root while the row is deep.** The row starts with the division alone and takes the whole formula from the first vector with a cell
+  under the threshold to its end. A row with no dry cell takes 0.82 cycles. A row with a shore, at an unforeseen place, pays a branch mispredicted:
+  2.35. A test in each vector is as good there and takes 3.08 against 2.08 with one cell in 7 dry, on SSE2 7.62 against 3.62. With a shore in more than
+  about four rows of ten, the root in every vector would be faster.
+- **A slope is never a NaN.** The scalar's comparisons fail with one, and it gives +0; so does the kernel, to the bit.
+- **No division by 0 that the scalar does not make.** The design computed both branches, and q / h of a dry cell divides by 0,
+  which sets the flag of the exception. Choosing before dividing leaves nothing to discard. The other flags may differ.
+- **dx, theta and eps are the bits of an f32 in a u32,** since the IR has no f32 scalar (O1).
+- **The tail** backs up, as O11's: `out` is apart from the inputs. A row under 8 goes to the SSE2 code, one under 4 a cell at a time.
+
+**O13, open: the velocities of two discharges over one depth (a proposal, waits for the maintainer's approval).** mirai's step
+asks for hu / h and hv / h of the same h, four times a cell. `nvol_shallow_velocity2_f32(u, v, h, hu, hv, eps, n)` would compute h^4, the
+root and the choice of the denominator once. By the divider alone (vdivps 5 cycles a vector, vsqrtps 6) a pair would take 16 cycles where there is a
+dry cell, against 22 for two calls, and the same 10 where there is none: an estimate, not a measurement. The velocity is 4 % of a step, so the advice is
+to wait until mirai's step goes by rows.
 
 **O13, shallow sheet** (`fluid_shallow.odin`, `shallow_minmod`, `shallow_velocity`, the
 loops of `shallow_step`; Kurganov & Petrova 2007, eqs. 3.18 and 3.24):
@@ -1589,6 +1621,8 @@ return 0
 - Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): the minmod
   34 % of a shallow step (47 % with its slopes), the velocity 4 %; but the step is 0.55 ms a tray,
   the least in absolute time.
+- The step goes cell by cell today. These kernels need it by rows: the level, hu and hv of a row and of its neighbours, with the
+  walls mirrored first. Nothing was measured inside mirai.
 
 ### Audit 2026-12-03 (A1-A45)
 

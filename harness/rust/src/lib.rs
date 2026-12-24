@@ -927,6 +927,7 @@ mod tests {
     const SIGN_TRANSPOSE: u64 = 0x51e3c6e32decbbba;
     const SIGN_BIQUAD8: u64 = 0xbdd786fa576c72d9;
     const SIGN_RFFT: u64 = 0xb8af13a2de6517cb;
+    const SIGN_SHALLOW: u64 = 0x3861e20a68881e63;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1099,6 +1100,27 @@ mod tests {
             }
         }
         assert_eq!(h, SIGN_RFFT);
+    }) }
+
+    /// The slopes and the velocities of rows of 3 to 32 cells of shallow water (tests/test_signatures.py _shallow).
+    #[test]
+    fn shallow() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for n in [3usize, 5, 13, 32] {
+            let mut out = vec![0u32; n];
+            let o = out.as_mut_ptr() as *mut u8;
+            let (west, mine, east) = (d.f32(n), d.f32(n), d.f32(n));
+            assert_eq!(unsafe {
+                raw::nvol_minmod_slopes_f32(o, west.as_ptr() as *const u8, mine.as_ptr() as *const u8, east.as_ptr() as *const u8,
+                                            0x3C23_D70A, 0x3FA6_6666, n)
+            }, 0);
+            h = fnv(h, o, 4 * n);
+            let (depth, flow) = (d.f32(n), d.f32(n));
+            assert_eq!(unsafe { raw::nvol_shallow_velocity_f32(o, depth.as_ptr() as *const u8, flow.as_ptr() as *const u8, 0x3E80_0000, n) }, 0);
+            h = fnv(h, o, 4 * n);
+        }
+        assert_eq!(h, SIGN_SHALLOW);
     }) }
 
     #[test]

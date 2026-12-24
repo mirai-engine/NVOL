@@ -40,9 +40,9 @@ _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2,
         "pmaddubsw": 3, "packusdw": 3,
         # f64 lanes (nvol/floats.py)
         "addpd": 2, "subpd": 2, "mulpd": 2, "cvtpd2ps": 2}
-# legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C/5E, and
+# legacy SSE with no mandatory prefix (the packed-single operations: 0F 51/58/59/5C/5D/5E, and
 # cmpps, 0F C2 ib)
-_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2}
+_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2, "minps": 2, "sqrtps": 2}
 _SSE_NP_IMM = {"cmpps": 2}
 _SSE_IMM = {"pshufd": 2, "psrlw": 2, "palignr": 3, "pcmpistri": 3, "pclmulqdq": 3, "aeskeygenassist": 3,
             "pslld": 2, "psrld": 2, "psllq": 2, "psrlq": 2, "pslldq": 2, "psrldq": 2, "psraw": 2,
@@ -61,7 +61,7 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vpsrlq": (1, 0, 1), "vpslldq": (1, 0, 1), "vpsrldq": (1, 0, 1), "vpbroadcastd": (2, 0, 0),
         "vaesenc": (2, 0, 0), "vaesenclast": (2, 0, 0), "vaeskeygenassist": (3, 0, 1),
         "vaesdec": (2, 0, 0), "vaesdeclast": (2, 0, 0), "vaesimc": (2, 0, 0),
-        "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0), "vdivps": (1, 0, 0),
+        "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0), "vdivps": (1, 0, 0), "vminps": (1, 0, 0), "vsqrtps": (1, 0, 0),
         "vcmpps": (1, 0, 1),
         "vaddpd": (1, 0, 0), "vsubpd": (1, 0, 0), "vmulpd": (1, 0, 0), "vcvtpd2ps": (1, 0, 0), "vinserti128": (3, 0, 1),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),

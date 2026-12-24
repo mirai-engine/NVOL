@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py, transpose.py, biquad8.py, rfft.py):
+mollify27.py, transpose.py, biquad8.py, rfft.py, shallow.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -420,3 +420,42 @@ def rfft_inverse(spectrum: list) -> list:
     m = len(spectrum) // 2 - 1
     z = fft_complex(rfft_merge(spectrum, post_twiddles(m)), bit_reverse(m), twiddles(m), True)
     return [_mul(x, from_f32(1 / m)) for x in z]
+
+
+# ---- the rows of a sheet of shallow water (nvol/kernels/shallow.py) ----
+
+def minmod(a: int, b: int, c: int) -> int:
+    """The end of mirai's shallow_minmod (fluid_shallow.odin), its theta already in a and c: Odin's min and max of
+    three take two at a time, x if x < y else y and x if x > y else y."""
+    x, y, z = _f32(a), _f32(b), _f32(c)
+    if x > 0 and y > 0 and z > 0:
+        least, at = (x, a) if x < y else (y, b)
+        return at if least < z else c
+    if x < 0 and y < 0 and z < 0:
+        most, at = (x, a) if x > y else (y, b)
+        return at if most > z else c
+    return 0
+
+
+def minmod_slopes(west: list, mine: list, east: list, dx: int, theta: int) -> list:
+    """The slopes mirai's shallow_step takes of a row, sx[q] or sz[q] of each cell, line for line (f32 bits)."""
+    out = []
+    for w, m, e in zip(west, mine, east):
+        back = f32_op("div", _sub(m, w), dx)
+        middle = f32_op("div", _sub(e, w), _mul(0x4000_0000, dx))
+        ahead = f32_op("div", _sub(e, m), dx)
+        out.append(minmod(_mul(theta, back), middle, _mul(theta, ahead)))
+    return out
+
+
+def shallow_velocity(h: list, q: list, eps: int) -> list:
+    """mirai's shallow_velocity of each depth and discharge, line for line (f32 bits)."""
+    from .floats import f32_sqrt
+    out = []
+    for d, flow in zip(h, q):
+        h4 = _mul(_mul(_mul(d, d), d), d)
+        if _f32(h4) >= _f32(eps):
+            out.append(f32_op("div", flow, d))
+        else:
+            out.append(f32_op("div", _mul(_mul(0x3FB5_04F3, d), flow), f32_sqrt(_add(h4, eps))))
+    return out

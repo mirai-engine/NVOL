@@ -140055,6 +140055,245 @@ L.nvol_rfft_merge_batch:
 
     nop
     nop
+.globl nvol_minmod_slopes_f32_neon
+.type nvol_minmod_slopes_f32_neon, %function
+.hidden nvol_minmod_slopes_f32_neon
+nvol_minmod_slopes_f32_neon:
+L.nvol_minmod_slopes_f32_neon:
+.cfi_startproc
+    mov w4, w4
+    mov w5, w5
+    dup v0.4s, w4
+    dup v1.4s, w5
+    fadd v2.4s, v0.4s, v0.4s
+    movi v3.16b, #0
+    orr w9, wzr, #2147483648
+    dup v4.4s, w9
+    lsl x9, x6, #2
+    movz w10, #0
+    cmp x6, #4
+    b.hs .Lnvol_minmod_slopes_f32_neon.L2
+    cmp x10, x9
+    b.hs .Lnvol_minmod_slopes_f32_neon.L5
+    nop
+    nop
+.Lnvol_minmod_slopes_f32_neon.L4:
+    ldr w11, [x1, x10]
+    dup v5.4s, w11
+    ldr w11, [x2, x10]
+    dup v6.4s, w11
+    ldr w11, [x3, x10]
+    dup v7.4s, w11
+    fsub v16.4s, v6.4s, v5.4s
+    fsub v5.4s, v7.4s, v5.4s
+    fsub v6.4s, v7.4s, v6.4s
+    and v7.16b, v5.16b, v4.16b
+    eor v16.16b, v16.16b, v7.16b
+    eor v5.16b, v5.16b, v7.16b
+    fdiv v5.4s, v5.4s, v2.4s
+    eor v6.16b, v6.16b, v7.16b
+    fmin v6.4s, v16.4s, v6.4s
+    fdiv v6.4s, v6.4s, v0.4s
+    fmul v6.4s, v1.4s, v6.4s
+    fmin v5.4s, v5.4s, v6.4s
+    eor v6.16b, v5.16b, v7.16b
+    fcmgt v7.4s, v16.4s, v3.4s
+    fcmgt v5.4s, v5.4s, v3.4s
+    and v5.16b, v7.16b, v5.16b
+    and v5.16b, v6.16b, v5.16b
+    umov x11, v5.d[0]
+    and x11, x11, #4294967295
+    str w11, [x0, x10]
+    add x10, x10, #4
+    cmp x10, x9
+    b.lo .Lnvol_minmod_slopes_f32_neon.L4
+.Lnvol_minmod_slopes_f32_neon.L5:
+    movz w0, #0
+    ret
+.Lnvol_minmod_slopes_f32_neon.L2:
+    sub x11, x9, #16
+    cmp x10, x9
+    b.hs .Lnvol_minmod_slopes_f32_neon.L7
+    nop
+    nop
+.Lnvol_minmod_slopes_f32_neon.L6:
+    cmp x10, x11
+    b.ls .Lnvol_minmod_slopes_f32_neon.L8
+    mov x10, x11
+.Lnvol_minmod_slopes_f32_neon.L8:
+    ldr q5, [x1, x10]
+    ldr q6, [x2, x10]
+    ldr q7, [x3, x10]
+    fsub v16.4s, v6.4s, v5.4s
+    fsub v5.4s, v7.4s, v5.4s
+    fsub v6.4s, v7.4s, v6.4s
+    and v7.16b, v5.16b, v4.16b
+    eor v16.16b, v16.16b, v7.16b
+    eor v5.16b, v5.16b, v7.16b
+    fdiv v5.4s, v5.4s, v2.4s
+    eor v6.16b, v6.16b, v7.16b
+    fmin v6.4s, v16.4s, v6.4s
+    fdiv v6.4s, v6.4s, v0.4s
+    fmul v6.4s, v1.4s, v6.4s
+    fmin v5.4s, v5.4s, v6.4s
+    eor v6.16b, v5.16b, v7.16b
+    fcmgt v7.4s, v16.4s, v3.4s
+    fcmgt v5.4s, v5.4s, v3.4s
+    and v5.16b, v7.16b, v5.16b
+    and v5.16b, v6.16b, v5.16b
+    str q5, [x0, x10]
+    add x10, x10, #16
+    cmp x10, x9
+    b.lo .Lnvol_minmod_slopes_f32_neon.L6
+.Lnvol_minmod_slopes_f32_neon.L7:
+    movz w0, #0
+.Lnvol_minmod_slopes_f32_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_minmod_slopes_f32_neon, .-nvol_minmod_slopes_f32_neon
+
+    nop
+    nop
+    nop
+.globl nvol_minmod_slopes_f32
+.type nvol_minmod_slopes_f32, %function
+nvol_minmod_slopes_f32:
+L.nvol_minmod_slopes_f32:
+.cfi_startproc
+    b L.nvol_minmod_slopes_f32_neon
+    ret
+.cfi_endproc
+.size nvol_minmod_slopes_f32, .-nvol_minmod_slopes_f32
+
+    nop
+    nop
+.globl nvol_shallow_velocity_f32_neon
+.type nvol_shallow_velocity_f32_neon, %function
+.hidden nvol_shallow_velocity_f32_neon
+nvol_shallow_velocity_f32_neon:
+L.nvol_shallow_velocity_f32_neon:
+.cfi_startproc
+    mov w3, w3
+    dup v0.4s, w3
+    movz w9, #1267
+    movk w9, #16309, lsl #16
+    dup v1.4s, w9
+    lsl x9, x4, #2
+    movz w10, #0
+    cmp x4, #4
+    b.hs .Lnvol_shallow_velocity_f32_neon.L2
+    cmp x10, x9
+    b.hs .Lnvol_shallow_velocity_f32_neon.L5
+    nop
+.Lnvol_shallow_velocity_f32_neon.L4:
+    ldr w11, [x1, x10]
+    dup v2.4s, w11
+    ldr w11, [x2, x10]
+    dup v3.4s, w11
+    fmul v4.4s, v2.4s, v2.4s
+    fmul v4.4s, v4.4s, v2.4s
+    fmul v4.4s, v4.4s, v2.4s
+    fcmgt v5.4s, v0.4s, v4.4s
+    fmul v6.4s, v1.4s, v2.4s
+    fmul v6.4s, v6.4s, v3.4s
+    and v6.16b, v6.16b, v5.16b
+    bic v3.16b, v3.16b, v5.16b
+    orr v3.16b, v6.16b, v3.16b
+    fadd v4.4s, v4.4s, v0.4s
+    fsqrt v4.4s, v4.4s
+    and v4.16b, v4.16b, v5.16b
+    bic v2.16b, v2.16b, v5.16b
+    orr v2.16b, v4.16b, v2.16b
+    fdiv v2.4s, v3.4s, v2.4s
+    umov x11, v2.d[0]
+    and x11, x11, #4294967295
+    str w11, [x0, x10]
+    add x10, x10, #4
+    cmp x10, x9
+    b.lo .Lnvol_shallow_velocity_f32_neon.L4
+.Lnvol_shallow_velocity_f32_neon.L5:
+    movz w0, #0
+    ret
+.Lnvol_shallow_velocity_f32_neon.L2:
+    sub x11, x9, #16
+    cmp x10, x11
+    b.hi .Lnvol_shallow_velocity_f32_neon.L7
+    ldr q2, [x1, x10]
+    fmul v3.4s, v2.4s, v2.4s
+    fmul v3.4s, v3.4s, v2.4s
+    fmul v2.4s, v3.4s, v2.4s
+    fcmgt v2.4s, v0.4s, v2.4s
+    umaxp v2.16b, v2.16b, v2.16b
+    fmov x12, d2
+    cbnz x12, .Lnvol_shallow_velocity_f32_neon.L7
+    nop
+    nop
+.Lnvol_shallow_velocity_f32_neon.L6:
+    ldr q2, [x2, x10]
+    ldr q3, [x1, x10]
+    fdiv v2.4s, v2.4s, v3.4s
+    str q2, [x0, x10]
+    add x10, x10, #16
+    cmp x10, x11
+    b.hi .Lnvol_shallow_velocity_f32_neon.L8
+    ldr q2, [x1, x10]
+    fmul v3.4s, v2.4s, v2.4s
+    fmul v3.4s, v3.4s, v2.4s
+    fmul v2.4s, v3.4s, v2.4s
+    fcmgt v2.4s, v0.4s, v2.4s
+    umaxp v2.16b, v2.16b, v2.16b
+    fmov x12, d2
+    cbz x12, .Lnvol_shallow_velocity_f32_neon.L6
+.Lnvol_shallow_velocity_f32_neon.L8:
+.Lnvol_shallow_velocity_f32_neon.L7:
+    cmp x10, x9
+    b.hs .Lnvol_shallow_velocity_f32_neon.L10
+    nop
+.Lnvol_shallow_velocity_f32_neon.L9:
+    cmp x10, x11
+    b.ls .Lnvol_shallow_velocity_f32_neon.L11
+    mov x10, x11
+.Lnvol_shallow_velocity_f32_neon.L11:
+    ldr q2, [x1, x10]
+    ldr q3, [x2, x10]
+    fmul v4.4s, v2.4s, v2.4s
+    fmul v4.4s, v4.4s, v2.4s
+    fmul v4.4s, v4.4s, v2.4s
+    fcmgt v5.4s, v0.4s, v4.4s
+    fmul v6.4s, v1.4s, v2.4s
+    fmul v6.4s, v6.4s, v3.4s
+    and v6.16b, v6.16b, v5.16b
+    bic v3.16b, v3.16b, v5.16b
+    orr v3.16b, v6.16b, v3.16b
+    fadd v4.4s, v4.4s, v0.4s
+    fsqrt v4.4s, v4.4s
+    and v4.16b, v4.16b, v5.16b
+    bic v2.16b, v2.16b, v5.16b
+    orr v2.16b, v4.16b, v2.16b
+    fdiv v2.4s, v3.4s, v2.4s
+    str q2, [x0, x10]
+    add x10, x10, #16
+    cmp x10, x9
+    b.lo .Lnvol_shallow_velocity_f32_neon.L9
+.Lnvol_shallow_velocity_f32_neon.L10:
+    movz w0, #0
+.Lnvol_shallow_velocity_f32_neon.L1:
+    ret
+.cfi_endproc
+.size nvol_shallow_velocity_f32_neon, .-nvol_shallow_velocity_f32_neon
+
+.globl nvol_shallow_velocity_f32
+.type nvol_shallow_velocity_f32, %function
+nvol_shallow_velocity_f32:
+L.nvol_shallow_velocity_f32:
+.cfi_startproc
+    b L.nvol_shallow_velocity_f32_neon
+    ret
+.cfi_endproc
+.size nvol_shallow_velocity_f32, .-nvol_shallow_velocity_f32
+
+    nop
+    nop
 .globl nvol_json_index_neon
 .type nvol_json_index_neon, %function
 .hidden nvol_json_index_neon

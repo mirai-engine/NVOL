@@ -61538,6 +61538,171 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_rfft_merge_batch :: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_rfft_merge_batch_ptr, .Relaxed)(z, spectrum, post, m, count) }
 
+	// nvol_minmod_slopes_f32: the sse2 lanes (4 cells per vector)
+	@(private)
+	nvol_minmod_slopes_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint #no_bounds_check {
+		width: V16 = transmute(V16)U32x4(dx)
+		limit: V16 = transmute(V16)U32x4(theta)
+		twice: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)width, transmute(F32x4)width)
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		if intrinsics.expect((n < uint(4)), false) {
+			for (x < end) {
+				w: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(west[x:])))
+				m: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(mine[x:])))
+				e: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(east[x:])))
+				back: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)m, transmute(F32x4)w)
+				across: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e, transmute(F32x4)w)
+				ahead: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e, transmute(F32x4)m)
+				s: V16 = intrinsics.simd_bit_and(across, sign)
+				back1: V16 = intrinsics.simd_bit_xor(back, s)
+				least: V16 = transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across, s), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)width))), transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across, s), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)width)))
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and(intrinsics.simd_bit_xor(least, s), intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)back1, transmute(F32x4)zero), transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)least, transmute(F32x4)zero))), 0) & u64(4294967295))))
+				x = (x + uint(4))
+			}
+			return uint(0)
+		}
+		last: uint = (end - uint(16))
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			w1: V16 = intrinsics.unaligned_load((^V16)(west[x:]))
+			m1: V16 = intrinsics.unaligned_load((^V16)(mine[x:]))
+			e1: V16 = intrinsics.unaligned_load((^V16)(east[x:]))
+			back2: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)m1, transmute(F32x4)w1)
+			across1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e1, transmute(F32x4)w1)
+			ahead1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e1, transmute(F32x4)m1)
+			s1: V16 = intrinsics.simd_bit_and(across1, sign)
+			back3: V16 = intrinsics.simd_bit_xor(back2, s1)
+			least1: V16 = transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across1, s1), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)width))), transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across1, s1), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)width)))
+			intrinsics.unaligned_store((^V16)(out[x:]), intrinsics.simd_bit_and(intrinsics.simd_bit_xor(least1, s1), intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)back3, transmute(F32x4)zero), transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)least1, transmute(F32x4)zero))))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_minmod_slopes_f32: the avx2 lanes (8 cells per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_minmod_slopes_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint #no_bounds_check {
+		if intrinsics.expect((n < uint(8)), false) {
+			return nvol_minmod_slopes_f32_sse2(out, west, mine, east, dx, theta, n)
+		}
+		width: V32 = transmute(V32)U32x8(dx)
+		limit: V32 = transmute(V32)U32x8(theta)
+		twice: V32 = transmute(V32)intrinsics.simd_add(transmute(F32x8)width, transmute(F32x8)width)
+		zero: V32 = V32(0)
+		sign: V32 = transmute(V32)U32x8(u32(2147483648))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		last: uint = (end - uint(32))
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			w: V32 = intrinsics.unaligned_load((^V32)(west[x:]))
+			m: V32 = intrinsics.unaligned_load((^V32)(mine[x:]))
+			e: V32 = intrinsics.unaligned_load((^V32)(east[x:]))
+			back: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)m, transmute(F32x8)w)
+			across: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)e, transmute(F32x8)w)
+			ahead: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)e, transmute(F32x8)m)
+			s: V32 = intrinsics.simd_bit_and(across, sign)
+			back1: V32 = intrinsics.simd_bit_xor(back, s)
+			least: V32 = transmute(V32)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x8)transmute(V32)intrinsics.simd_div(transmute(F32x8)intrinsics.simd_bit_xor(across, s), transmute(F32x8)twice), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)limit, transmute(F32x8)transmute(V32)intrinsics.simd_div(transmute(F32x8)transmute(V32)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x8)back1, transmute(F32x8)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x8)back1, transmute(F32x8)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x8)width))), transmute(F32x8)transmute(V32)intrinsics.simd_div(transmute(F32x8)intrinsics.simd_bit_xor(across, s), transmute(F32x8)twice), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)limit, transmute(F32x8)transmute(V32)intrinsics.simd_div(transmute(F32x8)transmute(V32)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x8)back1, transmute(F32x8)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x8)back1, transmute(F32x8)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x8)width)))
+			intrinsics.unaligned_store((^V32)(out[x:]), intrinsics.simd_bit_and(intrinsics.simd_bit_xor(least, s), intrinsics.simd_bit_and(transmute(V32)intrinsics.simd_lanes_gt(transmute(F32x8)back1, transmute(F32x8)zero), transmute(V32)intrinsics.simd_lanes_gt(transmute(F32x8)least, transmute(F32x8)zero))))
+			x = (x + uint(32))
+		}
+		return uint(0)
+	}
+
+	// The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+	@(private) nvol_minmod_slopes_f32_ptr: proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint = nvol_minmod_slopes_f32_resolve
+	@(private) nvol_minmod_slopes_f32_resolve :: proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint = nvol_minmod_slopes_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_minmod_slopes_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_minmod_slopes_f32_ptr, f, .Relaxed)
+		return f(out, west, mine, east, dx, theta, n)
+	}
+	nvol_minmod_slopes_f32 :: proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_minmod_slopes_f32_ptr, .Relaxed)(out, west, mine, east, dx, theta, n) }
+
+	// nvol_shallow_velocity_f32: the sse2 lanes (4 cells per vector)
+	@(private)
+	nvol_shallow_velocity_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint #no_bounds_check {
+		shore: V16 = transmute(V16)U32x4(eps)
+		root_2: V16 = transmute(V16)U32x4(u32(1068827891))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		if intrinsics.expect((n < uint(4)), false) {
+			for (x < end) {
+				depth: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(h[x:])))
+				flow: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[x:])))
+				h4: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)depth, transmute(F32x4)depth), transmute(F32x4)depth), transmute(F32x4)depth)
+				dry: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)h4)
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)root_2, transmute(F32x4)depth), transmute(F32x4)flow), dry), intrinsics.simd_bit_and_not(flow, dry)), transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.sqrt(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)h4, transmute(F32x4)shore)), dry), intrinsics.simd_bit_and_not(depth, dry))), 0) & u64(4294967295))))
+				x = (x + uint(4))
+			}
+			return uint(0)
+		}
+		last: uint = (end - uint(16))
+		for ((x <= last) && (!(nvol_pmovmskb128(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:])), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))))) != 0))) {
+			intrinsics.unaligned_store((^V16)(out[x:]), transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.unaligned_load((^V16)(q[x:])), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))))
+			x = (x + uint(16))
+		}
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			depth1: V16 = intrinsics.unaligned_load((^V16)(h[x:]))
+			flow1: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			h41: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)depth1, transmute(F32x4)depth1), transmute(F32x4)depth1), transmute(F32x4)depth1)
+			dry1: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)h41)
+			intrinsics.unaligned_store((^V16)(out[x:]), transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)root_2, transmute(F32x4)depth1), transmute(F32x4)flow1), dry1), intrinsics.simd_bit_and_not(flow1, dry1)), transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.sqrt(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)h41, transmute(F32x4)shore)), dry1), intrinsics.simd_bit_and_not(depth1, dry1))))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_shallow_velocity_f32: the avx2 lanes (8 cells per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_shallow_velocity_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint #no_bounds_check {
+		if intrinsics.expect((n < uint(8)), false) {
+			return nvol_shallow_velocity_f32_sse2(out, h, q, eps, n)
+		}
+		shore: V32 = transmute(V32)U32x8(eps)
+		root_2: V32 = transmute(V32)U32x8(u32(1068827891))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		last: uint = (end - uint(32))
+		for ((x <= last) && (!(nvol_pmovmskb256(transmute(V32)intrinsics.simd_lanes_gt(transmute(F32x8)shore, transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.unaligned_load((^V32)(h[x:])), transmute(F32x8)intrinsics.unaligned_load((^V32)(h[x:]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(h[x:]))), transmute(F32x8)intrinsics.unaligned_load((^V32)(h[x:]))))) != 0))) {
+			intrinsics.unaligned_store((^V32)(out[x:]), transmute(V32)intrinsics.simd_div(transmute(F32x8)intrinsics.unaligned_load((^V32)(q[x:])), transmute(F32x8)intrinsics.unaligned_load((^V32)(h[x:]))))
+			x = (x + uint(32))
+		}
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			depth: V32 = intrinsics.unaligned_load((^V32)(h[x:]))
+			flow: V32 = intrinsics.unaligned_load((^V32)(q[x:]))
+			h4: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)depth, transmute(F32x8)depth), transmute(F32x8)depth), transmute(F32x8)depth)
+			dry: V32 = transmute(V32)intrinsics.simd_lanes_gt(transmute(F32x8)shore, transmute(F32x8)h4)
+			intrinsics.unaligned_store((^V32)(out[x:]), transmute(V32)intrinsics.simd_div(transmute(F32x8)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V32)intrinsics.simd_mul(transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)root_2, transmute(F32x8)depth), transmute(F32x8)flow), dry), intrinsics.simd_bit_and_not(flow, dry)), transmute(F32x8)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V32)intrinsics.sqrt(transmute(F32x8)transmute(V32)intrinsics.simd_add(transmute(F32x8)h4, transmute(F32x8)shore)), dry), intrinsics.simd_bit_and_not(depth, dry))))
+			x = (x + uint(32))
+		}
+		return uint(0)
+	}
+
+	// The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+	@(private) nvol_shallow_velocity_f32_ptr: proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint = nvol_shallow_velocity_f32_resolve
+	@(private) nvol_shallow_velocity_f32_resolve :: proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint = nvol_shallow_velocity_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_shallow_velocity_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_shallow_velocity_f32_ptr, f, .Relaxed)
+		return f(out, h, q, eps, n)
+	}
+	nvol_shallow_velocity_f32 :: proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_shallow_velocity_f32_ptr, .Relaxed)(out, h, q, eps, n) }
+
 	// stage 1, scalar masks
 	@(private)
 	nvol_json_index_scalar :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint #no_bounds_check {
@@ -63970,6 +64135,8 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.atomic_store_explicit(&nvol_biquad8_f32_ptr, nvol_biquad8_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_rfft_split_batch_ptr, nvol_rfft_split_batch_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_rfft_merge_batch_ptr, nvol_rfft_merge_batch_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_minmod_slopes_f32_ptr, nvol_minmod_slopes_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_shallow_velocity_f32_ptr, nvol_shallow_velocity_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
@@ -106273,6 +106440,99 @@ when ODIN_ARCH == .amd64 {
 	// The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0.
 	nvol_rfft_merge_batch :: proc "contextless" (z: [^]u8, spectrum: [^]u8, post: [^]u8, m: uint, count: uint) -> uint #no_bounds_check {
 		return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count)
+	}
+
+	// nvol_minmod_slopes_f32: the neon lanes (4 cells per vector)
+	@(private)
+	nvol_minmod_slopes_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint #no_bounds_check {
+		width: V16 = transmute(V16)U32x4(dx)
+		limit: V16 = transmute(V16)U32x4(theta)
+		twice: V16 = transmute(V16)intrinsics.simd_add(transmute(F32x4)width, transmute(F32x4)width)
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		if intrinsics.expect((n < uint(4)), false) {
+			for (x < end) {
+				w: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(west[x:])))
+				m: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(mine[x:])))
+				e: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(east[x:])))
+				back: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)m, transmute(F32x4)w)
+				across: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e, transmute(F32x4)w)
+				ahead: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e, transmute(F32x4)m)
+				s: V16 = intrinsics.simd_bit_and(across, sign)
+				back1: V16 = intrinsics.simd_bit_xor(back, s)
+				least: V16 = transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across, s), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)width))), transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across, s), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)back1, transmute(F32x4)intrinsics.simd_bit_xor(ahead, s)), transmute(F32x4)width)))
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)intrinsics.simd_bit_and(intrinsics.simd_bit_xor(least, s), intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)back1, transmute(F32x4)zero), transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)least, transmute(F32x4)zero))), 0) & u64(4294967295))))
+				x = (x + uint(4))
+			}
+			return uint(0)
+		}
+		last: uint = (end - uint(16))
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			w1: V16 = intrinsics.unaligned_load((^V16)(west[x:]))
+			m1: V16 = intrinsics.unaligned_load((^V16)(mine[x:]))
+			e1: V16 = intrinsics.unaligned_load((^V16)(east[x:]))
+			back2: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)m1, transmute(F32x4)w1)
+			across1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e1, transmute(F32x4)w1)
+			ahead1: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)e1, transmute(F32x4)m1)
+			s1: V16 = intrinsics.simd_bit_and(across1, sign)
+			back3: V16 = intrinsics.simd_bit_xor(back2, s1)
+			least1: V16 = transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across1, s1), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)width))), transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_xor(across1, s1), transmute(F32x4)twice), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)limit, transmute(F32x4)transmute(V16)intrinsics.simd_div(transmute(F32x4)transmute(V16)intrinsics.simd_select(intrinsics.simd_lanes_lt(transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)back3, transmute(F32x4)intrinsics.simd_bit_xor(ahead1, s1)), transmute(F32x4)width)))
+			intrinsics.unaligned_store((^V16)(out[x:]), intrinsics.simd_bit_and(intrinsics.simd_bit_xor(least1, s1), intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)back3, transmute(F32x4)zero), transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)least1, transmute(F32x4)zero))))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+	nvol_minmod_slopes_f32 :: proc "contextless" (out: [^]u8, west: [^]u8, mine: [^]u8, east: [^]u8, dx: u32, theta: u32, n: uint) -> uint #no_bounds_check {
+		return nvol_minmod_slopes_f32_neon(out, west, mine, east, dx, theta, n)
+	}
+
+	// nvol_shallow_velocity_f32: the neon lanes (4 cells per vector)
+	@(private)
+	nvol_shallow_velocity_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint #no_bounds_check {
+		shore: V16 = transmute(V16)U32x4(eps)
+		root_2: V16 = transmute(V16)U32x4(u32(1068827891))
+		end: uint = (n << uint(2))
+		x: uint = uint(0)
+		if intrinsics.expect((n < uint(4)), false) {
+			for (x < end) {
+				depth: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(h[x:])))
+				flow: V16 = transmute(V16)U32x4(intrinsics.unaligned_load((^u32)(q[x:])))
+				h4: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)depth, transmute(F32x4)depth), transmute(F32x4)depth), transmute(F32x4)depth)
+				dry: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)h4)
+				intrinsics.unaligned_store((^u32)(out[x:]), u32((intrinsics.simd_extract(transmute(U64x2)transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)root_2, transmute(F32x4)depth), transmute(F32x4)flow), dry), intrinsics.simd_bit_and_not(flow, dry)), transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.sqrt(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)h4, transmute(F32x4)shore)), dry), intrinsics.simd_bit_and_not(depth, dry))), 0) & u64(4294967295))))
+				x = (x + uint(4))
+			}
+			return uint(0)
+		}
+		last: uint = (end - uint(16))
+		for ((x <= last) && (!(intrinsics.simd_reduce_or(transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:])), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))))) != 0))) {
+			intrinsics.unaligned_store((^V16)(out[x:]), transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.unaligned_load((^V16)(q[x:])), transmute(F32x4)intrinsics.unaligned_load((^V16)(h[x:]))))
+			x = (x + uint(16))
+		}
+		for (x < end) {
+			if intrinsics.expect((x > last), false) {
+				x = last
+			}
+			depth1: V16 = intrinsics.unaligned_load((^V16)(h[x:]))
+			flow1: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			h41: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)depth1, transmute(F32x4)depth1), transmute(F32x4)depth1), transmute(F32x4)depth1)
+			dry1: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)shore, transmute(F32x4)h41)
+			intrinsics.unaligned_store((^V16)(out[x:]), transmute(V16)intrinsics.simd_div(transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_mul(transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)root_2, transmute(F32x4)depth1), transmute(F32x4)flow1), dry1), intrinsics.simd_bit_and_not(flow1, dry1)), transmute(F32x4)intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.sqrt(transmute(F32x4)transmute(V16)intrinsics.simd_add(transmute(F32x4)h41, transmute(F32x4)shore)), dry1), intrinsics.simd_bit_and_not(depth1, dry1))))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+	nvol_shallow_velocity_f32 :: proc "contextless" (out: [^]u8, h: [^]u8, q: [^]u8, eps: u32, n: uint) -> uint #no_bounds_check {
+		return nvol_shallow_velocity_f32_neon(out, h, q, eps, n)
 	}
 
 	// stage 1, neon masks

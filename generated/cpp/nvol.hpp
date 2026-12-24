@@ -61546,6 +61546,171 @@ inline size_t nvol_rfft_merge_batch_resolve(uint8_t * z, const uint8_t *spectrum
 /* The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
 inline size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) { return nvol_rfft_merge_batch_ptr(z, spectrum, post, m, count); }
 
+/* nvol_minmod_slopes_f32: the sse2 lanes (4 cells per vector) */
+NVOL_NOINLINE inline size_t nvol_minmod_slopes_f32_sse2(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) {
+    const __m128i width = _mm_set1_epi32((int)(dx));
+    const __m128i limit = _mm_set1_epi32((int)(theta));
+    const __m128i twice = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(width), _mm_castsi128_ps(width)));
+    const __m128i zero = _mm_setzero_si128();
+    const __m128i sign = _mm_set1_epi32((int)(2147483648u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (x < end) {
+            const __m128i w = _mm_set1_epi32((int)(nvol_load32u((west + x))));
+            const __m128i m = _mm_set1_epi32((int)(nvol_load32u((mine + x))));
+            const __m128i e = _mm_set1_epi32((int)(nvol_load32u((east + x))));
+            const __m128i back = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(m), _mm_castsi128_ps(w)));
+            const __m128i across = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e), _mm_castsi128_ps(w)));
+            const __m128i ahead = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e), _mm_castsi128_ps(m)));
+            const __m128i s = _mm_and_si128(across, sign);
+            const __m128i back1 = _mm_xor_si128(back, s);
+            const __m128i least = _mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_xor_si128(across, s)), _mm_castsi128_ps(twice)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(limit), _mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(back1), _mm_castsi128_ps(_mm_xor_si128(ahead, s))))), _mm_castsi128_ps(width)))))))));
+            nvol_store32((out + x), ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(_mm_and_si128(_mm_xor_si128(least, s), _mm_and_si128(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(back1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(least), _mm_castsi128_ps(zero))))))) & UINT64_C(4294967295)))));
+            x = (x + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t last = (end - ((size_t)16u));
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const __m128i w1 = _mm_loadu_si128((const __m128i *)((west + x)));
+        const __m128i m1 = _mm_loadu_si128((const __m128i *)((mine + x)));
+        const __m128i e1 = _mm_loadu_si128((const __m128i *)((east + x)));
+        const __m128i back2 = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(m1), _mm_castsi128_ps(w1)));
+        const __m128i across1 = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e1), _mm_castsi128_ps(w1)));
+        const __m128i ahead1 = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e1), _mm_castsi128_ps(m1)));
+        const __m128i s1 = _mm_and_si128(across1, sign);
+        const __m128i back3 = _mm_xor_si128(back2, s1);
+        const __m128i least1 = _mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_xor_si128(across1, s1)), _mm_castsi128_ps(twice)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(limit), _mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(back3), _mm_castsi128_ps(_mm_xor_si128(ahead1, s1))))), _mm_castsi128_ps(width)))))))));
+        _mm_storeu_si128((__m128i *)((out + x)), _mm_and_si128(_mm_xor_si128(least1, s1), _mm_and_si128(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(back3), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(least1), _mm_castsi128_ps(zero))))));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_minmod_slopes_f32: the avx2 lanes (8 cells per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_minmod_slopes_f32_avx2(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        return nvol_minmod_slopes_f32_sse2(out, west, mine, east, dx, theta, n);
+    }
+    const __m256i width = _mm256_set1_epi32((int)(dx));
+    const __m256i limit = _mm256_set1_epi32((int)(theta));
+    const __m256i twice = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(width), _mm256_castsi256_ps(width)));
+    const __m256i zero = _mm256_setzero_si256();
+    const __m256i sign = _mm256_set1_epi32((int)(2147483648u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    const size_t last = (end - ((size_t)32u));
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const __m256i w = _mm256_loadu_si256((const __m256i *)((west + x)));
+        const __m256i m = _mm256_loadu_si256((const __m256i *)((mine + x)));
+        const __m256i e = _mm256_loadu_si256((const __m256i *)((east + x)));
+        const __m256i back = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(m), _mm256_castsi256_ps(w)));
+        const __m256i across = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(e), _mm256_castsi256_ps(w)));
+        const __m256i ahead = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(e), _mm256_castsi256_ps(m)));
+        const __m256i s = _mm256_and_si256(across, sign);
+        const __m256i back1 = _mm256_xor_si256(back, s);
+        const __m256i least = _mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_xor_si256(across, s)), _mm256_castsi256_ps(twice)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(limit), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(back1), _mm256_castsi256_ps(_mm256_xor_si256(ahead, s))))), _mm256_castsi256_ps(width)))))))));
+        _mm256_storeu_si256((__m256i *)((out + x)), _mm256_and_si256(_mm256_xor_si256(least, s), _mm256_and_si256(_mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(zero), _mm256_castsi256_ps(back1), _CMP_LT_OS)), _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(zero), _mm256_castsi256_ps(least), _CMP_LT_OS)))));
+        x = (x + ((size_t)32u));
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_minmod_slopes_f32_fn_t)(uint8_t * out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n);
+inline size_t nvol_minmod_slopes_f32_resolve(uint8_t * out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n);
+inline nvol_minmod_slopes_f32_fn_t nvol_minmod_slopes_f32_ptr = nvol_minmod_slopes_f32_resolve;
+inline size_t nvol_minmod_slopes_f32_resolve(uint8_t * out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) {
+    nvol_minmod_slopes_f32_fn_t f = nvol_minmod_slopes_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_minmod_slopes_f32_avx2;
+    nvol_minmod_slopes_f32_ptr = f;
+    return f(out, west, mine, east, dx, theta, n);
+}
+/* The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
+inline size_t nvol_minmod_slopes_f32(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) { return nvol_minmod_slopes_f32_ptr(out, west, mine, east, dx, theta, n); }
+
+/* nvol_shallow_velocity_f32: the sse2 lanes (4 cells per vector) */
+NVOL_NOINLINE inline size_t nvol_shallow_velocity_f32_sse2(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
+    const __m128i shore = _mm_set1_epi32((int)(eps));
+    const __m128i root_2 = _mm_set1_epi32((int)(1068827891u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (x < end) {
+            const __m128i depth = _mm_set1_epi32((int)(nvol_load32u((h + x))));
+            const __m128i flow = _mm_set1_epi32((int)(nvol_load32u((q + x))));
+            const __m128i h4 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(depth), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(depth)));
+            const __m128i dry = _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(h4)));
+            nvol_store32((out + x), ((uint32_t)((((uint64_t)_mm_cvtsi128_si64(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(root_2), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(flow))), dry), _mm_andnot_si128(dry, flow))), _mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_sqrt_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(h4), _mm_castsi128_ps(shore)))))), dry), _mm_andnot_si128(dry, depth))))))) & UINT64_C(4294967295)))));
+            x = (x + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t last = (end - ((size_t)16u));
+    while ((x <= last) && (!(_mm_movemask_epi8(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((h + x)))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((h + x))))))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((h + x))))))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((h + x)))))))))) != 0))) {
+        _mm_storeu_si128((__m128i *)((out + x)), _mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((q + x)))), _mm_castsi128_ps(_mm_loadu_si128((const __m128i *)((h + x)))))));
+        x = (x + ((size_t)16u));
+    }
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const __m128i depth1 = _mm_loadu_si128((const __m128i *)((h + x)));
+        const __m128i flow1 = _mm_loadu_si128((const __m128i *)((q + x)));
+        const __m128i h41 = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(depth1), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(depth1)));
+        const __m128i dry1 = _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(h41)));
+        _mm_storeu_si128((__m128i *)((out + x)), _mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(root_2), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(flow1))), dry1), _mm_andnot_si128(dry1, flow1))), _mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_sqrt_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(h41), _mm_castsi128_ps(shore)))))), dry1), _mm_andnot_si128(dry1, depth1))))));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* nvol_shallow_velocity_f32: the avx2 lanes (8 cells per vector) */
+NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_shallow_velocity_f32_avx2(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
+    if (NVOL_UNLIKELY((n < ((size_t)8u)))) {
+        return nvol_shallow_velocity_f32_sse2(out, h, q, eps, n);
+    }
+    const __m256i shore = _mm256_set1_epi32((int)(eps));
+    const __m256i root_2 = _mm256_set1_epi32((int)(1068827891u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    const size_t last = (end - ((size_t)32u));
+    while ((x <= last) && (!(_mm256_movemask_epi8(_mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((h + x)))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((h + x))))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((h + x))))))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((h + x))))))), _mm256_castsi256_ps(shore), _CMP_LT_OS))) != 0))) {
+        _mm256_storeu_si256((__m256i *)((out + x)), _mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((q + x)))), _mm256_castsi256_ps(_mm256_loadu_si256((const __m256i *)((h + x)))))));
+        x = (x + ((size_t)32u));
+    }
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const __m256i depth = _mm256_loadu_si256((const __m256i *)((h + x)));
+        const __m256i flow = _mm256_loadu_si256((const __m256i *)((q + x)));
+        const __m256i h4 = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(depth), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(depth)));
+        const __m256i dry = _mm256_castps_si256(_mm256_cmp_ps(_mm256_castsi256_ps(h4), _mm256_castsi256_ps(shore), _CMP_LT_OS));
+        _mm256_storeu_si256((__m256i *)((out + x)), _mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(root_2), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(flow))), dry), _mm256_andnot_si256(dry, flow))), _mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(_mm256_castps_si256(_mm256_sqrt_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(h4), _mm256_castsi256_ps(shore)))))), dry), _mm256_andnot_si256(dry, depth))))));
+        x = (x + ((size_t)32u));
+    }
+    return ((size_t)0u);
+}
+
+typedef size_t (*nvol_shallow_velocity_f32_fn_t)(uint8_t * out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n);
+inline size_t nvol_shallow_velocity_f32_resolve(uint8_t * out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n);
+inline nvol_shallow_velocity_f32_fn_t nvol_shallow_velocity_f32_ptr = nvol_shallow_velocity_f32_resolve;
+inline size_t nvol_shallow_velocity_f32_resolve(uint8_t * out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
+    nvol_shallow_velocity_f32_fn_t f = nvol_shallow_velocity_f32_sse2;
+    if (nvol_cpu_avx2()) f = nvol_shallow_velocity_f32_avx2;
+    nvol_shallow_velocity_f32_ptr = f;
+    return f(out, h, q, eps, n);
+}
+/* The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
+inline size_t nvol_shallow_velocity_f32(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) { return nvol_shallow_velocity_f32_ptr(out, h, q, eps, n); }
+
 /* stage 1, scalar masks */
 NVOL_INLINE size_t nvol_json_index_scalar(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out) {
     uint64_t nie = nvol_load64(state);
@@ -63979,6 +64144,8 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
     nvol_rfft_split_batch_ptr = nvol_rfft_split_batch_resolve;
     nvol_rfft_merge_batch_ptr = nvol_rfft_merge_batch_resolve;
+    nvol_minmod_slopes_f32_ptr = nvol_minmod_slopes_f32_resolve;
+    nvol_shallow_velocity_f32_ptr = nvol_shallow_velocity_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;
@@ -106073,6 +106240,97 @@ NVOL_NOINLINE inline size_t nvol_rfft_merge_batch_neon(uint8_t *z, const uint8_t
 /* The inverse of nvol_rfft_split_batch: z, whose inverse complex FFTs of m, by 1 / m, are the count signals of 2 m samples of these spectra. In nvol_fft_complex_batch's layout (per element: count real parts, then count imaginary parts), z of m rows and spectrum of m + 1, the same array or apart; post m complex f32, e^(-i pi k / m). Bit for bit mirai's scalar loop; which NaN results is not specified. m a power of two or 0, count a multiple of 8, 0 included. Returns 0. */
 inline size_t nvol_rfft_merge_batch(uint8_t *z, const uint8_t *spectrum, const uint8_t *post, size_t m, size_t count) {
     return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count);
+}
+
+/* nvol_minmod_slopes_f32: the neon lanes (4 cells per vector) */
+NVOL_NOINLINE inline size_t nvol_minmod_slopes_f32_neon(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) {
+    const uint8x16_t width = vreinterpretq_u8_u32(vdupq_n_u32(dx));
+    const uint8x16_t limit = vreinterpretq_u8_u32(vdupq_n_u32(theta));
+    const uint8x16_t twice = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(width), vreinterpretq_f32_u8(width)));
+    const uint8x16_t zero = vdupq_n_u8(0);
+    const uint8x16_t sign = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (x < end) {
+            const uint8x16_t w = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((west + x))));
+            const uint8x16_t m = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((mine + x))));
+            const uint8x16_t e = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((east + x))));
+            const uint8x16_t back = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(m), vreinterpretq_f32_u8(w)));
+            const uint8x16_t across = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e), vreinterpretq_f32_u8(w)));
+            const uint8x16_t ahead = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e), vreinterpretq_f32_u8(m)));
+            const uint8x16_t s = vandq_u8(across, sign);
+            const uint8x16_t back1 = veorq_u8(back, s);
+            const uint8x16_t least = vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(veorq_u8(across, s)), vreinterpretq_f32_u8(twice)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(limit), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(back1), vreinterpretq_f32_u8(veorq_u8(ahead, s))))), vreinterpretq_f32_u8(width)))))))));
+            nvol_store32((out + x), ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(vandq_u8(veorq_u8(least, s), vandq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(back1), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(least), vreinterpretq_f32_u8(zero)))))), 0) & UINT64_C(4294967295)))));
+            x = (x + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t last = (end - ((size_t)16u));
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const uint8x16_t w1 = vld1q_u8((west + x));
+        const uint8x16_t m1 = vld1q_u8((mine + x));
+        const uint8x16_t e1 = vld1q_u8((east + x));
+        const uint8x16_t back2 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(m1), vreinterpretq_f32_u8(w1)));
+        const uint8x16_t across1 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e1), vreinterpretq_f32_u8(w1)));
+        const uint8x16_t ahead1 = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e1), vreinterpretq_f32_u8(m1)));
+        const uint8x16_t s1 = vandq_u8(across1, sign);
+        const uint8x16_t back3 = veorq_u8(back2, s1);
+        const uint8x16_t least1 = vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(veorq_u8(across1, s1)), vreinterpretq_f32_u8(twice)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(limit), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(back3), vreinterpretq_f32_u8(veorq_u8(ahead1, s1))))), vreinterpretq_f32_u8(width)))))))));
+        vst1q_u8((out + x), vandq_u8(veorq_u8(least1, s1), vandq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(back3), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(least1), vreinterpretq_f32_u8(zero))))));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
+inline size_t nvol_minmod_slopes_f32(uint8_t *out, const uint8_t *west, const uint8_t *mine, const uint8_t *east, uint32_t dx, uint32_t theta, size_t n) {
+    return nvol_minmod_slopes_f32_neon(out, west, mine, east, dx, theta, n);
+}
+
+/* nvol_shallow_velocity_f32: the neon lanes (4 cells per vector) */
+NVOL_NOINLINE inline size_t nvol_shallow_velocity_f32_neon(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
+    const uint8x16_t shore = vreinterpretq_u8_u32(vdupq_n_u32(eps));
+    const uint8x16_t root_2 = vreinterpretq_u8_u32(vdupq_n_u32(1068827891u));
+    const size_t end = (n << ((size_t)2u));
+    size_t x = ((size_t)0u);
+    if (NVOL_UNLIKELY((n < ((size_t)4u)))) {
+        while (x < end) {
+            const uint8x16_t depth = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((h + x))));
+            const uint8x16_t flow = vreinterpretq_u8_u32(vdupq_n_u32(nvol_load32u((q + x))));
+            const uint8x16_t h4 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(depth), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(depth)));
+            const uint8x16_t dry = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(h4)));
+            nvol_store32((out + x), ((uint32_t)((vgetq_lane_u64(vreinterpretq_u64_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(root_2), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(flow))), dry), vbicq_u8(flow, dry))), vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vsqrtq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(h4), vreinterpretq_f32_u8(shore)))))), dry), vbicq_u8(depth, dry)))))), 0) & UINT64_C(4294967295)))));
+            x = (x + ((size_t)4u));
+        }
+        return ((size_t)0u);
+    }
+    const size_t last = (end - ((size_t)16u));
+    while ((x <= last) && (!(vgetq_lane_u64(vreinterpretq_u64_u8(vpmaxq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((h + x))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8((h + x))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))), vreinterpretq_f32_u8(vld1q_u8((h + x)))))))))), 0) != 0))) {
+        vst1q_u8((out + x), vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vld1q_u8((q + x))), vreinterpretq_f32_u8(vld1q_u8((h + x))))));
+        x = (x + ((size_t)16u));
+    }
+    while (x < end) {
+        if (NVOL_UNLIKELY((x > last))) {
+            x = last;
+        }
+        const uint8x16_t depth1 = vld1q_u8((h + x));
+        const uint8x16_t flow1 = vld1q_u8((q + x));
+        const uint8x16_t h41 = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(depth1), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(depth1)));
+        const uint8x16_t dry1 = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(h41)));
+        vst1q_u8((out + x), vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(root_2), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(flow1))), dry1), vbicq_u8(flow1, dry1))), vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vsqrtq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(h41), vreinterpretq_f32_u8(shore)))))), dry1), vbicq_u8(depth1, dry1))))));
+        x = (x + ((size_t)16u));
+    }
+    return ((size_t)0u);
+}
+
+/* The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0. */
+inline size_t nvol_shallow_velocity_f32(uint8_t *out, const uint8_t *h, const uint8_t *q, uint32_t eps, size_t n) {
+    return nvol_shallow_velocity_f32_neon(out, h, q, eps, n);
 }
 
 /* stage 1, neon masks */

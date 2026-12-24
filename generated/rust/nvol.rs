@@ -62853,6 +62853,205 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(z, spectrum, post, m, count) }
     }
 
+    /// nvol_minmod_slopes_f32: the sse2 lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_minmod_slopes_f32_sse2(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+        unsafe {
+            let width: __m128i = _mm_set1_epi32((dx) as i32);
+            let limit: __m128i = _mm_set1_epi32((theta) as i32);
+            let twice: __m128i = _mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(width), _mm_castsi128_ps(width)));
+            let zero: __m128i = _mm_setzero_si128();
+            let sign: __m128i = _mm_set1_epi32((2147483648u32) as i32);
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            if (n < 4usize) {
+                core::hint::cold_path();
+                while (x < end) {
+                    let w: __m128i = _mm_set1_epi32(((west.add(x) as *const u32).read_unaligned()) as i32);
+                    let m: __m128i = _mm_set1_epi32(((mine.add(x) as *const u32).read_unaligned()) as i32);
+                    let e: __m128i = _mm_set1_epi32(((east.add(x) as *const u32).read_unaligned()) as i32);
+                    let back: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(m), _mm_castsi128_ps(w)));
+                    let across: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e), _mm_castsi128_ps(w)));
+                    let ahead: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e), _mm_castsi128_ps(m)));
+                    let s: __m128i = _mm_and_si128(across, sign);
+                    let back1: __m128i = _mm_xor_si128(back, s);
+                    let least: __m128i = _mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_xor_si128(across, s)), _mm_castsi128_ps(twice)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(limit), _mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(back1), _mm_castsi128_ps(_mm_xor_si128(ahead, s))))), _mm_castsi128_ps(width)))))))));
+                    (out.add(x) as *mut u32).write_unaligned((((_mm_cvtsi128_si64(_mm_and_si128(_mm_xor_si128(least, s), _mm_and_si128(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(back1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(least), _mm_castsi128_ps(zero)))))) as u64) & 4294967295u64) as u32));
+                    x = (x + 4usize);
+                }
+                return 0usize;
+            }
+            let last: usize = (end - 16usize);
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let w1: __m128i = _mm_loadu_si128(west.add(x) as *const __m128i);
+                let m1: __m128i = _mm_loadu_si128(mine.add(x) as *const __m128i);
+                let e1: __m128i = _mm_loadu_si128(east.add(x) as *const __m128i);
+                let back2: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(m1), _mm_castsi128_ps(w1)));
+                let across1: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e1), _mm_castsi128_ps(w1)));
+                let ahead1: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(e1), _mm_castsi128_ps(m1)));
+                let s1: __m128i = _mm_and_si128(across1, sign);
+                let back3: __m128i = _mm_xor_si128(back2, s1);
+                let least1: __m128i = _mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_xor_si128(across1, s1)), _mm_castsi128_ps(twice)))), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(limit), _mm_castsi128_ps(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_min_ps(_mm_castsi128_ps(back3), _mm_castsi128_ps(_mm_xor_si128(ahead1, s1))))), _mm_castsi128_ps(width)))))))));
+                _mm_storeu_si128(out.add(x) as *mut __m128i, _mm_and_si128(_mm_xor_si128(least1, s1), _mm_and_si128(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(back3), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(least1), _mm_castsi128_ps(zero))))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_minmod_slopes_f32: the avx2 lanes (8 cells per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_minmod_slopes_f32_avx2(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+        unsafe {
+            if (n < 8usize) {
+                core::hint::cold_path();
+                return nvol_minmod_slopes_f32_sse2(out, west, mine, east, dx, theta, n);
+            }
+            let width: __m256i = _mm256_set1_epi32((dx) as i32);
+            let limit: __m256i = _mm256_set1_epi32((theta) as i32);
+            let twice: __m256i = _mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(width), _mm256_castsi256_ps(width)));
+            let zero: __m256i = _mm256_setzero_si256();
+            let sign: __m256i = _mm256_set1_epi32((2147483648u32) as i32);
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            let last: usize = (end - 32usize);
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let w: __m256i = _mm256_loadu_si256(west.add(x) as *const __m256i);
+                let m: __m256i = _mm256_loadu_si256(mine.add(x) as *const __m256i);
+                let e: __m256i = _mm256_loadu_si256(east.add(x) as *const __m256i);
+                let back: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(m), _mm256_castsi256_ps(w)));
+                let across: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(e), _mm256_castsi256_ps(w)));
+                let ahead: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(e), _mm256_castsi256_ps(m)));
+                let s: __m256i = _mm256_and_si256(across, sign);
+                let back1: __m256i = _mm256_xor_si256(back, s);
+                let least: __m256i = _mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_xor_si256(across, s)), _mm256_castsi256_ps(twice)))), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(limit), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_min_ps(_mm256_castsi256_ps(back1), _mm256_castsi256_ps(_mm256_xor_si256(ahead, s))))), _mm256_castsi256_ps(width)))))))));
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_and_si256(_mm256_xor_si256(least, s), _mm256_and_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_LT_OS>(_mm256_castsi256_ps(zero), _mm256_castsi256_ps(back1))), _mm256_castps_si256(_mm256_cmp_ps::<_CMP_LT_OS>(_mm256_castsi256_ps(zero), _mm256_castsi256_ps(least))))));
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_minmod_slopes_f32(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, *const u8, u32, u32, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, west, mine, east, dx, theta, n) }; }
+        unsafe fn resolve(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+            let mut f: F = nvol_minmod_slopes_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_minmod_slopes_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, west, mine, east, dx, theta, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, west, mine, east, dx, theta, n) }
+    }
+
+    /// nvol_shallow_velocity_f32: the sse2 lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_shallow_velocity_f32_sse2(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+        unsafe {
+            let shore: __m128i = _mm_set1_epi32((eps) as i32);
+            let root_2: __m128i = _mm_set1_epi32((1068827891u32) as i32);
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            if (n < 4usize) {
+                core::hint::cold_path();
+                while (x < end) {
+                    let depth: __m128i = _mm_set1_epi32(((h.add(x) as *const u32).read_unaligned()) as i32);
+                    let flow: __m128i = _mm_set1_epi32(((q.add(x) as *const u32).read_unaligned()) as i32);
+                    let h4: __m128i = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(depth), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(depth)));
+                    let dry: __m128i = _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(h4)));
+                    (out.add(x) as *mut u32).write_unaligned((((_mm_cvtsi128_si64(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(root_2), _mm_castsi128_ps(depth)))), _mm_castsi128_ps(flow))), dry), _mm_andnot_si128(dry, flow))), _mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_sqrt_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(h4), _mm_castsi128_ps(shore)))))), dry), _mm_andnot_si128(dry, depth)))))) as u64) & 4294967295u64) as u32));
+                    x = (x + 4usize);
+                }
+                return 0usize;
+            }
+            let last: usize = (end - 16usize);
+            while ((x <= last) && (!(_mm_movemask_epi8(_mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128(h.add(x) as *const __m128i)), _mm_castsi128_ps(_mm_loadu_si128(h.add(x) as *const __m128i))))), _mm_castsi128_ps(_mm_loadu_si128(h.add(x) as *const __m128i))))), _mm_castsi128_ps(_mm_loadu_si128(h.add(x) as *const __m128i)))))))) != 0))) {
+                _mm_storeu_si128(out.add(x) as *mut __m128i, _mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_loadu_si128(q.add(x) as *const __m128i)), _mm_castsi128_ps(_mm_loadu_si128(h.add(x) as *const __m128i)))));
+                x = (x + 16usize);
+            }
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let depth1: __m128i = _mm_loadu_si128(h.add(x) as *const __m128i);
+                let flow1: __m128i = _mm_loadu_si128(q.add(x) as *const __m128i);
+                let h41: __m128i = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(depth1), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(depth1)));
+                let dry1: __m128i = _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(shore), _mm_castsi128_ps(h41)));
+                _mm_storeu_si128(out.add(x) as *mut __m128i, _mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(root_2), _mm_castsi128_ps(depth1)))), _mm_castsi128_ps(flow1))), dry1), _mm_andnot_si128(dry1, flow1))), _mm_castsi128_ps(_mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_sqrt_ps(_mm_castsi128_ps(_mm_castps_si128(_mm_add_ps(_mm_castsi128_ps(h41), _mm_castsi128_ps(shore)))))), dry1), _mm_andnot_si128(dry1, depth1))))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_shallow_velocity_f32: the avx2 lanes (8 cells per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_shallow_velocity_f32_avx2(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+        unsafe {
+            if (n < 8usize) {
+                core::hint::cold_path();
+                return nvol_shallow_velocity_f32_sse2(out, h, q, eps, n);
+            }
+            let shore: __m256i = _mm256_set1_epi32((eps) as i32);
+            let root_2: __m256i = _mm256_set1_epi32((1068827891u32) as i32);
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            let last: usize = (end - 32usize);
+            while ((x <= last) && (!(_mm256_movemask_epi8(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_LT_OS>(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256(h.add(x) as *const __m256i)), _mm256_castsi256_ps(_mm256_loadu_si256(h.add(x) as *const __m256i))))), _mm256_castsi256_ps(_mm256_loadu_si256(h.add(x) as *const __m256i))))), _mm256_castsi256_ps(_mm256_loadu_si256(h.add(x) as *const __m256i))))), _mm256_castsi256_ps(shore)))) != 0))) {
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_loadu_si256(q.add(x) as *const __m256i)), _mm256_castsi256_ps(_mm256_loadu_si256(h.add(x) as *const __m256i)))));
+                x = (x + 32usize);
+            }
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let depth: __m256i = _mm256_loadu_si256(h.add(x) as *const __m256i);
+                let flow: __m256i = _mm256_loadu_si256(q.add(x) as *const __m256i);
+                let h4: __m256i = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(depth), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(depth)));
+                let dry: __m256i = _mm256_castps_si256(_mm256_cmp_ps::<_CMP_LT_OS>(_mm256_castsi256_ps(h4), _mm256_castsi256_ps(shore)));
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(root_2), _mm256_castsi256_ps(depth)))), _mm256_castsi256_ps(flow))), dry), _mm256_andnot_si256(dry, flow))), _mm256_castsi256_ps(_mm256_or_si256(_mm256_and_si256(_mm256_castps_si256(_mm256_sqrt_ps(_mm256_castsi256_ps(_mm256_castps_si256(_mm256_add_ps(_mm256_castsi256_ps(h4), _mm256_castsi256_ps(shore)))))), dry), _mm256_andnot_si256(dry, depth))))));
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_shallow_velocity_f32(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, u32, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, h, q, eps, n) }; }
+        unsafe fn resolve(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+            let mut f: F = nvol_shallow_velocity_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_shallow_velocity_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, h, q, eps, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, h, q, eps, n) }
+    }
+
     /// stage 1, scalar masks
     #[inline(always)]
     pub(crate) unsafe fn nvol_json_index_scalar(state: *mut u8, blocks: *const u8, nblocks: usize, idx: usize, out: *mut u8) -> usize {
@@ -108309,6 +108508,113 @@ pub mod raw {
     pub unsafe fn nvol_rfft_merge_batch(z: *mut u8, spectrum: *const u8, post: *const u8, m: usize, count: usize) -> usize {
         unsafe {
             return nvol_rfft_merge_batch_neon(z, spectrum, post, m, count);
+        }
+    }
+
+    /// nvol_minmod_slopes_f32: the neon lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_minmod_slopes_f32_neon(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+        unsafe {
+            let width: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(dx));
+            let limit: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(theta));
+            let twice: uint8x16_t = vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(width), vreinterpretq_f32_u8(width)));
+            let zero: uint8x16_t = vdupq_n_u8(0);
+            let sign: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u32));
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            if (n < 4usize) {
+                core::hint::cold_path();
+                while (x < end) {
+                    let w: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((west.add(x) as *const u32).read_unaligned()));
+                    let m: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((mine.add(x) as *const u32).read_unaligned()));
+                    let e: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((east.add(x) as *const u32).read_unaligned()));
+                    let back: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(m), vreinterpretq_f32_u8(w)));
+                    let across: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e), vreinterpretq_f32_u8(w)));
+                    let ahead: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e), vreinterpretq_f32_u8(m)));
+                    let s: uint8x16_t = vandq_u8(across, sign);
+                    let back1: uint8x16_t = veorq_u8(back, s);
+                    let least: uint8x16_t = vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(veorq_u8(across, s)), vreinterpretq_f32_u8(twice)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(limit), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(back1), vreinterpretq_f32_u8(veorq_u8(ahead, s))))), vreinterpretq_f32_u8(width)))))))));
+                    (out.add(x) as *mut u32).write_unaligned(((vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vandq_u8(veorq_u8(least, s), vandq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(back1), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(least), vreinterpretq_f32_u8(zero))))))) & 4294967295u64) as u32));
+                    x = (x + 4usize);
+                }
+                return 0usize;
+            }
+            let last: usize = (end - 16usize);
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let w1: uint8x16_t = vld1q_u8(west.add(x));
+                let m1: uint8x16_t = vld1q_u8(mine.add(x));
+                let e1: uint8x16_t = vld1q_u8(east.add(x));
+                let back2: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(m1), vreinterpretq_f32_u8(w1)));
+                let across1: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e1), vreinterpretq_f32_u8(w1)));
+                let ahead1: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(e1), vreinterpretq_f32_u8(m1)));
+                let s1: uint8x16_t = vandq_u8(across1, sign);
+                let back3: uint8x16_t = veorq_u8(back2, s1);
+                let least1: uint8x16_t = vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(veorq_u8(across1, s1)), vreinterpretq_f32_u8(twice)))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(limit), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vminq_f32(vreinterpretq_f32_u8(back3), vreinterpretq_f32_u8(veorq_u8(ahead1, s1))))), vreinterpretq_f32_u8(width)))))))));
+                vst1q_u8(out.add(x), vandq_u8(veorq_u8(least1, s1), vandq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(back3), vreinterpretq_f32_u8(zero))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(least1), vreinterpretq_f32_u8(zero))))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// The slopes of a row of cells limited by the generalized minmod (Kurganov and Petrova 2007, eq. 3.18): the least in size of theta (mine - west) / dx, (east - west) / (2 dx) and theta (east - mine) / dx where the three agree in sign, else +0, also with a NaN. dx and theta: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_minmod_slopes_f32(out: *mut u8, west: *const u8, mine: *const u8, east: *const u8, dx: u32, theta: u32, n: usize) -> usize {
+        unsafe {
+            return nvol_minmod_slopes_f32_neon(out, west, mine, east, dx, theta, n);
+        }
+    }
+
+    /// nvol_shallow_velocity_f32: the neon lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_shallow_velocity_f32_neon(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+        unsafe {
+            let shore: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(eps));
+            let root_2: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(1068827891u32));
+            let end: usize = (n << 2usize);
+            let mut x: usize = 0usize;
+            if (n < 4usize) {
+                core::hint::cold_path();
+                while (x < end) {
+                    let depth: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((h.add(x) as *const u32).read_unaligned()));
+                    let flow: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32((q.add(x) as *const u32).read_unaligned()));
+                    let h4: uint8x16_t = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(depth), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(depth)));
+                    let dry: uint8x16_t = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(h4)));
+                    (out.add(x) as *mut u32).write_unaligned(((vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(root_2), vreinterpretq_f32_u8(depth)))), vreinterpretq_f32_u8(flow))), dry), vbicq_u8(flow, dry))), vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vsqrtq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(h4), vreinterpretq_f32_u8(shore)))))), dry), vbicq_u8(depth, dry))))))) & 4294967295u64) as u32));
+                    x = (x + 4usize);
+                }
+                return 0usize;
+            }
+            let last: usize = (end - 16usize);
+            while ((x <= last) && (!(vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpmaxq_u8(vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8(h.add(x))), vreinterpretq_f32_u8(vld1q_u8(h.add(x)))))), vreinterpretq_f32_u8(vld1q_u8(h.add(x)))))), vreinterpretq_f32_u8(vld1q_u8(h.add(x)))))))), vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8(h.add(x))), vreinterpretq_f32_u8(vld1q_u8(h.add(x)))))), vreinterpretq_f32_u8(vld1q_u8(h.add(x)))))), vreinterpretq_f32_u8(vld1q_u8(h.add(x))))))))))) != 0))) {
+                vst1q_u8(out.add(x), vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vld1q_u8(q.add(x))), vreinterpretq_f32_u8(vld1q_u8(h.add(x))))));
+                x = (x + 16usize);
+            }
+            while (x < end) {
+                if (x > last) {
+                    core::hint::cold_path();
+                    x = last;
+                }
+                let depth1: uint8x16_t = vld1q_u8(h.add(x));
+                let flow1: uint8x16_t = vld1q_u8(q.add(x));
+                let h41: uint8x16_t = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(depth1), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(depth1)));
+                let dry1: uint8x16_t = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(shore), vreinterpretq_f32_u8(h41)));
+                vst1q_u8(out.add(x), vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(root_2), vreinterpretq_f32_u8(depth1)))), vreinterpretq_f32_u8(flow1))), dry1), vbicq_u8(flow1, dry1))), vreinterpretq_f32_u8(vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vsqrtq_f32(vreinterpretq_f32_u8(vreinterpretq_u8_f32(vaddq_f32(vreinterpretq_f32_u8(h41), vreinterpretq_f32_u8(shore)))))), dry1), vbicq_u8(depth1, dry1))))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// The velocities of discharges q over depths h (Kurganov and Petrova 2007, eq. 3.24): q / h where h^4 >= eps, else sqrt(2) h q / sqrt(h^4 + eps). eps: the bits of a positive f32. Any n, 0 included; out apart from the inputs. Bit for bit the scalar loop. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_shallow_velocity_f32(out: *mut u8, h: *const u8, q: *const u8, eps: u32, n: usize) -> usize {
+        unsafe {
+            return nvol_shallow_velocity_f32_neon(out, h, q, eps, n);
         }
     }
 

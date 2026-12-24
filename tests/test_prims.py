@@ -205,7 +205,7 @@ def _lane_functions(isa):
 
 
 FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32", "vdivf32", "vcmpeqf32", "vcmpgtf32",
-               "vaddf64", "vsubf64", "vmulf64", "vcvtf64f32x2")
+               "vaddf64", "vsubf64", "vmulf64", "vcvtf64f32x2", "vsqrtf32", "vminf32")
 
 
 # i16 lanes (nvol/ints16.py): vector to vector, and the splat of a u32's low half
@@ -820,7 +820,7 @@ def finite_f32(rng, n) -> bytes:
 
 def float_operands(rng, prim, V) -> bytes:
     """The source of t_<isa>_<prim>: finite operands, some lanes equal in both (a comparison's
-    other answer), and no 0 / 0."""
+    other answer), no 0 / 0, no root of a negative, and no least of two zeros of unlike sign."""
     src = _words(finite_f32(rng, (3 if prim == "muladd" else 2) * V // 4))
     n = V // 4
     for k in range(n):
@@ -828,6 +828,10 @@ def float_operands(rng, prim, V) -> bytes:
             src[n + k] = src[k] ^ (rng.getrandbits(1) << 31 if src[k] & 0x7FFF_FFFF == 0 else 0)
         if prim == "vdivf32" and not (src[k] | src[n + k]) & 0x7FFF_FFFF:
             src[k] |= 0x3F80_0000
+        if prim == "vsqrtf32" and src[k] != 0x8000_0000:
+            src[k] &= 0x7FFF_FFFF
+        if prim == "vminf32" and not (src[k] | src[n + k]) & 0x7FFF_FFFF:
+            src[n + k] = src[k]
     return b"".join(w.to_bytes(4, "little") for w in src)
 
 
@@ -847,10 +851,10 @@ def _words(bs):
 
 
 def test_float_reference():
-    """The reference of vaddf32, vsubf32, vmulf32, vdivf32 and the comparisons: IEEE binary32
+    """The reference of vaddf32, vsubf32, vmulf32, vdivf32, the comparisons, vsqrtf32 and vminf32: IEEE binary32
     rounding, signed zeros, subnormals, overflow, division by zero and NaN, on values whose
     results are known."""
-    from nvol.floats import f32_cmp, f32_op, from_f32, is_nan, to_f32
+    from nvol.floats import f32_cmp, f32_min, f32_op, f32_sqrt, from_f32, is_nan, to_f32
     one, half_ulp = 0x3F80_0000, 0x3380_0000              # 1.0, 2^-24
     assert f32_op("add", one, half_ulp) == one             # 1 + 2^-24: a tie, to even (1.0)
     assert f32_op("add", 0x3F80_0001, half_ulp) == 0x3F80_0002   # a tie, to even (up)
@@ -882,6 +886,20 @@ def test_float_reference():
     assert f32_cmp("eq", 0x7FC0_0000, 0x7FC0_0000) == 0 and f32_cmp("gt", 0x7FC0_0000, one) == 0
     assert f32_cmp("gt", 1, 0) == ones and f32_cmp("gt", 0, 1) == 0  # the smallest subnormal
     assert f32_cmp("gt", 0x7F80_0000, 0x7F7F_FFFF) == ones and f32_cmp("gt", one, one) == 0
+    assert f32_sqrt(0x4000_0000) == 0x3FB5_04F3 and f32_sqrt(0x4110_0000) == 0x4040_0000      # sqrt 2, sqrt 9 = 3
+    assert f32_sqrt(0x3F7F_FFFF) == 0x3F7F_FFFF                      # 1 - 2^-24 -> 1 - 2^-25 - ..., under the tie
+    assert f32_sqrt(0) == 0 and f32_sqrt(0x8000_0000) == 0x8000_0000    # that of -0 is -0
+    assert f32_sqrt(1) == 0x1A35_04F3 and f32_sqrt(0x7F80_0000) == 0x7F80_0000    # 2^-149 -> sqrt 2 x 2^-75
+    assert is_nan(f32_sqrt(0xBF80_0000)) and is_nan(f32_sqrt(0x8000_0001)) and is_nan(f32_sqrt(0x7FC0_0000))
+    minus = 0x8000_0000
+    for other in (False, True):                                      # specified: `other` changes nothing
+        assert f32_min(one, 0x4000_0000, other) == f32_min(0x4000_0000, one, other) == one
+        assert f32_min(one | minus, 1, other) == f32_min(1, one | minus, other) == one | minus
+        assert f32_min(0, 0, other) == 0 and f32_min(minus, minus, other) == minus
+        assert f32_min(0xFF80_0000, 0x7F80_0000, other) == 0xFF80_0000 and f32_min(0, 1, other) == 0
+        assert is_nan(f32_min(one, 0x7FC0_0000, other)) and is_nan(f32_min(0x7FC0_0000, 0x7FC0_0000, other))
+    assert f32_min(0, minus) == minus and f32_min(0, minus, True) == 0                 # not specified: either
+    assert f32_min(0x7FC0_0000, one) == one and is_nan(f32_min(0x7FC0_0000, one, True))
     # the f64 lanes, and their narrowing: one rounding, to even, overflow to infinity
     d = lambda *xs: struct.pack(f"<{len(xs)}d", *xs)
 
@@ -918,7 +936,38 @@ def test_float_lowerings(built, isa):
             Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
             canon = _canon64 if name in ("vaddf64", "vsubf64", "vmulf64") else lambda bs: _canon(_words(bs))
             got, want = canon(bytes(out)), canon(mem.region(0x9000))
+            if name == "vminf32":           # where the result is not specified, the other answer will do
+                Interpreter(mod, mem, {"min_other": True}).call(f.name, [0x1000, 0x9000])
+                want = [g if g == y else x for g, x, y in zip(got, want, canon(mem.region(0x9000)))]
             assert got == want, (f.name, src.hex(), bytes(out).hex(), mem.region(0x9000).hex())
+
+
+@pytest.mark.parametrize("isa", ["neon"] if A64 else ["sse2", "ssse3", "avx2"])
+def test_root_and_least(built, isa):
+    """vsqrtf32 and vminf32 in C on every ISA, NEON included, in the lanes a kernel leans on: a NaN in the
+    second operand of the least gives a NaN, one in the first either operand, and so do two zeros of unlike
+    sign; the root of any f32 that is not negative is the correctly rounded one, and of a negative a NaN."""
+    from nvol.floats import f32_min, f32_sqrt, is_nan
+    mod, lib = built
+    _skip_unless(lib, isa)
+    rng, V = random.Random(58), ISAS[isa].bytes
+
+    def run(name, words):
+        cfn, out = getattr(lib, f"t_{isa}_{name}"), (ctypes.c_uint8 * V)()
+        cfn.argtypes, cfn.restype = [ctypes.c_char_p, ctypes.c_void_p], None
+        cfn(b"".join(w.to_bytes(4, "little") for w in words), ctypes.addressof(out))
+        return _canon(_words(bytes(out)))
+    some = [0, 0x8000_0000, 0x7FC0_0000, 0xFFC0_0001, 0x3F80_0000, 0xBF80_0000, 0x7F80_0000, 0xFF80_0000, 1, 0x8000_0001]
+    pairs = [(a, b) for a in some for b in some]
+    lanes = V // 4
+    for k in range(0, len(pairs) - lanes + 1):
+        a, b = zip(*pairs[k:k + lanes])
+        for x, y, got in zip(a, b, run("vminf32", a + b)):
+            assert got in _canon([f32_min(x, y), f32_min(x, y, True)]), (hex(x), hex(y), hex(got))
+            assert not is_nan(y) or is_nan(got), (hex(x), hex(y), hex(got))
+    for _ in range(2000):
+        a = _f32_words(rng, lanes)
+        assert run("vsqrtf32", a + a) == _canon([f32_sqrt(x) for x in a]), [hex(x) for x in a]
 
 
 def test_float_no_contraction(tmp_path):
