@@ -3,10 +3,12 @@ over documents split into several calls (the state carried between them), on eac
 dispatch path."""
 import ctypes
 import random
+import re
 
 import pytest
 
 from nvol import oracle
+from nvol.kernels import build_modules
 from nvol.__main__ import json_cases
 from nvol.__main__ import json_same
 from nvol.kernels.json import STATE_BYTES, STATE_WORDS
@@ -86,3 +88,16 @@ def test_utf8(lib):
     assert st[4] == 0 and st[5] != 0 and st[6] == bytes([0x20, 0xE2, 0x82])
     _, st = _index(lib, cut + bytes([0xAC]) + b" " * 63, [1, 1], (0, 0, 0, 0), 0)
     assert st[4] == 0 and st[5] == 0
+
+
+@pytest.mark.parametrize("lang", ["c", "cpp", "rust", "odin", "python"])
+def test_the_family_alone_has_its_constant(lang):
+    """`gen --kernels json`: STATE_BYTES comes with the family (C and C++ wrote it only next to
+    the byte set's constants)."""
+    from nvol.backends import c, odin, python, rust
+    from nvol.kernels.json import STATE_BYTES
+    mods = build_modules(["utf8", "json"])
+    files = {"c": lambda: c.generate(mods, "c"), "cpp": lambda: c.generate(mods, "cpp"),
+             "rust": lambda: rust.generate(mods), "odin": lambda: odin.generate(mods),
+             "python": lambda: python.generate(mods)}[lang]()
+    assert re.search(rf"JSON_STATE_BYTES\b.*\b{STATE_BYTES}\b", "\n".join(files.values()))

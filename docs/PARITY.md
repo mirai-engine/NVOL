@@ -90,6 +90,22 @@ AES runs in VEX encodings without register copies (measured: the AEGIS rows); an
 apart yet, the asm's stack traffic in the kernels with more live values than registers (BLAKE3,
 BLAKE2b). The C++ rows are the C's within 1 %.
 
+## simdjson's kernels (phase 6, 2026-12-23)
+
+`json` (stage 1), `utf8`, `digits` and `copy_and_find`, with `harness/bench-family.sh`:
+[the table](benchmarks/2026-12-23-simdjson-wsl.md#the-four-kernels-in-every-language). There the
+languages are also compared with simdjson itself, which is the bar. Against the asm:
+
+| # | Rows | Cause | Status |
+|---|---|---|---|
+| P12 | json AVX2: gcc, g++ +12 % instructions, +4 % cycles | an `xor` before each `tzcnt` and `popcnt`, which breaks their dependency on the destination register: one more instruction per position | accepted: GCC's choice, still 3 to 6 % under simdjson |
+| P13 | json AVX2 from 4 KiB: clang, clang++, rust +13 %, odin +10 % cycles with 3-4 % fewer instructions | not found. The uops come from the same cache and spread over the ports alike; the reservation stations fill, a latency effect | open; under simdjson's cycles with the same compiler (T23-T25 were fixed on the way) |
+| P14 | json SSE: every language 0 to -12 % cycles (-22 to -25 % at 64 B) | the asm's: three state words of the scanner spilled and reloaded per block | PENDING 55 (g3) |
+| P15 | utf8 SSE: gcc +22 % instructions and cycles; clang +5 % | GCC keeps constants in stack slots and copies them to registers in the loop (54 `movdqa` and 14 `movaps`, against 42) | accepted: GCC's allocation |
+| P16 | utf8 AVX2: rust +11 to +25 % cycles with +5 % instructions | not found: the uops per port are the asm's within 4 %, the reservation stations stall more. The asm's own row moves by 20 % between runs (739 to 899 cycles at 4 KiB) | open |
+| P17 | digits: gcc, g++ +10 % instructions on path 1, +13 to +32 % cycles | the constant '0' built from an immediate (`mov`, `movd`, `pshufd`) in each call, where the asm reads it from memory; and the call, which clang and odin inline | accepted: in simdjson the call is inlined and the constants leave the loop |
+| P18 | copy_and_find: gcc +19 % instructions, +14 % cycles (AVX2); rust +10 % instructions | both splats built from immediates in each call (6 instructions for the asm's 2 loads) | accepted, as P17 |
+
 ## The table
 
 `asm` cells are instructions / cycles per call; the others are the difference against the

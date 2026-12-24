@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from .. import ir
 from .abi import ABI
-from .lower import CC, NEG, Lower, Unsupported, _bit_test, _const_value, _masked_addr, _same, _target
+from .lower import CC, NEG, Lower, Unsupported, _bit_test, _const_value, _is_not64, _masked_addr, _same, _target
 from .mir import (CONDJUMPS, PHYS, SP, TERMINATORS, XZR, Imm, Ins, Lab, Mem, Phys, Reg, VReg,
                   regs_in)
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
@@ -303,6 +303,17 @@ class A64Lower(Lower):
                 k = _const_value(e.b)
                 return self.add_imm(a, k if op == "add" else -k)
             return self.op3(op, a, Reg(self.gen(e.b), 64))
+        if op == "and" and e.ty in (ir.U64, ir.USIZE):
+            # y & ~x: bic
+            for n, y in ((e.b, e.a), (e.a, e.b)):
+                if _is_not64(n) and not isinstance(y, ir.Const):
+                    a, x = (self.gen(y), self.gen(n.a)) if n is e.b else (None, self.gen(n.a))
+                    a = a or self.gen(y)
+                    return self.op3("bic", a, x)
+        if _is_not64(e):                    # x ^ all-ones: mvn (no immediate holds all ones)
+            a, d = self.gen(e.a), self.new()
+            self.emit("mvn", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            return d
         if op in ("and", "or", "xor"):
             a = self.gen(e.a)
             b = self.operand(e.b, lambda v: logical_imm(v, 64))
@@ -313,7 +324,11 @@ class A64Lower(Lower):
         if op in ("shl", "shr"):
             ow = w if op == "shl" else 64
             a = self.gen(e.a)
-            b = Imm(_const_value(e.b)) if isinstance(e.b, ir.Const) else Reg(self.gen(e.b), ow)
+            n = e.b
+            if isinstance(n, ir.Bin) and n.op == "and" and isinstance(n.b, ir.Const) \
+                    and _const_value(n.b) == ow - 1 and not isinstance(n.a, ir.Const):
+                n = n.a                     # lsl and lsr take the count modulo the width
+            b = Imm(_const_value(n)) if isinstance(n, ir.Const) else Reg(self.gen(n), ow)
             d = self.op3("lsl" if op == "shl" else "lsr", a, b, w=ow)
         elif op in ("wadd", "wsub", "wmul"):
             a = self.gen(e.a)
@@ -390,6 +405,15 @@ class A64Lower(Lower):
             if n in ("first_offset", "last_offset") and self.isa is not None and self.isa.mask_bits == 64:
                 d = self.op3("lsr", d, Imm(2))     # 4 mask bits per byte lane
             return d
+        if n in ("rbit64", "lzcnt64"):
+            a = self.gen(e.args[0])
+            d = self.new()
+            self.emit("rbit" if n == "rbit64" else "clz", [Reg(d, 64), Reg(a, 64)], defs=[d], uses=[a])
+            return d
+        if n == "blsr64":
+            a = self.gen(e.args[0])
+            t = self.op3("sub", a, Imm(1))
+            return self.op3("and", t, a)
         if n in ("popcnt", "popcnt64"):     # cnt + addv count all 64 bits of the register
             return self.popcnt(self.gen(e.args[0]))
         if n.startswith("cpu_"):            # the C glue's cached CPU checks (cpu_aes)

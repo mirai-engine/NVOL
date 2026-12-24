@@ -561,6 +561,12 @@ def _bit_test(e):
     return None
 
 
+def _is_not64(e) -> bool:
+    """x ^ all-ones, on 64 bits (the 64-bit types alone: a u32's constant has 32)."""
+    return isinstance(e, ir.Bin) and e.op == "xor" and isinstance(e.b, ir.Const) \
+        and _const_value(e.b) & (1 << 64) - 1 == (1 << 64) - 1
+
+
 def _is_var(e, v) -> bool:
     return isinstance(e, ir.Var) and e.name == v.name
 
@@ -603,12 +609,16 @@ def _masked_addr(e, p):
 
 
 def _loops_or_returns(body) -> bool:
-    for st in body:
-        if isinstance(st, (ir.While, ir.Return)):
-            return True
-        if isinstance(st, ir.If) and (_loops_or_returns(st.then) or _loops_or_returns(st.els or [])):
-            return True
-    return False
+    """The arm returns, at any depth of its own ifs (a candidate's verification), or loops
+    directly. A loop under another `if` makes that inner arm the rare one, not this: simdjson's
+    bit indexer nests its steps of 4 positions with a loop in the last, and most blocks of a
+    JSON document take the second step (out of line it cost 10 to 20 % of stage 1)."""
+    return any(isinstance(st, ir.While) for st in body) or _returns(body)
+
+
+def _returns(body) -> bool:
+    return any(isinstance(st, ir.Return) or isinstance(st, ir.If)
+               and (_returns(st.then) or _returns(st.els or [])) for st in body)
 
 
 def _invariant(e, assigned: set) -> bool:

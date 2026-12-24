@@ -5,7 +5,7 @@ Each item states **what is missing**, **why it matters** and **how it was found*
 Priority in the tables: **P0** blocks parity with ripgrep, **P1** quality/portability,
 **P2** improvements. The work order is the one in section 0.
 
-Last review: 2026-12-23, after phase 6's branches were merged. Before it: 2026-12-22, with PR 1
+Last review: 2026-12-23, at the close of phase 6. Before it: 2026-12-22, with PR 1
 (phase O) audited ("Pending at a glance" below); 2026-12-20, during the audit's fixes, and
 2026-11-26, after grepper's speed phase closed. Earlier reviews: 2026-11-25, while
 grepper's speed phase ran; 2026-11-22, after phases 3-5
@@ -61,19 +61,14 @@ What is discovered midway is recorded as a new item in its phase. It is fixed on
 if it blocks the current item. Performance measurements use counters in WSL on an idle
 machine. A borderline row is repeated three times and the noise is recorded.
 
-### Pending at a glance (regenerated 2026-12-23, after the merge of phase 6's branches)
+### Pending at a glance (regenerated 2026-12-23, at the close of phase 6)
 
 Only what is open, in the maintainer's order. The detail of each line is in its section below.
 Closed on 2026-12-23 and on `main`: phase C (cryptography), PR 1 (phase O's first kernels), the
-faster verify (item 54), and what was done of phase 6 (items 33-37 and part of 37b).
+faster verify (item 54), and phase 6 (items 33-38).
 
-1. **Phase 6's rest.**
-   - **37b:** the asm's stage 1 against GCC (GCC takes 19 % fewer cycles on AVX2 and 28 % fewer on the
-     SSE path, from 4 KiB): the shared `vperm2i128` in UTF-8's shifts, the spilled general registers,
-     `x & (x - 1)` without BMI1. Then each language's deviation explained in PARITY, the NEON
-     stage 1 under QEMU, and the docs (the benchmark document, and `SIMDJSON_SIMD_INVENTORY.md`,
-     whose NVOL column still says that nothing covers stage 1).
-   - **38:** simdjson end to end with NVOL's kernels, its tests and its corpus.
+1. ~~**Phase 6's rest**~~ (37b, 38): **closed 2026-12-23**; simdjson runs on NVOL with the same
+   results ([report](benchmarks/2026-12-23-simdjson-wsl.md)). What stayed over its bar is 55 (g3).
 2. **Phases 7 and 8.** 39 (`PrefilterState` in u32), 40 (reverse `memmem`), 41 (`FinderBuilder`
    options, Teddy `LeftmostLongest`), 42 (Shift-Or), 43 (wasm32); 44 (a faster `count` in C,
    `memmem_init`), 45 (AVX-512, correctness only, under Intel SDE).
@@ -93,7 +88,8 @@ faster verify (item 54), and what was done of phase 6 (items 33-37 and part of 3
     kept in the maintainer's notes, not in this repository, apart from the cryptography
     references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
 10. **Back to what is still under its reference**, after every objective: item 55 (cryptography,
-    and 55 (g2): the asm of `conv13_q15` and the 1024-point f32 FFT in Rust and Odin) and any
+    55 (g2): the asm of `conv13_q15` and the 1024-point f32 FFT in Rust and Odin, and 55 (g3):
+    the asm of simdjson's stage 1) and any
     other kernel left slower than its bar.
 11. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
     cites the papers it comes from (Two-Way, Teddy, simdjson's stage 1, Poly1305 radix 2^26,
@@ -758,7 +754,7 @@ Two consequences for the design:
       casts; the block's `is_ascii` is only called by the UTF-8 checker, which is item 36's
       ASCII path, so it needs no kernel of its own;
       [benchmark](benchmarks/2026-11-24-json-strings-wsl.md))*.
-37b. **`feat/json-stage1-sse`: the rest of stage 1**, found while measuring 37. The SSE stage 1
+37b. ~~**`feat/json-stage1-sse`: the rest of stage 1**~~ **(closed 2026-12-23)**, found while measuring 37. The SSE stage 1
     had never been compared with simdjson's westmere. Against it (best of 15, cycles per pass):
     twitter 807k against 610k (+32 %), citm_catalog 1705k against 1432k (+19 %), with 6x the
     branch misses on twitter. NVOL's SSE kernel targets SSSE3, simdjson's westmere SSE4.2 +
@@ -788,18 +784,19 @@ Two consequences for the design:
     Rejected: one block per iteration on the SSE kernels, as simdjson's westmere
     (+3.8 % on twitter).
 
-    Left:
-    - **Shared `vperm2i128`:** share the `vperm2i128` of UTF-8's three shifts in the asm (written,
-      not measured: the asm emits 18 where GCC emits 6).
-    - **`x & (x - 1)` without BMI1:** lea + and in the SSE kernels: −19 % from 4 KB, but +1.5 %
-      with one 64-byte block on SSE4.2, and not from position. The cause is still to be found.
-    - **The asm json kernel's remaining gap with gcc:** GPR spills; the bits variable of the
-      indexer was spilled.
-    - **The other languages:** Rust, Odin and C++ against the asm on the four phase 6 kernels, each
-      deviation explained.
-    - **NEON:** the NEON stage 1 under QEMU.
-    - **Docs:** the benchmark document.
-38. **`feat/simdjson-e2e`: integration and measurement.**
+    Closed on 2026-12-23 ([report](benchmarks/2026-12-23-simdjson-wsl.md)):
+    - **the asm:** `add` for a two-part `lea` where the flags are dead, the indexer's steps no longer
+      taken for a rare arm, the `vperm2i128` of UTF-8's shifts shared, `andn`, `sar`, and lea + and for
+      `x & (x - 1)`: 4 KiB from 5937 to 4419 cycles on AVX2 (GCC's C +4 %), 11559 to 8635 on SSE4.2.
+      The +1.5 % that lea + and had shown with one block did not come back (194 cycles before and
+      after);
+    - **the other languages:** measured against simdjson built by the same compiler, not only
+      against the asm, which hid that Clang's C was 13 to 20 % behind it (T23, T24, T25). C, Rust and
+      Odin are now under simdjson's cycles (Rust on AVX2; its SSE path was not measured); PARITY P12-P18 has each deviation;
+    - **NEON:** simdjson's reversed-bits indexer, and its arm64 implementation on NVOL under QEMU;
+    - **the scalar path** and the Rust, Odin and asm builds, measured or tested as listed there.
+38. ~~**`feat/simdjson-e2e`: integration and measurement.**~~ **(closed 2026-12-23: `harness/simdjson-e2e`,
+    [report](benchmarks/2026-12-23-simdjson-wsl.md))**
     - a patch to simdjson, like the one for rapidjson: its generic code calls NVOL's kernels
       instead of its own;
     - the e2e with its tests, `jsonexamples` and the rapidjson corpus;
@@ -1666,6 +1663,9 @@ same with and without it.
     on SSE2), with 18 % more instructions; and Rust's and Odin's f32 FFT of 1024 points takes
     24 % more cycles than the asm with 5 % fewer instructions (not at 256 or less: the data's
     placement is the first suspect);
+    (g3) not cryptography: the asm of simdjson's stage 1 on citm_catalog.json, +4.7 % on SSE4.2 (three
+    state words spilled per block) and +3.3 % on AVX2 (mispredictions) over simdjson's by GCC; and
+    two PARITY rows without a cause, P13 and P16;
     (h) causes not found yet: AEGIS-256 (-4 %), Odin's AES-CTR from 16 KiB (-4 to -7 %), and the
     asm's other rows.
 
@@ -1694,7 +1694,7 @@ rules of the earlier orders (2026-11-24 and 2026-11-28) still hold:
 ### Where it stands (2026-12-23)
 
 - **Phase C** is closed and on `main` (2026-12-23).
-- **Phase 6** is at 37b, with everything done so far on `main` (2026-12-23).
+- **Phase 6** is closed (2026-12-23).
 - **This file on `main` against the branches.** At a merge, the newest glance is kept, and the
   sections only a branch has (phase O's, on PR 1) are added.
 - **grepper** is paused at its `docs/DEBT.md` M2; its features F1-F11, G1 and M1 are done.
@@ -1748,7 +1748,7 @@ arithmetic) are the first step of that group.
 | 1.8 | P2 | **AVX-512 / AVX10** | memchr does not use it; it would be "better than ripgrep". It requires 64-bit masks (today `MASK` is u32). |
 | 1.9 | P2 | **An even faster `count`** | Tested (item 15): two accumulators in the kernel lower the asm (140 → 131 cycles at 4 KiB AVX2) and Clang (136 → 123), but make GCC worse (SSE2: 264 → 307 cycles), so it was discarded. The asm reassociates the subtractions in pairs in the lowering, like GCC. It remains to see how to give the C the same without losing with GCC (item 44). |
 | ~~1.13~~ | — | ~~**ugrep: UTF-8 validation**~~ (the kernel is `nvol_utf8_valid`, item 36, on `main` since 2026-12-23) | AVX-512BW stays out until there is hardware (1.8). |
-| 1.17 | P1 | **simdjson (phase 6, items 33-38)** | The kernels are on `main` since 2026-12-23: stage 1, UTF-8 validation, eight digits, the string copy. Left: 37b's open items and the end-to-end measurement (38). |
+| ~~1.17~~ | — | ~~**simdjson (phase 6, items 33-38)**~~ (closed 2026-12-23) | simdjson 5.2.0 runs on NVOL with the same results: `harness/simdjson-e2e`. |
 | 1.11 | P2 | **`memmem_init` can be 2× faster** | Inlined by LTO, building a 40 B Finder took 114 ns in one binary and 301 ns in another; now it is `noinline` and takes ~230 ns (memchr: ~240-255 ns). See what LLVM did in the 114 ns case (did it vectorize the rarity scan or the byteset?) and bring it into the IR. |
 
 ## 2. Generator (IR, interpreter, backends)

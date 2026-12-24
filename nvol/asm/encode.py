@@ -63,7 +63,7 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vcmpps": (1, 0, 1),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
         "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
-        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0)}
+        "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0), "andn": (2, 1, 0)}
 _ALU = {"add", "sub", "and", "or", "xor", "cmp"}
 
 
@@ -183,7 +183,7 @@ def length(ins) -> int:
         return _legacy(2, a, a[0].w == 64, modrm=False)
     if op == "mul":                                 # F7 /4
         return _legacy(1, a, a[0].w == 64)
-    if op in ("shl", "shr", "rol", "ror"):
+    if op in ("shl", "shr", "sar", "rol", "ror"):
         dst, n = a
         if isinstance(n, Imm):
             return _legacy(1, [dst], dst.w == 64, imm=0 if n.v == 1 else 1)

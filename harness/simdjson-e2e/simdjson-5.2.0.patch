@@ -1,0 +1,272 @@
+diff --git a/include/simdjson/arm64/numberparsing_defs.h b/include/simdjson/arm64/numberparsing_defs.h
+index a765cb9..9ac3b41 100644
+--- a/include/simdjson/arm64/numberparsing_defs.h
++++ b/include/simdjson/arm64/numberparsing_defs.h
+@@ -22,11 +22,15 @@ namespace numberparsing {
+ // credit: https://johnnylee-sde.github.io/Fast-numeric-string-to-int/
+ /** @private */
+ static simdjson_inline uint32_t parse_eight_digits_unrolled(const uint8_t *chars) {
++#if SIMDJSON_NVOL
++  return nvol::raw::nvol_parse_eight_digits_scalar(chars);
++#else
+   uint64_t val;
+   std::memcpy(&val, chars, sizeof(uint64_t));
+   val = (val & 0x0F0F0F0F0F0F0F0F) * 2561 >> 8;
+   val = (val & 0x00FF00FF00FF00FF) * 6553601 >> 16;
+   return uint32_t((val & 0x0000FFFF0000FFFF) * 42949672960001 >> 32);
++#endif // SIMDJSON_NVOL
+ }
+ 
+ simdjson_inline internal::value128 full_multiplication(uint64_t value1, uint64_t value2) {
+diff --git a/include/simdjson/arm64/stringparsing_defs.h b/include/simdjson/arm64/stringparsing_defs.h
+index 550cf5f..82adbe1 100644
+--- a/include/simdjson/arm64/stringparsing_defs.h
++++ b/include/simdjson/arm64/stringparsing_defs.h
+@@ -29,6 +29,10 @@ public:
+ }; // struct backslash_and_quote
+ 
+ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uint8_t *src, uint8_t *dst) {
++#if SIMDJSON_NVOL
++  const uint64_t masks = nvol::raw::nvol_json_copy_and_find_neon(src, dst);
++  return { uint32_t(masks), uint32_t(masks >> 32) };
++#else
+   // this can read up to 31 bytes beyond the buffer size, but we require
+   // SIMDJSON_PADDING of padding
+   static_assert(SIMDJSON_PADDING >= (BYTES_PROCESSED - 1), "backslash and quote finder must process fewer than SIMDJSON_PADDING bytes");
+@@ -44,6 +48,7 @@ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uin
+     uint32_t(bs_and_quote),      // bs_bits
+     uint32_t(bs_and_quote >> 32) // quote_bits
+   };
++#endif // SIMDJSON_NVOL
+ }
+ 
+ 
+diff --git a/include/simdjson/base.h b/include/simdjson/base.h
+index 6455416..0f33a01 100644
+--- a/include/simdjson/base.h
++++ b/include/simdjson/base.h
+@@ -12,6 +12,16 @@
+ #include "simdjson/concepts.h"
+ #include "simdjson/constevalutil.h"
+ 
++#if SIMDJSON_NVOL
++// NVOL's kernels: the 8-digit and 32-byte string steps inline, from its generated C++ header;
++// stage 1 and the UTF-8 validation as C symbols, from whichever language's build is linked.
++#include "nvol_simdjson.hpp"
++extern "C" {
++size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
++size_t nvol_utf8_valid(const uint8_t *p, size_t len);
++}
++#endif
++
+ #if SIMDJSON_SUPPORTS_CHAR8_T
+ #include <string>
+ #include <string_view>
+diff --git a/include/simdjson/generic/numberparsing.h b/include/simdjson/generic/numberparsing.h
+index 106be8c..492356b 100644
+--- a/include/simdjson/generic/numberparsing.h
++++ b/include/simdjson/generic/numberparsing.h
+@@ -561,6 +561,9 @@ static bool parse_float_fallback(const uint8_t *ptr, float *outFloat) {
+ // at a glance, it looks better than Mula's
+ // http://0x80.pl/articles/swar-digits-validate.html
+ simdjson_inline bool is_made_of_eight_digits_fast(const uint8_t *chars) {
++#if SIMDJSON_NVOL
++  return nvol::raw::nvol_is_eight_digits(chars) != 0;
++#else
+   uint64_t val;
+   // this can read up to 7 bytes beyond the buffer size, but we require
+   // SIMDJSON_PADDING of padding
+@@ -573,6 +576,7 @@ simdjson_inline bool is_made_of_eight_digits_fast(const uint8_t *chars) {
+   return (((val & 0xF0F0F0F0F0F0F0F0) |
+            (((val + 0x0606060606060606) & 0xF0F0F0F0F0F0F0F0) >> 4)) ==
+           0x3333333333333333);
++#endif // SIMDJSON_NVOL
+ }
+ 
+ // The same idea for four characters. A block of eight only bites when eight
+diff --git a/include/simdjson/haswell/numberparsing_defs.h b/include/simdjson/haswell/numberparsing_defs.h
+index 5673e5e..356d7a4 100644
+--- a/include/simdjson/haswell/numberparsing_defs.h
++++ b/include/simdjson/haswell/numberparsing_defs.h
+@@ -16,6 +16,9 @@ namespace numberparsing {
+ 
+ /** @private */
+ static simdjson_inline uint32_t parse_eight_digits_unrolled(const uint8_t *chars) {
++#if SIMDJSON_NVOL
++  return nvol::raw::nvol_parse_eight_digits_sse42(chars);
++#else
+   // this actually computes *16* values so we are being wasteful.
+   const __m128i ascii0 = _mm_set1_epi8('0');
+   const __m128i mul_1_10 =
+@@ -31,6 +34,7 @@ static simdjson_inline uint32_t parse_eight_digits_unrolled(const uint8_t *chars
+   const __m128i t4 = _mm_madd_epi16(t3, mul_1_10000);
+   return _mm_cvtsi128_si32(
+       t4); // only captures the sum of the first 8 digits, drop the rest
++#endif // SIMDJSON_NVOL
+ }
+ 
+ /** @private */
+diff --git a/include/simdjson/haswell/stringparsing_defs.h b/include/simdjson/haswell/stringparsing_defs.h
+index 30ee202..0a781e9 100644
+--- a/include/simdjson/haswell/stringparsing_defs.h
++++ b/include/simdjson/haswell/stringparsing_defs.h
+@@ -29,6 +29,10 @@ public:
+ }; // struct backslash_and_quote
+ 
+ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uint8_t *src, uint8_t *dst) {
++#if SIMDJSON_NVOL
++  const uint64_t masks = nvol::raw::nvol_json_copy_and_find_avx2(src, dst);
++  return { uint32_t(masks), uint32_t(masks >> 32) };
++#else
+   // this can read up to 15 bytes beyond the buffer size, but we require
+   // SIMDJSON_PADDING of padding
+   static_assert(SIMDJSON_PADDING >= (BYTES_PROCESSED - 1), "backslash and quote finder must process fewer than SIMDJSON_PADDING bytes");
+@@ -39,6 +43,7 @@ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uin
+       static_cast<uint32_t>((v == '\\').to_bitmask()),     // bs_bits
+       static_cast<uint32_t>((v == '"').to_bitmask()), // quote_bits
+   };
++#endif // SIMDJSON_NVOL
+ }
+ 
+ 
+diff --git a/include/simdjson/westmere/numberparsing_defs.h b/include/simdjson/westmere/numberparsing_defs.h
+index 05cfccf..7dd3dfb 100644
+--- a/include/simdjson/westmere/numberparsing_defs.h
++++ b/include/simdjson/westmere/numberparsing_defs.h
+@@ -14,6 +14,9 @@ namespace numberparsing {
+ 
+ /** @private */
+ static simdjson_inline uint32_t parse_eight_digits_unrolled(const uint8_t *chars) {
++#if SIMDJSON_NVOL
++  return nvol::raw::nvol_parse_eight_digits_sse42(chars);
++#else
+   // this actually computes *16* values so we are being wasteful.
+   const __m128i ascii0 = _mm_set1_epi8('0');
+   const __m128i mul_1_10 =
+@@ -29,6 +32,7 @@ static simdjson_inline uint32_t parse_eight_digits_unrolled(const uint8_t *chars
+   const __m128i t4 = _mm_madd_epi16(t3, mul_1_10000);
+   return _mm_cvtsi128_si32(
+       t4); // only captures the sum of the first 8 digits, drop the rest
++#endif // SIMDJSON_NVOL
+ }
+ 
+ /** @private */
+diff --git a/include/simdjson/westmere/stringparsing_defs.h b/include/simdjson/westmere/stringparsing_defs.h
+index b37eb36..8dcb7dd 100644
+--- a/include/simdjson/westmere/stringparsing_defs.h
++++ b/include/simdjson/westmere/stringparsing_defs.h
+@@ -26,6 +26,10 @@ public:
+ }; // struct backslash_and_quote
+ 
+ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uint8_t *src, uint8_t *dst) {
++#if SIMDJSON_NVOL
++  const uint64_t masks = nvol::raw::nvol_json_copy_and_find_sse2(src, dst);
++  return { uint32_t(masks), uint32_t(masks >> 32) };
++#else
+   // this can read up to 31 bytes beyond the buffer size, but we require
+   // SIMDJSON_PADDING of padding
+   static_assert(SIMDJSON_PADDING >= (BYTES_PROCESSED - 1), "backslash and quote finder must process fewer than SIMDJSON_PADDING bytes");
+@@ -38,6 +42,7 @@ simdjson_inline backslash_and_quote backslash_and_quote::copy_and_find(const uin
+     uint32_t(bs_and_quote),      // bs_bits
+     uint32_t(bs_and_quote >> 32) // quote_bits
+   };
++#endif // SIMDJSON_NVOL
+ }
+ 
+ 
+diff --git a/src/generic/stage1/json_structural_indexer.h b/src/generic/stage1/json_structural_indexer.h
+index 39742ad..ea818d1 100644
+--- a/src/generic/stage1/json_structural_indexer.h
++++ b/src/generic/stage1/json_structural_indexer.h
+@@ -144,8 +144,22 @@ private:
+   simdjson_inline void next(const simd::simd8x64<uint8_t>& in, const json_block& block, size_t idx);
+   simdjson_warn_unused simdjson_inline error_code finish(dom_parser_implementation &parser, size_t idx, size_t len, stage1_mode partial);
+ 
++#if SIMDJSON_NVOL
++  // what finish() asks of the scanner and of the checker, from the state of nvol_json_index_raw
++  struct {
++    error_code result = SUCCESS;
++    simdjson_inline error_code finish() { return result; }
++  } scanner{};
++  struct {
++    uint64_t error = 0;
++    uint64_t incomplete = 0;
++    simdjson_inline void check_eof() { error |= incomplete; }
++    simdjson_inline error_code errors() { return error ? UTF8_ERROR : SUCCESS; }
++  } checker{};
++#else
+   json_scanner scanner{};
+   utf8_checker checker{};
++#endif
+   bit_indexer indexer;
+   uint64_t prev_structurals = 0;
+   uint64_t unescaped_chars_error = 0;
+@@ -203,6 +217,27 @@ error_code json_structural_indexer::index(const uint8_t *buf, size_t len, dom_pa
+     // have an UTF-8 formatting error.
+     if(len == 0) { return UTF8_ERROR; }
+   }
++#if SIMDJSON_NVOL
++  // one call for the whole blocks (the last one, whole or not, is always the remainder), one
++  // for the remainder padded with spaces; the state carries between them
++  json_structural_indexer indexer(parser.structural_indexes.get());
++  alignas(32) uint64_t state[(NVOL_JSON_STATE_BYTES + 7) / 8] = {0};
++  uint8_t *const nvol_state = reinterpret_cast<uint8_t *>(state);
++  const size_t whole = (len - 1) / STEP_SIZE * STEP_SIZE;
++  indexer.indexer.tail += nvol_json_index_raw(nvol_state, buf, whole / 64, 0,
++                                              reinterpret_cast<uint8_t *>(indexer.indexer.tail));
++  buf_block_reader<STEP_SIZE> last(buf + whole, len - whole);
++  uint8_t last_block[STEP_SIZE];
++  const size_t rest = parser._unpadded ? last.get_remainder(last_block) : last.get_remainder_padded(last_block);
++  if (simdjson_unlikely(rest == 0)) { return UNEXPECTED_ERROR; }
++  indexer.indexer.tail += nvol_json_index_raw(nvol_state, last_block, STEP_SIZE / 64, whole,
++                                              reinterpret_cast<uint8_t *>(indexer.indexer.tail));
++  indexer.scanner.result = state[1] ? UNCLOSED_STRING : SUCCESS;
++  indexer.unescaped_chars_error = state[3];
++  indexer.checker.error = state[4];
++  indexer.checker.incomplete = state[5];
++  return indexer.finish(parser, whole + STEP_SIZE, len, partial);
++#else
+   buf_block_reader<STEP_SIZE> reader(buf, len);
+   json_structural_indexer indexer(parser.structural_indexes.get());
+ 
+@@ -217,8 +252,10 @@ error_code json_structural_indexer::index(const uint8_t *buf, size_t len, dom_pa
+   if (simdjson_unlikely(remaining == 0)) { return UNEXPECTED_ERROR; }
+   indexer.step<STEP_SIZE>(block, reader);
+   return indexer.finish(parser, reader.block_index(), len, partial);
++#endif // SIMDJSON_NVOL
+ }
+ 
++#if !SIMDJSON_NVOL
+ template<>
+ simdjson_inline void json_structural_indexer::step<128>(const uint8_t *block, buf_block_reader<128> &reader) noexcept {
+   simd::simd8x64<uint8_t> in_1(block);
+@@ -247,6 +284,7 @@ simdjson_inline void json_structural_indexer::next(const simd::simd8x64<uint8_t>
+   prev_structurals = block.structural_start();
+   unescaped_chars_error |= block.non_quote_inside_string(unescaped);
+ }
++#endif // !SIMDJSON_NVOL
+ 
+ // Drops the unclosed string that ends a json_sequence batch and leaves its
+ // start in structural_indexes[n_structural_indexes]. The last index is its
+diff --git a/src/generic/stage1/utf8_validator.h b/src/generic/stage1/utf8_validator.h
+index ffc651a..982f05a 100644
+--- a/src/generic/stage1/utf8_validator.h
++++ b/src/generic/stage1/utf8_validator.h
+@@ -17,6 +17,9 @@ namespace stage1 {
+  */
+ template<class checker>
+ bool generic_validate_utf8(const uint8_t * input, size_t length) {
++#if SIMDJSON_NVOL
++    return nvol_utf8_valid(input, length) != 0;
++#else
+     checker c{};
+     buf_block_reader<64> reader(input, length);
+     while (reader.has_full_block()) {
+@@ -31,6 +34,7 @@ bool generic_validate_utf8(const uint8_t * input, size_t length) {
+     reader.advance();
+     c.check_eof();
+     return c.errors() == error_code::SUCCESS;
++#endif // SIMDJSON_NVOL
+ }
+ 
+ bool generic_validate_utf8(const char * input, size_t length) {

@@ -31,7 +31,7 @@ from .abi import ABIS
 from .mir import CONDJUMPS, JUMPS, Lab, Mem, Reg
 
 # x86-64: every opcode the lowering emits, by what it does to the flags
-X86_FLAGS = {"add", "and", "bsf", "bsr", "bt", "cmp", "imul", "or", "popcnt", "shl", "shr",
+X86_FLAGS = {"add", "and", "bsf", "bsr", "bt", "cmp", "imul", "or", "popcnt", "sar", "shl", "shr",
              "sub", "test", "xor", "pcmpistri", "vptest", "rol", "ror", "mul"}
 X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movdqu", "movq",
             "movsxd", "movzx", "not", "pop", "push", "ret", "vzeroupper",
@@ -65,9 +65,9 @@ X86_STORES = {"mov", "movd", "movdqa", "movdqu", "movq", "vmovd", "vmovdqa", "vm
               "vextracti128", "vpextrq"}
 # A64
 A64_FLAGS = {"cmp", "cmn"}
-A64_KEEP = {"add", "adrl", "align", "and", "cfi", "clz", "dup", "eor", "fmovdx", "fmovxd",
+A64_KEEP = {"add", "adrl", "align", "and", "bic", "cfi", "clz", "dup", "eor", "fmovdx", "fmovxd",
             "label", "ldp", "ldr", "ldrb", "ldrh", "ldrsw", "lsl", "lsr", "mov", "movi",
-            "movimm", "mul", "orr", "rbit", "ret", "stp", "str", "strb", "sub", "umovb",
+            "movimm", "mul", "mvn", "orr", "rbit", "ret", "stp", "str", "strb", "sub", "umovb",
             "umovd", "vadd", "vadd2d", "vaddpd", "vaddvb", "vand", "vcmeq", "vcnt8b", "vext",
             "vmov", "vorr", "vshrn", "vsshr", "vsub", "vtbl", "vuaddlp2d", "vuaddlp4s",
             "vuaddlp8h", "vumaxp", "vumin", "vushr",

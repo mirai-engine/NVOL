@@ -5,9 +5,7 @@ generator's own algorithms (IR, interpreter, dispatch, assembler). Each entry sa
 does, where it lives, what it is ported from or measured against, and where NVOL goes past
 its reference (**Beyond the reference**).
 
-**Where it lives.** `main` holds the families of phases 0-5. The simdjson kernels of phase 6
-are on `feat/` branches, pushed and not yet merged (they reach `main`, and grepper, with the
-maintainer's merge; `docs/PENDING.md`, "Where it stands"). An entry on a branch names it.
+**Where it lives.** On `main`, every family. The last column of a phase 6 entry names its item.
 
 **Targets.** Every kernel is generated for each backend (C, C++, Rust, Odin, Python through
 the C library, and NVOL's own assembler in NASM, MASM and GNU as syntax) and each ISA:
@@ -59,20 +57,21 @@ them), aarch64 NEON, and scalar. Each one is checked against the interpreter (se
 | **Pair of sets** | The first position where one set matches at one offset and another at a second (ugrep's `pinN_pma`, a packed pair over sets), with a candidate mask | `nvol/kernels/byteset.py`, `main` |
 | **copy_until_byteset** | Copy bytes until the first member of a set (rapidjson's string parsing), unrolled `k1`-`k6` and the range forms | `nvol/kernels/byteset.py`, `main` |
 
-## 5. JSON (simdjson 5.2.0), on the phase 6 branches
+## 5. JSON (simdjson 5.2.0)
 
 | Algorithm | What it does | Where |
 |---|---|---|
-| **64-bit block masks** | One `u64` per 64-byte block, a bit per byte, from two AVX2 or four SSE/NEON vectors (`bmask64x2`, `bmask64x4`); `popcnt64`, `blsr` (`x & (x - 1)`), the sign smear | `feat/ir-mask64` (item 33) |
-| **prefix_xor** | Bit `i` of the result is the XOR of bits `0..i`: on AVX2 a carry-less multiply (`pclmulqdq`) by all ones, as simdjson's haswell; elsewhere six shift-and-XOR steps, as its arm64 and fallback | `feat/clmul` (item 34) |
-| **Character classification** | Per block, the masks of whitespace and of `{}[]:,` with one `pshufb` and compare per class (simdjson's two nibble tables, its `| 0x20` folding `[` into `{`), and the masks of `"` and `\` | `feat/json-stage1` (item 35) |
-| **Escape scanner** | Which quotes a backslash escapes: the odd-length runs of backslashes found with shifts, AND, OR, ANDNOT and an addition whose carry crosses each run; the state carried to the next block | `feat/json-stage1` (item 35) |
-| **String scanner** | Which bytes are inside strings: `prefix_xor` of the unescaped quotes, carried across blocks | `feat/json-stage1` (item 35) |
-| **Structural indexer** | The structural bits of each block to a list of `u32` positions: `popcnt64` for the count, then `tzcnt` and `blsr` unrolled, written in steps of 4, each block written while the next is scanned, two blocks per iteration; against simdjson's own stage 1: citm_catalog -6.7 %, twitter -16.4 % (with UTF-8 validation on both, -0.4 % and -0.2 %) | `feat/json-stage1` (item 35) |
-| **UTF-8 validation (lookup4)** | Keiser and Lemire's algorithm: per vector, the previous one to three bytes shifted in (`prev<1..3>`), three 16-entry lookups (`check_special_cases`), saturating subtractions for the 3- and 4-byte sequences (`check_multibyte_lengths`), ASCII blocks skipped; a scalar validator for the tail. The same set Python's strict decoder accepts (RFC 3629) | `feat/utf8-validation` (item 36) |
-| **Eight-digit parsing** | The value of eight ASCII digits: on SSE4.1 `pmaddubsw`, `pmaddwd`, `packusdw`, `pmaddwd` with an 8-byte load (simdjson loads 16, and splits a cache line once in eight numbers: -3.3 % in westmere); on others three SWAR multiplications. And the SWAR test that eight bytes are digits | `feat/json-numbers` (item 37) |
-| **copy_and_find** | Copy 32 bytes of a string and return the masks of `\` and `"` in them (simdjson's `backslash_and_quote`) | `feat/json-stage2-strings` (item 37) |
-| **SSE4.2 stage 1** | A westmere-class stage 1 (SSE4.2, POPCNT, PCLMULQDQ) before the SSSE3 one; `tzcnt64` without BMI1 as `bsf` plus `cmovz` instead of a branch per slot, and `ctz64_lax` for the indexer's slots; against simdjson's westmere: twitter -2.9 %, citm_catalog -2.0 % | `feat/json-stage1-sse` (item 37b) |
+| **64-bit block masks** | One `u64` per 64-byte block, a bit per byte, from two AVX2 or four SSE/NEON vectors (`bmask64x2`, `bmask64x4`); `popcnt64`, `blsr` (`x & (x - 1)`), the sign smear | item 33 |
+| **prefix_xor** | Bit `i` of the result is the XOR of bits `0..i`: on AVX2 a carry-less multiply (`pclmulqdq`) by all ones, as simdjson's haswell; elsewhere six shift-and-XOR steps, as its arm64 and fallback | item 34 |
+| **Character classification** | Per block, the masks of whitespace and of `{}[]:,` with one `pshufb` and compare per class (simdjson's two nibble tables, its `| 0x20` folding `[` into `{`), and the masks of `"` and `\` | item 35 |
+| **Escape scanner** | Which quotes a backslash escapes: the odd-length runs of backslashes found with shifts, AND, OR, ANDNOT and an addition whose carry crosses each run; the state carried to the next block | item 35 |
+| **String scanner** | Which bytes are inside strings: `prefix_xor` of the unescaped quotes, carried across blocks | item 35 |
+| **Structural indexer** | The structural bits of each block to a list of `u32` positions: `popcnt64` for the count, then `tzcnt` and `blsr` unrolled, written in steps of 4, each block written while the next is scanned, two blocks per iteration; against simdjson's own stage 1: citm_catalog -6.7 %, twitter -16.4 % (with UTF-8 validation on both, -0.4 % and -0.2 %) | item 35 |
+| **UTF-8 validation (lookup4)** | Keiser and Lemire's algorithm: per vector, the previous one to three bytes shifted in (`prev<1..3>`), three 16-entry lookups (`check_special_cases`), saturating subtractions for the 3- and 4-byte sequences (`check_multibyte_lengths`), ASCII blocks skipped; a scalar validator for the tail. The same set Python's strict decoder accepts (RFC 3629) | item 36 |
+| **Eight-digit parsing** | The value of eight ASCII digits: on SSE4.1 `pmaddubsw`, `pmaddwd`, `packusdw`, `pmaddwd` with an 8-byte load (simdjson loads 16, and splits a cache line once in eight numbers: -3.3 % in westmere); on others three SWAR multiplications. And the SWAR test that eight bytes are digits | item 37 |
+| **copy_and_find** | Copy 32 bytes of a string and return the masks of `\` and `"` in them (simdjson's `backslash_and_quote`) | item 37 |
+| **SSE4.2 stage 1** | A westmere-class stage 1 (SSE4.2, POPCNT, PCLMULQDQ) before the SSSE3 one; `tzcnt64` without BMI1 as `bsf` plus `cmovz` instead of a branch per slot, and `ctz64_lax` for the indexer's slots; against simdjson's westmere: twitter -2.9 %, citm_catalog -2.0 % | item 37b |
+| **Reversed-bits indexer** | aarch64 has no count from the low end: the block's bits are reversed once (`rbit`) and each position is a `clz` and a `bic`, as simdjson's `SIMDJSON_PREFER_REVERSE_BITS`, instead of an `rbit` and a `clz` per position | item 37b |
 
 ## 6. Dispatch
 

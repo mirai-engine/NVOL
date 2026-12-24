@@ -90,13 +90,30 @@ def _prune(root: Path, key: str):
         shutil.rmtree(d, ignore_errors=True)
 
 
+def _shared(lib: tuple) -> tuple:
+    """The same library with one object for each equal operand and operand list, which the pickle
+    then keeps as one: a loaded library was 400 MB, and the VPS's 2.5 GB did not hold the pytest
+    workers that load two. The tests only read it."""
+    ops, lists = {}, {}
+
+    def shared(xs):
+        xs = [ops.setdefault((type(x), repr(x)), x) for x in xs]
+        return lists.setdefault(tuple(map(id, xs)), xs)
+    funcs, consts, ptrs = lib
+    for _, code, _ in funcs:
+        for ins in code:
+            ins.args, ins.defs, ins.uses, ins.clobbers = map(
+                shared, (ins.args, ins.defs, ins.uses, ins.clobbers))
+    return funcs, consts, ptrs
+
+
 def lowered(abi: str) -> tuple:
     """nvol.asm.lower_library's result for the unmodified module of this ABI."""
     def make():
         from nvol.asm import lower_library
         from nvol.kernels import build_modules
         mod = build_modules()["aarch64" if abi == "aapcs64" else "x86_64"]
-        return {"code": pickle.dumps(lower_library(mod, abi), pickle.HIGHEST_PROTOCOL)}
+        return {"code": pickle.dumps(_shared(lower_library(mod, abi)), pickle.HIGHEST_PROTOCOL)}
     return pickle.loads((_entry(f"{abi}-code", make) / "code").read_bytes())
 
 
