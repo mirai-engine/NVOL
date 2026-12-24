@@ -224,6 +224,8 @@ NVOL_API size_t nvol_gs7_residual_row_f32(uint8_t *out, const uint8_t *q, const 
 NVOL_API size_t nvol_gs7_apply_row_f32(uint8_t *out, const uint8_t *q, const uint8_t *o, const uint8_t *e, const uint8_t *w, size_t stride_w, size_t h, size_t hm, size_t s, size_t n);
 /* out[2i], out[2i + 1] = cos and sin of 2 pi t[i] (t f64 in [0, 1), out f32), within 0.50001 units in the last place; the same bits on every path. n a multiple of 4. Returns 0. */
 NVOL_API size_t nvol_cossin_turns(uint8_t *out, const uint8_t *t, size_t n);
+/* A row of the mollifier [1 2 1]^3 / 64 of a field between walls (nvol/kernels/mollify27.py): a wall neighbour (solid, u32 masks) takes the cell mirrored across it, a wall gives 0; near_wall is a byte a cell, not 0 with a wall among its 27; bit for bit the scalar loop. Rows readable from cell -1 to n; strides in cells; out apart from the rest. Returns 0. */
+NVOL_API size_t nvol_mollify27_row_f32(uint8_t *out, const uint8_t *field, const uint8_t *solid, const uint8_t *near_wall, size_t stride_y, size_t stride_z, size_t n);
 /* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
 NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 /* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */

@@ -514,6 +514,7 @@ constexpr std::uint64_t SIGN_CONV = 0xdb55e2460d0ff2cfu;
 constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
 constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
 constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
+constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -613,6 +614,27 @@ static void turns() {
     const std::size_t rc = nvol::raw::nvol_cossin_turns(bytes(out), bytes(std::as_const(t)), 64);
     assert(rc == 0); (void)rc;
     assert(fnv(0xCBF29CE484222325u, out) == SIGN_TURNS);
+}
+
+// rows of 3, 5, 13 and 32 cells, without walls and with (tests/test_signatures.py _mollify27)
+static void mollify27() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    for (std::size_t n : {3u, 5u, 13u, 32u})
+        for (bool walls : {false, true}) {
+            const std::size_t row = n + 2, slab = 3 * row, at = slab + row + 1;
+            const auto field = d.f32(3 * slab);
+            std::vector<std::uint32_t> solid(field.size()), out(n);
+            for (std::size_t c = 0; c < solid.size(); c++) if (walls && !(field[c] >> 20 & 7)) solid[c] = ~0u;
+            std::vector<std::uint8_t> near_wall(n);
+            for (std::size_t i = 0; i < n; i++)
+                for (std::size_t s = 0; s < 27; s++) if (solid[i + s % 3 + s / 3 % 3 * row + s / 9 * slab]) near_wall[i] = 1;
+            const std::size_t rc = nvol::raw::nvol_mollify27_row_f32(bytes(out), bytes(field) + 4 * at,
+                bytes(std::as_const(solid)) + 4 * at, near_wall.data(), row, slab, n);
+            assert(rc == 0); (void)rc;
+            h = fnv(h, out);
+        }
+    assert(h == SIGN_MOLLIFY27);
 }
 
 static void fixed() {
@@ -726,6 +748,7 @@ static void all() {
     if (want("conv")) conv();
     if (want("gs7")) gs7();
     if (want("turns")) turns();
+    if (want("mollify27")) mollify27();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

@@ -923,6 +923,7 @@ mod tests {
     const SIGN_FFT16: u64 = 0x921370068d33cf1f;
     const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
     const SIGN_TURNS: u64 = 0xb38ed0c56d3526e1;
+    const SIGN_MOLLIFY27: u64 = 0xa5f5afa048da233f;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1020,6 +1021,29 @@ mod tests {
         let mut out = [0u32; 128];
         assert_eq!(unsafe { raw::nvol_cossin_turns(out.as_mut_ptr() as *mut u8, t.as_ptr() as *const u8, 64) }, 0);
         assert_eq!(fnv(0xCBF2_9CE4_8422_2325, out.as_ptr() as *const u8, 512), SIGN_TURNS);
+    }) }
+
+    /// Rows of 3, 5, 13 and 32 cells, without walls and with (tests/test_signatures.py _mollify27).
+    #[test]
+    fn mollify27() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for n in [3usize, 5, 13, 32] {
+            for walls in [false, true] {
+                let (row, slab) = (n + 2, 3 * (n + 2));
+                let field = d.f32(3 * slab);
+                let solid: Vec<u32> = field.iter().map(|x| if walls && x >> 20 & 7 == 0 { !0 } else { 0 }).collect();
+                let near_wall: Vec<u8> = (0..n)
+                    .map(|i| (0..27).any(|s| solid[i + s % 3 + s / 3 % 3 * row + s / 9 * slab] != 0) as u8).collect();
+                let mut out = vec![0u32; n];
+                let at = |v: &Vec<u32>| v[slab + row + 1..].as_ptr() as *const u8;
+                assert_eq!(unsafe {
+                    raw::nvol_mollify27_row_f32(out.as_mut_ptr() as *mut u8, at(&field), at(&solid), near_wall.as_ptr(), row, slab, n)
+                }, 0);
+                h = fnv(h, out.as_ptr() as *const u8, 4 * n);
+            }
+        }
+        assert_eq!(h, SIGN_MOLLIFY27);
     }) }
 
     #[test]

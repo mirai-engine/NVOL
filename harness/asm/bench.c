@@ -8,7 +8,8 @@
  *         byteset byteset_not pair teddy; fft fft_q15 (16 transforms of SIZE points, a power
  *         of two up to 1024) conv13 conv13_q15 (a SIZE x SIZE output, a multiple of 16 up to 256);
  *         gs7_relax gs7_residual gs7_apply (a row of SIZE cells, the same sizes); cossin (SIZE angles, a
- *         multiple of 4 up to 65536);
+ *         multiple of 4 up to 65536); mollify27 mollify27_walls (a row of SIZE cells, gs7's sizes: no
+ *         wall near, and every term chosen by masks);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -74,7 +75,7 @@ enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin"); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
@@ -87,6 +88,11 @@ static size_t gs7(char op, size_t n) {
     if (op == 'l') return nvol_gs7_relax_row_f32(work_out, at, at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
     if (op == 's') return nvol_gs7_residual_row_f32(work_out, at, at + (3 << 16), at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
     return nvol_gs7_apply_row_f32(work_out, at, at + (3 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+}
+
+static size_t mollify27(const uint8_t *near_wall, size_t n) {       /* field and solid, zeros: rows of n + 2, slabs of 3 rows */
+    const uint8_t *at = work_in + 4 * (4 * (n + 2) + 1);
+    return nvol_mollify27_row_f32(work_out, at, at + (1 << 17), near_wall, n + 2, 3 * (n + 2), n);
 }
 
 static size_t run(const char *op, size_t size, size_t n) {
@@ -127,6 +133,8 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(work_out, work_in, taps, size, size);
     else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(work_out, work_in, taps, size, size);
     else if (!strcmp(op, "cossin"))     for (i = 0; i < n; i++) sink += nvol_cossin_turns(work_out, work_in, size);
+    else if (!strcmp(op, "mollify27"))  for (i = 0; i < n; i++) sink += mollify27(work_in, size);
+    else if (!strcmp(op, "mollify27_walls")) for (i = 0; i < n; i++) sink += mollify27(buf, size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);

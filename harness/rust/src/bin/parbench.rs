@@ -4,7 +4,8 @@
 //!     parbench OP SIZE N
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin;
+//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin
+//!     mollify27 mollify27_walls;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -44,7 +45,7 @@ fn main() {
     let ted = nvol::packed::Searcher::new(["foo", "bar", "quux", "zebra", "xylo", "jump", "wizard", "yoyo"])
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
-    let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7");
+    let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7") || op.starts_with("mollify27");
     let fft = op.starts_with("fft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
@@ -91,6 +92,11 @@ fn main() {
             nvol::raw::nvol_gs7_residual_row_f32(wo, a, a.add(3 << 16), a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
         "gs7_apply" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
             nvol::raw::nvol_gs7_apply_row_f32(wo, a, a.add(3 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
+        "mollify27" | "mollify27_walls" => {
+            let near_wall = if op == "mollify27" { wi as *const u8 } else { p };
+            times!(unsafe { let a = black_box(wi).add(4 * (4 * (size + 2) + 1));
+                nvol::raw::nvol_mollify27_row_f32(wo, a, a.add(1 << 17), near_wall, size + 2, 3 * (size + 2), size) })
+        }
         "json" => times!({
             jstate.fill(0);
             unsafe { nvol::raw::nvol_json_index_raw(jstate.as_mut_ptr(), black_box(jbuf.as_ptr()), size / 64, 0, jout.as_mut_ptr()) }
