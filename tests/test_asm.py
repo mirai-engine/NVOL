@@ -512,6 +512,10 @@ def _gen(rng, name, maxlen):
         from test_turns import _angles
         t = _angles(rng, 4 * rng.randrange(8))
         return c, [_ptr(c.region(bytes(8 * len(t))), 0), _ptr(c.region(struct.pack(f"<{len(t)}d", *t)), 0), len(t)]
+    if name.startswith("nvol_mollify27"):
+        from test_mollify27 import KINDS, WALLS, Row
+        row = Row(rng, rng.randrange(20), rng.choice(WALLS), rng.choice(KINDS))
+        return c, [_ptr(c.region(a), o) for a, o in zip(row.arrays(), row.offsets())] + row.lengths()
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

@@ -79,7 +79,7 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O5 (transposition), O6 (real FFT), O8 (f32 <-> Q15), O10, O11 and O13
+6. **Phase O's open kernels:** O5 (transposition), O6 (real FFT), O8 (f32 <-> Q15), O10 and O13
    (audio and fluid), whose design the maintainer approves before they are written.
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
@@ -1195,7 +1195,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 7.57×, 5.76× with the transpositions; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
-| O11 | The 3 x 3 x 3 [1 2 1]/4 mollifier of the VOF's surface tension, along i, in its scalar order | open, needs design; measured: 14-17 % of a step with Capillary ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 8.86×; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 
@@ -1300,8 +1300,8 @@ order of the sum is dk, then dj, then di, each from -1 to 1.
 
 - Same bits: the separable form ([1 2 1] three times) adds in another order and gives other
   bits. Lanes go along i, each lane keeping the 27-term order.
-- The wall rule is a choice per neighbour. It can be resolved first into a padded field of
-  mirrored values, so the kernel reads straight neighbours.
+- The wall rule is a choice per neighbour. What replaces a wall depends on the cell that asks, so no
+  padded field of mirrored values can resolve it first.
 - It is part of the cost of the Capillary forces, +52 % per VOF step against None, as measured
   in mirai.
 - Measured ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)): 14-17 % of
@@ -1400,21 +1400,44 @@ nvol_biquad8_f32(x, coeffs, state, stages, frames)
 - A caller whose lines are apart transposes with O5's kernel, so O5 comes first.
 - No new primitive: sums, differences and products of f32.
 
-**O11, the proposed design (2026-12-23, waits for the maintainer's approval).**
+**O11, the design (2026-12-23, approved by the maintainer and written the same day).**
 
 ```
-nvol_mollify27_row_f32(out, f, solid, near, stride_y, stride_z, n)
+nvol_mollify27_row_f32(out, field, solid, near_wall, stride_y, stride_z, n)
 ```
 
-- A row of `n` cells along i. `f` and `solid` (u32 masks, all ones a wall) are padded with one cell
-  of wall on every side; `near` is a byte a cell, not 0 where one of its 27 neighbours is a wall. The
-  walls do not move, so the caller makes `solid` and `near` once.
+- A row of `n` cells along i, any `n`. `field` and `solid` (u32 masks, all ones a wall) are padded with
+  one cell of wall on every side; `near_wall` is a byte a cell, not 0 where one of its 27 neighbours is
+  a wall. The walls do not move, so the caller makes `solid` and `near_wall` once.
 - A vector with no wall near adds its 27 terms from straight neighbours. Any other takes, for each
   term, the first of (di,dj,dk), (0,dj,dk), (di,dj,0) and (0,dj,0) that is not a wall, else the cell
-  itself, by four selects.
+  itself, by selects.
 - The same bits: the terms in the scalar's order (dk, dj, di from -1 to 1), then a product by 1/64,
-  which is exact as the division by 64 is.
+  which rounds as the division by 64 does.
 - Not taken: the separable form, [1 2 1] three times. It has 9 terms, but other bits.
+- No new primitive.
+
+What writing it changed:
+
+- **38 selects a vector, not 108.** The design had four for each of the 27 terms. The choice among
+  (di,dj,0), (0,dj,0) and the cell itself does not depend on dk, so it is made once for the nine
+  (di, dj): 8 selects, and 30 more for the slabs k - 1 and k + 1.
+- **The tail.** The design did not say what a row does past its last whole vector. mirai allows any
+  number of cells from 8 to 32, so the last vector backs up to end with the row, and computes again
+  cells already written. For that `out` must be apart from the inputs. A row under 8 goes to the SSE2
+  code on AVX2, and one under 4 goes a cell at a time. Nothing is read outside cells -1 to n of the
+  nine rows.
+- **The vectors with no wall near have a loop of their own, and a select is y ^ ((x ^ y) & mask).** With
+  both ways as the arms of one branch, GCC 16 loads the 27 neighbours before it and spills them. A row
+  of 32 with a wall at each end, AVX2, in cycles of GCC's C: 458 with one branch, 357 with the loop,
+  346 with the select too. In Clang's it goes from 308 to 322, and in NVOL's assembly from 337 to 333.
+  (Before the next change, which adds 1 % to each.)
+- **A sum equal to 0 is cleared.** The scalar starts at +0, so 27 terms of -0 give it +0. The first
+  version added the +0 too, and MSVC removed the addition, under `/fp:strict` as well
+  ([TOOLCHAINS](TOOLCHAINS.md), T26). The sum now starts at its first term, and a mask clears it where
+  it equals 0.
+- **Two names.** `f` is `field`: Odin's dispatcher has a local `f`, which hid the parameter and did not
+  compile. `near` is `near_wall`: `near` is a macro of `windows.h`.
 
 **O13, the proposed design (2026-12-23, waits for the maintainer's approval).**
 

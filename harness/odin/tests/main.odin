@@ -578,6 +578,7 @@ main :: proc() {
 			if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 			if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
+			if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -605,6 +606,7 @@ main :: proc() {
 		if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
 		if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
+		if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1088,6 +1090,65 @@ conv_tests :: proc() {
 		same := r == 0
 		for x, i in want { same &= transmute(u32)x == transmute(u32)got[i] }
 		check(same, "conv13_f32 != mirai's Appendix loop", W, H)
+	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the rows of the mollifier between walls (nvol/kernels/mollify27.py) against mirai's vof_mollify
+// (plugins/physics/runtime/sim/fluid_vof_forces.odin, verbatim but for its job and its grid), on whole cylinders, bit
+// for bit: 24 cells across, mirai's default, and 13, whose rows leave a tail
+
+mollify27_tests :: proc() {
+	CELLS, HEIGHT :: 24, 9                     // of mirai's arrays
+	P :: CELLS + 2                             // the kernel's, padded with a wall on every side
+	SY, SZ :: P, P * (HEIGHT + 2)
+	Grid :: struct {
+		n, m: int,
+		f, x, got: [CELLS * HEIGHT * CELLS]f32,
+		solid, near_wall: [CELLS * HEIGHT * CELLS]u8,
+		pf: [SZ * P]f32,
+		ps: [SZ * P]u32,
+	}
+	vof_cell :: proc "contextless" (i, j, k: int) -> int { return (k * HEIGHT + j) * CELLS + i }
+	vof_solid :: proc "contextless" (g: ^Grid, i, j, k: int) -> bool {
+		return i < 0 || j < 0 || k < 0 || i >= g.n || j >= g.m || k >= g.n || g.solid[vof_cell(i, j, k)] != 0
+	}
+	at :: proc "contextless" (g: ^Grid, i, j, k, di, dj, dk: int) -> f32 {
+		for d in ([4][3]int{{di, dj, dk}, {0, dj, dk}, {di, dj, 0}, {0, dj, 0}}) {
+			if !vof_solid(g, i + d.x, j + d.y, k + d.z) { return g.f[vof_cell(i + d.x, j + d.y, k + d.z)] }
+		}
+		return g.f[vof_cell(i, j, k)]
+	}
+	rng := Rng{0x0DDC_0FFE_E15B_AD00}
+	for n in ([]int{24, 13}) {
+		g := new(Grid, context.temp_allocator)
+		g.n, g.m = n, HEIGHT
+		g.ps, g.pf = max(u32), transmute(f32)u32(0x7FC0_0000)            // NaN in the walls: none may reach a result
+		for k in 0..<n { for j in 0..<g.m { for i in 0..<n {
+			c, p := vof_cell(i, j, k), (k + 1) * SZ + (j + 1) * SY + i + 1
+			x, z := f32(i) + 0.5 - f32(n) / 2, f32(k) + 0.5 - f32(n) / 2
+			if x * x + z * z > f32(n * n) / 4 || below(&rng, 200) == 0 { g.solid[c] = 1; continue }
+			g.f[c] = fft_value(&rng)
+			g.pf[p], g.ps[p] = g.f[c], 0
+		} } }
+		same := true
+		for k in 0..<n { for j in 0..<g.m {
+			for i in 0..<n {
+				c := vof_cell(i, j, k)
+				for dk in -1..=1 { for dj in -1..=1 { for di in -1..=1 { if vof_solid(g, i + di, j + dj, k + dk) { g.near_wall[c] = 1 } } } }
+				if g.solid[c] != 0 { g.x[c] = 0; continue }
+				sum := f32(0)
+				for dk in -1..=1 { for dj in -1..=1 { for di in -1..=1 {
+					weight := f32((2 - abs(di)) * (2 - abs(dj)) * (2 - abs(dk)))
+					sum += weight * at(g, i, j, k, di, dj, dk)
+				} } }
+				g.x[c] = sum / 64
+			}
+			c, p := vof_cell(0, j, k), (k + 1) * SZ + (j + 1) * SY + 1
+			same &= nvol.nvol_mollify27_row_f32(([^]u8)(&g.got[c]), ([^]u8)(&g.pf[p]), ([^]u8)(&g.ps[p]), &g.near_wall[c], SY, SZ, uint(n)) == 0
+		} }
+		for x, c in g.x { same &= transmute(u32)x == transmute(u32)g.got[c] }
+		check(same, "mollify27_row_f32 != mirai's vof_mollify", n, HEIGHT)
 	}
 	free_all(context.temp_allocator)
 }

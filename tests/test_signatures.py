@@ -1,7 +1,9 @@
-"""The FFT, the 13x13 correlation the rows of the 7-point operator and the cosine and sine in turns in the Rust and C++ harnesses, and simdjson's four kernels in
-those two and Odin's: they run the kernels on inputs drawn from one xorshift and compare a
-signature (64-bit FNV-1a) of every output byte with a constant. This test computes those constants from the scalar oracles (nvol/oracle_fft.py, nvol/oracle.py), so
-they are not whatever the kernels gave the day they were written."""
+"""The FFT, the 13x13 correlation, the rows of the 7-point operator, the cosine and sine in turns and
+the mollifier between walls in the Rust and C++ harnesses, and simdjson's four kernels in those two and
+Odin's: they run the kernels on inputs drawn from one xorshift and compare a signature (64-bit FNV-1a)
+of every output byte with a constant. This test computes those constants from the scalar oracles
+(nvol/oracle_fft.py, nvol/oracle.py), so they are not whatever the kernels gave the day they were
+written."""
 import os
 import re
 
@@ -78,6 +80,19 @@ def _turns(d):
     return _fnv(0xCBF29CE484222325, of.cossin_turns(t), 4)
 
 
+def _mollify27(d):
+    """Rows of 3, 5, 13 and 32 cells in a grid of three by three rows of n + 2, without walls, then with
+    a wall where bits 20 to 22 of the value are 0."""
+    h = 0xCBF29CE484222325
+    for n in (3, 5, 13, 32):
+        for walls in (False, True):
+            row, slab = n + 2, 3 * (n + 2)
+            field = d.f32(3 * slab)
+            solid = [walls and not x >> 20 & 7 for x in field]
+            h = _fnv(h, of.mollify27_row(field, solid, slab + row + 1, row, slab, n), 4)
+    return h
+
+
 JSON_ALPHABET = b'{}[]:,"\\ \t\n\rabc019.-xyz"\\\\"true!'
 # good units first (ASCII, 2, 3 and 4 bytes), then what must be refused: a lead byte alone, a
 # continuation alone, an overlong form, a surrogate, a code point above U+10FFFF
@@ -149,7 +164,7 @@ def _signatures():
         "conv": _conv(d[1].f32, d[1].f32, of.conv13),
         "fft16": _fft(lambda n: d[2].ints(n, 23170), lambda n: d[2].ints(n, 32767), of.fft_q15, 2),
         "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
-        "gs7": _gs7(Draw()), "turns": _turns(Draw()),
+        "gs7": _gs7(Draw()), "turns": _turns(Draw()), "mollify27": _mollify27(Draw()),
     }
 
 
@@ -158,7 +173,7 @@ def signatures():
     return _signatures()
 
 
-TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns"}      # Odin's harness compares those with mirai's loops
+TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns", "mollify27"}      # Odin's harness compares those with mirai's loops
 
 
 @pytest.mark.parametrize("path,form,absent", [

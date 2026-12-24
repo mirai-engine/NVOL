@@ -1,4 +1,5 @@
-"""Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py):
+"""Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
+mollify27.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -284,4 +285,32 @@ def cossin_turns(t: list) -> list:
         s *= r
         s, c = ((s, c), (c, -s), (-s, -c), (-c, s))[k % 4]
         out += [from_f32(c), from_f32(s)]
+    return out
+
+
+# ---- the 3 x 3 x 3 mollifier between walls (nvol/kernels/mollify27.py) ----
+
+def mollify27_row(field: list, solid: list, at: int, stride_y: int, stride_z: int, n: int) -> list:
+    """The n cells from index `at` as mirai's vof_mollify leaves them (f32 bits): field f32 bits and
+    solid (not 0: a wall) of a padded grid. A wall is 0; a wall neighbour takes the first of
+    (0, dj, dk), (di, dj, 0) and (0, dj, 0) that is not one, else the cell itself."""
+    from .floats import from_f32
+
+    def neighbour(c, di, dj, dk):
+        for x, y, z in ((di, dj, dk), (0, dj, dk), (di, dj, 0), (0, dj, 0)):
+            p = c + x + y * stride_y + z * stride_z
+            if not solid[p]:
+                return field[p]
+        return field[c]
+    out = []
+    for c in range(at, at + n):
+        total = 0
+        if not solid[c]:
+            for dk in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    for di in (-1, 0, 1):
+                        weight = (2 - abs(di)) * (2 - abs(dj)) * (2 - abs(dk))
+                        total = _add(total, _mul(from_f32(float(weight)), neighbour(c, di, dj, dk)))
+            total = f32_op("div", total, from_f32(64.0))
+        out.append(total)
     return out
