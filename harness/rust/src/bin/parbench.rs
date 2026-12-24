@@ -12,11 +12,34 @@
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
 //! Every call scans the whole buffer (nothing matches), as in bench.c.
+//!
+//!     parbench arrays        where the transforms' arrays lie within a page, as bench.c's
 use nvol_harness::nvol;
 use std::hint::black_box;
 
+/// bench.c's block: the transforms' arrays at the same places of a page as there.
+const WORK: usize = 1 << 19;
+const OUT: usize = WORK + 3072;
+#[repr(C, align(4096))]
+struct Block([u8; 2 * WORK + 4096]);
+static mut BLOCK: Block = Block([0; 2 * WORK + 4096]);
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    let block = &raw mut BLOCK as *mut u8;
+    let at = |offset: usize| unsafe { block.add(offset) };
+    let (wi, wo) = (at(0), at(OUT));
+    let (taps, reverse, walls) = (at((7 << 16) + 1024), at((7 << 16) + 2048), at((3 << 16) + 1024));
+    let (coeffs, state) = (at(1024), at(OUT + (1 << 16) + 3584));
+    let (mine, east, scales) = (at((1 << 16) + 1024), at((2 << 16) + 2048), at((1 << 16) + 2048));
+    let gs7_at = |n: usize| at(4 * (2 * n + 8));
+    let mollify27_at = |n: usize| at(4 * (4 * (n + 2) + 1));
+    if a.len() == 2 && a[1] == "arrays" {
+        let all = [wi, wo, taps, reverse, walls, coeffs, state, mine, east, scales,
+                   gs7_at(16), gs7_at(64), gs7_at(256), mollify27_at(16), mollify27_at(32), mollify27_at(256)];
+        println!("{}", all.map(|p| (p as usize % 4096).to_string()).join(" "));
+        return;
+    }
     if a.len() != 4 {
         eprintln!("usage: parbench OP SIZE N");
         std::process::exit(2);
@@ -55,12 +78,15 @@ fn main() {
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
         std::process::exit(2);
     }
-    let (mut work_in, mut work_out) = (vec![if op.starts_with("gs7") || op.starts_with("shallow") { 0x3F80_0000_3F80_0000 } else { 0u64 }; 1 << 16], vec![0u64; 1 << 16]);
-    let taps = [0u64; 13 * 13 / 2 + 1];
-    let bits = size.trailing_zeros();
-    let reverse: Vec<u32> = if fft { (0..size as u32).map(|i| i.reverse_bits() >> (32 - bits)).collect() } else { vec![] };
-    let (wi, wo) = (work_in.as_mut_ptr() as *mut u8, work_out.as_mut_ptr() as *mut u8);
-    let (tp, rp) = (taps.as_ptr() as *const u8, reverse.as_ptr() as *const u8);
+    unsafe {
+        if op.starts_with("gs7") || op.starts_with("shallow") {         // ones
+            for i in 0..WORK / 4 { (wi as *mut u32).add(i).write(0x3F80_0000) }
+        }
+        if op.starts_with("fft") {
+            for i in 0..size as u32 { (reverse as *mut u32).add(i as usize).write(i.reverse_bits() >> (32 - size.trailing_zeros())) }
+        }
+        if op == "mollify27_walls" { walls.write_bytes(1, 256) }
+    }
     let mut sink = 0usize;
     let (p, e) = (h.as_ptr(), unsafe { h.as_ptr().add(size) });
     let (sp, se) = (spaces.as_ptr(), unsafe { spaces.as_ptr().add(size) });
@@ -85,20 +111,20 @@ fn main() {
         "byteset_not" => times!(unsafe { nvol::raw::nvol_find_not_byteset_raw(ws.as_ptr(), black_box(sp), se) } as usize),
         "pair" => times!(unsafe { nvol::raw::nvol_find_byteset_pair_raw(pair.as_ptr(), black_box(p), e) } as usize),
         "teddy" => times!(ted.find(black_box(h)).map_or(size, |m| m.start)),
-        "fft" => times!(unsafe { nvol::raw::nvol_fft_complex_batch(black_box(wi), size, 16, rp, wo, 0) }),
-        "fft_q15" => times!(unsafe { nvol::raw::nvol_fft_complex_batch_q15(black_box(wi), size, 16, rp, wo, 0) }),
-        "conv13" => times!(unsafe { nvol::raw::nvol_conv13_f32(black_box(wo), wi, tp, size, size) }),
-        "conv13_q15" => times!(unsafe { nvol::raw::nvol_conv13_q15(black_box(wo), wi, tp, size, size) }),
+        "fft" => times!(unsafe { nvol::raw::nvol_fft_complex_batch(black_box(wi), size, 16, reverse, wo, 0) }),
+        "fft_q15" => times!(unsafe { nvol::raw::nvol_fft_complex_batch_q15(black_box(wi), size, 16, reverse, wo, 0) }),
+        "conv13" => times!(unsafe { nvol::raw::nvol_conv13_f32(black_box(wo), wi, taps, size, size) }),
+        "conv13_q15" => times!(unsafe { nvol::raw::nvol_conv13_q15(black_box(wo), wi, taps, size, size) }),
         "cossin" if size <= 65536 && size % 4 == 0 => times!(unsafe { nvol::raw::nvol_cossin_turns(black_box(wo), wi, size) }),
-        "gs7_relax" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+        "gs7_relax" => times!(unsafe { let a = black_box(gs7_at(size));
             nvol::raw::nvol_gs7_relax_row_f32(wo, a, a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
-        "gs7_residual" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+        "gs7_residual" => times!(unsafe { let a = black_box(gs7_at(size));
             nvol::raw::nvol_gs7_residual_row_f32(wo, a, a.add(3 << 16), a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
-        "gs7_apply" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+        "gs7_apply" => times!(unsafe { let a = black_box(gs7_at(size));
             nvol::raw::nvol_gs7_apply_row_f32(wo, a, a.add(3 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
         "mollify27" | "mollify27_walls" => {
-            let near_wall = if op == "mollify27" { wi as *const u8 } else { p };
-            times!(unsafe { let a = black_box(wi).add(4 * (4 * (size + 2) + 1));
+            let near_wall = if op == "mollify27" { wi } else { walls };
+            times!(unsafe { let a = black_box(mollify27_at(size));
                 nvol::raw::nvol_mollify27_row_f32(wo, a, a.add(1 << 17), near_wall, size + 2, 3 * (size + 2), size) })
         }
         "transpose" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), size, 8) }),
@@ -106,39 +132,22 @@ fn main() {
         "transpose_square" => times!(unsafe { nvol::raw::nvol_transpose_f32(wo, black_box(wi), size, size) }),
         "biquad8_3" | "biquad8_4" | "biquad8_5" => {
             let stages = (op.as_bytes()[8] - b'0') as usize;
-            let (x, coeffs) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64) + 1024)) };     // aligned, as bench.c's
-            times!(unsafe { nvol::raw::nvol_biquad8_f32(black_box(x), coeffs, x.add((1 << 16) + 2560), stages, size) })
+            times!(unsafe { nvol::raw::nvol_biquad8_f32(black_box(wo), coeffs, state, stages, size) })
         }
-        "rfft_split" | "rfft_merge" => {
-            let (x, post) = unsafe { (wo.add(wo.align_offset(64)), wi.add(wi.align_offset(64)) as *const u8) };         // aligned, as bench.c's
-            if op == "rfft_split" { times!(unsafe { nvol::raw::nvol_rfft_split_batch(black_box(x), x, post, size, 16) }) }
-            else { times!(unsafe { nvol::raw::nvol_rfft_merge_batch(black_box(x), x, post, size, 16) }) }
-        }
+        "rfft_split" => times!(unsafe { nvol::raw::nvol_rfft_split_batch(black_box(wo), wo, wi, size, 16) }),
+        "rfft_merge" => times!(unsafe { nvol::raw::nvol_rfft_merge_batch(black_box(wo), wo, wi, size, 16) }),
         "shallow_slopes" | "shallow_deep" | "shallow_dry" => {
-            // aligned, and no two at one offset in a page, as bench.c's
-            let (out, a) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };
-            let (b, c) = unsafe { (a.add((1 << 16) + 1024), a.add((2 << 16) + 2048)) };
             let eps = if op == "shallow_dry" { 0x4000_0000 } else { 0x3F00_0000 };
-            if op == "shallow_slopes" { times!(unsafe { nvol::raw::nvol_minmod_slopes_f32(black_box(out), a, b, c, 0x3F80_0000, 0x3FA6_6666, size) }) }
-            else { times!(unsafe { nvol::raw::nvol_shallow_velocity_f32(black_box(out), a, b, eps, size) }) }
+            if op == "shallow_slopes" { times!(unsafe { nvol::raw::nvol_minmod_slopes_f32(black_box(wo), wi, mine, east, 0x3F80_0000, 0x3FA6_6666, size) }) }
+            else { times!(unsafe { nvol::raw::nvol_shallow_velocity_f32(black_box(wo), wi, mine, eps, size) }) }
         }
-        "convert_to" | "convert_from" | "convert_max" | "convert_to_16" | "convert_from_16" | "convert_max_16" => {
-            // aligned, and no two at one offset in a page, as bench.c's
-            let (out, src) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };
-            let scales = unsafe { src.add((1 << 16) + 2048) };
-            match op {
-                "convert_to" => times!(unsafe { nvol::raw::nvol_f32_to_q15(black_box(out), src, 0x3F80_0000, size) }),
-                "convert_from" => times!(unsafe { nvol::raw::nvol_q15_to_f32(black_box(out), src, 0x3F80_0000, size) }),
-                "convert_max" => times!(unsafe { nvol::raw::nvol_max_abs_f32(black_box(out), src, size) }),
-                "convert_to_16" => times!(unsafe { nvol::raw::nvol_f32_to_q15_batch(black_box(out), src, scales, size, 16) }),
-                "convert_from_16" => times!(unsafe { nvol::raw::nvol_q15_to_f32_batch(black_box(out), src, scales, size, 16) }),
-                _ => times!(unsafe { nvol::raw::nvol_max_abs_f32_batch(black_box(out), src, size, 16) }),
-            }
-        }
-        "fwht16" => {
-            let (out, src) = unsafe { (wo.add(wo.align_offset(64) + 3072), wi.add(wi.align_offset(64)) as *const u8) };         // aligned, as bench.c's
-            times!(unsafe { nvol::raw::nvol_fwht16_f32(black_box(out), src, size) })
-        }
+        "convert_to" => times!(unsafe { nvol::raw::nvol_f32_to_q15(black_box(wo), wi, 0x3F80_0000, size) }),
+        "convert_from" => times!(unsafe { nvol::raw::nvol_q15_to_f32(black_box(wo), wi, 0x3F80_0000, size) }),
+        "convert_max" => times!(unsafe { nvol::raw::nvol_max_abs_f32(black_box(wo), wi, size) }),
+        "convert_to_16" => times!(unsafe { nvol::raw::nvol_f32_to_q15_batch(black_box(wo), wi, scales, size, 16) }),
+        "convert_from_16" => times!(unsafe { nvol::raw::nvol_q15_to_f32_batch(black_box(wo), wi, scales, size, 16) }),
+        "convert_max_16" => times!(unsafe { nvol::raw::nvol_max_abs_f32_batch(black_box(wo), wi, size, 16) }),
+        "fwht16" => times!(unsafe { nvol::raw::nvol_fwht16_f32(black_box(wo), wi, size) }),
         "json" => times!({
             jstate.fill(0);
             unsafe { nvol::raw::nvol_json_index_raw(jstate.as_mut_ptr(), black_box(jbuf.as_ptr()), size / 64, 0, jout.as_mut_ptr()) }

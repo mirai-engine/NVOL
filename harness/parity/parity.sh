@@ -7,7 +7,8 @@
 #   defaults: every search operation; 16 64 256 4096 65536; paths "1 0" (AVX2, SSE2/SSSE3)
 #   also fft fft_q15 conv13 conv13_q15 gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge shallow_slopes shallow_deep shallow_dry convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16 fwht16, whose sizes are bench.c's (harness/bench-family.sh
 #   gives each family its operations and sizes)
-#   env: W (work dir, default /tmp/nvol-parity), R (default 5), BUILDS, MD=1 (markdown table)
+#   env: W (work dir, default /tmp/nvol-parity), R (default 5), BUILDS, MD=1 (markdown table),
+#   BUILT=1 (measure the builds that W already has: several families in a row, built once)
 #
 # Builds: asm (NASM object + the C glue, gcc), gcc and clang (generated/c), gxx and clangxx
 # (generated/cpp, through harness/parity/bench_cpp.cpp), rust (harness/rust parbench, LTO) and
@@ -27,6 +28,7 @@ gcc -O2 -Wall -Wextra -Werror -o "$W/count" "$ROOT/harness/parity/count.c"
 "$W/count" true >/dev/null || { echo "no hardware counters here (perf_event_open)" >&2; exit 1; }
 B="$ROOT/harness/asm/bench.c"
 for b in $BUILDS; do
+    [ -z "${BUILT:-}" ] || break
     case $b in
     asm) nasm -f elf64 "$ROOT/generated/nasm/nvol_x86_64_sysv.asm" -o "$W/kernels.o"
          gcc -O2 -DNVOL_TESTING -I"$ROOT/generated/nasm" -o "$W/bench-asm" "$B" "$ROOT/generated/nasm/nvol.c" "$W/kernels.o" ;;
@@ -39,6 +41,11 @@ for b in $BUILDS; do
     *) echo "unknown build $b" >&2; exit 2 ;;
     esac
 done
+
+# the transforms' arrays lie at the same places of a page in every build, or the languages do not compare
+for b in $BUILDS; do echo "$("$W/bench-$b" arrays) $b"; done > "$W/arrays.txt"
+awk '{ b = $NF; $NF = ""; if (NR == 1) { a = $0; first = b } else if ($0 != a) { print b "'"'"'s arrays: " $0; bad = 1 } }
+     END { if (bad) print first "'"'"'s arrays: " a; exit bad }' "$W/arrays.txt" >&2
 
 hooked() { case $1 in asm|gcc|clang|odin) return 0 ;; esac; return 1; }
 run() {     # build op size n path -> "instructions cycles"
