@@ -145,7 +145,8 @@ int main(int argc, char **argv) {
     if (size > (1 << 20) || (is_transform(op) && !transform_size_ok(op, size))) return 2;
     for (size_t i = 0; i < 1024 && is_transform(op); i++)      /* log2(size) bits reversed */
         for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) reverse[i] |= (uint32_t)r;
-    if (!strncmp(op, "gs7", 3)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &(float){1}, 4);
+    const float one = 1;       /* not a compound literal: bench_cpp.cpp compiles this as C++ */
+    if (!strncmp(op, "gs7", 3)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &one, 4);
     nvol_test_set_avx2(atoi(argv[4]));
     for (size_t i = 0; i < sizeof buf; i++) buf[i] = (uint8_t)('a' + i % 8);   /* a..h */
     memset(spaces, ' ', sizeof spaces);
