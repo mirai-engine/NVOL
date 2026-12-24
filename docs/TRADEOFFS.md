@@ -197,6 +197,7 @@ layout rules that were tried and rejected, are in the
 | SWAR memchr (item 28) | memchr2 16 B AVX2 | 13.7-13.9 → 14.9-15.4 | the vector code is unchanged; HEAD's entry with 665 dead bytes, which put it at the new offset (734): 15.8 |
 | SWAR memchr (item 28) | Rust memchr 3 B (`smallcount`) | 12.05 → 13.96 | the same 47 instructions per call as HEAD (the byte loop) |
 | spill slots shared (item 36) | byteset_not 64 B AVX2, first_non_ascii 64 B AVX2, count 256 B AVX2 | 16.0 / 16.1 / 19.3 → 17.2 / 17.0 / 20.0 (best of 3 repeats, each a best of 9) | same code (bodies byte-identical; 247 of 277 functions unchanged, the 30 that spill moved the rest by multiples of 64 bytes); geomean of all 120 rows −0.13 % |
+| the splat of a loaded word on SSE2 (O6) | `nvol_f32_to_q15` 256 values SSE2 | 254 or 271, half the runs each → 271 (none of 41 runs at 254) | the loop is byte-identical; with 0 to 448 bytes put before the function, both versions run at 254 in 67 of 168 runs |
 
 Notes on the table:
 

@@ -80,14 +80,14 @@ faster verify (item 54), and phase 6 (items 33-38).
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
 6. **Phase O's kernels are written.** O8 and O9 have no client. Two proposals wait: one entry for the whole real FFT (O6), and one
-   velocity for two discharges (O13). One more is under way: the arrays of the benchmarks (O10).
+   velocity for two discharges (O13).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
     kept in the maintainer's notes, not in this repository, apart from the cryptography
     references phase C already uses (libsodium, intel-ipsec-mb, BLAKE3).
 10. **Back to what is still under its reference**, after every objective: item 55 (cryptography,
-    55 (g2): the asm of `conv13_q15` and the 1024-point f32 FFT in Rust and Odin, and 55 (g3):
+    55 (g2): the asm of `conv13_q15` and of `gs7_relax`, and 55 (g3):
     the asm of simdjson's stage 1) and any
     other kernel left slower than its bar.
 11. **Last: the academic citations.** When all the work ends, every SIMD algorithm in NVOL
@@ -1237,7 +1237,7 @@ same intrinsics in the C and C++ (`nvol/backends/c.py`, `e`).
 - What it gave on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-halves-of-a-block-joined-from-memory)): 28-29 % fewer cycles at 8
   rows of 256 values and 19-25 % at 64, in the assembly and in GCC's C; up to 6 % at rows of 8; nothing past the L1. At 8 rows of 256 the
   assembly takes 3 % more cycles than Clang's code, and took 45 %.
-- What it left: at `size` rows of 8 the assembly still takes 23 % more cycles than Clang's code and 13 % more
+- What it left: at 256 rows of 8 the assembly still takes 23-27 % more cycles than Clang's code and 13 % more
   instructions. A row of blocks is there a single block, and the assembly reads or writes the stack 14 times around it. How much
   of the gap that is was not measured.
 - It applies where each load is read once, by the join, in the same block, with no store, call or write of its address in between
@@ -1315,7 +1315,7 @@ nvol_rfft_batch(spectra, signals, m, count, reverse, twiddle, post, work)       
 was a `mov`, a `vmovd` and a `vpbroadcastd` on AVX2, and is one `vpbroadcastd` from memory (`_fold_splats` in `nvol/asm/x86.py`).
 
 - What it gave, in cycles ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#the-splat-of-a-loaded-word)): O4's correlation 21-22 % fewer, O2 2-6 %,
-  O6 1-3 % (the trial had given 0-6 %), O3 1 %, ChaCha20-Poly1305 2-4 % at 64 bytes. BLAKE3 and XChaCha20-Poly1305 also change, and stay within 1 %. None
+  O6 1-3 % (the trial had given 0-6 %), O3 1 %, ChaCha20-Poly1305 2-4 % at 64 bytes. BLAKE3 and XChaCha20-Poly1305 also change, and stay within 1.5 %. None
   is slower past the noise.
 - It asks what the fold of O5 asks: the word read once, by the splat, in the same block, with no store, call or write of its address in between. So a
   word that is also read as a number keeps its register, and one of 16 bits is not taken for one of 32.
@@ -1597,11 +1597,16 @@ a row of 8, AVX2, NVOL's assembly):
 - **Where the arrays lie changes the time, not the bits.** `coeffs` and `state` at one offset within a page of 4 KiB cost
   6-13 % on AVX2, arrays off 32 bytes up to 17 %, both 35-39 %.
 
-**O10, open: the arrays of the parity benchmark (a proposal, waits for the maintainer's approval).** `parbench` in Rust and in Odin
-does not align its work arrays, and `bench.c` does. In O10, whose `coeffs` and `state` then lay at one offset, that made them
-look 18-28 % slower than the assembly; its operations now align their own, and keep the two apart. The other f32 families still run on the unaligned arrays. O5's report has 19 % and 23 %
-more cycles in Rust and Odin at 256 x 256, whose cause was not looked for: this may be it. Aligning the shared arrays asks for
-measuring the FFT, the correlation, O11, O12 and O5 again.
+**O10, the arrays of the parity benchmark (proposed with O10, approved and done on 2026-12-24).** `parbench` in Rust and in Odin did not align its
+work arrays, and `bench.c` did. In O10, whose `coeffs` and `state` then lay at one offset, that made them look 18-28 % slower than the assembly.
+
+- The three programs now take every array at the same place of a block aligned to a page. `parity.sh` compares the places that each
+  build prints before it measures anything.
+- **It was the cause of the 19 % and 23 %** more cycles that O5's report had for Rust and Odin at 256 x 256, and of the 24 % of the FFT of 1024 points: their arrays lay 16 bytes past a multiple of 64.
+  With them in place Rust and Odin take 6-7 % fewer cycles than the assembly at 256 x 256, and are level with it in the FFT
+  ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#the-languages-with-their-arrays-at-the-same-places), with every family measured again).
+- What it left: `transbench`, `fftbench`, `gsbench` and `obench`, which measure O5, O2-O4, O12 and O7 against mirai's loops, have arrays 8 bytes past a multiple of 16. With aligned ones
+  O5 gains 2.98× over the best loop in blocks at 128 x 128, not 1.95×. Their published numbers stand for such arrays and were not measured again.
 
 **O11, the design (2026-12-23, approved by the maintainer and written the same day).**
 
@@ -1921,9 +1926,9 @@ same with and without it.
     (g2) not cryptography, found by `bench-family.sh` on 2026-12-23: NVOL's own assembly of
     `conv13_q15` took 40 % more cycles than every compiled language (AVX2, at every size; 27 %
     on SSE2), with 18 % more instructions; since 2026-12-24, with the splat of a loaded word (O6 above),
-    10 % more on AVX2 with 0-5 % more instructions, and SSE2 as it was; and Rust's and Odin's f32 FFT of 1024 points takes
-    24 % more cycles than the asm with 5 % fewer instructions (not at 256 or less: the data's
-    placement is the first suspect);
+    6-10 % more on AVX2 with 0-5 % more instructions, and level on SSE2. Found with the arrays in place (O10 above):
+    the asm of `gs7_relax` takes 17-18 % more than Clang's C at 64 and 256 cells on AVX2, with 1-2 % more instructions. Rust's and Odin's f32 FFT of 1024 points, 24 %
+    over the asm, was where their arrays lay: closed;
     (g3) not cryptography: the asm of simdjson's stage 1 on citm_catalog.json, +4.7 % on SSE4.2 (three
     state words spilled per block) and +3.3 % on AVX2 (mispredictions) over simdjson's by GCC; and
     two PARITY rows without a cause, P13 and P16;

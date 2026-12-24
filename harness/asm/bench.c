@@ -21,6 +21,8 @@
  *         copy_and_find (SIZE / 32 steps)
  *     PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2, 2 SSE4.2 without AVX2 (the test hook)
  *     time: run the N calls 9 times and print the best nanoseconds per call
+ *     bench arrays: where the transforms' arrays lie within a page of 4 KiB, which has to be the same in the
+ *         twins of this program (harness/rust parbench, harness/odin/parbench); parity.sh compares them
  *
  * Every call scans the whole buffer (nothing matches): the kernels' steady state plus their
  * entry and tail at that size. Built with NVOL_TESTING defined. */
@@ -34,8 +36,10 @@
 
 #ifdef _MSC_VER
 #  define ALIGNED64 __declspec(align(64))
+#  define ALIGNED_PAGE __declspec(align(4096))
 #else
 #  define ALIGNED64 __attribute__((aligned(64)))
+#  define ALIGNED_PAGE __attribute__((aligned(4096)))
 #endif
 #ifdef _WIN32
 #  include <windows.h>
@@ -76,10 +80,32 @@ static uint8_t blob[4096];
 static nvol_teddy ted;
 
 /* the transforms: zeros (their time does not depend on the data) and a real bit reversal; the gs7
- * and shallow rows: ones (a division by 0 would end early), each array 64 KiB from the next */
-enum { WORK = 1 << 19 };
-ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
-static uint32_t reverse[1024];
+ * and shallow rows: ones (a division by 0 would end early), each array 64 KiB from the next.
+ *
+ * Every array lies at a fixed place of one block aligned to a page, the same in the Rust and Odin twins: where the arrays
+ * lie changes the time (a load at a store's offset in a page of 4 KiB waits for it, a vector across two lines counts
+ * twice), and this compares languages. The output starts 3072 bytes into a page and the input at 0; what a loop also
+ * reads or writes lies elsewhere in the page. Only gs7's and mollify27's middle rows are not at a multiple of 64. */
+enum { WORK = 1 << 19, OUTPUT = WORK + 3072 };
+ALIGNED_PAGE static uint8_t block[2 * WORK + 4096];
+static uint8_t *const input = block, *const output = block + OUTPUT;
+static uint8_t *const taps = block + (7 << 16) + 1024;                       /* the correlations' */
+static uint8_t *const reverse = block + (7 << 16) + 2048;                    /* the FFTs': 1024 u32 */
+static uint8_t *const walls = block + (3 << 16) + 1024;                      /* mollify27's: a wall near every cell */
+static uint8_t *const coeffs = block + 1024;                                 /* biquad8's, and its state */
+static uint8_t *const state = block + OUTPUT + (1 << 16) + 3584;
+static uint8_t *const mine = block + (1 << 16) + 1024, *const east = block + (2 << 16) + 2048;       /* shallow's second and third input */
+static uint8_t *const scales = block + (1 << 16) + 2048;                     /* convert's */
+
+static uint8_t *gs7_at(size_t n) { return input + 4 * (2 * n + 8); }            /* the rows h = n and hm = 2 n around it */
+static uint8_t *mollify27_at(size_t n) { return input + 4 * (4 * (n + 2) + 1); }        /* rows of n + 2, slabs of 3 rows */
+
+static int arrays(void) {
+    const uint8_t *a[] = {input, output, taps, reverse, walls, coeffs, state, mine, east, scales,
+                          gs7_at(16), gs7_at(64), gs7_at(256), mollify27_at(16), mollify27_at(32), mollify27_at(256)};
+    for (size_t i = 0; i < sizeof a / sizeof *a; i++) printf("%d%c", (int)((uintptr_t)a[i] % 4096), i + 1 < sizeof a / sizeof *a ? ' ' : '\n');
+    return 0;
+}
 
 static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin") || !strncmp(op, "mollify27", 9) || !strncmp(op, "transpose", 9) || !strncmp(op, "biquad8", 7) || !strncmp(op, "rfft", 4) || !strncmp(op, "shallow", 7) || !strncmp(op, "convert", 7) || !strcmp(op, "fwht16"); }
 
@@ -90,34 +116,32 @@ static int transform_size_ok(const char *op, size_t size) {
 }
 
 static size_t gs7(char op, size_t n) {
-    const uint8_t *at = work_in + 4 * (2 * n + 8), *w = at + (4 << 16);     /* the rows h = n and hm = 2 n around it */
-    if (op == 'l') return nvol_gs7_relax_row_f32(work_out, at, at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
-    if (op == 's') return nvol_gs7_residual_row_f32(work_out, at, at + (3 << 16), at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
-    return nvol_gs7_apply_row_f32(work_out, at, at + (3 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+    const uint8_t *at = gs7_at(n), *w = at + (4 << 16);
+    if (op == 'l') return nvol_gs7_relax_row_f32(output, at, at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+    if (op == 's') return nvol_gs7_residual_row_f32(output, at, at + (3 << 16), at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+    return nvol_gs7_apply_row_f32(output, at, at + (3 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
 }
 
-static size_t mollify27(const uint8_t *near_wall, size_t n) {       /* field and solid, zeros: rows of n + 2, slabs of 3 rows */
-    const uint8_t *at = work_in + 4 * (4 * (n + 2) + 1);
-    return nvol_mollify27_row_f32(work_out, at, at + (1 << 17), near_wall, n + 2, 3 * (n + 2), n);
+static size_t mollify27(const uint8_t *near_wall, size_t n) {       /* field and solid, zeros */
+    const uint8_t *at = mollify27_at(n);
+    return nvol_mollify27_row_f32(output, at, at + (1 << 17), near_wall, n + 2, 3 * (n + 2), n);
 }
 
-static size_t shallow(char op, size_t n) {                          /* no two at one offset in a page */
-    const uint8_t *a = work_in, *b = work_in + (1 << 16) + 1024, *c = work_in + (2 << 16) + 2048;
-    if (op == 's') return nvol_minmod_slopes_f32(work_out + 3072, a, b, c, 0x3F800000, 0x3FA66666, n);
-    return nvol_shallow_velocity_f32(work_out + 3072, a, b, op == 'y' ? 0x40000000 : 0x3F000000, n);       /* h^4 = 1 under 2, over 1/2 */
+static size_t shallow(char op, size_t n) {
+    if (op == 's') return nvol_minmod_slopes_f32(output, input, mine, east, 0x3F800000, 0x3FA66666, n);
+    return nvol_shallow_velocity_f32(output, input, mine, op == 'y' ? 0x40000000 : 0x3F000000, n);       /* h^4 = 1 under 2, over 1/2 */
 }
 
-static size_t convert(const char *op, size_t n) {                   /* no two at one offset in a page */
-    uint8_t *out = work_out + 3072;
-    const uint8_t *src = work_in, *scales = work_in + (1 << 16) + 2048;
+static size_t convert(const char *op, size_t n) {
+    const uint8_t *src = input;
     if (strstr(op, "_16")) {
-        if (op[8] == 't') return nvol_f32_to_q15_batch(out, src, scales, n, 16);
-        if (op[8] == 'f') return nvol_q15_to_f32_batch(out, src, scales, n, 16);
-        return nvol_max_abs_f32_batch(out, src, n, 16);
+        if (op[8] == 't') return nvol_f32_to_q15_batch(output, src, scales, n, 16);
+        if (op[8] == 'f') return nvol_q15_to_f32_batch(output, src, scales, n, 16);
+        return nvol_max_abs_f32_batch(output, src, n, 16);
     }
-    if (op[8] == 't') return nvol_f32_to_q15(out, src, 0x3F800000, n);
-    if (op[8] == 'f') return nvol_q15_to_f32(out, src, 0x3F800000, n);
-    return nvol_max_abs_f32(out, src, n);
+    if (op[8] == 't') return nvol_f32_to_q15(output, src, 0x3F800000, n);
+    if (op[8] == 'f') return nvol_q15_to_f32(output, src, 0x3F800000, n);
+    return nvol_max_abs_f32(output, src, n);
 }
 
 static size_t run(const char *op, size_t size, size_t n) {
@@ -153,22 +177,22 @@ static size_t run(const char *op, size_t size, size_t n) {
         for (i = 0; i < n; i++)
             for (size_t j = 0; j < size / 32; j++) sink += (size_t)nvol_json_copy_and_find(jbuf + 32 * j, jout + 32 * j);
     }
-    else if (!strcmp(op, "fft"))        for (i = 0; i < n; i++) sink += nvol_fft_complex_batch(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
-    else if (!strcmp(op, "fft_q15"))    for (i = 0; i < n; i++) sink += nvol_fft_complex_batch_q15(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
-    else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(work_out, work_in, taps, size, size);
-    else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(work_out, work_in, taps, size, size);
-    else if (!strcmp(op, "cossin"))     for (i = 0; i < n; i++) sink += nvol_cossin_turns(work_out, work_in, size);
-    else if (!strcmp(op, "mollify27"))  for (i = 0; i < n; i++) sink += mollify27(work_in, size);
-    else if (!strcmp(op, "mollify27_walls")) for (i = 0; i < n; i++) sink += mollify27(buf, size);
-    else if (!strcmp(op, "transpose"))  for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, 8);
-    else if (!strcmp(op, "transpose_back")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, 8, size);
-    else if (!strcmp(op, "transpose_square")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(work_out, work_in, size, size);
-    else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(work_out, work_in + 1024, work_out + (1 << 16) + 2560, (size_t)(op[8] - '0'), size);   /* no two at one offset in a page */
-    else if (!strcmp(op, "rfft_split")) for (i = 0; i < n; i++) sink += nvol_rfft_split_batch(work_out, work_out, work_in, size, 16);
-    else if (!strcmp(op, "rfft_merge")) for (i = 0; i < n; i++) sink += nvol_rfft_merge_batch(work_out, work_out, work_in, size, 16);
+    else if (!strcmp(op, "fft"))        for (i = 0; i < n; i++) sink += nvol_fft_complex_batch(input, size, 16, reverse, output, 0);
+    else if (!strcmp(op, "fft_q15"))    for (i = 0; i < n; i++) sink += nvol_fft_complex_batch_q15(input, size, 16, reverse, output, 0);
+    else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(output, input, taps, size, size);
+    else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(output, input, taps, size, size);
+    else if (!strcmp(op, "cossin"))     for (i = 0; i < n; i++) sink += nvol_cossin_turns(output, input, size);
+    else if (!strcmp(op, "mollify27"))  for (i = 0; i < n; i++) sink += mollify27(input, size);
+    else if (!strcmp(op, "mollify27_walls")) for (i = 0; i < n; i++) sink += mollify27(walls, size);
+    else if (!strcmp(op, "transpose"))  for (i = 0; i < n; i++) sink += nvol_transpose_f32(output, input, size, 8);
+    else if (!strcmp(op, "transpose_back")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(output, input, 8, size);
+    else if (!strcmp(op, "transpose_square")) for (i = 0; i < n; i++) sink += nvol_transpose_f32(output, input, size, size);
+    else if (!strncmp(op, "biquad8_", 8)) for (i = 0; i < n; i++) sink += nvol_biquad8_f32(output, coeffs, state, (size_t)(op[8] - '0'), size);
+    else if (!strcmp(op, "rfft_split")) for (i = 0; i < n; i++) sink += nvol_rfft_split_batch(output, output, input, size, 16);
+    else if (!strcmp(op, "rfft_merge")) for (i = 0; i < n; i++) sink += nvol_rfft_merge_batch(output, output, input, size, 16);
     else if (!strncmp(op, "shallow_", 8)) for (i = 0; i < n; i++) sink += shallow(op[8] == 's' ? 's' : op[10], size);
     else if (!strncmp(op, "convert_", 8)) for (i = 0; i < n; i++) sink += convert(op, size);
-    else if (!strcmp(op, "fwht16"))     for (i = 0; i < n; i++) sink += nvol_fwht16_f32(work_out + 3072, work_in, size);
+    else if (!strcmp(op, "fwht16"))     for (i = 0; i < n; i++) sink += nvol_fwht16_f32(output, input, size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
@@ -178,6 +202,7 @@ static size_t run(const char *op, size_t size, size_t n) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "arrays")) return arrays();
     if (argc != 5 && !(argc == 6 && !strcmp(argv[5], "time"))) {
         fprintf(stderr, "usage: bench OP SIZE N PATH [time]\n");
         return 2;
@@ -185,10 +210,14 @@ int main(int argc, char **argv) {
     const char *op = argv[1];
     size_t size = strtoul(argv[2], 0, 10), n = strtoul(argv[3], 0, 10);
     if (size > (1 << 20) || (is_transform(op) && !transform_size_ok(op, size))) return 2;
-    for (size_t i = 0; i < 1024 && is_transform(op); i++)      /* log2(size) bits reversed */
-        for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) reverse[i] |= (uint32_t)r;
+    for (size_t i = 0; i < size && !strncmp(op, "fft", 3); i++) {      /* log2(size) bits reversed */
+        uint32_t x = 0;
+        for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) x |= (uint32_t)r;
+        memcpy(reverse + 4 * i, &x, 4);
+    }
+    if (!strcmp(op, "mollify27_walls")) memset(walls, 1, 256);
     const float one = 1;       /* not a compound literal: bench_cpp.cpp compiles this as C++ */
-    if (!strncmp(op, "gs7", 3) || !strncmp(op, "shallow", 7)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &one, 4);
+    if (!strncmp(op, "gs7", 3) || !strncmp(op, "shallow", 7)) for (size_t i = 0; i < WORK; i += 4) memcpy(input + i, &one, 4);
     nvol_test_set_avx2(atoi(argv[4]));
     for (size_t i = 0; i < sizeof buf; i++) buf[i] = (uint8_t)('a' + i % 8);   /* a..h */
     memset(spaces, ' ', sizeof spaces);

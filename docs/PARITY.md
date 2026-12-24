@@ -23,6 +23,9 @@ exact; cycles are the best of 5. Path 1 is AVX2, path 0 SSE2/SSSE3 (the test hoo
 Rust have no test hook, so they only run on path 1, the CPU's own. Every call scans the whole
 buffer (nothing matches).
 
+The transforms' arrays lie at the same places of a page in the three programs (`bench.c` and its twins), and `parity.sh` stops if two builds
+print others. The search operations' buffers are aligned to 64 bytes in `bench.c` alone.
+
 **Read the table as a call, not a kernel.** The asm is always a call through the ifunc
 pointer. C++, Rust and Odin inline the public function, and often the kernel, into the
 caller's loop, so they save the call and hoist the setup out of it. That is most of why their

@@ -8,9 +8,11 @@
 //     bench.c)
 // PATH: -1 autodetect, 0 SSE2/SSSE3, 1 AVX2 (the module's test hook, as in bench.c)
 // Every call scans the whole buffer (nothing matches).
+//     parbench arrays        where the transforms' arrays lie within a page, as bench.c's
 package parbench
 
 import "base:intrinsics"
+import "core:fmt"
 import "core:os"
 import "core:strconv"
 import "core:strings"
@@ -26,12 +28,26 @@ jbuf, dbuf: [(1 << 20) + 64]u8
 jout: [4 * ((1 << 20) + 64)]u8
 jstate: [nvol.JSON_STATE_BYTES]u8
 
-// the transforms: bench.c's zeros and bit reversal
-work_in, work_out: [1 << 16]u64
-taps: [13 * 13 / 2 + 1]u64
-reverse: [1024]u32
+// bench.c's block: the transforms' arrays at the same places of a page as there
+WORK :: 1 << 19
+OUT :: WORK + 3072
+memory: [2 * WORK + 8192]u8
+
+gs7_at :: proc(wi: [^]u8, n: int) -> [^]u8 { return wi[4 * (2 * n + 8):] }
+mollify27_at :: proc(wi: [^]u8, n: int) -> [^]u8 { return wi[4 * (4 * (n + 2) + 1):] }
 
 main :: proc() {
+	block := ([^]u8)((uintptr(&memory[0]) + 4095) &~ 4095)
+	wi, wo := block, block[OUT:]
+	taps, reverse, walls := block[(7 << 16) + 1024:], block[(7 << 16) + 2048:], block[(3 << 16) + 1024:]
+	coeffs, state := block[1024:], block[OUT + (1 << 16) + 3584:]
+	mine, east, scales := block[(1 << 16) + 1024:], block[(2 << 16) + 2048:], block[(1 << 16) + 2048:]
+	if len(os.args) == 2 && os.args[1] == "arrays" {
+		all := [?][^]u8{wi, wo, taps, reverse, walls, coeffs, state, mine, east, scales,
+			gs7_at(wi, 16), gs7_at(wi, 64), gs7_at(wi, 256), mollify27_at(wi, 16), mollify27_at(wi, 32), mollify27_at(wi, 256)}
+		for p, i in all { fmt.printf("%d%s", uintptr(p) % 4096, i + 1 < len(all) ? " " : "\n") }
+		return
+	}
 	if len(os.args) != 5 { os.exit(2) }
 	op := os.args[1]
 	size, ok1 := strconv.parse_int(os.args[2])
@@ -58,16 +74,15 @@ main :: proc() {
 	if fft && !(size >= 2 && size <= 1024 && size & (size - 1) == 0) { os.exit(2) }
 	if op == "cossin" && !(size <= 65536 && size % 4 == 0) { os.exit(2) }
 	if conv && !(size >= 16 && size <= 256 && size % 16 == 0) { os.exit(2) }
-	if fft {
+	if strings.has_prefix(op, "fft") {
 		for i in 0 ..< size {
 			b, r := 1, size >> 1
-			for r > 0 { if i & b != 0 { reverse[i] |= u32(r) }; b <<= 1; r >>= 1 }
+			for r > 0 { if i & b != 0 { ([^]u32)(reverse)[i] |= u32(r) }; b <<= 1; r >>= 1 }
 		}
 	}
-	wi, wo := ([^]u8)(&work_in[0]), ([^]u8)(&work_out[0])
-	tp, rp := ([^]u8)(&taps[0]), ([^]u8)(&reverse[0])
-	if strings.has_prefix(op, "gs7") || strings.has_prefix(op, "shallow") { for i in 0..<len(work_in) { work_in[i] = 0x3F80_0000_3F80_0000 } }       // ones, as bench.c's
-	at, z := ([^]u8)(&wi[4 * (2 * size + 8)]), uint(size)
+	if strings.has_prefix(op, "gs7") || strings.has_prefix(op, "shallow") { for i in 0..<WORK / 4 { ([^]u32)(wi)[i] = 0x3F80_0000 } }       // ones, as bench.c's
+	if op == "mollify27_walls" { for i in 0..<256 { walls[i] = 1 } }
+	at, z := gs7_at(wi, size), uint(size)
 	sink := 0
 	switch op {
 	case "memchr":          for _ in 0..<n { i, _ := nvol.memchr('z', h); sink += i }
@@ -83,49 +98,35 @@ main :: proc() {
 	case "byteset_not":     for _ in 0..<n { sink += int(uintptr(nvol.nvol_find_not_byteset_raw(&ws[0], sp, se))) }
 	case "pair":            for _ in 0..<n { sink += int(uintptr(nvol.nvol_find_byteset_pair_raw(&pair[0], p, e))) }
 	case "teddy":           for _ in 0..<n { m, _ := nvol.teddy_find(&ted, h); sink += m.start }
-	case "fft":             for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch(wi, uint(size), 16, rp, wo, 0)) }
-	case "fft_q15":         for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch_q15(wi, uint(size), 16, rp, wo, 0)) }
-	case "conv13":          for _ in 0..<n { sink += int(nvol.nvol_conv13_f32(wo, wi, tp, uint(size), uint(size))) }
-	case "conv13_q15":      for _ in 0..<n { sink += int(nvol.nvol_conv13_q15(wo, wi, tp, uint(size), uint(size))) }
+	case "fft":             for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch(wi, uint(size), 16, reverse, wo, 0)) }
+	case "fft_q15":         for _ in 0..<n { sink += int(nvol.nvol_fft_complex_batch_q15(wi, uint(size), 16, reverse, wo, 0)) }
+	case "conv13":          for _ in 0..<n { sink += int(nvol.nvol_conv13_f32(wo, wi, taps, uint(size), uint(size))) }
+	case "conv13_q15":      for _ in 0..<n { sink += int(nvol.nvol_conv13_q15(wo, wi, taps, uint(size), uint(size))) }
 	case "cossin":          for _ in 0..<n { sink += int(nvol.nvol_cossin_turns(wo, wi, uint(size))) }
 	case "gs7_relax":       for _ in 0..<n { sink += int(nvol.nvol_gs7_relax_row_f32(wo, at, at[1 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }
 	case "gs7_residual":    for _ in 0..<n { sink += int(nvol.nvol_gs7_residual_row_f32(wo, at, at[3 << 16:], at[1 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }
 	case "gs7_apply":       for _ in 0..<n { sink += int(nvol.nvol_gs7_apply_row_f32(wo, at, at[3 << 16:], at[2 << 16:], at[4 << 16:], z, z, 2 * z, 1, z)) }
 	case "mollify27", "mollify27_walls":
-		mid := ([^]u8)(&wi[4 * (4 * (size + 2) + 1)])
-		near_wall := op == "mollify27" ? wi : p
+		mid, near_wall := mollify27_at(wi, size), op == "mollify27" ? wi : walls
 		for _ in 0..<n { sink += int(nvol.nvol_mollify27_row_f32(wo, mid, mid[1 << 17:], near_wall, z + 2, 3 * (z + 2), z)) }
 	case "transpose":        for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, z, 8)) }
 	case "transpose_back":   for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, 8, z)) }
 	case "transpose_square": for _ in 0..<n { sink += int(nvol.nvol_transpose_f32(wo, wi, z, z)) }
 	case "biquad8_3", "biquad8_4", "biquad8_5":
-		x, coeffs := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)          // aligned, as bench.c's
-		for _ in 0..<n { sink += int(nvol.nvol_biquad8_f32(x, coeffs[1024:], x[1 << 16 + 2560:], uint(op[8] - '0'), z)) }
-	case "rfft_split", "rfft_merge":
-		x, post := ([^]u8)((uintptr(wo) + 63) &~ 63), ([^]u8)((uintptr(wi) + 63) &~ 63)            // aligned, as bench.c's
-		if op == "rfft_split" { for _ in 0..<n { sink += int(nvol.nvol_rfft_split_batch(x, x, post, z, 16)) } }
-		else { for _ in 0..<n { sink += int(nvol.nvol_rfft_merge_batch(x, x, post, z, 16)) } }
+		for _ in 0..<n { sink += int(nvol.nvol_biquad8_f32(wo, coeffs, state, uint(op[8] - '0'), z)) }
+	case "rfft_split":      for _ in 0..<n { sink += int(nvol.nvol_rfft_split_batch(wo, wo, wi, z, 16)) }
+	case "rfft_merge":      for _ in 0..<n { sink += int(nvol.nvol_rfft_merge_batch(wo, wo, wi, z, 16)) }
 	case "shallow_slopes", "shallow_deep", "shallow_dry":
-		// aligned, and no two at one offset in a page, as bench.c's
-		out, a := ([^]u8)((uintptr(wo) + 63) &~ 63)[3072:], ([^]u8)((uintptr(wi) + 63) &~ 63)
-		b, c, eps := a[1 << 16 + 1024:], a[2 << 16 + 2048:], u32(op == "shallow_dry" ? 0x4000_0000 : 0x3F00_0000)
-		if op == "shallow_slopes" { for _ in 0..<n { sink += int(nvol.nvol_minmod_slopes_f32(out, a, b, c, 0x3F80_0000, 0x3FA6_6666, z)) } }
-		else { for _ in 0..<n { sink += int(nvol.nvol_shallow_velocity_f32(out, a, b, eps, z)) } }
-	case "convert_to", "convert_from", "convert_max", "convert_to_16", "convert_from_16", "convert_max_16":
-		// aligned, and no two at one offset in a page, as bench.c's
-		out, src := ([^]u8)((uintptr(wo) + 63) &~ 63)[3072:], ([^]u8)((uintptr(wi) + 63) &~ 63)
-		scales := src[1 << 16 + 2048:]
-		switch op {
-		case "convert_to":      for _ in 0..<n { sink += int(nvol.nvol_f32_to_q15(out, src, 0x3F80_0000, z)) }
-		case "convert_from":    for _ in 0..<n { sink += int(nvol.nvol_q15_to_f32(out, src, 0x3F80_0000, z)) }
-		case "convert_max":     for _ in 0..<n { sink += int(nvol.nvol_max_abs_f32(out, src, z)) }
-		case "convert_to_16":   for _ in 0..<n { sink += int(nvol.nvol_f32_to_q15_batch(out, src, scales, z, 16)) }
-		case "convert_from_16": for _ in 0..<n { sink += int(nvol.nvol_q15_to_f32_batch(out, src, scales, z, 16)) }
-		case "convert_max_16":  for _ in 0..<n { sink += int(nvol.nvol_max_abs_f32_batch(out, src, z, 16)) }
-		}
-	case "fwht16":
-		out, src := ([^]u8)((uintptr(wo) + 63) &~ 63)[3072:], ([^]u8)((uintptr(wi) + 63) &~ 63)          // aligned, as bench.c's
-		for _ in 0..<n { sink += int(nvol.nvol_fwht16_f32(out, src, z)) }
+		eps := u32(op == "shallow_dry" ? 0x4000_0000 : 0x3F00_0000)
+		if op == "shallow_slopes" { for _ in 0..<n { sink += int(nvol.nvol_minmod_slopes_f32(wo, wi, mine, east, 0x3F80_0000, 0x3FA6_6666, z)) } }
+		else { for _ in 0..<n { sink += int(nvol.nvol_shallow_velocity_f32(wo, wi, mine, eps, z)) } }
+	case "convert_to":      for _ in 0..<n { sink += int(nvol.nvol_f32_to_q15(wo, wi, 0x3F80_0000, z)) }
+	case "convert_from":    for _ in 0..<n { sink += int(nvol.nvol_q15_to_f32(wo, wi, 0x3F80_0000, z)) }
+	case "convert_max":     for _ in 0..<n { sink += int(nvol.nvol_max_abs_f32(wo, wi, z)) }
+	case "convert_to_16":   for _ in 0..<n { sink += int(nvol.nvol_f32_to_q15_batch(wo, wi, scales, z, 16)) }
+	case "convert_from_16": for _ in 0..<n { sink += int(nvol.nvol_q15_to_f32_batch(wo, wi, scales, z, 16)) }
+	case "convert_max_16":  for _ in 0..<n { sink += int(nvol.nvol_max_abs_f32_batch(wo, wi, z, 16)) }
+	case "fwht16":          for _ in 0..<n { sink += int(nvol.nvol_fwht16_f32(wo, wi, z)) }
 	case "json":
 		for _ in 0..<n {
 			jstate = {}
