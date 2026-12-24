@@ -1,4 +1,4 @@
-// O5, O6, O7 and O8 of phase O (docs/PENDING.md): what each could gain, with prototypes; and of O7, the kernel.
+// O5, O6, O7 and O8 of phase O (docs/PENDING.md): what each could gain, with prototypes; and of O5 and O7, the kernels.
 // Each is checked against its scalar before it is timed. Needs AVX2. Run:
 //   odin run harness/odin/obench -collection:nvol=generated -o:speed
 // Times are the best of 9 rounds. The scalar code is mirai's (std/math/fft.odin, std/simd/simd.odin).
@@ -113,6 +113,8 @@ transpose8 :: proc "contextless" (out, src: [^]f32, w, h: int) #no_bounds_check 
 }
 simd_in :: proc(c: ^Fft) { transpose8(raw_data(c.batch), raw_data(c.seqs), 2 * c.m, c.count) }
 simd_out :: proc(c: ^Fft) { transpose8(raw_data(c.seqs), raw_data(c.batch), c.count, 2 * c.m) }
+kernel_in :: proc(c: ^Fft) { nvol.nvol_transpose_f32(([^]u8)(raw_data(c.batch)), ([^]u8)(raw_data(c.seqs)), uint(2 * c.m), uint(c.count)) }
+kernel_out :: proc(c: ^Fft) { nvol.nvol_transpose_f32(([^]u8)(raw_data(c.seqs)), ([^]u8)(raw_data(c.batch)), uint(c.count), uint(2 * c.m)) }
 transform :: proc(c: ^Fft) { nvol.nvol_fft_complex_batch(([^]u8)(raw_data(c.batch)), uint(c.m), uint(c.count), ([^]u8)(raw_data(c.reverse)), ([^]u8)(raw_data(c.twiddle)), 0) }
 
 fft_make :: proc(m, count: int) -> (c: Fft) {
@@ -129,19 +131,22 @@ fft_make :: proc(m, count: int) -> (c: Fft) {
 
 o5 :: proc() {
 	fmt.println("O5: ns per transform, forward, AVX2; the data put back each time")
-	fmt.println("    m  count   scalar  transform  +naive gather  +8x8 transposition   naive/scalar  8x8/scalar")
+	fmt.println("    m  count   scalar  transform  +naive gather  +8x8 transposition  +nvol_transpose_f32   gains over the scalar: naive, 8x8, kernel")
 	for mc in ([][2]int{{64, 128}, {128, 128}, {256, 128}, {512, 64}, {1024, 32}}) {
 		c := fft_make(mc[0], mc[1])
 		naive_in(&c); want := make([]f32, len(c.batch)); copy(want, c.batch); simd_in(&c)
 		for v, i in c.batch { assert(v == want[i]) }
 		simd_out(&c); for v, i in c.seqs { assert(v == c.copy[i]) }
+		kernel_in(&c); for v, i in c.batch { assert(v == want[i]) }
+		kernel_out(&c); for v, i in c.seqs { assert(v == c.copy[i]) }
 		iters := max(1, 3_000_000 / (mc[0] * mc[1]) )
 		s := best(&c, iters, proc(d: rawptr) { c := (^Fft)(d); copy(c.seqs, c.copy); for t in 0..<c.count { ref_fft_complex(c.m, c.reverse, c.twiddle, c.seqs[2 * c.m * t:][:2 * c.m], -1) } })
 		b := best(&c, iters, proc(d: rawptr) { c := (^Fft)(d); copy(c.batch, c.copy); transform(c) })
 		n := best(&c, iters, proc(d: rawptr) { c := (^Fft)(d); copy(c.seqs, c.copy); naive_in(c); transform(c); naive_out(c) })
 		x := best(&c, iters, proc(d: rawptr) { c := (^Fft)(d); copy(c.seqs, c.copy); simd_in(c); transform(c); simd_out(c) })
+		o := best(&c, iters, proc(d: rawptr) { c := (^Fft)(d); copy(c.seqs, c.copy); kernel_in(c); transform(c); kernel_out(c) })
 		k := f64(c.count)
-		fmt.printfln("%5d  %5d  %7.0f  %9.0f  %13.0f  %18.0f  %13.2f  %10.2f", c.m, c.count, s / k, b / k, n / k, x / k, s / n, s / x)
+		fmt.printfln("%5d  %5d  %7.0f  %9.0f  %13.0f  %18.0f  %19.0f   %21.2f, %.2f, %.2f", c.m, c.count, s / k, b / k, n / k, x / k, o / k, s / n, s / x, s / o)
 	}
 }
 
@@ -166,7 +171,8 @@ o6 :: proc() {
 	s := best(&r, 2000, proc(d: rawptr) { r := (^Real)(d); c := &r.c; copy(c.seqs, c.copy); for t in 0..<8 { z := c.seqs[2 * c.m * t:][:2 * c.m]; ref_fft_complex(c.m, c.reverse, c.twiddle, z, -1); real_post(r, raw_data(z)) } }) / 8
 	f := best(&r, 2000, proc(d: rawptr) { r := (^Real)(d); c := &r.c; copy(c.seqs, c.copy); for t in 0..<8 { z := c.seqs[2 * c.m * t:][:2 * c.m]; ref_fft_complex(c.m, c.reverse, c.twiddle, z, -1) } }) / 8
 	b := best(&r, 2000, proc(d: rawptr) { r := (^Real)(d); c := &r.c; copy(c.seqs, c.copy); simd_in(c); transform(c); simd_out(c); for t in 0..<8 { real_post(r, raw_data(c.seqs[2 * c.m * t:])) } }) / 8
-	fmt.printfln("O6: real FFT of 512: scalar %.0f ns (its complex half %.0f, the split %.0f); eight at once through O2 and O5, the split scalar: %.0f ns (%.2fx)", s, f, s - f, b, s / b)
+	e := best(&r, 2000, proc(d: rawptr) { r := (^Real)(d); c := &r.c; copy(c.seqs, c.copy); kernel_in(c); transform(c); kernel_out(c); for t in 0..<8 { real_post(r, raw_data(c.seqs[2 * c.m * t:])) } }) / 8
+	fmt.printfln("O6: real FFT of 512: scalar %.0f ns (its complex half %.0f, the split %.0f); eight at once through O2 and O5, the split scalar: %.0f ns (%.2fx); with nvol_transpose_f32: %.0f ns (%.2fx)", s, f, s - f, b, s / b, e, s / e)
 }
 
 // ---- O7: cos and sin of 2 pi t, t in [0, 1)
