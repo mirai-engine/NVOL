@@ -1,14 +1,17 @@
 // O12 of phase O (docs/PENDING.md): red-black Gauss-Seidel of a 7-point operator over the fluid cells of a level, as
 // mirai's volume of fluid solves its pressure (plugins/physics/runtime/sim/fluid_vof_multigrid.odin: vof_relax and
-// vof_residual_at, copied here as "scalar"). Prototypes to choose the kernel's data layout; none is a kernel of NVOL.
+// vof_residual_at, copied here as "scalar"). The prototypes that chose the kernel's data layout, and the kernel they led
+// to (nvol/kernels/gs7.py), a call a row. The list with gathers and the dense rows lost on an i5-7400; they stay, since a
+// CPU with a faster gather may order them otherwise.
 // Each form is checked against the scalar's bits before it is timed. Run:
-//   odin run harness/odin/gsbench -o:speed
+//   odin run harness/odin/gsbench -collection:nvol=generated -o:speed
 // Times are the best of 9 rounds, the forms interleaved.
 package gsbench
 
 import "base:intrinsics"
 import "core:fmt"
 import "core:time"
+import nvol "nvol:odin"
 
 F8 :: #simd[8]f32
 F4 :: #simd[4]f32
@@ -33,7 +36,7 @@ Level :: struct {
 	span: [][2]i32,           // of each row (k m + j), its first and last fluid cells
 	// List with a structure of arrays, for the gathers
 	total, out: []f32, lw: [6][]f32,
-	pad: int,
+	pad, stride_w: int,
 }
 
 rng: u64 = 0x2545F4914F6CDD1D
@@ -63,10 +66,12 @@ level_make :: proc(n, m: int, coarse: bool) -> ^Level {
 	l.dq, l.dr, l.dt = make([]f32, dense), make([]f32, dense), make([]f32, dense)
 	for &a in l.dw { a = make([]f32, dense) }
 	split := l.h * m * n + 2 * l.pad
+	l.stride_w = split
 	for c in 0..<2 {
 		l.sq[c], l.sr[c], l.st[c] = make([]f32, split), make([]f32, split), make([]f32, split)
 		l.se[c], l.so[c] = make([]f32, split), make([]f32, split)
-		for &a in l.sw[c] { a = make([]f32, split) }
+		whole := make([]f32, 6 * split)
+		for &a, side in l.sw[c] { a = whole[side * split:][:split] }
 	}
 	l.span = make([][2]i32, m * n)
 	for &s in l.span { s = {i32(n), 0} }
@@ -245,6 +250,30 @@ split_rows :: #force_inline proc "contextless" (l: ^Level, $V: typeid, $N: int, 
 @(enable_target_feature = "avx2") split8_multiplied :: proc "contextless" (l: ^Level) { split_rows(l, F8, 8, false) }
 split4 :: proc "contextless" (l: ^Level) { split_rows(l, F4, 4, true) }
 
+// The kernel of NVOL, a call for each row of a colour. Its w is one block: the six arrays split_rows takes apart.
+Row :: struct { at, n: int, s: uint }
+row_of :: #force_inline proc "contextless" (l: ^Level, colour, j, k: int) -> (r: Row, some: bool) #no_bounds_check {
+	span := l.span[k * l.m + j]
+	if span[1] <= span[0] { return }
+	first := (int(span[0]) / 2) &~ 7
+	return {l.pad + (k * l.m + j) * l.h + first, ((int(span[1]) + 1) / 2 - first + 7) &~ 7, uint(colour + j + k) & 1}, true
+}
+bytes :: #force_inline proc "contextless" (a: []f32, at: int) -> [^]u8 #no_bounds_check { return ([^]u8)(raw_data(a)[at:]) }
+kernel :: proc "contextless" (l: ^Level) #no_bounds_check {
+	for colour in 0..<2 { for k in 0..<l.n { for j in 0..<l.m {
+		r := row_of(l, colour, j, k) or_continue
+		nvol.nvol_gs7_relax_row_f32(bytes(l.sq[colour], r.at), bytes(l.sq[1 - colour], r.at), bytes(l.sr[colour], r.at), bytes(l.st[colour], r.at),
+			bytes(l.sw[colour][0], r.at), uint(l.stride_w), uint(l.h), uint(l.h * l.m), r.s, uint(r.n))
+	} } }
+}
+residual_kernel :: proc "contextless" (l: ^Level) #no_bounds_check {
+	for colour in 0..<2 { for k in 0..<l.n { for j in 0..<l.m {
+		r := row_of(l, colour, j, k) or_continue
+		nvol.nvol_gs7_residual_row_f32(bytes(l.so[colour], r.at), bytes(l.sq[colour], r.at), bytes(l.sq[1 - colour], r.at), bytes(l.sr[colour], r.at),
+			bytes(l.se[colour], r.at), bytes(l.sw[colour][0], r.at), uint(l.stride_w), uint(l.h), uint(l.h * l.m), r.s, uint(r.n))
+	} } }
+}
+
 // ---- the residual r - A q of every fluid cell
 
 residual_scalar :: proc "contextless" (l: ^Level) #no_bounds_check {
@@ -297,6 +326,7 @@ FORMS := []Form{
 	{"scalar (mirai)", scalar, .List}, {"scalar, total kept", scalar_total, .List}, {"list, lane by lane x8", list_lanes, .List}, {"list, vgatherdps x8", list_vgather, .List},
 	{"dense rows x4", dense4, .Dense}, {"dense rows x8", dense8, .Dense},
 	{"split colours x4", split4, .Split}, {"split colours x8", split8, .Split}, {"split x8, 0 times q", split8_multiplied, .Split},
+	{"nvol, a call a row", kernel, .Split},
 }
 
 read :: proc(l: ^Level, form: Form, c: int) -> f32 {
@@ -313,7 +343,7 @@ main :: proc() {
 		start_q(l)
 		for _ in 0..<3 { scalar(l) }
 		for c, i in l.list[:l.fluid] { want[i] = transmute(u32)l.q[l.pad + int(c)] }
-		times: [9]f64 = max(f64)
+		times: [10]f64 = max(f64)
 		for f in FORMS {
 			start_q(l)
 			for _ in 0..<3 { f.run(l) }
@@ -333,12 +363,15 @@ main :: proc() {
 		start_q(l)
 		residual_scalar(l); residual_split8(l); bad := 0
 		for c in l.list[:l.fluid] { _, o, h := place(l, int(c)); if transmute(u32)l.out[c] != transmute(u32)l.so[o][h] { bad += 1 } }
-		rs := [3]f64{max(f64), max(f64), max(f64)}
-		for _ in 0..<9 { for run, x in ([3]proc "contextless" (l: ^Level){residual_scalar, residual_split4, residual_split8}) {
+		for a in l.so { for &x in a { x = 0 } }
+		residual_kernel(l)
+		for c in l.list[:l.fluid] { _, o, h := place(l, int(c)); if transmute(u32)l.out[c] != transmute(u32)l.so[o][h] { bad += 1 } }
+		rs := [4]f64{0..<4 = max(f64)}
+		for _ in 0..<9 { for run, x in ([4]proc "contextless" (l: ^Level){residual_scalar, residual_split4, residual_split8, residual_kernel}) {
 			t := time.tick_now()
 			for _ in 0..<calls { run(l) }
 			rs[x] = min(rs[x], time.duration_seconds(time.tick_since(t)) / f64(calls))
 		} }
-		fmt.printfln("  residual: scalar %.2f ns a cell, split x4 %.2f (%.2fx), x8 %.2f (%.2fx), %d cells differ", rs[0] * 1e9 / f64(l.fluid), rs[1] * 1e9 / f64(l.fluid), rs[0] / rs[1], rs[2] * 1e9 / f64(l.fluid), rs[0] / rs[2], bad)
+		fmt.printfln("  residual: scalar %.2f ns a cell, split x4 %.2f (%.2fx), x8 %.2f (%.2fx), nvol %.2f (%.2fx), %d cells differ", rs[0] * 1e9 / f64(l.fluid), rs[1] * 1e9 / f64(l.fluid), rs[0] / rs[1], rs[2] * 1e9 / f64(l.fluid), rs[0] / rs[2], rs[3] * 1e9 / f64(l.fluid), rs[0] / rs[3], bad)
 	}
 }

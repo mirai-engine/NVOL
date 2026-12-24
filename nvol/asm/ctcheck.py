@@ -52,8 +52,9 @@ X86_KEEP = {"align", "endprolog", "label", "lea", "mov", "movd", "movdqa", "movd
             # and the carry-less multiply (GHASH): fixed latency since Westmere
             "pclmulqdq", "vpclmulqdq",
             # f32 lanes (nvol/floats.py): no flags. Not constant-time in general (a subnormal
-            # operand may take a microcode assist); no secret-dependent kernel uses them
-            "addps", "subps", "mulps", "vaddps", "vsubps", "vmulps",
+            # operand may take a microcode assist, and a division takes as long as its operands
+            # ask); no secret-dependent kernel uses them
+            "addps", "subps", "mulps", "vaddps", "vsubps", "vmulps", "divps", "vdivps", "cmpps", "vcmpps",
             # i16 lanes (nvol/ints16.py)
             "paddsw", "psubsw", "pmaddwd", "punpcklwd", "punpckhwd", "pmulhrsw", "pmulhw", "pmullw",
             "paddw", "psraw", "pshuflw", "vpaddsw", "vpsubsw", "vpmaddwd", "vpunpcklwd",
@@ -75,7 +76,7 @@ A64_KEEP = {"add", "adrl", "align", "and", "bic", "cfi", "clz", "dup", "eor", "f
             "vushr4s", "vshl2d", "vushr2d", "vsri4s", "vsri2d", "vrev32h", "vrev64s", "vxtn",
             "vumull", "dup4s", "vinsd1", "veor",
             # f32 lanes (nvol/floats.py)
-            "vfadd4s", "vfsub4s", "vfmul4s",
+            "vfadd4s", "vfsub4s", "vfmul4s", "vfdiv4s", "vfcmeq4s", "vfcmgt4s",
             # i16 lanes (nvol/ints16.py)
             "vsqadd8h", "vsqsub8h", "vsqrdmulh8h", "vzip1h", "vzip2h", "vsshr8h", "vsmull4s",
             "vsmull2_4s", "vaddp4s", "dup8h",

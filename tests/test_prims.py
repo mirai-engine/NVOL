@@ -203,7 +203,7 @@ def _lane_functions(isa):
     return fs
 
 
-FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32")
+FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32", "vdivf32", "vcmpeqf32", "vcmpgtf32")
 
 
 # i16 lanes (nvol/ints16.py): vector to vector, and the splat of a u32's low half
@@ -808,12 +808,25 @@ def _f32_words(rng, n):
 
 def finite_f32(rng, n) -> bytes:
     """n f32 of _f32_words with no NaN or infinity, as bytes: finite operands never make a NaN
-    (+, - and * of finite values overflow to infinity at most), so a backend's bytes equal the
-    reference's (tests/test_asm.py)."""
+    (+, - and * of finite values overflow to infinity at most; 0 / 0 does, and float_operands keeps
+    it out), so a backend's bytes equal the reference's (tests/test_asm.py)."""
     out = [w for w in _f32_words(rng, 2 * n) if (w & 0x7F80_0000) != 0x7F80_0000][:n]
     while len(out) < n:
         out.append(rng.choice([0, 0x8000_0000, 0x3F80_0000, 0x0000_0001]))
     return b"".join(w.to_bytes(4, "little") for w in out)
+
+
+def float_operands(rng, prim, V) -> bytes:
+    """The source of t_<isa>_<prim>: finite operands, some lanes equal in both (a comparison's
+    other answer), and no 0 / 0."""
+    src = _words(finite_f32(rng, (3 if prim == "muladd" else 2) * V // 4))
+    n = V // 4
+    for k in range(n):
+        if prim != "muladd" and rng.random() < 0.2:
+            src[n + k] = src[k] ^ (rng.getrandbits(1) << 31 if src[k] & 0x7FFF_FFFF == 0 else 0)
+        if prim == "vdivf32" and not (src[k] | src[n + k]) & 0x7FFF_FFFF:
+            src[k] |= 0x3F80_0000
+    return b"".join(w.to_bytes(4, "little") for w in src)
 
 
 def _canon(words):
@@ -826,9 +839,10 @@ def _words(bs):
 
 
 def test_float_reference():
-    """vaddf32/vsubf32/vmulf32's reference: IEEE binary32 rounding, signed zeros, subnormals,
-    overflow and NaN, on values whose results are known."""
-    from nvol.floats import f32_op, from_f32, is_nan, to_f32
+    """The reference of vaddf32, vsubf32, vmulf32, vdivf32 and the comparisons: IEEE binary32
+    rounding, signed zeros, subnormals, overflow, division by zero and NaN, on values whose
+    results are known."""
+    from nvol.floats import f32_cmp, f32_op, from_f32, is_nan, to_f32
     one, half_ulp = 0x3F80_0000, 0x3380_0000              # 1.0, 2^-24
     assert f32_op("add", one, half_ulp) == one             # 1 + 2^-24: a tie, to even (1.0)
     assert f32_op("add", 0x3F80_0001, half_ulp) == 0x3F80_0002   # a tie, to even (up)
@@ -847,6 +861,19 @@ def test_float_reference():
     assert is_nan(f32_op("sub", 0x7F80_0000, 0x7F80_0000))          # inf - inf
     assert is_nan(f32_op("mul", 0x7F80_0000, 0))                   # inf * 0
     assert is_nan(f32_op("add", 0x7FC0_0000, one))
+    assert f32_op("div", one, 0x4040_0000) == 0x3EAA_AAAB            # 1 / 3 rounds up
+    assert f32_op("div", 0x4000_0000, 0x4040_0000) == 0x3F2A_AAAB    # 2 / 3 too
+    assert f32_op("div", 0x0080_0000, 0x4000_0000) == 0x0040_0000    # FLT_MIN / 2: subnormal
+    assert f32_op("div", one, 0) == 0x7F80_0000 and f32_op("div", one, 0x8000_0000) == 0xFF80_0000
+    assert f32_op("div", 0xBF80_0000, 0) == 0xFF80_0000 and f32_op("div", 0x8000_0000, one) == 0x8000_0000
+    assert f32_op("div", 0x7F7F_FFFF, 0x3F00_0000) == 0x7F80_0000    # overflow: inf
+    assert is_nan(f32_op("div", 0, 0)) and is_nan(f32_op("div", 0x7FC0_0000, 0))
+    assert is_nan(f32_op("div", 0x7F80_0000, 0xFF80_0000))           # inf / inf
+    ones = 0xFFFF_FFFF
+    assert f32_cmp("eq", 0, 0x8000_0000) == ones and f32_cmp("gt", 0, 0x8000_0000) == 0   # -0 == +0
+    assert f32_cmp("eq", 0x7FC0_0000, 0x7FC0_0000) == 0 and f32_cmp("gt", 0x7FC0_0000, one) == 0
+    assert f32_cmp("gt", 1, 0) == ones and f32_cmp("gt", 0, 1) == 0  # the smallest subnormal
+    assert f32_cmp("gt", 0x7F80_0000, 0x7F7F_FFFF) == ones and f32_cmp("gt", one, one) == 0
     # a product of two f32 is exact in f64: its one rounding to f32 is the only one
     a = 0x3F80_0800                                        # (1 + 2^-12)^2 = 1 + 2^-11 + 2^-24:
     assert f32_op("mul", a, a) == from_f32(to_f32(a) * to_f32(a)) == 0x3F80_1000   # a tie, to even

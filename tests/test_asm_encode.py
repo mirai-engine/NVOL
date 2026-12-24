@@ -87,7 +87,9 @@ def _cases() -> list:
                 Ins("palignr", [_v(a, 128), _v(b, 128), Imm(15)]),
                 Ins("pshufb", [_v(a, 128), _v(b, 128)]), Ins("vptest", [_v(a), _v(b)]),
                 Ins("pmaddubsw", [_v(a, 128), _v(b, 128)]), Ins("pmaddwd", [_v(a, 128), _v(b, 128)]),
-                Ins("packusdw", [_v(a, 128), _v(b, 128)])]
+                Ins("packusdw", [_v(a, 128), _v(b, 128)]),
+                Ins("divps", [_v(a, 128), _v(b, 128)]), Ins("vdivps", [_v(a), _v(5), _v(b)]),
+                Ins("cmpps", [_v(a, 128), _v(b, 128), Imm(1)]), Ins("vcmpps", [_v(a), _v(5), _v(b), Imm(0)])]
     for g, x in itertools.product(("rax", "r9"), (1, 9)):
         out += [Ins("vmovd", [_v(x, 128), _g(g, 32)]), Ins("movd", [_v(x, 128), _g(g, 32)]),
                 Ins("vmovq", [_g(g), _v(x, 128)]), Ins("movq", [_g(g), _v(x, 128)]),

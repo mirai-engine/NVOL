@@ -38,8 +38,10 @@ _SSE = {"pcmpeqb": 2, "por": 2, "pand": 2, "psubb": 2, "psubusb": 2, "paddb": 2,
         "pmulhw": 2, "pmullw": 2, "paddw": 2,
         # simdjson's eight digits
         "pmaddubsw": 3, "packusdw": 3}
-# legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C)
-_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2}
+# legacy SSE with no mandatory prefix (the packed-single operations: 0F 58/59/5C/5E, and
+# cmpps, 0F C2 ib)
+_SSE_NP = {"addps": 2, "subps": 2, "mulps": 2, "divps": 2}
+_SSE_NP_IMM = {"cmpps": 2}
 _SSE_IMM = {"pshufd": 2, "psrlw": 2, "palignr": 3, "pcmpistri": 3, "pclmulqdq": 3, "aeskeygenassist": 3,
             "pslld": 2, "psrld": 2, "psllq": 2, "psrlq": 2, "pslldq": 2, "psrldq": 2, "psraw": 2,
             "pshuflw": 2}
@@ -57,7 +59,8 @@ _VEX = {"vpcmpeqb": (1, 0, 0), "vpor": (1, 0, 0), "vpand": (1, 0, 0), "vpsubb": 
         "vpsrlq": (1, 0, 1), "vpslldq": (1, 0, 1), "vpsrldq": (1, 0, 1), "vpbroadcastd": (2, 0, 0),
         "vaesenc": (2, 0, 0), "vaesenclast": (2, 0, 0), "vaeskeygenassist": (3, 0, 1),
         "vaesdec": (2, 0, 0), "vaesdeclast": (2, 0, 0), "vaesimc": (2, 0, 0),
-        "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0),
+        "vaddps": (1, 0, 0), "vsubps": (1, 0, 0), "vmulps": (1, 0, 0), "vdivps": (1, 0, 0),
+        "vcmpps": (1, 0, 1),
         "vpaddsw": (1, 0, 0), "vpsubsw": (1, 0, 0), "vpmaddwd": (1, 0, 0), "vpunpcklwd": (1, 0, 0),
         "vpunpckhwd": (1, 0, 0), "vpmulhrsw": (2, 0, 0), "vpsraw": (1, 0, 1), "vpbroadcastw": (2, 0, 0),
         "vpmaddubsw": (2, 0, 0), "vpackusdw": (2, 0, 0), "blsr": (2, 1, 0), "andn": (2, 1, 0)}
@@ -207,6 +210,8 @@ def length(ins) -> int:
         return _legacy(_SSE[op], a, prefix=1)
     if op in _SSE_NP:
         return _legacy(_SSE_NP[op], a)
+    if op in _SSE_NP_IMM:
+        return _legacy(_SSE_NP_IMM[op], [x for x in a if not isinstance(x, Imm)], imm=1)
     if op in _SSE_IMM:
         return _legacy(_SSE_IMM[op], [x for x in a if not isinstance(x, Imm)], prefix=1, imm=1)
     if op in ("vmovdqa", "vmovdqu"):

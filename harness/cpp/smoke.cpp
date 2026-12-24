@@ -513,6 +513,7 @@ constexpr std::uint64_t SIGN_FFT = 0x55f905e927dd84d9u;
 constexpr std::uint64_t SIGN_CONV = 0xdb55e2460d0ff2cfu;
 constexpr std::uint64_t SIGN_FFT16 = 0x921370068d33cf1fu;
 constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
+constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
     std::uint64_t s = 0x9E3779B97F4A7C15u;
@@ -576,6 +577,30 @@ static void conv() {
     Draw d;
     auto f = [&](std::size_t n) { return d.f32(n); };
     assert(conv_sign(f, f, nvol::raw::nvol_conv13_f32) == SIGN_CONV);
+}
+
+// a row of 16 cells of the 7-point operator (tests/test_signatures.py _gs7)
+static void gs7() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    const std::size_t at = 33, size = 2 * at + 16;
+    for (int op = 0; op < 3; op++)
+        for (std::size_t s : {0u, 1u}) {
+            auto q = d.f32(size);
+            const auto o = d.f32(size), r = d.f32(size), e = d.f32(size);
+            auto w = d.f32(6 * size);
+            for (auto &x : w) if (!(x >> 20 & 3)) x = 0;
+            std::vector<std::uint32_t> out(size);
+            const std::uint8_t *po = bytes(o) + 4 * at, *pr = bytes(r) + 4 * at, *pe = bytes(e) + 4 * at,
+                               *pw = bytes(std::as_const(w)) + 4 * at, *pq = bytes(std::as_const(q)) + 4 * at;
+            std::uint8_t *px = bytes(out) + 4 * at;
+            const std::size_t rc = op == 0 ? nvol::raw::nvol_gs7_relax_row_f32(bytes(q) + 4 * at, po, pr, pe, pw, size, 16, 32, s, 16)
+                : op == 1 ? nvol::raw::nvol_gs7_residual_row_f32(px, pq, po, pr, pe, pw, size, 16, 32, s, 16)
+                : nvol::raw::nvol_gs7_apply_row_f32(px, pq, po, pe, pw, size, 16, 32, s, 16);
+            assert(rc == 0); (void)rc;
+            h = fnv(h, op == 0 ? q : out);
+        }
+    assert(h == SIGN_GS7);
 }
 
 static void fixed() {
@@ -687,6 +712,7 @@ static void all() {
     if (want("byteset")) byteset();
     if (want("fft")) fft();
     if (want("conv")) conv();
+    if (want("gs7")) gs7();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

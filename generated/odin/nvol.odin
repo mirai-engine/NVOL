@@ -59319,6 +59319,282 @@ when ODIN_ARCH == .amd64 {
 	}
 	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_conv13_q15_ptr, .Relaxed)(out, src, taps, w, h) }
 
+	// nvol_gs7_relax_row_f32: the sse2 lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_relax_row_f32_sse2 :: #force_no_inline proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			acc: V16 = intrinsics.unaligned_load((^V16)(r[x:]))
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			tc: V16 = intrinsics.unaligned_load((^V16)(t[x:]))
+			keep: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)tc, transmute(F32x4)zero)
+			intrinsics.unaligned_store((^V16)(q[x:]), intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_div(transmute(F32x4)acc, transmute(F32x4)tc), keep), intrinsics.simd_bit_and_not(intrinsics.unaligned_load((^V16)(q[x:])), keep)))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_gs7_relax_row_f32: the avx2 lanes (8 cells per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_gs7_relax_row_f32_avx2 :: #force_no_inline proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V32 = V32(0)
+		sign: V32 = transmute(V32)U32x8(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			acc: V32 = intrinsics.unaligned_load((^V32)(r[x:]))
+			wc: V32 = intrinsics.unaligned_load((^V32)(w[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:][uint(4):]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc, transmute(F32x8)zero)))
+			wc1: V32 = intrinsics.unaligned_load((^V32)(w1[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc1, transmute(F32x8)zero)))
+			wc2: V32 = intrinsics.unaligned_load((^V32)(w2[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(up[x:]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc2, transmute(F32x8)zero)))
+			wc3: V32 = intrinsics.unaligned_load((^V32)(w3[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(down[x:]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc3, transmute(F32x8)zero)))
+			wc4: V32 = intrinsics.unaligned_load((^V32)(w4[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(front[x:]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc4, transmute(F32x8)zero)))
+			wc5: V32 = intrinsics.unaligned_load((^V32)(w5[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x8)intrinsics.unaligned_load((^V32)(back[x:]))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc5, transmute(F32x8)zero)))
+			tc: V32 = intrinsics.unaligned_load((^V32)(t[x:]))
+			keep: V32 = transmute(V32)intrinsics.simd_lanes_gt(transmute(F32x8)tc, transmute(F32x8)zero)
+			intrinsics.unaligned_store((^V32)(q[x:]), intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V32)intrinsics.simd_div(transmute(F32x8)acc, transmute(F32x8)tc), keep), intrinsics.simd_bit_and_not(intrinsics.unaligned_load((^V32)(q[x:])), keep)))
+			x = (x + uint(32))
+		}
+		return uint(0)
+	}
+
+	// Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	@(private) nvol_gs7_relax_row_f32_ptr: proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_relax_row_f32_resolve
+	@(private) nvol_gs7_relax_row_f32_resolve :: proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint {
+		f: proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_relax_row_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_gs7_relax_row_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_gs7_relax_row_f32_ptr, f, .Relaxed)
+		return f(q, o, r, t, w, stride_w, h, hm, s, n)
+	}
+	nvol_gs7_relax_row_f32 :: proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_gs7_relax_row_f32_ptr, .Relaxed)(q, o, r, t, w, stride_w, h, hm, s, n) }
+
+	// nvol_gs7_residual_row_f32: the sse2 lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_residual_row_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			acc: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)intrinsics.unaligned_load((^V16)(r[x:])), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(e[x:])), transmute(F32x4)qc))
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc2, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc3, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc4, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc5, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			intrinsics.unaligned_store((^V16)(out[x:]), acc)
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_gs7_residual_row_f32: the avx2 lanes (8 cells per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_gs7_residual_row_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V32 = V32(0)
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V32 = intrinsics.unaligned_load((^V32)(q[x:]))
+			acc: V32 = transmute(V32)intrinsics.simd_sub(transmute(F32x8)intrinsics.unaligned_load((^V32)(r[x:])), transmute(F32x8)transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.unaligned_load((^V32)(e[x:])), transmute(F32x8)qc))
+			wc: V32 = intrinsics.unaligned_load((^V32)(w[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:][uint(4):])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc, transmute(F32x8)zero)))
+			wc1: V32 = intrinsics.unaligned_load((^V32)(w1[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc1, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc1, transmute(F32x8)zero)))
+			wc2: V32 = intrinsics.unaligned_load((^V32)(w2[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc2, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(up[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc2, transmute(F32x8)zero)))
+			wc3: V32 = intrinsics.unaligned_load((^V32)(w3[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc3, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(down[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc3, transmute(F32x8)zero)))
+			wc4: V32 = intrinsics.unaligned_load((^V32)(w4[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc4, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(front[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc4, transmute(F32x8)zero)))
+			wc5: V32 = intrinsics.unaligned_load((^V32)(w5[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)wc5, transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(back[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc5, transmute(F32x8)zero)))
+			intrinsics.unaligned_store((^V32)(out[x:]), acc)
+			x = (x + uint(32))
+		}
+		return uint(0)
+	}
+
+	// out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	@(private) nvol_gs7_residual_row_f32_ptr: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_residual_row_f32_resolve
+	@(private) nvol_gs7_residual_row_f32_resolve :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_residual_row_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_gs7_residual_row_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_gs7_residual_row_f32_ptr, f, .Relaxed)
+		return f(out, q, o, r, e, w, stride_w, h, hm, s, n)
+	}
+	nvol_gs7_residual_row_f32 :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_gs7_residual_row_f32_ptr, .Relaxed)(out, q, o, r, e, w, stride_w, h, hm, s, n) }
+
+	// nvol_gs7_apply_row_f32: the sse2 lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_apply_row_f32_sse2 :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			acc: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(e[x:])), transmute(F32x4)qc)
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			intrinsics.unaligned_store((^V16)(out[x:]), acc)
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// nvol_gs7_apply_row_f32: the avx2 lanes (8 cells per vector)
+	@(private, enable_target_feature="avx2,ssse3,pclmul,-slow-unaligned-mem-32")
+	nvol_gs7_apply_row_f32_avx2 :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V32 = V32(0)
+		sign: V32 = transmute(V32)U32x8(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V32 = intrinsics.unaligned_load((^V32)(q[x:]))
+			acc: V32 = transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.unaligned_load((^V32)(e[x:])), transmute(F32x8)qc)
+			wc: V32 = intrinsics.unaligned_load((^V32)(w[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:][uint(4):])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc, transmute(F32x8)zero)))
+			wc1: V32 = intrinsics.unaligned_load((^V32)(w1[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(west[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc1, transmute(F32x8)zero)))
+			wc2: V32 = intrinsics.unaligned_load((^V32)(w2[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(up[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc2, transmute(F32x8)zero)))
+			wc3: V32 = intrinsics.unaligned_load((^V32)(w3[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(down[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc3, transmute(F32x8)zero)))
+			wc4: V32 = intrinsics.unaligned_load((^V32)(w4[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(front[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc4, transmute(F32x8)zero)))
+			wc5: V32 = intrinsics.unaligned_load((^V32)(w5[x:]))
+			acc = transmute(V32)intrinsics.simd_sub(transmute(F32x8)acc, transmute(F32x8)intrinsics.simd_bit_and_not(transmute(V32)intrinsics.simd_mul(transmute(F32x8)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x8)transmute(V32)intrinsics.simd_sub(transmute(F32x8)qc, transmute(F32x8)intrinsics.unaligned_load((^V32)(back[x:])))), transmute(V32)intrinsics.simd_lanes_eq(transmute(F32x8)wc5, transmute(F32x8)zero)))
+			intrinsics.unaligned_store((^V32)(out[x:]), acc)
+			x = (x + uint(32))
+		}
+		return uint(0)
+	}
+
+	// out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	@(private) nvol_gs7_apply_row_f32_ptr: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_apply_row_f32_resolve
+	@(private) nvol_gs7_apply_row_f32_resolve :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint {
+		f: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint = nvol_gs7_apply_row_f32_sse2
+		if nvol_cpu_avx2() { f = nvol_gs7_apply_row_f32_avx2 }
+		intrinsics.atomic_store_explicit(&nvol_gs7_apply_row_f32_ptr, f, .Relaxed)
+		return f(out, q, o, e, w, stride_w, h, hm, s, n)
+	}
+	nvol_gs7_apply_row_f32 :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint { return intrinsics.atomic_load_explicit(&nvol_gs7_apply_row_f32_ptr, .Relaxed)(out, q, o, e, w, stride_w, h, hm, s, n) }
+
 	// stage 1, scalar masks
 	@(private)
 	nvol_json_index_scalar :: #force_inline proc "contextless" (state: [^]u8, blocks: [^]u8, nblocks: uint, idx: uint, out: [^]u8) -> uint #no_bounds_check {
@@ -61742,6 +62018,9 @@ when ODIN_ARCH == .amd64 {
 			intrinsics.atomic_store_explicit(&nvol_conv13_f32_ptr, nvol_conv13_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_fft_complex_batch_q15_ptr, nvol_fft_complex_batch_q15_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_conv13_q15_ptr, nvol_conv13_q15_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_gs7_relax_row_f32_ptr, nvol_gs7_relax_row_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_gs7_residual_row_f32_ptr, nvol_gs7_residual_row_f32_resolve, .Relaxed)
+			intrinsics.atomic_store_explicit(&nvol_gs7_apply_row_f32_ptr, nvol_gs7_apply_row_f32_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_json_index_raw_ptr, nvol_json_index_raw_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_utf8_valid_ptr, nvol_utf8_valid_resolve, .Relaxed)
 			intrinsics.atomic_store_explicit(&nvol_parse_eight_digits_ptr, nvol_parse_eight_digits_resolve, .Relaxed)
@@ -102767,6 +103046,144 @@ when ODIN_ARCH == .amd64 {
 	// out[y][x] = sum over dy, dx of taps[dy][dx] * src[y+dy][x+dx] (13x13; i16 in, exact i32 out; the same bits on every ISA). src (w+12) x (h+12) i16, taps 169 i16, out w x h i32, row-major; w a multiple of 16; no sum outside i32. Returns 0.
 	nvol_conv13_q15 :: proc "contextless" (out: [^]u8, src: [^]u8, taps: [^]u8, w: uint, h: uint) -> uint #no_bounds_check {
 		return nvol_conv13_q15_neon(out, src, taps, w, h)
+	}
+
+	// nvol_gs7_relax_row_f32: the neon lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_relax_row_f32_neon :: #force_no_inline proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			acc: V16 = intrinsics.unaligned_load((^V16)(r[x:]))
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:]))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			tc: V16 = intrinsics.unaligned_load((^V16)(t[x:]))
+			keep: V16 = transmute(V16)intrinsics.simd_lanes_gt(transmute(F32x4)tc, transmute(F32x4)zero)
+			intrinsics.unaligned_store((^V16)(q[x:]), intrinsics.simd_bit_or(intrinsics.simd_bit_and(transmute(V16)intrinsics.simd_div(transmute(F32x4)acc, transmute(F32x4)tc), keep), intrinsics.simd_bit_and_not(intrinsics.unaligned_load((^V16)(q[x:])), keep)))
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	nvol_gs7_relax_row_f32 :: proc "contextless" (q: [^]u8, o: [^]u8, r: [^]u8, t: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		return nvol_gs7_relax_row_f32_neon(q, o, r, t, w, stride_w, h, hm, s, n)
+	}
+
+	// nvol_gs7_residual_row_f32: the neon lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_residual_row_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			acc: V16 = transmute(V16)intrinsics.simd_sub(transmute(F32x4)intrinsics.unaligned_load((^V16)(r[x:])), transmute(F32x4)transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(e[x:])), transmute(F32x4)qc))
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc1, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc2, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc3, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc4, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)wc5, transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			intrinsics.unaligned_store((^V16)(out[x:]), acc)
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	nvol_gs7_residual_row_f32 :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, r: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		return nvol_gs7_residual_row_f32_neon(out, q, o, r, e, w, stride_w, h, hm, s, n)
+	}
+
+	// nvol_gs7_apply_row_f32: the neon lanes (4 cells per vector)
+	@(private)
+	nvol_gs7_apply_row_f32_neon :: #force_no_inline proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		end: uint = (n << uint(2))
+		step: uint = (stride_w << uint(2))
+		hb: uint = (h << uint(2))
+		hmb: uint = (hm << uint(2))
+		west: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o[(s << uint(2)):]), -int(uint(4))))
+		up: [^]u8 = o[hb:]
+		down: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hb)))
+		front: [^]u8 = o[hmb:]
+		back: [^]u8 = ([^]u8)(intrinsics.ptr_offset((^u8)(o), -int(hmb)))
+		w1: [^]u8 = w[step:]
+		w2: [^]u8 = w1[step:]
+		w3: [^]u8 = w2[step:]
+		w4: [^]u8 = w3[step:]
+		w5: [^]u8 = w4[step:]
+		zero: V16 = V16(0)
+		sign: V16 = transmute(V16)U32x4(u32(2147483648))
+		x: uint = uint(0)
+		for (x < end) {
+			qc: V16 = intrinsics.unaligned_load((^V16)(q[x:]))
+			acc: V16 = transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.unaligned_load((^V16)(e[x:])), transmute(F32x4)qc)
+			wc: V16 = intrinsics.unaligned_load((^V16)(w[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:][uint(4):])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc, transmute(F32x4)zero)))
+			wc1: V16 = intrinsics.unaligned_load((^V16)(w1[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc1, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(west[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc1, transmute(F32x4)zero)))
+			wc2: V16 = intrinsics.unaligned_load((^V16)(w2[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc2, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(up[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc2, transmute(F32x4)zero)))
+			wc3: V16 = intrinsics.unaligned_load((^V16)(w3[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc3, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(down[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc3, transmute(F32x4)zero)))
+			wc4: V16 = intrinsics.unaligned_load((^V16)(w4[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc4, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(front[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc4, transmute(F32x4)zero)))
+			wc5: V16 = intrinsics.unaligned_load((^V16)(w5[x:]))
+			acc = transmute(V16)intrinsics.simd_sub(transmute(F32x4)acc, transmute(F32x4)intrinsics.simd_bit_and_not(transmute(V16)intrinsics.simd_mul(transmute(F32x4)intrinsics.simd_bit_xor(wc5, sign), transmute(F32x4)transmute(V16)intrinsics.simd_sub(transmute(F32x4)qc, transmute(F32x4)intrinsics.unaligned_load((^V16)(back[x:])))), transmute(V16)intrinsics.simd_lanes_eq(transmute(F32x4)wc5, transmute(F32x4)zero)))
+			intrinsics.unaligned_store((^V16)(out[x:]), acc)
+			x = (x + uint(16))
+		}
+		return uint(0)
+	}
+
+	// out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+	nvol_gs7_apply_row_f32 :: proc "contextless" (out: [^]u8, q: [^]u8, o: [^]u8, e: [^]u8, w: [^]u8, stride_w: uint, h: uint, hm: uint, s: uint, n: uint) -> uint #no_bounds_check {
+		return nvol_gs7_apply_row_f32_neon(out, q, o, e, w, stride_w, h, hm, s, n)
 	}
 
 	// stage 1, neon masks

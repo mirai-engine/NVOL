@@ -60502,6 +60502,321 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(out, src, taps, w, h) }
     }
 
+    /// nvol_gs7_relax_row_f32: the sse2 lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_relax_row_f32_sse2(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m128i = _mm_setzero_si128();
+            let sign: __m128i = _mm_set1_epi32((2147483648u32) as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let mut acc: __m128i = _mm_loadu_si128(r.add(x) as *const __m128i);
+                let wc: __m128i = _mm_loadu_si128(w.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc, sign)), _mm_castsi128_ps(_mm_loadu_si128(west.add(x).add(4usize) as *const __m128i))))))));
+                let wc1: __m128i = _mm_loadu_si128(w1.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc1, sign)), _mm_castsi128_ps(_mm_loadu_si128(west.add(x) as *const __m128i))))))));
+                let wc2: __m128i = _mm_loadu_si128(w2.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc2), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc2, sign)), _mm_castsi128_ps(_mm_loadu_si128(up.add(x) as *const __m128i))))))));
+                let wc3: __m128i = _mm_loadu_si128(w3.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc3), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc3, sign)), _mm_castsi128_ps(_mm_loadu_si128(down.add(x) as *const __m128i))))))));
+                let wc4: __m128i = _mm_loadu_si128(w4.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc4), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc4, sign)), _mm_castsi128_ps(_mm_loadu_si128(front.add(x) as *const __m128i))))))));
+                let wc5: __m128i = _mm_loadu_si128(w5.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc5), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc5, sign)), _mm_castsi128_ps(_mm_loadu_si128(back.add(x) as *const __m128i))))))));
+                let tc: __m128i = _mm_loadu_si128(t.add(x) as *const __m128i);
+                let keep: __m128i = _mm_castps_si128(_mm_cmpgt_ps(_mm_castsi128_ps(tc), _mm_castsi128_ps(zero)));
+                _mm_storeu_si128(q.add(x) as *mut __m128i, _mm_or_si128(_mm_and_si128(_mm_castps_si128(_mm_div_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(tc))), keep), _mm_andnot_si128(keep, _mm_loadu_si128(q.add(x) as *const __m128i))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_gs7_relax_row_f32: the avx2 lanes (8 cells per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_relax_row_f32_avx2(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m256i = _mm256_setzero_si256();
+            let sign: __m256i = _mm256_set1_epi32((2147483648u32) as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let mut acc: __m256i = _mm256_loadu_si256(r.add(x) as *const __m256i);
+                let wc: __m256i = _mm256_loadu_si256(w.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x).add(4usize) as *const __m256i))))))));
+                let wc1: __m256i = _mm256_loadu_si256(w1.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc1), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc1, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x) as *const __m256i))))))));
+                let wc2: __m256i = _mm256_loadu_si256(w2.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc2), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc2, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(up.add(x) as *const __m256i))))))));
+                let wc3: __m256i = _mm256_loadu_si256(w3.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc3), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc3, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(down.add(x) as *const __m256i))))))));
+                let wc4: __m256i = _mm256_loadu_si256(w4.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc4), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc4, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(front.add(x) as *const __m256i))))))));
+                let wc5: __m256i = _mm256_loadu_si256(w5.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc5), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc5, sign)), _mm256_castsi256_ps(_mm256_loadu_si256(back.add(x) as *const __m256i))))))));
+                let tc: __m256i = _mm256_loadu_si256(t.add(x) as *const __m256i);
+                let keep: __m256i = _mm256_castps_si256(_mm256_cmp_ps::<_CMP_LT_OS>(_mm256_castsi256_ps(zero), _mm256_castsi256_ps(tc)));
+                _mm256_storeu_si256(q.add(x) as *mut __m256i, _mm256_or_si256(_mm256_and_si256(_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(tc))), keep), _mm256_andnot_si256(keep, _mm256_loadu_si256(q.add(x) as *const __m256i))));
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_gs7_relax_row_f32(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, *const u8, *const u8, usize, usize, usize, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(q, o, r, t, w, stride_w, h, hm, s, n) }; }
+        unsafe fn resolve(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+            let mut f: F = nvol_gs7_relax_row_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_gs7_relax_row_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(q, o, r, t, w, stride_w, h, hm, s, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(q, o, r, t, w, stride_w, h, hm, s, n) }
+    }
+
+    /// nvol_gs7_residual_row_f32: the sse2 lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_residual_row_f32_sse2(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m128i = _mm_setzero_si128();
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: __m128i = _mm_loadu_si128(q.add(x) as *const __m128i);
+                let mut acc: __m128i = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(_mm_loadu_si128(r.add(x) as *const __m128i)), _mm_castsi128_ps(_mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128(e.add(x) as *const __m128i)), _mm_castsi128_ps(qc))))));
+                let wc: __m128i = _mm_loadu_si128(w.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(west.add(x).add(4usize) as *const __m128i)))))))))));
+                let wc1: __m128i = _mm_loadu_si128(w1.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc1), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(west.add(x) as *const __m128i)))))))))));
+                let wc2: __m128i = _mm_loadu_si128(w2.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc2), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc2), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(up.add(x) as *const __m128i)))))))))));
+                let wc3: __m128i = _mm_loadu_si128(w3.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc3), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc3), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(down.add(x) as *const __m128i)))))))))));
+                let wc4: __m128i = _mm_loadu_si128(w4.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc4), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc4), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(front.add(x) as *const __m128i)))))))))));
+                let wc5: __m128i = _mm_loadu_si128(w5.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc5), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(wc5), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(back.add(x) as *const __m128i)))))))))));
+                _mm_storeu_si128(out.add(x) as *mut __m128i, acc);
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_gs7_residual_row_f32: the avx2 lanes (8 cells per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_residual_row_f32_avx2(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m256i = _mm256_setzero_si256();
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: __m256i = _mm256_loadu_si256(q.add(x) as *const __m256i);
+                let mut acc: __m256i = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(_mm256_loadu_si256(r.add(x) as *const __m256i)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256(e.add(x) as *const __m256i)), _mm256_castsi256_ps(qc))))));
+                let wc: __m256i = _mm256_loadu_si256(w.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x).add(4usize) as *const __m256i)))))))))));
+                let wc1: __m256i = _mm256_loadu_si256(w1.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc1), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc1), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x) as *const __m256i)))))))))));
+                let wc2: __m256i = _mm256_loadu_si256(w2.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc2), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc2), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(up.add(x) as *const __m256i)))))))))));
+                let wc3: __m256i = _mm256_loadu_si256(w3.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc3), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc3), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(down.add(x) as *const __m256i)))))))))));
+                let wc4: __m256i = _mm256_loadu_si256(w4.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc4), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc4), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(front.add(x) as *const __m256i)))))))))));
+                let wc5: __m256i = _mm256_loadu_si256(w5.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc5), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(wc5), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(back.add(x) as *const __m256i)))))))))));
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, acc);
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_gs7_residual_row_f32(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, *const u8, *const u8, *const u8, usize, usize, usize, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, q, o, r, e, w, stride_w, h, hm, s, n) }; }
+        unsafe fn resolve(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+            let mut f: F = nvol_gs7_residual_row_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_gs7_residual_row_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, q, o, r, e, w, stride_w, h, hm, s, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, q, o, r, e, w, stride_w, h, hm, s, n) }
+    }
+
+    /// nvol_gs7_apply_row_f32: the sse2 lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_apply_row_f32_sse2(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m128i = _mm_setzero_si128();
+            let sign: __m128i = _mm_set1_epi32((2147483648u32) as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: __m128i = _mm_loadu_si128(q.add(x) as *const __m128i);
+                let mut acc: __m128i = _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_loadu_si128(e.add(x) as *const __m128i)), _mm_castsi128_ps(qc)));
+                let wc: __m128i = _mm_loadu_si128(w.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(west.add(x).add(4usize) as *const __m128i)))))))))));
+                let wc1: __m128i = _mm_loadu_si128(w1.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc1), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc1, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(west.add(x) as *const __m128i)))))))))));
+                let wc2: __m128i = _mm_loadu_si128(w2.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc2), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc2, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(up.add(x) as *const __m128i)))))))))));
+                let wc3: __m128i = _mm_loadu_si128(w3.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc3), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc3, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(down.add(x) as *const __m128i)))))))))));
+                let wc4: __m128i = _mm_loadu_si128(w4.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc4), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc4, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(front.add(x) as *const __m128i)))))))))));
+                let wc5: __m128i = _mm_loadu_si128(w5.add(x) as *const __m128i);
+                acc = _mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(acc), _mm_castsi128_ps(_mm_andnot_si128(_mm_castps_si128(_mm_cmpeq_ps(_mm_castsi128_ps(wc5), _mm_castsi128_ps(zero))), _mm_castps_si128(_mm_mul_ps(_mm_castsi128_ps(_mm_xor_si128(wc5, sign)), _mm_castsi128_ps(_mm_castps_si128(_mm_sub_ps(_mm_castsi128_ps(qc), _mm_castsi128_ps(_mm_loadu_si128(back.add(x) as *const __m128i)))))))))));
+                _mm_storeu_si128(out.add(x) as *mut __m128i, acc);
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_gs7_apply_row_f32: the avx2 lanes (8 cells per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_apply_row_f32_avx2(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: __m256i = _mm256_setzero_si256();
+            let sign: __m256i = _mm256_set1_epi32((2147483648u32) as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: __m256i = _mm256_loadu_si256(q.add(x) as *const __m256i);
+                let mut acc: __m256i = _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_loadu_si256(e.add(x) as *const __m256i)), _mm256_castsi256_ps(qc)));
+                let wc: __m256i = _mm256_loadu_si256(w.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x).add(4usize) as *const __m256i)))))))))));
+                let wc1: __m256i = _mm256_loadu_si256(w1.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc1), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc1, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(west.add(x) as *const __m256i)))))))))));
+                let wc2: __m256i = _mm256_loadu_si256(w2.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc2), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc2, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(up.add(x) as *const __m256i)))))))))));
+                let wc3: __m256i = _mm256_loadu_si256(w3.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc3), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc3, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(down.add(x) as *const __m256i)))))))))));
+                let wc4: __m256i = _mm256_loadu_si256(w4.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc4), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc4, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(front.add(x) as *const __m256i)))))))))));
+                let wc5: __m256i = _mm256_loadu_si256(w5.add(x) as *const __m256i);
+                acc = _mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(acc), _mm256_castsi256_ps(_mm256_andnot_si256(_mm256_castps_si256(_mm256_cmp_ps::<_CMP_EQ_OQ>(_mm256_castsi256_ps(wc5), _mm256_castsi256_ps(zero))), _mm256_castps_si256(_mm256_mul_ps(_mm256_castsi256_ps(_mm256_xor_si256(wc5, sign)), _mm256_castsi256_ps(_mm256_castps_si256(_mm256_sub_ps(_mm256_castsi256_ps(qc), _mm256_castsi256_ps(_mm256_loadu_si256(back.add(x) as *const __m256i)))))))))));
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, acc);
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_gs7_apply_row_f32(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, *const u8, *const u8, *const u8, usize, usize, usize, usize, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, q, o, e, w, stride_w, h, hm, s, n) }; }
+        unsafe fn resolve(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+            let mut f: F = nvol_gs7_apply_row_f32_sse2;
+            if nvol_cpu_avx2() { f = nvol_gs7_apply_row_f32_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, q, o, e, w, stride_w, h, hm, s, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, q, o, e, w, stride_w, h, hm, s, n) }
+    }
+
     /// stage 1, scalar masks
     #[inline(always)]
     pub(crate) unsafe fn nvol_json_index_scalar(state: *mut u8, blocks: *const u8, nblocks: usize, idx: usize, out: *mut u8) -> usize {
@@ -104626,6 +104941,159 @@ pub mod raw {
     pub unsafe fn nvol_conv13_q15(out: *mut u8, src: *const u8, taps: *const u8, w: usize, h: usize) -> usize {
         unsafe {
             return nvol_conv13_q15_neon(out, src, taps, w, h);
+        }
+    }
+
+    /// nvol_gs7_relax_row_f32: the neon lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_relax_row_f32_neon(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: uint8x16_t = vdupq_n_u8(0);
+            let sign: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u32));
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let mut acc: uint8x16_t = vld1q_u8(r.add(x));
+                let wc: uint8x16_t = vld1q_u8(w.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc, sign)), vreinterpretq_f32_u8(vld1q_u8(west.add(x).add(4usize))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+                let wc1: uint8x16_t = vld1q_u8(w1.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc1, sign)), vreinterpretq_f32_u8(vld1q_u8(west.add(x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+                let wc2: uint8x16_t = vld1q_u8(w2.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc2, sign)), vreinterpretq_f32_u8(vld1q_u8(up.add(x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+                let wc3: uint8x16_t = vld1q_u8(w3.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc3, sign)), vreinterpretq_f32_u8(vld1q_u8(down.add(x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+                let wc4: uint8x16_t = vld1q_u8(w4.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc4, sign)), vreinterpretq_f32_u8(vld1q_u8(front.add(x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+                let wc5: uint8x16_t = vld1q_u8(w5.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc5, sign)), vreinterpretq_f32_u8(vld1q_u8(back.add(x))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+                let tc: uint8x16_t = vld1q_u8(t.add(x));
+                let keep: uint8x16_t = vreinterpretq_u8_u32(vcgtq_f32(vreinterpretq_f32_u8(tc), vreinterpretq_f32_u8(zero)));
+                vst1q_u8(q.add(x), vorrq_u8(vandq_u8(vreinterpretq_u8_f32(vdivq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(tc))), keep), vbicq_u8(vld1q_u8(q.add(x)), keep)));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// Red-black Gauss-Seidel: q = (r + sum of w * o at the six sides) / t where t > 0. The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_gs7_relax_row_f32(q: *mut u8, o: *const u8, r: *const u8, t: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            return nvol_gs7_relax_row_f32_neon(q, o, r, t, w, stride_w, h, hm, s, n);
+        }
+    }
+
+    /// nvol_gs7_residual_row_f32: the neon lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_residual_row_f32_neon(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: uint8x16_t = vdupq_n_u8(0);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: uint8x16_t = vld1q_u8(q.add(x));
+                let mut acc: uint8x16_t = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(vld1q_u8(r.add(x))), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8(e.add(x))), vreinterpretq_f32_u8(qc))))));
+                let wc: uint8x16_t = vld1q_u8(w.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(west.add(x).add(4usize)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+                let wc1: uint8x16_t = vld1q_u8(w1.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(west.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+                let wc2: uint8x16_t = vld1q_u8(w2.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(up.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+                let wc3: uint8x16_t = vld1q_u8(w3.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(down.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+                let wc4: uint8x16_t = vld1q_u8(w4.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(front.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+                let wc5: uint8x16_t = vld1q_u8(w5.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(back.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+                vst1q_u8(out.add(x), acc);
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out = r - e * q - sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_gs7_residual_row_f32(out: *mut u8, q: *const u8, o: *const u8, r: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            return nvol_gs7_residual_row_f32_neon(out, q, o, r, e, w, stride_w, h, hm, s, n);
+        }
+    }
+
+    /// nvol_gs7_apply_row_f32: the neon lanes (4 cells per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_gs7_apply_row_f32_neon(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 2usize);
+            let step: usize = (stride_w << 2usize);
+            let hb: usize = (h << 2usize);
+            let hmb: usize = (hm << 2usize);
+            let west: *const u8 = o.add((s << 2usize)).sub(4usize);
+            let up: *const u8 = o.add(hb);
+            let down: *const u8 = o.sub(hb);
+            let front: *const u8 = o.add(hmb);
+            let back: *const u8 = o.sub(hmb);
+            let w1: *const u8 = w.add(step);
+            let w2: *const u8 = w1.add(step);
+            let w3: *const u8 = w2.add(step);
+            let w4: *const u8 = w3.add(step);
+            let w5: *const u8 = w4.add(step);
+            let zero: uint8x16_t = vdupq_n_u8(0);
+            let sign: uint8x16_t = vreinterpretq_u8_u32(vdupq_n_u32(2147483648u32));
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let qc: uint8x16_t = vld1q_u8(q.add(x));
+                let mut acc: uint8x16_t = vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(vld1q_u8(e.add(x))), vreinterpretq_f32_u8(qc)));
+                let wc: uint8x16_t = vld1q_u8(w.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(west.add(x).add(4usize)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc), vreinterpretq_f32_u8(zero)))))));
+                let wc1: uint8x16_t = vld1q_u8(w1.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc1, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(west.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc1), vreinterpretq_f32_u8(zero)))))));
+                let wc2: uint8x16_t = vld1q_u8(w2.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc2, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(up.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc2), vreinterpretq_f32_u8(zero)))))));
+                let wc3: uint8x16_t = vld1q_u8(w3.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc3, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(down.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc3), vreinterpretq_f32_u8(zero)))))));
+                let wc4: uint8x16_t = vld1q_u8(w4.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc4, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(front.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc4), vreinterpretq_f32_u8(zero)))))));
+                let wc5: uint8x16_t = vld1q_u8(w5.add(x));
+                acc = vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(acc), vreinterpretq_f32_u8(vbicq_u8(vreinterpretq_u8_f32(vmulq_f32(vreinterpretq_f32_u8(veorq_u8(wc5, sign)), vreinterpretq_f32_u8(vreinterpretq_u8_f32(vsubq_f32(vreinterpretq_f32_u8(qc), vreinterpretq_f32_u8(vld1q_u8(back.add(x)))))))), vreinterpretq_u8_u32(vceqq_f32(vreinterpretq_f32_u8(wc5), vreinterpretq_f32_u8(zero)))))));
+                vst1q_u8(out.add(x), acc);
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out = e * q + sum of w * (q - o at the six sides). The row of one colour of a grid split by colours (nvol/kernels/gs7.py); a side of weight 0 is skipped; bit for bit the scalar loop. n a multiple of 8; strides in cells. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_gs7_apply_row_f32(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
+        unsafe {
+            return nvol_gs7_apply_row_f32_neon(out, q, o, e, w, stride_w, h, hm, s, n);
         }
     }
 

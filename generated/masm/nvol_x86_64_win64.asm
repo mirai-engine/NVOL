@@ -122,6 +122,9 @@ _DRECTVE SEGMENT INFO ALIAS(".drectve")
     DB "-export:nvol_conv13_f32 "
     DB "-export:nvol_fft_complex_batch_q15 "
     DB "-export:nvol_conv13_q15 "
+    DB "-export:nvol_gs7_relax_row_f32 "
+    DB "-export:nvol_gs7_residual_row_f32 "
+    DB "-export:nvol_gs7_apply_row_f32 "
     DB "-export:nvol_json_index_raw "
     DB "-export:nvol_utf8_valid "
     DB "-export:nvol_is_eight_digits "
@@ -278,73 +281,78 @@ NVOL_K53 DB 127, 82, 14, 81, 140, 104, 5, 155, 171, 217, 131, 31, 25, 205, 224, 
 ALIGN 32
 NVOL_K54 DB 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0
 ALIGN 32
-NVOL_K55 DB 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+NVOL_K55 DB 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128
 ALIGN 32
-NVOL_K56 DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+NVOL_K56 DB 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128
+    DB 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128
 ALIGN 32
-NVOL_K57 DB 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+NVOL_K57 DB 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
 ALIGN 32
-NVOL_K58 DB 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+NVOL_K58 DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
 ALIGN 32
-NVOL_K59 DB 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+NVOL_K59 DB 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
 ALIGN 32
-NVOL_K60 DB 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+NVOL_K60 DB 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
 ALIGN 32
-NVOL_K61 DB 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+NVOL_K61 DB 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
 ALIGN 32
-NVOL_K62 DB 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+NVOL_K62 DB 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 ALIGN 32
-NVOL_K63 DB 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+NVOL_K63 DB 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
 ALIGN 32
-NVOL_K64 DB 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+NVOL_K64 DB 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
 ALIGN 32
-NVOL_K65 DB 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+NVOL_K65 DB 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
 ALIGN 32
-NVOL_K66 DB 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+NVOL_K66 DB 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
 ALIGN 32
-NVOL_K67 DB 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
+NVOL_K67 DB 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+ALIGN 32
+NVOL_K68 DB 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
+ALIGN 32
+NVOL_K69 DB 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
     DB 32, 100, 100, 100, 17, 100, 113, 2, 100, 9, 10, 112, 100, 13, 100, 100
 ALIGN 32
-NVOL_K68 DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
+NVOL_K70 DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
     DB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 123, 44, 125, 0, 0
 ALIGN 32
-NVOL_K69 DB 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
+NVOL_K71 DB 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
     DB 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92
 ALIGN 32
-NVOL_K70 DB 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
+NVOL_K72 DB 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
     DB 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34
 ALIGN 32
-NVOL_K71 DB 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
+NVOL_K73 DB 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
     DB 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
 ALIGN 32
-NVOL_K72 DB 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
+NVOL_K74 DB 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
     DB 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 ALIGN 32
-NVOL_K73 DB 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
+NVOL_K75 DB 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
     DB 2, 2, 2, 2, 2, 2, 2, 2, 128, 128, 128, 128, 33, 1, 21, 73
 ALIGN 32
-NVOL_K74 DB 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
+NVOL_K76 DB 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
     DB 231, 163, 131, 131, 139, 203, 203, 203, 203, 203, 203, 203, 203, 219, 203, 203
 ALIGN 32
-NVOL_K75 DB 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
+NVOL_K77 DB 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
     DB 1, 1, 1, 1, 1, 1, 1, 1, 230, 174, 186, 186, 1, 1, 1, 1
 ALIGN 32
-NVOL_K76 DB 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
+NVOL_K78 DB 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
     DB 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96, 96
 ALIGN 32
-NVOL_K77 DB 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
+NVOL_K79 DB 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
     DB 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112
 ALIGN 32
-NVOL_K78 DB 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255
+NVOL_K80 DB 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255
     DB 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 239, 223, 191
 ALIGN 32
-NVOL_K79 DB 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1
+NVOL_K81 DB 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1, 10, 1
 ALIGN 32
-NVOL_K80 DB 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0
+NVOL_K82 DB 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0, 100, 0, 1, 0
 ALIGN 32
-NVOL_K81 DB 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0
+NVOL_K83 DB 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0, 16, 39, 1, 0
 ALIGN 32
-NVOL_K82 DB 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48
+NVOL_K84 DB 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48
 ALIGN 64
 nvol_tbl_rank DB 55, 52, 51, 50, 49, 48, 47, 46, 45, 103, 242, 66, 67, 229, 44, 43
     DB 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 56, 32, 31, 30, 29, 28
@@ -472,6 +480,15 @@ nvol_fft_complex_batch_q15_ptr DQ nvol_fft_complex_batch_q15_resolve
 ALIGN 8
 PUBLIC nvol_conv13_q15_ptr
 nvol_conv13_q15_ptr DQ nvol_conv13_q15_resolve
+ALIGN 8
+PUBLIC nvol_gs7_relax_row_f32_ptr
+nvol_gs7_relax_row_f32_ptr DQ nvol_gs7_relax_row_f32_resolve
+ALIGN 8
+PUBLIC nvol_gs7_residual_row_f32_ptr
+nvol_gs7_residual_row_f32_ptr DQ nvol_gs7_residual_row_f32_resolve
+ALIGN 8
+PUBLIC nvol_gs7_apply_row_f32_ptr
+nvol_gs7_apply_row_f32_ptr DQ nvol_gs7_apply_row_f32_resolve
 ALIGN 8
 PUBLIC nvol_json_index_raw_ptr
 nvol_json_index_raw_ptr DQ nvol_json_index_raw_resolve
@@ -257025,6 +257042,904 @@ L_done:
 nvol_conv13_q15_resolve ENDP
 
     DB 15, 31, 64, 0
+nvol_gs7_relax_row_f32_sse2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 72
+    .ALLOCSTACK 72
+    .ENDPROLOG
+    mov qword ptr [rsp], r8
+    mov qword ptr [rsp + 32], r9
+    mov rax, qword ptr [rsp + 176]
+    mov r10, qword ptr [rsp + 184]
+    mov rsi, qword ptr [rsp + 192]
+    mov rdi, qword ptr [rsp + 200]
+    mov rbx, qword ptr [rsp + 208]
+    mov rbp, qword ptr [rsp + 216]
+    shl rbp, 2
+    shl r10, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    lea rbx, [rdx + rbx - 4]
+    lea r12, [rdx + rsi]
+    mov r13, rdx
+    sub r13, rsi
+    lea rsi, [rdx + rdi]
+    sub rdx, rdi
+    lea rdi, [rax + r10]
+    lea r14, [rdi + r10]
+    lea r15, [r14 + r10]
+    lea r8, [r15 + r10]
+    add r10, r8
+    pxor xmm0, xmm0
+    movdqa xmm1, xmmword ptr [NVOL_K55]
+    xor r9d, r9d
+    cmp r9, rbp
+    jae NEAR PTR L_L3
+    DB 102, 144
+L_L2:
+    mov r11, [rsp]
+    movdqu xmm2, xmmword ptr [r11 + r9]
+    movdqu xmm3, xmmword ptr [rax + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [rbx + r9 + 4]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    movdqu xmm3, xmmword ptr [rdi + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [rbx + r9]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    movdqu xmm3, xmmword ptr [r14 + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [r12 + r9]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    movdqu xmm3, xmmword ptr [r15 + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [r13 + r9]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    movdqu xmm3, xmmword ptr [r8 + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [rsi + r9]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    movdqu xmm3, xmmword ptr [r10 + r9]
+    movdqa xmm4, xmm3
+    pxor xmm4, xmm1
+    movdqu xmm5, xmmword ptr [rdx + r9]
+    mulps xmm4, xmm5
+    cmpps xmm3, xmm0, 0
+    pandn xmm3, xmm4
+    subps xmm2, xmm3
+    mov r11, [rsp + 32]
+    movdqu xmm3, xmmword ptr [r11 + r9]
+    movdqa xmm4, xmm0
+    cmpps xmm4, xmm3, 1
+    divps xmm2, xmm3
+    pand xmm2, xmm4
+    movdqu xmm3, xmmword ptr [rcx + r9]
+    pandn xmm4, xmm3
+    por xmm2, xmm4
+    movdqu xmmword ptr [rcx + r9], xmm2
+    add r9, 16
+    cmp r9, rbp
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    add rsp, 72
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_relax_row_f32_sse2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_gs7_relax_row_f32_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 72
+    .ALLOCSTACK 72
+    .ENDPROLOG
+    mov qword ptr [rsp], r8
+    mov qword ptr [rsp + 32], r9
+    mov rax, qword ptr [rsp + 176]
+    mov r10, qword ptr [rsp + 184]
+    mov rsi, qword ptr [rsp + 192]
+    mov rdi, qword ptr [rsp + 200]
+    mov rbx, qword ptr [rsp + 208]
+    mov rbp, qword ptr [rsp + 216]
+    shl rbp, 2
+    shl r10, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    lea rbx, [rdx + rbx - 4]
+    lea r12, [rdx + rsi]
+    mov r13, rdx
+    sub r13, rsi
+    lea rsi, [rdx + rdi]
+    sub rdx, rdi
+    lea rdi, [rax + r10]
+    lea r14, [rdi + r10]
+    lea r15, [r14 + r10]
+    lea r8, [r15 + r10]
+    add r10, r8
+    vpxor xmm0, xmm0, xmm0
+    vmovdqa ymm1, ymmword ptr [NVOL_K56]
+    xor r9d, r9d
+    cmp r9, rbp
+    jae NEAR PTR L_L3
+    DB 102, 144
+L_L2:
+    mov r11, [rsp]
+    vmovdqu ymm2, ymmword ptr [r11 + r9]
+    vmovdqu ymm3, ymmword ptr [rax + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [rbx + r9 + 4]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [rdi + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [rbx + r9]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r14 + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [r12 + r9]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r15 + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [r13 + r9]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r8 + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [rsi + r9]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r10 + r9]
+    vpxor ymm4, ymm3, ymm1
+    vmulps ymm4, ymm4, ymmword ptr [rdx + r9]
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    mov r11, [rsp + 32]
+    vmovdqu ymm3, ymmword ptr [r11 + r9]
+    vcmpps ymm4, ymm0, ymm3, 1
+    vdivps ymm2, ymm2, ymm3
+    vpand ymm2, ymm2, ymm4
+    vpandn ymm3, ymm4, ymmword ptr [rcx + r9]
+    vpor ymm2, ymm2, ymm3
+    vmovdqu ymmword ptr [rcx + r9], ymm2
+    add r9, 32
+    cmp r9, rbp
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    vzeroupper
+    add rsp, 72
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_relax_row_f32_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+nvol_gs7_relax_row_f32 PROC PUBLIC
+    jmp qword ptr [nvol_gs7_relax_row_f32_ptr]
+nvol_gs7_relax_row_f32 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_gs7_relax_row_f32_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_gs7_relax_row_f32_sse2]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_gs7_relax_row_f32_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_gs7_relax_row_f32_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_gs7_relax_row_f32_ptr]
+nvol_gs7_relax_row_f32_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_gs7_residual_row_f32_sse2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 104
+    .ALLOCSTACK 104
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r9
+    mov rax, qword ptr [rsp + 208]
+    mov r10, qword ptr [rsp + 216]
+    mov rsi, qword ptr [rsp + 224]
+    mov rdi, qword ptr [rsp + 232]
+    mov rbx, qword ptr [rsp + 240]
+    mov rbp, qword ptr [rsp + 248]
+    mov r12, qword ptr [rsp + 256]
+    shl r12, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    shl rbp, 2
+    lea rbp, [r8 + rbp - 4]
+    lea r13, [r8 + rdi]
+    mov r14, r8
+    sub r14, rdi
+    lea rdi, [r8 + rbx]
+    sub r8, rbx
+    lea rbx, [r10 + rsi]
+    lea r15, [rbx + rsi]
+    lea rcx, [r15 + rsi]
+    lea rdx, [rcx + rsi]
+    add rsi, rdx
+    pxor xmm0, xmm0
+    xor r9d, r9d
+    cmp r9, r12
+    jae NEAR PTR L_L3
+    DB 15, 31, 68, 0, 0
+L_L2:
+    mov r11, [rsp + 32]
+    movdqu xmm1, xmmword ptr [r11 + r9]
+    movdqu xmm2, xmmword ptr [rax + r9]
+    mulps xmm2, xmm1
+    mov r11, [rsp + 64]
+    movdqu xmm3, xmmword ptr [r11 + r9]
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [r10 + r9]
+    movdqu xmm4, xmmword ptr [rbp + r9 + 4]
+    movdqa xmm5, xmm1
+    subps xmm5, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm5
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [rbx + r9]
+    movdqu xmm4, xmmword ptr [rbp + r9]
+    movdqa xmm5, xmm1
+    subps xmm5, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm5
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [r15 + r9]
+    movdqu xmm4, xmmword ptr [r13 + r9]
+    movdqa xmm5, xmm1
+    subps xmm5, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm5
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [rcx + r9]
+    movdqu xmm4, xmmword ptr [r14 + r9]
+    movdqa xmm5, xmm1
+    subps xmm5, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm5
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [rdx + r9]
+    movdqu xmm4, xmmword ptr [rdi + r9]
+    movdqa xmm5, xmm1
+    subps xmm5, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm5
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    movdqu xmm2, xmmword ptr [rsi + r9]
+    movdqu xmm4, xmmword ptr [r8 + r9]
+    subps xmm1, xmm4
+    movdqa xmm4, xmm2
+    mulps xmm4, xmm1
+    cmpps xmm2, xmm0, 0
+    pandn xmm2, xmm4
+    subps xmm3, xmm2
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + r9], xmm3
+    add r9, 16
+    cmp r9, r12
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    add rsp, 104
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_residual_row_f32_sse2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 144
+nvol_gs7_residual_row_f32_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 104
+    .ALLOCSTACK 104
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov qword ptr [rsp + 64], r9
+    mov rax, qword ptr [rsp + 208]
+    mov r10, qword ptr [rsp + 216]
+    mov rsi, qword ptr [rsp + 224]
+    mov rdi, qword ptr [rsp + 232]
+    mov rbx, qword ptr [rsp + 240]
+    mov rbp, qword ptr [rsp + 248]
+    mov r12, qword ptr [rsp + 256]
+    shl r12, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    shl rbp, 2
+    lea rbp, [r8 + rbp - 4]
+    lea r13, [r8 + rdi]
+    mov r14, r8
+    sub r14, rdi
+    lea rdi, [r8 + rbx]
+    sub r8, rbx
+    lea rbx, [r10 + rsi]
+    lea r15, [rbx + rsi]
+    lea rcx, [r15 + rsi]
+    lea rdx, [rcx + rsi]
+    add rsi, rdx
+    vpxor xmm0, xmm0, xmm0
+    xor r9d, r9d
+    cmp r9, r12
+    jae NEAR PTR L_L3
+    DB 15, 31, 68, 0, 0
+L_L2:
+    mov r11, [rsp + 32]
+    vmovdqu ymm1, ymmword ptr [r11 + r9]
+    mov r11, [rsp + 64]
+    vmovdqu ymm2, ymmword ptr [r11 + r9]
+    vmovdqu ymm3, ymmword ptr [rax + r9]
+    vmulps ymm3, ymm3, ymm1
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r10 + r9]
+    vsubps ymm4, ymm1, ymmword ptr [rbp + r9 + 4]
+    vmulps ymm4, ymm3, ymm4
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [rbx + r9]
+    vsubps ymm4, ymm1, ymmword ptr [rbp + r9]
+    vmulps ymm4, ymm3, ymm4
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [r15 + r9]
+    vsubps ymm4, ymm1, ymmword ptr [r13 + r9]
+    vmulps ymm4, ymm3, ymm4
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [rcx + r9]
+    vsubps ymm4, ymm1, ymmword ptr [r14 + r9]
+    vmulps ymm4, ymm3, ymm4
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [rdx + r9]
+    vsubps ymm4, ymm1, ymmword ptr [rdi + r9]
+    vmulps ymm4, ymm3, ymm4
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm3, ymm3, ymm4
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu ymm3, ymmword ptr [rsi + r9]
+    vsubps ymm1, ymm1, ymmword ptr [r8 + r9]
+    vmulps ymm1, ymm3, ymm1
+    vcmpps ymm3, ymm3, ymm0, 0
+    vpandn ymm1, ymm3, ymm1
+    vsubps ymm2, ymm2, ymm1
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11 + r9], ymm2
+    add r9, 32
+    cmp r9, r12
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    vzeroupper
+    add rsp, 104
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_residual_row_f32_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_gs7_residual_row_f32 PROC PUBLIC
+    jmp qword ptr [nvol_gs7_residual_row_f32_ptr]
+nvol_gs7_residual_row_f32 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_gs7_residual_row_f32_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_gs7_residual_row_f32_sse2]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_gs7_residual_row_f32_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_gs7_residual_row_f32_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_gs7_residual_row_f32_ptr]
+nvol_gs7_residual_row_f32_resolve ENDP
+
+    DB 15, 31, 64, 0
+nvol_gs7_apply_row_f32_sse2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 104
+    .ALLOCSTACK 104
+    movdqu xmmword ptr [rsp + 64], xmm6
+    .SAVEXMM128 xmm6, 64
+    movdqu xmmword ptr [rsp + 80], xmm7
+    .SAVEXMM128 xmm7, 80
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov rax, qword ptr [rsp + 208]
+    mov r10, qword ptr [rsp + 216]
+    mov rsi, qword ptr [rsp + 224]
+    mov rdi, qword ptr [rsp + 232]
+    mov rbx, qword ptr [rsp + 240]
+    mov rbp, qword ptr [rsp + 248]
+    shl rbp, 2
+    shl r10, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    lea rbx, [r8 + rbx - 4]
+    lea r12, [r8 + rsi]
+    mov r13, r8
+    sub r13, rsi
+    lea rsi, [r8 + rdi]
+    sub r8, rdi
+    lea rdi, [rax + r10]
+    lea r14, [rdi + r10]
+    lea r15, [r14 + r10]
+    lea rcx, [r15 + r10]
+    add r10, rcx
+    pxor xmm0, xmm0
+    movdqa xmm1, xmmword ptr [NVOL_K55]
+    xor edx, edx
+    cmp rdx, rbp
+    jae NEAR PTR L_L3
+    DB 15, 31, 128, 0, 0, 0, 0
+L_L2:
+    mov r11, [rsp + 32]
+    movdqu xmm2, xmmword ptr [r11 + rdx]
+    movdqu xmm3, xmmword ptr [r9 + rdx]
+    mulps xmm3, xmm2
+    movdqu xmm4, xmmword ptr [rax + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [rbx + rdx + 4]
+    movdqa xmm7, xmm2
+    subps xmm7, xmm6
+    mulps xmm5, xmm7
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    movdqu xmm4, xmmword ptr [rdi + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [rbx + rdx]
+    movdqa xmm7, xmm2
+    subps xmm7, xmm6
+    mulps xmm5, xmm7
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    movdqu xmm4, xmmword ptr [r14 + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [r12 + rdx]
+    movdqa xmm7, xmm2
+    subps xmm7, xmm6
+    mulps xmm5, xmm7
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    movdqu xmm4, xmmword ptr [r15 + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [r13 + rdx]
+    movdqa xmm7, xmm2
+    subps xmm7, xmm6
+    mulps xmm5, xmm7
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    movdqu xmm4, xmmword ptr [rcx + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [rsi + rdx]
+    movdqa xmm7, xmm2
+    subps xmm7, xmm6
+    mulps xmm5, xmm7
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    movdqu xmm4, xmmword ptr [r10 + rdx]
+    movdqa xmm5, xmm4
+    pxor xmm5, xmm1
+    movdqu xmm6, xmmword ptr [r8 + rdx]
+    subps xmm2, xmm6
+    mulps xmm5, xmm2
+    cmpps xmm4, xmm0, 0
+    pandn xmm4, xmm5
+    subps xmm3, xmm4
+    mov r11, [rsp]
+    movdqu xmmword ptr [r11 + rdx], xmm3
+    add rdx, 16
+    cmp rdx, rbp
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    movdqu xmm6, xmmword ptr [rsp + 64]
+    movdqu xmm7, xmmword ptr [rsp + 80]
+    add rsp, 104
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_apply_row_f32_sse2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
+nvol_gs7_apply_row_f32_avx2 PROC PUBLIC FRAME
+    push rbx
+    .PUSHREG rbx
+    push rbp
+    .PUSHREG rbp
+    push rdi
+    .PUSHREG rdi
+    push rsi
+    .PUSHREG rsi
+    push r12
+    .PUSHREG r12
+    push r13
+    .PUSHREG r13
+    push r14
+    .PUSHREG r14
+    push r15
+    .PUSHREG r15
+    sub rsp, 88
+    .ALLOCSTACK 88
+    vmovdqu xmmword ptr [rsp + 64], xmm6
+    .SAVEXMM128 xmm6, 64
+    .ENDPROLOG
+    mov qword ptr [rsp], rcx
+    mov qword ptr [rsp + 32], rdx
+    mov rax, qword ptr [rsp + 192]
+    mov r10, qword ptr [rsp + 200]
+    mov rsi, qword ptr [rsp + 208]
+    mov rdi, qword ptr [rsp + 216]
+    mov rbx, qword ptr [rsp + 224]
+    mov rbp, qword ptr [rsp + 232]
+    shl rbp, 2
+    shl r10, 2
+    shl rsi, 2
+    shl rdi, 2
+    shl rbx, 2
+    lea rbx, [r8 + rbx - 4]
+    lea r12, [r8 + rsi]
+    mov r13, r8
+    sub r13, rsi
+    lea rsi, [r8 + rdi]
+    sub r8, rdi
+    lea rdi, [rax + r10]
+    lea r14, [rdi + r10]
+    lea r15, [r14 + r10]
+    lea rcx, [r15 + r10]
+    add r10, rcx
+    vpxor xmm0, xmm0, xmm0
+    vmovdqa ymm1, ymmword ptr [NVOL_K56]
+    xor edx, edx
+    cmp rdx, rbp
+    jae NEAR PTR L_L3
+    DB 15, 31, 68, 0, 0
+L_L2:
+    mov r11, [rsp + 32]
+    vmovdqu ymm2, ymmword ptr [r11 + rdx]
+    vmovdqu ymm3, ymmword ptr [r9 + rdx]
+    vmulps ymm3, ymm3, ymm2
+    vmovdqu ymm4, ymmword ptr [rax + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm6, ymm2, ymmword ptr [rbx + rdx + 4]
+    vmulps ymm5, ymm5, ymm6
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm4, ymm4, ymm5
+    vsubps ymm3, ymm3, ymm4
+    vmovdqu ymm4, ymmword ptr [rdi + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm6, ymm2, ymmword ptr [rbx + rdx]
+    vmulps ymm5, ymm5, ymm6
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm4, ymm4, ymm5
+    vsubps ymm3, ymm3, ymm4
+    vmovdqu ymm4, ymmword ptr [r14 + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm6, ymm2, ymmword ptr [r12 + rdx]
+    vmulps ymm5, ymm5, ymm6
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm4, ymm4, ymm5
+    vsubps ymm3, ymm3, ymm4
+    vmovdqu ymm4, ymmword ptr [r15 + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm6, ymm2, ymmword ptr [r13 + rdx]
+    vmulps ymm5, ymm5, ymm6
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm4, ymm4, ymm5
+    vsubps ymm3, ymm3, ymm4
+    vmovdqu ymm4, ymmword ptr [rcx + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm6, ymm2, ymmword ptr [rsi + rdx]
+    vmulps ymm5, ymm5, ymm6
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm4, ymm4, ymm5
+    vsubps ymm3, ymm3, ymm4
+    vmovdqu ymm4, ymmword ptr [r10 + rdx]
+    vpxor ymm5, ymm4, ymm1
+    vsubps ymm2, ymm2, ymmword ptr [r8 + rdx]
+    vmulps ymm2, ymm5, ymm2
+    vcmpps ymm4, ymm4, ymm0, 0
+    vpandn ymm2, ymm4, ymm2
+    vsubps ymm3, ymm3, ymm2
+    mov r11, [rsp]
+    vmovdqu ymmword ptr [r11 + rdx], ymm3
+    add rdx, 32
+    cmp rdx, rbp
+    jb NEAR PTR L_L2
+L_L3:
+    xor eax, eax
+    vzeroupper
+    vmovdqu xmm6, xmmword ptr [rsp + 64]
+    add rsp, 88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rsi
+    pop rdi
+    pop rbp
+    pop rbx
+    ret
+nvol_gs7_apply_row_f32_avx2 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
+nvol_gs7_apply_row_f32 PROC PUBLIC
+    jmp qword ptr [nvol_gs7_apply_row_f32_ptr]
+nvol_gs7_apply_row_f32 ENDP
+
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
+nvol_gs7_apply_row_f32_resolve PROC PUBLIC FRAME
+    push rcx
+    .PUSHREG rcx
+    push rdx
+    .PUSHREG rdx
+    push r8
+    .PUSHREG r8
+    push r9
+    .PUSHREG r9
+    sub rsp, 40
+    .ALLOCSTACK 40
+    .ENDPROLOG
+    call nvol_cpu_avx2
+    test eax, eax
+    jne SHORT L_T0
+    lea rax, [nvol_gs7_apply_row_f32_sse2]
+    jmp SHORT L_done
+L_T0:
+    lea rax, [nvol_gs7_apply_row_f32_avx2]
+    jmp SHORT L_done
+L_done:
+    mov qword ptr [nvol_gs7_apply_row_f32_ptr], rax
+    add rsp, 40
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    jmp qword ptr [nvol_gs7_apply_row_f32_ptr]
+nvol_gs7_apply_row_f32_resolve ENDP
+
+    DB 15, 31, 64, 0
 nvol_json_index_scalar PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -258790,15 +259705,15 @@ nvol_json_index_ssse3 PROC PUBLIC FRAME
     mov [rsp + 128], r11
     mov r11, qword ptr [rsp + 32]
     mov qword ptr [rsp + 160], r11
-    movdqa xmm0, xmmword ptr [NVOL_K55]
-    movdqa xmm1, xmmword ptr [NVOL_K56]
+    movdqa xmm0, xmmword ptr [NVOL_K57]
+    movdqa xmm1, xmmword ptr [NVOL_K58]
     mov r11, qword ptr [rax + 32]
     mov [rsp + 192], r11
-    movdqa xmm6, xmmword ptr [NVOL_K61]
+    movdqa xmm6, xmmword ptr [NVOL_K63]
     movdqu xmm15, xmmword ptr [rax + 64]
     movdqu xmmword ptr [rsp + 224], xmm15
     pxor xmm13, xmm13
-    psubusb xmm15, xmmword ptr [NVOL_K66]
+    psubusb xmm15, xmmword ptr [NVOL_K68]
     movdqu xmmword ptr [rsp + 256], xmm15
     xor r15d, r15d
     shr r8, 1
@@ -258813,38 +259728,38 @@ L_L2:
     movdqu xmm12, xmmword ptr [rbp + 32]
     movdqu xmm2, xmmword ptr [rbp + 48]
     movdqa xmm3, xmm10
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r8d, xmm3
     movdqa xmm3, xmm11
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 16
     or r8, r14
     movdqa xmm3, xmm12
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 32
     or r8, r14
     movdqa xmm3, xmm2
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 48
     or r8, r14
     movdqa xmm3, xmm10
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb r14d, xmm3
     movdqa xmm3, xmm11
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 16
     or r14, rax
     movdqa xmm3, xmm12
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 32
     or r14, rax
     movdqa xmm3, xmm2
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 48
     or r14, rax
@@ -258873,13 +259788,13 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm10
     movdqa xmm4, xmm10
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb r12d, xmm3
     movdqa xmm3, xmm1
     pshufb xmm3, xmm11
     movdqa xmm4, xmm11
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 16
@@ -258887,7 +259802,7 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm12
     movdqa xmm4, xmm12
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 32
@@ -258895,29 +259810,29 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm2
     movdqa xmm4, xmm2
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 48
     or r12, rcx
     movdqa xmm3, xmm10
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm10
     pmovmskb ecx, xmm3
     movdqa xmm3, xmm11
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm11
     pmovmskb edx, xmm3
     shl rdx, 16
     or rcx, rdx
     movdqa xmm3, xmm12
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm12
     pmovmskb edx, xmm3
     shl rdx, 32
     or rcx, rdx
     movdqa xmm3, xmm2
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm2
     pmovmskb edx, xmm3
     shl rdx, 48
@@ -259004,38 +259919,38 @@ L_L5:
     movdqu xmm5, xmmword ptr [rbp + 96]
     movdqu xmm7, xmmword ptr [rbp + 112]
     movdqa xmm8, xmm3
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb eax, xmm8
     movdqa xmm8, xmm4
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 16
     or rax, rcx
     movdqa xmm8, xmm5
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 32
     or rax, rcx
     movdqa xmm8, xmm7
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 48
     or rax, rcx
     movdqa xmm8, xmm3
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb ecx, xmm8
     movdqa xmm8, xmm4
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 16
     or rcx, rdx
     movdqa xmm8, xmm5
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 32
     or rcx, rdx
     movdqa xmm8, xmm7
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 48
     or rcx, rdx
@@ -259064,13 +259979,13 @@ L_L5:
     movdqa xmm8, xmm1
     pshufb xmm8, xmm3
     movdqa xmm9, xmm3
-    por xmm9, xmmword ptr [NVOL_K59]
+    por xmm9, xmmword ptr [NVOL_K61]
     pcmpeqb xmm8, xmm9
     pmovmskb r8d, xmm8
     movdqa xmm8, xmm1
     pshufb xmm8, xmm4
     movdqa xmm9, xmm4
-    por xmm9, xmmword ptr [NVOL_K59]
+    por xmm9, xmmword ptr [NVOL_K61]
     pcmpeqb xmm8, xmm9
     pmovmskb ebx, xmm8
     shl rbx, 16
@@ -259078,7 +259993,7 @@ L_L5:
     movdqa xmm8, xmm1
     pshufb xmm8, xmm5
     movdqa xmm9, xmm5
-    por xmm9, xmmword ptr [NVOL_K59]
+    por xmm9, xmmword ptr [NVOL_K61]
     pcmpeqb xmm8, xmm9
     pmovmskb ebx, xmm8
     shl rbx, 32
@@ -259086,29 +260001,29 @@ L_L5:
     movdqa xmm8, xmm1
     pshufb xmm8, xmm7
     movdqa xmm9, xmm7
-    por xmm9, xmmword ptr [NVOL_K59]
+    por xmm9, xmmword ptr [NVOL_K61]
     pcmpeqb xmm8, xmm9
     pmovmskb ebx, xmm8
     shl rbx, 48
     or r8, rbx
     movdqa xmm8, xmm3
-    pminub xmm8, xmmword ptr [NVOL_K60]
+    pminub xmm8, xmmword ptr [NVOL_K62]
     pcmpeqb xmm8, xmm3
     pmovmskb ebx, xmm8
     movdqa xmm8, xmm4
-    pminub xmm8, xmmword ptr [NVOL_K60]
+    pminub xmm8, xmmword ptr [NVOL_K62]
     pcmpeqb xmm8, xmm4
     pmovmskb r13d, xmm8
     shl r13, 16
     or rbx, r13
     movdqa xmm8, xmm5
-    pminub xmm8, xmmword ptr [NVOL_K60]
+    pminub xmm8, xmmword ptr [NVOL_K62]
     pcmpeqb xmm8, xmm5
     pmovmskb r13d, xmm8
     shl r13, 32
     or rbx, r13
     movdqa xmm8, xmm7
-    pminub xmm8, xmmword ptr [NVOL_K60]
+    pminub xmm8, xmmword ptr [NVOL_K62]
     pcmpeqb xmm8, xmm7
     pmovmskb r13d, xmm8
     shl r13, 48
@@ -259211,23 +260126,23 @@ L_L8:
     movdqa xmm14, xmm6
     pshufb xmm14, xmm9
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K62]
+    movdqa xmm9, xmmword ptr [NVOL_K64]
     pshufb xmm9, xmm8
     pand xmm14, xmm9
     movdqa xmm8, xmm10
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K63]
+    movdqa xmm9, xmmword ptr [NVOL_K65]
     pshufb xmm9, xmm8
     pand xmm14, xmm9
     movdqa xmm8, xmm10
     movdqu xmm15, xmmword ptr [rsp + 224]
     palignr xmm8, xmm15, 14
-    psubusb xmm8, xmmword ptr [NVOL_K64]
+    psubusb xmm8, xmmword ptr [NVOL_K66]
     movdqa xmm9, xmm10
     movdqu xmm15, xmmword ptr [rsp + 224]
     palignr xmm9, xmm15, 13
-    psubusb xmm9, xmmword ptr [NVOL_K65]
+    psubusb xmm9, xmmword ptr [NVOL_K67]
     por xmm8, xmm9
     pand xmm8, xmmword ptr [NVOL_K6]
     pxor xmm8, xmm14
@@ -259240,21 +260155,21 @@ L_L8:
     movdqa xmm14, xmm6
     pshufb xmm14, xmm9
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K62]
+    movdqa xmm9, xmmword ptr [NVOL_K64]
     pshufb xmm9, xmm8
     pand xmm14, xmm9
     movdqa xmm8, xmm11
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K63]
+    movdqa xmm9, xmmword ptr [NVOL_K65]
     pshufb xmm9, xmm8
     pand xmm14, xmm9
     movdqa xmm8, xmm11
     palignr xmm8, xmm10, 14
-    psubusb xmm8, xmmword ptr [NVOL_K64]
+    psubusb xmm8, xmmword ptr [NVOL_K66]
     movdqa xmm9, xmm11
     palignr xmm9, xmm10, 13
-    psubusb xmm9, xmmword ptr [NVOL_K65]
+    psubusb xmm9, xmmword ptr [NVOL_K67]
     por xmm8, xmm9
     pand xmm8, xmmword ptr [NVOL_K6]
     pxor xmm8, xmm14
@@ -259267,21 +260182,21 @@ L_L8:
     movdqa xmm10, xmm6
     pshufb xmm10, xmm9
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K62]
+    movdqa xmm9, xmmword ptr [NVOL_K64]
     pshufb xmm9, xmm8
     pand xmm10, xmm9
     movdqa xmm8, xmm12
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K63]
+    movdqa xmm9, xmmword ptr [NVOL_K65]
     pshufb xmm9, xmm8
     pand xmm10, xmm9
     movdqa xmm8, xmm12
     palignr xmm8, xmm11, 14
-    psubusb xmm8, xmmword ptr [NVOL_K64]
+    psubusb xmm8, xmmword ptr [NVOL_K66]
     movdqa xmm9, xmm12
     palignr xmm9, xmm11, 13
-    psubusb xmm9, xmmword ptr [NVOL_K65]
+    psubusb xmm9, xmmword ptr [NVOL_K67]
     por xmm8, xmm9
     pand xmm8, xmmword ptr [NVOL_K6]
     pxor xmm8, xmm10
@@ -259294,27 +260209,27 @@ L_L8:
     movdqa xmm10, xmm6
     pshufb xmm10, xmm9
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K62]
+    movdqa xmm9, xmmword ptr [NVOL_K64]
     pshufb xmm9, xmm8
     pand xmm10, xmm9
     movdqa xmm8, xmm2
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K63]
+    movdqa xmm9, xmmword ptr [NVOL_K65]
     pshufb xmm9, xmm8
     pand xmm10, xmm9
     movdqa xmm8, xmm2
     palignr xmm8, xmm12, 14
-    psubusb xmm8, xmmword ptr [NVOL_K64]
+    psubusb xmm8, xmmword ptr [NVOL_K66]
     movdqa xmm9, xmm2
     palignr xmm9, xmm12, 13
-    psubusb xmm9, xmmword ptr [NVOL_K65]
+    psubusb xmm9, xmmword ptr [NVOL_K67]
     por xmm8, xmm9
     pand xmm8, xmmword ptr [NVOL_K6]
     pxor xmm8, xmm10
     por xmm13, xmm8
     movdqa xmm15, xmm2
-    psubusb xmm15, xmmword ptr [NVOL_K66]
+    psubusb xmm15, xmmword ptr [NVOL_K68]
     movdqu xmmword ptr [rsp + 256], xmm15
 L_L9:
     movdqu xmmword ptr [rsp + 224], xmm2
@@ -259538,10 +260453,10 @@ L_L10:
     por xmm13, xmm15
     jmp NEAR PTR L_L27
 L_L26:
-    movdqa xmm10, xmmword ptr [NVOL_K62]
-    movdqa xmm11, xmmword ptr [NVOL_K63]
+    movdqa xmm10, xmmword ptr [NVOL_K64]
+    movdqa xmm11, xmmword ptr [NVOL_K65]
     movdqa xmm12, xmmword ptr [NVOL_K1]
-    movdqa xmm14, xmmword ptr [NVOL_K64]
+    movdqa xmm14, xmmword ptr [NVOL_K66]
     movdqa xmm2, xmm3
     movdqu xmm15, xmmword ptr [rsp + 224]
     palignr xmm2, xmm15, 15
@@ -259567,7 +260482,7 @@ L_L26:
     movdqa xmm8, xmm3
     movdqu xmm15, xmmword ptr [rsp + 224]
     palignr xmm8, xmm15, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm2, xmm8
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm9
@@ -259594,7 +260509,7 @@ L_L26:
     psubusb xmm2, xmm14
     movdqa xmm8, xmm4
     palignr xmm8, xmm3, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm2, xmm8
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm9
@@ -259621,7 +260536,7 @@ L_L26:
     psubusb xmm2, xmm14
     movdqa xmm3, xmm5
     palignr xmm3, xmm4, 13
-    psubusb xmm3, xmmword ptr [NVOL_K65]
+    psubusb xmm3, xmmword ptr [NVOL_K67]
     por xmm2, xmm3
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm8
@@ -259648,13 +260563,13 @@ L_L26:
     psubusb xmm2, xmm14
     movdqa xmm3, xmm7
     palignr xmm3, xmm5, 13
-    psubusb xmm3, xmmword ptr [NVOL_K65]
+    psubusb xmm3, xmmword ptr [NVOL_K67]
     por xmm2, xmm3
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm4
     por xmm13, xmm2
     movdqa xmm15, xmm7
-    psubusb xmm15, xmmword ptr [NVOL_K66]
+    psubusb xmm15, xmmword ptr [NVOL_K68]
     movdqu xmmword ptr [rsp + 256], xmm15
 L_L27:
     movdqu xmmword ptr [rsp + 224], xmm7
@@ -259875,12 +260790,12 @@ L_L3:
     mov r11, [rsp + 128]
     cmp rbp, r11
     jae NEAR PTR L_L44
-    movdqa xmm8, xmmword ptr [NVOL_K57]
-    movdqa xmm9, xmmword ptr [NVOL_K58]
-    movdqa xmm10, xmmword ptr [NVOL_K59]
-    movdqa xmm11, xmmword ptr [NVOL_K60]
-    movdqa xmm12, xmmword ptr [NVOL_K62]
-    movdqa xmm14, xmmword ptr [NVOL_K63]
+    movdqa xmm8, xmmword ptr [NVOL_K59]
+    movdqa xmm9, xmmword ptr [NVOL_K60]
+    movdqa xmm10, xmmword ptr [NVOL_K61]
+    movdqa xmm11, xmmword ptr [NVOL_K62]
+    movdqa xmm12, xmmword ptr [NVOL_K64]
+    movdqa xmm14, xmmword ptr [NVOL_K65]
     movdqu xmm2, xmmword ptr [rbp]
     movdqu xmm3, xmmword ptr [rbp + 16]
     movdqu xmm4, xmmword ptr [rbp + 32]
@@ -260083,8 +260998,8 @@ L_L47:
     jmp NEAR PTR L_L49
 L_L48:
     movdqa xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K64]
-    movdqa xmm10, xmmword ptr [NVOL_K65]
+    movdqa xmm9, xmmword ptr [NVOL_K66]
+    movdqa xmm10, xmmword ptr [NVOL_K67]
     movdqa xmm11, xmmword ptr [NVOL_K6]
     movdqa xmm0, xmm2
     movdqu xmm15, xmmword ptr [rsp + 224]
@@ -260197,7 +261112,7 @@ L_L48:
     pxor xmm0, xmm6
     por xmm13, xmm0
     movdqa xmm15, xmm5
-    psubusb xmm15, xmmword ptr [NVOL_K66]
+    psubusb xmm15, xmmword ptr [NVOL_K68]
     movdqu xmmword ptr [rsp + 256], xmm15
 L_L49:
     movdqu xmmword ptr [rsp + 224], xmm5
@@ -260812,14 +261727,14 @@ nvol_json_index_sse42 PROC PUBLIC FRAME
     mov [rsp + 128], r11
     mov r11, qword ptr [rsp + 32]
     mov qword ptr [rsp + 160], r11
-    movdqa xmm0, xmmword ptr [NVOL_K55]
-    movdqa xmm1, xmmword ptr [NVOL_K56]
+    movdqa xmm0, xmmword ptr [NVOL_K57]
+    movdqa xmm1, xmmword ptr [NVOL_K58]
     mov r11, qword ptr [rax + 32]
     mov [rsp + 192], r11
     movdqu xmm14, xmmword ptr [rax + 64]
     pxor xmm13, xmm13
     movdqa xmm12, xmm14
-    psubusb xmm12, xmmword ptr [NVOL_K66]
+    psubusb xmm12, xmmword ptr [NVOL_K68]
     xor r15d, r15d
     shr r8, 1
     shl r8, 7
@@ -260834,38 +261749,38 @@ L_L2:
     movdqu xmm11, xmmword ptr [rbp + 32]
     movdqu xmm2, xmmword ptr [rbp + 48]
     movdqa xmm3, xmm9
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r8d, xmm3
     movdqa xmm3, xmm10
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 16
     or r8, r14
     movdqa xmm3, xmm11
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 32
     or r8, r14
     movdqa xmm3, xmm2
-    pcmpeqb xmm3, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K59]
     pmovmskb r14d, xmm3
     shl r14, 48
     or r8, r14
     movdqa xmm3, xmm9
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb r14d, xmm3
     movdqa xmm3, xmm10
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 16
     or r14, rax
     movdqa xmm3, xmm11
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 32
     or r14, rax
     movdqa xmm3, xmm2
-    pcmpeqb xmm3, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm3, xmmword ptr [NVOL_K60]
     pmovmskb eax, xmm3
     shl rax, 48
     or r14, rax
@@ -260894,13 +261809,13 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm9
     movdqa xmm4, xmm9
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb r12d, xmm3
     movdqa xmm3, xmm1
     pshufb xmm3, xmm10
     movdqa xmm4, xmm10
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 16
@@ -260908,7 +261823,7 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm11
     movdqa xmm4, xmm11
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 32
@@ -260916,29 +261831,29 @@ L_L2:
     movdqa xmm3, xmm1
     pshufb xmm3, xmm2
     movdqa xmm4, xmm2
-    por xmm4, xmmword ptr [NVOL_K59]
+    por xmm4, xmmword ptr [NVOL_K61]
     pcmpeqb xmm3, xmm4
     pmovmskb ecx, xmm3
     shl rcx, 48
     or r12, rcx
     movdqa xmm3, xmm9
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm9
     pmovmskb ecx, xmm3
     movdqa xmm3, xmm10
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm10
     pmovmskb edx, xmm3
     shl rdx, 16
     or rcx, rdx
     movdqa xmm3, xmm11
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm11
     pmovmskb edx, xmm3
     shl rdx, 32
     or rcx, rdx
     movdqa xmm3, xmm2
-    pminub xmm3, xmmword ptr [NVOL_K60]
+    pminub xmm3, xmmword ptr [NVOL_K62]
     pcmpeqb xmm3, xmm2
     pmovmskb edx, xmm3
     shl rdx, 48
@@ -261003,38 +261918,38 @@ L_L5:
     movdqu xmm5, xmmword ptr [rbp + 96]
     movdqu xmm7, xmmword ptr [rbp + 112]
     movdqa xmm8, xmm3
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb eax, xmm8
     movdqa xmm8, xmm4
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 16
     or rax, rcx
     movdqa xmm8, xmm5
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 32
     or rax, rcx
     movdqa xmm8, xmm7
-    pcmpeqb xmm8, xmmword ptr [NVOL_K57]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K59]
     pmovmskb ecx, xmm8
     shl rcx, 48
     or rax, rcx
     movdqa xmm8, xmm3
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb ecx, xmm8
     movdqa xmm8, xmm4
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 16
     or rcx, rdx
     movdqa xmm8, xmm5
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 32
     or rcx, rdx
     movdqa xmm8, xmm7
-    pcmpeqb xmm8, xmmword ptr [NVOL_K58]
+    pcmpeqb xmm8, xmmword ptr [NVOL_K60]
     pmovmskb edx, xmm8
     shl rdx, 48
     or rcx, rdx
@@ -261063,13 +261978,13 @@ L_L5:
     movdqa xmm8, xmm1
     pshufb xmm8, xmm3
     movdqa xmm6, xmm3
-    por xmm6, xmmword ptr [NVOL_K59]
+    por xmm6, xmmword ptr [NVOL_K61]
     pcmpeqb xmm8, xmm6
     pmovmskb r8d, xmm8
     movdqa xmm6, xmm1
     pshufb xmm6, xmm4
     movdqa xmm8, xmm4
-    por xmm8, xmmword ptr [NVOL_K59]
+    por xmm8, xmmword ptr [NVOL_K61]
     pcmpeqb xmm6, xmm8
     pmovmskb ebx, xmm6
     shl rbx, 16
@@ -261077,7 +261992,7 @@ L_L5:
     movdqa xmm6, xmm1
     pshufb xmm6, xmm5
     movdqa xmm8, xmm5
-    por xmm8, xmmword ptr [NVOL_K59]
+    por xmm8, xmmword ptr [NVOL_K61]
     pcmpeqb xmm6, xmm8
     pmovmskb ebx, xmm6
     shl rbx, 32
@@ -261085,29 +262000,29 @@ L_L5:
     movdqa xmm6, xmm1
     pshufb xmm6, xmm7
     movdqa xmm8, xmm7
-    por xmm8, xmmword ptr [NVOL_K59]
+    por xmm8, xmmword ptr [NVOL_K61]
     pcmpeqb xmm6, xmm8
     pmovmskb ebx, xmm6
     shl rbx, 48
     or r8, rbx
     movdqa xmm6, xmm3
-    pminub xmm6, xmmword ptr [NVOL_K60]
+    pminub xmm6, xmmword ptr [NVOL_K62]
     pcmpeqb xmm6, xmm3
     pmovmskb ebx, xmm6
     movdqa xmm6, xmm4
-    pminub xmm6, xmmword ptr [NVOL_K60]
+    pminub xmm6, xmmword ptr [NVOL_K62]
     pcmpeqb xmm6, xmm4
     pmovmskb r13d, xmm6
     shl r13, 16
     or rbx, r13
     movdqa xmm6, xmm5
-    pminub xmm6, xmmword ptr [NVOL_K60]
+    pminub xmm6, xmmword ptr [NVOL_K62]
     pcmpeqb xmm6, xmm5
     pmovmskb r13d, xmm6
     shl r13, 32
     or rbx, r13
     movdqa xmm6, xmm7
-    pminub xmm6, xmmword ptr [NVOL_K60]
+    pminub xmm6, xmmword ptr [NVOL_K62]
     pcmpeqb xmm6, xmm7
     pmovmskb r13d, xmm6
     shl r13, 48
@@ -261183,24 +262098,24 @@ L_L8:
     movdqa xmm8, xmm6
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm12, xmmword ptr [NVOL_K61]
+    movdqa xmm12, xmmword ptr [NVOL_K63]
     pshufb xmm12, xmm8
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K62]
+    movdqa xmm8, xmmword ptr [NVOL_K64]
     pshufb xmm8, xmm6
     pand xmm12, xmm8
     movdqa xmm6, xmm9
     psrlw xmm6, 4
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K63]
+    movdqa xmm8, xmmword ptr [NVOL_K65]
     pshufb xmm8, xmm6
     pand xmm12, xmm8
     movdqa xmm6, xmm9
     palignr xmm6, xmm14, 14
-    psubusb xmm6, xmmword ptr [NVOL_K64]
+    psubusb xmm6, xmmword ptr [NVOL_K66]
     movdqa xmm8, xmm9
     palignr xmm8, xmm14, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm6, xmm8
     pand xmm6, xmmword ptr [NVOL_K6]
     pxor xmm6, xmm12
@@ -261210,24 +262125,24 @@ L_L8:
     movdqa xmm8, xmm6
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm12, xmmword ptr [NVOL_K61]
+    movdqa xmm12, xmmword ptr [NVOL_K63]
     pshufb xmm12, xmm8
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K62]
+    movdqa xmm8, xmmword ptr [NVOL_K64]
     pshufb xmm8, xmm6
     pand xmm12, xmm8
     movdqa xmm6, xmm10
     psrlw xmm6, 4
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K63]
+    movdqa xmm8, xmmword ptr [NVOL_K65]
     pshufb xmm8, xmm6
     pand xmm12, xmm8
     movdqa xmm6, xmm10
     palignr xmm6, xmm9, 14
-    psubusb xmm6, xmmword ptr [NVOL_K64]
+    psubusb xmm6, xmmword ptr [NVOL_K66]
     movdqa xmm8, xmm10
     palignr xmm8, xmm9, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm6, xmm8
     pand xmm6, xmmword ptr [NVOL_K6]
     pxor xmm6, xmm12
@@ -261237,24 +262152,24 @@ L_L8:
     movdqa xmm8, xmm6
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K61]
+    movdqa xmm9, xmmword ptr [NVOL_K63]
     pshufb xmm9, xmm8
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K62]
+    movdqa xmm8, xmmword ptr [NVOL_K64]
     pshufb xmm8, xmm6
     pand xmm9, xmm8
     movdqa xmm6, xmm11
     psrlw xmm6, 4
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K63]
+    movdqa xmm8, xmmword ptr [NVOL_K65]
     pshufb xmm8, xmm6
     pand xmm9, xmm8
     movdqa xmm6, xmm11
     palignr xmm6, xmm10, 14
-    psubusb xmm6, xmmword ptr [NVOL_K64]
+    psubusb xmm6, xmmword ptr [NVOL_K66]
     movdqa xmm8, xmm11
     palignr xmm8, xmm10, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm6, xmm8
     pand xmm6, xmmword ptr [NVOL_K6]
     pxor xmm6, xmm9
@@ -261264,30 +262179,30 @@ L_L8:
     movdqa xmm8, xmm6
     psrlw xmm8, 4
     pand xmm8, xmmword ptr [NVOL_K1]
-    movdqa xmm9, xmmword ptr [NVOL_K61]
+    movdqa xmm9, xmmword ptr [NVOL_K63]
     pshufb xmm9, xmm8
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K62]
+    movdqa xmm8, xmmword ptr [NVOL_K64]
     pshufb xmm8, xmm6
     pand xmm9, xmm8
     movdqa xmm6, xmm2
     psrlw xmm6, 4
     pand xmm6, xmmword ptr [NVOL_K1]
-    movdqa xmm8, xmmword ptr [NVOL_K63]
+    movdqa xmm8, xmmword ptr [NVOL_K65]
     pshufb xmm8, xmm6
     pand xmm9, xmm8
     movdqa xmm6, xmm2
     palignr xmm6, xmm11, 14
-    psubusb xmm6, xmmword ptr [NVOL_K64]
+    psubusb xmm6, xmmword ptr [NVOL_K66]
     movdqa xmm8, xmm2
     palignr xmm8, xmm11, 13
-    psubusb xmm8, xmmword ptr [NVOL_K65]
+    psubusb xmm8, xmmword ptr [NVOL_K67]
     por xmm6, xmm8
     pand xmm6, xmmword ptr [NVOL_K6]
     pxor xmm6, xmm9
     por xmm13, xmm6
     movdqa xmm12, xmm2
-    psubusb xmm12, xmmword ptr [NVOL_K66]
+    psubusb xmm12, xmmword ptr [NVOL_K68]
 L_L9:
     movdqa xmm14, xmm2
     test r15, r15
@@ -261473,9 +262388,9 @@ L_L10:
     por xmm13, xmm12
     jmp NEAR PTR L_L27
 L_L26:
-    movdqa xmm9, xmmword ptr [NVOL_K61]
-    movdqa xmm10, xmmword ptr [NVOL_K62]
-    movdqa xmm11, xmmword ptr [NVOL_K63]
+    movdqa xmm9, xmmword ptr [NVOL_K63]
+    movdqa xmm10, xmmword ptr [NVOL_K64]
+    movdqa xmm11, xmmword ptr [NVOL_K65]
     movdqa xmm12, xmmword ptr [NVOL_K1]
     movdqa xmm2, xmm3
     palignr xmm2, xmm14, 15
@@ -261496,10 +262411,10 @@ L_L26:
     pand xmm8, xmm6
     movdqa xmm2, xmm3
     palignr xmm2, xmm14, 14
-    psubusb xmm2, xmmword ptr [NVOL_K64]
+    psubusb xmm2, xmmword ptr [NVOL_K66]
     movdqa xmm6, xmm3
     palignr xmm6, xmm14, 13
-    psubusb xmm6, xmmword ptr [NVOL_K65]
+    psubusb xmm6, xmmword ptr [NVOL_K67]
     por xmm2, xmm6
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm8
@@ -261523,10 +262438,10 @@ L_L26:
     pand xmm8, xmm6
     movdqa xmm2, xmm4
     palignr xmm2, xmm3, 14
-    psubusb xmm2, xmmword ptr [NVOL_K64]
+    psubusb xmm2, xmmword ptr [NVOL_K66]
     movdqa xmm6, xmm4
     palignr xmm6, xmm3, 13
-    psubusb xmm6, xmmword ptr [NVOL_K65]
+    psubusb xmm6, xmmword ptr [NVOL_K67]
     por xmm2, xmm6
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm8
@@ -261550,10 +262465,10 @@ L_L26:
     pand xmm6, xmm3
     movdqa xmm2, xmm5
     palignr xmm2, xmm4, 14
-    psubusb xmm2, xmmword ptr [NVOL_K64]
+    psubusb xmm2, xmmword ptr [NVOL_K66]
     movdqa xmm3, xmm5
     palignr xmm3, xmm4, 13
-    psubusb xmm3, xmmword ptr [NVOL_K65]
+    psubusb xmm3, xmmword ptr [NVOL_K67]
     por xmm2, xmm3
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm6
@@ -261577,16 +262492,16 @@ L_L26:
     pand xmm4, xmm3
     movdqa xmm2, xmm7
     palignr xmm2, xmm5, 14
-    psubusb xmm2, xmmword ptr [NVOL_K64]
+    psubusb xmm2, xmmword ptr [NVOL_K66]
     movdqa xmm3, xmm7
     palignr xmm3, xmm5, 13
-    psubusb xmm3, xmmword ptr [NVOL_K65]
+    psubusb xmm3, xmmword ptr [NVOL_K67]
     por xmm2, xmm3
     pand xmm2, xmmword ptr [NVOL_K6]
     pxor xmm2, xmm4
     por xmm13, xmm2
     movdqa xmm12, xmm7
-    psubusb xmm12, xmmword ptr [NVOL_K66]
+    psubusb xmm12, xmmword ptr [NVOL_K68]
 L_L27:
     movdqa xmm14, xmm7
     test r12, r12
@@ -261770,11 +262685,11 @@ L_L3:
     mov r11, [rsp + 128]
     cmp rbp, r11
     jae NEAR PTR L_L44
-    movdqa xmm7, xmmword ptr [NVOL_K57]
-    movdqa xmm8, xmmword ptr [NVOL_K58]
-    movdqa xmm9, xmmword ptr [NVOL_K59]
-    movdqa xmm10, xmmword ptr [NVOL_K60]
-    movdqa xmm11, xmmword ptr [NVOL_K61]
+    movdqa xmm7, xmmword ptr [NVOL_K59]
+    movdqa xmm8, xmmword ptr [NVOL_K60]
+    movdqa xmm9, xmmword ptr [NVOL_K61]
+    movdqa xmm10, xmmword ptr [NVOL_K62]
+    movdqa xmm11, xmmword ptr [NVOL_K63]
     movdqu xmm2, xmmword ptr [rbp]
     movdqu xmm3, xmmword ptr [rbp + 16]
     movdqu xmm4, xmmword ptr [rbp + 32]
@@ -261953,11 +262868,11 @@ L_L47:
     por xmm13, xmm12
     jmp NEAR PTR L_L49
 L_L48:
-    movdqa xmm7, xmmword ptr [NVOL_K62]
-    movdqa xmm8, xmmword ptr [NVOL_K63]
+    movdqa xmm7, xmmword ptr [NVOL_K64]
+    movdqa xmm8, xmmword ptr [NVOL_K65]
     movdqa xmm9, xmmword ptr [NVOL_K1]
-    movdqa xmm10, xmmword ptr [NVOL_K64]
-    movdqa xmm12, xmmword ptr [NVOL_K65]
+    movdqa xmm10, xmmword ptr [NVOL_K66]
+    movdqa xmm12, xmmword ptr [NVOL_K67]
     movdqa xmm0, xmm2
     palignr xmm0, xmm14, 15
     movdqa xmm1, xmm0
@@ -262067,7 +262982,7 @@ L_L48:
     pxor xmm0, xmm2
     por xmm13, xmm0
     movdqa xmm12, xmm5
-    psubusb xmm12, xmmword ptr [NVOL_K66]
+    psubusb xmm12, xmmword ptr [NVOL_K68]
 L_L49:
     movdqa xmm14, xmm5
     test r15, r15
@@ -262613,17 +263528,17 @@ nvol_json_index_avx2 PROC PUBLIC FRAME
     mov [rsp + 128], r11
     mov r11, qword ptr [rsp + 32]
     mov qword ptr [rsp + 160], r11
-    vmovdqa ymm0, ymmword ptr [NVOL_K67]
-    vmovdqa ymm1, ymmword ptr [NVOL_K68]
+    vmovdqa ymm0, ymmword ptr [NVOL_K69]
+    vmovdqa ymm1, ymmword ptr [NVOL_K70]
     mov r11, qword ptr [rax + 32]
     mov [rsp + 192], r11
-    vmovdqa ymm6, ymmword ptr [NVOL_K73]
-    vmovdqa ymm7, ymmword ptr [NVOL_K74]
-    vmovdqa ymm8, ymmword ptr [NVOL_K75]
-    vmovdqa ymm10, ymmword ptr [NVOL_K76]
+    vmovdqa ymm6, ymmword ptr [NVOL_K75]
+    vmovdqa ymm7, ymmword ptr [NVOL_K76]
+    vmovdqa ymm8, ymmword ptr [NVOL_K77]
+    vmovdqa ymm10, ymmword ptr [NVOL_K78]
     vmovdqu ymm14, ymmword ptr [rax + 48]
     vpxor xmm13, xmm13, xmm13
-    vpsubusb ymm11, ymm14, ymmword ptr [NVOL_K78]
+    vpsubusb ymm11, ymm14, ymmword ptr [NVOL_K80]
     xor r15d, r15d
     shr r8, 1
     shl r8, 7
@@ -262635,15 +263550,15 @@ nvol_json_index_avx2 PROC PUBLIC FRAME
 L_L2:
     vmovdqu ymm12, ymmword ptr [rbp]
     vmovdqu ymm2, ymmword ptr [rbp + 32]
-    vpcmpeqb ymm3, ymm12, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm3, ymm12, ymmword ptr [NVOL_K71]
     vpmovmskb r8d, ymm3
-    vpcmpeqb ymm3, ymm2, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm3, ymm2, ymmword ptr [NVOL_K71]
     vpmovmskb r14d, ymm3
     shl r14, 32
     or r8, r14
-    vpcmpeqb ymm3, ymm12, ymmword ptr [NVOL_K70]
+    vpcmpeqb ymm3, ymm12, ymmword ptr [NVOL_K72]
     vpmovmskb r14d, ymm3
-    vpcmpeqb ymm3, ymm2, ymmword ptr [NVOL_K70]
+    vpcmpeqb ymm3, ymm2, ymmword ptr [NVOL_K72]
     vpmovmskb eax, ymm3
     shl rax, 32
     or r14, rax
@@ -262656,19 +263571,19 @@ L_L2:
     shl r12, 32
     or rax, r12
     vpshufb ymm3, ymm1, ymm12
-    vpor ymm4, ymm12, ymmword ptr [NVOL_K71]
+    vpor ymm4, ymm12, ymmword ptr [NVOL_K73]
     vpcmpeqb ymm3, ymm3, ymm4
     vpmovmskb r12d, ymm3
     vpshufb ymm3, ymm1, ymm2
-    vpor ymm4, ymm2, ymmword ptr [NVOL_K71]
+    vpor ymm4, ymm2, ymmword ptr [NVOL_K73]
     vpcmpeqb ymm3, ymm3, ymm4
     vpmovmskb ecx, ymm3
     shl rcx, 32
     or r12, rcx
-    vpminub ymm3, ymm12, ymmword ptr [NVOL_K72]
+    vpminub ymm3, ymm12, ymmword ptr [NVOL_K74]
     vpcmpeqb ymm3, ymm3, ymm12
     vpmovmskb ecx, ymm3
-    vpminub ymm3, ymm2, ymmword ptr [NVOL_K72]
+    vpminub ymm3, ymm2, ymmword ptr [NVOL_K74]
     vpcmpeqb ymm3, ymm3, ymm2
     vpmovmskb edx, ymm3
     shl rdx, 32
@@ -262723,15 +263638,15 @@ L_L5:
     mov [rsp + 96], r11
     vmovdqu ymm3, ymmword ptr [rbp + 64]
     vmovdqu ymm4, ymmword ptr [rbp + 96]
-    vpcmpeqb ymm5, ymm3, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm5, ymm3, ymmword ptr [NVOL_K71]
     vpmovmskb ecx, ymm5
-    vpcmpeqb ymm5, ymm4, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm5, ymm4, ymmword ptr [NVOL_K71]
     vpmovmskb edx, ymm5
     shl rdx, 32
     or rcx, rdx
-    vpcmpeqb ymm5, ymm3, ymmword ptr [NVOL_K70]
+    vpcmpeqb ymm5, ymm3, ymmword ptr [NVOL_K72]
     vpmovmskb edx, ymm5
-    vpcmpeqb ymm5, ymm4, ymmword ptr [NVOL_K70]
+    vpcmpeqb ymm5, ymm4, ymmword ptr [NVOL_K72]
     vpmovmskb r8d, ymm5
     shl r8, 32
     or rdx, r8
@@ -262744,19 +263659,19 @@ L_L5:
     shl rbx, 32
     or r8, rbx
     vpshufb ymm5, ymm1, ymm3
-    vpor ymm9, ymm3, ymmword ptr [NVOL_K71]
+    vpor ymm9, ymm3, ymmword ptr [NVOL_K73]
     vpcmpeqb ymm5, ymm5, ymm9
     vpmovmskb ebx, ymm5
     vpshufb ymm5, ymm1, ymm4
-    vpor ymm9, ymm4, ymmword ptr [NVOL_K71]
+    vpor ymm9, ymm4, ymmword ptr [NVOL_K73]
     vpcmpeqb ymm5, ymm5, ymm9
     vpmovmskb r12d, ymm5
     shl r12, 32
     or rbx, r12
-    vpminub ymm5, ymm3, ymmword ptr [NVOL_K72]
+    vpminub ymm5, ymm3, ymmword ptr [NVOL_K74]
     vpcmpeqb ymm5, ymm5, ymm3
     vpmovmskb r12d, ymm5
-    vpminub ymm5, ymm4, ymmword ptr [NVOL_K72]
+    vpminub ymm5, ymm4, ymmword ptr [NVOL_K74]
     vpcmpeqb ymm5, ymm5, ymm4
     vpmovmskb r13d, ymm5
     shl r13, 32
@@ -262831,7 +263746,7 @@ L_L8:
     vpalignr ymm11, ymm12, ymm5, 14
     vpsubusb ymm11, ymm11, ymm10
     vpalignr ymm5, ymm12, ymm5, 13
-    vpsubusb ymm5, ymm5, ymmword ptr [NVOL_K77]
+    vpsubusb ymm5, ymm5, ymmword ptr [NVOL_K79]
     vpor ymm5, ymm11, ymm5
     vpand ymm5, ymm5, ymmword ptr [NVOL_K8]
     vpxor ymm5, ymm5, ymm9
@@ -262851,12 +263766,12 @@ L_L8:
     vpalignr ymm11, ymm2, ymm5, 14
     vpsubusb ymm11, ymm11, ymm10
     vpalignr ymm5, ymm2, ymm5, 13
-    vpsubusb ymm5, ymm5, ymmword ptr [NVOL_K77]
+    vpsubusb ymm5, ymm5, ymmword ptr [NVOL_K79]
     vpor ymm5, ymm11, ymm5
     vpand ymm5, ymm5, ymmword ptr [NVOL_K8]
     vpxor ymm5, ymm5, ymm9
     vpor ymm13, ymm13, ymm5
-    vpsubusb ymm11, ymm2, ymmword ptr [NVOL_K78]
+    vpsubusb ymm11, ymm2, ymmword ptr [NVOL_K80]
 L_L9:
     vmovdqa ymm14, ymm2
     test r15, r15
@@ -263007,7 +263922,7 @@ L_L26:
     vpalignr ymm9, ymm3, ymm2, 14
     vpsubusb ymm9, ymm9, ymm12
     vpalignr ymm2, ymm3, ymm2, 13
-    vpsubusb ymm2, ymm2, ymmword ptr [NVOL_K77]
+    vpsubusb ymm2, ymm2, ymmword ptr [NVOL_K79]
     vpor ymm2, ymm9, ymm2
     vpand ymm2, ymm2, ymmword ptr [NVOL_K8]
     vpxor ymm2, ymm2, ymm5
@@ -263027,12 +263942,12 @@ L_L26:
     vpalignr ymm5, ymm4, ymm2, 14
     vpsubusb ymm5, ymm5, ymm12
     vpalignr ymm2, ymm4, ymm2, 13
-    vpsubusb ymm2, ymm2, ymmword ptr [NVOL_K77]
+    vpsubusb ymm2, ymm2, ymmword ptr [NVOL_K79]
     vpor ymm2, ymm5, ymm2
     vpand ymm2, ymm2, ymmword ptr [NVOL_K8]
     vpxor ymm2, ymm2, ymm3
     vpor ymm13, ymm13, ymm2
-    vpsubusb ymm11, ymm4, ymmword ptr [NVOL_K78]
+    vpsubusb ymm11, ymm4, ymmword ptr [NVOL_K80]
 L_L27:
     vmovdqa ymm14, ymm4
     test rax, rax
@@ -263168,14 +264083,14 @@ L_L3:
     mov r11, [rsp + 128]
     cmp rbp, r11
     jae NEAR PTR L_L44
-    vmovdqa ymm5, ymmword ptr [NVOL_K70]
-    vmovdqa ymm9, ymmword ptr [NVOL_K71]
-    vmovdqa ymm12, ymmword ptr [NVOL_K72]
+    vmovdqa ymm5, ymmword ptr [NVOL_K72]
+    vmovdqa ymm9, ymmword ptr [NVOL_K73]
+    vmovdqa ymm12, ymmword ptr [NVOL_K74]
     vmovdqu ymm2, ymmword ptr [rbp]
     vmovdqu ymm3, ymmword ptr [rbp + 32]
-    vpcmpeqb ymm4, ymm2, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm4, ymm2, ymmword ptr [NVOL_K71]
     vpmovmskb eax, ymm4
-    vpcmpeqb ymm4, ymm3, ymmword ptr [NVOL_K69]
+    vpcmpeqb ymm4, ymm3, ymmword ptr [NVOL_K71]
     vpmovmskb ecx, ymm4
     shl rcx, 32
     or rax, rcx
@@ -263267,7 +264182,7 @@ L_L47:
     jmp NEAR PTR L_L49
 L_L48:
     vmovdqa ymm5, ymmword ptr [NVOL_K3]
-    vmovdqa ymm9, ymmword ptr [NVOL_K77]
+    vmovdqa ymm9, ymmword ptr [NVOL_K79]
     vmovdqa ymm11, ymmword ptr [NVOL_K8]
     vperm2i128 ymm0, ymm14, ymm2, 33
     vpalignr ymm1, ymm2, ymm0, 15
@@ -263309,7 +264224,7 @@ L_L48:
     vpand ymm0, ymm0, ymm11
     vpxor ymm0, ymm0, ymm1
     vpor ymm13, ymm13, ymm0
-    vpsubusb ymm11, ymm3, ymmword ptr [NVOL_K78]
+    vpsubusb ymm11, ymm3, ymmword ptr [NVOL_K80]
 L_L49:
     vmovdqa ymm14, ymm3
     test r15, r15
@@ -263901,11 +264816,11 @@ nvol_utf8_valid_ssse3 PROC PUBLIC FRAME
     .ENDPROLOG
     lea r8, [rcx + rdx]
     mov r9, rcx
-    movdqa xmm0, xmmword ptr [NVOL_K61]
-    movdqa xmm1, xmmword ptr [NVOL_K62]
-    movdqa xmm2, xmmword ptr [NVOL_K63]
-    movdqa xmm4, xmmword ptr [NVOL_K64]
-    movdqa xmm5, xmmword ptr [NVOL_K65]
+    movdqa xmm0, xmmword ptr [NVOL_K63]
+    movdqa xmm1, xmmword ptr [NVOL_K64]
+    movdqa xmm2, xmmword ptr [NVOL_K65]
+    movdqa xmm4, xmmword ptr [NVOL_K66]
+    movdqa xmm5, xmmword ptr [NVOL_K67]
     movdqa xmm6, xmmword ptr [NVOL_K6]
     shr rdx, 6
     shl rdx, 6
@@ -264041,7 +264956,7 @@ L_L4:
     pxor xmm3, xmm8
     por xmm9, xmm3
     movdqa xmm10, xmm14
-    psubusb xmm10, xmmword ptr [NVOL_K66]
+    psubusb xmm10, xmmword ptr [NVOL_K68]
 L_L5:
     movdqa xmm8, xmm14
     add r9, 64
@@ -264243,14 +265158,14 @@ nvol_utf8_valid_avx2 PROC PUBLIC FRAME
     .ENDPROLOG
     lea r8, [rcx + rdx]
     mov r9, rcx
-    vmovdqa ymm0, ymmword ptr [NVOL_K73]
-    vmovdqa ymm1, ymmword ptr [NVOL_K74]
-    vmovdqa ymm2, ymmword ptr [NVOL_K75]
+    vmovdqa ymm0, ymmword ptr [NVOL_K75]
+    vmovdqa ymm1, ymmword ptr [NVOL_K76]
+    vmovdqa ymm2, ymmword ptr [NVOL_K77]
     vmovdqa ymm3, ymmword ptr [NVOL_K3]
-    vmovdqa ymm4, ymmword ptr [NVOL_K76]
-    vmovdqa ymm5, ymmword ptr [NVOL_K77]
+    vmovdqa ymm4, ymmword ptr [NVOL_K78]
+    vmovdqa ymm5, ymmword ptr [NVOL_K79]
     vmovdqa ymm6, ymmword ptr [NVOL_K8]
-    vmovdqa ymm7, ymmword ptr [NVOL_K78]
+    vmovdqa ymm7, ymmword ptr [NVOL_K80]
     shr rdx, 6
     shl rdx, 6
     lea rax, [rcx + rdx]
@@ -264596,11 +265511,11 @@ nvol_parse_eight_digits_scalar ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 15, 31, 68, 0, 0
 nvol_parse_eight_digits_sse42 PROC PUBLIC
-    movdqa xmm0, xmmword ptr [NVOL_K79]
-    movdqa xmm1, xmmword ptr [NVOL_K80]
-    movdqa xmm2, xmmword ptr [NVOL_K81]
+    movdqa xmm0, xmmword ptr [NVOL_K81]
+    movdqa xmm1, xmmword ptr [NVOL_K82]
+    movdqa xmm2, xmmword ptr [NVOL_K83]
     movq xmm3, qword ptr [rcx]
-    psubb xmm3, xmmword ptr [NVOL_K82]
+    psubb xmm3, xmmword ptr [NVOL_K84]
     pmaddubsw xmm3, xmm0
     pmaddwd xmm3, xmm1
     movdqa xmm0, xmm3
@@ -264654,8 +265569,8 @@ nvol_parse_eight_digits_resolve ENDP
 
     DB 15, 31, 64, 0
 nvol_json_copy_and_find_sse2 PROC PUBLIC
-    movdqa xmm0, xmmword ptr [NVOL_K57]
-    movdqa xmm1, xmmword ptr [NVOL_K58]
+    movdqa xmm0, xmmword ptr [NVOL_K59]
+    movdqa xmm1, xmmword ptr [NVOL_K60]
     movdqu xmm2, xmmword ptr [rcx]
     movdqu xmm3, xmmword ptr [rcx + 16]
     movdqu xmmword ptr [rdx], xmm2
@@ -264684,8 +265599,8 @@ nvol_json_copy_and_find_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 15, 31, 68, 0, 0
 nvol_json_copy_and_find_avx2 PROC PUBLIC
-    vmovdqa ymm0, ymmword ptr [NVOL_K69]
-    vmovdqa ymm1, ymmword ptr [NVOL_K70]
+    vmovdqa ymm0, ymmword ptr [NVOL_K71]
+    vmovdqa ymm1, ymmword ptr [NVOL_K72]
     vmovdqu ymm2, ymmword ptr [rcx]
     vmovdqu ymmword ptr [rdx], ymm2
     vpcmpeqb ymm0, ymm2, ymm0

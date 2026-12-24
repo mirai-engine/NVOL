@@ -4,7 +4,8 @@
 //!     parbench OP SIZE N
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; json utf8 digits copy_and_find
+//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply;
+//!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
 //! Every call scans the whole buffer (nothing matches), as in bench.c.
@@ -43,13 +44,13 @@ fn main() {
     let ted = nvol::packed::Searcher::new(["foo", "bar", "quux", "zebra", "xylo", "jump", "wizard", "yoyo"])
         .expect("teddy");
     // the transforms: bench.c's zeros and bit reversal
-    let transform = op.starts_with("fft") || op.starts_with("conv13");
+    let transform = op.starts_with("fft") || op.starts_with("conv13") || op.starts_with("gs7");
     let fft = op.starts_with("fft");
     if transform && !(if fft { size.is_power_of_two() && (2..=1024).contains(&size) }
                       else { size % 16 == 0 && (16..=256).contains(&size) }) {
         std::process::exit(2);
     }
-    let (mut work_in, mut work_out) = (vec![0u64; 1 << 16], vec![0u64; 1 << 16]);
+    let (mut work_in, mut work_out) = (vec![if op.starts_with("gs7") { 0x3F80_0000_3F80_0000 } else { 0u64 }; 1 << 16], vec![0u64; 1 << 16]);
     let taps = [0u64; 13 * 13 / 2 + 1];
     let bits = size.trailing_zeros();
     let reverse: Vec<u32> = if fft { (0..size as u32).map(|i| i.reverse_bits() >> (32 - bits)).collect() } else { vec![] };
@@ -83,6 +84,12 @@ fn main() {
         "fft_q15" => times!(unsafe { nvol::raw::nvol_fft_complex_batch_q15(black_box(wi), size, 16, rp, wo, 0) }),
         "conv13" => times!(unsafe { nvol::raw::nvol_conv13_f32(black_box(wo), wi, tp, size, size) }),
         "conv13_q15" => times!(unsafe { nvol::raw::nvol_conv13_q15(black_box(wo), wi, tp, size, size) }),
+        "gs7_relax" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+            nvol::raw::nvol_gs7_relax_row_f32(wo, a, a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
+        "gs7_residual" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+            nvol::raw::nvol_gs7_residual_row_f32(wo, a, a.add(3 << 16), a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
+        "gs7_apply" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
+            nvol::raw::nvol_gs7_apply_row_f32(wo, a, a.add(3 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
         "json" => times!({
             jstate.fill(0);
             unsafe { nvol::raw::nvol_json_index_raw(jstate.as_mut_ptr(), black_box(jbuf.as_ptr()), size / 64, 0, jout.as_mut_ptr()) }

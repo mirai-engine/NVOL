@@ -508,6 +508,12 @@ def _gen(rng, name, maxlen):
         return _blake2(rng, c, name)
     if name.startswith(("nvol_fft", "nvol_conv13")):
         return _ocean(rng, c, name)
+    if name.startswith("nvol_gs7"):
+        from test_gs7 import Row
+        op = name.split("_")[2]
+        row = Row(rng, 8 * rng.randrange(4), op, rng.randrange(2), rng.random() < 0.3)
+        words = [b"".join(x.to_bytes(4, "little") for x in a) for a in row.arrays(op).values()]
+        return c, [_ptr(c.region(a), 4 * row.at) for a in words] + row.lengths()
     if name.startswith(CRYPTO):
         return _crypto(rng, c, name, maxlen)
     raise KeyError(name)
@@ -892,7 +898,7 @@ def test_primitive(primlib, name):
         elif prim in test_prims.INT16_VEC or prim == "vsplat16":    # i16 lanes: their contracts
             src = test_prims.i16_operands(rng, V)
         elif prim in test_prims.FLOAT_PRIMS or prim == "muladd":     # f32 lanes: finite operands
-            src = test_prims.finite_f32(rng, (3 if prim == "muladd" else 2) * V // 4)
+            src = test_prims.float_operands(rng, prim, V)
         elif prim in test_prims.MASK_ONLY:
             src = test_prims._masks(rng, 64 if prim.startswith("bmask64") else 2 * V)
         else:

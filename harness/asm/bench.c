@@ -7,6 +7,7 @@
  *     OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
  *         byteset byteset_not pair teddy; fft fft_q15 (16 transforms of SIZE points, a power
  *         of two up to 1024) conv13 conv13_q15 (a SIZE x SIZE output, a multiple of 16 up to 256);
+ *         gs7_relax gs7_residual gs7_apply (a row of SIZE cells, the same sizes);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -66,16 +67,24 @@ static nvol_memmem_finder fin, fin2;
 static uint8_t blob[4096];
 static nvol_teddy ted;
 
-/* the transforms: zeros (their time does not depend on the data) and a real bit reversal */
+/* the transforms: zeros (their time does not depend on the data) and a real bit reversal; the gs7
+ * rows: ones (a division by 0 would end early), each array 64 KiB from the next */
 enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
     return size >= 16 && size <= 256 && size % 16 == 0;
+}
+
+static size_t gs7(char op, size_t n) {
+    const uint8_t *at = work_in + 4 * (2 * n + 8), *w = at + (4 << 16);     /* the rows h = n and hm = 2 n around it */
+    if (op == 'l') return nvol_gs7_relax_row_f32(work_out, at, at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+    if (op == 's') return nvol_gs7_residual_row_f32(work_out, at, at + (3 << 16), at + (1 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
+    return nvol_gs7_apply_row_f32(work_out, at, at + (3 << 16), at + (2 << 16), w, n, n, 2 * n, 1, n);
 }
 
 static size_t run(const char *op, size_t size, size_t n) {
@@ -115,6 +124,7 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "fft_q15"))    for (i = 0; i < n; i++) sink += nvol_fft_complex_batch_q15(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
     else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(work_out, work_in, taps, size, size);
     else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(work_out, work_in, taps, size, size);
+    else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
         exit(2);
@@ -132,6 +142,7 @@ int main(int argc, char **argv) {
     if (size > (1 << 20) || (is_transform(op) && !transform_size_ok(op, size))) return 2;
     for (size_t i = 0; i < 1024 && is_transform(op); i++)      /* log2(size) bits reversed */
         for (size_t b = 1, r = size >> 1; r; b <<= 1, r >>= 1) if (i & b) reverse[i] |= (uint32_t)r;
+    if (!strncmp(op, "gs7", 3)) for (size_t i = 0; i < WORK; i += 4) memcpy(work_in + i, &(float){1}, 4);
     nvol_test_set_avx2(atoi(argv[4]));
     for (size_t i = 0; i < sizeof buf; i++) buf[i] = (uint8_t)('a' + i % 8);   /* a..h */
     memset(spaces, ' ', sizeof spaces);

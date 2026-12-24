@@ -922,6 +922,7 @@ mod tests {
     const SIGN_CONV: u64 = 0xdb55e2460d0ff2cf;
     const SIGN_FFT16: u64 = 0x921370068d33cf1f;
     const SIGN_CONV16: u64 = 0x5ebe6d400313fe87;
+    const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
     impl Draw {
@@ -981,6 +982,33 @@ mod tests {
     fn conv() { paths(|| {
         let mut d = Draw(SEED);
         assert_eq!(conv_sign(|n| (d.f32(n), d.f32(169)), raw::nvol_conv13_f32), SIGN_CONV);
+    }) }
+
+    /// A row of 16 cells of the 7-point operator (tests/test_signatures.py _gs7).
+    #[test]
+    fn gs7() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        const AT: usize = 33;
+        const SIZE: usize = 2 * AT + 16;
+        for op in 0..3 {
+            for s in [0usize, 1] {
+                let (mut q, o, r, e) = (d.f32(SIZE), d.f32(SIZE), d.f32(SIZE), d.f32(SIZE));
+                let w: Vec<u32> = d.f32(6 * SIZE).into_iter().map(|x| if x >> 20 & 3 == 0 { 0 } else { x }).collect();
+                let mut out = vec![0u32; SIZE];
+                let at = |v: &Vec<u32>| v[AT..].as_ptr() as *const u8;
+                let rc = unsafe {
+                    match op {
+                        0 => raw::nvol_gs7_relax_row_f32(q[AT..].as_mut_ptr() as *mut u8, at(&o), at(&r), at(&e), at(&w), SIZE, 16, 32, s, 16),
+                        1 => raw::nvol_gs7_residual_row_f32(out[AT..].as_mut_ptr() as *mut u8, at(&q), at(&o), at(&r), at(&e), at(&w), SIZE, 16, 32, s, 16),
+                        _ => raw::nvol_gs7_apply_row_f32(out[AT..].as_mut_ptr() as *mut u8, at(&q), at(&o), at(&e), at(&w), SIZE, 16, 32, s, 16),
+                    }
+                };
+                assert_eq!(rc, 0);
+                h = fnv(h, if op == 0 { q.as_ptr() } else { out.as_ptr() } as *const u8, 4 * SIZE);
+            }
+        }
+        assert_eq!(h, SIGN_GS7);
     }) }
 
     #[test]
