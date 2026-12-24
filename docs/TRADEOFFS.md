@@ -36,6 +36,7 @@ up to ±3 % (geomean ±0.3 %). "asm" is NVOL's own assembly (sysv NASM build of
 | Real FFT, one sequence a lane (phase O, O6) | a caller with few sequences pays for eight: one takes 1.6-2.0 times mirai's loop on AVX2, and with one or two the split is faster in scalar | eight signals of 512 samples 4.77× mirai's loop on AVX2, the transpositions included, and 3.69× without O6; the scalar's bits | the lanes are O2's, so the step takes its layout and its counts ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)) |
 | Biquad bank, one filter a lane (phase O, O10) | a caller with a line a filter pays two transpositions, 20-27 % of the kernel's time over 256 frames, and loses in chunks of a few frames if its lines are not packed; one filter among subnormals slows all eight | 6.45-13.65× mirai's loop on AVX2 with the transpositions; the scalar's bits | a filter needs its last sample before the next, so only other filters can fill the lanes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)) |
 | Velocities of a row, no root while it is deep (phase O, O13) | a row with a shore at an unforeseen place pays a mispredicted branch: 2.35 cycles a cell on AVX2 against 1.47 with the root in every vector | 0.82 with no dry cell, and one branch a row at most, where a test in each vector mispredicts up to every one | most rows of a vessel are deep; a caller with a shore in half of its rows would want the other form ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o13-the-kernels)) |
+| f32 to Q15, a NaN gives 0 (phase O, O8) | a comparison and an AND a vector: 11-25 % of the conversion on AVX2, 19-28 % on SSE2 | the same answer on every path, and silence where the instructions of x86 give a full-scale value | the contract settles what the scalar leaves undefined ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o8-the-kernels)) |
 
 ### 1.2 `cmov` for a select (item 17)
 
@@ -153,9 +154,11 @@ Machine and method for this entry: i5-7400, Windows 10, Odin dev-2026-12 `-o:spe
   to keep, so every path gives the same bits, SSE2's emulated `pmulhrsw` included.
 - **Why it stays.** It is a kernel of its own next to the f32 one, never in its place. The f32
   kernels keep the scalar's bits; the Q15 ones are chosen by a caller that accepts their error.
-  In mirai the cost of converting to Q15 and back, done per sequence in scalar code, outweighs
+  In mirai the cost of converting to Q15 and back, done per sequence in scalar code, outweighed
   the transform for the FFTs (1.4-1.8× the scalar there) and not for the correlation (0.11×).
-  Vectorizing those conversions is open.
+  `nvol_f32_to_q15` and its family (O8) make those conversions: outside mirai the whole Q15 transform then takes
+  0.13-0.16× the scalar on AVX2, less than the f32 kernel at 128 sequences of 128 and more at 16 of 64
+  ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o8-the-kernels)). mirai no longer uses either.
 
 The f32 batch layout has a cost of its own, listed above: the planar rows that let each lane run
 one sequence. A caller with interleaved data pays the gather (0.77-1.10× the scalar with two

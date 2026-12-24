@@ -66,6 +66,8 @@ def _cases(mod, f, rng):
             src = tp._set16_operands(rng)
         elif name in tp.INT16_VEC or name == "vsplat16":     # i16 lanes: their contracts
             src = tp.i16_operands(rng, V)
+        elif name in tp.INT32:                                # between f32 and integers
+            src = tp.i32_operands(rng, name, V)
         elif name in tp.FLOAT_PRIMS or name == "muladd":      # f32 lanes: finite operands
             src = tp.float_operands(rng, name, V)
         elif lane:

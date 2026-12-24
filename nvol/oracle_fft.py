@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py, transpose.py, biquad8.py, rfft.py, shallow.py):
+mollify27.py, transpose.py, biquad8.py, rfft.py, shallow.py, convert.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -459,3 +459,45 @@ def shallow_velocity(h: list, q: list, eps: int) -> list:
         else:
             out.append(f32_op("div", _mul(_mul(0x3FB5_04F3, d), flow), f32_sqrt(_add(h4, eps))))
     return out
+
+
+# ---- between f32 and 16-bit fixed point (nvol/kernels/convert.py) ----
+
+def round_f32(x: int) -> int:
+    """Odin's math.round_f32, line for line: to the nearest whole number, halves away from zero (f32 bits)."""
+    e = x >> 23 & 0xFF
+    if e < 127:
+        return x & 0x8000_0000 | (0x3F80_0000 if e == 126 else 0)
+    if e < 127 + 23:
+        e -= 127
+        x = x + ((1 << 22) >> e) & 0xFFFF_FFFF
+        x &= ~(0x007F_FFFF >> e)
+    return x
+
+
+def f32_to_q15(src: list, scale: int) -> list:
+    """i16(math.round(x * scale)) of each f32, as mirai's fft_batch and conv13 convert (std/simd/simd.odin). Where the
+    cast is undefined, what the kernel promises: the nearer end of i16, and 0 for a NaN."""
+    out = []
+    for x in src:
+        v = _mul(x, scale)
+        if v & 0x7FFF_FFFF > 0x7F80_0000:
+            out.append(0)
+        else:
+            out.append(int(max(-32768.0, min(32767.0, _f32(round_f32(v))))))
+    return out
+
+
+def int_to_f32(src: list, scale: int) -> list:
+    """f32(x) * scale of each i16 or i32: mirai's way back."""
+    from .floats import from_f32
+    return [_mul(from_f32(float(x)), scale) for x in src]
+
+
+def max_abs(src: list) -> int:
+    """top = max(top, abs(x)) from +0, a NaN passed over, as Odin's max does."""
+    top = 0
+    for x in src:
+        if _f32(x & 0x7FFF_FFFF) > _f32(top):
+            top = x & 0x7FFF_FFFF
+    return top

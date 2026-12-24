@@ -928,6 +928,7 @@ mod tests {
     const SIGN_BIQUAD8: u64 = 0xbdd786fa576c72d9;
     const SIGN_RFFT: u64 = 0xb8af13a2de6517cb;
     const SIGN_SHALLOW: u64 = 0x3861e20a68881e63;
+    const SIGN_CONVERT: u64 = 0x76eb542c41ad46d3;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1121,6 +1122,38 @@ mod tests {
             h = fnv(h, o, 4 * n);
         }
         assert_eq!(h, SIGN_SHALLOW);
+    }) }
+
+    /// f32 to Q15 and back, their greatest magnitudes, and from i32: 3 to 40 values, then batches
+    /// (tests/test_signatures.py _convert).
+    #[test]
+    fn convert() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        let mut rc = 0;
+        for n in [3usize, 5, 13, 40] {
+            let x = d.f32(n);
+            let (mut top, mut q, mut back) = ([0u32], vec![0i16; n], vec![0u32; n]);
+            let (src, t, i, o) = (x.as_ptr() as *const u8, top.as_mut_ptr() as *mut u8, q.as_mut_ptr() as *mut u8, back.as_mut_ptr() as *mut u8);
+            rc |= unsafe { raw::nvol_max_abs_f32(t, src, n) | raw::nvol_f32_to_q15(i, src, 0x46B5_0400, n) };
+            rc |= unsafe { raw::nvol_q15_to_f32(o, i, 0x3835_04F3, n) };
+            h = fnv(fnv(fnv(h, t, 4), i, 2 * n), o, 4 * n);
+            rc |= unsafe { raw::nvol_i32_to_f32(o, src, 0x2F80_0000, n) };
+            h = fnv(h, o, 4 * n);
+        }
+        for (rows, count) in [(1usize, 16usize), (3, 16), (6, 32)] {
+            let n = rows * count;
+            let (x, down) = (d.f32(n), d.f32(count));
+            let up: Vec<u32> = down.iter().map(|w| w + (15 << 23)).collect();
+            let (mut top, mut q, mut back) = (vec![0u32; count], vec![0i16; n], vec![0u32; n]);
+            let (src, t, i, o) = (x.as_ptr() as *const u8, top.as_mut_ptr() as *mut u8, q.as_mut_ptr() as *mut u8, back.as_mut_ptr() as *mut u8);
+            rc |= unsafe { raw::nvol_max_abs_f32_batch(t, src, rows, count) };
+            rc |= unsafe { raw::nvol_f32_to_q15_batch(i, src, up.as_ptr() as *const u8, rows, count) };
+            rc |= unsafe { raw::nvol_q15_to_f32_batch(o, i, down.as_ptr() as *const u8, rows, count) };
+            h = fnv(fnv(fnv(h, t, 4 * count), i, 2 * n), o, 4 * n);
+        }
+        assert_eq!(rc, 0);
+        assert_eq!(h, SIGN_CONVERT);
     }) }
 
     #[test]

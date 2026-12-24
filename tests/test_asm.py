@@ -541,6 +541,12 @@ def _gen(rng, name, maxlen):
         row = Row(rng, base, rng.randrange(20), rng.choice(KINDS[base][:-1]))       # no NaN: its bits differ
         arrays = [bytes(4 * row.n)] + [packed(a) for a in row.arrays]
         return c, [_ptr(c.region(a), 0) for a in arrays] + row.scalars + [row.n]
+    if name.startswith(("nvol_f32_to_q15", "nvol_q15_to_f32", "nvol_i32_to_f32", "nvol_max_abs")):
+        from test_convert import BATCH, KINDS, NAMES, Case as Conversion
+        base = next(n for n in sorted(NAMES, key=len, reverse=True) if name.startswith(n))
+        size = {"shape": (rng.randrange(6), 16 * rng.randrange(3))} if base.endswith(BATCH) else {"n": rng.randrange(90)}
+        case = Conversion(rng, base, rng.choice(KINDS[base.removesuffix(BATCH)][:3]), **size)           # no NaN on the way back: its bits differ
+        return c, case.arguments(*(_ptr(c.region(a), 0) for a in [bytes(case.out_bytes())] + case.inputs()))
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]
@@ -930,6 +936,8 @@ def test_primitive(primlib, name):
             src = test_prims._set16_operands(rng)
         elif prim in test_prims.INT16_VEC or prim == "vsplat16":    # i16 lanes: their contracts
             src = test_prims.i16_operands(rng, V)
+        elif prim in test_prims.INT32:                                # between f32 and integers
+            src = test_prims.i32_operands(rng, prim, V)
         elif prim in test_prims.FLOAT_PRIMS or prim == "muladd":     # f32 lanes: finite operands
             src = test_prims.float_operands(rng, prim, V)
         elif prim in test_prims.MASK_ONLY:

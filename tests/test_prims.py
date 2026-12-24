@@ -213,6 +213,32 @@ INT16_VEC = ("vadds16", "vsubs16", "vmulhrs16", "vmaddwd", "unpacklo16", "unpack
     tuple(f"vsra16_{n}" for n in range(1, 16))
 
 
+# between f32 and integers, by i32 lanes (nvol/ints32.py); load16sx reads half a vector, from src + 3
+INT32_VEC = ("vpacks32", "vcvti32f32", "vcvtf32i32", "vmaxf32")
+INT32 = INT32_VEC + ("load16sx",)
+
+
+def i32_operands(rng, prim, V) -> bytes:
+    """2 V bytes for one of INT32: any f32 for the two that take them, those at the ends of i32 among them; i32 around the
+    ends of i16, and around the ties of f32, for the others."""
+    if prim in ("vcvtf32i32", "vmaxf32"):
+        ends = [0x4EFF_FFFF, 0x4F00_0000, 0xCF00_0000, 0xCF00_0001, 0x4F80_0000, 0x7F80_0001, 0xFFBF_FFFF, 0x3EFF_FFFF, 0x3F7F_FFFF]
+        words = [rng.choice(ends) if rng.random() < 0.3 else w for w in _f32_words(rng, V // 2)]
+        for k in range(V // 4):                             # equal lanes: neither is greater
+            if rng.random() < 0.1:
+                words[V // 4 + k] = words[k]
+    else:
+        def one():
+            r = rng.random()
+            if r < 0.4:
+                return rng.choice([-32769, -32768, -32767, 32766, 32767, 32768, 0, -1, -(1 << 31), (1 << 31) - 1])
+            if r < 0.7:
+                return ((rng.randrange(1 << 23, 1 << 24) * 2 + 1) << rng.randrange(6)) * rng.choice([-1, 1]) + rng.choice([-1, 0, 1])
+            return rng.randrange(-(1 << 31), 1 << 31) >> rng.randrange(31)
+        words = [one() & 0xFFFF_FFFF for _ in range(V // 2)]
+    return b"".join(w.to_bytes(4, "little") for w in words)
+
+
 def _fn_splat16(isa):
     V = ISAS[isa].bytes
     b = ir.Builder(f"t_{isa}_vsplat16", ir.VOID, isa=isa, public=True)
@@ -382,6 +408,7 @@ def _module():
         mod.functions += _lane_functions(isa) + _make_functions(isa)
         mod.functions += [_fn_vec(isa, n) for n in FLOAT_PRIMS]
         mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
+        mod.functions += [_fn_vec(isa, n) for n in INT32_VEC] + [_fn_load(isa, "load16sx")]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
     return mod
 
@@ -406,6 +433,7 @@ def neon_module():
     mod.functions.append(_fn_fused("neon"))
     mod.functions += [_fn_vec("neon", n) for n in INT16_VEC]
     mod.functions.append(_fn_splat16("neon"))
+    mod.functions += [_fn_vec("neon", n) for n in INT32_VEC] + [_fn_load("neon", "load16sx")]
     mod.functions += _aes_functions("neon_aes")      # ARMv8 AES and PMULL (PENDING C5b)
     mod.functions += _make_functions("neon")
     return mod
@@ -1054,6 +1082,51 @@ def test_int16_lowerings(built, isa):
             mem.add(bytes(V), 0x9000)
             Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
             assert bytes(out) == mem.region(0x9000), (f.name, src.hex(), bytes(out).hex())
+
+
+# ---- between f32 and integers (nvol/ints32.py) ----
+
+def test_int32_reference():
+    """The semantics by hand: the pack's saturation and its order within each 128 bits, the ties of an i32 to f32, the
+    fraction dropped, what each architecture gives outside i32, and which operand the greater of two gives."""
+    from nvol.floats import from_f32, to_f32
+
+    def ctx(isa, n):
+        return type("C", (), {"isa": isa, "nbytes": n})
+    i = lambda *xs: struct.pack(f"<{len(xs)}i", *xs)
+    f = lambda *xs: struct.pack(f"<{len(xs)}f", *xs)
+    r = lambda isa, n, *x: bytes(PRIMS[n].ref(ctx(isa, len(x[0])), *map(tuple, x)))
+    pack = r("avx2", "vpacks32", i(1, -2, 32768, -32769, 5, 6, 7, 8), i(9, 10, 11, 12, 1 << 30, -(1 << 31), 15, 16))
+    assert struct.unpack("<16h", pack) == (1, -2, 32767, -32768, 9, 10, 11, 12, 5, 6, 7, 8, 32767, -32768, 15, 16)
+    tie = 1 << 24
+    assert r("sse2", "vcvti32f32", i(tie + 1, tie + 3, -tie - 1, (1 << 31) - 1)) == f(tie, tie + 4, -tie, 2.0 ** 31)
+    high, low = (1 << 31) - 1, -(1 << 31)
+    for isa, over, nan in (("sse2", low, low), ("neon", high, 0)):
+        assert r(isa, "vcvtf32i32", f(2.9, -2.9, 2.0 ** 31, -3e9)) == i(2, -2, over, low)
+        assert r(isa, "vcvtf32i32", f(float("nan"), -2.0 ** 31, -0.99, 2147483520.0)) == i(nan, low, 0, 2147483520)
+    b = _words(r("sse2", "vmaxf32", f(1, -1, 0.0, float("nan")), f(2, -2, -0.0, 3)) + r("neon", "vmaxf32", f(3, 1, 1, 1), f(float("nan"), 1, 0, 2)))
+    assert [to_f32(x) for x in b[:2]] == [2, -1] and b[2:4] == [0x8000_0000, from_f32(3.0)]
+    assert b[4] == 0x7FC0_0000 and [to_f32(x) for x in b[5:]] == [1, 1, 2]
+
+
+@pytest.mark.parametrize("isa", ["neon"] if A64 else ["sse2", "ssse3", "avx2"])
+def test_int32_lowerings(built, isa):
+    """Their C lowerings against the reference, every bit: NaN, infinities and values outside i32 too."""
+    mod, lib = built
+    _skip_unless(lib, isa)
+    rng, V = random.Random(62), ISAS[isa].bytes
+    for name in INT32:
+        f = mod.fn(f"t_{isa}_{name}")
+        cfn = getattr(lib, f.name)
+        cfn.argtypes, cfn.restype = [ctypes.c_char_p, ctypes.c_void_p], None
+        for _ in range(400):
+            src = i32_operands(rng, name, V)
+            out = (ctypes.c_uint8 * V)()
+            cfn(src, ctypes.addressof(out))
+            mem = Memory(src, 0x1000)
+            mem.add(bytes(V), 0x9000)
+            Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
+            assert bytes(out) == mem.region(0x9000), (f.name, src.hex(), bytes(out).hex(), mem.region(0x9000).hex())
 
 
 # x86 only: under NVOL_ARCH=aarch64 these are not collected at all (a skip fails verify's

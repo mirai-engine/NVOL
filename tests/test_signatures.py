@@ -1,5 +1,5 @@
 """The FFT, the 13x13 correlation, the rows of the 7-point operator, the cosine and sine in turns,
-the mollifier between walls, the transposition, the bank of biquads, the two steps of the real FFT and the rows of shallow water in the Rust and C++ harnesses, and simdjson's four kernels in those two and
+the mollifier between walls, the transposition, the bank of biquads, the two steps of the real FFT, the rows of shallow water and the conversions to Q15 and back in the Rust and C++ harnesses, and simdjson's four kernels in those two and
 Odin's: they run the kernels on inputs drawn from one xorshift and compare a signature (64-bit FNV-1a)
 of every output byte with a constant. This test computes those constants from the scalar oracles
 (nvol/oracle_fft.py, nvol/oracle.py), so they are not whatever the kernels gave the day they were
@@ -138,6 +138,24 @@ def _shallow(d):
     return h
 
 
+def _convert(d):
+    """f32 to Q15 at 23170, back at 2^-14.5, their greatest magnitude, and the same words as i32, by 2^-32: 3 to 40 values.
+    Then batches whose columns have a scale each: +-[2^14, 2^15) there, a 2^15th of it back."""
+    h = 0xCBF29CE484222325
+    for n in (3, 5, 13, 40):
+        x = d.f32(n)
+        q = of.f32_to_q15(x, 0x46B50400)
+        h = _fnv(_fnv(_fnv(h, [of.max_abs(x)], 4), q, 2), of.int_to_f32(q, 0x383504F3), 4)
+        h = _fnv(h, of.int_to_f32([w - (w >> 31 << 32) for w in x], 0x2F800000), 4)
+    for rows, count in ((1, 16), (3, 16), (6, 32)):
+        x, down = d.f32(rows * count), d.f32(count)
+        q = [of.f32_to_q15([w], down[i % count] + (15 << 23))[0] for i, w in enumerate(x)]
+        assert max(map(abs, q)) < 32767
+        h = _fnv(_fnv(h, [of.max_abs(x[t::count]) for t in range(count)], 4), q, 2)
+        h = _fnv(h, [of.int_to_f32([w], down[i % count])[0] for i, w in enumerate(q)], 4)
+    return h
+
+
 JSON_ALPHABET = b'{}[]:,"\\ \t\n\rabc019.-xyz"\\\\"true!'
 # good units first (ASCII, 2, 3 and 4 bytes), then what must be refused: a lead byte alone, a
 # continuation alone, an overlong form, a surrogate, a code point above U+10FFFF
@@ -211,6 +229,7 @@ def _signatures():
         "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
         "gs7": _gs7(Draw()), "turns": _turns(Draw()), "mollify27": _mollify27(Draw()),
         "transpose": _transpose(Draw()), "biquad8": _biquad8(Draw()), "rfft": _rfft(Draw()), "shallow": _shallow(Draw()),
+        "convert": _convert(Draw()),
     }
 
 
@@ -219,7 +238,7 @@ def signatures():
     return _signatures()
 
 
-TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "shallow"}     # Odin's harness compares those with the scalar loops
+TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns", "mollify27", "transpose", "biquad8", "rfft", "shallow", "convert"}     # Odin's harness compares those with the scalar loops
 
 
 @pytest.mark.parametrize("path,form,absent", [

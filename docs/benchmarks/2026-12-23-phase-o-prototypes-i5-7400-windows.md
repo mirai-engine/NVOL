@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel", "O11, the kernel" and "O13, the kernels" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel", "O11, the kernel", "O13, the kernels" and "O8, the kernels" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -480,6 +480,210 @@ both to f32.
 
 It rounds halves away from zero, as mirai's scalar does. mirai no longer has a caller for the Q15
 kernels, so this one waits for a client.
+
+## O8, the kernels
+
+Measured on 2026-12-24 on an idle machine. The seven entries of `nvol/kernels/convert.py` against the loops of mirai's `fft_batch`
+and `conv13` (`std/simd/simd.odin`), copied:
+
+```sh
+odin run harness/odin/convertbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+ns a call: the median of five rounds with the forms interleaved, and their range; the time of a round is the best of 5 laps
+of about 2 ms. The gains are over the first form, the median of those of each round. Every form gives its bits. In a second run all but
+14 of the 268 medians were within 3 % of these; the other 14 moved by up to 10 %, and one of a call of 16 values by 21 %.
+
+- **mirai's loop** goes through its structures, as the client did: the arrays are slices inside one that the procedure has by its
+  address. LLVM cannot tell that a store leaves them alone, so it does not vectorize the batches.
+- **The same, by LLVM,** is that loop over arrays in plain sight. LLVM vectorizes it, with 4 lanes, but for the rounding of a whole
+  array and the greatest magnitude of a column, which it walks with a stride.
+- **Kept scalar** is the same with a fence that forbids it.
+- mirai runs none of this today: it no longer uses Q15.
+
+The greatest magnitude:
+
+| values | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 1 | 4.01 (4.01-4.13) | 2.58 (2.58-2.65), 1.56× | 2.00 (2.00-2.06), 2.00× | 5.45 (5.44-5.61), 0.74× | 3.44 (3.44-3.54), 1.17× |
+| 3 | 5.46 (5.46-5.47) | 4.01 (4.01-4.01), 1.36× | 3.44 (3.44-3.44), 1.59× | 6.99 (6.99-7.03), 0.78× | 4.73 (4.73-5.30), 1.16× |
+| 7 | 9.12 (9.12-9.12) | 6.87 (6.87-6.87), 1.33× | 6.01 (6.01-6.01), 1.52× | 7.48 (7.45-7.48), 1.22× | 5.44 (5.44-5.44), 1.68× |
+| 16 | 9.21 (9.21-9.21) | 7.45 (7.45-7.45), 1.24× | 13.83 (13.79-13.88), 0.67× | 7.27 (7.27-7.27), 1.27× | 6.01 (6.01-6.01), 1.53× |
+| 64 | 21.32 (21.01-21.33) | 17.81 (17.81-17.81), 1.20× | 87.54 (83.07-87.55), 0.24× | 6.57 (6.57-6.57), 3.24× | 9.45 (9.45-9.45), 2.26× |
+| 169 | 49.58 (49.54-49.59) | 45.38 (42.06-45.69), 1.09× | 249.87 (249.83-249.88), 0.20× | 11.72 (11.70-11.72), 4.23× | 18.91 (18.91-18.99), 2.62× |
+| 1024 | 276 (275-276) | 236 (236-236), 1.17× | 1589 (1589-1589), 0.17× | 32 (32-32), 8.53× | 85 (85-86), 3.22× |
+| 4096 | 1096 (1096-1097) | 929 (929-930), 1.18× | 6393 (6392-6393), 0.17× | 106 (106-106), 10.35× | 332 (332-332), 3.30× |
+| 5776 | 1546 (1545-1546) | 1308 (1308-1308), 1.18× | 9019 (9018-9019), 0.17× | 148 (148-148), 10.43× | 464 (464-464), 3.33× |
+
+f32 to Q15:
+
+| values | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 1 | 4.51 (4.51-4.87) | 3.15 (3.15-3.15), 1.43× | 3.15 (3.15-3.15), 1.43× | 5.44 (5.44-5.44), 0.83× | 3.44 (3.44-3.44), 1.31× |
+| 3 | 9.07 (9.07-9.09) | 7.08 (7.08-7.16), 1.28× | 6.91 (6.90-6.91), 1.31× | 8.01 (7.79-8.01), 1.13× | 6.64 (6.63-6.70), 1.37× |
+| 7 | 18.23 (18.20-18.32) | 16.00 (16.00-16.05), 1.14× | 15.58 (15.58-15.58), 1.17× | 15.15 (15.11-15.16), 1.21× | 14.13 (14.13-14.13), 1.29× |
+| 16 | 37.27 (37.27-37.62) | 36.25 (36.25-36.25), 1.03× | 34.82 (34.82-34.83), 1.07× | 4.01 (4.01-4.01), 9.30× | 6.01 (6.01-6.01), 6.20× |
+| 64 | 141 (141-142) | 143 (143-143), 0.99× | 138 (138-142), 1.03× | 11 (11-11), 13.09× | 18 (18-18), 7.87× |
+| 169 | 375 (375-375) | 383 (383-383), 0.98× | 374 (374-374), 1.00× | 27 (27-27), 13.69× | 47 (47-47), 7.93× |
+| 1024 | 2225 (2224-2226) | 2293 (2293-2293), 0.97× | 2226 (2226-2226), 1.00× | 153 (153-153), 14.57× | 276 (275-277), 8.05× |
+| 4096 | 8893 (8890-9152) | 9154 (9154-9423), 0.97× | 8889 (8889-9150), 1.00× | 615 (615-633), 14.47× | 1086 (1082-1114), 8.22× |
+| 5776 | 12541 (12540-12913) | 12913 (12913-12914), 0.97× | 12536 (12535-12538), 1.00× | 967 (967-972), 12.96× | 1538 (1537-1586), 8.16× |
+
+Q15 to f32:
+
+| values | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 1 | 4.01 (3.72-4.01) | 2.29 (2.29-2.29), 1.75× | 1.72 (1.72-1.72), 2.33× | 5.44 (5.44-5.44), 0.74× | 2.86 (2.86-2.86), 1.40× |
+| 3 | 4.87 (4.87-4.90) | 4.02 (4.02-4.02), 1.21× | 2.58 (2.58-2.58), 1.89× | 6.59 (6.30-6.59), 0.74× | 4.01 (4.01-4.02), 1.21× |
+| 7 | 6.93 (6.93-6.95) | 5.44 (5.44-5.44), 1.27× | 4.58 (4.58-4.58), 1.51× | 4.87 (4.87-4.87), 1.42× | 2.58 (2.58-2.66), 2.69× |
+| 16 | 5.16 (5.16-5.21) | 4.01 (4.01-4.01), 1.29× | 9.45 (9.45-9.45), 0.55× | 2.86 (2.86-2.86), 1.80× | 3.15 (3.15-3.15), 1.64× |
+| 64 | 10.51 (10.51-10.82) | 9.17 (9.17-9.44), 1.15× | 39.81 (38.27-39.81), 0.26× | 5.90 (5.73-5.91), 1.84× | 7.45 (7.45-7.67), 1.41× |
+| 169 | 22.68 (22.68-22.74) | 21.48 (21.48-22.11), 1.06× | 91.37 (90.97-94.06), 0.25× | 12.03 (12.03-12.38), 1.89× | 17.28 (17.28-17.79), 1.31× |
+| 1024 | 120 (120-123) | 118 (118-119), 1.01× | 521 (521-522), 0.23× | 62 (57-62), 1.97× | 95 (95-95), 1.26× |
+| 4096 | 454 (454-469) | 453 (453-466), 1.00× | 2062 (2062-2127), 0.22× | 233 (233-242), 1.95× | 392 (391-404), 1.16× |
+| 5776 | 676 (672-698) | 669 (668-691), 1.01× | 2905 (2905-2991), 0.23× | 396 (395-431), 1.69× | 635 (620-638), 1.07× |
+
+i32 to f32:
+
+| values | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 1 | 4.01 (4.01-4.01) | 2.00 (2.00-2.00), 2.00× | 1.72 (1.72-1.72), 2.33× | 6.30 (6.01-6.30), 0.64× | 2.87 (2.87-2.87), 1.40× |
+| 3 | 4.87 (4.87-4.95) | 3.44 (3.44-3.44), 1.42× | 2.29 (2.29-2.29), 2.13× | 8.02 (8.02-8.02), 0.61× | 4.58 (4.30-4.58), 1.06× |
+| 7 | 6.11 (6.11-6.11) | 5.73 (5.73-5.73), 1.07× | 3.72 (3.72-3.72), 1.64× | 5.73 (5.44-5.73), 1.07× | 3.15 (3.15-3.15), 1.94× |
+| 16 | 4.93 (4.92-4.94) | 2.86 (2.86-2.87), 1.72× | 7.16 (7.16-7.16), 0.69× | 3.15 (3.15-3.15), 1.57× | 3.15 (3.15-3.15), 1.57× |
+| 64 | 9.21 (9.19-9.21) | 7.16 (7.16-7.16), 1.29× | 24.35 (24.34-24.35), 0.38× | 4.58 (4.58-4.58), 2.01× | 7.45 (7.45-7.45), 1.24× |
+| 169 | 19.48 (19.48-20.05) | 16.90 (16.90-17.40), 1.15× | 67.31 (67.31-69.29), 0.29× | 8.88 (8.88-9.14), 2.19× | 17.19 (17.18-17.69), 1.13× |
+| 1024 | 103 (103-106) | 100 (100-103), 1.03× | 374 (374-387), 0.27× | 49 (49-51), 2.09× | 93 (93-96), 1.10× |
+| 4096 | 397 (394-397) | 386 (383-387), 1.03× | 1475 (1475-1475), 0.27× | 214 (214-214), 1.86× | 382 (381-382), 1.04× |
+| 5776 | 840 (832-844) | 838 (834-840), 1.00× | 2158 (2156-2159), 0.39× | 564 (500-581), 1.49× | 822 (821-828), 1.02× |
+
+The greatest magnitude of each column:
+
+| rows x columns | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 8 x 16 | 136 (136-136) | 126 (126-126), 1.07× | 128 (127-128), 1.06× | 10 (10-10), 13.95× | 15 (15-15), 8.95× |
+| 128 x 16 | 2890 (2890-2891) | 2853 (2853-2853), 1.01× | 3055 (3054-3056), 0.95× | 78 (78-79), 36.83× | 166 (166-166), 17.46× |
+| 512 x 16 | 12505 (12502-12507) | 12396 (12382-12406), 1.01× | 12756 (12754-12756), 0.98× | 307 (307-307), 40.75× | 654 (653-654), 19.13× |
+| 256 x 128 | 50800 (50762-50810) | 50223 (50072-50238), 1.01× | 51932 (51845-51950), 0.98× | 1872 (1799-1899), 27.14× | 2856 (2832-2872), 17.78× |
+
+f32 to Q15, a scale a column:
+
+| rows x columns | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 8 x 16 | 328 (328-329) | 205 (205-205), 1.60× | 289 (289-289), 1.14× | 25 (25-25), 13.34× | 39 (39-39), 8.36× |
+| 128 x 16 | 5116 (5116-5117) | 3185 (3185-3187), 1.61× | 4458 (4458-4459), 1.15× | 334 (334-334), 15.34× | 581 (580-581), 8.81× |
+| 512 x 16 | 20445 (20445-20448) | 12714 (12713-12720), 1.61× | 17812 (17810-17911), 1.15× | 1535 (1530-1544), 13.32× | 2311 (2310-2311), 8.85× |
+| 256 x 128 | 82496 (82492-84917) | 47490 (47488-48883), 1.74× | 72604 (72596-74737), 1.14× | 6000 (5997-6167), 13.75× | 8997 (8996-9262), 9.17× |
+
+Q15 to f32, a scale a column:
+
+| rows x columns | mirai's loop | the same, by LLVM | kept scalar | AVX2 | SSE2 |
+|---|---|---|---|---|---|
+| 8 x 16 | 119 (119-119) | 44 (44-44), 2.70× | 73 (73-73), 1.64× | 15 (15-15), 8.02× | 23 (23-23), 5.21× |
+| 128 x 16 | 1896 (1894-1896) | 669 (669-669), 2.83× | 1146 (1146-1148), 1.65× | 211 (210-211), 9.01× | 305 (304-305), 6.22× |
+| 512 x 16 | 7665 (7662-7838) | 2650 (2650-2689), 2.89× | 4563 (4562-4568), 1.68× | 831 (829-842), 9.21× | 1203 (1202-1238), 6.37× |
+| 256 x 128 | 28990 (28985-28993) | 4865 (4862-4869), 5.96× | 16701 (16701-16703), 1.74× | 2993 (2987-3082), 9.69× | 4380 (4378-4404), 6.62× |
+
+**The clients.** The whole of `fft_batch` and of `conv13` as mirai had them, in f32 and in Q15, the second with its scalar
+conversions and with these kernels:
+
+| m x transforms | f32, scalar | f32 kernel, AVX2 | Q15, scalar conversions, AVX2 | Q15, the kernels, AVX2 | f32 kernel, SSE2 | Q15, scalar conversions, SSE2 | Q15, the kernels, SSE2 |
+|---|---|---|---|---|---|---|---|
+| 64 x 16 | 7369 (7320-7384) | 952 (951-953), 7.73× | 10547 (10543-10560), 0.70× | 1199 (1199-1199), 6.15× | 1880 (1879-1881), 3.92× | 10983 (10981-10986), 0.67× | 2101 (2101-2101), 3.51× |
+| 256 x 16 | 44482 (44180-44825) | 5482 (5466-5489), 8.11× | 43564 (43542-43573), 1.02× | 5565 (5531-5573), 7.98× | 10235 (10229-10245), 4.35× | 45991 (45979-46040), 0.97× | 9412 (9397-9421), 4.72× |
+| 128 x 128 | 196870 (196580-196970) | 35889 (35775-36071), 5.48× | 177450 (177420-177750), 1.11× | 27110 (27054-27722), 7.26× | 68836 (68700-68979), 2.86× | 191910 (191650-191970), 1.03× | 46574 (46500-47321), 4.23× |
+
+| conv13 | f32, scalar | f32 kernel, AVX2 | Q15, scalar conversions, AVX2 | Q15, the kernels, AVX2 | f32 kernel, SSE2 | Q15, scalar conversions, SSE2 | Q15, the kernels, SSE2 |
+|---|---|---|---|---|---|---|---|
+| 64 x 64 | 606700 (606667-606867) | 82967 (82967-83012), 7.31× | 34079 (34074-34083), 17.80× | 20643 (20641-20656), 29.39× | 174045 (174045-174073), 3.49× | 57294 (57274-57306), 10.59× | 44807 (44805-44823), 13.54× |
+
+- **The conversions were most of the Q15 transform.** With the kernels it takes 6.5-8.8 times less on AVX2, and 4.1-5.2 on SSE2.
+- **Against the f32 kernel** the Q15 one now wins at 128 x 128 (1.32× on AVX2, 1.48× on SSE2), ties at 256 x 16 on AVX2, wins there on
+  SSE2 (1.09×), and loses at 64 x 16 (0.79× and 0.90×). It is still less exact ([TRADEOFFS 1.8](../TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)).
+- **The correlation** takes 1.65 times less than with scalar conversions on AVX2, 1.28 on SSE2, and 4.0 times less than the f32 kernel.
+
+**Where they lose.** Under a vector of values the call costs more than the work. On AVX2, with 1 value every entry loses to mirai's loop
+(0.64-0.83×), and with 3 all but the one to Q15 (0.61-0.78×). To LLVM's loop they lose there too (0.32-0.88×), and with 7 the greatest
+magnitude does (0.92×). On SSE2 they lose to LLVM's loop with 1 value (0.70-0.92×). From i32 SSE2 is LLVM's own code, nearly: 0.91-1.07× from 16
+values on. A client with its arrays in plain sight would gain less in the batches than the first column says: on AVX2 7.9-9.5× to Q15 and
+1.6-3.2× back.
+
+**The forms.** User-mode cycles a value, NVOL's assembly (`archive/convert_forms.py`):
+
+| cycles a value | n = 32 | n = 169 | n = 1024 | n = 4096 | 128 x 16 | 512 x 64 |
+|---|---|---|---|---|---|---|
+| nvol_f32_to_q15_sse2 | 1.234 | 1.010 | 0.941 | 0.922 |  |  |
+| nvol_f32_to_q15_sse2_no_nan | 1.039 | 0.801 | 0.740 | 0.721 |  |  |
+| nvol_f32_to_q15_batch_sse2 |  |  |  |  | 1.074 | 1.045 |
+| nvol_f32_to_q15_batch_sse2_no_nan |  |  |  |  | 0.871 | 0.833 |
+| nvol_q15_to_f32_sse2 | 0.906 | 0.645 | 0.594 | 0.571 |  |  |
+| nvol_q15_to_f32_sse2_one | 0.951 | 0.846 | 0.721 | 0.696 |  |  |
+| nvol_max_abs_f32_sse2 | 0.867 | 0.387 | 0.291 | 0.282 |  |  |
+| nvol_max_abs_f32_batch_sse2 |  |  |  |  | 0.289 | 0.333 |
+| nvol_max_abs_f32_batch_sse2_one_row |  |  |  |  | 0.330 | 0.372 |
+| nvol_q15_to_f32_batch_sse2 |  |  |  |  | 0.734 | 0.673 |
+| nvol_f32_to_q15_avx2 | 0.812 | 0.573 | 0.508 | 0.501 |  |  |
+| nvol_f32_to_q15_avx2_no_nan | 0.730 | 0.473 | 0.409 | 0.402 |  |  |
+| nvol_f32_to_q15_batch_avx2 |  |  |  |  | 0.584 | 0.656 |
+| nvol_f32_to_q15_batch_avx2_no_nan |  |  |  |  | 0.474 | 0.546 |
+| nvol_q15_to_f32_avx2 | 0.602 | 0.302 | 0.238 | 0.231 |  |  |
+| nvol_q15_to_f32_avx2_one | 0.584 | 0.352 | 0.333 | 0.303 |  |  |
+| nvol_max_abs_f32_avx2 | 0.834 | 0.264 | 0.118 | 0.094 |  |  |
+| nvol_max_abs_f32_batch_avx2 |  |  |  |  | 0.142 | 0.193 |
+| nvol_max_abs_f32_batch_avx2_one_row |  |  |  |  | 0.284 | 0.309 |
+| nvol_q15_to_f32_batch_avx2 |  |  |  |  | 0.327 | 0.320 |
+
+- `no_nan` leaves a NaN to the instructions, which give 32767 on x86 and 0 on A64. Clearing it takes a comparison and an AND a
+  vector: 11-25 % on AVX2, 19-28 % on SSE2. It stays, so that a NaN is silence and not a full-scale click, and the same on every path.
+- `one` takes one vector a step on the way back: from 169 values on, 17-40 % more on AVX2 and 21-31 % on SSE2. In Clang's C, which
+  unrolls, the two differ by -8 to +6 % on AVX2.
+- `one_row` takes one row a step: with 16 or 64 columns the greater of two, 4 cycles, waits for itself on AVX2, and it takes 60-100 % more.
+
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh convert`). Path 1 is AVX2, 0
+SSE2; the operations with `_16` go over SIZE rows of 16 columns:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| convert_to | 16 | 1 | 109 / 30.0 | -5% / -7% | +1% / -3% | -5% / -7% | +0% / -6% | -58% / -59% | -58% / -60% |
+| convert_to | 16 | 0 | 142 / 36.1 | -1% / -0% | +1% / +0% | — | — | — | -46% / -47% |
+| convert_to | 64 | 1 | 179 / 51.3 | -2% / +2% | +6% / +5% | -2% / +2% | +5% / +4% | -30% / -27% | -31% / -29% |
+| convert_to | 64 | 0 | 310 / 78.4 | +4% / +2% | -1% / +1% | — | — | — | -23% / -22% |
+| convert_to | 256 | 1 | 455 / 145.7 | -1% / +1% | +5% / +5% | -1% / +1% | +5% / +4% | -9% / -7% | -9% / -7% |
+| convert_to | 256 | 0 | 982 / 253.7 | +6% / +1% | -3% / +1% | — | — | — | -10% / -7% |
+| convert_from | 16 | 1 | 100 / 27.0 | -7% / -7% | -1% / +0% | -7% / -7% | -4% / -3% | -63% / -63% | -67% / -66% |
+| convert_from | 16 | 0 | 125 / 31.0 | +7% / +10% | -2% / +0% | — | — | — | -64% / -67% |
+| convert_from | 64 | 1 | 139 / 38.1 | +6% / +3% | -2% / -3% | +6% / +3% | -4% / -5% | -45% / -45% | -50% / -50% |
+| convert_from | 64 | 0 | 239 / 57.9 | +4% / +6% | -1% / +0% | — | — | — | -55% / -57% |
+| convert_from | 256 | 1 | 295 / 80.3 | +3% / +1% | -11% / -9% | +3% / +1% | -12% / -11% | -31% / -29% | -34% / -31% |
+| convert_from | 256 | 0 | 695 / 166.2 | +1% / +2% | -0% / -0% | — | — | — | -48% / -48% |
+| convert_max | 16 | 1 | 123 / 32.6 | -7% / -8% | +13% / +7% | -7% / -8% | +11% / +5% | -39% / -43% | -42% / -48% |
+| convert_max | 16 | 0 | 144 / 35.7 | -14% / -15% | -3% / -4% | — | — | — | -51% / -54% |
+| convert_max | 64 | 1 | 131 / 36.4 | +9% / +7% | +5% / +2% | +9% / +8% | +3% / -1% | -44% / -43% | -47% / -48% |
+| convert_max | 64 | 0 | 184 / 45.1 | +2% / +4% | +1% / +2% | — | — | — | -34% / -36% |
+| convert_max | 256 | 1 | 191 / 54.5 | +20% / +13% | +4% / -1% | +20% / +14% | +2% / -3% | -30% / -30% | -32% / -33% |
+| convert_max | 256 | 0 | 400 / 98.2 | +4% / +8% | +0% / +3% | — | — | — | -13% / -7% |
+| convert_to_16 | 16 | 1 | 620 / 166.7 | -5% / -7% | +1% / -2% | -5% / -7% | +1% / -2% | -18% / -14% | -11% / -13% |
+| convert_to_16 | 16 | 0 | 1211 / 292.6 | +2% / +5% | -7% / -7% | — | — | — | -14% / -13% |
+| convert_to_16 | 64 | 1 | 2204 / 603.3 | -6% / -8% | +0% / -4% | -6% / -8% | +0% / -4% | -12% / -7% | -3% / -6% |
+| convert_to_16 | 64 | 0 | 4571 / 1125.1 | +1% / +1% | -8% / -8% | — | — | — | -10% / -9% |
+| convert_to_16 | 256 | 1 | 8540 / 2391.2 | -6% / -8% | +0% / -4% | -6% / -9% | +0% / -4% | -10% / -6% | -1% / -5% |
+| convert_to_16 | 256 | 0 | 18011 / 4391.4 | +1% / +0% | -8% / -9% | — | — | — | -9% / -8% |
+| convert_from_16 | 16 | 1 | 412 / 103.1 | +3% / +15% | -9% / +3% | -1% / +16% | -9% / +2% | -28% / -16% | -18% / -9% |
+| convert_from_16 | 16 | 0 | 891 / 206.9 | -6% / -3% | -3% / -3% | — | — | — | -33% / -34% |
+| convert_from_16 | 64 | 1 | 1372 / 343.8 | +4% / +18% | -13% / +1% | -0% / +19% | -13% / +1% | -19% / -5% | -5% / +4% |
+| convert_from_16 | 64 | 0 | 3291 / 780.7 | -6% / -4% | -4% / -4% | — | — | — | -29% / -30% |
+| convert_from_16 | 256 | 1 | 5212 / 1325.9 | +5% / +19% | -15% / +0% | -0% / +19% | -15% / +0% | -16% / -2% | -1% / +9% |
+| convert_from_16 | 256 | 0 | 12891 / 2994.1 | -6% / -4% | -4% / -4% | — | — | — | -28% / -30% |
+| convert_max_16 | 16 | 1 | 208 / 63.3 | +21% / +12% | +8% / +3% | +21% / +12% | +8% / +2% | -24% / -26% | -29% / -29% |
+| convert_max_16 | 16 | 0 | 416 / 101.0 | -0% / +0% | +0% / +0% | — | — | — | -17% / -17% |
+| convert_max_16 | 64 | 1 | 460 / 159.4 | +30% / +12% | +9% / +2% | +30% / +12% | +9% / +2% | -0% / -10% | -8% / -11% |
+| convert_max_16 | 64 | 0 | 1304 / 335.7 | -2% / -7% | -2% / -7% | — | — | — | -7% / -12% |
+| convert_max_16 | 256 | 1 | 1468 / 543.6 | +36% / +12% | +9% / +0% | +36% / +14% | +9% / +1% | +13% / -3% | +4% / -3% |
+| convert_max_16 | 256 | 0 | 4856 / 1201.1 | -2% / -1% | -2% / -3% | — | — | — | -4% / -2% |
+
+- GCC's C and C++ take up to 19 % more cycles than the assembly in the batches back and 14 % in the greatest magnitudes. Clang's take up to
+  11 % fewer in the arrays back, which it unrolls once more.
+- Rust and Odin inline the kernel into the program's loop. That saves the call, 59-67 % at 16 values, and little in the batches.
 
 ## O9: the Walsh-Hadamard transform of 16
 

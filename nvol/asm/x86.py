@@ -16,6 +16,7 @@ from .regalloc import _subst, copy_back, jump_cleanup, reloads, remat, share_slo
 from .. import aesni as _aesni
 from .. import floats as _floats
 from .. import ints16 as _ints16
+from .. import ints32 as _ints32
 from .. import lanes as _lanes
 
 # element-wise vector operations: one instruction each (legacy name; VEX adds "v")
@@ -27,6 +28,7 @@ VBIN = {"cmpeq": "pcmpeqb", "vor": "por", "mask_or": "por", "vand": "pand", "vxo
         "vmaddubs": "pmaddubsw", "vpackus32": "packusdw"}
 VBIN.update(_floats.X86_VBIN)
 VBIN.update(_ints16.X86_VBIN)
+VBIN.update(_ints32.X86_VBIN)
 SHIN = {"shin1": 15, "shin2": 14, "shin3": 13, "hshin1": 15, "hshin2": 14, "hshin3": 13}
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
@@ -37,7 +39,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
          "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
-         "aesdeclast", "addps", "subps", "mulps", "divps", "minps", "cmpps", "addpd", "subpd", "mulpd", "psubusb", "pandn"}
+         "aesdeclast", "addps", "subps", "mulps", "divps", "minps", "cmpps", "addpd", "subpd", "mulpd", "psubusb", "pandn", "maxps", "packssdw"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 # general-register operations whose second operand may be memory (_memsrc)
@@ -699,6 +701,18 @@ class X86Lower(Lower):
             m = self.addr(e.args[0], 64)
             d = self.new("v")
             self.emit(self._v("movq"), [Reg(d, 128), m], defs=[d], uses=regs_in(m))
+            return d
+        if n == "load16sx":                     # nvol/ints32.py
+            m = self.addr(e.args[0], V * 4)
+            d = self.new("v")
+            if self.wide:
+                self.emit("vpmovsxwd", [Reg(d, 256), m], defs=[d], uses=regs_in(m))
+                return d
+            self.emit(self._v("movq"), [Reg(d, 128), m], defs=[d], uses=regs_in(m))
+            return self.vop("psrad", self.vop("punpcklwd", d, d), imm=16)
+        if n in _ints32.X86_UN:
+            a, d = self.gen(e.args[0]), self.new("v")
+            self.emit(self._v(_ints32.X86_UN[n]), [Reg(d, self.vw), Reg(a, self.vw)], defs=[d], uses=[a])
             return d
         if n == "load_half_bcast":
             m = self.addr(e.args[0], 128)       # a 128-bit load into a 256-bit register

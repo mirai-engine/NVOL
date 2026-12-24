@@ -169,6 +169,7 @@ kernel_terms() {
         ct)       echo "test_ct or ctcheck" ;;
         fft|conv|gs7|turns|mollify27|transpose|biquad8|rfft) echo "$1" ;;
         shallow)  echo "shallow or minmod" ;;
+        convert)  echo "convert or f32_to_q15 or q15_to_f32 or i32_to_f32 or max_abs or int32 or vpacks32 or vcvti32f32 or vcvtf32i32 or vmaxf32 or load16sx" ;;
         fft16)    echo "fft or fixed" ;;
         conv16)   echo "conv or fixed" ;;
         json)     echo "json" ;;
@@ -182,7 +183,7 @@ kernel_terms() {
 # a family -> its kernels and the ones they need (nvol check --kernels; each set builds alone)
 family_kernels() {
     case $1 in
-        memchr|count|ascii|byteset|ct|blake3|blake2|fft|fft16|conv|conv16|gs7|turns|mollify27|transpose|biquad8|rfft|shallow|json|utf8|numbers|strings) echo "$1" ;;
+        memchr|count|ascii|byteset|ct|blake3|blake2|fft|fft16|conv|conv16|gs7|turns|mollify27|transpose|biquad8|rfft|shallow|convert|json|utf8|numbers|strings) echo "$1" ;;
         memmem)    echo "memchr,memmem" ;;
         teddy)     echo "memchr,memmem,teddy" ;;
         chacha|poly1305|aes) echo "ct,$1" ;;
@@ -259,7 +260,7 @@ if [ $# -gt 0 ] && [ "$1" = --family ]; then
     NVOL_KERNELS=$(family_kernels "$FAMILY") && SCOPE=$(kernel_terms "$FAMILY") || {
         echo "--family: unknown family '$FAMILY' (one of: memchr count ascii memmem teddy byteset ct"
         echo "  chacha poly1305 aead salsa secretbox aes gcm xts aegis blake3 blake2 fft fft16 conv conv16 gs7 turns mollify27"
-        echo "  transpose biquad8 rfft shallow json utf8 numbers strings)"; exit 2; }
+        echo "  transpose biquad8 rfft shallow convert json utf8 numbers strings)"; exit 2; }
     [ -n "${PYTEST_K:-}" ] && { echo "--family sets PYTEST_K itself; unset it"; exit 2; }
     SCOPE="($SCOPE) or generated_sync"
     export NVOL_CASES; NVOL_CASES=$(family_cases "$FAMILY")

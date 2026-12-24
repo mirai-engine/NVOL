@@ -5,7 +5,7 @@
 #
 #   sh harness/parity/parity.sh [ops] [sizes] [paths]       (Linux; WSL Arch has every tool)
 #   defaults: every search operation; 16 64 256 4096 65536; paths "1 0" (AVX2, SSE2/SSSE3)
-#   also fft fft_q15 conv13 conv13_q15 gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge shallow_slopes shallow_deep shallow_dry, whose sizes are bench.c's (harness/bench-family.sh
+#   also fft fft_q15 conv13 conv13_q15 gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5 rfft_split rfft_merge shallow_slopes shallow_deep shallow_dry convert_to convert_from convert_max convert_to_16 convert_from_16 convert_max_16, whose sizes are bench.c's (harness/bench-family.sh
 #   gives each family its operations and sizes)
 #   env: W (work dir, default /tmp/nvol-parity), R (default 5), BUILDS, MD=1 (markdown table)
 #
@@ -59,6 +59,8 @@ for op in $OPS; do
         case $op in            # calls per run: about the same work for every row
             fft*) n=$((16777216 / (size * 16))) ;;
             conv13*) n=$((33554432 / (size * size * 16))) ;;
+            convert*_16) n=$((33554432 / (size * 16 + 64))) ;;
+            convert*) n=$((134217728 / (size * 4 + 256))) ;;
             gs7*|cossin|rfft*|shallow*) n=$((33554432 / (size * 8 + 64))) ;;
             mollify27*) n=$((33554432 / (size * 16 + 64))) ;;
             transpose_square) n=$((134217728 / (size * size + 64))) ;;

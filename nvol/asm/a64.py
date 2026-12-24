@@ -21,6 +21,7 @@ from .mir import (CONDJUMPS, PHYS, SP, TERMINATORS, XZR, Imm, Ins, Lab, Mem, Phy
 from .regalloc import _subst, copy_back, jump_cleanup, reloads, share_slots
 from .. import floats as _floats
 from .. import ints16 as _ints16
+from .. import ints32 as _ints32
 from .. import lanes as _lanes
 
 X0 = PHYS["x0"]
@@ -523,6 +524,23 @@ class A64Lower(Lower):
             return self.v2(VBIN[n], self.gen(e.args[0]), self.gen(e.args[1]))
         if n in _floats.A64_UN:
             return self.v1(_floats.A64_UN[n], self.gen(e.args[0]))
+        if n == "load16sx":         # nvol/ints32.py
+            m = self.addr(e.args[0], 8)
+            d = self.new("v")
+            self.emit("ldr", [Reg(d, 64), m], defs=[d], uses=regs_in(m))
+            return self.v1("vsxtl4s", d, 0)
+        if n in _ints32.A64_UN:
+            return self.v1(_ints32.A64_UN[n], self.gen(e.args[0]))
+        if n == "vpacks32":         # sqxtn clears the upper half, sqxtn2 fills it
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            d = self.v1("vsqxtn4h", a)
+            self.emit("vsqxtn2_8h", [Reg(d, 128), Reg(b, 128)], defs=[d], uses=[d, b])
+            return d
+        if n == "vmaxf32":          # a > b ? a : b, as maxps: fmax and fmaxnm answer a NaN otherwise
+            a, b = self.gen(e.args[0]), self.gen(e.args[1])
+            d = self.v2("vfcmgt4s", a, b)
+            self.emit("vbsl", [Reg(d, 128), Reg(a, 128), Reg(b, 128)], defs=[d], uses=[d, a, b])
+            return d
         if n == "vcvtf64f32x2":     # fcvtn clears the upper half; zip1 takes the lower ones in turn
             a, b = self.v1("vfcvtn", self.gen(e.args[0])), self.v1("vfcvtn", self.gen(e.args[1]))
             return self.v2("vzip1s", a, b)
