@@ -188,8 +188,8 @@ together) and back to it. The cascades here all have three stages.
 
 ## O11, the kernel
 
-**Provisional: the machine was not idle.** Other sessions were working on it, and a CPU load of 67 % was
-read just before the run. The rows are to be measured again on an idle machine.
+**Provisional: the machine was not idle.** Other sessions were open on it. The CPU's load read 11 % just
+before the runs and 1 % just after (2026-12-24). The rows are to be measured again on an idle machine.
 
 `nvol_mollify27_row_f32` (`nvol/kernels/mollify27.py`), a call a row, against mirai's `vof_mollify`
 copied with its arrays and its strides:
@@ -202,64 +202,63 @@ The grid is a cylinder of cells, from 8 to 32 across, which is what mirai allows
 row holds as many cells as the grid has across. The forms run interleaved, in five rounds; the time of
 a round is the best of 5 laps of about 2 ms. The table gives ns a cell that is not a wall: the median of
 the rounds, their range, and the median of the gains over mirai's loop, each taken within its round.
-Every form gives the scalar's bits. A second run gave medians within 5 % of these in every column.
+Every form gives the scalar's bits. A second run gave medians within 2 % of these in every column.
 
 | across | rows | cells | with no wall near | mirai's loop | the loop, padded arrays | the kernel, AVX2 | AVX2, `field` copied first | the kernel, SSE2 |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 2 | 18 | 1 | 119.05 (118.95-119.87) | 46.18 (46.16-46.29), 2.6× | 39.21 (39.19-39.22), 3.0× | 40.13 (40.11-42.95), 3.0× | 37.40 (37.31-37.48), 3.2× |
-| 5 | 4 | 84 | 15 | 125.37 (125.27-125.49) | 43.60 (43.35-43.69), 2.9× | 18.26 (18.23-18.28), 6.9× | 19.04 (19.00-19.06), 6.6× | 16.25 (16.24-16.26), 7.7× |
-| 8 | 7 | 364 | 144 | 125.24 (125.18-125.32) | 42.76 (42.60-44.03), 2.9× | 6.10 (6.10-6.11), 20.5× | 6.52 (6.51-6.52), 19.2× | 10.49 (10.49-11.02), 11.9× |
-| 9 | 8 | 552 | 259 | 126.11 (120.58-127.43) | 42.06 (41.42-42.15), 3.0× | 9.17 (9.17-9.72), 13.5× | 9.84 (9.79-10.24), 12.7× | 12.07 (12.06-12.08), 10.4× |
-| 12 | 11 | 1232 | 680 | 125.30 (125.20-125.35) | 41.20 (41.14-41.37), 3.0× | 7.51 (7.51-7.54), 16.7× | 8.02 (8.01-8.17), 15.6× | 9.51 (9.49-10.44), 13.2× |
-| 15 | 14 | 2478 | 1573 | 124.51 (124.35-126.62) | 40.59 (40.53-41.51), 3.1× | 5.98 (5.96-5.98), 20.8× | 6.45 (6.44-6.46), 19.3× | 9.15 (9.15-9.16), 13.6× |
-| 16 | 15 | 3120 | 2072 | 123.87 (123.86-123.94) | 40.26 (40.24-40.27), 3.1× | 5.44 (5.43-5.69), 22.8× | 5.91 (5.90-5.94), 21.0× | 8.10 (8.10-8.11), 15.3× |
-| 20 | 18 | 5688 | 4080 | 123.84 (123.80-123.92) | 39.93 (39.92-39.99), 3.1× | 5.69 (5.68-5.69), 21.8× | 6.13 (6.13-6.65), 20.2× | 7.77 (7.76-7.77), 15.9× |
-| 24 | 22 | 9856 | 7476 | 123.69 (123.56-128.38) | 39.64 (39.64-48.16), 3.1× | 4.72 (4.71-4.74), 26.2× | 5.10 (5.10-5.46), 24.2× | 7.69 (7.69-7.70), 16.1× |
-| 28 | 26 | 16016 | 12700 | 123.21 (123.08-126.25) | 39.34 (39.33-40.05), 3.1× | 5.01 (5.00-5.02), 24.6× | 5.38 (5.37-5.38), 22.9× | 7.29 (7.28-7.42), 16.9× |
-| 31 | 29 | 21721 | 17612 | 123.17 (120.02-123.19) | 39.33 (39.24-46.02), 3.1× | 4.44 (4.44-4.47), 27.7× | 4.77 (4.76-4.78), 25.8× | 7.41 (7.33-7.42), 16.6× |
-| 32 | 30 | 24360 | 19952 | 123.81 (123.03-123.97) | 39.15 (39.13-39.19), 3.2× | 4.19 (4.19-4.29), 29.4× | 4.57 (4.51-4.67), 27.1× | 6.97 (6.96-7.16), 17.7× |
+| 3 | 2 | 18 | 1 | 116.02 (115.61-119.03) | 44.84 (44.83-44.86), 2.6× | 38.78 (38.77-38.80), 3.0× | 39.83 (39.75-39.86), 2.9× | 36.60 (36.58-36.61), 3.2× |
+| 5 | 4 | 84 | 15 | 121.80 (121.63-125.47) | 42.34 (42.11-43.59), 2.9× | 17.98 (17.98-18.52), 6.8× | 18.81 (18.80-19.35), 6.5× | 15.78 (15.77-16.24), 7.7× |
+| 8 | 7 | 364 | 144 | 121.68 (121.64-121.75) | 41.48 (41.38-41.58), 2.9× | 5.93 (5.92-6.10), 20.5× | 6.39 (6.39-6.40), 19.0× | 10.15 (10.15-10.15), 12.0× |
+| 9 | 8 | 552 | 259 | 120.65 (120.59-120.66) | 40.82 (40.73-41.60), 3.0× | 8.89 (8.89-8.89), 13.6× | 9.53 (9.53-9.53), 12.7× | 11.78 (11.77-11.78), 10.2× |
+| 12 | 11 | 1232 | 680 | 121.63 (121.62-121.73) | 40.07 (39.99-40.08), 3.0× | 7.31 (7.30-7.31), 16.6× | 7.81 (7.81-7.82), 15.6× | 9.27 (9.27-9.27), 13.1× |
+| 15 | 14 | 2478 | 1573 | 120.83 (120.76-120.85) | 39.36 (39.34-39.40), 3.1× | 5.81 (5.81-5.81), 20.8× | 6.29 (6.29-6.30), 19.2× | 8.98 (8.98-8.98), 13.5× |
+| 16 | 15 | 3120 | 2072 | 120.34 (120.29-120.36) | 39.09 (39.08-40.27), 3.1× | 5.29 (5.29-5.29), 22.8× | 5.76 (5.76-5.76), 20.9× | 7.93 (7.93-8.05), 15.2× |
+| 20 | 18 | 5688 | 4080 | 120.23 (120.17-124.10) | 38.77 (38.76-38.77), 3.1× | 5.57 (5.56-5.58), 21.6× | 5.99 (5.99-6.00), 20.1× | 7.60 (7.60-7.60), 15.8× |
+| 24 | 22 | 9856 | 7476 | 119.92 (119.89-119.98) | 38.45 (38.45-38.46), 3.1× | 4.62 (4.62-4.62), 26.0× | 4.99 (4.99-4.99), 24.0× | 7.55 (7.54-7.55), 15.9× |
+| 28 | 26 | 16016 | 12700 | 119.63 (119.52-123.04) | 38.17 (38.17-39.31), 3.1× | 4.92 (4.92-5.06), 24.3× | 5.27 (5.26-5.42), 22.7× | 7.16 (7.16-7.36), 16.7× |
+| 31 | 29 | 21721 | 17612 | 119.64 (119.54-123.13) | 38.07 (38.07-38.09), 3.1× | 4.36 (4.35-4.48), 27.4× | 4.68 (4.66-4.82), 25.6× | 7.27 (7.27-7.49), 16.4× |
+| 32 | 30 | 24360 | 19952 | 119.41 (119.38-119.44) | 37.98 (37.97-37.99), 3.1× | 4.10 (4.10-4.10), 29.1× | 4.41 (4.40-4.41), 27.1× | 6.83 (6.83-6.83), 17.5× |
 
-- **No row of these loses.** The least gain at mirai's sizes is at 9 across, 13.5× on AVX2 and 10.4× on
+- **No row of these loses.** The least gain at mirai's sizes is at 9 across, 13.6× on AVX2 and 10.2× on
   SSE2: a row is there a vector and a tail that computes 7 of its 8 cells again. 3 and 5 across are not
-  mirai's. They show the rows under a vector, where the gain falls to 3.0× and 6.9× and where AVX2, which
+  mirai's. They show the rows under a vector, where the gain falls to 3.0× and 6.8× and where AVX2, which
   calls the SSE2 code, is slower than SSE2 alone.
-- **A tail costs.** 28 across takes 5.01 ns a cell against 4.72 at 24 and 4.19 at 32; 20 takes 5.69
-  against 5.44 at 16.
+- **A tail costs.** 28 across takes 4.92 ns a cell against 4.62 at 24 and 4.10 at 32; 20 takes 5.57
+  against 5.29 at 16.
 - **Part of the gain is the layout.** The same scalar loop on the padded arrays, with no test of the
-  borders, is already 3.1× mirai's; the lanes give the other 8.4× at 24 across and 9.3× at 32.
+  borders, is already 3.1× mirai's; the lanes give the other 8.3× at 24 across and 9.3× at 32.
 - **What the caller pays.** mirai's `f` has no padding, so either it moves to a padded field or it
-  copies `f` before each call of the mollifier: the column with the copy, 7-9 % over the kernel alone at
+  copies `f` before each call of the mollifier: the column with the copy, 7-8 % over the kernel alone at
   mirai's sizes. `solid` as masks and `near_wall` are made when the walls are, and are not in the times.
 - mirai's report gives 103-108 ns a cell for its loop over every cell of the box, walls included. Here
-  123.81 ns over the 24360 cells of 30720 that are not walls are 98 ns a cell of the box.
+  119.41 ns over the 24360 cells of 30720 that are not walls are 95 ns a cell of the box.
 - **In a step of mirai (an estimate, not measured).** `vof_mollify` takes 16.1 % of a `Minimal` step with
   Capillary at 24 cells, and 13.8 % of a `Complete` one at 32
   ([report](2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)). With the copy the steps would lose
-  0.161 x (1 - 1/24.2) = 15.4 % and 0.138 x (1 - 1/27.1) = 13.3 % of their time.
+  0.161 x (1 - 1/24.0) = 15.4 % and 0.138 x (1 - 1/27.1) = 13.3 % of their time.
 
-Every language beside NVOL's assembly (`harness/bench-family.sh mollify27`, WSL Arch, the same load;
+Every language beside NVOL's assembly (`harness/bench-family.sh mollify27`, WSL Arch, right after;
 user-mode instructions / cycles a call, the others as their difference). `mollify27` is a row with no wall
 near, `mollify27_walls` one with a wall near every cell; path 1 is AVX2, 0 is SSE2:
 
 | op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
 |---|---|---|---|---|---|---|---|---|---|
-| mollify27 | 16 | 1 | 205 / 112.0 | +7% / +1% | -4% / -8% | +7% / +0% | -5% / -8% | +0% / +3% | -3% / -0% |
-| mollify27 | 16 | 0 | 510 / 213.0 | -18% / -6% | -24% / -8% | — | — | — | -24% / -8% |
-| mollify27 | 32 | 1 | 325 / 185.8 | +10% / +2% | +1% / +8% | +10% / +3% | +0% / +7% | +3% / +9% | +1% / +8% |
-| mollify27 | 32 | 0 | 934 / 393.7 | -19% / -3% | -24% / -3% | — | — | — | -24% / -3% |
-| mollify27 | 256 | 1 | 2005 / 1321.2 | +13% / +5% | +7% / +14% | +13% / +5% | +7% / +14% | +8% / +16% | +7% / +15% |
-| mollify27 | 256 | 0 | 6870 / 3009.1 | -21% / -2% | -24% / -2% | — | — | — | -24% / -2% |
-| mollify27_walls | 16 | 1 | 578 / 228.0 | +1% / +10% | -16% / -6% | +1% / +10% | -16% / -7% | -14% / -2% | -15% / +1% |
-| mollify27_walls | 16 | 0 | 1277 / 440.3 | +10% / +10% | -7% / -4% | — | — | — | -12% / -8% |
-| mollify27_walls | 32 | 1 | 1084 / 435.8 | +1% / +8% | -15% / -5% | +1% / +9% | -16% / -6% | -15% / -2% | -15% / -2% |
-| mollify27_walls | 32 | 0 | 2481 / 859.8 | +11% / +10% | -7% / -4% | — | — | — | -12% / -7% |
-| mollify27_walls | 256 | 1 | 8168 / 3337.0 | +0% / +12% | -15% / -4% | +0% / +11% | -16% / -5% | -16% / +0% | -15% / -2% |
-| mollify27_walls | 256 | 0 | 19337 / 6743.9 | +11% / +10% | -6% / -3% | — | — | — | -12% / -7% |
+| mollify27 | 16 | 1 | 206 / 113.2 | +8% / +1% | -3% / -6% | +8% / +1% | -4% / -7% | +0% / +2% | -3% / +1% |
+| mollify27 | 16 | 0 | 514 / 217.9 | -18% / -6% | -23% / -8% | — | — | — | -22% / -7% |
+| mollify27 | 32 | 1 | 328 / 191.0 | +10% / +3% | +1% / +7% | +10% / +3% | +1% / +7% | +3% / +8% | +1% / +7% |
+| mollify27 | 32 | 0 | 942 / 409.2 | -18% / -4% | -23% / -5% | — | — | — | -23% / -5% |
+| mollify27 | 256 | 1 | 2036 / 1383.6 | +13% / +5% | +7% / +11% | +13% / +5% | +7% / +12% | +7% / +12% | +7% / +12% |
+| mollify27 | 256 | 0 | 6934 / 3098.5 | -19% / -2% | -23% / -2% | — | — | — | -23% / -2% |
+| mollify27_walls | 16 | 1 | 568 / 230.5 | +3% / +10% | -14% / -5% | +3% / +10% | -15% / -5% | -12% / -1% | -14% / -0% |
+| mollify27_walls | 16 | 0 | 1284 / 442.0 | +10% / +10% | -8% / -4% | — | — | — | -13% / -8% |
+| mollify27_walls | 32 | 1 | 1066 / 438.5 | +2% / +9% | -14% / -3% | +2% / +9% | -15% / -4% | -13% / -2% | -14% / -0% |
+| mollify27_walls | 32 | 0 | 2496 / 864.4 | +10% / +10% | -8% / -3% | — | — | — | -13% / -8% |
+| mollify27_walls | 256 | 1 | 8038 / 3384.6 | +2% / +10% | -14% / -3% | +2% / +12% | -15% / -3% | -13% / -2% | -14% / +0% |
+| mollify27_walls | 256 | 0 | 19464 / 6784.8 | +10% / +10% | -8% / -3% | — | — | — | -14% / -8% |
 
 - GCC's C is up to 12 % over the assembly in cycles where every term is chosen by masks: it computes
-  masked neighbours before the sum and spills them. On AVX2, Clang, Rust and Odin are up to 16 % over it
-  in the longest rows with no wall; the cause was not looked for. With walls they are from 7 % under it
-  to 1 % over.
+  masked neighbours before the sum and spills them. On AVX2, Clang, Rust and Odin are up to 12 % over it
+  in the longest rows with no wall; the cause was not looked for. With walls they are at most 5 % under it.
 
 ## O13: the shallow sheet
 

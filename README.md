@@ -99,7 +99,7 @@ Each generated file contains both architectures (`#if` / `cfg(target_arch)`).
 | Poly1305 (scalar radix 2^44, AVX2 radix 2^26 4-way, NEON 2-way) | libsodium, intel-ipsec-mb | ✅ tested; 1.5-2× the best reference from 1 KiB |
 | ChaCha20-Poly1305 and XChaCha20-Poly1305 (encrypt, decrypt, detached verify) | libsodium, intel-ipsec-mb | ✅ tested (RFC 8439, Wycheproof); in C and Odin equal to or better than both at every size measured, 1.3× at 1 MiB; NVOL's assembly under libsodium on XChaCha20-Poly1305 at 64 B (116 against 139 MB/s) |
 | `ct_eq`, `wipe`, `random_deterministic` | — | ✅ tested, constant time |
-| `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 mollifier [1 2 1]³ / 64 of a field between walls (SSE2, AVX2, NEON) | mirai's scalar loop | ✅ tested, bit for bit; [13.5-29× on AVX2 at rows of 8 to 32 cells, provisional](docs/benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel) |
+| `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 mollifier [1 2 1]³ / 64 of a field between walls (SSE2, AVX2, NEON) | mirai's scalar loop | ✅ tested, bit for bit; [13.6-29× on AVX2 at rows of 8 to 32 cells, provisional](docs/benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel) |
 | All of the above on NEON (aarch64) | `memchr` / `aho-corasick` on aarch64 | ✅ tested (QEMU); performance not measured on ARM hardware |
 
 ## Performance (i5-7400, AVX2, GB/s; details in [docs/benchmarks](docs/benchmarks/))
