@@ -381,6 +381,115 @@ def _fn_half(name):
     return b.build()
 
 
+# The folds of a load into the operation that reads it (nvol/asm/x86.py _fold_splats and _fold_halves, _mark_splats on
+# SSE2; the C's join): t_avx2_fold_<case> and t_ssse3_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
+# which is which, by the instructions
+def _halves(b, src, out):
+    """The two loads are operands of the join."""
+    return ir.prim("vperm128_20", ir.prim("load_half_bcast", src + 3), ir.prim("load_half_bcast", src + 29))
+
+
+def _halves_let(b, src, out):
+    x, y = b.let("x", ir.prim("load_half_bcast", src + 48)), b.let("y", ir.prim("load_half_bcast", src))
+    return ir.prim("vperm128_20", x, y)
+
+
+def _halves_first_twice(b, src, out):
+    """The first is read again, whole: loaded as 16 bytes, its upper half would be 0."""
+    x = b.let("x", ir.prim("load_half_bcast", src + 5))
+    return ir.prim("vxor", ir.prim("vperm128_20", x, ir.prim("load_half_bcast", src + 40)), x)
+
+
+def _halves_second_twice(b, src, out):
+    y = b.let("y", ir.prim("load_half_bcast", src + 5))
+    return ir.prim("vxor", ir.prim("vperm128_20", ir.prim("load_half_bcast", src + 40), y), y)
+
+
+def _halves_same(b, src, out):
+    x = b.let("x", ir.prim("load_half_bcast", src + 7))
+    return ir.prim("vperm128_20", x, x)
+
+
+def _halves_crossed(b, src, out):
+    """Another immediate: the second operand's half goes below."""
+    return ir.prim("vperm128_02", ir.prim("load_half_bcast", src), ir.prim("load_half_bcast", src + 16))
+
+
+def _halves_store(b, src, out):
+    """The second half is overwritten between its load and the join."""
+    b.store_vec(out, ir.prim("load_u", src))
+    x, y = b.let("x", ir.prim("load_half_bcast", src + 32)), b.let("y", ir.prim("load_half_bcast", out + 8))
+    b.store64(out + 8, 0x0123456789ABCDEF)
+    return ir.prim("vperm128_20", x, y)
+
+
+def _halves_store_first(b, src, out):
+    b.store_vec(out, ir.prim("load_u", src))
+    x, y = b.let("x", ir.prim("load_half_bcast", out + 8)), b.let("y", ir.prim("load_half_bcast", src + 32))
+    b.store64(out + 8, 0x0123456789ABCDEF)
+    return ir.prim("vperm128_20", x, y)
+
+
+def _splat(b, src, out):
+    return ir.prim("vsplat32", ir.prim("load32u", src + 5))
+
+
+def _splat_twice(b, src, out):
+    """The word is read again as a number."""
+    x = b.let("x", ir.prim("load32u", src + 5))
+    return ir.prim("vxor", ir.prim("vsplat32", x), ir.prim("vsplat32", x.wmul(3)))
+
+
+def _splat_store(b, src, out):
+    """The word is overwritten between its load and the splat."""
+    b.store32(out, ir.prim("load32u", src))
+    x = b.let("x", ir.prim("load32u", out))
+    b.store32(out, 0x89ABCDEF)
+    return ir.prim("vsplat32", x)
+
+
+def _splat_moved(b, src, out):
+    """The address goes on between the load and the splat."""
+    p = b.var("p", src)
+    x = b.let("x", ir.prim("load32u", p))
+    b.set(p, p + 4)
+    return ir.prim("vaddf32", ir.prim("vand", ir.prim("vsplat32", x), ir.prim("vsplat32", 0x3FFFFFFF)),
+                   ir.prim("vand", ir.prim("load_u", p), ir.prim("vsplat32", 0x3FFFFFFF)))
+
+
+def _splat_replaced(b, src, out):
+    """The variable is loaded again before the splat reads it."""
+    x = b.var("x", ir.prim("load32u", src))
+    b.set(x, ir.prim("load32u", src + 8))
+    return ir.prim("vsplat32", x)
+
+
+def _splat_16(b, src, out):
+    """A word of 16 bits: as one of 32, it would bring the next with it."""
+    return ir.prim("vsplat32", ir.prim("load16u", src + 1))
+
+
+def _vector_replaced(b, src, out):
+    """The same of a vector, which the older fold (_fold_loads) puts in the vpxor."""
+    x = b.var("x", ir.prim("load_u", src))
+    b.set(x, ir.prim("load_u", src + 32))
+    return ir.prim("vxor", ir.prim("vsplat32", 0x01020304), x)
+
+
+FOLDS = {f.__name__[1:]: f for f in (_halves, _halves_let, _halves_first_twice, _halves_second_twice, _halves_same,
+                                     _halves_crossed, _halves_store, _halves_store_first, _splat, _splat_twice,
+                                     _splat_store, _splat_moved, _splat_replaced, _splat_16,
+                                     _vector_replaced)}
+SPLATS = [name for name in FOLDS if name.startswith("splat")]          # on SSSE3 too: SSE2's encodings, with the same fold
+
+
+def _fn_fold(name, isa="avx2"):
+    b = ir.Builder(f"t_{isa}_fold_{name}", ir.VOID, isa=isa, public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    b.store_vec(out, b.let("r", FOLDS[name](b, src, out)))
+    return b.build()
+
+
 def _module():
     mod = ir.Module("prims")
     for isa, names in VEC_TO_VEC.items():
@@ -410,6 +519,7 @@ def _module():
         mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
         mod.functions += [_fn_vec(isa, n) for n in INT32_VEC] + [_fn_load(isa, "load16sx")]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
+    mod.functions += [_fn_fold(name) for name in FOLDS] + [_fn_fold(name, "ssse3") for name in SPLATS]
     return mod
 
 
@@ -611,7 +721,8 @@ def test_lowerings_match_reference(built, isa):
                                           "store32", "prefix_xor"] + NEON_U32
     else:
         names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)
-                 for n in d.get(isa, [])] + (["load_half_bcast"] if isa == "avx2" else [])
+                 for n in d.get(isa, [])] + \
+            {"avx2": ["load_half_bcast"] + [f"fold_{n}" for n in FOLDS], "ssse3": [f"fold_{n}" for n in SPLATS]}.get(isa, [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)

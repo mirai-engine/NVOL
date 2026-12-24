@@ -18,8 +18,8 @@ Layout, rows of 8 f32, value i of a row that of filter i:
     coeffs    for each stage, five rows: b0, b1, b2, a1, a2
     state     for each stage, two rows: z1, z2; it goes on from one chunk to the next
 
-A caller that keeps the samples of a filter together goes to this layout and back with
-nvol_transpose_f32: (x, lines, frames, 8), then (lines, x, 8, frames).
+A caller that keeps the samples of a filter together, its lines `stride` values apart, goes to this layout and back
+with nvol_transpose_strided_f32: (x, 8, lines, stride, frames, 8), then (lines, stride, x, 8, 8, frames).
 
 The same bits as the scalar loop: its operations in its order, one rounding each, no fusing
 (nvol/floats.py). The order in which stages and rows meet is free, since a stage of a row needs only the

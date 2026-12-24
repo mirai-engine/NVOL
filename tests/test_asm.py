@@ -519,6 +519,10 @@ def _gen(rng, name, maxlen):
     if name.startswith("nvol_transpose"):
         from test_transpose import _bytes as packed, _words
         w, h = rng.choice([(rng.randrange(20), rng.randrange(20)), (rng.randrange(40), 8), (8, rng.randrange(40))])
+        if "strided" in name:
+            from test_transpose import Strided
+            m = Strided(rng, w, h, rng.randrange(12), rng.randrange(12))
+            return c, [_ptr(c.region(packed(m.out)), 0), m.stride_out, _ptr(c.region(packed(m.src)), 0), m.stride_src, w, h]
         return c, [_ptr(c.region(bytes(4 * w * h)), 0), _ptr(c.region(packed(_words(rng, w * h))), 0), w, h]
     if name.startswith("nvol_biquad8"):
         from test_biquad8 import KINDS, Bank

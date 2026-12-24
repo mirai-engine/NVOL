@@ -499,6 +499,14 @@ class CPrinter(Printer):
                 if kind == "up":
                     return f"(({cast})(((uintptr_t)({self.e(p)}) | (uintptr_t){m}u) + 1u))"
                 return f"(({cast})((uintptr_t)({self.e(p)}) & ~(uintptr_t){m}u))"
+        # two 16-byte loads joined: GCC makes the template of each primitive two broadcasts and a
+        # vperm2i128, on Intel's one shuffle port; LLVM turns that into this, whose vinserti128
+        # from memory needs none (the assembly backend: x86.py, _fold_halves). Both loads are
+        # operands of the join itself, so nothing can come between
+        if type(x) is ir.Prim and x.name == "vperm128_20" \
+                and all(type(a) is ir.Prim and a.name == "load_half_bcast" for a in x.args):
+            lo, hi = (f"_mm_loadu_si128((const __m128i *)({self.e(a.args[0])}))" for a in x.args)
+            return f"_mm256_inserti128_si256(_mm256_castsi128_si256({lo}), {hi}, 1)"
         return super().e(x)
 
     def ptr_add(self, p, n): return f"({p} + {n})"

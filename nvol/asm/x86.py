@@ -1147,6 +1147,103 @@ class X86Lower(Lower):
             self.emit("psubb", [Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
 
 
+def _reader(code: list, i: int, count: dict):
+    """The index of the instruction that the load code[i] may move down to: the only one in the function that reads
+    the loaded register, later in the same block, with nothing in between that writes memory, calls, writes that
+    register or writes a register of the address. Else None."""
+    lv = code[i].args[0].r
+    if not isinstance(lv, VReg) or count.get(lv) != 1:
+        return None
+    addr = set(regs_in(code[i].args[1]))
+    for j in range(i + 1, len(code)):
+        ins = code[j]
+        if lv in ins.uses:
+            return j
+        if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
+                or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
+                or lv in ins.defs or addr & set(ins.defs):
+            return None
+    return None
+
+
+def _loads(ins: Ins, op: str) -> bool:
+    """`op register, [memory]`, the memory being the program's own (not a stack argument or a spill slot)."""
+    return ins.op == op and not ins.hint and len(ins.args) == 2 and isinstance(ins.args[0], Reg) \
+        and isinstance(ins.args[1], Mem) and ins.args[1].spill is None and ins.args[1].arg is None
+
+
+def _at(m: Mem, w: int) -> Mem:
+    return Mem(m.base, m.index, m.scale, m.disp, m.sym, w)
+
+
+def _fold_splats(code: list, count: dict) -> set:
+    """vsplat32 of a load32u: `mov r, [m]; vmovd x, r; vpbroadcastd x, x` becomes `vpbroadcastd x, [m]`, one
+    operation of the load ports, with no trip through a general register nor through the shuffle port. The indices of the
+    instructions that go."""
+    drop = set()
+    for i, ld in enumerate(code):
+        if not _loads(ld, "mov") or ld.args[0].w != 32:
+            continue
+        j = _reader(code, i, count)
+        if j is None or code[j].op != "vmovd" or j + 1 == len(code):
+            continue
+        x, use = code[j].args[0].r, code[j + 1]
+        if use.op != "vpbroadcastd" or use.args[1].r is not x or use.defs != [x]:
+            continue                                # x written again: nothing else reads the vmovd's
+        use.args[1] = _at(ld.args[1], 32)
+        use.uses = regs_in(ld.args[1])
+        drop |= {i, j}
+    return drop
+
+
+def _mark_splats(code: list, count: dict) -> None:
+    """The same splat on SSE2: `mov r, [m]; movd x, r; pshufd x, x, 0`, r read by nothing else, becomes
+    `movd x, [m]; pshufd x, x, 0`. Here the movd only gets a mark, and _loaded_splats joins the two once the registers are
+    allocated. Joined before, the allocator gave the loops of BLAKE3 other registers, with longer encodings, and its SSE2 code took
+    0.2-0.6 % more cycles."""
+    for ld, mv, use in zip(code, code[1:], code[2:]):
+        if _loads(ld, "mov") and ld.args[0].w == 32 and mv.op == "movd" and mv.args[1] == ld.args[0] \
+                and count.get(ld.args[0].r) == 1 and use.op == "pshufd" and use.args[2].v == 0 \
+                and use.args[1].r is mv.args[0].r and use.defs == mv.defs:
+            mv.hint = "load"
+
+
+def _loaded_splats(code: list) -> list:
+    """`mov r, [m]; movd x, r` with _mark_splats's mark, still side by side (r was not spilled): `movd x, [m]`."""
+    out = []
+    for ins in code:
+        if ins.hint == "load":
+            ld = out[-1]
+            if ld.op == "mov" and ld.args[0] == ins.args[1] and isinstance(ld.args[1], Mem):
+                out.pop()
+                ins = Ins("movd", [ins.args[0], _at(ld.args[1], 32)], ins.defs, regs_in(ld.args[1]))
+        out.append(ins)
+    return out
+
+
+def _fold_halves(code: list, count: dict) -> set:
+    """vperm128_20 of two load_half_bcast: `vbroadcasti128 a, [m]; vbroadcasti128 b, [n]; vperm2i128 d, a, b, 0x20`
+    becomes `vmovdqu a.xmm, [m]; vinserti128 d, a, [n], 1`, as LLVM writes it: from memory a vinserti128 does not use
+    the shuffle port, which is the only one a vperm2i128 has. The indices of the instructions that go."""
+    drop, found = set(), {}
+    for i, ld in enumerate(code):
+        if _loads(ld, "vbroadcasti128"):
+            j = _reader(code, i, count)
+            if j is not None and code[j].op == "vperm2i128" and code[j].args[3].v == 0x20:
+                found.setdefault(j, {})[ld.args[0].r] = i
+    for j, at in found.items():
+        use = code[j]
+        d, a, b = use.args[:3]
+        if a.r not in at or b.r not in at:
+            continue
+        lo, hi = code[at[a.r]], code[at[b.r]]
+        lo.op, lo.args = "vmovdqu", [Reg(a.r, 128), _at(lo.args[1], 0)]
+        use.op, use.args = "vinserti128", [d, a, _at(hi.args[1], 128), Imm(1)]
+        use.uses = [a.r] + regs_in(hi.args[1])
+        drop.add(at[b.r])
+    return drop
+
+
 def _fold_loads(code: list, vex: bool) -> list:
     """A vector load used once, by the next operation that can take it as a memory operand in
     the same block, becomes that operand (`vpcmpeqb ymm1, ymm0, [rdx]`, as GCC and Clang emit):
@@ -1158,27 +1255,14 @@ def _fold_loads(code: list, vex: bool) -> list:
         for r in ins.uses:
             if isinstance(r, VReg):
                 count[r] = count.get(r, 0) + 1
-    drop = set()
+    drop = (_fold_splats(code, count) | _fold_halves(code, count)) if vex else set()
+    if not vex:
+        _mark_splats(code, count)
     for i, ld in enumerate(code):
-        if ld.op not in _LOADS or ld.hint or len(ld.args) != 2 or not isinstance(ld.args[0], Reg) \
-                or not isinstance(ld.args[1], Mem) or ld.args[1].spill is not None \
-                or ld.args[1].arg is not None:
+        if i in drop or not any(_loads(ld, op) for op in _LOADS):
             continue
         lv, mem = ld.args[0].r, ld.args[1]
-        if not isinstance(lv, VReg) or count.get(lv) != 1:
-            continue
-        addr = set(regs_in(mem))
-        for j in range(i + 1, len(code)):
-            ins = code[j]
-            if lv in ins.uses:
-                break
-            if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
-                    or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
-                    or addr & set(ins.defs):
-                j = None
-                break
-        else:
-            j = None
+        j = _reader(code, i, count)
         if j is None:
             continue
         use = code[j]
@@ -1444,6 +1528,7 @@ def copy_ins(c: VReg, v: VReg, avx: bool) -> Ins:
 
 
 def _peephole(code: list) -> list:
+    code = _loaded_splats(code)
     # identity moves go (a 32-bit `mov` stays: it zeroes the upper half). A 128-bit VEX move to
     # itself would zero bits 255:128 too, which no lowering relies on: a 256-bit value is never
     # read after a 128-bit move of the same register; a lowering that did would need it kept.
