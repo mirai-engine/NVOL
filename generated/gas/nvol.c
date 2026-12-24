@@ -422,6 +422,9 @@ size_t nvol_mollify27_row_f32_resolve(uint8_t *out, const uint8_t *field, const 
 typedef size_t (*nvol_transpose_f32_fn_t)(uint8_t *out, const uint8_t *src, size_t w, size_t h);
 extern nvol_transpose_f32_fn_t nvol_transpose_f32_ptr;
 size_t nvol_transpose_f32_resolve(uint8_t *out, const uint8_t *src, size_t w, size_t h);
+typedef size_t (*nvol_biquad8_f32_fn_t)(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
+extern nvol_biquad8_f32_fn_t nvol_biquad8_f32_ptr;
+size_t nvol_biquad8_f32_resolve(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
 typedef size_t (*nvol_json_index_raw_fn_t)(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 extern nvol_json_index_raw_fn_t nvol_json_index_raw_ptr;
 size_t nvol_json_index_raw_resolve(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
@@ -486,6 +489,7 @@ NVOL_API void nvol_test_set_avx2(int v) {
     nvol_cossin_turns_ptr = nvol_cossin_turns_resolve;
     nvol_mollify27_row_f32_ptr = nvol_mollify27_row_f32_resolve;
     nvol_transpose_f32_ptr = nvol_transpose_f32_resolve;
+    nvol_biquad8_f32_ptr = nvol_biquad8_f32_resolve;
     nvol_json_index_raw_ptr = nvol_json_index_raw_resolve;
     nvol_utf8_valid_ptr = nvol_utf8_valid_resolve;
     nvol_parse_eight_digits_ptr = nvol_parse_eight_digits_resolve;

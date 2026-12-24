@@ -1,5 +1,5 @@
 """Executable specification of the float kernels (nvol/kernels/fft.py, conv.py, gs7.py, turns.py,
-mollify27.py, transpose.py):
+mollify27.py, transpose.py, biquad8.py):
 the plain scalar loops they must equal bit for bit, in f32 with one rounding per operation.
 
 The FFT is mirai's `fft_complex` (std/math/fft.odin) line for line: radix-4 butterflies on
@@ -322,3 +322,31 @@ def transpose(src: list, w: int, h: int) -> list:
     """h rows of w words -> w rows of h: column x of src, from top to bottom, is row x."""
     assert len(src) == w * h
     return [src[y * w + x] for x in range(w) for y in range(h)]
+
+
+# ---- the bank of eight cascades of biquads (nvol/kernels/biquad8.py) ----
+
+def biquad(samples: list, stages: list, state: list) -> tuple:
+    """One cascade over its samples, mirai's eq_stages (audio/direct.odin) line for line: stages are
+    (b0, b1, b2, a1, a2), state a (z1, z2) for each. Returns the new samples and the new state."""
+    out, s = [], [list(z) for z in state]
+    for x in samples:
+        for (b0, b1, b2, a1, a2), z in zip(stages, s, strict=True):
+            y = _add(_mul(b0, x), z[0])
+            z[0] = _add(_sub(_mul(b1, x), _mul(a1, y)), z[1])
+            z[1] = _sub(_mul(b2, x), _mul(a2, y))
+            x = y
+        out.append(x)
+    return out, [tuple(z) for z in s]
+
+
+def biquad8(x: list, coeffs: list, state: list, stages: int, frames: int) -> tuple:
+    """The kernel's layout, rows of 8 words: a cascade for each column. Returns the new x and state."""
+    x, state = list(x), list(state)
+    for f in range(8):
+        got, new = biquad(x[f:8 * frames:8], [tuple(coeffs[40 * k + f:40 * k + 40:8]) for k in range(stages)],
+                          [tuple(state[16 * k + f:16 * k + 16:8]) for k in range(stages)])
+        x[f:8 * frames:8] = got
+        for k, z in enumerate(new):
+            state[16 * k + f], state[16 * k + 8 + f] = z
+    return x, state

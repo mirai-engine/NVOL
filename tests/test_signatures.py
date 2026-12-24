@@ -1,5 +1,5 @@
 """The FFT, the 13x13 correlation, the rows of the 7-point operator, the cosine and sine in turns,
-the mollifier between walls and the transposition in the Rust and C++ harnesses, and simdjson's four kernels in those two and
+the mollifier between walls, the transposition and the bank of biquads in the Rust and C++ harnesses, and simdjson's four kernels in those two and
 Odin's: they run the kernels on inputs drawn from one xorshift and compare a signature (64-bit FNV-1a)
 of every output byte with a constant. This test computes those constants from the scalar oracles
 (nvol/oracle_fft.py, nvol/oracle.py), so they are not whatever the kernels gave the day they were
@@ -102,6 +102,22 @@ def _transpose(d):
     return h
 
 
+
+BIQUADS = ((1, 1), (2, 3), (3, 32), (4, 7), (5, 33), (6, 9), (11, 5))      # stages, rows
+
+
+def _biquad8(d):
+    """The samples, then the state, of eight cascades over a few rows: +-[0.5, 1) everywhere, so some filters
+    grow, but none as far as an infinity in 33 rows."""
+    h = 0xCBF29CE484222325
+    for stages, frames in BIQUADS:
+        x, coeffs, state = d.f32(8 * frames), d.f32(40 * stages), d.f32(16 * stages)
+        for words in of.biquad8(x, coeffs, state, stages, frames):
+            assert all(w & 0x7F800000 != 0x7F800000 for w in words)
+            h = _fnv(h, words, 4)
+    return h
+
+
 JSON_ALPHABET = b'{}[]:,"\\ \t\n\rabc019.-xyz"\\\\"true!'
 # good units first (ASCII, 2, 3 and 4 bytes), then what must be refused: a lead byte alone, a
 # continuation alone, an overlong form, a surrogate, a code point above U+10FFFF
@@ -174,7 +190,7 @@ def _signatures():
         "fft16": _fft(lambda n: d[2].ints(n, 23170), lambda n: d[2].ints(n, 32767), of.fft_q15, 2),
         "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
         "gs7": _gs7(Draw()), "turns": _turns(Draw()), "mollify27": _mollify27(Draw()),
-        "transpose": _transpose(Draw()),
+        "transpose": _transpose(Draw()), "biquad8": _biquad8(Draw()),
     }
 
 
@@ -183,7 +199,7 @@ def signatures():
     return _signatures()
 
 
-TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns", "mollify27", "transpose"}     # Odin's harness compares those with the scalar loops
+TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns", "mollify27", "transpose", "biquad8"}     # Odin's harness compares those with the scalar loops
 
 
 @pytest.mark.parametrize("path,form,absent", [

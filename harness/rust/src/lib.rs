@@ -925,6 +925,7 @@ mod tests {
     const SIGN_TURNS: u64 = 0xb38ed0c56d3526e1;
     const SIGN_MOLLIFY27: u64 = 0xa5f5afa048da233f;
     const SIGN_TRANSPOSE: u64 = 0x51e3c6e32decbbba;
+    const SIGN_BIQUAD8: u64 = 0xbdd786fa576c72d9;
     const SIGN_GS7: u64 = 0xf47a578ac58544d2;
 
     struct Draw(u64);
@@ -1059,6 +1060,22 @@ mod tests {
             sign = fnv(sign, out.as_ptr() as *const u8, 4 * w * h);
         }
         assert_eq!(sign, SIGN_TRANSPOSE);
+    }) }
+
+    /// Eight cascades of 1 to 11 stages over 1 to 33 rows: the samples and the state (tests/test_signatures.py _biquad8).
+    #[test]
+    fn biquad8() { paths(|| {
+        let mut d = Draw(SEED);
+        let mut h = 0xCBF2_9CE4_8422_2325;
+        for (stages, frames) in [(1usize, 1usize), (2, 3), (3, 32), (4, 7), (5, 33), (6, 9), (11, 5)] {
+            let (mut x, coeffs, mut state) = (d.f32(8 * frames), d.f32(40 * stages), d.f32(16 * stages));
+            assert_eq!(unsafe {
+                raw::nvol_biquad8_f32(x.as_mut_ptr() as *mut u8, coeffs.as_ptr() as *const u8, state.as_mut_ptr() as *mut u8, stages, frames)
+            }, 0);
+            h = fnv(h, x.as_ptr() as *const u8, 4 * x.len());
+            h = fnv(h, state.as_ptr() as *const u8, 4 * state.len());
+        }
+        assert_eq!(h, SIGN_BIQUAD8);
     }) }
 
     #[test]
