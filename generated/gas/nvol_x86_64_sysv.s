@@ -70668,54 +70668,34 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     sub $1016, %rsp
 .cfi_def_cfa_offset 1072
     mov %rdi, 16(%rsp)
+    mov %rdi, %r10
     mov %rsi, 48(%rsp)
     mov %rcx, 80(%rsp)
-    mov %r8, 112(%rsp)
-    mov %r9, 144(%rsp)
+    mov %rcx, %rbx
+    mov %r8, %r13
+    mov %r9, 112(%rsp)
     mov 1072(%rsp), %r8
     mov 1080(%rsp), %rcx
-    mov (%rcx), %eax
-    mov 4(%rcx), %esi
-    mov 8(%rcx), %edi
-    mov 12(%rcx), %r9d
-    mov 16(%rcx), %r10d
-    mov 20(%rcx), %r15d
-    mov 24(%rcx), %ebp
-    mov 28(%rcx), %r14d
-    mov (%r8), %r12d
-    mov 4(%r8), %ebx
-    mov 8(%r8), %r13d
     vmovdqa NVOL_K24(%rip), %ymm0
-    vmovd %eax, %xmm1
-    vpbroadcastd %xmm1, %ymm1
-    vmovd %esi, %xmm2
-    vpbroadcastd %xmm2, %ymm2
+    vpbroadcastd (%rcx), %ymm1
+    vpbroadcastd 4(%rcx), %ymm2
     vpunpckldq %ymm2, %ymm1, %ymm1
-    vmovd %edi, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmovd %r9d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd 8(%rcx), %ymm2
+    vpbroadcastd 12(%rcx), %ymm3
     vpunpckldq %ymm3, %ymm2, %ymm2
     vpunpcklqdq %ymm2, %ymm1, %ymm1
-    vmovd %r10d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmovd %r15d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd 16(%rcx), %ymm2
+    vpbroadcastd 20(%rcx), %ymm3
     vpunpckldq %ymm3, %ymm2, %ymm2
-    vmovd %ebp, %xmm3
-    vpbroadcastd %xmm3, %ymm3
-    vmovd %r14d, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd 24(%rcx), %ymm3
+    vpbroadcastd 28(%rcx), %ymm4
     vpunpckldq %ymm4, %ymm3, %ymm3
     vpunpcklqdq %ymm3, %ymm2, %ymm2
     vmovdqa NVOL_K28(%rip), %ymm3
-    vmovd %r12d, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd (%r8), %ymm4
     vpunpckldq %ymm4, %ymm3, %ymm3
-    vmovd %ebx, %xmm4
-    vpbroadcastd %xmm4, %ymm4
-    vmovd %r13d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 4(%r8), %ymm4
+    vpbroadcastd 8(%r8), %ymm5
     vpunpckldq %ymm5, %ymm4, %ymm4
     vpunpcklqdq %ymm4, %ymm3, %ymm3
     vpaddd NVOL_K25(%rip), %ymm3, %ymm3
@@ -70726,7 +70706,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     xor %eax, %eax
     cmp $20, %eax
     {disp32} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L3
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L2:
     vpaddd %ymm5, %ymm4, %ymm4
     vpxor %ymm4, %ymm7, %ymm8
@@ -70779,92 +70759,89 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     movabsq $17575274610687, %rdi
     mov %rax, %r11
     and %rdi, %r11
-    mov %r11, 176(%rsp)
+    mov %r11, 144(%rsp)
     shr $44, %rax
     mov %rsi, %rdi
     shl $20, %rdi
     or %rdi, %rax
-    mov %rax, 208(%rsp)
+    mov %rax, 176(%rsp)
     movabsq $17592181915647, %rax
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     and %rax, %r11
-    mov %r11, 208(%rsp)
+    mov %r11, 176(%rsp)
     shr $24, %rsi
     movabsq $68719475727, %rax
     mov %rsi, %r11
     and %rax, %r11
-    mov %r11, 240(%rsp)
+    mov %r11, 208(%rsp)
     vperm2i128 $49, %ymm1, %ymm0, %ymm0
     vperm2i128 $49, %ymm3, %ymm2, %ymm2
     vmovq %xmm1, %r11
-    mov %r11, 272(%rsp)
+    mov %r11, 240(%rsp)
     vpextrq $1, %xmm1, %r11
-    mov %r11, 304(%rsp)
+    mov %r11, 272(%rsp)
     xor %r11d, %r11d
-    mov %r11, 336(%rsp)
-    mov 80(%rsp), %rax
+    mov %r11, 304(%rsp)
+    mov %rbx, %rax
     and $511, %rax
     cmp $64, %rax
     {disp8} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L4
-    mov 16(%rsp), %rax
     vpxor (%rdx), %ymm0, %ymm0
-    vmovdqu %ymm0, (%rax)
+    vmovdqu %ymm0, (%r10)
     vpxor 32(%rdx), %ymm2, %ymm0
-    vmovdqu %ymm0, 32(%rax)
-    lea 64(%rax), %rdi
+    vmovdqu %ymm0, 32(%r10)
+    lea 64(%r10), %rdi
     lea 64(%rdx), %rsi
-    mov 80(%rsp), %r11
-    lea -64(%r11), %rdx
+    lea -64(%rbx), %rdx
     mov $2, %r9d
     mov $276, %eax
     mov %rax, (%rsp)
     vzeroupper
     call *L.nvol_chacha_core_ptr(%rip)
-    mov %rax, 336(%rsp)
+    mov %rax, 304(%rsp)
     {disp8} jmp .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L5
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L4:
     mov $1, %r9d
     mov $276, %eax
-    mov 16(%rsp), %rdi
+    mov %r10, %rdi
     mov %rdx, %rsi
-    mov 80(%rsp), %rdx
+    mov %rbx, %rdx
     mov %rax, (%rsp)
     vzeroupper
     call *L.nvol_chacha_core_ptr(%rip)
-    mov %rax, 336(%rsp)
+    mov %rax, 304(%rsp)
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L5:
+    mov 176(%rsp), %r11
+    mov $20, %eax
+    imul %rax, %r11
+    mov %r11, 336(%rsp)
     mov 208(%rsp), %r11
     mov $20, %eax
     imul %rax, %r11
     mov %r11, 368(%rsp)
-    mov 240(%rsp), %r11
-    mov $20, %eax
-    imul %rax, %r11
-    mov %r11, 400(%rsp)
-    xor %r8d, %r8d
     xor %r9d, %r9d
+    xor %r10d, %r10d
     xor %r11d, %r11d
-    mov %r11, 432(%rsp)
-    mov 112(%rsp), %r14
-    mov 144(%rsp), %r13
-    cmp $16, %r13
+    mov %r11, 400(%rsp)
+    mov 112(%rsp), %r12
+    cmp $16, %r12
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L7
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L6:
-    mov (%r14), %rax
-    mov 8(%r14), %rcx
+    mov (%r13), %rax
+    mov 8(%r13), %rcx
     mov %rax, %rdx
-    movabsq $17592186044415, %r15
-    and %r15, %rdx
-    add %rdx, %r8
+    movabsq $17592186044415, %rbx
+    and %rbx, %rdx
+    add %rdx, %r9
     shr $44, %rax
     mov %rcx, %rdx
     shl $20, %rdx
     or %rdx, %rax
     movabsq $17592186044415, %rdx
     and %rdx, %rax
-    add %rax, %r9
-    mov 432(%rsp), %r11
+    add %rax, %r10
+    mov 400(%rsp), %r11
     shr $24, %rcx
     movabsq $4398046511103, %rax
     and %rax, %rcx
@@ -70872,225 +70849,225 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shl $40, %rax
     or %rax, %rcx
     add %rcx, %r11
-    mov %r11, 432(%rsp)
-    mov %r8, %rcx
-    mov 176(%rsp), %r11
+    mov %r11, 400(%rsp)
+    mov %r9, %rcx
+    mov 144(%rsp), %r11
     imul %r11, %rcx
-    mov %r8, %rax
-    mov 176(%rsp), %r11
-    mul %r11
-    mov %rdx, %r15
-    mov %r9, %r12
-    mov 400(%rsp), %r11
-    imul %r11, %r12
     mov %r9, %rax
-    mov 400(%rsp), %r11
+    mov 144(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbx
+    mov %r10, %rdi
+    mov 368(%rsp), %r11
+    imul %r11, %rdi
+    mov %r10, %rax
+    mov 368(%rsp), %r11
     mul %r11
     mov %rcx, %rax
-    add %r12, %rax
-    add %rdx, %r15
+    add %rdi, %rax
+    add %rdx, %rbx
     mov %rcx, %rdx
-    and %r12, %rdx
-    mov %rcx, %rsi
-    or %r12, %rsi
-    mov %rax, %r12
-    not %r12
-    and %r12, %rsi
+    and %rdi, %rdx
+    mov %rcx, %r14
+    or %rdi, %r14
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %rcx
+    mov 400(%rsp), %rdi
+    mov 336(%rsp), %r11
+    imul %r11, %rdi
+    mov 400(%rsp), %rax
+    mov 336(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rbx
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r14
+    or %rdi, %r14
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %rbx
+    mov %rax, %rcx
+    mov %r9, %rdi
+    mov 176(%rsp), %r11
+    imul %r11, %rdi
+    mov %r9, %rax
+    mov 176(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov %r10, %rbp
+    mov 144(%rsp), %r11
+    imul %r11, %rbp
+    mov %r10, %rax
+    mov 144(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbp, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rbp, %rdx
+    mov %rdi, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov 400(%rsp), %rbp
+    mov 368(%rsp), %r11
+    imul %r11, %rbp
+    mov 400(%rsp), %rax
+    mov 368(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbp, %rax
+    add %rdx, %r14
+    mov %rdi, %rdx
+    and %rbp, %rdx
+    mov %rdi, %r15
+    or %rbp, %r15
+    mov %rax, %rbp
+    not %rbp
+    and %rbp, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %rdi
+    mov %r9, %rbp
+    mov 208(%rsp), %r11
+    imul %r11, %rbp
+    mov %r9, %rax
+    mov 208(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov %r10, %r8
+    mov 176(%rsp), %r11
+    imul %r11, %r8
+    mov %r10, %rax
+    mov 176(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r8, %rax
+    add %rdx, %r15
+    mov %rbp, %rdx
+    and %r8, %rdx
+    mov %rbp, %rsi
+    or %r8, %rsi
+    mov %rax, %r8
+    not %r8
+    and %r8, %rsi
     or %rsi, %rdx
     shr $63, %rdx
     add %rdx, %r15
-    mov %rax, %rcx
-    mov 432(%rsp), %rsi
-    mov 368(%rsp), %r11
+    mov %rax, %rbp
+    mov 400(%rsp), %rsi
+    mov 144(%rsp), %r11
     imul %r11, %rsi
-    mov 432(%rsp), %rax
-    mov 368(%rsp), %r11
+    mov 400(%rsp), %rax
+    mov 144(%rsp), %r11
     mul %r11
-    mov %rcx, %rax
+    mov %rbp, %rax
     add %rsi, %rax
     add %rdx, %r15
-    mov %rcx, %rdx
+    mov %rbp, %rdx
     and %rsi, %rdx
-    mov %rcx, %r12
-    or %rsi, %r12
+    mov %rbp, %r8
+    or %rsi, %r8
     mov %rax, %rsi
     not %rsi
-    and %rsi, %r12
-    or %r12, %rdx
+    and %rsi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r15
-    mov %rax, %rcx
-    mov %r8, %rsi
-    mov 208(%rsp), %r11
-    imul %r11, %rsi
-    mov %r8, %rax
-    mov 208(%rsp), %r11
-    mul %r11
-    mov %rdx, %r12
-    mov %r9, %rbp
-    mov 176(%rsp), %r11
-    imul %r11, %rbp
-    mov %r9, %rax
-    mov 176(%rsp), %r11
-    mul %r11
-    mov %rsi, %rax
-    add %rbp, %rax
-    add %rdx, %r12
-    mov %rsi, %rdx
-    and %rbp, %rdx
-    mov %rsi, %rbx
-    or %rbp, %rbx
     mov %rax, %rbp
-    not %rbp
-    and %rbp, %rbx
-    or %rbx, %rdx
-    shr $63, %rdx
-    add %rdx, %r12
-    mov %rax, %rsi
-    mov 432(%rsp), %rbx
-    mov 400(%rsp), %r11
-    imul %r11, %rbx
-    mov 432(%rsp), %rax
-    mov 400(%rsp), %r11
-    mul %r11
-    mov %rsi, %rax
-    add %rbx, %rax
-    add %rdx, %r12
-    mov %rsi, %rdx
-    and %rbx, %rdx
-    mov %rsi, %rbp
-    or %rbx, %rbp
-    mov %rax, %rbx
-    not %rbx
-    and %rbx, %rbp
-    or %rbp, %rdx
-    shr $63, %rdx
-    add %rdx, %r12
-    mov %rax, %rsi
-    mov %r8, %rbx
-    mov 240(%rsp), %r11
-    imul %r11, %rbx
-    mov %r8, %rax
-    mov 240(%rsp), %r11
-    mul %r11
-    mov %rdx, %rbp
-    mov %r9, %rdi
-    mov 208(%rsp), %r11
-    imul %r11, %rdi
-    mov %r9, %rax
-    mov 208(%rsp), %r11
-    mul %r11
-    mov %rbx, %rax
-    add %rdi, %rax
-    add %rdx, %rbp
-    mov %rbx, %rdx
-    and %rdi, %rdx
-    mov %rbx, %r10
-    or %rdi, %r10
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %rbp
-    mov %rax, %rbx
-    mov 432(%rsp), %rdi
-    mov 176(%rsp), %r11
-    imul %r11, %rdi
-    mov 432(%rsp), %rax
-    mov 176(%rsp), %r11
-    mul %r11
-    mov %rbx, %rax
-    add %rdi, %rax
-    add %rdx, %rbp
-    mov %rbx, %rdx
-    and %rdi, %rdx
-    mov %rbx, %r10
-    or %rdi, %r10
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %rbp
-    mov %rax, %rbx
     mov %rcx, %rax
     shr $44, %rax
-    shl $20, %r15
-    or %r15, %rax
-    mov %rcx, %r8
-    movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    mov %rsi, %rcx
-    add %rax, %rcx
-    mov %rsi, %rdx
-    and %rax, %rdx
-    mov %rsi, %rdi
-    or %rax, %rdi
-    mov %rcx, %r10
-    not %r10
-    and %r10, %rdi
-    or %rdi, %rdx
-    shr $63, %rdx
-    add %rdx, %r12
-    mov %rcx, %rsi
-    mov %rsi, %rax
-    shr $44, %rax
-    shl $20, %r12
-    or %r12, %rax
-    mov %rsi, %r9
+    shl $20, %rbx
+    or %rbx, %rax
+    mov %rcx, %r9
     movabsq $17592186044415, %rcx
     and %rcx, %r9
-    mov %rbx, %rcx
+    mov %rdi, %rcx
     add %rax, %rcx
-    mov %rbx, %rdx
+    mov %rdi, %rdx
     and %rax, %rdx
-    mov %rbx, %rsi
+    mov %rdi, %rsi
+    or %rax, %rsi
+    mov %rcx, %r8
+    not %r8
+    and %r8, %rsi
+    or %rsi, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %rdi
+    mov %rdi, %rax
+    shr $44, %rax
+    shl $20, %r14
+    or %r14, %rax
+    mov %rdi, %r10
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
+    mov %rbp, %rcx
+    add %rax, %rcx
+    mov %rbp, %rdx
+    and %rax, %rdx
+    mov %rbp, %rsi
     or %rax, %rsi
     mov %rcx, %rdi
     not %rdi
     and %rdi, %rsi
     or %rsi, %rdx
     shr $63, %rdx
-    add %rdx, %rbp
-    mov %rcx, %rbx
-    mov %rbx, %rax
+    add %rdx, %r15
+    mov %rcx, %rbp
+    mov %rbp, %rax
     shr $42, %rax
-    shl $22, %rbp
-    or %rbp, %rax
+    shl $22, %r15
+    or %r15, %rax
     movabsq $4398046511103, %rcx
-    mov %rbx, %r11
+    mov %rbp, %r11
     and %rcx, %r11
-    mov %r11, 432(%rsp)
+    mov %r11, 400(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
+    add %rcx, %r9
+    mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
-    add $16, %r14
-    add $-16, %r13
-    cmp $16, %r13
+    and %rcx, %r9
+    add %rax, %r10
+    add $16, %r13
+    add $-16, %r12
+    cmp $16, %r12
     {disp32} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L6
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L7:
-    cmp $0, %r13
+    cmp $0, %r12
     {disp32} jbe .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L8
+    mov 144(%rsp), %r14
     mov 176(%rsp), %r15
-    mov 208(%rsp), %rbx
-    mov 240(%rsp), %r12
-    mov 368(%rsp), %rbp
-    mov 400(%rsp), %r10
+    mov 336(%rsp), %rbx
+    mov 368(%rsp), %r8
     xor %eax, %eax
     xor %edx, %edx
     xor %esi, %esi
-    cmp %r13, %rsi
+    cmp %r12, %rsi
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L11
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L10:
-    movzbl (%r14,%rsi), %edi
+    movzbl (%r13,%rsi), %edi
     cmp $8, %rsi
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L12
     mov %rsi, %rcx
@@ -71105,21 +71082,21 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     or %rdi, %rdx
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L13:
     add $1, %rsi
-    cmp %r13, %rsi
+    cmp %r12, %rsi
     {disp8} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L10
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L11:
     mov %rax, %rcx
     movabsq $17592186044415, %rsi
     and %rsi, %rcx
-    add %rcx, %r8
+    add %rcx, %r9
     shr $44, %rax
     mov %rdx, %rcx
     shl $20, %rcx
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r9
-    mov 432(%rsp), %r11
+    add %rax, %r10
+    mov 400(%rsp), %r11
     shr $24, %rdx
     movabsq $4398046511103, %rax
     and %rax, %rdx
@@ -71127,60 +71104,60 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shl $40, %rax
     or %rax, %rdx
     add %rdx, %r11
-    mov %r11, 432(%rsp)
-    mov %r8, %rcx
-    imul %r15, %rcx
-    mov %r8, %rax
-    mul %r15
-    mov %rdx, %rsi
-    mov %r9, %rdi
-    imul %r10, %rdi
+    mov %r11, 400(%rsp)
+    mov %r9, %rcx
+    imul %r14, %rcx
     mov %r9, %rax
-    mul %r10
+    mul %r14
+    mov %rdx, %rsi
+    mov %r10, %rdi
+    imul %r8, %rdi
+    mov %r10, %rax
+    mul %r8
     mov %rcx, %rax
     add %rdi, %rax
     add %rdx, %rsi
     mov %rcx, %rdx
     and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
+    mov %rcx, %r8
+    or %rdi, %r8
     mov %rax, %rdi
     not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    and %rdi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %rsi
     mov %rax, %rcx
     mov %r11, %rdi
-    imul %rbp, %rdi
+    imul %rbx, %rdi
     mov %r11, %rax
-    mul %rbp
+    mul %rbx
     mov %rcx, %rax
     add %rdi, %rax
     add %rdx, %rsi
     mov %rcx, %rdx
     and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
+    mov %rcx, %r8
+    or %rdi, %r8
     mov %rax, %rdi
     not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    and %rdi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %rsi
     mov %rax, %rcx
-    mov %r8, %rdi
-    imul %rbx, %rdi
-    mov %r8, %rax
-    mul %rbx
-    mov %rdx, %r10
-    mov %r9, %rbx
-    imul %r15, %rbx
+    mov %r9, %rdi
+    imul %r15, %rdi
     mov %r9, %rax
     mul %r15
+    mov %rdx, %r8
+    mov %r10, %rbx
+    imul %r14, %rbx
+    mov %r10, %rax
+    mul %r14
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -71190,17 +71167,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
     mov %r11, %rbx
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     imul %r11, %rbx
-    mov 432(%rsp), %rax
-    mov 400(%rsp), %r11
+    mov 400(%rsp), %rax
+    mov 368(%rsp), %r11
     mul %r11
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -71210,19 +71187,19 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
-    mov %r8, %rbx
-    imul %r12, %rbx
-    mov %r8, %rax
-    mul %r12
-    mov %rdx, %rbp
-    mov %r9, %r12
+    mov %r9, %rbx
     mov 208(%rsp), %r11
-    imul %r11, %r12
+    imul %r11, %rbx
     mov %r9, %rax
     mov 208(%rsp), %r11
     mul %r11
+    mov %rdx, %rbp
+    mov %r10, %r12
+    imul %r15, %r12
+    mov %r10, %rax
+    mul %r15
     mov %rbx, %rax
     add %r12, %rax
     add %rdx, %rbp
@@ -71237,10 +71214,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $63, %rdx
     add %rdx, %rbp
     mov %rax, %rbx
-    mov 432(%rsp), %r12
-    imul %r15, %r12
-    mov 432(%rsp), %rax
-    mul %r15
+    mov 400(%rsp), %r12
+    imul %r14, %r12
+    mov 400(%rsp), %rax
+    mul %r14
     mov %rbx, %rax
     add %r12, %rax
     add %rdx, %rbp
@@ -71259,9 +71236,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     shl $20, %rsi
     or %rsi, %rax
-    mov %rcx, %r8
+    mov %rcx, %r9
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
+    and %rcx, %r9
     mov %rdi, %rcx
     add %rax, %rcx
     mov %rdi, %rdx
@@ -71273,15 +71250,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %r12, %rsi
     or %rsi, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rcx, %rdi
     mov %rdi, %rax
     shr $44, %rax
-    shl $20, %r10
-    or %r10, %rax
-    mov %rdi, %r9
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r10
     movabsq $17592186044415, %rcx
-    and %rcx, %r9
+    and %rcx, %r10
     mov %rbx, %rcx
     add %rax, %rcx
     mov %rbx, %rdx
@@ -71302,28 +71279,28 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     movabsq $4398046511103, %rcx
     mov %rbx, %r11
     and %rcx, %r11
-    mov %r11, 432(%rsp)
+    mov %r11, 400(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
+    add %rcx, %r9
+    mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    and %rcx, %r9
+    add %rax, %r10
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L8:
     mov 16(%rsp), %r11
     mov %r11, 16(%rsp)
     mov 80(%rsp), %r11
-    mov %r11, 112(%rsp)
+    mov %r11, 432(%rsp)
     cmp $256, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L14
-    mov 176(%rsp), %rcx
-    mov 208(%rsp), %rsi
-    mov 240(%rsp), %rdi
-    mov 368(%rsp), %r10
-    mov 400(%rsp), %rbx
+    mov 144(%rsp), %rcx
+    mov 176(%rsp), %rsi
+    mov 208(%rsp), %rdi
+    mov 336(%rsp), %r8
+    mov 368(%rsp), %rbx
     mov %rdi, 528(%rsp)
     mov %rcx, %rbp
     imul %rcx, %rbp
@@ -71349,9 +71326,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r12
     mov %rax, %rbp
     mov %rdi, %r13
-    imul %r10, %r13
+    imul %r8, %r13
     mov %rdi, %rax
-    mul %r10
+    mul %r8
     mov %rbp, %rax
     add %r13, %rax
     add %rdx, %r12
@@ -71390,10 +71367,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r14
     mov %rax, %r13
     mov %rdi, %rbx
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     imul %r11, %rbx
     mov %rdi, %rax
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     mul %r11
     mov %r13, %rax
     add %rbx, %rax
@@ -71414,43 +71391,43 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rcx, %rax
     mul %rdi
     mov %rdx, %r15
-    mov %rsi, %r10
-    mov 208(%rsp), %r11
-    imul %r11, %r10
+    mov %rsi, %r8
+    mov 176(%rsp), %r11
+    imul %r11, %r8
     mov %rsi, %rax
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     mul %r11
     mov %rbx, %rax
-    add %r10, %rax
+    add %r8, %rax
     add %rdx, %r15
     mov %rbx, %rdx
-    and %r10, %rdx
+    and %r8, %rdx
     mov %rbx, %rdi
-    or %r10, %rdi
-    mov %rax, %r10
-    not %r10
-    and %r10, %rdi
+    or %r8, %rdi
+    mov %rax, %r8
+    not %r8
+    and %r8, %rdi
     or %rdi, %rdx
     shr $63, %rdx
     add %rdx, %r15
     mov %rax, %rbx
     mov 528(%rsp), %rdi
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %rdi
     mov 528(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %rbx, %rax
     add %rdi, %rax
     add %rdx, %r15
     mov %rbx, %rdx
     and %rdi, %rdx
-    mov %rbx, %r10
-    or %rdi, %r10
+    mov %rbx, %r8
+    or %rdi, %r8
     mov %rax, %rdi
     not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    and %rdi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r15
     mov %rax, %rbx
@@ -71466,12 +71443,12 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rax, %rdx
     mov %r13, %rdi
     and %rax, %rdi
-    mov %r13, %r10
-    or %rax, %r10
+    mov %r13, %r8
+    or %rax, %r8
     mov %rdx, %rbp
     not %rbp
-    and %rbp, %r10
-    or %r10, %rdi
+    and %rbp, %r8
+    or %r8, %rdi
     shr $63, %rdi
     add %rdi, %r14
     mov %rdx, %r13
@@ -71487,12 +71464,12 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rax, %rdx
     mov %rbx, %rdi
     and %rax, %rdi
-    mov %rbx, %r10
-    or %rax, %r10
+    mov %rbx, %r8
+    or %rax, %r8
     mov %rdx, %rbp
     not %rbp
-    and %rbp, %r10
-    or %r10, %rdi
+    and %rbp, %r8
+    or %r8, %rdi
     shr $63, %rdi
     add %rdi, %r15
     mov %rdx, %rbx
@@ -71524,17 +71501,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov 528(%rsp), %r11
     mov %r11, 624(%rsp)
     mov 560(%rsp), %rbp
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %rbp
     mov 560(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %rdx, %r12
     mov 592(%rsp), %r13
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     imul %r11, %r13
     mov 592(%rsp), %rax
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     mul %r11
     mov %rbp, %rax
     add %r13, %rax
@@ -71551,10 +71528,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r12
     mov %rax, %rbp
     mov 624(%rsp), %r13
-    mov 368(%rsp), %r11
+    mov 336(%rsp), %r11
     imul %r11, %r13
     mov 624(%rsp), %rax
-    mov 368(%rsp), %r11
+    mov 336(%rsp), %r11
     mul %r11
     mov %rbp, %rax
     add %r13, %rax
@@ -71571,17 +71548,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r12
     mov %rax, %rbp
     mov 560(%rsp), %r13
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     imul %r11, %r13
     mov 560(%rsp), %rax
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     mul %r11
     mov %rdx, %r14
     mov 592(%rsp), %r15
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %r15
     mov 592(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %r13, %rax
     add %r15, %rax
@@ -71598,10 +71575,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r14
     mov %rax, %r13
     mov 624(%rsp), %rbx
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     imul %r11, %rbx
     mov 624(%rsp), %rax
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     mul %r11
     mov %r13, %rax
     add %rbx, %rax
@@ -71618,49 +71595,49 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r14
     mov %rax, %r13
     mov 560(%rsp), %rbx
-    mov 240(%rsp), %r11
+    mov 208(%rsp), %r11
     imul %r11, %rbx
     mov 560(%rsp), %rax
-    mov 240(%rsp), %r11
+    mov 208(%rsp), %r11
     mul %r11
     mov %rdx, %r15
     mov 592(%rsp), %rsi
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     imul %r11, %rsi
     mov 592(%rsp), %rax
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     mul %r11
     mov %rbx, %rax
     add %rsi, %rax
     add %rdx, %r15
     mov %rbx, %rdx
     and %rsi, %rdx
-    mov %rbx, %r10
-    or %rsi, %r10
+    mov %rbx, %r8
+    or %rsi, %r8
     mov %rax, %rsi
     not %rsi
-    and %rsi, %r10
-    or %r10, %rdx
+    and %rsi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r15
     mov %rax, %rbx
     mov 624(%rsp), %rsi
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %rsi
     mov 624(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %rbx, %rax
     add %rsi, %rax
     add %rdx, %r15
     mov %rbx, %rdx
     and %rsi, %rdx
-    mov %rbx, %r10
-    or %rsi, %r10
+    mov %rbx, %r8
+    or %rsi, %r8
     mov %rax, %rsi
     not %rsi
-    and %rsi, %r10
-    or %r10, %rdx
+    and %rsi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r15
     mov %rax, %rbx
@@ -71676,12 +71653,12 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rax, %rdx
     mov %r13, %rsi
     and %rax, %rsi
-    mov %r13, %r10
-    or %rax, %r10
+    mov %r13, %r8
+    or %rax, %r8
     mov %rdx, %rbp
     not %rbp
-    and %rbp, %r10
-    or %r10, %rsi
+    and %rbp, %r8
+    or %r8, %rsi
     shr $63, %rsi
     add %rsi, %r14
     mov %rdx, %r13
@@ -71697,12 +71674,12 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rax, %rdx
     mov %rbx, %rsi
     and %rax, %rsi
-    mov %rbx, %r10
-    or %rax, %r10
+    mov %rbx, %r8
+    or %rax, %r8
     mov %rdx, %rbp
     not %rbp
-    and %rbp, %r10
-    or %r10, %rsi
+    and %rbp, %r8
+    or %r8, %rsi
     shr $63, %rsi
     add %rsi, %r15
     mov %rdx, %rbx
@@ -71728,21 +71705,21 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rax, %r11
     mov %r11, 592(%rsp)
     mov 560(%rsp), %rsi
-    mov %r11, %r10
+    mov %r11, %r8
     mov 624(%rsp), %r11
     mov %r11, 656(%rsp)
     mov %rsi, %rbp
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %rbp
     mov %rsi, %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %rdx, %r12
-    mov %r10, %r13
-    mov 400(%rsp), %r11
+    mov %r8, %r13
+    mov 368(%rsp), %r11
     imul %r11, %r13
-    mov %r10, %rax
-    mov 400(%rsp), %r11
+    mov %r8, %rax
+    mov 368(%rsp), %r11
     mul %r11
     mov %rbp, %rax
     add %r13, %rax
@@ -71759,10 +71736,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r12
     mov %rax, %rbp
     mov 656(%rsp), %r13
-    mov 368(%rsp), %r11
+    mov 336(%rsp), %r11
     imul %r11, %r13
     mov 656(%rsp), %rax
-    mov 368(%rsp), %r11
+    mov 336(%rsp), %r11
     mul %r11
     mov %rbp, %rax
     add %r13, %rax
@@ -71779,17 +71756,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r12
     mov %rax, %rbp
     mov %rsi, %r13
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     imul %r11, %r13
     mov %rsi, %rax
-    mov 208(%rsp), %r11
+    mov 176(%rsp), %r11
     mul %r11
     mov %rdx, %r14
-    mov %r10, %r15
-    mov 176(%rsp), %r11
+    mov %r8, %r15
+    mov 144(%rsp), %r11
     imul %r11, %r15
-    mov %r10, %rax
-    mov 176(%rsp), %r11
+    mov %r8, %rax
+    mov 144(%rsp), %r11
     mul %r11
     mov %r13, %rax
     add %r15, %rax
@@ -71806,10 +71783,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r14
     mov %rax, %r13
     mov 656(%rsp), %rdi
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     imul %r11, %rdi
     mov 656(%rsp), %rax
-    mov 400(%rsp), %r11
+    mov 368(%rsp), %r11
     mul %r11
     mov %r13, %rax
     add %rdi, %rax
@@ -71826,17 +71803,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r14
     mov %rax, %r13
     mov %rsi, %rdi
-    mov 240(%rsp), %r11
+    mov 208(%rsp), %r11
     imul %r11, %rdi
     mov %rsi, %rax
-    mov 240(%rsp), %r11
+    mov 208(%rsp), %r11
     mul %r11
     mov %rdx, %r15
-    mov %r10, %rbx
-    mov 208(%rsp), %r11
+    mov %r8, %rbx
+    mov 176(%rsp), %r11
     imul %r11, %rbx
-    mov %r10, %rax
-    mov 208(%rsp), %r11
+    mov %r8, %rax
+    mov 176(%rsp), %r11
     mul %r11
     mov %rdi, %rax
     add %rbx, %rax
@@ -71853,10 +71830,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %r15
     mov %rax, %rdi
     mov 656(%rsp), %rcx
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     imul %r11, %rcx
     mov 656(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     mul %r11
     mov %rdi, %rax
     add %rcx, %rax
@@ -71896,9 +71873,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     shl $20, %r14
     or %r14, %rax
-    mov %r13, %r10
+    mov %r13, %r8
     movabsq $17592186044415, %rcx
-    and %rcx, %r10
+    and %rcx, %r8
     mov %rdi, %rcx
     add %rax, %rcx
     mov %rdi, %rdx
@@ -71928,24 +71905,24 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rsi
-    add %rax, %r10
-    mov 208(%rsp), %rax
+    add %rax, %r8
+    mov 176(%rsp), %rax
     shr $34, %rax
-    mov 240(%rsp), %rcx
+    mov 208(%rsp), %rcx
     shl $10, %rcx
     add %rcx, %rax
-    mov 176(%rsp), %r11
+    mov 144(%rsp), %r11
     and $67108863, %r11
     mov %r11, 688(%rsp)
-    mov 176(%rsp), %rdx
+    mov 144(%rsp), %rdx
     shr $26, %rdx
-    mov 208(%rsp), %rdi
+    mov 176(%rsp), %rdi
     shl $18, %rdi
     or %rdi, %rdx
     mov %rdx, %r11
     and $67108863, %r11
     mov %r11, 720(%rsp)
-    mov 208(%rsp), %rdi
+    mov 176(%rsp), %rdi
     shr $8, %rdi
     mov %rdi, %r11
     and $67108863, %r11
@@ -71999,7 +71976,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rbp
     and $67108863, %rbp
     shr $26, %rax
-    mov %r10, %rcx
+    mov %r8, %rcx
     shr $34, %rcx
     mov 656(%rsp), %r15
     shl $10, %r15
@@ -72007,12 +71984,12 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rsi, %r15
     and $67108863, %r15
     shr $26, %rsi
-    mov %r10, %r14
+    mov %r8, %r14
     shl $18, %r14
     or %r14, %rsi
     and $67108863, %rsi
-    shr $8, %r10
-    and $67108863, %r10
+    shr $8, %r8
+    and $67108863, %r8
     mov %rcx, %r14
     and $67108863, %r14
     shr $26, %rcx
@@ -72020,7 +71997,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vpbroadcastd %xmm0, %ymm0
     vmovd %esi, %xmm1
     vpbroadcastd %xmm1, %ymm1
-    vmovd %r10d, %xmm2
+    vmovd %r8d, %xmm2
     vpbroadcastd %xmm2, %ymm2
     vmovd %r14d, %xmm15
     vpbroadcastd %xmm15, %ymm15
@@ -72055,7 +72032,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vperm2i128 $32, %ymm7, %ymm6, %ymm15
     vmovdqu %ymm15, 656(%rsp)
     vmovdqa %ymm15, %ymm3
-    vmovd %r10d, %xmm7
+    vmovd %r8d, %xmm7
     vpbroadcastd %xmm7, %ymm7
     mov 464(%rsp), %r11
     vmovd %r11d, %xmm8
@@ -72134,31 +72111,31 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vpbroadcastd %xmm7, %ymm7
     vpand NVOL_K26(%rip), %ymm7, %ymm15
     vmovdqu %ymm15, 880(%rsp)
-    mov %r9, %rax
+    mov %r10, %rax
     shr $34, %rax
-    mov 432(%rsp), %rcx
+    mov 400(%rsp), %rcx
     shl $10, %rcx
     add %rcx, %rax
-    mov %r8, %rcx
+    mov %r9, %rcx
     and $67108863, %rcx
-    shr $26, %r8
-    mov %r9, %rdx
+    shr $26, %r9
+    mov %r10, %rdx
     shl $18, %rdx
-    or %rdx, %r8
-    and $67108863, %r8
-    shr $8, %r9
+    or %rdx, %r9
     and $67108863, %r9
+    shr $8, %r10
+    and $67108863, %r10
     mov %rax, %rdx
     and $67108863, %rdx
     shr $26, %rax
     vmovd %ecx, %xmm9
     vpbroadcastd %xmm9, %ymm9
     vpand %ymm3, %ymm9, %ymm9
-    vmovd %r8d, %xmm5
+    vmovd %r9d, %xmm5
     vpbroadcastd %xmm5, %ymm5
     vpand %ymm3, %ymm5, %ymm15
-    vmovdqu %ymm15, 432(%rsp)
-    vmovd %r9d, %xmm6
+    vmovdqu %ymm15, 400(%rsp)
+    vmovd %r10d, %xmm6
     vpbroadcastd %xmm6, %ymm6
     vpand %ymm3, %ymm6, %ymm15
     vmovdqu %ymm15, 912(%rsp)
@@ -72170,10 +72147,10 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vpbroadcastd %xmm4, %ymm4
     vpand %ymm3, %ymm4, %ymm15
     vmovdqu %ymm15, 976(%rsp)
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     cmp $128, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L17
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L16:
     mov 16(%rsp), %r11
     vmovdqu (%r11), %ymm10
@@ -72182,7 +72159,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vpunpcklqdq %ymm7, %ymm10, %ymm3
     vpunpckhqdq %ymm7, %ymm10, %ymm7
     vpsrlq $26, %ymm9, %ymm10
-    vmovdqu 432(%rsp), %ymm15
+    vmovdqu 400(%rsp), %ymm15
     vpaddq %ymm10, %ymm15, %ymm10
     vpsrlq $26, %ymm10, %ymm8
     vmovdqu 912(%rsp), %ymm15
@@ -72243,7 +72220,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vmovdqu 720(%rsp), %ymm15
     vpmuludq %ymm15, %ymm6, %ymm8
     vpaddq %ymm8, %ymm7, %ymm15
-    vmovdqu %ymm15, 432(%rsp)
+    vmovdqu %ymm15, 400(%rsp)
     vpmuludq %ymm2, %ymm4, %ymm7
     vpmuludq %ymm1, %ymm10, %ymm8
     vpaddq %ymm8, %ymm7, %ymm7
@@ -72280,9 +72257,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov 16(%rsp), %r11
     add $64, %r11
     mov %r11, 16(%rsp)
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     add $-64, %r11
-    mov %r11, 112(%rsp)
+    mov %r11, 432(%rsp)
     cmp $128, %r11
     {disp32} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L16
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L17:
@@ -72293,7 +72270,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vpunpcklqdq %ymm1, %ymm0, %ymm2
     vpunpckhqdq %ymm1, %ymm0, %ymm0
     vpsrlq $26, %ymm9, %ymm1
-    vmovdqu 432(%rsp), %ymm15
+    vmovdqu 400(%rsp), %ymm15
     vpaddq %ymm1, %ymm15, %ymm1
     vpsrlq $26, %ymm1, %ymm3
     vmovdqu 912(%rsp), %ymm15
@@ -72361,7 +72338,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     vmovdqu 784(%rsp), %ymm15
     vpmuludq %ymm15, %ymm0, %ymm5
     vpaddq %ymm5, %ymm4, %ymm15
-    vmovdqu %ymm15, 432(%rsp)
+    vmovdqu %ymm15, 400(%rsp)
     vmovdqu 464(%rsp), %ymm15
     vpmuludq %ymm15, %ymm6, %ymm4
     vmovdqu 656(%rsp), %ymm15
@@ -72410,11 +72387,11 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov 16(%rsp), %r11
     add $64, %r11
     mov %r11, 16(%rsp)
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     add $-64, %r11
-    mov %r11, 112(%rsp)
+    mov %r11, 432(%rsp)
     vpsrlq $26, %ymm9, %ymm0
-    vmovdqu 432(%rsp), %ymm15
+    vmovdqu 400(%rsp), %ymm15
     vpaddq %ymm0, %ymm15, %ymm0
     vpsrlq $26, %ymm0, %ymm1
     vmovdqu 912(%rsp), %ymm15
@@ -72510,29 +72487,29 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and $67108863, %rax
     add %r8, %rcx
     shl $26, %rcx
-    lea (%rax,%rcx), %r8
-    mov %r8, %rax
+    lea (%rax,%rcx), %r9
+    mov %r9, %rax
     shr $44, %rax
     shl $8, %rdx
     add %rdx, %rax
     shl $34, %rsi
     add %rsi, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    mov %rax, %r9
-    movabsq $17592186044415, %rcx
     and %rcx, %r9
+    mov %rax, %r10
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
     shr $44, %rax
     shl $16, %rdi
     lea (%rax,%rdi), %r11
-    mov %r11, 432(%rsp)
+    mov %r11, 400(%rsp)
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L14:
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     cmp $16, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L19
-    mov 176(%rsp), %r14
-    mov 208(%rsp), %r15
-    .byte 15, 31, 128, 0, 0, 0, 0
+    mov 144(%rsp), %r14
+    mov 176(%rsp), %r15
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L18:
     mov 16(%rsp), %r11
     mov (%r11), %rax
@@ -72541,15 +72518,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rdx
     movabsq $17592186044415, %rsi
     and %rsi, %rdx
-    add %rdx, %r8
+    add %rdx, %r9
     shr $44, %rax
     mov %rcx, %rdx
     shl $20, %rdx
     or %rdx, %rax
     movabsq $17592186044415, %rdx
     and %rdx, %rax
-    add %rax, %r9
-    mov 432(%rsp), %r11
+    add %rax, %r10
+    mov 400(%rsp), %r11
     shr $24, %rcx
     movabsq $4398046511103, %rax
     and %rax, %rcx
@@ -72557,64 +72534,64 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shl $40, %rax
     or %rax, %rcx
     add %rcx, %r11
-    mov %r11, 432(%rsp)
-    mov %r8, %rcx
+    mov %r11, 400(%rsp)
+    mov %r9, %rcx
     imul %r14, %rcx
-    mov %r8, %rax
+    mov %r9, %rax
     mul %r14
     mov %rdx, %rsi
+    mov %r10, %rdi
+    mov 368(%rsp), %r11
+    imul %r11, %rdi
+    mov %r10, %rax
+    mov 368(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov 400(%rsp), %rdi
+    mov 336(%rsp), %r11
+    imul %r11, %rdi
+    mov 400(%rsp), %rax
+    mov 336(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
     mov %r9, %rdi
-    mov 400(%rsp), %r11
-    imul %r11, %rdi
-    mov %r9, %rax
-    mov 400(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov 432(%rsp), %rdi
-    mov 368(%rsp), %r11
-    imul %r11, %rdi
-    mov 432(%rsp), %rax
-    mov 368(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r8, %rdi
     imul %r15, %rdi
-    mov %r8, %rax
-    mul %r15
-    mov %rdx, %r10
-    mov %r9, %rbx
-    imul %r14, %rbx
     mov %r9, %rax
+    mul %r15
+    mov %rdx, %r8
+    mov %r10, %rbx
+    imul %r14, %rbx
+    mov %r10, %rax
     mul %r14
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -72624,17 +72601,17 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
-    mov 432(%rsp), %rbx
-    mov 400(%rsp), %r11
+    mov 400(%rsp), %rbx
+    mov 368(%rsp), %r11
     imul %r11, %rbx
-    mov 432(%rsp), %rax
-    mov 400(%rsp), %r11
+    mov 400(%rsp), %rax
+    mov 368(%rsp), %r11
     mul %r11
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -72644,18 +72621,18 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
-    mov %r8, %rbx
-    mov 240(%rsp), %r11
+    mov %r9, %rbx
+    mov 208(%rsp), %r11
     imul %r11, %rbx
-    mov %r8, %rax
-    mov 240(%rsp), %r11
+    mov %r9, %rax
+    mov 208(%rsp), %r11
     mul %r11
     mov %rdx, %rbp
-    mov %r9, %r12
+    mov %r10, %r12
     imul %r15, %r12
-    mov %r9, %rax
+    mov %r10, %rax
     mul %r15
     mov %rbx, %rax
     add %r12, %rax
@@ -72671,9 +72648,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $63, %rdx
     add %rdx, %rbp
     mov %rax, %rbx
-    mov 432(%rsp), %r12
+    mov 400(%rsp), %r12
     imul %r14, %r12
-    mov 432(%rsp), %rax
+    mov 400(%rsp), %rax
     mul %r14
     mov %rbx, %rax
     add %r12, %rax
@@ -72693,9 +72670,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     shl $20, %rsi
     or %rsi, %rax
-    mov %rcx, %r8
+    mov %rcx, %r9
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
+    and %rcx, %r9
     mov %rdi, %rcx
     add %rax, %rcx
     mov %rdi, %rdx
@@ -72707,15 +72684,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %r12, %rsi
     or %rsi, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rcx, %rdi
     mov %rdi, %rax
     shr $44, %rax
-    shl $20, %r10
-    or %r10, %rax
-    mov %rdi, %r9
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r10
     movabsq $17592186044415, %rcx
-    and %rcx, %r9
+    and %rcx, %r10
     mov %rbx, %rcx
     add %rax, %rcx
     mov %rbx, %rdx
@@ -72736,44 +72713,44 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     movabsq $4398046511103, %rcx
     mov %rbx, %r11
     and %rcx, %r11
-    mov %r11, 432(%rsp)
+    mov %r11, 400(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
+    add %rcx, %r9
+    mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    and %rcx, %r9
+    add %rax, %r10
     mov 16(%rsp), %r11
     add $16, %r11
     mov %r11, 16(%rsp)
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     add $-16, %r11
-    mov %r11, 112(%rsp)
+    mov %r11, 432(%rsp)
     cmp $16, %r11
     {disp32} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L18
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L19:
-    mov 112(%rsp), %r11
+    mov 432(%rsp), %r11
     cmp $0, %r11
     {disp32} jbe .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L20
-    mov 112(%rsp), %rcx
-    mov 176(%rsp), %r14
-    mov 208(%rsp), %r13
-    mov 240(%rsp), %r12
-    mov 368(%rsp), %rbx
-    mov 400(%rsp), %r15
+    mov 432(%rsp), %rcx
+    mov 144(%rsp), %r14
+    mov 176(%rsp), %r13
+    mov 208(%rsp), %r12
+    mov 336(%rsp), %rbx
+    mov 368(%rsp), %r15
     xor %eax, %eax
     xor %edx, %edx
     xor %esi, %esi
     cmp %rcx, %rsi
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L23
-    mov 16(%rsp), %r10
+    mov 16(%rsp), %r8
     mov %rcx, %rbp
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L22:
-    movzbl (%r10,%rsi), %edi
+    movzbl (%r8,%rsi), %edi
     cmp $8, %rsi
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L24
     mov %rsi, %rcx
@@ -72794,15 +72771,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rcx
     movabsq $17592186044415, %rsi
     and %rsi, %rcx
-    add %rcx, %r8
+    add %rcx, %r9
     shr $44, %rax
     mov %rdx, %rcx
     shl $20, %rcx
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r9
-    mov 432(%rsp), %r11
+    add %rax, %r10
+    mov 400(%rsp), %r11
     shr $24, %rdx
     movabsq $4398046511103, %rax
     and %rax, %rdx
@@ -72810,26 +72787,26 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shl $40, %rax
     or %rax, %rdx
     add %rdx, %r11
-    mov %r8, %rcx
+    mov %r9, %rcx
     imul %r14, %rcx
-    mov %r8, %rax
+    mov %r9, %rax
     mul %r14
     mov %rdx, %rsi
-    mov %r9, %rdi
+    mov %r10, %rdi
     imul %r15, %rdi
-    mov %r9, %rax
+    mov %r10, %rax
     mul %r15
     mov %rcx, %rax
     add %rdi, %rax
     add %rdx, %rsi
     mov %rcx, %rdx
     and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
+    mov %rcx, %r8
+    or %rdi, %r8
     mov %rax, %rdi
     not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    and %rdi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %rsi
     mov %rax, %rcx
@@ -72842,27 +72819,27 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     add %rdx, %rsi
     mov %rcx, %rdx
     and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
+    mov %rcx, %r8
+    or %rdi, %r8
     mov %rax, %rdi
     not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    and %rdi, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %rsi
     mov %rax, %rcx
-    mov %r8, %rdi
+    mov %r9, %rdi
     imul %r13, %rdi
-    mov %r8, %rax
-    mul %r13
-    mov %rdx, %r10
-    mov %r9, %rbx
-    imul %r14, %rbx
     mov %r9, %rax
+    mul %r13
+    mov %rdx, %r8
+    mov %r10, %rbx
+    imul %r14, %rbx
+    mov %r10, %rax
     mul %r14
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -72872,7 +72849,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
     mov %r11, %rbx
     imul %r15, %rbx
@@ -72880,7 +72857,7 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mul %r15
     mov %rdi, %rax
     add %rbx, %rax
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rdi, %rdx
     and %rbx, %rdx
     mov %rdi, %rbp
@@ -72890,16 +72867,16 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %rbx, %rbp
     or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rax, %rdi
-    mov %r8, %rbx
+    mov %r9, %rbx
     imul %r12, %rbx
-    mov %r8, %rax
+    mov %r9, %rax
     mul %r12
     mov %rdx, %rbp
-    mov %r9, %r12
+    mov %r10, %r12
     imul %r13, %r12
-    mov %r9, %rax
+    mov %r10, %rax
     mul %r13
     mov %rbx, %rax
     add %r12, %rax
@@ -72937,9 +72914,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     shl $20, %rsi
     or %rsi, %rax
-    mov %rcx, %r8
+    mov %rcx, %r9
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
+    and %rcx, %r9
     mov %rdi, %rcx
     add %rax, %rcx
     mov %rdi, %rdx
@@ -72951,15 +72928,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %r12, %rsi
     or %rsi, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rcx, %rdi
     mov %rdi, %rax
     shr $44, %rax
-    shl $20, %r10
-    or %r10, %rax
-    mov %rdi, %r9
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r10
     movabsq $17592186044415, %rcx
-    and %rcx, %r9
+    and %rcx, %r10
     mov %rbx, %rcx
     add %rax, %rcx
     mov %rbx, %rdx
@@ -72980,30 +72957,30 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     movabsq $4398046511103, %rcx
     mov %rbx, %r11
     and %rcx, %r11
-    mov %r11, 432(%rsp)
+    mov %r11, 400(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
+    add %rcx, %r9
+    mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    and %rcx, %r9
+    add %rax, %r10
 .Lnvol_chacha20_poly1305_ietf_encrypt_avx2.L20:
-    mov 144(%rsp), %rax
+    mov 112(%rsp), %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r8
-    mov 144(%rsp), %rax
+    add %rax, %r9
+    mov 112(%rsp), %rax
     shr $44, %rax
     mov 80(%rsp), %rcx
     shl $20, %rcx
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r9
-    mov 432(%rsp), %r11
+    add %rax, %r10
+    mov 400(%rsp), %r11
     mov 80(%rsp), %rax
     shr $24, %rax
     movabsq $4398046511103, %rcx
@@ -73012,113 +72989,113 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shl $40, %rcx
     or %rcx, %rax
     add %rax, %r11
-    mov %r11, 432(%rsp)
-    mov %r8, %rcx
-    mov 176(%rsp), %r11
+    mov %r11, 400(%rsp)
+    mov %r9, %rcx
+    mov 144(%rsp), %r11
     imul %r11, %rcx
-    mov %r8, %rax
-    mov 176(%rsp), %r11
+    mov %r9, %rax
+    mov 144(%rsp), %r11
     mul %r11
     mov %rdx, %rsi
+    mov %r10, %rdi
+    mov 368(%rsp), %r11
+    imul %r11, %rdi
+    mov %r10, %rax
+    mov 368(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
+    mov 400(%rsp), %rdi
+    mov 336(%rsp), %r11
+    imul %r11, %rdi
+    mov 400(%rsp), %rax
+    mov 336(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
+    add %rdi, %rax
+    add %rdx, %rsi
+    mov %rcx, %rdx
+    and %rdi, %rdx
+    mov %rcx, %r8
+    or %rdi, %r8
+    mov %rax, %rdi
+    not %rdi
+    and %rdi, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rsi
+    mov %rax, %rcx
     mov %r9, %rdi
-    mov 400(%rsp), %r11
+    mov 176(%rsp), %r11
     imul %r11, %rdi
     mov %r9, %rax
-    mov 400(%rsp), %r11
+    mov 176(%rsp), %r11
     mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
+    mov %rdx, %r8
+    mov %r10, %rbx
+    mov 144(%rsp), %r11
+    imul %r11, %rbx
+    mov %r10, %rax
+    mov 144(%rsp), %r11
+    mul %r11
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
     shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov 432(%rsp), %rdi
-    mov 368(%rsp), %r11
-    imul %r11, %rdi
-    mov 432(%rsp), %rax
-    mov 368(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r10
-    or %rdi, %r10
+    add %rdx, %r8
     mov %rax, %rdi
-    not %rdi
-    and %rdi, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r8, %rdi
-    mov 208(%rsp), %r11
-    imul %r11, %rdi
-    mov %r8, %rax
-    mov 208(%rsp), %r11
+    mov 400(%rsp), %rbx
+    mov 368(%rsp), %r11
+    imul %r11, %rbx
+    mov 400(%rsp), %rax
+    mov 368(%rsp), %r11
     mul %r11
-    mov %rdx, %r10
+    mov %rdi, %rax
+    add %rbx, %rax
+    add %rdx, %r8
+    mov %rdi, %rdx
+    and %rbx, %rdx
+    mov %rdi, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rdi
     mov %r9, %rbx
-    mov 176(%rsp), %r11
+    mov 208(%rsp), %r11
     imul %r11, %rbx
     mov %r9, %rax
-    mov 176(%rsp), %r11
-    mul %r11
-    mov %rdi, %rax
-    add %rbx, %rax
-    add %rdx, %r10
-    mov %rdi, %rdx
-    and %rbx, %rdx
-    mov %rdi, %rbp
-    or %rbx, %rbp
-    mov %rax, %rbx
-    not %rbx
-    and %rbx, %rbp
-    or %rbp, %rdx
-    shr $63, %rdx
-    add %rdx, %r10
-    mov %rax, %rdi
-    mov 432(%rsp), %rbx
-    mov 400(%rsp), %r11
-    imul %r11, %rbx
-    mov 432(%rsp), %rax
-    mov 400(%rsp), %r11
-    mul %r11
-    mov %rdi, %rax
-    add %rbx, %rax
-    add %rdx, %r10
-    mov %rdi, %rdx
-    and %rbx, %rdx
-    mov %rdi, %rbp
-    or %rbx, %rbp
-    mov %rax, %rbx
-    not %rbx
-    and %rbx, %rbp
-    or %rbp, %rdx
-    shr $63, %rdx
-    add %rdx, %r10
-    mov %rax, %rdi
-    mov %r8, %rbx
-    mov 240(%rsp), %r11
-    imul %r11, %rbx
-    mov %r8, %rax
-    mov 240(%rsp), %r11
+    mov 208(%rsp), %r11
     mul %r11
     mov %rdx, %rbp
-    mov %r9, %r12
-    mov 208(%rsp), %r11
+    mov %r10, %r12
+    mov 176(%rsp), %r11
     imul %r11, %r12
-    mov %r9, %rax
-    mov 208(%rsp), %r11
+    mov %r10, %rax
+    mov 176(%rsp), %r11
     mul %r11
     mov %rbx, %rax
     add %r12, %rax
@@ -73134,11 +73111,11 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $63, %rdx
     add %rdx, %rbp
     mov %rax, %rbx
-    mov 432(%rsp), %r12
-    mov 176(%rsp), %r11
+    mov 400(%rsp), %r12
+    mov 144(%rsp), %r11
     imul %r11, %r12
-    mov 432(%rsp), %rax
-    mov 176(%rsp), %r11
+    mov 400(%rsp), %rax
+    mov 144(%rsp), %r11
     mul %r11
     mov %rbx, %rax
     add %r12, %rax
@@ -73158,9 +73135,9 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     shr $44, %rax
     shl $20, %rsi
     or %rsi, %rax
-    mov %rcx, %r8
+    mov %rcx, %r9
     movabsq $17592186044415, %rcx
-    and %rcx, %r8
+    and %rcx, %r9
     mov %rdi, %rcx
     add %rax, %rcx
     mov %rdi, %rdx
@@ -73172,15 +73149,15 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     and %r12, %rsi
     or %rsi, %rdx
     shr $63, %rdx
-    add %rdx, %r10
+    add %rdx, %r8
     mov %rcx, %rdi
     mov %rdi, %rax
     shr $44, %rax
-    shl $20, %r10
-    or %r10, %rax
-    mov %rdi, %r9
+    shl $20, %r8
+    or %r8, %rax
+    mov %rdi, %r10
     movabsq $17592186044415, %rcx
-    and %rcx, %r9
+    and %rcx, %r10
     mov %rbx, %rcx
     add %rax, %rcx
     mov %rbx, %rdx
@@ -73204,16 +73181,16 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
-    shr $44, %rax
-    movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    add %rcx, %r9
     mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %r9
+    add %rax, %r10
+    mov %r10, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
     add %rax, %r11
     mov %r11, %rax
     shr $42, %rax
@@ -73222,16 +73199,16 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
-    shr $44, %rax
-    movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    add %rcx, %r9
     mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %r9
+    add %rax, %r10
+    mov %r10, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
     add %rax, %r11
     mov %r11, %rax
     shr $42, %rax
@@ -73240,20 +73217,20 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r8
-    mov %r8, %rax
-    shr $44, %rax
-    movabsq $17592186044415, %rcx
-    and %rcx, %r8
-    add %rax, %r9
+    add %rcx, %r9
     mov %r9, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %r9
+    add %rax, %r10
+    mov %r10, %rax
+    shr $44, %rax
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
     add %rax, %r11
-    mov %r8, %rax
+    mov %r9, %rax
     add $5, %rax
-    mov %r9, %rcx
+    mov %r10, %rcx
     mov %rax, %rdx
     shr $44, %rdx
     add %rdx, %rcx
@@ -73268,48 +73245,48 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     sub $1, %rsi
     mov %rsi, %rdi
     not %rdi
-    and %rdi, %r8
-    movabsq $17592186044415, %r10
-    and %r10, %rax
-    and %rsi, %rax
-    or %rax, %r8
     and %rdi, %r9
+    movabsq $17592186044415, %r8
+    and %r8, %rax
+    and %rsi, %rax
+    or %rax, %r9
+    and %rdi, %r10
     movabsq $17592186044415, %rax
     and %rax, %rcx
     and %rsi, %rcx
-    or %rcx, %r9
+    or %rcx, %r10
     and %rdi, %r11
     and %rsi, %rdx
     or %rdx, %r11
-    mov %r11, 432(%rsp)
-    mov %r9, %rax
+    mov %r11, 400(%rsp)
+    mov %r10, %rax
     shl $44, %rax
-    or %rax, %r8
-    shr $20, %r9
+    or %rax, %r9
+    shr $20, %r10
     mov %r11, %rax
     shl $24, %rax
-    or %rax, %r9
-    mov %r8, %rax
-    mov 272(%rsp), %r11
+    or %rax, %r10
+    mov %r9, %rax
+    mov 240(%rsp), %r11
     add %r11, %rax
-    mov 304(%rsp), %r11
-    add %r11, %r9
-    mov %r8, %rcx
     mov 272(%rsp), %r11
+    add %r11, %r10
+    mov %r9, %rcx
+    mov 240(%rsp), %r11
     and %r11, %rcx
-    mov 272(%rsp), %r11
-    or %r11, %r8
+    mov 240(%rsp), %r11
+    or %r11, %r9
     mov %rax, %rdx
     not %rdx
-    and %rdx, %r8
-    or %r8, %rcx
+    and %rdx, %r9
+    or %r9, %rcx
     shr $63, %rcx
-    add %rcx, %r9
+    add %rcx, %r10
     mov 48(%rsp), %r11
     mov %rax, (%r11)
     mov 48(%rsp), %r11
-    mov %r9, 8(%r11)
-    mov 336(%rsp), %rax
+    mov %r10, 8(%r11)
+    mov 304(%rsp), %rax
     vzeroupper
     add $1016, %rsp
 .cfi_def_cfa_offset 56
@@ -73333,7 +73310,8 @@ L.nvol_chacha20_poly1305_ietf_encrypt_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .globl nvol_chacha20_poly1305_ietf_encrypt_core
 .type nvol_chacha20_poly1305_ietf_encrypt_core, @function
 nvol_chacha20_poly1305_ietf_encrypt_core:
@@ -75064,52 +75042,30 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %r9, 144(%rsp)
     mov 1232(%rsp), %r11
     mov %r11, 176(%rsp)
-    mov %r11, %r9
+    mov %r11, %rax
     mov 1240(%rsp), %r11
     mov %r11, 208(%rsp)
-    mov %r11, %rsi
-    mov (%rsi), %eax
-    mov 4(%rsi), %ecx
-    mov 8(%rsi), %edx
-    mov 12(%rsi), %r10d
-    mov 16(%rsi), %r14d
-    mov 20(%rsi), %r15d
-    mov 24(%rsi), %edi
-    mov 28(%rsi), %r12d
-    mov (%r9), %r13d
-    mov 4(%r9), %esi
-    mov 8(%r9), %r9d
+    mov %r11, %rcx
     vmovdqa NVOL_K24(%rip), %ymm0
-    vmovd %eax, %xmm1
-    vpbroadcastd %xmm1, %ymm1
-    vmovd %ecx, %xmm2
-    vpbroadcastd %xmm2, %ymm2
+    vpbroadcastd (%rcx), %ymm1
+    vpbroadcastd 4(%rcx), %ymm2
     vpunpckldq %ymm2, %ymm1, %ymm1
-    vmovd %edx, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmovd %r10d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd 8(%rcx), %ymm2
+    vpbroadcastd 12(%rcx), %ymm3
     vpunpckldq %ymm3, %ymm2, %ymm2
     vpunpcklqdq %ymm2, %ymm1, %ymm1
-    vmovd %r14d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmovd %r15d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd 16(%rcx), %ymm2
+    vpbroadcastd 20(%rcx), %ymm3
     vpunpckldq %ymm3, %ymm2, %ymm2
-    vmovd %edi, %xmm3
-    vpbroadcastd %xmm3, %ymm3
-    vmovd %r12d, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd 24(%rcx), %ymm3
+    vpbroadcastd 28(%rcx), %ymm4
     vpunpckldq %ymm4, %ymm3, %ymm3
     vpunpcklqdq %ymm3, %ymm2, %ymm2
     vmovdqa NVOL_K28(%rip), %ymm3
-    vmovd %r13d, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd (%rax), %ymm4
     vpunpckldq %ymm4, %ymm3, %ymm3
-    vmovd %esi, %xmm4
-    vpbroadcastd %xmm4, %ymm4
-    vmovd %r9d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 4(%rax), %ymm4
+    vpbroadcastd 8(%rax), %ymm5
     vpunpckldq %ymm5, %ymm4, %ymm4
     vpunpcklqdq %ymm4, %ymm3, %ymm3
     vpaddd NVOL_K25(%rip), %ymm3, %ymm3
@@ -75120,7 +75076,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     xor %eax, %eax
     cmp $20, %eax
     {disp32} jae .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L3
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L2:
     vpaddd %ymm5, %ymm4, %ymm4
     vpxor %ymm4, %ymm7, %ymm8
@@ -75204,28 +75160,28 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov $20, %eax
     imul %rax, %r11
     mov %r11, 496(%rsp)
-    xor %r15d, %r15d
-    xor %r12d, %r12d
+    xor %esi, %esi
+    xor %edi, %edi
     xor %r11d, %r11d
     mov %r11, 528(%rsp)
     mov 144(%rsp), %rbx
     cmp $16, %rbx
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L5
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L4:
     mov (%r8), %rax
     mov 8(%r8), %rcx
     mov %rax, %rdx
     movabsq $17592186044415, %rbp
     and %rbp, %rdx
-    add %rdx, %r15
+    add %rdx, %rsi
     shr $44, %rax
     mov %rcx, %rdx
     shl $20, %rdx
     or %rdx, %rax
     movabsq $17592186044415, %rdx
     and %rdx, %rax
-    add %rax, %r12
+    add %rax, %rdi
     mov 528(%rsp), %r11
     shr $24, %rcx
     movabsq $4398046511103, %rax
@@ -75235,204 +75191,204 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %rax, %rcx
     add %rcx, %r11
     mov %r11, 528(%rsp)
-    mov %r15, %rcx
+    mov %rsi, %rcx
     mov 240(%rsp), %r11
     imul %r11, %rcx
-    mov %r15, %rax
+    mov %rsi, %rax
     mov 240(%rsp), %r11
     mul %r11
     mov %rdx, %rbp
-    mov %r12, %r13
+    mov %rdi, %r12
     mov 496(%rsp), %r11
-    imul %r11, %r13
-    mov %r12, %rax
+    imul %r11, %r12
+    mov %rdi, %rax
     mov 496(%rsp), %r11
     mul %r11
     mov %rcx, %rax
-    add %r13, %rax
+    add %r12, %rax
     add %rdx, %rbp
     mov %rcx, %rdx
-    and %r13, %rdx
-    mov %rcx, %r9
-    or %r13, %r9
-    mov %rax, %r13
-    not %r13
-    and %r13, %r9
-    or %r9, %rdx
+    and %r12, %rdx
+    mov %rcx, %r15
+    or %r12, %r15
+    mov %rax, %r12
+    not %r12
+    and %r12, %r15
+    or %r15, %rdx
     shr $63, %rdx
     add %rdx, %rbp
     mov %rax, %rcx
-    mov 528(%rsp), %r9
+    mov 528(%rsp), %r12
     mov 464(%rsp), %r11
-    imul %r11, %r9
+    imul %r11, %r12
     mov 528(%rsp), %rax
     mov 464(%rsp), %r11
     mul %r11
     mov %rcx, %rax
-    add %r9, %rax
+    add %r12, %rax
     add %rdx, %rbp
     mov %rcx, %rdx
-    and %r9, %rdx
-    mov %rcx, %r13
-    or %r9, %r13
-    mov %rax, %r9
-    not %r9
-    and %r9, %r13
-    or %r13, %rdx
+    and %r12, %rdx
+    mov %rcx, %r15
+    or %r12, %r15
+    mov %rax, %r12
+    not %r12
+    and %r12, %r15
+    or %r15, %rdx
     shr $63, %rdx
     add %rdx, %rbp
     mov %rax, %rcx
-    mov %r15, %r9
+    mov %rsi, %r12
     mov 272(%rsp), %r11
-    imul %r11, %r9
-    mov %r15, %rax
-    mov 272(%rsp), %r11
-    mul %r11
-    mov %rdx, %r13
-    mov %r12, %rdi
-    mov 240(%rsp), %r11
-    imul %r11, %rdi
-    mov %r12, %rax
-    mov 240(%rsp), %r11
-    mul %r11
-    mov %r9, %rax
-    add %rdi, %rax
-    add %rdx, %r13
-    mov %r9, %rdx
-    and %rdi, %rdx
-    mov %r9, %rsi
-    or %rdi, %rsi
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %rsi
-    or %rsi, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rax, %r9
-    mov 528(%rsp), %rsi
-    mov 496(%rsp), %r11
-    imul %r11, %rsi
-    mov 528(%rsp), %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %r9, %rax
-    add %rsi, %rax
-    add %rdx, %r13
-    mov %r9, %rdx
-    and %rsi, %rdx
-    mov %r9, %rdi
-    or %rsi, %rdi
-    mov %rax, %rsi
-    not %rsi
-    and %rsi, %rdi
-    or %rdi, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rax, %r9
-    mov %r15, %rsi
-    mov 304(%rsp), %r11
-    imul %r11, %rsi
-    mov %r15, %rax
-    mov 304(%rsp), %r11
-    mul %r11
-    mov %rdx, %rdi
-    mov %r12, %r14
-    mov 272(%rsp), %r11
-    imul %r11, %r14
-    mov %r12, %rax
-    mov 272(%rsp), %r11
-    mul %r11
+    imul %r11, %r12
     mov %rsi, %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov %rdi, %r14
+    mov 240(%rsp), %r11
+    imul %r11, %r14
+    mov %rdi, %rax
+    mov 240(%rsp), %r11
+    mul %r11
+    mov %r12, %rax
     add %r14, %rax
-    add %rdx, %rdi
-    mov %rsi, %rdx
+    add %rdx, %r15
+    mov %r12, %rdx
     and %r14, %rdx
-    mov %rsi, %r10
+    mov %r12, %r10
     or %r14, %r10
     mov %rax, %r14
     not %r14
     and %r14, %r10
     or %r10, %rdx
     shr $63, %rdx
-    add %rdx, %rdi
-    mov %rax, %rsi
+    add %rdx, %r15
+    mov %rax, %r12
     mov 528(%rsp), %r10
-    mov 240(%rsp), %r11
+    mov 496(%rsp), %r11
     imul %r11, %r10
     mov 528(%rsp), %rax
-    mov 240(%rsp), %r11
+    mov 496(%rsp), %r11
     mul %r11
-    mov %rsi, %rax
+    mov %r12, %rax
     add %r10, %rax
-    add %rdx, %rdi
-    mov %rsi, %rdx
+    add %rdx, %r15
+    mov %r12, %rdx
     and %r10, %rdx
-    mov %rsi, %r14
+    mov %r12, %r14
     or %r10, %r14
     mov %rax, %r10
     not %r10
     and %r10, %r14
     or %r14, %rdx
     shr $63, %rdx
-    add %rdx, %rdi
-    mov %rax, %rsi
+    add %rdx, %r15
+    mov %rax, %r12
+    mov %rsi, %r10
+    mov 304(%rsp), %r11
+    imul %r11, %r10
+    mov %rsi, %rax
+    mov 304(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov %rdi, %r13
+    mov 272(%rsp), %r11
+    imul %r11, %r13
+    mov %rdi, %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %r10, %rax
+    add %r13, %rax
+    add %rdx, %r14
+    mov %r10, %rdx
+    and %r13, %rdx
+    mov %r10, %r9
+    or %r13, %r9
+    mov %rax, %r13
+    not %r13
+    and %r13, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r10
+    mov 528(%rsp), %r9
+    mov 240(%rsp), %r11
+    imul %r11, %r9
+    mov 528(%rsp), %rax
+    mov 240(%rsp), %r11
+    mul %r11
+    mov %r10, %rax
+    add %r9, %rax
+    add %rdx, %r14
+    mov %r10, %rdx
+    and %r9, %rdx
+    mov %r10, %r13
+    or %r9, %r13
+    mov %rax, %r9
+    not %r9
+    and %r9, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r10
     mov %rcx, %rax
     shr $44, %rax
     shl $20, %rbp
     or %rbp, %rax
-    mov %rcx, %r15
+    mov %rcx, %rsi
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %r9, %rcx
+    and %rcx, %rsi
+    mov %r12, %rcx
     add %rax, %rcx
-    mov %r9, %rdx
+    mov %r12, %rdx
     and %rax, %rdx
-    mov %r9, %r10
-    or %rax, %r10
+    mov %r12, %r9
+    or %rax, %r9
     mov %rcx, %rbp
     not %rbp
-    and %rbp, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rcx, %r9
-    mov %r9, %rax
-    shr $44, %rax
-    shl $20, %r13
-    or %r13, %rax
-    mov %r9, %r12
-    movabsq $17592186044415, %rcx
-    and %rcx, %r12
-    mov %rsi, %rcx
-    add %rax, %rcx
-    mov %rsi, %rdx
-    and %rax, %rdx
-    mov %rsi, %r9
-    or %rax, %r9
-    mov %rcx, %r10
-    not %r10
-    and %r10, %r9
+    and %rbp, %r9
     or %r9, %rdx
     shr $63, %rdx
-    add %rdx, %rdi
-    mov %rcx, %rsi
-    mov %rsi, %rax
+    add %rdx, %r15
+    mov %rcx, %r12
+    mov %r12, %rax
+    shr $44, %rax
+    shl $20, %r15
+    or %r15, %rax
+    mov %r12, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %r10, %rcx
+    add %rax, %rcx
+    mov %r10, %rdx
+    and %rax, %rdx
+    mov %r10, %r9
+    or %rax, %r9
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rcx, %r10
+    mov %r10, %rax
     shr $42, %rax
-    shl $22, %rdi
-    or %rdi, %rax
+    shl $22, %r14
+    or %r14, %rax
     movabsq $4398046511103, %rcx
-    mov %rsi, %r11
+    mov %r10, %r11
     and %rcx, %r11
     mov %r11, 528(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
+    and %rcx, %rsi
+    add %rax, %rdi
     add $16, %r8
     add $-16, %rbx
     cmp $16, %rbx
@@ -75440,47 +75396,48 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L5:
     cmp $0, %rbx
     {disp32} jbe .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L6
-    mov 240(%rsp), %r13
-    mov 272(%rsp), %rbp
-    mov 304(%rsp), %r14
-    mov 464(%rsp), %r9
-    mov 496(%rsp), %r10
+    mov 240(%rsp), %r14
+    mov 272(%rsp), %r13
+    mov 304(%rsp), %r12
+    mov 464(%rsp), %rbp
+    mov 496(%rsp), %r15
     xor %eax, %eax
     xor %edx, %edx
-    xor %esi, %esi
-    cmp %rbx, %rsi
+    xor %r9d, %r9d
+    cmp %rbx, %r9
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L9
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L8:
-    movzbl (%r8,%rsi), %edi
-    cmp $8, %rsi
+    movzbl (%r8,%r9), %r10d
+    cmp $8, %r9
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L10
-    mov %rsi, %rcx
+    mov %r9, %rcx
     shl $3, %rcx
-    shl %cl, %rdi
-    or %rdi, %rax
+    shl %cl, %r10
+    or %r10, %rax
     {disp8} jmp .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L11
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L10:
-    lea -8(%rsi), %rcx
+    lea -8(%r9), %rcx
     shl $3, %rcx
-    shl %cl, %rdi
-    or %rdi, %rdx
+    shl %cl, %r10
+    or %r10, %rdx
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L11:
-    add $1, %rsi
-    cmp %rbx, %rsi
+    add $1, %r9
+    cmp %rbx, %r9
     {disp8} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L8
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L9:
     mov %rax, %rcx
-    movabsq $17592186044415, %rsi
-    and %rsi, %rcx
-    add %rcx, %r15
+    movabsq $17592186044415, %r8
+    and %r8, %rcx
+    add %rcx, %rsi
     shr $44, %rax
     mov %rdx, %rcx
     shl $20, %rcx
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r12
+    add %rax, %rdi
     mov 528(%rsp), %r11
     shr $24, %rdx
     movabsq $4398046511103, %rax
@@ -75490,62 +75447,21 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %rax, %rdx
     add %rdx, %r11
     mov %r11, 528(%rsp)
-    mov %r15, %rcx
-    imul %r13, %rcx
-    mov %r15, %rax
-    mul %r13
-    mov %rdx, %rsi
-    mov %r12, %rdi
-    imul %r10, %rdi
-    mov %r12, %rax
-    mul %r10
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r11, %rdi
-    imul %r9, %rdi
-    mov %r11, %rax
-    mul %r9
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r15, %rdi
-    imul %rbp, %rdi
-    mov %r15, %rax
-    mul %rbp
+    mov %rsi, %rcx
+    imul %r14, %rcx
+    mov %rsi, %rax
+    mul %r14
     mov %rdx, %r8
-    mov %r12, %r9
-    imul %r13, %r9
-    mov %r12, %rax
-    mul %r13
+    mov %rdi, %r9
+    imul %r15, %r9
     mov %rdi, %rax
+    mul %r15
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -75553,36 +75469,54 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
+    mov %rax, %rcx
     mov %r11, %r9
+    imul %rbp, %r9
+    mov %r11, %rax
+    mul %rbp
+    mov %rcx, %rax
+    add %r9, %rax
+    add %rdx, %r8
+    mov %rcx, %rdx
+    and %r9, %rdx
+    mov %rcx, %r10
+    or %r9, %r10
+    mov %rax, %r9
+    not %r9
+    and %r9, %r10
+    or %r10, %rdx
+    shr $63, %rdx
+    add %rdx, %r8
+    mov %rax, %rcx
+    mov %rsi, %r9
+    imul %r13, %r9
+    mov %rsi, %rax
+    mul %r13
+    mov %rdx, %r10
+    mov %rdi, %rbx
+    imul %r14, %rbx
+    mov %rdi, %rax
+    mul %r14
+    mov %r9, %rax
+    add %rbx, %rax
+    add %rdx, %r10
+    mov %r9, %rdx
+    and %rbx, %rdx
+    mov %r9, %rbp
+    or %rbx, %rbp
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rbp
+    or %rbp, %rdx
+    shr $63, %rdx
+    add %rdx, %r10
+    mov %rax, %r9
+    mov %r11, %rbx
     mov 496(%rsp), %r11
-    imul %r11, %r9
+    imul %r11, %rbx
     mov 528(%rsp), %rax
     mov 496(%rsp), %r11
     mul %r11
-    mov %rdi, %rax
-    add %r9, %rax
-    add %rdx, %r8
-    mov %rdi, %rdx
-    and %r9, %rdx
-    mov %rdi, %r10
-    or %r9, %r10
-    mov %rax, %r9
-    not %r9
-    and %r9, %r10
-    or %r10, %rdx
-    shr $63, %rdx
-    add %rdx, %r8
-    mov %rax, %rdi
-    mov %r15, %r9
-    imul %r14, %r9
-    mov %r15, %rax
-    mul %r14
-    mov %rdx, %r10
-    mov %r12, %rbx
-    imul %rbp, %rbx
-    mov %r12, %rax
-    mul %rbp
     mov %r9, %rax
     add %rbx, %rax
     add %rdx, %r10
@@ -75597,81 +75531,104 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr $63, %rdx
     add %rdx, %r10
     mov %rax, %r9
-    mov 528(%rsp), %rbx
-    imul %r13, %rbx
-    mov 528(%rsp), %rax
+    mov %rsi, %rbx
+    imul %r12, %rbx
+    mov %rsi, %rax
+    mul %r12
+    mov %rdx, %rbp
+    mov %rdi, %r12
+    imul %r13, %r12
+    mov %rdi, %rax
     mul %r13
-    mov %r9, %rax
-    add %rbx, %rax
-    add %rdx, %r10
-    mov %r9, %rdx
-    and %rbx, %rdx
-    mov %r9, %rbp
-    or %rbx, %rbp
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
     mov %rax, %rbx
-    not %rbx
-    and %rbx, %rbp
-    or %rbp, %rdx
+    mov 528(%rsp), %r12
+    imul %r14, %r12
+    mov 528(%rsp), %rax
+    mul %r14
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
     shr $63, %rdx
-    add %rdx, %r10
-    mov %rax, %r9
+    add %rdx, %rbp
+    mov %rax, %rbx
     mov %rcx, %rax
-    shr $44, %rax
-    shl $20, %rsi
-    or %rsi, %rax
-    mov %rcx, %r15
-    movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %rdi, %rcx
-    add %rax, %rcx
-    mov %rdi, %rdx
-    and %rax, %rdx
-    mov %rdi, %rsi
-    or %rax, %rsi
-    mov %rcx, %rbx
-    not %rbx
-    and %rbx, %rsi
-    or %rsi, %rdx
-    shr $63, %rdx
-    add %rdx, %r8
-    mov %rcx, %rdi
-    mov %rdi, %rax
     shr $44, %rax
     shl $20, %r8
     or %r8, %rax
-    mov %rdi, %r12
+    mov %rcx, %rsi
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rsi
     mov %r9, %rcx
     add %rax, %rcx
     mov %r9, %rdx
     and %rax, %rdx
-    mov %r9, %rsi
-    or %rax, %rsi
-    mov %rcx, %rdi
-    not %rdi
-    and %rdi, %rsi
-    or %rsi, %rdx
+    mov %r9, %r8
+    or %rax, %r8
+    mov %rcx, %r12
+    not %r12
+    and %r12, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r10
     mov %rcx, %r9
     mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r10
+    shr $44, %rax
+    shl $20, %r10
     or %r10, %rax
+    mov %r9, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %r8
+    or %rax, %r8
+    mov %rcx, %r9
+    not %r9
+    and %r9, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
     movabsq $4398046511103, %rcx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rcx, %r11
     mov %r11, 528(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
+    and %rcx, %rsi
+    add %rax, %rdi
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L6:
     mov 48(%rsp), %r11
     mov %r11, 560(%rsp)
@@ -75680,194 +75637,194 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     cmp $256, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L12
     mov 240(%rsp), %rcx
-    mov 272(%rsp), %rsi
-    mov 304(%rsp), %rdi
-    mov 464(%rsp), %r8
-    mov 496(%rsp), %r9
-    mov %rdi, 688(%rsp)
-    mov %rcx, %r10
-    imul %rcx, %r10
-    mov %rcx, %rax
-    mul %rcx
-    mov %rdx, %rbx
-    mov %rsi, %rbp
-    imul %r9, %rbp
-    mov %rsi, %rax
-    mul %r9
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
-    mov %rdi, %rbp
-    imul %r8, %rbp
-    mov %rdi, %rax
-    mul %r8
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
+    mov 272(%rsp), %r8
+    mov 304(%rsp), %r9
+    mov 464(%rsp), %r10
+    mov 496(%rsp), %rbx
+    mov %r9, 688(%rsp)
     mov %rcx, %rbp
-    imul %rsi, %rbp
+    imul %rcx, %rbp
     mov %rcx, %rax
-    mul %rsi
-    mov %rdx, %r13
-    mov %rsi, %r14
-    imul %rcx, %r14
-    mov %rsi, %rax
     mul %rcx
+    mov %rdx, %r12
+    mov %r8, %r13
+    imul %rbx, %r13
+    mov %r8, %rax
+    mul %rbx
     mov %rbp, %rax
-    add %r14, %rax
-    add %rdx, %r13
+    add %r13, %rax
+    add %rdx, %r12
     mov %rbp, %rdx
-    and %r14, %rdx
-    mov %rbp, %r9
-    or %r14, %r9
-    mov %rax, %r14
-    not %r14
-    and %r14, %r9
-    or %r9, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rax, %rbp
-    mov %rdi, %r9
-    mov 496(%rsp), %r11
-    imul %r11, %r9
-    mov %rdi, %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %rbp, %rax
-    add %r9, %rax
-    add %rdx, %r13
-    mov %rbp, %rdx
-    and %r9, %rdx
+    and %r13, %rdx
     mov %rbp, %r14
-    or %r9, %r14
-    mov %rax, %r9
-    not %r9
-    and %r9, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
     or %r14, %rdx
     shr $63, %rdx
-    add %rdx, %r13
+    add %rdx, %r12
     mov %rax, %rbp
-    mov %rcx, %r9
-    imul %rdi, %r9
-    mov %rcx, %rax
-    mul %rdi
-    mov %rdx, %r14
-    mov %rsi, %r8
-    mov 272(%rsp), %r11
-    imul %r11, %r8
-    mov %rsi, %rax
-    mov 272(%rsp), %r11
-    mul %r11
+    mov %r9, %r13
+    imul %r10, %r13
     mov %r9, %rax
-    add %r8, %rax
+    mul %r10
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov %rcx, %r13
+    imul %r8, %r13
+    mov %rcx, %rax
+    mul %r8
+    mov %rdx, %r14
+    mov %r8, %r15
+    imul %rcx, %r15
+    mov %r8, %rax
+    mul %rcx
+    mov %r13, %rax
+    add %r15, %rax
     add %rdx, %r14
-    mov %r9, %rdx
-    and %r8, %rdx
-    mov %r9, %rdi
-    or %r8, %rdi
-    mov %rax, %r8
-    not %r8
-    and %r8, %rdi
-    or %rdi, %rdx
+    mov %r13, %rdx
+    and %r15, %rdx
+    mov %r13, %rbx
+    or %r15, %rbx
+    mov %rax, %r15
+    not %r15
+    and %r15, %rbx
+    or %rbx, %rdx
     shr $63, %rdx
     add %rdx, %r14
-    mov %rax, %r9
-    mov 688(%rsp), %rdi
+    mov %rax, %r13
+    mov %r9, %rbx
+    mov 496(%rsp), %r11
+    imul %r11, %rbx
+    mov %r9, %rax
+    mov 496(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %rbx, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %rbx, %rdx
+    mov %r13, %r15
+    or %rbx, %r15
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov %rcx, %rbx
+    imul %r9, %rbx
+    mov %rcx, %rax
+    mul %r9
+    mov %rdx, %r15
+    mov %r8, %r10
+    mov 272(%rsp), %r11
+    imul %r11, %r10
+    mov %r8, %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r10, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %r10, %rdx
+    mov %rbx, %r9
+    or %r10, %r9
+    mov %rax, %r10
+    not %r10
+    and %r10, %r9
+    or %r9, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov 688(%rsp), %r9
     mov 240(%rsp), %r11
-    imul %r11, %rdi
+    imul %r11, %r9
     mov 688(%rsp), %rax
     mov 240(%rsp), %r11
     mul %r11
-    mov %r9, %rax
-    add %rdi, %rax
-    add %rdx, %r14
-    mov %r9, %rdx
-    and %rdi, %rdx
-    mov %r9, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %r14
+    mov %rbx, %rax
+    add %r9, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %r9, %rdx
+    mov %rbx, %r10
+    or %r9, %r10
     mov %rax, %r9
-    mov %r10, %rax
-    shr $44, %rax
-    shl $20, %rbx
-    or %rbx, %rax
-    movabsq $17592186044415, %rdx
-    mov %r10, %r11
-    and %rdx, %r11
-    mov %r11, 624(%rsp)
-    mov %rbp, %rdx
-    add %rax, %rdx
-    mov %rbp, %rdi
-    and %rax, %rdi
-    mov %rbp, %r8
-    or %rax, %r8
-    mov %rdx, %r10
-    not %r10
-    and %r10, %r8
-    or %r8, %rdi
-    shr $63, %rdi
-    add %rdi, %r13
-    mov %rdx, %rbp
+    not %r9
+    and %r9, %r10
+    or %r10, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %rbx
     mov %rbp, %rax
     shr $44, %rax
-    shl $20, %r13
-    or %r13, %rax
+    shl $20, %r12
+    or %r12, %rax
     movabsq $17592186044415, %rdx
     mov %rbp, %r11
     and %rdx, %r11
-    mov %r11, 656(%rsp)
-    mov %r9, %rdx
+    mov %r11, 624(%rsp)
+    mov %r13, %rdx
     add %rax, %rdx
-    mov %r9, %rdi
-    and %rax, %rdi
-    mov %r9, %r8
-    or %rax, %r8
-    mov %rdx, %r10
-    not %r10
-    and %r10, %r8
-    or %r8, %rdi
-    shr $63, %rdi
-    add %rdi, %r14
-    mov %rdx, %r9
-    mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r14
+    mov %r13, %r9
+    and %rax, %r9
+    mov %r13, %r10
+    or %rax, %r10
+    mov %rdx, %rbp
+    not %rbp
+    and %rbp, %r10
+    or %r10, %r9
+    shr $63, %r9
+    add %r9, %r14
+    mov %rdx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
     or %r14, %rax
+    movabsq $17592186044415, %rdx
+    mov %r13, %r11
+    and %rdx, %r11
+    mov %r11, 656(%rsp)
+    mov %rbx, %rdx
+    add %rax, %rdx
+    mov %rbx, %r9
+    and %rax, %r9
+    mov %rbx, %r10
+    or %rax, %r10
+    mov %rdx, %rbp
+    not %rbp
+    and %rbp, %r10
+    or %r10, %r9
+    shr $63, %r9
+    add %r9, %r15
+    mov %rdx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
     movabsq $4398046511103, %rdx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rdx, %r11
     mov %r11, 688(%rsp)
     mov 624(%rsp), %r11
     mov %rax, %rdx
-    mov $5, %edi
-    imul %rdi, %rdx
+    mov $5, %r9d
+    imul %r9, %rdx
     add %rdx, %r11
     mov %r11, %rax
     shr $44, %rax
@@ -75883,201 +75840,201 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %r11, 752(%rsp)
     mov 688(%rsp), %r11
     mov %r11, 784(%rsp)
-    mov 720(%rsp), %r10
-    mov 240(%rsp), %r11
-    imul %r11, %r10
-    mov 720(%rsp), %rax
-    mov 240(%rsp), %r11
-    mul %r11
-    mov %rdx, %rbx
-    mov 752(%rsp), %rbp
-    mov 496(%rsp), %r11
-    imul %r11, %rbp
-    mov 752(%rsp), %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
-    mov 784(%rsp), %rbp
-    mov 464(%rsp), %r11
-    imul %r11, %rbp
-    mov 784(%rsp), %rax
-    mov 464(%rsp), %r11
-    mul %r11
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
     mov 720(%rsp), %rbp
-    mov 272(%rsp), %r11
+    mov 240(%rsp), %r11
     imul %r11, %rbp
     mov 720(%rsp), %rax
-    mov 272(%rsp), %r11
-    mul %r11
-    mov %rdx, %r13
-    mov 752(%rsp), %r14
     mov 240(%rsp), %r11
-    imul %r11, %r14
+    mul %r11
+    mov %rdx, %r12
+    mov 752(%rsp), %r13
+    mov 496(%rsp), %r11
+    imul %r11, %r13
     mov 752(%rsp), %rax
-    mov 240(%rsp), %r11
-    mul %r11
-    mov %rbp, %rax
-    add %r14, %rax
-    add %rdx, %r13
-    mov %rbp, %rdx
-    and %r14, %rdx
-    mov %rbp, %r9
-    or %r14, %r9
-    mov %rax, %r14
-    not %r14
-    and %r14, %r9
-    or %r9, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rax, %rbp
-    mov 784(%rsp), %r9
-    mov 496(%rsp), %r11
-    imul %r11, %r9
-    mov 784(%rsp), %rax
     mov 496(%rsp), %r11
     mul %r11
     mov %rbp, %rax
-    add %r9, %rax
-    add %rdx, %r13
+    add %r13, %rax
+    add %rdx, %r12
     mov %rbp, %rdx
-    and %r9, %rdx
+    and %r13, %rdx
     mov %rbp, %r14
-    or %r9, %r14
-    mov %rax, %r9
-    not %r9
-    and %r9, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
     or %r14, %rdx
     shr $63, %rdx
-    add %rdx, %r13
+    add %rdx, %r12
     mov %rax, %rbp
-    mov 720(%rsp), %r9
+    mov 784(%rsp), %r13
+    mov 464(%rsp), %r11
+    imul %r11, %r13
+    mov 784(%rsp), %rax
+    mov 464(%rsp), %r11
+    mul %r11
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov 720(%rsp), %r13
+    mov 272(%rsp), %r11
+    imul %r11, %r13
+    mov 720(%rsp), %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %rdx, %r14
+    mov 752(%rsp), %r15
+    mov 240(%rsp), %r11
+    imul %r11, %r15
+    mov 752(%rsp), %rax
+    mov 240(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %r15, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %r15, %rdx
+    mov %r13, %rbx
+    or %r15, %rbx
+    mov %rax, %r15
+    not %r15
+    and %r15, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 784(%rsp), %rbx
+    mov 496(%rsp), %r11
+    imul %r11, %rbx
+    mov 784(%rsp), %rax
+    mov 496(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %rbx, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %rbx, %rdx
+    mov %r13, %r15
+    or %rbx, %r15
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov 720(%rsp), %rbx
     mov 304(%rsp), %r11
-    imul %r11, %r9
+    imul %r11, %rbx
     mov 720(%rsp), %rax
     mov 304(%rsp), %r11
     mul %r11
-    mov %rdx, %r14
-    mov 752(%rsp), %rsi
+    mov %rdx, %r15
+    mov 752(%rsp), %r8
     mov 272(%rsp), %r11
-    imul %r11, %rsi
+    imul %r11, %r8
     mov 752(%rsp), %rax
     mov 272(%rsp), %r11
     mul %r11
-    mov %r9, %rax
-    add %rsi, %rax
-    add %rdx, %r14
-    mov %r9, %rdx
-    and %rsi, %rdx
-    mov %r9, %r8
-    or %rsi, %r8
-    mov %rax, %rsi
-    not %rsi
-    and %rsi, %r8
-    or %r8, %rdx
+    mov %rbx, %rax
+    add %r8, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %r8, %rdx
+    mov %rbx, %r10
+    or %r8, %r10
+    mov %rax, %r8
+    not %r8
+    and %r8, %r10
+    or %r10, %rdx
     shr $63, %rdx
-    add %rdx, %r14
-    mov %rax, %r9
-    mov 784(%rsp), %rsi
+    add %rdx, %r15
+    mov %rax, %rbx
+    mov 784(%rsp), %r8
     mov 240(%rsp), %r11
-    imul %r11, %rsi
+    imul %r11, %r8
     mov 784(%rsp), %rax
     mov 240(%rsp), %r11
     mul %r11
-    mov %r9, %rax
-    add %rsi, %rax
-    add %rdx, %r14
-    mov %r9, %rdx
-    and %rsi, %rdx
-    mov %r9, %r8
-    or %rsi, %r8
-    mov %rax, %rsi
-    not %rsi
-    and %rsi, %r8
-    or %r8, %rdx
+    mov %rbx, %rax
+    add %r8, %rax
+    add %rdx, %r15
+    mov %rbx, %rdx
+    and %r8, %rdx
+    mov %rbx, %r10
+    or %r8, %r10
+    mov %rax, %r8
+    not %r8
+    and %r8, %r10
+    or %r10, %rdx
     shr $63, %rdx
-    add %rdx, %r14
-    mov %rax, %r9
-    mov %r10, %rax
-    shr $44, %rax
-    shl $20, %rbx
-    or %rbx, %rax
-    movabsq $17592186044415, %rdx
-    mov %r10, %r11
-    and %rdx, %r11
-    mov %r11, 720(%rsp)
-    mov %rbp, %rdx
-    add %rax, %rdx
-    mov %rbp, %rsi
-    and %rax, %rsi
-    mov %rbp, %r8
-    or %rax, %r8
-    mov %rdx, %r10
-    not %r10
-    and %r10, %r8
-    or %r8, %rsi
-    shr $63, %rsi
-    add %rsi, %r13
-    mov %rdx, %rbp
+    add %rdx, %r15
+    mov %rax, %rbx
     mov %rbp, %rax
     shr $44, %rax
-    shl $20, %r13
-    or %r13, %rax
+    shl $20, %r12
+    or %r12, %rax
     movabsq $17592186044415, %rdx
     mov %rbp, %r11
     and %rdx, %r11
-    mov %r11, 752(%rsp)
-    mov %r9, %rdx
+    mov %r11, 720(%rsp)
+    mov %r13, %rdx
     add %rax, %rdx
-    mov %r9, %rsi
-    and %rax, %rsi
-    mov %r9, %r8
-    or %rax, %r8
-    mov %rdx, %r10
-    not %r10
-    and %r10, %r8
-    or %r8, %rsi
-    shr $63, %rsi
-    add %rsi, %r14
-    mov %rdx, %r9
-    mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r14
+    mov %r13, %r8
+    and %rax, %r8
+    mov %r13, %r10
+    or %rax, %r10
+    mov %rdx, %rbp
+    not %rbp
+    and %rbp, %r10
+    or %r10, %r8
+    shr $63, %r8
+    add %r8, %r14
+    mov %rdx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
     or %r14, %rax
+    movabsq $17592186044415, %rdx
+    mov %r13, %r11
+    and %rdx, %r11
+    mov %r11, 752(%rsp)
+    mov %rbx, %rdx
+    add %rax, %rdx
+    mov %rbx, %r8
+    and %rax, %r8
+    mov %rbx, %r10
+    or %rax, %r10
+    mov %rdx, %rbp
+    not %rbp
+    and %rbp, %r10
+    or %r10, %r8
+    shr $63, %r8
+    add %r8, %r15
+    mov %rdx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
     movabsq $4398046511103, %rdx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rdx, %r11
     mov %r11, 784(%rsp)
     mov 720(%rsp), %r11
     mov %rax, %rdx
-    mov $5, %esi
-    imul %rsi, %rdx
+    mov $5, %r8d
+    imul %r8, %rdx
     add %rdx, %r11
     mov %r11, %rax
     shr $44, %rax
@@ -76087,208 +76044,208 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov 752(%rsp), %r11
     add %rax, %r11
     mov %r11, 752(%rsp)
-    mov 720(%rsp), %rsi
-    mov %r11, %r8
+    mov 720(%rsp), %r8
+    mov %r11, %r10
     mov 784(%rsp), %r11
     mov %r11, 816(%rsp)
-    mov %rsi, %r10
-    mov 240(%rsp), %r11
-    imul %r11, %r10
-    mov %rsi, %rax
-    mov 240(%rsp), %r11
-    mul %r11
-    mov %rdx, %rbx
     mov %r8, %rbp
-    mov 496(%rsp), %r11
-    imul %r11, %rbp
-    mov %r8, %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
-    mov 816(%rsp), %rbp
-    mov 464(%rsp), %r11
-    imul %r11, %rbp
-    mov 816(%rsp), %rax
-    mov 464(%rsp), %r11
-    mul %r11
-    mov %r10, %rax
-    add %rbp, %rax
-    add %rdx, %rbx
-    mov %r10, %rdx
-    and %rbp, %rdx
-    mov %r10, %r13
-    or %rbp, %r13
-    mov %rax, %rbp
-    not %rbp
-    and %rbp, %r13
-    or %r13, %rdx
-    shr $63, %rdx
-    add %rdx, %rbx
-    mov %rax, %r10
-    mov %rsi, %rbp
-    mov 272(%rsp), %r11
-    imul %r11, %rbp
-    mov %rsi, %rax
-    mov 272(%rsp), %r11
-    mul %r11
-    mov %rdx, %r13
-    mov %r8, %r14
     mov 240(%rsp), %r11
-    imul %r11, %r14
+    imul %r11, %rbp
     mov %r8, %rax
     mov 240(%rsp), %r11
     mul %r11
-    mov %rbp, %rax
-    add %r14, %rax
-    add %rdx, %r13
-    mov %rbp, %rdx
-    and %r14, %rdx
-    mov %rbp, %rdi
-    or %r14, %rdi
-    mov %rax, %r14
-    not %r14
-    and %r14, %rdi
-    or %rdi, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rax, %rbp
-    mov 816(%rsp), %rdi
+    mov %rdx, %r12
+    mov %r10, %r13
     mov 496(%rsp), %r11
-    imul %r11, %rdi
-    mov 816(%rsp), %rax
+    imul %r11, %r13
+    mov %r10, %rax
     mov 496(%rsp), %r11
     mul %r11
     mov %rbp, %rax
-    add %rdi, %rax
-    add %rdx, %r13
+    add %r13, %rax
+    add %rdx, %r12
     mov %rbp, %rdx
-    and %rdi, %rdx
+    and %r13, %rdx
     mov %rbp, %r14
-    or %rdi, %r14
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
     or %r14, %rdx
     shr $63, %rdx
-    add %rdx, %r13
+    add %rdx, %r12
     mov %rax, %rbp
-    mov %rsi, %rdi
-    mov 304(%rsp), %r11
-    imul %r11, %rdi
-    mov %rsi, %rax
-    mov 304(%rsp), %r11
+    mov 816(%rsp), %r13
+    mov 464(%rsp), %r11
+    imul %r11, %r13
+    mov 816(%rsp), %rax
+    mov 464(%rsp), %r11
     mul %r11
-    mov %rdx, %r14
-    mov %r8, %r9
+    mov %rbp, %rax
+    add %r13, %rax
+    add %rdx, %r12
+    mov %rbp, %rdx
+    and %r13, %rdx
+    mov %rbp, %r14
+    or %r13, %r14
+    mov %rax, %r13
+    not %r13
+    and %r13, %r14
+    or %r14, %rdx
+    shr $63, %rdx
+    add %rdx, %r12
+    mov %rax, %rbp
+    mov %r8, %r13
     mov 272(%rsp), %r11
-    imul %r11, %r9
+    imul %r11, %r13
     mov %r8, %rax
     mov 272(%rsp), %r11
     mul %r11
-    mov %rdi, %rax
-    add %r9, %rax
+    mov %rdx, %r14
+    mov %r10, %r15
+    mov 240(%rsp), %r11
+    imul %r11, %r15
+    mov %r10, %rax
+    mov 240(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %r15, %rax
     add %rdx, %r14
-    mov %rdi, %rdx
-    and %r9, %rdx
-    mov %rdi, %rcx
-    or %r9, %rcx
-    mov %rax, %r9
-    not %r9
-    and %r9, %rcx
-    or %rcx, %rdx
+    mov %r13, %rdx
+    and %r15, %rdx
+    mov %r13, %r9
+    or %r15, %r9
+    mov %rax, %r15
+    not %r15
+    and %r15, %r9
+    or %r9, %rdx
     shr $63, %rdx
     add %rdx, %r14
-    mov %rax, %rdi
+    mov %rax, %r13
+    mov 816(%rsp), %r9
+    mov 496(%rsp), %r11
+    imul %r11, %r9
+    mov 816(%rsp), %rax
+    mov 496(%rsp), %r11
+    mul %r11
+    mov %r13, %rax
+    add %r9, %rax
+    add %rdx, %r14
+    mov %r13, %rdx
+    and %r9, %rdx
+    mov %r13, %r15
+    or %r9, %r15
+    mov %rax, %r9
+    not %r9
+    and %r9, %r15
+    or %r15, %rdx
+    shr $63, %rdx
+    add %rdx, %r14
+    mov %rax, %r13
+    mov %r8, %r9
+    mov 304(%rsp), %r11
+    imul %r11, %r9
+    mov %r8, %rax
+    mov 304(%rsp), %r11
+    mul %r11
+    mov %rdx, %r15
+    mov %r10, %rbx
+    mov 272(%rsp), %r11
+    imul %r11, %rbx
+    mov %r10, %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %r9, %rax
+    add %rbx, %rax
+    add %rdx, %r15
+    mov %r9, %rdx
+    and %rbx, %rdx
+    mov %r9, %rcx
+    or %rbx, %rcx
+    mov %rax, %rbx
+    not %rbx
+    and %rbx, %rcx
+    or %rcx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rax, %r9
     mov 816(%rsp), %rcx
     mov 240(%rsp), %r11
     imul %r11, %rcx
     mov 816(%rsp), %rax
     mov 240(%rsp), %r11
     mul %r11
-    mov %rdi, %rax
+    mov %r9, %rax
     add %rcx, %rax
-    add %rdx, %r14
-    mov %rdi, %rdx
+    add %rdx, %r15
+    mov %r9, %rdx
     and %rcx, %rdx
-    mov %rdi, %r9
-    or %rcx, %r9
+    mov %r9, %rbx
+    or %rcx, %rbx
     mov %rax, %rcx
     not %rcx
-    and %rcx, %r9
-    or %r9, %rdx
+    and %rcx, %rbx
+    or %rbx, %rdx
     shr $63, %rdx
-    add %rdx, %r14
-    mov %rax, %rdi
-    mov %r10, %rax
-    shr $44, %rax
-    shl $20, %rbx
-    or %rbx, %rax
-    mov %r10, %rsi
-    movabsq $17592186044415, %rcx
-    and %rcx, %rsi
-    mov %rbp, %rcx
-    add %rax, %rcx
-    mov %rbp, %rdx
-    and %rax, %rdx
-    mov %rbp, %r9
-    or %rax, %r9
-    mov %rcx, %r10
-    not %r10
-    and %r10, %r9
-    or %r9, %rdx
-    shr $63, %rdx
-    add %rdx, %r13
-    mov %rcx, %rbp
+    add %rdx, %r15
+    mov %rax, %r9
     mov %rbp, %rax
     shr $44, %rax
-    shl $20, %r13
-    or %r13, %rax
+    shl $20, %r12
+    or %r12, %rax
     mov %rbp, %r8
     movabsq $17592186044415, %rcx
     and %rcx, %r8
-    mov %rdi, %rcx
+    mov %r13, %rcx
     add %rax, %rcx
-    mov %rdi, %rdx
+    mov %r13, %rdx
     and %rax, %rdx
-    mov %rdi, %r9
-    or %rax, %r9
-    mov %rcx, %r10
-    not %r10
-    and %r10, %r9
-    or %r9, %rdx
+    mov %r13, %rbx
+    or %rax, %rbx
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rbx
+    or %rbx, %rdx
     shr $63, %rdx
     add %rdx, %r14
-    mov %rcx, %rdi
-    mov %rdi, %rax
-    shr $42, %rax
-    shl $22, %r14
+    mov %rcx, %r13
+    mov %r13, %rax
+    shr $44, %rax
+    shl $20, %r14
     or %r14, %rax
+    mov %r13, %r10
+    movabsq $17592186044415, %rcx
+    and %rcx, %r10
+    mov %r9, %rcx
+    add %rax, %rcx
+    mov %r9, %rdx
+    and %rax, %rdx
+    mov %r9, %rbx
+    or %rax, %rbx
+    mov %rcx, %rbp
+    not %rbp
+    and %rbp, %rbx
+    or %rbx, %rdx
+    shr $63, %rdx
+    add %rdx, %r15
+    mov %rcx, %r9
+    mov %r9, %rax
+    shr $42, %rax
+    shl $22, %r15
+    or %r15, %rax
     movabsq $4398046511103, %rcx
-    mov %rdi, %r11
+    mov %r9, %r11
     and %rcx, %r11
     mov %r11, 816(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %rsi
-    mov %rsi, %rax
+    add %rcx, %r8
+    mov %r8, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %rsi
-    add %rax, %r8
+    and %rcx, %r8
+    add %rax, %r10
     mov 272(%rsp), %rax
     shr $34, %rax
     mov 304(%rsp), %rcx
@@ -76299,15 +76256,15 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %r11, 848(%rsp)
     mov 240(%rsp), %rdx
     shr $26, %rdx
-    mov 272(%rsp), %rdi
-    shl $18, %rdi
-    or %rdi, %rdx
+    mov 272(%rsp), %r9
+    shl $18, %r9
+    or %r9, %rdx
     mov %rdx, %r11
     and $67108863, %r11
     mov %r11, 880(%rsp)
-    mov 272(%rsp), %rdi
-    shr $8, %rdi
-    mov %rdi, %r11
+    mov 272(%rsp), %r9
+    shr $8, %r9
+    mov %r9, %r11
     and $67108863, %r11
     mov %r11, 912(%rsp)
     mov %rax, %r11
@@ -76316,84 +76273,84 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %rax, %r11
     shr $26, %r11
     mov %r11, 976(%rsp)
-    mov 656(%rsp), %r10
-    shr $34, %r10
-    mov 688(%rsp), %rbx
-    shl $10, %rbx
-    add %rbx, %r10
-    mov 624(%rsp), %rbx
-    and $67108863, %rbx
-    mov 624(%rsp), %rbp
-    shr $26, %rbp
-    mov 656(%rsp), %r13
-    shl $18, %r13
-    or %r13, %rbp
-    and $67108863, %rbp
-    mov 656(%rsp), %r13
-    shr $8, %r13
-    mov %r13, %r11
+    mov 656(%rsp), %rbp
+    shr $34, %rbp
+    mov 688(%rsp), %r12
+    shl $10, %r12
+    add %r12, %rbp
+    mov 624(%rsp), %r12
+    and $67108863, %r12
+    mov 624(%rsp), %r13
+    shr $26, %r13
+    mov 656(%rsp), %r14
+    shl $18, %r14
+    or %r14, %r13
+    and $67108863, %r13
+    mov 656(%rsp), %r14
+    shr $8, %r14
+    mov %r14, %r11
     and $67108863, %r11
     mov %r11, 624(%rsp)
-    mov %r10, %r11
+    mov %rbp, %r11
     and $67108863, %r11
     mov %r11, 656(%rsp)
-    mov %r10, %r11
+    mov %rbp, %r11
     shr $26, %r11
     mov %r11, 688(%rsp)
     mov 752(%rsp), %rax
     shr $34, %rax
-    mov 784(%rsp), %r9
-    shl $10, %r9
-    add %r9, %rax
+    mov 784(%rsp), %rbx
+    shl $10, %rbx
+    add %rbx, %rax
+    mov 720(%rsp), %rbx
+    and $67108863, %rbx
     mov 720(%rsp), %r9
-    and $67108863, %r9
-    mov 720(%rsp), %rdi
-    shr $26, %rdi
+    shr $26, %r9
     mov 752(%rsp), %rdx
     shl $18, %rdx
-    or %rdx, %rdi
-    and $67108863, %rdi
+    or %rdx, %r9
+    and $67108863, %r9
     mov 752(%rsp), %rdx
     shr $8, %rdx
     and $67108863, %rdx
-    mov %rax, %r10
-    and $67108863, %r10
+    mov %rax, %rbp
+    and $67108863, %rbp
     shr $26, %rax
-    mov %r8, %rcx
+    mov %r10, %rcx
     shr $34, %rcx
-    mov 816(%rsp), %r14
-    shl $10, %r14
-    add %r14, %rcx
-    mov %rsi, %r14
-    and $67108863, %r14
-    shr $26, %rsi
-    mov %r8, %r13
-    shl $18, %r13
-    or %r13, %rsi
-    and $67108863, %rsi
-    shr $8, %r8
+    mov 816(%rsp), %r15
+    shl $10, %r15
+    add %r15, %rcx
+    mov %r8, %r15
+    and $67108863, %r15
+    shr $26, %r8
+    mov %r10, %r14
+    shl $18, %r14
+    or %r14, %r8
     and $67108863, %r8
-    mov %rcx, %r13
-    and $67108863, %r13
+    shr $8, %r10
+    and $67108863, %r10
+    mov %rcx, %r14
+    and $67108863, %r14
     shr $26, %rcx
-    vmovd %r14d, %xmm1
+    vmovd %r15d, %xmm1
     vpbroadcastd %xmm1, %ymm1
-    vmovd %esi, %xmm3
+    vmovd %r8d, %xmm3
     vpbroadcastd %xmm3, %ymm3
-    vmovd %r8d, %xmm4
+    vmovd %r10d, %xmm4
     vpbroadcastd %xmm4, %ymm4
-    vmovd %r13d, %xmm15
+    vmovd %r14d, %xmm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 720(%rsp)
     vmovd %ecx, %xmm15
     vpbroadcastd %xmm15, %ymm15
     vmovdqu %ymm15, 752(%rsp)
-    vmovd %r14d, %xmm7
+    vmovd %r15d, %xmm7
     vpbroadcastd %xmm7, %ymm7
-    vmovd %ebx, %xmm8
+    vmovd %r12d, %xmm8
     vpbroadcastd %xmm8, %ymm8
     vpunpcklqdq %ymm8, %ymm7, %ymm7
-    vmovd %r9d, %xmm8
+    vmovd %ebx, %xmm8
     vpbroadcastd %xmm8, %ymm8
     mov 848(%rsp), %r11
     vmovd %r11d, %xmm9
@@ -76401,12 +76358,12 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     vpunpcklqdq %ymm9, %ymm8, %ymm8
     vperm2i128 $32, %ymm8, %ymm7, %ymm15
     vmovdqu %ymm15, 784(%rsp)
-    vmovd %esi, %xmm8
+    vmovd %r8d, %xmm8
     vpbroadcastd %xmm8, %ymm8
-    vmovd %ebp, %xmm9
+    vmovd %r13d, %xmm9
     vpbroadcastd %xmm9, %ymm9
     vpunpcklqdq %ymm9, %ymm8, %ymm8
-    vmovd %edi, %xmm9
+    vmovd %r9d, %xmm9
     vpbroadcastd %xmm9, %ymm9
     mov 880(%rsp), %r11
     vmovd %r11d, %xmm10
@@ -76415,7 +76372,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     vperm2i128 $32, %ymm9, %ymm8, %ymm15
     vmovdqu %ymm15, 816(%rsp)
     vmovdqa %ymm15, %ymm5
-    vmovd %r8d, %xmm9
+    vmovd %r10d, %xmm9
     vpbroadcastd %xmm9, %ymm9
     mov 624(%rsp), %r11
     vmovd %r11d, %xmm10
@@ -76430,13 +76387,13 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     vperm2i128 $32, %ymm10, %ymm9, %ymm15
     vmovdqu %ymm15, 624(%rsp)
     vmovdqa %ymm15, %ymm6
-    vmovd %r13d, %xmm10
+    vmovd %r14d, %xmm10
     vpbroadcastd %xmm10, %ymm10
     mov 656(%rsp), %r11
     vmovd %r11d, %xmm11
     vpbroadcastd %xmm11, %ymm11
     vpunpcklqdq %ymm11, %ymm10, %ymm10
-    vmovd %r10d, %xmm11
+    vmovd %ebp, %xmm11
     vpbroadcastd %xmm11, %ymm11
     mov 944(%rsp), %r11
     vmovd %r11d, %xmm12
@@ -76494,31 +76451,31 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     vpbroadcastd %xmm9, %ymm9
     vpand NVOL_K26(%rip), %ymm9, %ymm15
     vmovdqu %ymm15, 1040(%rsp)
-    mov %r12, %rax
+    mov %rdi, %rax
     shr $34, %rax
     mov 528(%rsp), %rcx
     shl $10, %rcx
     add %rcx, %rax
-    mov %r15, %rcx
+    mov %rsi, %rcx
     and $67108863, %rcx
-    shr $26, %r15
-    mov %r12, %rdx
+    shr $26, %rsi
+    mov %rdi, %rdx
     shl $18, %rdx
-    or %rdx, %r15
-    and $67108863, %r15
-    shr $8, %r12
-    and $67108863, %r12
+    or %rdx, %rsi
+    and $67108863, %rsi
+    shr $8, %rdi
+    and $67108863, %rdi
     mov %rax, %rdx
     and $67108863, %rdx
     shr $26, %rax
     vmovd %ecx, %xmm11
     vpbroadcastd %xmm11, %ymm11
     vpand %ymm5, %ymm11, %ymm11
-    vmovd %r15d, %xmm7
+    vmovd %esi, %xmm7
     vpbroadcastd %xmm7, %ymm7
     vpand %ymm5, %ymm7, %ymm15
     vmovdqu %ymm15, 528(%rsp)
-    vmovd %r12d, %xmm8
+    vmovd %edi, %xmm8
     vpbroadcastd %xmm8, %ymm8
     vpand %ymm5, %ymm8, %ymm15
     vmovdqu %ymm15, 1072(%rsp)
@@ -76533,7 +76490,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov 592(%rsp), %r11
     cmp $128, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L15
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 144
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L14:
     mov 560(%rsp), %r11
     vmovdqu (%r11), %ymm12
@@ -76839,76 +76796,79 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     vextracti128 $1, %ymm3, %xmm0
     vmovq %xmm0, %r8
     add %r8, %rdi
-    vextracti128 $1, %ymm3, %xmm0
-    vpextrq $1, %xmm0, %r8
-    add %r8, %rdi
-    mov %rax, %r8
-    shr $26, %r8
-    and $67108863, %rax
-    add %r8, %rcx
-    mov %rcx, %r8
-    shr $26, %r8
-    and $67108863, %rcx
-    add %r8, %rdx
-    mov %rdx, %r8
-    shr $26, %r8
-    and $67108863, %rdx
-    add %r8, %rsi
-    mov %rsi, %r8
-    shr $26, %r8
-    and $67108863, %rsi
-    add %r8, %rdi
     mov %rdi, %r8
-    shr $26, %r8
-    and $67108863, %rdi
-    mov %r8, %r9
+    vextracti128 $1, %ymm3, %xmm0
+    vpextrq $1, %xmm0, %rdi
+    add %rdi, %r8
+    mov %rax, %rdi
+    shr $26, %rdi
+    and $67108863, %rax
+    add %rdi, %rcx
+    mov %rcx, %rdi
+    shr $26, %rdi
+    and $67108863, %rcx
+    add %rdi, %rdx
+    mov %rdx, %rdi
+    shr $26, %rdi
+    and $67108863, %rdx
+    add %rdi, %rsi
+    mov %rsi, %rdi
+    shr $26, %rdi
+    and $67108863, %rsi
+    add %rdi, %r8
+    mov %r8, %rdi
+    shr $26, %rdi
+    and $67108863, %r8
+    mov %rdi, %r9
     mov $5, %r10d
     imul %r10, %r9
     add %r9, %rax
-    mov %rax, %r8
-    shr $26, %r8
+    mov %rax, %rdi
+    shr $26, %rdi
     and $67108863, %rax
-    add %r8, %rcx
+    add %rdi, %rcx
     shl $26, %rcx
-    lea (%rax,%rcx), %r15
-    mov %r15, %rax
-    shr $44, %rax
+    add %rcx, %rax
+    mov %rax, %rcx
+    shr $44, %rcx
     shl $8, %rdx
-    add %rdx, %rax
+    add %rdx, %rcx
     shl $34, %rsi
-    add %rsi, %rax
-    movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %rax, %r12
-    movabsq $17592186044415, %rcx
-    and %rcx, %r12
-    shr $44, %rax
-    shl $16, %rdi
-    lea (%rax,%rdi), %r11
+    add %rsi, %rcx
+    mov %rax, %rsi
+    movabsq $17592186044415, %rax
+    and %rax, %rsi
+    mov %rcx, %rdi
+    movabsq $17592186044415, %rax
+    and %rax, %rdi
+    shr $44, %rcx
+    shl $16, %r8
+    lea (%rcx,%r8), %r11
     mov %r11, 528(%rsp)
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L12:
     mov 592(%rsp), %r11
     cmp $16, %r11
     {disp32} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L17
-    mov 240(%rsp), %r13
-    mov 272(%rsp), %r14
-    .byte 15, 31, 128, 0, 0, 0, 0
+    mov 240(%rsp), %r14
+    mov 272(%rsp), %r15
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L16:
     mov 560(%rsp), %r11
     mov (%r11), %rax
     mov 560(%rsp), %r11
     mov 8(%r11), %rcx
     mov %rax, %rdx
-    movabsq $17592186044415, %rsi
-    and %rsi, %rdx
-    add %rdx, %r15
+    movabsq $17592186044415, %r8
+    and %r8, %rdx
+    add %rdx, %rsi
     shr $44, %rax
     mov %rcx, %rdx
     shl $20, %rdx
     or %rdx, %rax
     movabsq $17592186044415, %rdx
     and %rdx, %rax
-    add %rax, %r12
+    add %rax, %rdi
     mov 528(%rsp), %r11
     shr $24, %rcx
     movabsq $4398046511103, %rax
@@ -76918,66 +76878,23 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %rax, %rcx
     add %rcx, %r11
     mov %r11, 528(%rsp)
-    mov %r15, %rcx
-    imul %r13, %rcx
-    mov %r15, %rax
-    mul %r13
-    mov %rdx, %rsi
-    mov %r12, %rdi
-    mov 496(%rsp), %r11
-    imul %r11, %rdi
-    mov %r12, %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov 528(%rsp), %rdi
-    mov 464(%rsp), %r11
-    imul %r11, %rdi
-    mov 528(%rsp), %rax
-    mov 464(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r15, %rdi
-    imul %r14, %rdi
-    mov %r15, %rax
+    mov %rsi, %rcx
+    imul %r14, %rcx
+    mov %rsi, %rax
     mul %r14
     mov %rdx, %r8
-    mov %r12, %r9
-    imul %r13, %r9
-    mov %r12, %rax
-    mul %r13
+    mov %rdi, %r9
+    mov 496(%rsp), %r11
+    imul %r11, %r9
     mov %rdi, %rax
+    mov 496(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -76985,19 +76902,19 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
+    mov %rax, %rcx
     mov 528(%rsp), %r9
-    mov 496(%rsp), %r11
+    mov 464(%rsp), %r11
     imul %r11, %r9
     mov 528(%rsp), %rax
-    mov 496(%rsp), %r11
+    mov 464(%rsp), %r11
     mul %r11
-    mov %rdi, %rax
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -77005,17 +76922,15 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
-    mov %r15, %r9
-    mov 304(%rsp), %r11
-    imul %r11, %r9
-    mov %r15, %rax
-    mov 304(%rsp), %r11
-    mul %r11
+    mov %rax, %rcx
+    mov %rsi, %r9
+    imul %r15, %r9
+    mov %rsi, %rax
+    mul %r15
     mov %rdx, %r10
-    mov %r12, %rbx
+    mov %rdi, %rbx
     imul %r14, %rbx
-    mov %r12, %rax
+    mov %rdi, %rax
     mul %r14
     mov %r9, %rax
     add %rbx, %rax
@@ -77032,9 +76947,11 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     add %rdx, %r10
     mov %rax, %r9
     mov 528(%rsp), %rbx
-    imul %r13, %rbx
+    mov 496(%rsp), %r11
+    imul %r11, %rbx
     mov 528(%rsp), %rax
-    mul %r13
+    mov 496(%rsp), %r11
+    mul %r11
     mov %r9, %rax
     add %rbx, %rax
     add %rdx, %r10
@@ -77049,63 +76966,106 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr $63, %rdx
     add %rdx, %r10
     mov %rax, %r9
-    mov %rcx, %rax
-    shr $44, %rax
-    shl $20, %rsi
-    or %rsi, %rax
-    mov %rcx, %r15
-    movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %rdi, %rcx
-    add %rax, %rcx
-    mov %rdi, %rdx
-    and %rax, %rdx
-    mov %rdi, %rsi
-    or %rax, %rsi
-    mov %rcx, %rbx
-    not %rbx
-    and %rbx, %rsi
-    or %rsi, %rdx
-    shr $63, %rdx
-    add %rdx, %r8
-    mov %rcx, %rdi
+    mov %rsi, %rbx
+    mov 304(%rsp), %r11
+    imul %r11, %rbx
+    mov %rsi, %rax
+    mov 304(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov %rdi, %r12
+    imul %r15, %r12
     mov %rdi, %rax
+    mul %r15
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 528(%rsp), %r12
+    imul %r14, %r12
+    mov 528(%rsp), %rax
+    mul %r14
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rcx, %rax
     shr $44, %rax
     shl $20, %r8
     or %r8, %rax
-    mov %rdi, %r12
+    mov %rcx, %rsi
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rsi
     mov %r9, %rcx
     add %rax, %rcx
     mov %r9, %rdx
     and %rax, %rdx
-    mov %r9, %rsi
-    or %rax, %rsi
-    mov %rcx, %rdi
-    not %rdi
-    and %rdi, %rsi
-    or %rsi, %rdx
+    mov %r9, %r8
+    or %rax, %r8
+    mov %rcx, %r12
+    not %r12
+    and %r12, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r10
     mov %rcx, %r9
     mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r10
+    shr $44, %rax
+    shl $20, %r10
     or %r10, %rax
+    mov %r9, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %r8
+    or %rax, %r8
+    mov %rcx, %r9
+    not %r9
+    and %r9, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
     movabsq $4398046511103, %rcx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rcx, %r11
     mov %r11, 528(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
+    and %rcx, %rsi
+    add %rax, %rdi
     mov 560(%rsp), %r11
     add $16, %r11
     mov %r11, 560(%rsp)
@@ -77119,49 +77079,49 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     cmp $0, %r11
     {disp32} jbe .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L18
     mov 592(%rsp), %rcx
-    mov 240(%rsp), %r13
-    mov 272(%rsp), %rbp
-    mov 304(%rsp), %rbx
-    mov 464(%rsp), %r9
-    mov 496(%rsp), %r14
+    mov 240(%rsp), %r14
+    mov 272(%rsp), %r13
+    mov 304(%rsp), %r12
+    mov 464(%rsp), %rbx
+    mov 496(%rsp), %r15
     xor %eax, %eax
     xor %edx, %edx
-    xor %esi, %esi
-    cmp %rcx, %rsi
+    xor %r8d, %r8d
+    cmp %rcx, %r8
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L21
-    mov 560(%rsp), %r8
-    mov %rcx, %r10
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    mov 560(%rsp), %r10
+    mov %rcx, %rbp
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L20:
-    movzbl (%r8,%rsi), %edi
-    cmp $8, %rsi
+    movzbl (%r10,%r8), %r9d
+    cmp $8, %r8
     {disp8} jae .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L22
-    mov %rsi, %rcx
+    mov %r8, %rcx
     shl $3, %rcx
-    shl %cl, %rdi
-    or %rdi, %rax
+    shl %cl, %r9
+    or %r9, %rax
     {disp8} jmp .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L23
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L22:
-    lea -8(%rsi), %rcx
+    lea -8(%r8), %rcx
     shl $3, %rcx
-    shl %cl, %rdi
-    or %rdi, %rdx
+    shl %cl, %r9
+    or %r9, %rdx
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L23:
-    add $1, %rsi
-    cmp %r10, %rsi
+    add $1, %r8
+    cmp %rbp, %r8
     {disp8} jb .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L20
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L21:
     mov %rax, %rcx
-    movabsq $17592186044415, %rsi
-    and %rsi, %rcx
-    add %rcx, %r15
+    movabsq $17592186044415, %r8
+    and %r8, %rcx
+    add %rcx, %rsi
     shr $44, %rax
     mov %rdx, %rcx
     shl $20, %rcx
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r12
+    add %rax, %rdi
     mov 528(%rsp), %r11
     shr $24, %rdx
     movabsq $4398046511103, %rax
@@ -77170,62 +77130,21 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shl $40, %rax
     or %rax, %rdx
     add %rdx, %r11
-    mov %r15, %rcx
-    imul %r13, %rcx
-    mov %r15, %rax
-    mul %r13
-    mov %rdx, %rsi
-    mov %r12, %rdi
-    imul %r14, %rdi
-    mov %r12, %rax
+    mov %rsi, %rcx
+    imul %r14, %rcx
+    mov %rsi, %rax
     mul %r14
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r11, %rdi
-    imul %r9, %rdi
-    mov %r11, %rax
-    mul %r9
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r15, %rdi
-    imul %rbp, %rdi
-    mov %r15, %rax
-    mul %rbp
     mov %rdx, %r8
-    mov %r12, %r9
-    imul %r13, %r9
-    mov %r12, %rax
-    mul %r13
+    mov %rdi, %r9
+    imul %r15, %r9
     mov %rdi, %rax
+    mul %r15
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -77233,17 +77152,17 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
+    mov %rax, %rcx
     mov %r11, %r9
-    imul %r14, %r9
+    imul %rbx, %r9
     mov %r11, %rax
-    mul %r14
-    mov %rdi, %rax
+    mul %rbx
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -77251,16 +77170,16 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
-    mov %r15, %r9
-    imul %rbx, %r9
-    mov %r15, %rax
-    mul %rbx
+    mov %rax, %rcx
+    mov %rsi, %r9
+    imul %r13, %r9
+    mov %rsi, %rax
+    mul %r13
     mov %rdx, %r10
-    mov %r12, %rbx
-    imul %rbp, %rbx
-    mov %r12, %rax
-    mul %rbp
+    mov %rdi, %rbx
+    imul %r14, %rbx
+    mov %rdi, %rax
+    mul %r14
     mov %r9, %rax
     add %rbx, %rax
     add %rdx, %r10
@@ -77276,9 +77195,9 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     add %rdx, %r10
     mov %rax, %r9
     mov %r11, %rbx
-    imul %r13, %rbx
+    imul %r15, %rbx
     mov %r11, %rax
-    mul %r13
+    mul %r15
     mov %r9, %rax
     add %rbx, %rax
     add %rdx, %r10
@@ -77293,68 +77212,109 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr $63, %rdx
     add %rdx, %r10
     mov %rax, %r9
-    mov %rcx, %rax
-    shr $44, %rax
-    shl $20, %rsi
-    or %rsi, %rax
-    mov %rcx, %r15
-    movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %rdi, %rcx
-    add %rax, %rcx
-    mov %rdi, %rdx
-    and %rax, %rdx
-    mov %rdi, %rsi
-    or %rax, %rsi
-    mov %rcx, %rbx
-    not %rbx
-    and %rbx, %rsi
-    or %rsi, %rdx
-    shr $63, %rdx
-    add %rdx, %r8
-    mov %rcx, %rdi
+    mov %rsi, %rbx
+    imul %r12, %rbx
+    mov %rsi, %rax
+    mul %r12
+    mov %rdx, %rbp
+    mov %rdi, %r12
+    imul %r13, %r12
     mov %rdi, %rax
+    mul %r13
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %r11, %r12
+    imul %r14, %r12
+    mov %r11, %rax
+    mul %r14
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rcx, %rax
     shr $44, %rax
     shl $20, %r8
     or %r8, %rax
-    mov %rdi, %r12
+    mov %rcx, %rsi
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rsi
     mov %r9, %rcx
     add %rax, %rcx
     mov %r9, %rdx
     and %rax, %rdx
-    mov %r9, %rsi
-    or %rax, %rsi
-    mov %rcx, %rdi
-    not %rdi
-    and %rdi, %rsi
-    or %rsi, %rdx
+    mov %r9, %r8
+    or %rax, %r8
+    mov %rcx, %r12
+    not %r12
+    and %r12, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r10
     mov %rcx, %r9
     mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r10
+    shr $44, %rax
+    shl $20, %r10
     or %r10, %rax
+    mov %r9, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %r8
+    or %rax, %r8
+    mov %rcx, %r9
+    not %r9
+    and %r9, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
     movabsq $4398046511103, %rcx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rcx, %r11
     mov %r11, 528(%rsp)
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
+    and %rcx, %rsi
+    add %rax, %rdi
 .Lnvol_chacha20_poly1305_ietf_decrypt_avx2.L18:
     mov 144(%rsp), %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r15
+    add %rax, %rsi
     mov 144(%rsp), %rax
     shr $44, %rax
     mov 80(%rsp), %rcx
@@ -77362,7 +77322,7 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %rcx, %rax
     movabsq $17592186044415, %rcx
     and %rcx, %rax
-    add %rax, %r12
+    add %rax, %rdi
     mov 528(%rsp), %r11
     mov 80(%rsp), %rax
     shr $24, %rax
@@ -77373,72 +77333,25 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %rcx, %rax
     add %rax, %r11
     mov %r11, 528(%rsp)
-    mov %r15, %rcx
+    mov %rsi, %rcx
     mov 240(%rsp), %r11
     imul %r11, %rcx
-    mov %r15, %rax
+    mov %rsi, %rax
     mov 240(%rsp), %r11
-    mul %r11
-    mov %rdx, %rsi
-    mov %r12, %rdi
-    mov 496(%rsp), %r11
-    imul %r11, %rdi
-    mov %r12, %rax
-    mov 496(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov 528(%rsp), %rdi
-    mov 464(%rsp), %r11
-    imul %r11, %rdi
-    mov 528(%rsp), %rax
-    mov 464(%rsp), %r11
-    mul %r11
-    mov %rcx, %rax
-    add %rdi, %rax
-    add %rdx, %rsi
-    mov %rcx, %rdx
-    and %rdi, %rdx
-    mov %rcx, %r8
-    or %rdi, %r8
-    mov %rax, %rdi
-    not %rdi
-    and %rdi, %r8
-    or %r8, %rdx
-    shr $63, %rdx
-    add %rdx, %rsi
-    mov %rax, %rcx
-    mov %r15, %rdi
-    mov 272(%rsp), %r11
-    imul %r11, %rdi
-    mov %r15, %rax
-    mov 272(%rsp), %r11
     mul %r11
     mov %rdx, %r8
-    mov %r12, %r9
-    mov 240(%rsp), %r11
+    mov %rdi, %r9
+    mov 496(%rsp), %r11
     imul %r11, %r9
-    mov %r12, %rax
-    mov 240(%rsp), %r11
-    mul %r11
     mov %rdi, %rax
+    mov 496(%rsp), %r11
+    mul %r11
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -77446,19 +77359,19 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
+    mov %rax, %rcx
     mov 528(%rsp), %r9
-    mov 496(%rsp), %r11
+    mov 464(%rsp), %r11
     imul %r11, %r9
     mov 528(%rsp), %rax
-    mov 496(%rsp), %r11
+    mov 464(%rsp), %r11
     mul %r11
-    mov %rdi, %rax
+    mov %rcx, %rax
     add %r9, %rax
     add %rdx, %r8
-    mov %rdi, %rdx
+    mov %rcx, %rdx
     and %r9, %rdx
-    mov %rdi, %r10
+    mov %rcx, %r10
     or %r9, %r10
     mov %rax, %r9
     not %r9
@@ -77466,19 +77379,19 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     or %r10, %rdx
     shr $63, %rdx
     add %rdx, %r8
-    mov %rax, %rdi
-    mov %r15, %r9
-    mov 304(%rsp), %r11
+    mov %rax, %rcx
+    mov %rsi, %r9
+    mov 272(%rsp), %r11
     imul %r11, %r9
-    mov %r15, %rax
-    mov 304(%rsp), %r11
+    mov %rsi, %rax
+    mov 272(%rsp), %r11
     mul %r11
     mov %rdx, %r10
-    mov %r12, %rbx
-    mov 272(%rsp), %r11
+    mov %rdi, %rbx
+    mov 240(%rsp), %r11
     imul %r11, %rbx
-    mov %r12, %rax
-    mov 272(%rsp), %r11
+    mov %rdi, %rax
+    mov 240(%rsp), %r11
     mul %r11
     mov %r9, %rax
     add %rbx, %rax
@@ -77495,10 +77408,10 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     add %rdx, %r10
     mov %rax, %r9
     mov 528(%rsp), %rbx
-    mov 240(%rsp), %r11
+    mov 496(%rsp), %r11
     imul %r11, %rbx
     mov 528(%rsp), %rax
-    mov 240(%rsp), %r11
+    mov 496(%rsp), %r11
     mul %r11
     mov %r9, %rax
     add %rbx, %rax
@@ -77514,66 +77427,113 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     shr $63, %rdx
     add %rdx, %r10
     mov %rax, %r9
-    mov %rcx, %rax
-    shr $44, %rax
-    shl $20, %rsi
-    or %rsi, %rax
-    mov %rcx, %r15
-    movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    mov %rdi, %rcx
-    add %rax, %rcx
-    mov %rdi, %rdx
-    and %rax, %rdx
-    mov %rdi, %rsi
-    or %rax, %rsi
-    mov %rcx, %rbx
-    not %rbx
-    and %rbx, %rsi
-    or %rsi, %rdx
-    shr $63, %rdx
-    add %rdx, %r8
-    mov %rcx, %rdi
+    mov %rsi, %rbx
+    mov 304(%rsp), %r11
+    imul %r11, %rbx
+    mov %rsi, %rax
+    mov 304(%rsp), %r11
+    mul %r11
+    mov %rdx, %rbp
+    mov %rdi, %r12
+    mov 272(%rsp), %r11
+    imul %r11, %r12
     mov %rdi, %rax
+    mov 272(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov 528(%rsp), %r12
+    mov 240(%rsp), %r11
+    imul %r11, %r12
+    mov 528(%rsp), %rax
+    mov 240(%rsp), %r11
+    mul %r11
+    mov %rbx, %rax
+    add %r12, %rax
+    add %rdx, %rbp
+    mov %rbx, %rdx
+    and %r12, %rdx
+    mov %rbx, %r13
+    or %r12, %r13
+    mov %rax, %r12
+    not %r12
+    and %r12, %r13
+    or %r13, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rax, %rbx
+    mov %rcx, %rax
     shr $44, %rax
     shl $20, %r8
     or %r8, %rax
-    mov %rdi, %r12
+    mov %rcx, %rsi
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rsi
     mov %r9, %rcx
     add %rax, %rcx
     mov %r9, %rdx
     and %rax, %rdx
-    mov %r9, %rsi
-    or %rax, %rsi
-    mov %rcx, %rdi
-    not %rdi
-    and %rdi, %rsi
-    or %rsi, %rdx
+    mov %r9, %r8
+    or %rax, %r8
+    mov %rcx, %r12
+    not %r12
+    and %r12, %r8
+    or %r8, %rdx
     shr $63, %rdx
     add %rdx, %r10
     mov %rcx, %r9
     mov %r9, %rax
-    shr $42, %rax
-    shl $22, %r10
+    shr $44, %rax
+    shl $20, %r10
     or %r10, %rax
+    mov %r9, %rdi
+    movabsq $17592186044415, %rcx
+    and %rcx, %rdi
+    mov %rbx, %rcx
+    add %rax, %rcx
+    mov %rbx, %rdx
+    and %rax, %rdx
+    mov %rbx, %r8
+    or %rax, %r8
+    mov %rcx, %r9
+    not %r9
+    and %r9, %r8
+    or %r8, %rdx
+    shr $63, %rdx
+    add %rdx, %rbp
+    mov %rcx, %rbx
+    mov %rbx, %rax
+    shr $42, %rax
+    shl $22, %rbp
+    or %rbp, %rax
     movabsq $4398046511103, %rcx
-    mov %r9, %r11
+    mov %rbx, %r11
     and %rcx, %r11
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
-    mov %r12, %rax
+    and %rcx, %rsi
+    add %rax, %rdi
+    mov %rdi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rdi
     add %rax, %r11
     mov %r11, %rax
     shr $42, %rax
@@ -77582,16 +77542,16 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
-    mov %r12, %rax
+    and %rcx, %rsi
+    add %rax, %rdi
+    mov %rdi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rdi
     add %rax, %r11
     mov %r11, %rax
     shr $42, %rax
@@ -77600,78 +77560,78 @@ L.nvol_chacha20_poly1305_ietf_decrypt_avx2:
     mov %rax, %rcx
     mov $5, %edx
     imul %rdx, %rcx
-    add %rcx, %r15
-    mov %r15, %rax
+    add %rcx, %rsi
+    mov %rsi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r15
-    add %rax, %r12
-    mov %r12, %rax
+    and %rcx, %rsi
+    add %rax, %rdi
+    mov %rdi, %rax
     shr $44, %rax
     movabsq $17592186044415, %rcx
-    and %rcx, %r12
+    and %rcx, %rdi
     add %rax, %r11
-    mov %r15, %rax
+    mov %rsi, %rax
     add $5, %rax
-    mov %r12, %rcx
+    mov %rdi, %rcx
     mov %rax, %rdx
     shr $44, %rdx
     add %rdx, %rcx
     mov %r11, %rdx
-    mov %rcx, %rsi
-    shr $44, %rsi
-    add %rsi, %rdx
-    movabsq $4398046511104, %rsi
-    sub %rsi, %rdx
-    mov %rdx, %rsi
-    shr $63, %rsi
-    sub $1, %rsi
-    mov %rsi, %rdi
-    not %rdi
-    and %rdi, %r15
-    movabsq $17592186044415, %r8
+    mov %rcx, %r8
+    shr $44, %r8
+    add %r8, %rdx
+    movabsq $4398046511104, %r8
+    sub %r8, %rdx
+    mov %rdx, %r8
+    shr $63, %r8
+    sub $1, %r8
+    mov %r8, %r9
+    not %r9
+    and %r9, %rsi
+    movabsq $17592186044415, %r10
+    and %r10, %rax
     and %r8, %rax
-    and %rsi, %rax
-    or %rax, %r15
-    and %rdi, %r12
+    or %rax, %rsi
+    and %r9, %rdi
     movabsq $17592186044415, %rax
     and %rax, %rcx
-    and %rsi, %rcx
-    or %rcx, %r12
-    and %rdi, %r11
-    and %rsi, %rdx
+    and %r8, %rcx
+    or %rcx, %rdi
+    and %r9, %r11
+    and %r8, %rdx
     or %rdx, %r11
     mov %r11, 528(%rsp)
-    mov %r12, %rax
+    mov %rdi, %rax
     shl $44, %rax
-    or %rax, %r15
-    shr $20, %r12
+    or %rax, %rsi
+    shr $20, %rdi
     mov %r11, %rax
     shl $24, %rax
-    or %rax, %r12
-    mov %r15, %rax
+    or %rax, %rdi
+    mov %rsi, %rax
     mov 400(%rsp), %r11
     add %r11, %rax
     mov 432(%rsp), %r11
-    add %r11, %r12
-    mov %r15, %rcx
+    add %r11, %rdi
+    mov %rsi, %rcx
     mov 400(%rsp), %r11
     and %r11, %rcx
     mov 400(%rsp), %r11
-    or %r11, %r15
+    or %r11, %rsi
     mov %rax, %rdx
     not %rdx
-    and %rdx, %r15
-    or %r15, %rcx
+    and %rdx, %rsi
+    or %rsi, %rcx
     shr $63, %rcx
-    add %rcx, %r12
+    add %rcx, %rdi
     mov 112(%rsp), %r11
     mov (%r11), %rcx
     xor %rcx, %rax
     mov 112(%rsp), %r11
     mov 8(%r11), %rcx
-    xor %rcx, %r12
-    or %r12, %rax
+    xor %rcx, %rdi
+    or %rdi, %rax
     mov %rax, %rcx
     xor %edx, %edx
     sub %rax, %rdx
@@ -84227,10 +84187,6 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     cmp $20, %r11d
     {disp32} jb .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L2
 .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L3:
-    mov 208(%rsp), %r11
-    mov 16(%r11), %esi
-    mov 208(%rsp), %r11
-    mov 20(%r11), %edi
     vmovdqa NVOL_K24(%rip), %ymm0
     vmovd %ecx, %xmm1
     vpbroadcastd %xmm1, %ymm1
@@ -84258,10 +84214,10 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     vpunpcklqdq %ymm3, %ymm2, %ymm2
     vmovdqa NVOL_K28(%rip), %ymm3
     vpunpckldq %ymm3, %ymm3, %ymm3
-    vmovd %esi, %xmm4
-    vpbroadcastd %xmm4, %ymm4
-    vmovd %edi, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    mov 208(%rsp), %r11
+    vpbroadcastd 16(%r11), %ymm4
+    mov 208(%rsp), %r11
+    vpbroadcastd 20(%r11), %ymm5
     vpunpckldq %ymm5, %ymm4, %ymm4
     vpunpcklqdq %ymm4, %ymm3, %ymm3
     vpaddd NVOL_K25(%rip), %ymm3, %ymm3
@@ -84272,7 +84228,7 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
     xor %eax, %eax
     cmp $20, %eax
     {disp32} jae .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L5
-    .byte 15, 31, 64, 0
+    .byte 102, 144
 .Lnvol_xchacha20_poly1305_ietf_encrypt_avx2.L4:
     vpaddd %ymm5, %ymm4, %ymm4
     vpxor %ymm4, %ymm7, %ymm8
@@ -86877,7 +86833,8 @@ L.nvol_xchacha20_poly1305_ietf_encrypt_avx2:
 .cfi_endproc
 .size nvol_xchacha20_poly1305_ietf_encrypt_avx2, .-nvol_xchacha20_poly1305_ietf_encrypt_avx2
 
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_xchacha20_poly1305_ietf_encrypt_core
 .type nvol_xchacha20_poly1305_ietf_encrypt_core, @function
 nvol_xchacha20_poly1305_ietf_encrypt_core:
@@ -88963,10 +88920,6 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     cmp $20, %r11d
     {disp32} jb .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L2
 .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L3:
-    mov 208(%rsp), %r11
-    mov 16(%r11), %edx
-    mov 208(%rsp), %r11
-    mov 20(%r11), %esi
     vmovdqa NVOL_K24(%rip), %ymm0
     vmovd %ebp, %xmm1
     vpbroadcastd %xmm1, %ymm1
@@ -88994,10 +88947,10 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     vpunpcklqdq %ymm3, %ymm2, %ymm2
     vmovdqa NVOL_K28(%rip), %ymm3
     vpunpckldq %ymm3, %ymm3, %ymm3
-    vmovd %edx, %xmm4
-    vpbroadcastd %xmm4, %ymm4
-    vmovd %esi, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    mov 208(%rsp), %r11
+    vpbroadcastd 16(%r11), %ymm4
+    mov 208(%rsp), %r11
+    vpbroadcastd 20(%r11), %ymm5
     vpunpckldq %ymm5, %ymm4, %ymm4
     vpunpcklqdq %ymm4, %ymm3, %ymm3
     vpaddd NVOL_K25(%rip), %ymm3, %ymm3
@@ -89008,7 +88961,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     xor %eax, %eax
     cmp $20, %eax
     {disp32} jae .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L5
-    .byte 144
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L4:
     vpaddd %ymm5, %ymm4, %ymm4
     vpxor %ymm4, %ymm7, %ymm8
@@ -91020,6 +90973,7 @@ L.nvol_xchacha20_poly1305_ietf_decrypt_avx2:
     {disp8} jae .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L23
     mov 144(%rsp), %r8
     mov %rcx, %r10
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_xchacha20_poly1305_ietf_decrypt_avx2.L22:
     movzbl (%r8,%rsi), %edi
     cmp $8, %rsi
@@ -219195,37 +219149,21 @@ L.nvol_blake3_many_avx2:
     mov %rax, %r10
     shl $10, %r10
     add %rsi, %r10
-    mov (%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd (%rcx), %ymm15
     vmovdqu %ymm15, 64(%rsp)
-    mov 4(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 4(%rcx), %ymm15
     vmovdqu %ymm15, 96(%rsp)
-    mov 8(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 8(%rcx), %ymm15
     vmovdqu %ymm15, 128(%rsp)
-    mov 12(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 12(%rcx), %ymm15
     vmovdqu %ymm15, 160(%rsp)
-    mov 16(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 16(%rcx), %ymm15
     vmovdqu %ymm15, 192(%rsp)
-    mov 20(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 20(%rcx), %ymm15
     vmovdqu %ymm15, 224(%rsp)
-    mov 24(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 24(%rcx), %ymm15
     vmovdqu %ymm15, 256(%rsp)
-    mov 28(%rcx), %r11d
-    vmovd %r11d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 28(%rcx), %ymm15
     vmovdqu %ymm15, 288(%rsp)
     xor %r11d, %r11d
     cmp $16, %r11d
@@ -219253,89 +219191,89 @@ L.nvol_blake3_many_avx2:
     vmovdqu 2048(%rbx), %ymm5
     vmovdqu 3072(%rbx), %ymm6
     vmovdqu 4096(%rbx), %ymm7
-    vmovdqu 5120(%rbx), %ymm8
-    vmovdqu 6144(%rbx), %ymm9
-    vmovdqu 7168(%rbx), %ymm12
-    vpunpckldq %ymm4, %ymm3, %ymm10
-    vpunpckldq %ymm6, %ymm5, %ymm13
+    vmovdqu 5120(%rbx), %ymm12
+    vmovdqu 6144(%rbx), %ymm0
+    vmovdqu 7168(%rbx), %ymm13
+    vpunpckldq %ymm4, %ymm3, %ymm1
+    vpunpckldq %ymm6, %ymm5, %ymm8
     vpunpckhdq %ymm4, %ymm3, %ymm3
     vpunpckhdq %ymm6, %ymm5, %ymm4
-    vpunpcklqdq %ymm13, %ymm10, %ymm5
-    vpunpckhqdq %ymm13, %ymm10, %ymm6
-    vpunpcklqdq %ymm4, %ymm3, %ymm10
+    vpunpcklqdq %ymm8, %ymm1, %ymm5
+    vpunpckhqdq %ymm8, %ymm1, %ymm1
+    vpunpcklqdq %ymm4, %ymm3, %ymm6
     vpunpckhqdq %ymm4, %ymm3, %ymm3
-    vpunpckldq %ymm8, %ymm7, %ymm4
-    vpunpckldq %ymm12, %ymm9, %ymm13
-    vpunpckhdq %ymm8, %ymm7, %ymm7
-    vpunpckhdq %ymm12, %ymm9, %ymm8
-    vpunpcklqdq %ymm13, %ymm4, %ymm9
-    vpunpckhqdq %ymm13, %ymm4, %ymm4
-    vpunpcklqdq %ymm8, %ymm7, %ymm12
-    vpunpckhqdq %ymm8, %ymm7, %ymm7
-    vperm2i128 $32, %ymm9, %ymm5, %ymm15
-    vmovdqu %ymm15, 352(%rsp)
-    vperm2i128 $49, %ymm9, %ymm5, %ymm15
-    vmovdqu %ymm15, 384(%rsp)
-    vperm2i128 $32, %ymm4, %ymm6, %ymm15
-    vmovdqu %ymm15, 416(%rsp)
-    vperm2i128 $49, %ymm4, %ymm6, %ymm15
-    vmovdqu %ymm15, 448(%rsp)
-    vperm2i128 $32, %ymm12, %ymm10, %ymm15
-    vmovdqu %ymm15, 480(%rsp)
-    vperm2i128 $49, %ymm12, %ymm10, %ymm15
-    vmovdqu %ymm15, 512(%rsp)
-    vperm2i128 $32, %ymm7, %ymm3, %ymm15
-    vmovdqu %ymm15, 544(%rsp)
-    vperm2i128 $49, %ymm7, %ymm3, %ymm15
-    vmovdqu %ymm15, 576(%rsp)
-    vmovdqu 32(%rbx), %ymm7
-    vmovdqu 1056(%rbx), %ymm13
-    vmovdqu 2080(%rbx), %ymm11
-    vmovdqu 3104(%rbx), %ymm0
-    vmovdqu 4128(%rbx), %ymm1
-    vmovdqu 5152(%rbx), %ymm3
-    vmovdqu 6176(%rbx), %ymm5
-    vmovdqu 7200(%rbx), %ymm12
-    vpunpckldq %ymm13, %ymm7, %ymm6
-    vpunpckldq %ymm0, %ymm11, %ymm10
-    vpunpckhdq %ymm13, %ymm7, %ymm7
-    vpunpckhdq %ymm0, %ymm11, %ymm0
-    vpunpcklqdq %ymm10, %ymm6, %ymm11
-    vpunpckhqdq %ymm10, %ymm6, %ymm6
-    vpunpcklqdq %ymm0, %ymm7, %ymm10
+    vpunpckldq %ymm12, %ymm7, %ymm4
+    vpunpckldq %ymm13, %ymm0, %ymm8
+    vpunpckhdq %ymm12, %ymm7, %ymm7
+    vpunpckhdq %ymm13, %ymm0, %ymm0
+    vpunpcklqdq %ymm8, %ymm4, %ymm12
+    vpunpckhqdq %ymm8, %ymm4, %ymm4
+    vpunpcklqdq %ymm0, %ymm7, %ymm8
     vpunpckhqdq %ymm0, %ymm7, %ymm0
-    vpunpckldq %ymm3, %ymm1, %ymm7
-    vpunpckldq %ymm12, %ymm5, %ymm13
-    vpunpckhdq %ymm3, %ymm1, %ymm1
-    vpunpckhdq %ymm12, %ymm5, %ymm3
-    vpunpcklqdq %ymm13, %ymm7, %ymm5
-    vpunpckhqdq %ymm13, %ymm7, %ymm7
-    vpunpcklqdq %ymm3, %ymm1, %ymm12
-    vpunpckhqdq %ymm3, %ymm1, %ymm1
-    vperm2i128 $32, %ymm5, %ymm11, %ymm15
+    vperm2i128 $32, %ymm12, %ymm5, %ymm15
+    vmovdqu %ymm15, 352(%rsp)
+    vperm2i128 $49, %ymm12, %ymm5, %ymm15
+    vmovdqu %ymm15, 384(%rsp)
+    vperm2i128 $32, %ymm4, %ymm1, %ymm15
+    vmovdqu %ymm15, 416(%rsp)
+    vperm2i128 $49, %ymm4, %ymm1, %ymm15
+    vmovdqu %ymm15, 448(%rsp)
+    vperm2i128 $32, %ymm8, %ymm6, %ymm15
+    vmovdqu %ymm15, 480(%rsp)
+    vperm2i128 $49, %ymm8, %ymm6, %ymm15
+    vmovdqu %ymm15, 512(%rsp)
+    vperm2i128 $32, %ymm0, %ymm3, %ymm15
+    vmovdqu %ymm15, 544(%rsp)
+    vperm2i128 $49, %ymm0, %ymm3, %ymm15
+    vmovdqu %ymm15, 576(%rsp)
+    vmovdqu 32(%rbx), %ymm3
+    vmovdqu 1056(%rbx), %ymm13
+    vmovdqu 2080(%rbx), %ymm9
+    vmovdqu 3104(%rbx), %ymm10
+    vmovdqu 4128(%rbx), %ymm11
+    vmovdqu 5152(%rbx), %ymm0
+    vmovdqu 6176(%rbx), %ymm5
+    vmovdqu 7200(%rbx), %ymm8
+    vpunpckldq %ymm13, %ymm3, %ymm4
+    vpunpckldq %ymm10, %ymm9, %ymm6
+    vpunpckhdq %ymm13, %ymm3, %ymm3
+    vpunpckhdq %ymm10, %ymm9, %ymm9
+    vpunpcklqdq %ymm6, %ymm4, %ymm10
+    vpunpckhqdq %ymm6, %ymm4, %ymm4
+    vpunpcklqdq %ymm9, %ymm3, %ymm6
+    vpunpckhqdq %ymm9, %ymm3, %ymm3
+    vpunpckldq %ymm0, %ymm11, %ymm9
+    vpunpckldq %ymm8, %ymm5, %ymm13
+    vpunpckhdq %ymm0, %ymm11, %ymm0
+    vpunpckhdq %ymm8, %ymm5, %ymm5
+    vpunpcklqdq %ymm13, %ymm9, %ymm8
+    vpunpckhqdq %ymm13, %ymm9, %ymm9
+    vpunpcklqdq %ymm5, %ymm0, %ymm11
+    vpunpckhqdq %ymm5, %ymm0, %ymm0
+    vperm2i128 $32, %ymm8, %ymm10, %ymm15
     vmovdqu %ymm15, 608(%rsp)
-    vperm2i128 $49, %ymm5, %ymm11, %ymm15
+    vperm2i128 $49, %ymm8, %ymm10, %ymm15
     vmovdqu %ymm15, 640(%rsp)
-    vperm2i128 $32, %ymm7, %ymm6, %ymm15
+    vperm2i128 $32, %ymm9, %ymm4, %ymm15
     vmovdqu %ymm15, 672(%rsp)
-    vperm2i128 $49, %ymm7, %ymm6, %ymm15
+    vperm2i128 $49, %ymm9, %ymm4, %ymm15
     vmovdqu %ymm15, 704(%rsp)
-    vperm2i128 $32, %ymm12, %ymm10, %ymm15
+    vperm2i128 $32, %ymm11, %ymm6, %ymm15
     vmovdqu %ymm15, 736(%rsp)
-    vperm2i128 $49, %ymm12, %ymm10, %ymm15
+    vperm2i128 $49, %ymm11, %ymm6, %ymm15
     vmovdqu %ymm15, 768(%rsp)
-    vperm2i128 $32, %ymm1, %ymm0, %ymm15
+    vperm2i128 $32, %ymm0, %ymm3, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vperm2i128 $49, %ymm1, %ymm0, %ymm15
+    vperm2i128 $49, %ymm0, %ymm3, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vmovdqu 64(%rsp), %ymm1
+    vmovdqu 64(%rsp), %ymm3
     vmovdqu 96(%rsp), %ymm13
-    vmovdqu 128(%rsp), %ymm6
-    vmovdqu 160(%rsp), %ymm5
-    vmovdqu 192(%rsp), %ymm7
-    vmovdqu 224(%rsp), %ymm10
-    vmovdqu 256(%rsp), %ymm9
-    vmovdqu 288(%rsp), %ymm8
+    vmovdqu 128(%rsp), %ymm4
+    vmovdqu 160(%rsp), %ymm8
+    vmovdqu 192(%rsp), %ymm9
+    vmovdqu 224(%rsp), %ymm6
+    vmovdqu 256(%rsp), %ymm12
+    vmovdqu 288(%rsp), %ymm7
     vmovdqu NVOL_K45(%rip), %ymm15
     vmovdqu %ymm15, 864(%rsp)
     vmovdqu NVOL_K46(%rip), %ymm15
@@ -219344,1369 +219282,1369 @@ L.nvol_blake3_many_avx2:
     vmovdqu %ymm15, 928(%rsp)
     vmovdqu NVOL_K48(%rip), %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vmovdqu (%rsp), %ymm12
+    vmovdqu (%rsp), %ymm11
     vmovdqu 32(%rsp), %ymm2
     vmovdqa NVOL_K49(%rip), %ymm0
-    vmovdqu 320(%rsp), %ymm3
-    vpaddd %ymm7, %ymm1, %ymm4
+    vmovdqu 320(%rsp), %ymm1
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 800(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm1, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm3, %ymm5
     vmovdqu 832(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 864(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm5
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 416(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm4, %ymm5
     vmovdqu 672(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 928(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 608(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm5
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm10, %ymm1, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm6, %ymm3, %ymm5
     vmovdqu 736(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm1
-    vpxor %ymm1, %ymm3, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm3
+    vpaddd %ymm15, %ymm5, %ymm3
+    vpxor %ymm3, %ymm1, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm1
     vmovdqu 928(%rsp), %ymm15
-    vpaddd %ymm3, %ymm15, %ymm15
+    vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 928(%rsp)
-    vpxor %ymm15, %ymm10, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm10
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm6, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm6
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 480(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm13, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm12, %ymm13, %ymm5
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm13
-    vpxor %ymm13, %ymm12, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm12
+    vpaddd %ymm15, %ymm5, %ymm13
+    vpxor %ymm13, %ymm11, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm11
     vmovdqu 960(%rsp), %ymm15
-    vpaddd %ymm12, %ymm15, %ymm15
+    vpaddd %ymm11, %ymm15, %ymm15
     vmovdqu %ymm15, 960(%rsp)
-    vpxor %ymm15, %ymm9, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm12, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm12
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm6, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm7, %ymm4, %ymm5
     vmovdqu 384(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm6
-    vpxor %ymm6, %ymm2, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm2
+    vpaddd %ymm15, %ymm5, %ymm4
+    vpxor %ymm4, %ymm2, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm2
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm7, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm7
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 576(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K22(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K22(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $20, %ymm4, %ymm11
-    vpsrld $12, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm5, %ymm4
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $20, %ymm5, %ymm10
+    vpsrld $12, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpaddd %ymm9, %ymm8, %ymm5
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm4, %ymm5
-    vpxor %ymm5, %ymm0, %ymm4
-    vpshufb NVOL_K50(%rip), %ymm4, %ymm0
+    vpaddd %ymm15, %ymm5, %ymm8
+    vpxor %ymm8, %ymm0, %ymm5
+    vpshufb NVOL_K50(%rip), %ymm5, %ymm0
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm4
-    vpslld $25, %ymm4, %ymm11
-    vpsrld $7, %ymm4, %ymm4
-    vpor %ymm4, %ymm11, %ymm7
-    vpxor 864(%rsp), %ymm1, %ymm15
+    vpxor %ymm15, %ymm9, %ymm5
+    vpslld $25, %ymm5, %ymm10
+    vpsrld $7, %ymm5, %ymm5
+    vpor %ymm5, %ymm10, %ymm9
+    vpxor 864(%rsp), %ymm3, %ymm15
     vmovdqu %ymm15, 64(%rsp)
     vpxor 896(%rsp), %ymm13, %ymm15
     vmovdqu %ymm15, 96(%rsp)
-    vpxor 928(%rsp), %ymm6, %ymm15
+    vpxor 928(%rsp), %ymm4, %ymm15
     vmovdqu %ymm15, 128(%rsp)
-    vpxor 960(%rsp), %ymm5, %ymm15
+    vpxor 960(%rsp), %ymm8, %ymm15
     vmovdqu %ymm15, 160(%rsp)
-    vpxor %ymm12, %ymm7, %ymm15
+    vpxor %ymm11, %ymm9, %ymm15
     vmovdqu %ymm15, 192(%rsp)
-    vpxor %ymm2, %ymm10, %ymm15
+    vpxor %ymm2, %ymm6, %ymm15
     vmovdqu %ymm15, 224(%rsp)
-    vpxor %ymm0, %ymm9, %ymm15
+    vpxor %ymm0, %ymm12, %ymm15
     vmovdqu %ymm15, 256(%rsp)
-    vpxor %ymm3, %ymm8, %ymm15
+    vpxor %ymm1, %ymm7, %ymm15
     vmovdqu %ymm15, 288(%rsp)
     add $1, %r11
     cmp $16, %r11d
@@ -228026,37 +227964,21 @@ L.nvol_blake3_parents_avx2:
     mov %rax, %r9
     shl $6, %r9
     add %rsi, %r9
-    mov (%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd (%rcx), %ymm15
     vmovdqu %ymm15, (%rsp)
-    mov 4(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 4(%rcx), %ymm15
     vmovdqu %ymm15, 32(%rsp)
-    mov 8(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 8(%rcx), %ymm15
     vmovdqu %ymm15, 64(%rsp)
-    mov 12(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 12(%rcx), %ymm15
     vmovdqu %ymm15, 96(%rsp)
-    mov 16(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 16(%rcx), %ymm15
     vmovdqu %ymm15, 128(%rsp)
-    mov 20(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 20(%rcx), %ymm15
     vmovdqu %ymm15, 160(%rsp)
-    mov 24(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 24(%rcx), %ymm15
     vmovdqu %ymm15, 192(%rsp)
-    mov 28(%rcx), %r10d
-    vmovd %r10d, %xmm15
-    vpbroadcastd %xmm15, %ymm15
+    vpbroadcastd 28(%rcx), %ymm15
     vmovdqu %ymm15, 224(%rsp)
     xor %r10d, %r10d
     cmp $1, %r10d
@@ -228076,76 +227998,76 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 128(%r11), %ymm3
     vmovdqu 192(%r11), %ymm4
     vmovdqu 256(%r11), %ymm5
-    vmovdqu 320(%r11), %ymm6
-    vmovdqu 384(%r11), %ymm7
-    vmovdqu 448(%r11), %ymm10
-    vpunpckldq %ymm2, %ymm1, %ymm8
-    vpunpckldq %ymm4, %ymm3, %ymm11
+    vmovdqu 320(%r11), %ymm10
+    vmovdqu 384(%r11), %ymm11
+    vmovdqu 448(%r11), %ymm12
+    vpunpckldq %ymm2, %ymm1, %ymm13
+    vpunpckldq %ymm4, %ymm3, %ymm6
     vpunpckhdq %ymm2, %ymm1, %ymm1
     vpunpckhdq %ymm4, %ymm3, %ymm2
-    vpunpcklqdq %ymm11, %ymm8, %ymm3
-    vpunpckhqdq %ymm11, %ymm8, %ymm4
-    vpunpcklqdq %ymm2, %ymm1, %ymm8
+    vpunpcklqdq %ymm6, %ymm13, %ymm3
+    vpunpckhqdq %ymm6, %ymm13, %ymm4
+    vpunpcklqdq %ymm2, %ymm1, %ymm6
     vpunpckhqdq %ymm2, %ymm1, %ymm1
-    vpunpckldq %ymm6, %ymm5, %ymm2
-    vpunpckldq %ymm10, %ymm7, %ymm11
-    vpunpckhdq %ymm6, %ymm5, %ymm5
-    vpunpckhdq %ymm10, %ymm7, %ymm6
-    vpunpcklqdq %ymm11, %ymm2, %ymm7
-    vpunpckhqdq %ymm11, %ymm2, %ymm2
-    vpunpcklqdq %ymm6, %ymm5, %ymm10
-    vpunpckhqdq %ymm6, %ymm5, %ymm5
-    vperm2i128 $32, %ymm7, %ymm3, %ymm15
+    vpunpckldq %ymm10, %ymm5, %ymm2
+    vpunpckldq %ymm12, %ymm11, %ymm13
+    vpunpckhdq %ymm10, %ymm5, %ymm5
+    vpunpckhdq %ymm12, %ymm11, %ymm10
+    vpunpcklqdq %ymm13, %ymm2, %ymm11
+    vpunpckhqdq %ymm13, %ymm2, %ymm2
+    vpunpcklqdq %ymm10, %ymm5, %ymm12
+    vpunpckhqdq %ymm10, %ymm5, %ymm5
+    vperm2i128 $32, %ymm11, %ymm3, %ymm15
     vmovdqu %ymm15, 288(%rsp)
-    vperm2i128 $49, %ymm7, %ymm3, %ymm15
+    vperm2i128 $49, %ymm11, %ymm3, %ymm15
     vmovdqu %ymm15, 320(%rsp)
     vperm2i128 $32, %ymm2, %ymm4, %ymm15
     vmovdqu %ymm15, 352(%rsp)
     vperm2i128 $49, %ymm2, %ymm4, %ymm15
     vmovdqu %ymm15, 384(%rsp)
-    vperm2i128 $32, %ymm10, %ymm8, %ymm15
+    vperm2i128 $32, %ymm12, %ymm6, %ymm15
     vmovdqu %ymm15, 416(%rsp)
-    vperm2i128 $49, %ymm10, %ymm8, %ymm15
+    vperm2i128 $49, %ymm12, %ymm6, %ymm15
     vmovdqu %ymm15, 448(%rsp)
     vperm2i128 $32, %ymm5, %ymm1, %ymm15
     vmovdqu %ymm15, 480(%rsp)
     vperm2i128 $49, %ymm5, %ymm1, %ymm15
     vmovdqu %ymm15, 512(%rsp)
     vmovdqu 32(%r11), %ymm5
-    vmovdqu 96(%r11), %ymm11
-    vmovdqu 160(%r11), %ymm9
-    vmovdqu 224(%r11), %ymm12
-    vmovdqu 288(%r11), %ymm13
+    vmovdqu 96(%r11), %ymm13
+    vmovdqu 160(%r11), %ymm7
+    vmovdqu 224(%r11), %ymm8
+    vmovdqu 288(%r11), %ymm9
     vmovdqu 352(%r11), %ymm1
     vmovdqu 416(%r11), %ymm3
-    vmovdqu 480(%r11), %ymm10
-    vpunpckldq %ymm11, %ymm5, %ymm4
-    vpunpckldq %ymm12, %ymm9, %ymm8
-    vpunpckhdq %ymm11, %ymm5, %ymm5
-    vpunpckhdq %ymm12, %ymm9, %ymm9
-    vpunpcklqdq %ymm8, %ymm4, %ymm11
-    vpunpckhqdq %ymm8, %ymm4, %ymm4
-    vpunpcklqdq %ymm9, %ymm5, %ymm8
-    vpunpckhqdq %ymm9, %ymm5, %ymm5
-    vpunpckldq %ymm1, %ymm13, %ymm9
-    vpunpckldq %ymm10, %ymm3, %ymm12
-    vpunpckhdq %ymm1, %ymm13, %ymm1
-    vpunpckhdq %ymm10, %ymm3, %ymm3
-    vpunpcklqdq %ymm12, %ymm9, %ymm10
-    vpunpckhqdq %ymm12, %ymm9, %ymm9
+    vmovdqu 480(%r11), %ymm12
+    vpunpckldq %ymm13, %ymm5, %ymm4
+    vpunpckldq %ymm8, %ymm7, %ymm6
+    vpunpckhdq %ymm13, %ymm5, %ymm5
+    vpunpckhdq %ymm8, %ymm7, %ymm7
+    vpunpcklqdq %ymm6, %ymm4, %ymm8
+    vpunpckhqdq %ymm6, %ymm4, %ymm4
+    vpunpcklqdq %ymm7, %ymm5, %ymm6
+    vpunpckhqdq %ymm7, %ymm5, %ymm5
+    vpunpckldq %ymm1, %ymm9, %ymm7
+    vpunpckldq %ymm12, %ymm3, %ymm13
+    vpunpckhdq %ymm1, %ymm9, %ymm1
+    vpunpckhdq %ymm12, %ymm3, %ymm3
+    vpunpcklqdq %ymm13, %ymm7, %ymm9
+    vpunpckhqdq %ymm13, %ymm7, %ymm7
     vpunpcklqdq %ymm3, %ymm1, %ymm12
     vpunpckhqdq %ymm3, %ymm1, %ymm1
-    vperm2i128 $32, %ymm10, %ymm11, %ymm15
+    vperm2i128 $32, %ymm9, %ymm8, %ymm15
     vmovdqu %ymm15, 544(%rsp)
-    vperm2i128 $49, %ymm10, %ymm11, %ymm15
+    vperm2i128 $49, %ymm9, %ymm8, %ymm15
     vmovdqu %ymm15, 576(%rsp)
-    vperm2i128 $32, %ymm9, %ymm4, %ymm15
+    vperm2i128 $32, %ymm7, %ymm4, %ymm15
     vmovdqu %ymm15, 608(%rsp)
-    vperm2i128 $49, %ymm9, %ymm4, %ymm15
+    vperm2i128 $49, %ymm7, %ymm4, %ymm15
     vmovdqu %ymm15, 640(%rsp)
-    vperm2i128 $32, %ymm12, %ymm8, %ymm15
+    vperm2i128 $32, %ymm12, %ymm6, %ymm15
     vmovdqu %ymm15, 672(%rsp)
-    vperm2i128 $49, %ymm12, %ymm8, %ymm15
+    vperm2i128 $49, %ymm12, %ymm6, %ymm15
     vmovdqu %ymm15, 704(%rsp)
     vperm2i128 $32, %ymm1, %ymm5, %ymm15
     vmovdqu %ymm15, 736(%rsp)
@@ -228154,11 +228076,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu (%rsp), %ymm5
     vmovdqu 32(%rsp), %ymm13
     vmovdqu 64(%rsp), %ymm4
-    vmovdqu 96(%rsp), %ymm10
-    vmovdqu 128(%rsp), %ymm9
-    vmovdqu 160(%rsp), %ymm8
-    vmovdqu 192(%rsp), %ymm7
-    vmovdqu 224(%rsp), %ymm6
+    vmovdqu 96(%rsp), %ymm8
+    vmovdqu 128(%rsp), %ymm7
+    vmovdqu 160(%rsp), %ymm6
+    vmovdqu 192(%rsp), %ymm11
+    vmovdqu 224(%rsp), %ymm10
     vmovdqu NVOL_K45(%rip), %ymm15
     vmovdqu %ymm15, 800(%rsp)
     vmovdqu NVOL_K46(%rip), %ymm15
@@ -228171,7 +228093,7 @@ L.nvol_blake3_parents_avx2:
     vmovdqa NVOL_K28(%rip), %ymm0
     vmovdqa NVOL_K49(%rip), %ymm1
     vmovdqu 256(%rsp), %ymm2
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228179,11 +228101,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 352(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228191,11 +228113,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228203,11 +228125,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228215,11 +228137,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 320(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228227,11 +228149,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228239,35 +228161,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 544(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228275,11 +228197,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228287,11 +228209,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228299,11 +228221,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228311,11 +228233,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228323,11 +228245,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 640(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228335,35 +228257,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228371,11 +228293,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 448(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228383,11 +228305,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228395,11 +228317,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228407,11 +228329,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 512(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228419,11 +228341,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228431,35 +228353,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 320(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 352(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228467,11 +228389,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228479,11 +228401,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228491,11 +228413,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228503,11 +228425,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228515,11 +228437,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 704(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228527,35 +228449,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228563,11 +228485,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 320(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228575,11 +228497,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228587,11 +228509,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228599,11 +228521,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 640(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228611,11 +228533,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228623,35 +228545,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 448(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228659,11 +228581,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228671,11 +228593,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228683,11 +228605,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228695,11 +228617,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228707,11 +228629,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 768(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228719,35 +228641,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228755,11 +228677,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 512(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228767,11 +228689,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228779,11 +228701,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228791,11 +228713,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 704(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228803,11 +228725,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228815,35 +228737,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 320(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228851,11 +228773,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -228863,11 +228785,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228875,11 +228797,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -228887,11 +228809,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228899,11 +228821,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 544(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -228911,35 +228833,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228947,11 +228869,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 640(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -228959,11 +228881,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228971,11 +228893,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -228983,11 +228905,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 768(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -228995,11 +228917,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -229007,35 +228929,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 704(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 512(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229043,11 +228965,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229055,11 +228977,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229067,11 +228989,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229079,11 +229001,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229091,11 +229013,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 352(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229103,35 +229025,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 320(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -229139,11 +229061,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 704(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -229151,11 +229073,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -229163,11 +229085,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -229175,11 +229097,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 544(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -229187,11 +229109,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -229199,35 +229121,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 768(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 352(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 640(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229235,11 +229157,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229247,11 +229169,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229259,11 +229181,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229271,11 +229193,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229283,11 +229205,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 448(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229295,35 +229217,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 320(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 736(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -229331,11 +229253,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm5, %ymm3
     vmovdqu 768(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm12, %ymm3
@@ -229343,11 +229265,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 384(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -229355,11 +229277,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm13, %ymm3
     vmovdqu 288(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm0, %ymm3
@@ -229367,11 +229289,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 352(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -229379,11 +229301,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm4, %ymm3
     vmovdqu 608(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm1, %ymm3
@@ -229391,35 +229313,35 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 544(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm8, %ymm3
     vmovdqu 448(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm2, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm2, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm2
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 704(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229427,11 +229349,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm8, %ymm5, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm6, %ymm5, %ymm3
     vmovdqu 672(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm5
     vpxor %ymm5, %ymm2, %ymm3
@@ -229439,11 +229361,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 864(%rsp), %ymm15
     vpaddd %ymm2, %ymm15, %ymm15
     vmovdqu %ymm15, 864(%rsp)
-    vpxor %ymm15, %ymm8, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm6, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm8
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm6
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 416(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229451,11 +229373,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm7, %ymm13, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm11, %ymm13, %ymm3
     vmovdqu 576(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm13
     vpxor %ymm13, %ymm12, %ymm3
@@ -229463,11 +229385,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 896(%rsp), %ymm15
     vpaddd %ymm12, %ymm15, %ymm15
     vmovdqu %ymm15, 896(%rsp)
-    vpxor %ymm15, %ymm7, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm11, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm7
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm11
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 480(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229475,11 +229397,11 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm6, %ymm4, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm10, %ymm4, %ymm3
     vmovdqu 320(%rsp), %ymm15
     vpaddd %ymm15, %ymm3, %ymm4
     vpxor %ymm4, %ymm0, %ymm3
@@ -229487,49 +229409,49 @@ L.nvol_blake3_parents_avx2:
     vmovdqu 800(%rsp), %ymm15
     vpaddd %ymm0, %ymm15, %ymm15
     vmovdqu %ymm15, 800(%rsp)
-    vpxor %ymm15, %ymm6, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm10, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm6
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm10
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 512(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K22(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $20, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $20, %ymm3, %ymm9
     vpsrld $12, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
-    vpaddd %ymm9, %ymm10, %ymm3
+    vpor %ymm3, %ymm9, %ymm7
+    vpaddd %ymm7, %ymm8, %ymm3
     vmovdqu 640(%rsp), %ymm15
-    vpaddd %ymm15, %ymm3, %ymm10
-    vpxor %ymm10, %ymm1, %ymm3
+    vpaddd %ymm15, %ymm3, %ymm8
+    vpxor %ymm8, %ymm1, %ymm3
     vpshufb NVOL_K50(%rip), %ymm3, %ymm1
     vmovdqu 832(%rsp), %ymm15
     vpaddd %ymm1, %ymm15, %ymm15
     vmovdqu %ymm15, 832(%rsp)
-    vpxor %ymm15, %ymm9, %ymm3
-    vpslld $25, %ymm3, %ymm11
+    vpxor %ymm15, %ymm7, %ymm3
+    vpslld $25, %ymm3, %ymm9
     vpsrld $7, %ymm3, %ymm3
-    vpor %ymm3, %ymm11, %ymm9
+    vpor %ymm3, %ymm9, %ymm7
     vpxor 800(%rsp), %ymm5, %ymm15
     vmovdqu %ymm15, (%rsp)
     vpxor 832(%rsp), %ymm13, %ymm15
     vmovdqu %ymm15, 32(%rsp)
     vpxor 864(%rsp), %ymm4, %ymm15
     vmovdqu %ymm15, 64(%rsp)
-    vpxor 896(%rsp), %ymm10, %ymm15
+    vpxor 896(%rsp), %ymm8, %ymm15
     vmovdqu %ymm15, 96(%rsp)
-    vpxor %ymm12, %ymm9, %ymm15
+    vpxor %ymm12, %ymm7, %ymm15
     vmovdqu %ymm15, 128(%rsp)
-    vpxor %ymm0, %ymm8, %ymm15
+    vpxor %ymm0, %ymm6, %ymm15
     vmovdqu %ymm15, 160(%rsp)
-    vpxor %ymm1, %ymm7, %ymm15
+    vpxor %ymm1, %ymm11, %ymm15
     vmovdqu %ymm15, 192(%rsp)
-    vpxor %ymm2, %ymm6, %ymm15
+    vpxor %ymm2, %ymm10, %ymm15
     vmovdqu %ymm15, 224(%rsp)
     add $1, %r10
     cmp $1, %r10d
@@ -229613,7 +229535,7 @@ L.nvol_blake3_parents_avx2:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 0
 .globl nvol_blake3_many
 .type nvol_blake3_many, @function
 nvol_blake3_many:
@@ -256568,22 +256490,14 @@ L.nvol_fft_complex_batch_avx2:
     .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_fft_complex_batch_avx2.L12:
     mov 64(%rsp), %r11
-    mov (%r11,%rsi), %r13d
-    vmovd %r13d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
+    vpbroadcastd (%r11,%rsi), %ymm2
     mov 64(%rsp), %r11
-    mov 4(%r11,%rsi), %r13d
-    vmovd %r13d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd 4(%r11,%rsi), %ymm3
     vpxor %ymm0, %ymm3, %ymm3
     mov 64(%rsp), %r11
-    mov (%r11,%rax), %r13d
-    vmovd %r13d, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd (%r11,%rax), %ymm4
     mov 64(%rsp), %r11
-    mov 4(%r11,%rax), %r13d
-    vmovd %r13d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 4(%r11,%rax), %ymm5
     vpxor %ymm0, %ymm5, %ymm5
     mov 256(%rsp), %r13
     cmp %rbx, %r13
@@ -256749,12 +256663,8 @@ L.nvol_fft_complex_batch_avx2:
     mov 96(%rsp), %r15
     .byte 144
 .Lnvol_fft_complex_batch_avx2.L18:
-    mov (%r14,%rdi), %r8d
-    vmovd %r8d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    mov 4(%r14,%rdi), %r8d
-    vmovd %r8d, %xmm3
-    vpbroadcastd %xmm3, %ymm3
+    vpbroadcastd (%r14,%rdi), %ymm2
+    vpbroadcastd 4(%r14,%rdi), %ymm3
     vpxor %ymm0, %ymm3, %ymm3
     mov %rsi, %r8
     cmp %rbx, %r8
@@ -256798,7 +256708,12 @@ L.nvol_fft_complex_batch_avx2:
 .size nvol_fft_complex_batch_avx2, .-nvol_fft_complex_batch_avx2
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_fft_complex_batch
 .type nvol_fft_complex_batch, @function
 nvol_fft_complex_batch:
@@ -257068,125 +256983,90 @@ L.nvol_conv13_f32_avx2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $72, %rsp
-.cfi_def_cfa_offset 128
-    mov %r8, (%rsp)
     lea 12(%rcx), %rax
     shl $2, %rax
     shl $2, %rcx
     vmovdqa NVOL_K28(%rip), %ymm0
-    xor %r11d, %r11d
-    mov %r11, 32(%rsp)
+    xor %r9d, %r9d
     xor %r10d, %r10d
-    xor %ebx, %ebx
-    cmp (%rsp), %r11
+    xor %r11d, %r11d
+    cmp %r8, %r9
     {disp32} jae .Lnvol_conv13_f32_avx2.L3
-    .byte 15, 31, 0
 .Lnvol_conv13_f32_avx2.L2:
-    xor %ebp, %ebp
-    cmp %rcx, %rbp
+    xor %ebx, %ebx
+    cmp %rcx, %rbx
     {disp32} jae .Lnvol_conv13_f32_avx2.L5
     .byte 15, 31, 68, 0, 0
 .Lnvol_conv13_f32_avx2.L4:
     vmovdqa %ymm0, %ymm1
-    lea (%r10,%rbp), %r12
+    lea (%r10,%rbx), %rbp
+    xor %r12d, %r12d
     xor %r13d, %r13d
-    xor %r14d, %r14d
-    cmp $13, %r14
+    cmp $13, %r13
     {disp32} jae .Lnvol_conv13_f32_avx2.L7
     .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_conv13_f32_avx2.L6:
-    lea (%rsi,%r12), %r15
-    lea (%rdx,%r13), %r8
-    mov (%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps (%r15), %ymm2, %ymm2
+    lea (%rsi,%rbp), %r14
+    lea (%rdx,%r12), %r15
+    vpbroadcastd (%r15), %ymm2
+    vmulps (%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 4(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 4(%r15), %ymm2, %ymm2
+    vpbroadcastd 4(%r15), %ymm2
+    vmulps 4(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 8(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 8(%r15), %ymm2, %ymm2
+    vpbroadcastd 8(%r15), %ymm2
+    vmulps 8(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 12(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 12(%r15), %ymm2, %ymm2
+    vpbroadcastd 12(%r15), %ymm2
+    vmulps 12(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 16(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 16(%r15), %ymm2, %ymm2
+    vpbroadcastd 16(%r15), %ymm2
+    vmulps 16(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 20(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 20(%r15), %ymm2, %ymm2
+    vpbroadcastd 20(%r15), %ymm2
+    vmulps 20(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 24(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 24(%r15), %ymm2, %ymm2
+    vpbroadcastd 24(%r15), %ymm2
+    vmulps 24(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 28(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 28(%r15), %ymm2, %ymm2
+    vpbroadcastd 28(%r15), %ymm2
+    vmulps 28(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 32(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 32(%r15), %ymm2, %ymm2
+    vpbroadcastd 32(%r15), %ymm2
+    vmulps 32(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 36(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 36(%r15), %ymm2, %ymm2
+    vpbroadcastd 36(%r15), %ymm2
+    vmulps 36(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 40(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 40(%r15), %ymm2, %ymm2
+    vpbroadcastd 40(%r15), %ymm2
+    vmulps 40(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 44(%r8), %r9d
-    vmovd %r9d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 44(%r15), %ymm2, %ymm2
+    vpbroadcastd 44(%r15), %ymm2
+    vmulps 44(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    mov 48(%r8), %r8d
-    vmovd %r8d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    vmulps 48(%r15), %ymm2, %ymm2
+    vpbroadcastd 48(%r15), %ymm2
+    vmulps 48(%r14), %ymm2, %ymm2
     vaddps %ymm2, %ymm1, %ymm1
-    add %rax, %r12
-    add $52, %r13
-    add $1, %r14
-    cmp $13, %r14
+    add %rax, %rbp
+    add $52, %r12
+    add $1, %r13
+    cmp $13, %r13
     {disp32} jb .Lnvol_conv13_f32_avx2.L6
 .Lnvol_conv13_f32_avx2.L7:
-    lea (%rbx,%rbp), %r8
-    vmovdqu %ymm1, (%rdi,%r8)
-    add $32, %rbp
-    cmp %rcx, %rbp
+    lea (%r11,%rbx), %rbp
+    vmovdqu %ymm1, (%rdi,%rbp)
+    add $32, %rbx
+    cmp %rcx, %rbx
     {disp32} jb .Lnvol_conv13_f32_avx2.L4
 .Lnvol_conv13_f32_avx2.L5:
     add %rax, %r10
-    add %rcx, %rbx
-    mov 32(%rsp), %r11
-    add $1, %r11
-    mov %r11, 32(%rsp)
-    cmp (%rsp), %r11
+    add %rcx, %r11
+    add $1, %r9
+    cmp %r8, %r9
     {disp32} jb .Lnvol_conv13_f32_avx2.L2
 .Lnvol_conv13_f32_avx2.L3:
     xor %eax, %eax
     vzeroupper
-    add $72, %rsp
-.cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
     pop %r14
@@ -257208,7 +257088,8 @@ L.nvol_conv13_f32_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_conv13_f32
 .type nvol_conv13_f32, @function
 nvol_conv13_f32:
@@ -258891,8 +258772,8 @@ L.nvol_conv13_q15_avx2:
     push %r15
 .cfi_def_cfa_offset 56
 .cfi_offset %r15, -56
-    sub $104, %rsp
-.cfi_def_cfa_offset 160
+    sub $72, %rsp
+.cfi_def_cfa_offset 128
     mov %rcx, (%rsp)
     mov %rcx, %r9
     mov %r8, 32(%rsp)
@@ -258900,13 +258781,13 @@ L.nvol_conv13_q15_avx2:
     shl $1, %rax
     shl $1, %r9
     vmovdqa NVOL_K28(%rip), %ymm0
-    xor %r11d, %r11d
-    mov %r11, 64(%rsp)
+    xor %r10d, %r10d
     xor %ebx, %ebx
     xor %ebp, %ebp
-    cmp 32(%rsp), %r11
+    mov %r8, %r11
+    cmp %r11, %r10
     {disp32} jae .Lnvol_conv13_q15_avx2.L3
-    .byte 15, 31, 68, 0, 0
+    .byte 144
 .Lnvol_conv13_q15_avx2.L2:
     xor %r12d, %r12d
     cmp %r9, %r12
@@ -258926,9 +258807,7 @@ L.nvol_conv13_q15_avx2:
     lea (%rdx,%r14), %r8
     vmovdqu 2(%rcx), %ymm3
     vmovdqu (%rcx), %ymm4
-    mov (%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd (%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -258937,9 +258816,7 @@ L.nvol_conv13_q15_avx2:
     vpaddd %ymm3, %ymm2, %ymm2
     vmovdqu 6(%rcx), %ymm3
     vmovdqu 4(%rcx), %ymm4
-    mov 4(%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 4(%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -258948,9 +258825,7 @@ L.nvol_conv13_q15_avx2:
     vpaddd %ymm3, %ymm2, %ymm2
     vmovdqu 10(%rcx), %ymm3
     vmovdqu 8(%rcx), %ymm4
-    mov 8(%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 8(%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -258959,9 +258834,7 @@ L.nvol_conv13_q15_avx2:
     vpaddd %ymm3, %ymm2, %ymm2
     vmovdqu 14(%rcx), %ymm3
     vmovdqu 12(%rcx), %ymm4
-    mov 12(%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 12(%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -258970,9 +258843,7 @@ L.nvol_conv13_q15_avx2:
     vpaddd %ymm3, %ymm2, %ymm2
     vmovdqu 18(%rcx), %ymm3
     vmovdqu 16(%rcx), %ymm4
-    mov 16(%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 16(%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -258981,9 +258852,7 @@ L.nvol_conv13_q15_avx2:
     vpaddd %ymm3, %ymm2, %ymm2
     vmovdqu 22(%rcx), %ymm3
     vmovdqu 20(%rcx), %ymm4
-    mov 20(%r8), %r10d
-    vmovd %r10d, %xmm5
-    vpbroadcastd %xmm5, %ymm5
+    vpbroadcastd 20(%r8), %ymm5
     vpunpcklwd %ymm3, %ymm4, %ymm6
     vpmaddwd %ymm5, %ymm6, %ymm6
     vpaddd %ymm6, %ymm1, %ymm1
@@ -259019,15 +258888,14 @@ L.nvol_conv13_q15_avx2:
     add %rax, %rbx
     mov (%rsp), %r11
     lea (%rbp,%r11,4), %rbp
-    mov 64(%rsp), %r11
-    add $1, %r11
-    mov %r11, 64(%rsp)
-    cmp 32(%rsp), %r11
+    add $1, %r10
+    mov 32(%rsp), %r11
+    cmp %r11, %r10
     {disp32} jb .Lnvol_conv13_q15_avx2.L2
 .Lnvol_conv13_q15_avx2.L3:
     xor %eax, %eax
     vzeroupper
-    add $104, %rsp
+    add $72, %rsp
 .cfi_def_cfa_offset 56
     pop %r15
 .cfi_def_cfa_offset 48
@@ -259051,7 +258919,7 @@ L.nvol_conv13_q15_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_conv13_q15
 .type nvol_conv13_q15, @function
 nvol_conv13_q15:
@@ -266108,22 +265976,14 @@ L.nvol_rfft_split_batch_avx2:
     {disp32} ja .Lnvol_rfft_split_batch_avx2.L8
     .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_rfft_split_batch_avx2.L7:
-    mov (%r9), %edx
-    vmovd %edx, %xmm1
-    vpbroadcastd %xmm1, %ymm1
-    mov 4(%r9), %edx
-    vmovd %edx, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    mov (%rcx), %edx
-    vmovd %edx, %xmm3
-    vpbroadcastd %xmm3, %ymm3
-    mov 4(%rcx), %edx
-    vmovd %edx, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd (%r9), %ymm1
+    vpbroadcastd 4(%r9), %ymm2
+    vpbroadcastd (%rcx), %ymm3
+    vpbroadcastd 4(%rcx), %ymm4
     xor %edx, %edx
     cmp %r8, %rdx
     {disp32} jae .Lnvol_rfft_split_batch_avx2.L10
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_rfft_split_batch_avx2.L9:
     lea (%rdx,%r8), %rbx
     vmovdqu (%r10,%rdx), %ymm5
@@ -266185,12 +266045,7 @@ L.nvol_rfft_split_batch_avx2:
 .size nvol_rfft_split_batch_avx2, .-nvol_rfft_split_batch_avx2
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_rfft_split_batch
 .type nvol_rfft_split_batch, @function
 nvol_rfft_split_batch:
@@ -266460,12 +266315,8 @@ L.nvol_rfft_merge_batch_avx2:
     mov %rcx, %r9
     imul %rax, %r9
     vmovdqa NVOL_K104(%rip), %ymm0
-    mov (%rdx), %r10d
-    vmovd %r10d, %xmm1
-    vpbroadcastd %xmm1, %ymm1
-    mov 4(%rdx), %r10d
-    vmovd %r10d, %xmm2
-    vpbroadcastd %xmm2, %ymm2
+    vpbroadcastd (%rdx), %ymm1
+    vpbroadcastd 4(%rdx), %ymm2
     xor %r10d, %r10d
     cmp %r8, %r10
     {disp8} jae .Lnvol_rfft_merge_batch_avx2.L6
@@ -266513,22 +266364,14 @@ L.nvol_rfft_merge_batch_avx2:
     {disp32} ja .Lnvol_rfft_merge_batch_avx2.L8
     .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_rfft_merge_batch_avx2.L7:
-    mov (%r9), %edx
-    vmovd %edx, %xmm1
-    vpbroadcastd %xmm1, %ymm1
-    mov 4(%r9), %edx
-    vmovd %edx, %xmm2
-    vpbroadcastd %xmm2, %ymm2
-    mov (%rcx), %edx
-    vmovd %edx, %xmm3
-    vpbroadcastd %xmm3, %ymm3
-    mov 4(%rcx), %edx
-    vmovd %edx, %xmm4
-    vpbroadcastd %xmm4, %ymm4
+    vpbroadcastd (%r9), %ymm1
+    vpbroadcastd 4(%r9), %ymm2
+    vpbroadcastd (%rcx), %ymm3
+    vpbroadcastd 4(%rcx), %ymm4
     xor %edx, %edx
     cmp %r8, %rdx
     {disp32} jae .Lnvol_rfft_merge_batch_avx2.L10
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_rfft_merge_batch_avx2.L9:
     lea (%rdx,%r8), %rbx
     vmovdqu (%r10,%rdx), %ymm5
@@ -266591,10 +266434,7 @@ L.nvol_rfft_merge_batch_avx2:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_rfft_merge_batch
 .type nvol_rfft_merge_batch, @function
 nvol_rfft_merge_batch:

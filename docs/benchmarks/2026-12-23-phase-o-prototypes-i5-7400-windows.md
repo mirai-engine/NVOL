@@ -570,9 +570,71 @@ call of 16 sequences in place, the others as their difference). Path 1 is AVX2, 
 
 - **NVOL's assembly is behind here:** LLVM takes 0-3 % fewer cycles, GCC 3-10 %. Part of it is the four factors that a pair of
   rows spreads over the lanes: a load, a `vmovd` and a `vpbroadcastd` each, where the compilers use one `vpbroadcastd` from
-  memory. With that lowering, tried on a copy of the assembler, the AVX2 kernels take 0-6 % fewer cycles
-  ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02), O6). Another order of the operations of a pair
+  memory. With that lowering, written later the same day, the AVX2 kernels take 1-3 % fewer cycles
+  ("The splat of a loaded word", below). Another order of the operations of a pair
   moved nothing past 4 % in any of the three, and helped none of them everywhere.
+
+## The splat of a loaded word
+
+Measured on 2026-12-24 on an idle machine. `vsplat32` of `load32u` on AVX2 is now one instruction in NVOL's assembly (NASM, MASM and GNU as). GCC and
+LLVM already wrote it:
+
+```
+before   mov          eax, [rdx + 4]    8b 42 04            now   vpbroadcastd ymm0, [rdx + 4]    c4 e2 7d 58 42 04
+         vmovd        xmm0, eax         c5 f9 6e c0
+         vpbroadcastd ymm0, xmm0        c4 e2 7d 58 c0
+```
+
+Eleven functions change, all AVX2, the same in the two ABIs: the batched FFT (6 splats), the f32 and Q15 correlations (13 and 6), the split and
+the merge of the real FFT (4 and 6), BLAKE3's `many` and `parents` (8 each), and the ChaCha20-Poly1305 of IETF and XChaCha20-Poly1305, both ways (11
+and 2). User-mode instructions / cycles a call in WSL Arch, `harness/parity/count.c` over `harness/asm/bench.c` and, for the cryptography, a program
+like it that was not kept (BLAKE3 from init to finalize; the AEADs with 13 bytes of associated data or none): the median of five rounds, the builds
+of before and of after in turn, and their range; the change in this run and in a second one:
+
+| kernel | size | before | after | | second run |
+|---|---|---|---|---|---|
+| `fft` (O2) | 16 | 1957 / 621.0 (617.9-639.2) | 1877 / 608.8 (602.7-722.0) | -2.0 % | -4.9 % |
+| `fft` (O2) | 64 | 9517 / 3387.7 (3381.6-3488.7) | 9181 / 3244.4 (3217.0-3259.2) | -4.2 % | -4.6 % |
+| `fft` (O2) | 256 | 45993 / 18016.4 (17931.1-18221.1) | 44633 / 17329.6 (17245.2-17446.4) | -3.8 % | -4.1 % |
+| `fft` (O2) | 1024 | 217005 / 129213.6 (126859.3-132058.1) | 211549 / 120983.2 (120371.3-130611.1) | -6.4 % | -2.4 % |
+| `conv13` (O3) | 16 | 30552 / 18364.5 (18356.9-18380.0) | 19699 / 18171.9 (18170.7-18186.5) | -1.0 % | -1.0 % |
+| `conv13` (O3) | 64 | 486120 / 292852.6 (292688.4-293188.6) | 312931 / 290125.0 (290035.5-290754.1) | -0.9 % | -0.9 % |
+| `conv13` (O3) | 256 | 7768878 / 4689025.9 (4686357.3-4704364.8) | 4999465 / 4648557.8 (4645541.3-4649781.6) | -0.9 % | -0.9 % |
+| `conv13_q15` (O4) | 16 | 17770 / 5953.9 (5948.2-5954.2) | 15258 / 4721.5 (4711.0-4738.6) | -20.7 % | -21.1 % |
+| `conv13_q15` (O4) | 64 | 281386 / 94051.7 (93971.7-94106.7) | 241386 / 73058.6 (72948.0-73175.8) | -22.3 % | -22.3 % |
+| `conv13_q15` (O4) | 256 | 4492334 / 1509991.2 (1508721.4-1514670.1) | 3853102 / 1175795.7 (1172803.4-1180818.6) | -22.1 % | -22.1 % |
+| `rfft_split` (O6) | 64 | 3402 / 1039.3 (1038.7-1039.9) | 3146 / 1028.2 (1027.1-1032.6) | -1.1 % | -1.1 % |
+| `rfft_split` (O6) | 256 | 13386 / 4290.9 (4282.4-4306.0) | 12362 / 4211.3 (4188.9-4218.6) | -1.9 % | -2.7 % |
+| `rfft_split` (O6) | 512 | 26698 / 9026.5 (9021.2-9041.5) | 24650 / 8752.1 (8746.9-8757.7) | -3.0 % | -2.9 % |
+| `rfft_merge` (O6) | 64 | 3433 / 1042.0 (1040.5-1046.8) | 3173 / 1019.6 (1017.6-1023.6) | -2.1 % | -2.2 % |
+| `rfft_merge` (O6) | 256 | 13417 / 4300.3 (4283.5-4357.9) | 12389 / 4187.0 (4171.4-4234.6) | -2.6 % | -2.7 % |
+| `rfft_merge` (O6) | 512 | 26729 / 9041.7 (9021.3-9051.7) | 24677 / 8828.7 (8823.9-8853.8) | -2.4 % | -2.4 % |
+| BLAKE3 | 64 | 2078 / 606.0 (605.9-606.8) | 2078 / 607.5 (605.8-607.8) | +0.2 % | -0.3 % |
+| BLAKE3 | 1024 | 27992 / 7962.2 (7960.9-7989.3) | 27992 / 7969.5 (7959.6-7983.3) | +0.1 % | -0.0 % |
+| BLAKE3 | 8192 | 146435 / 44463.3 (44426.6-44651.2) | 146435 / 44516.2 (44449.8-45238.9) | +0.1 % | -0.0 % |
+| BLAKE3 | 65536 | 230144 / 86324.5 (84498.4-87392.5) | 229952 / 85688.3 (84294.4-86241.6) | -0.7 % | +0.3 % |
+| ChaCha20-Poly1305, encrypt | 64 | 2318 / 836.5 (835.1-848.5) | 2295 / 806.3 (801.0-810.6) | -3.6 % | -4.2 % |
+| ChaCha20-Poly1305, encrypt | 1024 | 7381 / 2797.2 (2790.2-2852.8) | 7360 / 2783.0 (2773.9-3442.0) | -0.5 % | -0.8 % |
+| ChaCha20-Poly1305, encrypt | 8192 | 42143 / 15952.0 (15931.1-17243.4) | 42122 / 16021.3 (15921.2-16127.3) | +0.4 % | +0.7 % |
+| ChaCha20-Poly1305, encrypt | 65536 | 320239 / 121547.4 (120589.9-122049.4) | 320218 / 121947.2 (121352.0-122823.1) | +0.3 % | +0.7 % |
+| the same, decrypt | 64 | 2058 / 756.6 (755.6-759.1) | 2037 / 738.8 (737.4-742.6) | -2.4 % | -2.5 % |
+| the same, decrypt | 1024 | 7958 / 2935.2 (2930.1-3098.0) | 7938 / 2931.6 (2910.6-2939.1) | -0.1 % | -0.3 % |
+| the same, decrypt | 8192 | 48992 / 17427.1 (17390.7-17466.7) | 48972 / 17396.9 (17364.2-17646.3) | -0.2 % | +0.0 % |
+| the same, decrypt | 65536 | 377264 / 135682.0 (134569.9-138703.4) | 377244 / 136128.4 (134676.1-140910.0) | +0.3 % | +0.0 % |
+| XChaCha20-Poly1305, encrypt | 64 | 5223 / 1900.7 (1899.0-1905.3) | 5219 / 1899.2 (1898.3-1903.6) | -0.1 % | -0.1 % |
+| XChaCha20-Poly1305, encrypt | 1024 | 10284 / 3872.2 (3860.6-3888.1) | 10280 / 3849.5 (3845.9-3857.2) | -0.6 % | -0.3 % |
+| XChaCha20-Poly1305, encrypt | 8192 | 45046 / 17090.2 (16948.9-18720.8) | 45042 / 17023.5 (16919.2-17208.4) | -0.4 % | -0.2 % |
+| XChaCha20-Poly1305, encrypt | 65536 | 323142 / 122693.9 (122517.9-137373.4) | 323138 / 122901.5 (121964.4-123454.6) | +0.2 % | -0.1 % |
+
+- **The Q15 correlation takes 21-22 % fewer cycles.** Six of its seven taps are pairs of values loaded as a word, and each spent two operations of the
+  shuffle port that its `vpunpcklwd` and `vpunpckhwd` need. PENDING 55 (g2) had it 40 % over the compiled languages; it is now 10 % over (72996 cycles
+  against GCC's 66498 and Clang's 66269 at 64).
+- **The FFT takes 2-6 % fewer,** the split and the merge 1-3 %.
+- **The f32 correlation takes 1 % fewer** with 36 % fewer instructions: its time is the chain of its 169 sums. It is now level with GCC and Clang (0.1 %).
+- **ChaCha20-Poly1305 takes 2-4 % fewer at 64 bytes,** in its setup, and nothing from 1 KiB on. XChaCha20-Poly1305 and BLAKE3 stay within 1 %: the splats are
+  a few of thousands of instructions a call.
+- **None is slower** by more than its rounds spread: the most is +0.7 %, in ChaCha20-Poly1305 at 8 and 64 KiB, whose ranges overlap.
+- The assembly's FFT still takes 7-12 % more cycles than GCC's and Clang's, and the split and the merge 5-10 % more than GCC's.
 
 ## O7: sines and cosines of the spectrum
 

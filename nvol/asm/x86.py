@@ -1158,6 +1158,26 @@ def _at(m: Mem, w: int) -> Mem:
     return Mem(m.base, m.index, m.scale, m.disp, m.sym, w)
 
 
+def _fold_splats(code: list, count: dict) -> set:
+    """vsplat32 of a load32u: `mov r, [m]; vmovd x, r; vpbroadcastd x, x` becomes `vpbroadcastd x, [m]`, one
+    operation of the load ports, with no trip through a general register nor through the shuffle port. The indices of the
+    instructions that go."""
+    drop = set()
+    for i, ld in enumerate(code):
+        if not _loads(ld, "mov") or ld.args[0].w != 32:
+            continue
+        j = _reader(code, i, count)
+        if j is None or code[j].op != "vmovd" or j + 1 == len(code):
+            continue
+        x, use = code[j].args[0].r, code[j + 1]
+        if use.op != "vpbroadcastd" or use.args[1].r is not x or use.defs != [x]:
+            continue                                # x written again: nothing else reads the vmovd's
+        use.args[1] = _at(ld.args[1], 32)
+        use.uses = regs_in(ld.args[1])
+        drop |= {i, j}
+    return drop
+
+
 def _fold_halves(code: list, count: dict) -> set:
     """vperm128_20 of two load_half_bcast: `vbroadcasti128 a, [m]; vbroadcasti128 b, [n]; vperm2i128 d, a, b, 0x20`
     becomes `vmovdqu a.xmm, [m]; vinserti128 d, a, [n], 1`, as LLVM writes it: from memory a vinserti128 does not use
@@ -1192,7 +1212,7 @@ def _fold_loads(code: list, vex: bool) -> list:
         for r in ins.uses:
             if isinstance(r, VReg):
                 count[r] = count.get(r, 0) + 1
-    drop = _fold_halves(code, count) if vex else set()
+    drop = (_fold_splats(code, count) | _fold_halves(code, count)) if vex else set()
     for i, ld in enumerate(code):
         if i in drop or not any(_loads(ld, op) for op in _LOADS):
             continue

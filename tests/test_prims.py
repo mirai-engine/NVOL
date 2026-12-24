@@ -355,7 +355,8 @@ def _fn_half(name):
     return b.build()
 
 
-# A load folded into the operation that reads it (nvol/asm/x86.py _fold_halves and _fold_loads; the C's join): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
+# The two folds of a load into the operation that reads it (nvol/asm/x86.py _fold_splats and _fold_halves; the C's
+# join): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
 # which is which, by the instructions
 def _halves(b, src, out):
     """The two loads are operands of the join."""
@@ -403,15 +404,56 @@ def _halves_store_first(b, src, out):
     return ir.prim("vperm128_20", x, y)
 
 
+def _splat(b, src, out):
+    return ir.prim("vsplat32", ir.prim("load32u", src + 5))
+
+
+def _splat_twice(b, src, out):
+    """The word is read again as a number."""
+    x = b.let("x", ir.prim("load32u", src + 5))
+    return ir.prim("vxor", ir.prim("vsplat32", x), ir.prim("vsplat32", x.wmul(3)))
+
+
+def _splat_store(b, src, out):
+    """The word is overwritten between its load and the splat."""
+    b.store32(out, ir.prim("load32u", src))
+    x = b.let("x", ir.prim("load32u", out))
+    b.store32(out, 0x89ABCDEF)
+    return ir.prim("vsplat32", x)
+
+
+def _splat_moved(b, src, out):
+    """The address goes on between the load and the splat."""
+    p = b.var("p", src)
+    x = b.let("x", ir.prim("load32u", p))
+    b.set(p, p + 4)
+    return ir.prim("vaddf32", ir.prim("vand", ir.prim("vsplat32", x), ir.prim("vsplat32", 0x3FFFFFFF)),
+                   ir.prim("vand", ir.prim("load_u", p), ir.prim("vsplat32", 0x3FFFFFFF)))
+
+
+def _splat_replaced(b, src, out):
+    """The variable is loaded again before the splat reads it."""
+    x = b.var("x", ir.prim("load32u", src))
+    b.set(x, ir.prim("load32u", src + 8))
+    return ir.prim("vsplat32", x)
+
+
+def _splat_16(b, src, out):
+    """A word of 16 bits: as one of 32, it would bring the next with it."""
+    return ir.prim("vsplat32", ir.prim("load16u", src + 1))
+
+
 def _vector_replaced(b, src, out):
-    """The variable is loaded again before the vpxor that could take the load as an operand."""
+    """The same of a vector, which the older fold (_fold_loads) puts in the vpxor."""
     x = b.var("x", ir.prim("load_u", src))
     b.set(x, ir.prim("load_u", src + 32))
     return ir.prim("vxor", ir.prim("vsplat32", 0x01020304), x)
 
 
 FOLDS = {f.__name__[1:]: f for f in (_halves, _halves_let, _halves_first_twice, _halves_second_twice, _halves_same,
-                                     _halves_crossed, _halves_store, _halves_store_first, _vector_replaced)}
+                                     _halves_crossed, _halves_store, _halves_store_first, _splat, _splat_twice,
+                                     _splat_store, _splat_moved, _splat_replaced, _splat_16,
+                                     _vector_replaced)}
 
 
 def _fn_fold(name):

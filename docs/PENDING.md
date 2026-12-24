@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. Two proposals about
-   O6 wait, and one about the arrays of the benchmarks (O10).
+6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. One proposal about
+   O6 waits, and one about the arrays of the benchmarks (O10).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1190,7 +1190,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
 | O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back; `nvol_transpose_strided_f32`, the same for rows a stride apart | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design and what it changed below |
-| O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
+| O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and a proposal below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1310,10 +1310,15 @@ nvol_rfft_batch(spectra, signals, m, count, reverse, twiddle, post, work)       
   gains nothing but the convenience.
 - Recommendation: not before mirai batches its voices, since at one voice a call no form of it gains.
 
-**O6, open: the splat of a loaded word in NVOL's assembly (a proposal, waits for the maintainer's approval).** `vsplat32` of
-`load32u` is a `mov`, a `vmovd` and a `vpbroadcastd` on AVX2. One `vpbroadcastd` from memory does it. Tried on a copy of `nvol/asm/x86.py`
-(six lines), O6 takes 0-6 % fewer cycles. O2 and O3 have the same pattern in their loops and were not measured. The code is
-shared, so it asks for the whole verify.
+**O6, the splat of a loaded word in NVOL's assembly (proposed with O6, approved and done on 2026-12-24).** `vsplat32` of `load32u`
+was a `mov`, a `vmovd` and a `vpbroadcastd` on AVX2, and is one `vpbroadcastd` from memory (`_fold_splats` in `nvol/asm/x86.py`).
+
+- What it gave, in cycles ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#the-splat-of-a-loaded-word)): O4's correlation 21-22 % fewer, O2 2-6 %,
+  O6 1-3 % (the trial had given 0-6 %), O3 1 %, ChaCha20-Poly1305 2-4 % at 64 bytes. BLAKE3 and XChaCha20-Poly1305 also change, and stay within 1 %. None
+  is slower past the noise.
+- It asks what the fold of O5 asks: the word read once, by the splat, in the same block, with no store, call or write of its address in between. So a
+  word that is also read as a number keeps its register, and one of 16 bits is not taken for one of 32.
+- On SSE2 the same splat is a `mov`, a `movd` and a `pshufd`, and `movd` can load too. Nobody asked for it, and it was not tried.
 
 **O7.** `nvol_cossin_turns(out, t, n)`: the cosine and the sine of 2 pi t, t in [0, 1) f64, each rounded to
 f32, interleaved.
@@ -1807,8 +1812,9 @@ same with and without it.
     (f) BLAKE3's AVX2 `hash_many` with fewer stack references (-11 to -23 %);
     (g) AES-128-GCM's stitched step (-8 to -12 %);
     (g2) not cryptography, found by `bench-family.sh` on 2026-12-23: NVOL's own assembly of
-    `conv13_q15` takes 40 % more cycles than every compiled language (AVX2, at every size; 27 %
-    on SSE2), with 18 % more instructions; and Rust's and Odin's f32 FFT of 1024 points takes
+    `conv13_q15` took 40 % more cycles than every compiled language (AVX2, at every size; 27 %
+    on SSE2), with 18 % more instructions; since 2026-12-24, with the splat of a loaded word (O6 above),
+    10 % more on AVX2 with 0-5 % more instructions, and SSE2 as it was; and Rust's and Odin's f32 FFT of 1024 points takes
     24 % more cycles than the asm with 5 % fewer instructions (not at 256 or less: the data's
     placement is the first suspect);
     (g3) not cryptography: the asm of simdjson's stage 1 on citm_catalog.json, +4.7 % on SSE4.2 (three
