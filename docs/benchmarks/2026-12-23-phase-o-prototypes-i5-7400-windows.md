@@ -352,8 +352,9 @@ of `size` values, `transpose_back` `size` rows of 8, `transpose_square` `size` x
 
 - **At 8 rows it gains 28-29 % at 256 values and 19-25 % at 64** in both, 3-7 % at 16. At 256 the assembly is within 3 % of Clang's cycles, GCC's C
   within 6 %.
-- **At `size` rows of 8 it gains less,** up to 6 %, and the assembly stays 23 % behind Clang at 256: a row of blocks is one block, and the work around it, with
-  registers kept on the stack, is most of what is left.
+- **At `size` rows of 8 it gains less,** up to 6 %, and the assembly stays 23 % behind Clang at 256: it has 13 % more
+  instructions. A row of blocks is there a single block, and the assembly reads or writes the stack 14 times around it; how much of the
+  gap that is was not measured.
 - **Past the L1 it gives nothing:** 256 x 256 within 1 %. No size loses past the noise.
 - Clang's C, whose source changes too, keeps its instructions, and its cycles within 2 % but for `transpose_back` at 64 (+6.8 % in one run, whose
   rounds span 9 %).

@@ -1237,8 +1237,9 @@ same intrinsics in the C and C++ (`nvol/backends/c.py`, `e`).
 - What it gave on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-halves-of-a-block-joined-from-memory)): 28-29 % fewer cycles at 8
   rows of 256 values and 19-25 % at 64, in the assembly and in GCC's C; up to 6 % at rows of 8; nothing past the L1. At 8 rows of 256 the
   assembly takes 3 % more cycles than Clang's code, and took 45 %.
-- What it left: at `size` rows of 8 the assembly still takes 23 % more than Clang, which keeps fewer registers on the stack
-  around each block.
+- What it left: at `size` rows of 8 the assembly still takes 23 % more cycles than Clang's code and 13 % more
+  instructions. A row of blocks is there a single block, and the assembly reads or writes the stack 14 times around it. How much
+  of the gap that is was not measured.
 - It applies where each load is read once, by the join, in the same block, with no store, call or write of its address in between
   (`_reader`). In C the two loads are operands of the join itself. `tests/test_asm_select.py` and the `fold_*` functions of `tests/test_prims.py`
   hold the cases where it must not.
