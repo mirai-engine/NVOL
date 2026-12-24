@@ -7,6 +7,7 @@ from nvol.asm import compile_function, x86
 from nvol.asm.mir import PHYS, RSP, Imm, Ins, Lab, Mem, Reg
 from nvol.ir import Builder
 from nvol.kernels import build_modules
+from test_prims import _fn_fold
 
 RAX, RCX, RDX = PHYS["rax"], PHYS["rcx"], PHYS["rdx"]
 
@@ -115,3 +116,13 @@ def test_a_permute_is_not_shared_past_a_write():
         return _count(compile_function(b.build(), "sysv"), "vperm2i128")
     assert build(False) == 1
     assert build(True) == 2
+
+
+# ---- a load folded into the operation that reads it (x86._fold_loads). That the results are right is tests/test_asm.py's
+# and test_prims.py's, which run every case of FOLDS
+
+@pytest.mark.parametrize("abi", ["sysv", "win64"])
+def test_a_variable_loaded_twice_folds_its_second_load(abi):
+    c = compile_function(_fn_fold("vector_replaced"), abi)
+    folded = [i for i in c if i.op == "vpxor"]
+    assert len(folded) == 1 and folded[0].args[2].disp == 32

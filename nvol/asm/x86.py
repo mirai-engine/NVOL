@@ -1129,6 +1129,31 @@ class X86Lower(Lower):
             self.emit("psubb", [Reg(dst, w), Reg(t, w)], defs=[dst], uses=[dst, t])
 
 
+def _reader(code: list, i: int, count: dict):
+    """The index of the instruction that the load code[i] may move down to: the only one in the function that reads
+    the loaded register, later in the same block, with nothing in between that writes memory, calls, writes that
+    register or writes a register of the address. Else None."""
+    lv = code[i].args[0].r
+    if not isinstance(lv, VReg) or count.get(lv) != 1:
+        return None
+    addr = set(regs_in(code[i].args[1]))
+    for j in range(i + 1, len(code)):
+        ins = code[j]
+        if lv in ins.uses:
+            return j
+        if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
+                or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
+                or lv in ins.defs or addr & set(ins.defs):
+            return None
+    return None
+
+
+def _loads(ins: Ins, op: str) -> bool:
+    """`op register, [memory]`, the memory being the program's own (not a stack argument or a spill slot)."""
+    return ins.op == op and not ins.hint and len(ins.args) == 2 and isinstance(ins.args[0], Reg) \
+        and isinstance(ins.args[1], Mem) and ins.args[1].spill is None and ins.args[1].arg is None
+
+
 def _fold_loads(code: list, vex: bool) -> list:
     """A vector load used once, by the next operation that can take it as a memory operand in
     the same block, becomes that operand (`vpcmpeqb ymm1, ymm0, [rdx]`, as GCC and Clang emit):
@@ -1142,25 +1167,10 @@ def _fold_loads(code: list, vex: bool) -> list:
                 count[r] = count.get(r, 0) + 1
     drop = set()
     for i, ld in enumerate(code):
-        if ld.op not in _LOADS or ld.hint or len(ld.args) != 2 or not isinstance(ld.args[0], Reg) \
-                or not isinstance(ld.args[1], Mem) or ld.args[1].spill is not None \
-                or ld.args[1].arg is not None:
+        if not any(_loads(ld, op) for op in _LOADS):
             continue
         lv, mem = ld.args[0].r, ld.args[1]
-        if not isinstance(lv, VReg) or count.get(lv) != 1:
-            continue
-        addr = set(regs_in(mem))
-        for j in range(i + 1, len(code)):
-            ins = code[j]
-            if lv in ins.uses:
-                break
-            if ins.op == "label" or ins.op in ("call", "callind", "ret", "tailjmp", "jmp", "tailcall") \
-                    or ins.op.startswith("j") or (ins.args and isinstance(ins.args[0], Mem)) \
-                    or addr & set(ins.defs):
-                j = None
-                break
-        else:
-            j = None
+        j = _reader(code, i, count)
         if j is None:
             continue
         use = code[j]

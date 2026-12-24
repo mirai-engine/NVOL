@@ -355,6 +355,25 @@ def _fn_half(name):
     return b.build()
 
 
+# A load folded into the operation that reads it (nvol/asm/x86.py _fold_loads): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
+# which is which, by the instructions
+def _vector_replaced(b, src, out):
+    """The variable is loaded again before the vpxor that could take the load as an operand."""
+    x = b.var("x", ir.prim("load_u", src))
+    b.set(x, ir.prim("load_u", src + 32))
+    return ir.prim("vxor", ir.prim("vsplat32", 0x01020304), x)
+
+
+FOLDS = {f.__name__[1:]: f for f in (_vector_replaced,)}
+
+
+def _fn_fold(name):
+    b = ir.Builder(f"t_avx2_fold_{name}", ir.VOID, isa="avx2", public=True)
+    src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
+    b.store_vec(out, b.let("r", FOLDS[name](b, src, out)))
+    return b.build()
+
+
 def _module():
     mod = ir.Module("prims")
     for isa, names in VEC_TO_VEC.items():
@@ -383,6 +402,7 @@ def _module():
         mod.functions += [_fn_vec(isa, n) for n in FLOAT_PRIMS]
         mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
+    mod.functions += [_fn_fold(name) for name in FOLDS]
     return mod
 
 
@@ -583,7 +603,7 @@ def test_lowerings_match_reference(built, isa):
                                           "store32", "prefix_xor"] + NEON_U32
     else:
         names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)
-                 for n in d.get(isa, [])] + (["load_half_bcast"] if isa == "avx2" else [])
+                 for n in d.get(isa, [])] + (["load_half_bcast"] + [f"fold_{n}" for n in FOLDS] if isa == "avx2" else [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)
