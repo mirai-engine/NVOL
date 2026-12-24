@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel", "O11, the kernel", "O13, the kernels" and "O8, the kernels" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel", "O11, the kernel", "O13, the kernels", "O8, the kernels" and "O9, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -699,6 +699,86 @@ same butterflies written out gain almost all of it, and lanes add little on top.
 straight code as it is, with no kernel. There it takes a call from 57.6 to 14.1 ns
 (`benchmark_candidates_alone`).
 
+## O9, the kernel
+
+Measured on 2026-12-24 on an idle machine. `nvol_fwht16_f32` (`nvol/kernels/fwht16.py`) against the two versions of mirai's
+`hadamard` (`audio/reverb_network.odin`), copied: the loop it had when O9 was proposed, and the straight code it has now.
+
+```sh
+odin run harness/odin/fwhtbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+ns a transform: the median of five rounds with the forms interleaved, and their range; the time of a round is the best of 5
+laps of about 2 ms. The gains are over the old loop, the median of those of each round. Every form gives its bits. In a second
+run every median was within 1.5 % of these. mirai's versions are inlined into the loop that uses them, as in mirai. LLVM
+leaves the 64 sums and differences of the straight code scalar.
+
+One transform a call, in place, each on the result of the last:
+
+| one transform | mirai's old loop | mirai's straight code | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|---|
+| ns | 39.83 (39.83-42.59) | 8.42 (8.42-8.42), 4.73× | 10.78 (10.78-10.78), 3.70× | 10.08 (10.08-10.08), 3.95× |
+
+mirai's loop over the samples of a chunk, copied but for the rings, which start at 0: it gathers the 16 lines, takes two
+outputs, transforms, and writes the 16 values on. ns a sample; "no transform" is the loop without it:
+
+| the network | mirai's old loop | mirai's straight code | the kernel, AVX2 | the kernel, SSE2 | no transform |
+|---|---|---|---|---|---|
+| a sample | 85.27 (85.13-85.38) | 56.61 (56.61-56.64), 1.51× | 54.43 (54.42-54.44), 1.57× | 51.09 (51.09-51.10), 1.67× | 42.95 (42.91-44.68) |
+
+n vectors in one call, from one array to another:
+
+| n | mirai's old loop | mirai's straight code | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|---|
+| 1 | 52.70 (51.63-53.20) | 13.32 (13.32-13.32), 3.96× | 4.87 (4.87-4.87), 10.82× | 6.30 (6.30-6.30), 8.36× |
+| 2 | 51.42 (50.98-52.13) | 12.10 (12.10-12.11), 4.25× | 3.42 (3.42-3.42), 15.03× | 5.16 (5.16-5.16), 9.97× |
+| 4 | 50.81 (50.79-54.06) | 11.39 (11.38-11.39), 4.46× | 2.89 (2.88-2.89), 17.66× | 4.54 (4.54-4.54), 11.19× |
+| 16 | 50.51 (50.50-50.52) | 10.90 (10.90-10.90), 4.63× | 2.48 (2.48-2.49), 20.36× | 4.21 (4.21-4.21), 11.99× |
+| 64 | 50.44 (50.44-52.25) | 10.80 (10.80-10.80), 4.67× | 2.38 (2.37-2.38), 21.22× | 4.13 (4.13-4.13), 12.21× |
+| 1024 | 50.50 (50.43-50.51) | 10.78 (10.78-10.78), 4.68× | 2.45 (2.45-2.45), 20.58× | 4.17 (4.17-4.17), 12.12× |
+
+- **Alone it loses to the code mirai has:** 0.78× on AVX2 and 0.84× on SSE2. The call, the constants and the trip through memory
+  cost more than the lanes save.
+- **In a copy of the network's loop it ties or gains a little:** 1.04× the sample on AVX2 and 1.11× on SSE2, 2 and 6 ns of 57. There the 16 values
+  come from memory and go back to it anyway. mirai keeps its code: the transform is a small part of the reverb, and nothing was
+  measured inside it.
+- **With one vector the SSE2 code is faster than the AVX2,** by 6 %: the third stage crosses the halves of the register, 3 cycles
+  where a shuffle inside them takes 1. With several, independent, AVX2 takes 1.3-1.7 times less.
+- **Rows of vectors are where it gains:** 4.4× the straight code from 16 vectors on, on AVX2, and 2.6× on SSE2. Nobody has them today.
+
+**The forms.** User-mode cycles a transform, NVOL's assembly (`archive/fwht16_forms.py`). "Chained" is the first table's:
+
+| cycles a transform | chained | n = 1 | n = 2 | n = 4 | n = 16 | n = 128 |
+|---|---|---|---|---|---|---|
+| sse2_kernel | 37.08 | 26.19 | 19.44 | 16.33 | 14.89 | 14.19 |
+| sse2_two | 36.69 | 27.00 | 19.78 | 17.89 | 16.30 | 15.57 |
+| sse2_single | 37.05 | 26.19 | 19.12 | 17.20 | 15.98 | 15.71 |
+| sse2_shuffles | 40.61 | 28.94 | 24.03 | 20.86 | 18.68 | 17.92 |
+| avx2_kernel | 38.08 | 18.44 | 15.97 | 10.88 | 10.35 | 10.17 |
+| avx2_two | 38.11 | 18.44 | 15.53 | 12.33 | 11.58 | 11.51 |
+| avx2_single | 38.14 | 17.56 | 15.91 | 12.70 | 12.54 | 12.69 |
+| avx2_shuffles | 43.19 | 21.38 | 18.34 | 14.61 | 13.57 | 13.83 |
+| avx2_joined | 41.41 | 18.25 | 16.88 | 10.77 | 9.88 | 9.78 |
+
+- `single` does one transform after another. Its operations wait in the CPU's queue for a chain of about 30 cycles, and fill it: 12.7
+  cycles on AVX2 where eight vectors a step, a stage of all before the next, take 10.2. `two` takes four vectors a step. (The reason is by
+  arithmetic: 29 operations a transform, and 97 places in the scheduler. No counter was read for it.)
+- `shuffles` is the prototype's: two shuffles a stage, where the kernel turns the vector once. It takes 10-36 % more.
+- `joined` gathers the halves for the stages of 4 and 8 with `vperm2i128`. It takes 1-5 % less from 4 vectors on and 9 % more chained,
+  the client's case.
+
+**The languages.** Instructions and cycles a call, user mode, against NVOL's assembly (`harness/bench-family.sh fwht16`), for SIZE vectors a
+call. Path 1 is AVX2, 0 SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| fwht16 | 16 | 1 | 458 / 142.6 | +3% / +4% | -0% / -4% | +3% / +4% | -1% / -4% | +0% / -4% | -0% / -5% |
+| fwht16 | 16 | 0 | 828 / 231.3 | +1% / +3% | +7% / +2% | — | — | — | +7% / +0% |
+| fwht16 | 64 | 1 | 1766 / 539.2 | +1% / -0% | -0% / -2% | +1% / +0% | -0% / -1% | +0% / -1% | -0% / -2% |
+| fwht16 | 64 | 0 | 3252 / 909.9 | +0% / +0% | +8% / +3% | — | — | — | +8% / +3% |
+| fwht16 | 256 | 1 | 6998 / 2123.5 | +0% / -1% | -0% / -2% | +0% / -0% | -0% / -0% | +0% / -1% | -0% / -1% |
+| fwht16 | 256 | 0 | 12948 / 3580.2 | +0% / +0% | +8% / +6% | — | — | — | +8% / +3% |
+
 ## O10: 16 cascades of three biquads
 
 | form | ns a cascade | gain |
@@ -1147,4 +1227,5 @@ SSE2:
 ## What this says about the order
 
 By what each would save where it runs: O12, O11 and O10; then O5, with O6 behind it (O6 needs O5), and
-O7; O13 after them. O9 is mirai's to fix in its own loop. O8 has no client.
+O7; O13 after them. O9 was mirai's to fix in its own loop, which it did. O8 has no client. Both were written all the same, for NVOL keeps
+every algorithm.

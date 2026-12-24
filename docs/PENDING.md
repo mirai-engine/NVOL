@@ -79,7 +79,7 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O9 (Walsh-Hadamard of 16). Two proposals about O5 wait, two about O6,
+6. **Phase O's kernels are written.** O8 and O9 have no client. Two proposals about O5 wait, two about O6,
    one about the arrays of the benchmarks (O10), and one about O13.
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
@@ -1193,7 +1193,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | `nvol_f32_to_q15`, `nvol_q15_to_f32`, `nvol_i32_to_f32` and `nvol_max_abs_f32`, the first two and the last also in batches with a scale a column (`kernels/convert.py`): what goes before and after the integer FFT and correlation (O4), mirai's loops bit for bit. The conversions between f32 and i32, the pack, the widening load and the greatest of two are primitives (`nvol/ints32.py`) | done, without a client: mirai no longer uses Q15. On AVX2 over mirai's loops, a batch of 128 transforms of 128: 13.8× to Q15, 9.7× back, 27× the greatest magnitudes, and the whole Q15 transform 6.5×; under 4 values they lose ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o8-the-kernels)); design and what it settled below |
-| O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O9 | `nvol_fwht16_f32`: the fast Walsh-Hadamard transform of 16 values, the room reverb's feedback, for n vectors in a row (`kernels/fwht16.py`), mirai's `hadamard` bit for bit | done, without a client: mirai wrote its loop out in straight code, and alone the kernel loses to it (0.78× on AVX2, 0.84× on SSE2); in a copy of the network's loop 1.04× and 1.11× a sample; 4.4× from 16 vectors a call on ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o9-the-kernel)); design and what it settled below |
 | O10 | `nvol_biquad8_f32`: a bank of eight cascades of biquads, one filter a lane (the reverb's 16 lines, the formants, the bands), mirai's `eq_stages` bit for bit (`kernels/biquad8.py`) | done: over 256 frames, `nvol_transpose_f32` there and back included, 6.45×, 13.65× and 11.78× mirai's loop at 3, 4 and 5 stages on AVX2; it loses in short chunks whose lines lie 256 apart ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o10-the-kernel)); design and what it changed below |
 | O11 | `nvol_mollify27_row_f32`: a row of the 3 x 3 x 3 [1 2 1]/4 mollifier between walls, the smoothed fraction behind the VOF's surface tension (`kernels/mollify27.py`), mirai's `vof_mollify` bit for bit | done: 26× mirai's loop at 24 cells across and 29× at 32, 24× and 27× when the caller copies its field first ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o11-the-kernel)); design and what it changed below |
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
@@ -1415,6 +1415,15 @@ nvol_fwht16_f32(out, src, n)        n vectors of 16 values in a row, each transf
    take the only shuffle port of these CPUs twice.
 4. **Paths:** AVX2 (2 vectors a transform), SSE2 and NEON (4).
 5. **No new primitive.**
+
+What writing it settled (the [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o9-the-kernel) has the tables):
+
+- **It does not beat the code mirai has.** One call on the result of the last takes 10.8 ns on AVX2 and 10.1 on SSE2, against 8.4 for the
+  straight code. In a copy of the loop that would call it, it saves 2 and 6 ns of the 57 of a sample.
+- **Eight vectors at once, a stage of all before the next.** One transform after another fills the CPU's queue with operations that wait:
+  12.7 cycles each on AVX2, and 10.2 so ordered. A call of one vector takes the same either way.
+- **SSE2 is 6 % faster than AVX2 with one vector.** The dispatcher does not look at n for that: with one vector and no wait for the last,
+  AVX2 is 1.3 times as fast.
 
 **O10, biquad bank** (`audio/direct.odin`, `eq_stages`). Each cascade of N = 3 to 5 stages, in
 transposed direct form II, runs in place over a chunk:
