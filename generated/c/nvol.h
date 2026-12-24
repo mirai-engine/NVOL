@@ -228,6 +228,8 @@ NVOL_API size_t nvol_cossin_turns(uint8_t *out, const uint8_t *t, size_t n);
 NVOL_API size_t nvol_mollify27_row_f32(uint8_t *out, const uint8_t *field, const uint8_t *solid, const uint8_t *near_wall, size_t stride_y, size_t stride_z, size_t n);
 /* out[x h + y] = src[y w + x]: the transposition of h rows of w f32 into w rows of h, moved as words, so NaN payloads and signed zeros arrive unchanged. Any w and h, any alignment; out and src do not overlap. Returns 0. */
 NVOL_API size_t nvol_transpose_f32(uint8_t *out, const uint8_t *src, size_t w, size_t h);
+/* Eight cascades of biquads (transposed direct form II), one a column, over the frames rows of 8 f32 of x, in place. coeffs: for each stage five rows of 8 (b0, b1, b2, a1, a2); state: two (z1, z2), carried on from chunk to chunk. Bit for bit the scalar loop; the caller's MXCSR/FPCR decides about subnormals; which NaN results is not specified. Any counts and alignment; x, coeffs and state do not overlap. Returns 0. */
+NVOL_API size_t nvol_biquad8_f32(uint8_t *x, const uint8_t *coeffs, uint8_t *state, size_t stages, size_t frames);
 /* simdjson stage 1 over nblocks 64-byte blocks: writes the structural positions (idx + offset, as u32) to out and returns how many (out holds 64 * nblocks u32; the entries past the count may be overwritten); state (NVOL_JSON_STATE_BYTES, zero at the start of a document) carries the escape, string and scalar state between calls, and word 3 is non-zero once a control byte was found inside a string. */
 NVOL_API size_t nvol_json_index_raw(uint8_t *state, const uint8_t *blocks, size_t nblocks, size_t idx, uint8_t *out);
 /* 1 when p[0..len) is valid UTF-8 (no overlong forms, surrogates or code points above U+10FFFF), else 0 */

@@ -520,6 +520,11 @@ def _gen(rng, name, maxlen):
         from test_transpose import _bytes as packed, _words
         w, h = rng.choice([(rng.randrange(20), rng.randrange(20)), (rng.randrange(40), 8), (8, rng.randrange(40))])
         return c, [_ptr(c.region(bytes(4 * w * h)), 0), _ptr(c.region(packed(_words(rng, w * h))), 0), w, h]
+    if name.startswith("nvol_biquad8"):
+        from test_biquad8 import KINDS, Bank
+        from test_transpose import _bytes as packed
+        bank = Bank(rng, rng.randrange(9), rng.randrange(12), rng.choice(KINDS[:3]))    # no NaN: its bits differ
+        return c, [_ptr(c.region(packed(a)), 0) for a in bank.arrays()] + [bank.stages, bank.frames]
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

@@ -5,7 +5,7 @@
 #
 #   sh harness/parity/parity.sh [ops] [sizes] [paths]       (Linux; WSL Arch has every tool)
 #   defaults: every search operation; 16 64 256 4096 65536; paths "1 0" (AVX2, SSE2/SSSE3)
-#   also fft fft_q15 conv13 conv13_q15 gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square, whose sizes are bench.c's (harness/bench-family.sh
+#   also fft fft_q15 conv13 conv13_q15 gs7_relax gs7_residual gs7_apply cossin mollify27 mollify27_walls transpose transpose_back transpose_square biquad8_3 biquad8_4 biquad8_5, whose sizes are bench.c's (harness/bench-family.sh
 #   gives each family its operations and sizes)
 #   env: W (work dir, default /tmp/nvol-parity), R (default 5), BUILDS, MD=1 (markdown table)
 #
@@ -63,6 +63,7 @@ for op in $OPS; do
             mollify27*) n=$((33554432 / (size * 16 + 64))) ;;
             transpose_square) n=$((134217728 / (size * size + 64))) ;;
             transpose*) n=$((134217728 / (size * 8 + 64))) ;;
+            biquad8*) n=$((33554432 / (size * 16 + 64))) ;;
             *) n=$((33554432 / (size + 64))) ;;
         esac
         for path in $PATHS; do

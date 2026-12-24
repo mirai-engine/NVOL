@@ -10,6 +10,7 @@ import "base:intrinsics"
 import "core:fmt"
 import "core:math"
 import "core:os"
+import "core:simd/x86"
 import "core:strings"
 import nvol "nvol:odin"
 
@@ -580,6 +581,7 @@ main :: proc() {
 			if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 			if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 			if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
+			if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -609,6 +611,7 @@ main :: proc() {
 		if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 		if want("mollify27") { mollify27_tests(); fmt.printfln("[%v] mollify27 ok=%v", path, failures == 0) }
 		if want("transpose") { transpose_tests(); fmt.printfln("[%v] transpose ok=%v", path, failures == 0) }
+		if want("biquad8") { biquad8_tests(); fmt.printfln("[%v] biquad8 ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1171,6 +1174,86 @@ transpose_tests :: proc() {
 	}
 	for w in 0..=20 { for h in 0..=20 { check(one(&rng, w, h), "transpose_f32", w, h) }; free_all(context.temp_allocator) }
 	for s in ([][2]int{{256, 8}, {512, 8}, {128, 128}, {257, 9}, {100, 33}, {1000, 3}}) { check(one(&rng, s[0], s[1]), "transpose_f32", s[0], s[1]) }
+	free_all(context.temp_allocator)
+}
+
+// ---- the bank of eight cascades of biquads (nvol/kernels/biquad8.py) against mirai's eq_stages (audio/direct.odin,
+// verbatim but for the count of stages, a parameter here), a cascade for each column, bit for bit: samples and state,
+// 0 to 11 stages, whole chunks and short ones that carry the state on. On x86-64 again with FTZ and DAZ set, as mirai's
+// mixer runs it
+
+BIQUAD_STAGES :: 11
+Biquad :: struct { b0, b1, b2, a1, a2: f32 }
+Biquad_State :: struct { z1, z2: f32 }
+
+eq_stages :: proc "contextless" (filters: ^[BIQUAD_STAGES]Biquad, states: ^[BIQUAD_STAGES]Biquad_State, samples: []f32, N: int) {
+	f, s := filters^, states^
+	for &x in samples {
+		for k in 0..<N {
+			y := f[k].b0 * x + s[k].z1
+			s[k].z1 = f[k].b1 * x - f[k].a1 * y + s[k].z2
+			s[k].z2 = f[k].b2 * x - f[k].a2 * y
+			x = y
+		}
+	}
+	states^ = s
+}
+
+when ODIN_ARCH == .amd64 {
+	@(enable_target_feature = "sse")
+	flush_subnormals :: #force_no_inline proc "contextless" (on: bool) {
+		FLUSH :: u32(1 << 6 | 1 << 15)
+		x86._mm_setcsr(x86._mm_getcsr() | FLUSH if on else x86._mm_getcsr() &~ FLUSH)
+	}
+}
+
+biquad8_tests :: proc() {
+	Bank :: struct {
+		lines: [8][256]f32, filters: [8][BIQUAD_STAGES]Biquad, states: [8][BIQUAD_STAGES]Biquad_State,
+		rows: [256][8]f32, coeffs: [BIQUAD_STAGES][5][8]f32, state: [BIQUAD_STAGES][2][8]f32,
+	}
+	// `scale` brings the samples and the state down to the subnormals
+	one :: proc(rng: ^Rng, b: ^Bank, stages: int, chunks: []int, scale: f32) -> bool {
+		for f in 0..<8 {
+			for k in 0..<BIQUAD_STAGES {
+				// a peak of the Audio EQ Cookbook: stable
+				w, q, a := math.PI * (0.01 + 0.0095 * f64(below(rng, 100))), 0.5 + 0.05 * f64(below(rng, 100)), 0.5 + 0.01 * f64(below(rng, 150))
+				alpha := math.sin(w) / (2 * q)
+				n := 1 + alpha / a
+				b.filters[f][k] = {f32((1 + alpha * a) / n), f32(-2 * math.cos(w) / n), f32((1 - alpha * a) / n), f32(-2 * math.cos(w) / n), f32((1 - alpha / a) / n)}
+				b.states[f][k] = {fft_value(rng) * scale, fft_value(rng) * scale}
+				for c, i in transmute([5]f32)b.filters[f][k] { b.coeffs[k][i][f] = c }
+				b.state[k][0][f], b.state[k][1][f] = b.states[f][k].z1, b.states[f][k].z2
+			}
+		}
+		same := true
+		for n in chunks {
+			for f in 0..<8 { for t in 0..<n { b.lines[f][t] = fft_value(rng) * scale; b.rows[t][f] = b.lines[f][t] } }
+			for f in 0..<8 { eq_stages(&b.filters[f], &b.states[f], b.lines[f][:n], stages) }
+			same &= nvol.nvol_biquad8_f32(([^]u8)(&b.rows), ([^]u8)(&b.coeffs), ([^]u8)(&b.state), uint(stages), uint(n)) == 0
+			for f in 0..<8 {
+				for t in 0..<n { same &= transmute(u32)b.rows[t][f] == transmute(u32)b.lines[f][t] }
+				for k in 0..<BIQUAD_STAGES {
+					same &= transmute(u32)b.state[k][0][f] == transmute(u32)b.states[f][k].z1
+					same &= transmute(u32)b.state[k][1][f] == transmute(u32)b.states[f][k].z2
+				}
+			}
+		}
+		return same
+	}
+	all :: proc(what: string) {
+		rng := Rng{0x0DDC_0FFE_E15B_AD00}
+		b := new(Bank, context.temp_allocator)
+		for stages in 0..=BIQUAD_STAGES { for scale in ([]f32{1, 1e-38}) {
+			check(one(&rng, b, stages, {0, 1, 2, 3, 4, 5, 6, 7, 8, 33, 64, 255, 256, 256}, scale), what, stages, scale)
+		} }
+	}
+	all("biquad8_f32 != mirai's eq_stages")
+	when ODIN_ARCH == .amd64 {
+		flush_subnormals(true)
+		all("biquad8_f32 != mirai's eq_stages, with FTZ and DAZ")
+		flush_subnormals(false)
+	}
 	free_all(context.temp_allocator)
 }
 

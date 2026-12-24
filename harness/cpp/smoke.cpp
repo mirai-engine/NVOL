@@ -516,6 +516,7 @@ constexpr std::uint64_t SIGN_CONV16 = 0x5ebe6d400313fe87u;
 constexpr std::uint64_t SIGN_TURNS = 0xb38ed0c56d3526e1u;
 constexpr std::uint64_t SIGN_MOLLIFY27 = 0xa5f5afa048da233fu;
 constexpr std::uint64_t SIGN_TRANSPOSE = 0x51e3c6e32decbbbau;
+constexpr std::uint64_t SIGN_BIQUAD8 = 0xbdd786fa576c72d9u;
 constexpr std::uint64_t SIGN_GS7 = 0xf47a578ac58544d2u;
 
 struct Draw {
@@ -653,6 +654,22 @@ static void transpose() {
     assert(sign == SIGN_TRANSPOSE);
 }
 
+// eight cascades of 1 to 11 stages over 1 to 33 rows, the samples and the state (tests/test_signatures.py _biquad8)
+static void biquad8() {
+    Draw d;
+    std::uint64_t h = 0xCBF29CE484222325u;
+    constexpr std::size_t shapes[][2] = {{1, 1}, {2, 3}, {3, 32}, {4, 7}, {5, 33}, {6, 9}, {11, 5}};
+    for (const auto &[stages, frames] : shapes) {
+        auto x = d.f32(8 * frames);
+        const auto coeffs = d.f32(40 * stages);
+        auto state = d.f32(16 * stages);
+        const std::size_t rc = nvol::raw::nvol_biquad8_f32(bytes(x), bytes(coeffs), bytes(state), stages, frames);
+        assert(rc == 0); (void)rc;
+        h = fnv(fnv(h, x), state);
+    }
+    assert(h == SIGN_BIQUAD8);
+}
+
 static void fixed() {
     Draw d, e;
     assert(fft_sign([&](std::size_t n) { return d.i16(n, 23170); }, [&](std::size_t n) { return d.i16(n, 32767); },
@@ -766,6 +783,7 @@ static void all() {
     if (want("turns")) turns();
     if (want("mollify27")) mollify27();
     if (want("transpose")) transpose();
+    if (want("biquad8")) biquad8();
     if (want("fixed")) fixed();
     if (want("json")) json();
     if (want("utf8")) utf8();

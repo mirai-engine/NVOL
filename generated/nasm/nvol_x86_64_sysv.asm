@@ -500,6 +500,11 @@ nvol_transpose_f32_ptr:
 L.nvol_transpose_f32_ptr:
     dq L.nvol_transpose_f32_resolve
 align 8, db 0
+global nvol_biquad8_f32_ptr:data hidden
+nvol_biquad8_f32_ptr:
+L.nvol_biquad8_f32_ptr:
+    dq L.nvol_biquad8_f32_resolve
+align 8, db 0
 global nvol_json_index_raw_ptr:data hidden
 nvol_json_index_raw_ptr:
 L.nvol_json_index_raw_ptr:
@@ -255224,6 +255229,3016 @@ L.nvol_transpose_f32_resolve:
     pop rdi
     jmp qword [rel L.nvol_transpose_f32_ptr]
 
+global nvol_biquad8_f32_sse2:function hidden 11483
+nvol_biquad8_f32_sse2:
+L.nvol_biquad8_f32_sse2:
+    push rbx
+    push rbp
+    test rcx, rcx
+    je strict short L.nvol_biquad8_f32_sse2 + 12
+    test r8, r8
+    jne strict short L.nvol_biquad8_f32_sse2 + 17
+; .L4:
+    xor eax, eax
+    pop rbp
+    pop rbx
+    ret
+; .L2:
+    mov rax, r8
+    shl rax, 5
+    lea r9, [rdi + rax]
+    mov r10, rdi
+    mov r11, rsi
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp r8, 4
+    jae strict near L.nvol_biquad8_f32_sse2 + 311
+    cmp r10, r9
+    jae strict near L.nvol_biquad8_f32_sse2 + 306
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L7:
+    movdqu xmm0, [r10]
+    movdqu xmm1, [r10 + 16]
+    mov r11, rsi
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, 0
+    jbe strict near L.nvol_biquad8_f32_sse2 + 282
+    db 0x66, 0x90
+; .L9:
+    movdqu xmm2, [r11]
+    mulps xmm2, xmm0
+    movdqu xmm3, [rbx]
+    addps xmm2, xmm3
+    movdqu xmm3, [r11 + 32]
+    mulps xmm3, xmm0
+    movdqu xmm4, [r11 + 96]
+    mulps xmm4, xmm2
+    subps xmm3, xmm4
+    movdqu xmm4, [rbx + 32]
+    addps xmm3, xmm4
+    movdqu [rbx], xmm3
+    movdqu xmm3, [r11 + 64]
+    mulps xmm3, xmm0
+    movdqu xmm4, [r11 + 128]
+    mulps xmm4, xmm2
+    subps xmm3, xmm4
+    movdqu [rbx + 32], xmm3
+    movdqa xmm0, xmm2
+    movdqu xmm2, [r11 + 16]
+    mulps xmm2, xmm1
+    movdqu xmm3, [rbx + 16]
+    addps xmm2, xmm3
+    movdqu xmm3, [r11 + 48]
+    mulps xmm3, xmm1
+    movdqu xmm4, [r11 + 112]
+    mulps xmm4, xmm2
+    subps xmm3, xmm4
+    movdqu xmm4, [rbx + 48]
+    addps xmm3, xmm4
+    movdqu [rbx + 16], xmm3
+    movdqu xmm3, [r11 + 80]
+    mulps xmm3, xmm1
+    movdqu xmm4, [r11 + 144]
+    mulps xmm4, xmm2
+    subps xmm3, xmm4
+    movdqu [rbx + 48], xmm3
+    movdqa xmm1, xmm2
+    add r11, 160
+    add rbx, 64
+    add rbp, -1
+    jne strict near L.nvol_biquad8_f32_sse2 + 96
+; .L10:
+    movdqu [r10], xmm0
+    movdqu [r10 + 16], xmm1
+    add r10, 32
+    cmp r10, r9
+    jb strict near L.nvol_biquad8_f32_sse2 + 64
+; .L8:
+    xor eax, eax
+    pop rbp
+    pop rbx
+    ret
+; .L5:
+    cmp rbp, 0
+    jbe strict near L.nvol_biquad8_f32_sse2 + 11478
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L11:
+    mov rax, rbp
+    cmp rbp, 5
+    jbe strict short L.nvol_biquad8_f32_sse2 + 365
+    mov ecx, 8
+    cmp rax, rcx
+    cmovb rax, rcx
+    add rax, -5
+    mov ecx, 5
+    cmp rax, rcx
+    cmova rax, rcx
+; .L13:
+    cmp rax, 3
+    jne strict near L.nvol_biquad8_f32_sse2 + 2224
+    movdqu xmm0, [rbx]
+    movdqu xmm1, [rbx + 64]
+    movdqu xmm2, [rbx + 128]
+    movdqu xmm3, [rbx + 16]
+    movdqu xmm4, [rbx + 80]
+    movdqu xmm5, [rbx + 144]
+    pxor xmm6, xmm6
+    pxor xmm7, xmm7
+    pxor xmm8, xmm8
+    pxor xmm9, xmm9
+    mov r10, rdi
+    movdqu xmm10, [r10]
+    movdqu xmm11, [r11]
+    mulps xmm11, xmm10
+    addps xmm11, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm10
+    movdqu xmm12, [r11 + 96]
+    mulps xmm12, xmm11
+    subps xmm0, xmm12
+    movdqu xmm12, [rbx + 32]
+    addps xmm0, xmm12
+    movdqu xmm12, [r11 + 64]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 128]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 32], xmm12
+    movdqu xmm10, [r11 + 160]
+    mulps xmm10, xmm11
+    addps xmm10, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm11
+    movdqu xmm12, [r11 + 256]
+    mulps xmm12, xmm10
+    subps xmm1, xmm12
+    movdqu xmm12, [rbx + 96]
+    addps xmm1, xmm12
+    movdqu xmm12, [r11 + 224]
+    mulps xmm12, xmm11
+    movdqu xmm11, [r11 + 288]
+    mulps xmm11, xmm10
+    subps xmm12, xmm11
+    movdqu [rbx + 96], xmm12
+    movdqa xmm7, xmm10
+    movdqu xmm10, [r10 + 16]
+    movdqu xmm11, [r11 + 16]
+    mulps xmm11, xmm10
+    addps xmm11, xmm3
+    movdqu xmm3, [r11 + 48]
+    mulps xmm3, xmm10
+    movdqu xmm12, [r11 + 112]
+    mulps xmm12, xmm11
+    subps xmm3, xmm12
+    movdqu xmm12, [rbx + 48]
+    addps xmm3, xmm12
+    movdqu xmm12, [r11 + 80]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 144]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 48], xmm12
+    movdqu xmm10, [r11 + 176]
+    mulps xmm10, xmm11
+    addps xmm10, xmm4
+    movdqu xmm4, [r11 + 208]
+    mulps xmm4, xmm11
+    movdqu xmm12, [r11 + 272]
+    mulps xmm12, xmm10
+    subps xmm4, xmm12
+    movdqu xmm12, [rbx + 112]
+    addps xmm4, xmm12
+    movdqu xmm12, [r11 + 240]
+    mulps xmm12, xmm11
+    movdqu xmm11, [r11 + 304]
+    mulps xmm11, xmm10
+    subps xmm12, xmm11
+    movdqu [rbx + 112], xmm12
+    movdqa xmm9, xmm10
+    movdqu xmm10, [r10 + 32]
+    movdqu xmm11, [r11]
+    mulps xmm11, xmm10
+    addps xmm11, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm10
+    movdqu xmm12, [r11 + 96]
+    mulps xmm12, xmm11
+    subps xmm0, xmm12
+    movdqu xmm12, [rbx + 32]
+    addps xmm0, xmm12
+    movdqu xmm12, [r11 + 64]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 128]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 32], xmm12
+    movdqa xmm6, xmm11
+    movdqu xmm10, [r10 + 48]
+    movdqu xmm11, [r11 + 16]
+    mulps xmm11, xmm10
+    addps xmm11, xmm3
+    movdqu xmm3, [r11 + 48]
+    mulps xmm3, xmm10
+    movdqu xmm12, [r11 + 112]
+    mulps xmm12, xmm11
+    subps xmm3, xmm12
+    movdqu xmm12, [rbx + 48]
+    addps xmm3, xmm12
+    movdqu xmm12, [r11 + 80]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 144]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 48], xmm12
+    movdqa xmm8, xmm11
+    lea rcx, [r9 - 64]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 1599
+    db 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L17:
+    movdqu xmm10, [r11 + 320]
+    mulps xmm10, xmm7
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm7
+    movdqu xmm11, [r11 + 416]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 160]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 384]
+    mulps xmm11, xmm7
+    movdqu xmm12, [r11 + 448]
+    mulps xmm12, xmm10
+    subps xmm11, xmm12
+    movdqu [rbx + 160], xmm11
+    movdqu [r10], xmm10
+    movdqu xmm10, [r11 + 160]
+    mulps xmm10, xmm6
+    addps xmm10, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm6
+    movdqu xmm11, [r11 + 256]
+    mulps xmm11, xmm10
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 96]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 224]
+    mulps xmm11, xmm6
+    movdqu xmm12, [r11 + 288]
+    mulps xmm12, xmm10
+    subps xmm11, xmm12
+    movdqu [rbx + 96], xmm11
+    movdqa xmm7, xmm10
+    movdqu xmm10, [r10 + 64]
+    movdqu xmm11, [r11]
+    mulps xmm11, xmm10
+    addps xmm11, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm10
+    movdqu xmm12, [r11 + 96]
+    mulps xmm12, xmm11
+    subps xmm0, xmm12
+    movdqu xmm12, [rbx + 32]
+    addps xmm0, xmm12
+    movdqu xmm12, [r11 + 64]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 128]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 32], xmm12
+    movdqa xmm6, xmm11
+    movdqu xmm10, [r11 + 336]
+    mulps xmm10, xmm9
+    addps xmm10, xmm5
+    movdqu xmm5, [r11 + 368]
+    mulps xmm5, xmm9
+    movdqu xmm11, [r11 + 432]
+    mulps xmm11, xmm10
+    subps xmm5, xmm11
+    movdqu xmm11, [rbx + 176]
+    addps xmm5, xmm11
+    movdqu xmm11, [r11 + 400]
+    mulps xmm11, xmm9
+    movdqu xmm12, [r11 + 464]
+    mulps xmm12, xmm10
+    subps xmm11, xmm12
+    movdqu [rbx + 176], xmm11
+    movdqu [r10 + 16], xmm10
+    movdqu xmm10, [r11 + 176]
+    mulps xmm10, xmm8
+    addps xmm10, xmm4
+    movdqu xmm4, [r11 + 208]
+    mulps xmm4, xmm8
+    movdqu xmm11, [r11 + 272]
+    mulps xmm11, xmm10
+    subps xmm4, xmm11
+    movdqu xmm11, [rbx + 112]
+    addps xmm4, xmm11
+    movdqu xmm11, [r11 + 240]
+    mulps xmm11, xmm8
+    movdqu xmm12, [r11 + 304]
+    mulps xmm12, xmm10
+    subps xmm11, xmm12
+    movdqu [rbx + 112], xmm11
+    movdqa xmm9, xmm10
+    movdqu xmm10, [r10 + 80]
+    movdqu xmm11, [r11 + 16]
+    mulps xmm11, xmm10
+    addps xmm11, xmm3
+    movdqu xmm3, [r11 + 48]
+    mulps xmm3, xmm10
+    movdqu xmm12, [r11 + 112]
+    mulps xmm12, xmm11
+    subps xmm3, xmm12
+    movdqu xmm12, [rbx + 48]
+    addps xmm3, xmm12
+    movdqu xmm12, [r11 + 80]
+    mulps xmm12, xmm10
+    movdqu xmm10, [r11 + 144]
+    mulps xmm10, xmm11
+    subps xmm12, xmm10
+    movdqu [rbx + 48], xmm12
+    movdqa xmm8, xmm11
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 1000
+; .L18:
+    movdqu xmm10, [r11 + 320]
+    mulps xmm10, xmm7
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm7
+    movdqu xmm11, [r11 + 416]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 160]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 384]
+    mulps xmm11, xmm7
+    movdqu xmm7, [r11 + 448]
+    mulps xmm7, xmm10
+    subps xmm11, xmm7
+    movdqu [rbx + 160], xmm11
+    movdqu [r10], xmm10
+    movdqu xmm7, [r11 + 336]
+    mulps xmm7, xmm9
+    addps xmm7, xmm5
+    movdqu xmm5, [r11 + 368]
+    mulps xmm5, xmm9
+    movdqu xmm10, [r11 + 432]
+    mulps xmm10, xmm7
+    subps xmm5, xmm10
+    movdqu xmm10, [rbx + 176]
+    addps xmm5, xmm10
+    movdqu xmm10, [r11 + 400]
+    mulps xmm10, xmm9
+    movdqu xmm9, [r11 + 464]
+    mulps xmm9, xmm7
+    subps xmm10, xmm9
+    movdqu [rbx + 176], xmm10
+    movdqu [r10 + 16], xmm7
+    movdqu xmm7, [r11 + 160]
+    mulps xmm7, xmm6
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm6
+    movdqu xmm9, [r11 + 256]
+    mulps xmm9, xmm7
+    subps xmm1, xmm9
+    movdqu xmm9, [rbx + 96]
+    addps xmm1, xmm9
+    movdqu xmm9, [r11 + 224]
+    mulps xmm9, xmm6
+    movdqu xmm6, [r11 + 288]
+    mulps xmm6, xmm7
+    subps xmm9, xmm6
+    movdqu [rbx + 96], xmm9
+    movdqu xmm6, [r11 + 320]
+    mulps xmm6, xmm7
+    addps xmm6, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm7
+    movdqu xmm9, [r11 + 416]
+    mulps xmm9, xmm6
+    subps xmm2, xmm9
+    movdqu xmm9, [rbx + 160]
+    addps xmm2, xmm9
+    movdqu xmm9, [r11 + 384]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 448]
+    mulps xmm7, xmm6
+    subps xmm9, xmm7
+    movdqu [rbx + 160], xmm9
+    movdqu [r10 + 32], xmm6
+    movdqu xmm6, [r11 + 176]
+    mulps xmm6, xmm8
+    addps xmm6, xmm4
+    movdqu xmm4, [r11 + 208]
+    mulps xmm4, xmm8
+    movdqu xmm7, [r11 + 272]
+    mulps xmm7, xmm6
+    subps xmm4, xmm7
+    movdqu xmm7, [rbx + 112]
+    addps xmm4, xmm7
+    movdqu xmm7, [r11 + 240]
+    mulps xmm7, xmm8
+    movdqu xmm8, [r11 + 304]
+    mulps xmm8, xmm6
+    subps xmm7, xmm8
+    movdqu [rbx + 112], xmm7
+    movdqu xmm7, [r11 + 336]
+    mulps xmm7, xmm6
+    addps xmm7, xmm5
+    movdqu xmm5, [r11 + 368]
+    mulps xmm5, xmm6
+    movdqu xmm8, [r11 + 432]
+    mulps xmm8, xmm7
+    subps xmm5, xmm8
+    movdqu xmm8, [rbx + 176]
+    addps xmm5, xmm8
+    movdqu xmm8, [r11 + 400]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 464]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 176], xmm8
+    movdqu [r10 + 48], xmm7
+    movdqu [rbx], xmm0
+    movdqu [rbx + 64], xmm1
+    movdqu [rbx + 128], xmm2
+    movdqu [rbx + 16], xmm3
+    movdqu [rbx + 80], xmm4
+    movdqu [rbx + 144], xmm5
+    jmp strict near L.nvol_biquad8_f32_sse2 + 11439
+; .L15:
+    cmp rax, 4
+    jne strict near L.nvol_biquad8_f32_sse2 + 5394
+    movdqu xmm0, [rbx]
+    movdqu xmm1, [rbx + 64]
+    movdqu xmm2, [rbx + 128]
+    movdqu xmm3, [rbx + 192]
+    pxor xmm4, xmm4
+    pxor xmm5, xmm5
+    pxor xmm6, xmm6
+    mov r10, rdi
+    movdqu xmm7, [r10]
+    movdqu xmm8, [r11]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 96]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 32]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 64]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 128]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 32], xmm9
+    movdqu xmm7, [r11 + 160]
+    mulps xmm7, xmm8
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm8
+    movdqu xmm9, [r11 + 256]
+    mulps xmm9, xmm7
+    subps xmm1, xmm9
+    movdqu xmm9, [rbx + 96]
+    addps xmm1, xmm9
+    movdqu xmm9, [r11 + 224]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 288]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 96], xmm9
+    movdqu xmm8, [r11 + 320]
+    mulps xmm8, xmm7
+    addps xmm8, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm7
+    movdqu xmm9, [r11 + 416]
+    mulps xmm9, xmm8
+    subps xmm2, xmm9
+    movdqu xmm9, [rbx + 160]
+    addps xmm2, xmm9
+    movdqu xmm9, [r11 + 384]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 448]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 160], xmm9
+    movdqa xmm6, xmm8
+    movdqu xmm7, [r10 + 32]
+    movdqu xmm8, [r11]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 96]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 32]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 64]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 128]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 32], xmm9
+    movdqu xmm7, [r11 + 160]
+    mulps xmm7, xmm8
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm8
+    movdqu xmm9, [r11 + 256]
+    mulps xmm9, xmm7
+    subps xmm1, xmm9
+    movdqu xmm9, [rbx + 96]
+    addps xmm1, xmm9
+    movdqu xmm9, [r11 + 224]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 288]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 96], xmm9
+    movdqa xmm5, xmm7
+    movdqu xmm7, [r10 + 64]
+    movdqu xmm8, [r11]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 96]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 32]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 64]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 128]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 32], xmm9
+    movdqa xmm4, xmm8
+    lea rcx, [r9 - 96]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 3238
+    db 0xf, 0x1f, 0x0
+; .L21:
+    movdqu xmm7, [r11 + 480]
+    mulps xmm7, xmm6
+    addps xmm7, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm6
+    movdqu xmm8, [r11 + 576]
+    mulps xmm8, xmm7
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 224]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 544]
+    mulps xmm8, xmm6
+    movdqu xmm9, [r11 + 608]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 224], xmm8
+    movdqu [r10], xmm7
+    movdqu xmm7, [r11 + 320]
+    mulps xmm7, xmm5
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm5
+    movdqu xmm8, [r11 + 416]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 160]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 384]
+    mulps xmm8, xmm5
+    movdqu xmm9, [r11 + 448]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 160], xmm8
+    movdqa xmm6, xmm7
+    movdqu xmm7, [r11 + 160]
+    mulps xmm7, xmm4
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm4
+    movdqu xmm8, [r11 + 256]
+    mulps xmm8, xmm7
+    subps xmm1, xmm8
+    movdqu xmm8, [rbx + 96]
+    addps xmm1, xmm8
+    movdqu xmm8, [r11 + 224]
+    mulps xmm8, xmm4
+    movdqu xmm9, [r11 + 288]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 96], xmm8
+    movdqa xmm5, xmm7
+    movdqu xmm7, [r10 + 96]
+    movdqu xmm8, [r11]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 96]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 32]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 64]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 128]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 32], xmm9
+    movdqa xmm4, xmm8
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 2840
+; .L22:
+    movdqu xmm7, [r11 + 480]
+    mulps xmm7, xmm6
+    addps xmm7, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm6
+    movdqu xmm8, [r11 + 576]
+    mulps xmm8, xmm7
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 224]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 544]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 608]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 224], xmm8
+    movdqu [r10], xmm7
+    movdqu xmm6, [r11 + 320]
+    mulps xmm6, xmm5
+    addps xmm6, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm5
+    movdqu xmm7, [r11 + 416]
+    mulps xmm7, xmm6
+    subps xmm2, xmm7
+    movdqu xmm7, [rbx + 160]
+    addps xmm2, xmm7
+    movdqu xmm7, [r11 + 384]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 448]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 160], xmm7
+    movdqu xmm5, [r11 + 480]
+    mulps xmm5, xmm6
+    addps xmm5, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm6
+    movdqu xmm7, [r11 + 576]
+    mulps xmm7, xmm5
+    subps xmm3, xmm7
+    movdqu xmm7, [rbx + 224]
+    addps xmm3, xmm7
+    movdqu xmm7, [r11 + 544]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 608]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 224], xmm7
+    movdqu [r10 + 32], xmm5
+    movdqu xmm5, [r11 + 160]
+    mulps xmm5, xmm4
+    addps xmm5, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm4
+    movdqu xmm6, [r11 + 256]
+    mulps xmm6, xmm5
+    subps xmm1, xmm6
+    movdqu xmm6, [rbx + 96]
+    addps xmm1, xmm6
+    movdqu xmm6, [r11 + 224]
+    mulps xmm6, xmm4
+    movdqu xmm4, [r11 + 288]
+    mulps xmm4, xmm5
+    subps xmm6, xmm4
+    movdqu [rbx + 96], xmm6
+    movdqu xmm4, [r11 + 320]
+    mulps xmm4, xmm5
+    addps xmm4, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm5
+    movdqu xmm6, [r11 + 416]
+    mulps xmm6, xmm4
+    subps xmm2, xmm6
+    movdqu xmm6, [rbx + 160]
+    addps xmm2, xmm6
+    movdqu xmm6, [r11 + 384]
+    mulps xmm6, xmm5
+    movdqu xmm5, [r11 + 448]
+    mulps xmm5, xmm4
+    subps xmm6, xmm5
+    movdqu [rbx + 160], xmm6
+    movdqu xmm5, [r11 + 480]
+    mulps xmm5, xmm4
+    addps xmm5, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm4
+    movdqu xmm6, [r11 + 576]
+    mulps xmm6, xmm5
+    subps xmm3, xmm6
+    movdqu xmm6, [rbx + 224]
+    addps xmm3, xmm6
+    movdqu xmm6, [r11 + 544]
+    mulps xmm6, xmm4
+    movdqu xmm4, [r11 + 608]
+    mulps xmm4, xmm5
+    subps xmm6, xmm4
+    movdqu [rbx + 224], xmm6
+    movdqu [r10 + 64], xmm5
+    movdqu [rbx], xmm0
+    movdqu [rbx + 64], xmm1
+    movdqu [rbx + 128], xmm2
+    movdqu [rbx + 192], xmm3
+    movdqu xmm0, [rbx + 16]
+    movdqu xmm1, [rbx + 80]
+    movdqu xmm2, [rbx + 144]
+    movdqu xmm3, [rbx + 208]
+    pxor xmm4, xmm4
+    pxor xmm5, xmm5
+    pxor xmm6, xmm6
+    mov r10, rdi
+    movdqu xmm7, [r10 + 16]
+    movdqu xmm8, [r11 + 16]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 112]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 48]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 80]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 144]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 48], xmm9
+    movdqu xmm7, [r11 + 176]
+    mulps xmm7, xmm8
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm8
+    movdqu xmm9, [r11 + 272]
+    mulps xmm9, xmm7
+    subps xmm1, xmm9
+    movdqu xmm9, [rbx + 112]
+    addps xmm1, xmm9
+    movdqu xmm9, [r11 + 240]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 304]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 112], xmm9
+    movdqu xmm8, [r11 + 336]
+    mulps xmm8, xmm7
+    addps xmm8, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm7
+    movdqu xmm9, [r11 + 432]
+    mulps xmm9, xmm8
+    subps xmm2, xmm9
+    movdqu xmm9, [rbx + 176]
+    addps xmm2, xmm9
+    movdqu xmm9, [r11 + 400]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 464]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 176], xmm9
+    movdqa xmm6, xmm8
+    movdqu xmm7, [r10 + 48]
+    movdqu xmm8, [r11 + 16]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 112]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 48]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 80]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 144]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 48], xmm9
+    movdqu xmm7, [r11 + 176]
+    mulps xmm7, xmm8
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm8
+    movdqu xmm9, [r11 + 272]
+    mulps xmm9, xmm7
+    subps xmm1, xmm9
+    movdqu xmm9, [rbx + 112]
+    addps xmm1, xmm9
+    movdqu xmm9, [r11 + 240]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 304]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 112], xmm9
+    movdqa xmm5, xmm7
+    movdqu xmm7, [r10 + 80]
+    movdqu xmm8, [r11 + 16]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 112]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 48]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 80]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 144]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 48], xmm9
+    movdqa xmm4, xmm8
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 4816
+    db 0xf, 0x1f, 0x0
+; .L23:
+    movdqu xmm7, [r11 + 496]
+    mulps xmm7, xmm6
+    addps xmm7, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm6
+    movdqu xmm8, [r11 + 592]
+    mulps xmm8, xmm7
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 240]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 560]
+    mulps xmm8, xmm6
+    movdqu xmm9, [r11 + 624]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 240], xmm8
+    movdqu [r10 + 16], xmm7
+    movdqu xmm7, [r11 + 336]
+    mulps xmm7, xmm5
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm5
+    movdqu xmm8, [r11 + 432]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 176]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 400]
+    mulps xmm8, xmm5
+    movdqu xmm9, [r11 + 464]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 176], xmm8
+    movdqa xmm6, xmm7
+    movdqu xmm7, [r11 + 176]
+    mulps xmm7, xmm4
+    addps xmm7, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm4
+    movdqu xmm8, [r11 + 272]
+    mulps xmm8, xmm7
+    subps xmm1, xmm8
+    movdqu xmm8, [rbx + 112]
+    addps xmm1, xmm8
+    movdqu xmm8, [r11 + 240]
+    mulps xmm8, xmm4
+    movdqu xmm9, [r11 + 304]
+    mulps xmm9, xmm7
+    subps xmm8, xmm9
+    movdqu [rbx + 112], xmm8
+    movdqa xmm5, xmm7
+    movdqu xmm7, [r10 + 112]
+    movdqu xmm8, [r11 + 16]
+    mulps xmm8, xmm7
+    addps xmm8, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm7
+    movdqu xmm9, [r11 + 112]
+    mulps xmm9, xmm8
+    subps xmm0, xmm9
+    movdqu xmm9, [rbx + 48]
+    addps xmm0, xmm9
+    movdqu xmm9, [r11 + 80]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 144]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 48], xmm9
+    movdqa xmm4, xmm8
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 4416
+; .L24:
+    movdqu xmm7, [r11 + 496]
+    mulps xmm7, xmm6
+    addps xmm7, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm6
+    movdqu xmm8, [r11 + 592]
+    mulps xmm8, xmm7
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 240]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 560]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 624]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 240], xmm8
+    movdqu [r10 + 16], xmm7
+    movdqu xmm6, [r11 + 336]
+    mulps xmm6, xmm5
+    addps xmm6, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm5
+    movdqu xmm7, [r11 + 432]
+    mulps xmm7, xmm6
+    subps xmm2, xmm7
+    movdqu xmm7, [rbx + 176]
+    addps xmm2, xmm7
+    movdqu xmm7, [r11 + 400]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 464]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 176], xmm7
+    movdqu xmm5, [r11 + 496]
+    mulps xmm5, xmm6
+    addps xmm5, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm6
+    movdqu xmm7, [r11 + 592]
+    mulps xmm7, xmm5
+    subps xmm3, xmm7
+    movdqu xmm7, [rbx + 240]
+    addps xmm3, xmm7
+    movdqu xmm7, [r11 + 560]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 624]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 240], xmm7
+    movdqu [r10 + 48], xmm5
+    movdqu xmm5, [r11 + 176]
+    mulps xmm5, xmm4
+    addps xmm5, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm4
+    movdqu xmm6, [r11 + 272]
+    mulps xmm6, xmm5
+    subps xmm1, xmm6
+    movdqu xmm6, [rbx + 112]
+    addps xmm1, xmm6
+    movdqu xmm6, [r11 + 240]
+    mulps xmm6, xmm4
+    movdqu xmm4, [r11 + 304]
+    mulps xmm4, xmm5
+    subps xmm6, xmm4
+    movdqu [rbx + 112], xmm6
+    movdqu xmm4, [r11 + 336]
+    mulps xmm4, xmm5
+    addps xmm4, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm5
+    movdqu xmm6, [r11 + 432]
+    mulps xmm6, xmm4
+    subps xmm2, xmm6
+    movdqu xmm6, [rbx + 176]
+    addps xmm2, xmm6
+    movdqu xmm6, [r11 + 400]
+    mulps xmm6, xmm5
+    movdqu xmm5, [r11 + 464]
+    mulps xmm5, xmm4
+    subps xmm6, xmm5
+    movdqu [rbx + 176], xmm6
+    movdqu xmm5, [r11 + 496]
+    mulps xmm5, xmm4
+    addps xmm5, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm4
+    movdqu xmm6, [r11 + 592]
+    mulps xmm6, xmm5
+    subps xmm3, xmm6
+    movdqu xmm6, [rbx + 240]
+    addps xmm3, xmm6
+    movdqu xmm6, [r11 + 560]
+    mulps xmm6, xmm4
+    movdqu xmm4, [r11 + 624]
+    mulps xmm4, xmm5
+    subps xmm6, xmm4
+    movdqu [rbx + 240], xmm6
+    movdqu [r10 + 80], xmm5
+    movdqu [rbx + 16], xmm0
+    movdqu [rbx + 80], xmm1
+    movdqu [rbx + 144], xmm2
+    movdqu [rbx + 208], xmm3
+    jmp strict near L.nvol_biquad8_f32_sse2 + 11439
+; .L19:
+    cmp rax, 5
+    jne strict near L.nvol_biquad8_f32_sse2 + 10433
+    movdqu xmm0, [rbx]
+    movdqu xmm1, [rbx + 64]
+    movdqu xmm2, [rbx + 128]
+    movdqu xmm3, [rbx + 192]
+    movdqu xmm4, [rbx + 256]
+    pxor xmm5, xmm5
+    pxor xmm6, xmm6
+    pxor xmm7, xmm7
+    pxor xmm8, xmm8
+    mov r10, rdi
+    movdqu xmm9, [r10]
+    movdqu xmm10, [r11]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 96]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 32]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 64]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 128]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 32], xmm11
+    movdqu xmm9, [r11 + 160]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 256]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 96]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 224]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 288]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 96], xmm11
+    movdqu xmm10, [r11 + 320]
+    mulps xmm10, xmm9
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm9
+    movdqu xmm11, [r11 + 416]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 160]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 384]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 448]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 160], xmm11
+    movdqu xmm9, [r11 + 480]
+    mulps xmm9, xmm10
+    addps xmm9, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm10
+    movdqu xmm11, [r11 + 576]
+    mulps xmm11, xmm9
+    subps xmm3, xmm11
+    movdqu xmm11, [rbx + 224]
+    addps xmm3, xmm11
+    movdqu xmm11, [r11 + 544]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 608]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 224], xmm11
+    movdqa xmm8, xmm9
+    movdqu xmm9, [r10 + 32]
+    movdqu xmm10, [r11]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 96]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 32]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 64]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 128]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 32], xmm11
+    movdqu xmm9, [r11 + 160]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 256]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 96]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 224]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 288]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 96], xmm11
+    movdqu xmm10, [r11 + 320]
+    mulps xmm10, xmm9
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm9
+    movdqu xmm11, [r11 + 416]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 160]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 384]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 448]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 160], xmm11
+    movdqa xmm7, xmm10
+    movdqu xmm9, [r10 + 64]
+    movdqu xmm10, [r11]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 96]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 32]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 64]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 128]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 32], xmm11
+    movdqu xmm9, [r11 + 160]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 256]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 96]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 224]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 288]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 96], xmm11
+    movdqa xmm6, xmm9
+    movdqu xmm9, [r10 + 96]
+    movdqu xmm10, [r11]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 96]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 32]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 64]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 128]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 32], xmm11
+    movdqa xmm5, xmm10
+    lea rcx, [r9 - 128]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 6930
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L27:
+    movdqu xmm9, [r11 + 640]
+    mulps xmm9, xmm8
+    addps xmm9, xmm4
+    movdqu xmm4, [r11 + 672]
+    mulps xmm4, xmm8
+    movdqu xmm10, [r11 + 736]
+    mulps xmm10, xmm9
+    subps xmm4, xmm10
+    movdqu xmm10, [rbx + 288]
+    addps xmm4, xmm10
+    movdqu xmm10, [r11 + 704]
+    mulps xmm10, xmm8
+    movdqu xmm11, [r11 + 768]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 288], xmm10
+    movdqu [r10], xmm9
+    movdqu xmm9, [r11 + 480]
+    mulps xmm9, xmm7
+    addps xmm9, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm7
+    movdqu xmm10, [r11 + 576]
+    mulps xmm10, xmm9
+    subps xmm3, xmm10
+    movdqu xmm10, [rbx + 224]
+    addps xmm3, xmm10
+    movdqu xmm10, [r11 + 544]
+    mulps xmm10, xmm7
+    movdqu xmm11, [r11 + 608]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 224], xmm10
+    movdqa xmm8, xmm9
+    movdqu xmm9, [r11 + 320]
+    mulps xmm9, xmm6
+    addps xmm9, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm6
+    movdqu xmm10, [r11 + 416]
+    mulps xmm10, xmm9
+    subps xmm2, xmm10
+    movdqu xmm10, [rbx + 160]
+    addps xmm2, xmm10
+    movdqu xmm10, [r11 + 384]
+    mulps xmm10, xmm6
+    movdqu xmm11, [r11 + 448]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 160], xmm10
+    movdqa xmm7, xmm9
+    movdqu xmm9, [r11 + 160]
+    mulps xmm9, xmm5
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm5
+    movdqu xmm10, [r11 + 256]
+    mulps xmm10, xmm9
+    subps xmm1, xmm10
+    movdqu xmm10, [rbx + 96]
+    addps xmm1, xmm10
+    movdqu xmm10, [r11 + 224]
+    mulps xmm10, xmm5
+    movdqu xmm11, [r11 + 288]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 96], xmm10
+    movdqa xmm6, xmm9
+    movdqu xmm9, [r10 + 128]
+    movdqu xmm10, [r11]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 96]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 32]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 64]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 128]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 32], xmm11
+    movdqa xmm5, xmm10
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 6416
+; .L28:
+    movdqu xmm9, [r11 + 640]
+    mulps xmm9, xmm8
+    addps xmm9, xmm4
+    movdqu xmm4, [r11 + 672]
+    mulps xmm4, xmm8
+    movdqu xmm10, [r11 + 736]
+    mulps xmm10, xmm9
+    subps xmm4, xmm10
+    movdqu xmm10, [rbx + 288]
+    addps xmm4, xmm10
+    movdqu xmm10, [r11 + 704]
+    mulps xmm10, xmm8
+    movdqu xmm8, [r11 + 768]
+    mulps xmm8, xmm9
+    subps xmm10, xmm8
+    movdqu [rbx + 288], xmm10
+    movdqu [r10], xmm9
+    movdqu xmm8, [r11 + 480]
+    mulps xmm8, xmm7
+    addps xmm8, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm7
+    movdqu xmm9, [r11 + 576]
+    mulps xmm9, xmm8
+    subps xmm3, xmm9
+    movdqu xmm9, [rbx + 224]
+    addps xmm3, xmm9
+    movdqu xmm9, [r11 + 544]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 608]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 224], xmm9
+    movdqu xmm7, [r11 + 640]
+    mulps xmm7, xmm8
+    addps xmm7, xmm4
+    movdqu xmm4, [r11 + 672]
+    mulps xmm4, xmm8
+    movdqu xmm9, [r11 + 736]
+    mulps xmm9, xmm7
+    subps xmm4, xmm9
+    movdqu xmm9, [rbx + 288]
+    addps xmm4, xmm9
+    movdqu xmm9, [r11 + 704]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 768]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 288], xmm9
+    movdqu [r10 + 32], xmm7
+    movdqu xmm7, [r11 + 320]
+    mulps xmm7, xmm6
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm6
+    movdqu xmm8, [r11 + 416]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 160]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 384]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 448]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 160], xmm8
+    movdqu xmm6, [r11 + 480]
+    mulps xmm6, xmm7
+    addps xmm6, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm7
+    movdqu xmm8, [r11 + 576]
+    mulps xmm8, xmm6
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 224]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 544]
+    mulps xmm8, xmm7
+    movdqu xmm7, [r11 + 608]
+    mulps xmm7, xmm6
+    subps xmm8, xmm7
+    movdqu [rbx + 224], xmm8
+    movdqu xmm7, [r11 + 640]
+    mulps xmm7, xmm6
+    addps xmm7, xmm4
+    movdqu xmm4, [r11 + 672]
+    mulps xmm4, xmm6
+    movdqu xmm8, [r11 + 736]
+    mulps xmm8, xmm7
+    subps xmm4, xmm8
+    movdqu xmm8, [rbx + 288]
+    addps xmm4, xmm8
+    movdqu xmm8, [r11 + 704]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 768]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 288], xmm8
+    movdqu [r10 + 64], xmm7
+    movdqu xmm6, [r11 + 160]
+    mulps xmm6, xmm5
+    addps xmm6, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm5
+    movdqu xmm7, [r11 + 256]
+    mulps xmm7, xmm6
+    subps xmm1, xmm7
+    movdqu xmm7, [rbx + 96]
+    addps xmm1, xmm7
+    movdqu xmm7, [r11 + 224]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 288]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 96], xmm7
+    movdqu xmm5, [r11 + 320]
+    mulps xmm5, xmm6
+    addps xmm5, xmm2
+    movdqu xmm2, [r11 + 352]
+    mulps xmm2, xmm6
+    movdqu xmm7, [r11 + 416]
+    mulps xmm7, xmm5
+    subps xmm2, xmm7
+    movdqu xmm7, [rbx + 160]
+    addps xmm2, xmm7
+    movdqu xmm7, [r11 + 384]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 448]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 160], xmm7
+    movdqu xmm6, [r11 + 480]
+    mulps xmm6, xmm5
+    addps xmm6, xmm3
+    movdqu xmm3, [r11 + 512]
+    mulps xmm3, xmm5
+    movdqu xmm7, [r11 + 576]
+    mulps xmm7, xmm6
+    subps xmm3, xmm7
+    movdqu xmm7, [rbx + 224]
+    addps xmm3, xmm7
+    movdqu xmm7, [r11 + 544]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 608]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 224], xmm7
+    movdqu xmm5, [r11 + 640]
+    mulps xmm5, xmm6
+    addps xmm5, xmm4
+    movdqu xmm4, [r11 + 672]
+    mulps xmm4, xmm6
+    movdqu xmm7, [r11 + 736]
+    mulps xmm7, xmm5
+    subps xmm4, xmm7
+    movdqu xmm7, [rbx + 288]
+    addps xmm4, xmm7
+    movdqu xmm7, [r11 + 704]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 768]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 288], xmm7
+    movdqu [r10 + 96], xmm5
+    movdqu [rbx], xmm0
+    movdqu [rbx + 64], xmm1
+    movdqu [rbx + 128], xmm2
+    movdqu [rbx + 192], xmm3
+    movdqu [rbx + 256], xmm4
+    movdqu xmm0, [rbx + 16]
+    movdqu xmm1, [rbx + 80]
+    movdqu xmm2, [rbx + 144]
+    movdqu xmm3, [rbx + 208]
+    movdqu xmm4, [rbx + 272]
+    pxor xmm5, xmm5
+    pxor xmm6, xmm6
+    pxor xmm7, xmm7
+    pxor xmm8, xmm8
+    mov r10, rdi
+    movdqu xmm9, [r10 + 16]
+    movdqu xmm10, [r11 + 16]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 112]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 48]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 80]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 144]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 48], xmm11
+    movdqu xmm9, [r11 + 176]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 272]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 112]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 240]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 304]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 112], xmm11
+    movdqu xmm10, [r11 + 336]
+    mulps xmm10, xmm9
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm9
+    movdqu xmm11, [r11 + 432]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 176]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 400]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 464]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 176], xmm11
+    movdqu xmm9, [r11 + 496]
+    mulps xmm9, xmm10
+    addps xmm9, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm10
+    movdqu xmm11, [r11 + 592]
+    mulps xmm11, xmm9
+    subps xmm3, xmm11
+    movdqu xmm11, [rbx + 240]
+    addps xmm3, xmm11
+    movdqu xmm11, [r11 + 560]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 624]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 240], xmm11
+    movdqa xmm8, xmm9
+    movdqu xmm9, [r10 + 48]
+    movdqu xmm10, [r11 + 16]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 112]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 48]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 80]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 144]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 48], xmm11
+    movdqu xmm9, [r11 + 176]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 272]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 112]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 240]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 304]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 112], xmm11
+    movdqu xmm10, [r11 + 336]
+    mulps xmm10, xmm9
+    addps xmm10, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm9
+    movdqu xmm11, [r11 + 432]
+    mulps xmm11, xmm10
+    subps xmm2, xmm11
+    movdqu xmm11, [rbx + 176]
+    addps xmm2, xmm11
+    movdqu xmm11, [r11 + 400]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 464]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 176], xmm11
+    movdqa xmm7, xmm10
+    movdqu xmm9, [r10 + 80]
+    movdqu xmm10, [r11 + 16]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 112]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 48]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 80]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 144]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 48], xmm11
+    movdqu xmm9, [r11 + 176]
+    mulps xmm9, xmm10
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm10
+    movdqu xmm11, [r11 + 272]
+    mulps xmm11, xmm9
+    subps xmm1, xmm11
+    movdqu xmm11, [rbx + 112]
+    addps xmm1, xmm11
+    movdqu xmm11, [r11 + 240]
+    mulps xmm11, xmm10
+    movdqu xmm10, [r11 + 304]
+    mulps xmm10, xmm9
+    subps xmm11, xmm10
+    movdqu [rbx + 112], xmm11
+    movdqa xmm6, xmm9
+    movdqu xmm9, [r10 + 112]
+    movdqu xmm10, [r11 + 16]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 112]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 48]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 80]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 144]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 48], xmm11
+    movdqa xmm5, xmm10
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 9444
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L29:
+    movdqu xmm9, [r11 + 656]
+    mulps xmm9, xmm8
+    addps xmm9, xmm4
+    movdqu xmm4, [r11 + 688]
+    mulps xmm4, xmm8
+    movdqu xmm10, [r11 + 752]
+    mulps xmm10, xmm9
+    subps xmm4, xmm10
+    movdqu xmm10, [rbx + 304]
+    addps xmm4, xmm10
+    movdqu xmm10, [r11 + 720]
+    mulps xmm10, xmm8
+    movdqu xmm11, [r11 + 784]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 304], xmm10
+    movdqu [r10 + 16], xmm9
+    movdqu xmm9, [r11 + 496]
+    mulps xmm9, xmm7
+    addps xmm9, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm7
+    movdqu xmm10, [r11 + 592]
+    mulps xmm10, xmm9
+    subps xmm3, xmm10
+    movdqu xmm10, [rbx + 240]
+    addps xmm3, xmm10
+    movdqu xmm10, [r11 + 560]
+    mulps xmm10, xmm7
+    movdqu xmm11, [r11 + 624]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 240], xmm10
+    movdqa xmm8, xmm9
+    movdqu xmm9, [r11 + 336]
+    mulps xmm9, xmm6
+    addps xmm9, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm6
+    movdqu xmm10, [r11 + 432]
+    mulps xmm10, xmm9
+    subps xmm2, xmm10
+    movdqu xmm10, [rbx + 176]
+    addps xmm2, xmm10
+    movdqu xmm10, [r11 + 400]
+    mulps xmm10, xmm6
+    movdqu xmm11, [r11 + 464]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 176], xmm10
+    movdqa xmm7, xmm9
+    movdqu xmm9, [r11 + 176]
+    mulps xmm9, xmm5
+    addps xmm9, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm5
+    movdqu xmm10, [r11 + 272]
+    mulps xmm10, xmm9
+    subps xmm1, xmm10
+    movdqu xmm10, [rbx + 112]
+    addps xmm1, xmm10
+    movdqu xmm10, [r11 + 240]
+    mulps xmm10, xmm5
+    movdqu xmm11, [r11 + 304]
+    mulps xmm11, xmm9
+    subps xmm10, xmm11
+    movdqu [rbx + 112], xmm10
+    movdqa xmm6, xmm9
+    movdqu xmm9, [r10 + 144]
+    movdqu xmm10, [r11 + 16]
+    mulps xmm10, xmm9
+    addps xmm10, xmm0
+    movdqu xmm0, [r11 + 48]
+    mulps xmm0, xmm9
+    movdqu xmm11, [r11 + 112]
+    mulps xmm11, xmm10
+    subps xmm0, xmm11
+    movdqu xmm11, [rbx + 48]
+    addps xmm0, xmm11
+    movdqu xmm11, [r11 + 80]
+    mulps xmm11, xmm9
+    movdqu xmm9, [r11 + 144]
+    mulps xmm9, xmm10
+    subps xmm11, xmm9
+    movdqu [rbx + 48], xmm11
+    movdqa xmm5, xmm10
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 8928
+; .L30:
+    movdqu xmm9, [r11 + 656]
+    mulps xmm9, xmm8
+    addps xmm9, xmm4
+    movdqu xmm4, [r11 + 688]
+    mulps xmm4, xmm8
+    movdqu xmm10, [r11 + 752]
+    mulps xmm10, xmm9
+    subps xmm4, xmm10
+    movdqu xmm10, [rbx + 304]
+    addps xmm4, xmm10
+    movdqu xmm10, [r11 + 720]
+    mulps xmm10, xmm8
+    movdqu xmm8, [r11 + 784]
+    mulps xmm8, xmm9
+    subps xmm10, xmm8
+    movdqu [rbx + 304], xmm10
+    movdqu [r10 + 16], xmm9
+    movdqu xmm8, [r11 + 496]
+    mulps xmm8, xmm7
+    addps xmm8, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm7
+    movdqu xmm9, [r11 + 592]
+    mulps xmm9, xmm8
+    subps xmm3, xmm9
+    movdqu xmm9, [rbx + 240]
+    addps xmm3, xmm9
+    movdqu xmm9, [r11 + 560]
+    mulps xmm9, xmm7
+    movdqu xmm7, [r11 + 624]
+    mulps xmm7, xmm8
+    subps xmm9, xmm7
+    movdqu [rbx + 240], xmm9
+    movdqu xmm7, [r11 + 656]
+    mulps xmm7, xmm8
+    addps xmm7, xmm4
+    movdqu xmm4, [r11 + 688]
+    mulps xmm4, xmm8
+    movdqu xmm9, [r11 + 752]
+    mulps xmm9, xmm7
+    subps xmm4, xmm9
+    movdqu xmm9, [rbx + 304]
+    addps xmm4, xmm9
+    movdqu xmm9, [r11 + 720]
+    mulps xmm9, xmm8
+    movdqu xmm8, [r11 + 784]
+    mulps xmm8, xmm7
+    subps xmm9, xmm8
+    movdqu [rbx + 304], xmm9
+    movdqu [r10 + 48], xmm7
+    movdqu xmm7, [r11 + 336]
+    mulps xmm7, xmm6
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm6
+    movdqu xmm8, [r11 + 432]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 176]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 400]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 464]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 176], xmm8
+    movdqu xmm6, [r11 + 496]
+    mulps xmm6, xmm7
+    addps xmm6, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm7
+    movdqu xmm8, [r11 + 592]
+    mulps xmm8, xmm6
+    subps xmm3, xmm8
+    movdqu xmm8, [rbx + 240]
+    addps xmm3, xmm8
+    movdqu xmm8, [r11 + 560]
+    mulps xmm8, xmm7
+    movdqu xmm7, [r11 + 624]
+    mulps xmm7, xmm6
+    subps xmm8, xmm7
+    movdqu [rbx + 240], xmm8
+    movdqu xmm7, [r11 + 656]
+    mulps xmm7, xmm6
+    addps xmm7, xmm4
+    movdqu xmm4, [r11 + 688]
+    mulps xmm4, xmm6
+    movdqu xmm8, [r11 + 752]
+    mulps xmm8, xmm7
+    subps xmm4, xmm8
+    movdqu xmm8, [rbx + 304]
+    addps xmm4, xmm8
+    movdqu xmm8, [r11 + 720]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 784]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 304], xmm8
+    movdqu [r10 + 80], xmm7
+    movdqu xmm6, [r11 + 176]
+    mulps xmm6, xmm5
+    addps xmm6, xmm1
+    movdqu xmm1, [r11 + 208]
+    mulps xmm1, xmm5
+    movdqu xmm7, [r11 + 272]
+    mulps xmm7, xmm6
+    subps xmm1, xmm7
+    movdqu xmm7, [rbx + 112]
+    addps xmm1, xmm7
+    movdqu xmm7, [r11 + 240]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 304]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 112], xmm7
+    movdqu xmm5, [r11 + 336]
+    mulps xmm5, xmm6
+    addps xmm5, xmm2
+    movdqu xmm2, [r11 + 368]
+    mulps xmm2, xmm6
+    movdqu xmm7, [r11 + 432]
+    mulps xmm7, xmm5
+    subps xmm2, xmm7
+    movdqu xmm7, [rbx + 176]
+    addps xmm2, xmm7
+    movdqu xmm7, [r11 + 400]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 464]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 176], xmm7
+    movdqu xmm6, [r11 + 496]
+    mulps xmm6, xmm5
+    addps xmm6, xmm3
+    movdqu xmm3, [r11 + 528]
+    mulps xmm3, xmm5
+    movdqu xmm7, [r11 + 592]
+    mulps xmm7, xmm6
+    subps xmm3, xmm7
+    movdqu xmm7, [rbx + 240]
+    addps xmm3, xmm7
+    movdqu xmm7, [r11 + 560]
+    mulps xmm7, xmm5
+    movdqu xmm5, [r11 + 624]
+    mulps xmm5, xmm6
+    subps xmm7, xmm5
+    movdqu [rbx + 240], xmm7
+    movdqu xmm5, [r11 + 656]
+    mulps xmm5, xmm6
+    addps xmm5, xmm4
+    movdqu xmm4, [r11 + 688]
+    mulps xmm4, xmm6
+    movdqu xmm7, [r11 + 752]
+    mulps xmm7, xmm5
+    subps xmm4, xmm7
+    movdqu xmm7, [rbx + 304]
+    addps xmm4, xmm7
+    movdqu xmm7, [r11 + 720]
+    mulps xmm7, xmm6
+    movdqu xmm6, [r11 + 784]
+    mulps xmm6, xmm5
+    subps xmm7, xmm6
+    movdqu [rbx + 304], xmm7
+    movdqu [r10 + 112], xmm5
+    movdqu [rbx + 16], xmm0
+    movdqu [rbx + 80], xmm1
+    movdqu [rbx + 144], xmm2
+    movdqu [rbx + 208], xmm3
+    movdqu [rbx + 272], xmm4
+    jmp strict near L.nvol_biquad8_f32_sse2 + 11439
+; .L25:
+    cmp rax, 2
+    jne strict near L.nvol_biquad8_f32_sse2 + 11228
+    movdqu xmm0, [rbx]
+    movdqu xmm1, [rbx + 64]
+    movdqu xmm2, [rbx + 16]
+    movdqu xmm3, [rbx + 80]
+    pxor xmm4, xmm4
+    pxor xmm5, xmm5
+    mov r10, rdi
+    movdqu xmm6, [r10]
+    movdqu xmm7, [r11]
+    mulps xmm7, xmm6
+    addps xmm7, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm6
+    movdqu xmm8, [r11 + 96]
+    mulps xmm8, xmm7
+    subps xmm0, xmm8
+    movdqu xmm8, [rbx + 32]
+    addps xmm0, xmm8
+    movdqu xmm8, [r11 + 64]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 128]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 32], xmm8
+    movdqa xmm4, xmm7
+    movdqu xmm6, [r10 + 16]
+    movdqu xmm7, [r11 + 16]
+    mulps xmm7, xmm6
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 48]
+    mulps xmm2, xmm6
+    movdqu xmm8, [r11 + 112]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 48]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 80]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 144]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 48], xmm8
+    movdqa xmm5, xmm7
+    lea rcx, [r9 - 32]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 11029
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L33:
+    movdqu xmm6, [r11 + 160]
+    mulps xmm6, xmm4
+    addps xmm6, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm4
+    movdqu xmm7, [r11 + 256]
+    mulps xmm7, xmm6
+    subps xmm1, xmm7
+    movdqu xmm7, [rbx + 96]
+    addps xmm1, xmm7
+    movdqu xmm7, [r11 + 224]
+    mulps xmm7, xmm4
+    movdqu xmm8, [r11 + 288]
+    mulps xmm8, xmm6
+    subps xmm7, xmm8
+    movdqu [rbx + 96], xmm7
+    movdqu [r10], xmm6
+    movdqu xmm6, [r10 + 32]
+    movdqu xmm7, [r11]
+    mulps xmm7, xmm6
+    addps xmm7, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm6
+    movdqu xmm8, [r11 + 96]
+    mulps xmm8, xmm7
+    subps xmm0, xmm8
+    movdqu xmm8, [rbx + 32]
+    addps xmm0, xmm8
+    movdqu xmm8, [r11 + 64]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 128]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 32], xmm8
+    movdqa xmm4, xmm7
+    movdqu xmm6, [r11 + 176]
+    mulps xmm6, xmm5
+    addps xmm6, xmm3
+    movdqu xmm3, [r11 + 208]
+    mulps xmm3, xmm5
+    movdqu xmm7, [r11 + 272]
+    mulps xmm7, xmm6
+    subps xmm3, xmm7
+    movdqu xmm7, [rbx + 112]
+    addps xmm3, xmm7
+    movdqu xmm7, [r11 + 240]
+    mulps xmm7, xmm5
+    movdqu xmm8, [r11 + 304]
+    mulps xmm8, xmm6
+    subps xmm7, xmm8
+    movdqu [rbx + 112], xmm7
+    movdqu [r10 + 16], xmm6
+    movdqu xmm6, [r10 + 48]
+    movdqu xmm7, [r11 + 16]
+    mulps xmm7, xmm6
+    addps xmm7, xmm2
+    movdqu xmm2, [r11 + 48]
+    mulps xmm2, xmm6
+    movdqu xmm8, [r11 + 112]
+    mulps xmm8, xmm7
+    subps xmm2, xmm8
+    movdqu xmm8, [rbx + 48]
+    addps xmm2, xmm8
+    movdqu xmm8, [r11 + 80]
+    mulps xmm8, xmm6
+    movdqu xmm6, [r11 + 144]
+    mulps xmm6, xmm7
+    subps xmm8, xmm6
+    movdqu [rbx + 48], xmm8
+    movdqa xmm5, xmm7
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 10664
+; .L34:
+    movdqu xmm6, [r11 + 160]
+    mulps xmm6, xmm4
+    addps xmm6, xmm1
+    movdqu xmm1, [r11 + 192]
+    mulps xmm1, xmm4
+    movdqu xmm7, [r11 + 256]
+    mulps xmm7, xmm6
+    subps xmm1, xmm7
+    movdqu xmm7, [rbx + 96]
+    addps xmm1, xmm7
+    movdqu xmm7, [r11 + 224]
+    mulps xmm7, xmm4
+    movdqu xmm4, [r11 + 288]
+    mulps xmm4, xmm6
+    subps xmm7, xmm4
+    movdqu [rbx + 96], xmm7
+    movdqu [r10], xmm6
+    movdqu xmm4, [r11 + 176]
+    mulps xmm4, xmm5
+    addps xmm4, xmm3
+    movdqu xmm3, [r11 + 208]
+    mulps xmm3, xmm5
+    movdqu xmm6, [r11 + 272]
+    mulps xmm6, xmm4
+    subps xmm3, xmm6
+    movdqu xmm6, [rbx + 112]
+    addps xmm3, xmm6
+    movdqu xmm6, [r11 + 240]
+    mulps xmm6, xmm5
+    movdqu xmm5, [r11 + 304]
+    mulps xmm5, xmm4
+    subps xmm6, xmm5
+    movdqu [rbx + 112], xmm6
+    movdqu [r10 + 16], xmm4
+    movdqu [rbx], xmm0
+    movdqu [rbx + 64], xmm1
+    movdqu [rbx + 16], xmm2
+    movdqu [rbx + 80], xmm3
+    jmp strict near L.nvol_biquad8_f32_sse2 + 11439
+; .L31:
+    movdqu xmm0, [rbx]
+    movdqu xmm1, [rbx + 16]
+    mov r10, rdi
+    mov rcx, r9
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_sse2 + 11430
+    db 0xf, 0x1f, 0x40, 0x0
+; .L35:
+    movdqu xmm2, [r10]
+    movdqu xmm3, [r11]
+    mulps xmm3, xmm2
+    addps xmm3, xmm0
+    movdqu xmm0, [r11 + 32]
+    mulps xmm0, xmm2
+    movdqu xmm4, [r11 + 96]
+    mulps xmm4, xmm3
+    subps xmm0, xmm4
+    movdqu xmm4, [rbx + 32]
+    addps xmm0, xmm4
+    movdqu xmm4, [r11 + 64]
+    mulps xmm4, xmm2
+    movdqu xmm2, [r11 + 128]
+    mulps xmm2, xmm3
+    subps xmm4, xmm2
+    movdqu [rbx + 32], xmm4
+    movdqu [r10], xmm3
+    movdqu xmm2, [r10 + 16]
+    movdqu xmm3, [r11 + 16]
+    mulps xmm3, xmm2
+    addps xmm3, xmm1
+    movdqu xmm1, [r11 + 48]
+    mulps xmm1, xmm2
+    movdqu xmm4, [r11 + 112]
+    mulps xmm4, xmm3
+    subps xmm1, xmm4
+    movdqu xmm4, [rbx + 48]
+    addps xmm1, xmm4
+    movdqu xmm4, [r11 + 80]
+    mulps xmm4, xmm2
+    movdqu xmm2, [r11 + 144]
+    mulps xmm2, xmm3
+    subps xmm4, xmm2
+    movdqu [rbx + 48], xmm4
+    movdqu [r10 + 16], xmm3
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_sse2 + 11256
+; .L36:
+    movdqu [rbx], xmm0
+    movdqu [rbx + 16], xmm1
+; .L32:
+; .L26:
+; .L20:
+; .L16:
+    mov rcx, rax
+    mov edx, 160
+    imul rcx, rdx
+    add r11, rcx
+    mov rcx, rax
+    mov edx, 64
+    imul rcx, rdx
+    add rbx, rcx
+    sub rbp, rax
+    jne strict near L.nvol_biquad8_f32_sse2 + 328
+; .L12:
+    xor eax, eax
+; .L1:
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+global nvol_biquad8_f32_avx2:function hidden 4700
+nvol_biquad8_f32_avx2:
+L.nvol_biquad8_f32_avx2:
+    push rbx
+    push rbp
+    test rcx, rcx
+    je strict short L.nvol_biquad8_f32_avx2 + 12
+    test r8, r8
+    jne strict short L.nvol_biquad8_f32_avx2 + 20
+; .L4:
+    xor eax, eax
+    vzeroupper
+    pop rbp
+    pop rbx
+    ret
+; .L2:
+    mov rax, r8
+    shl rax, 5
+    lea r9, [rdi + rax]
+    mov r10, rdi
+    mov r11, rsi
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp r8, 4
+    jae strict near L.nvol_biquad8_f32_avx2 + 189
+    cmp r10, r9
+    jae strict short L.nvol_biquad8_f32_avx2 + 181
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L7:
+    vmovdqu ymm0, [r10]
+    mov r11, rsi
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, 0
+    jbe strict short L.nvol_biquad8_f32_avx2 + 167
+    db 0xf, 0x1f, 0x40, 0x0
+; .L9:
+    vmulps ymm1, ymm0, [r11]
+    vaddps ymm1, ymm1, [rbx]
+    vmulps ymm2, ymm0, [r11 + 32]
+    vmulps ymm3, ymm1, [r11 + 96]
+    vsubps ymm2, ymm2, ymm3
+    vaddps ymm2, ymm2, [rbx + 32]
+    vmovdqu [rbx], ymm2
+    vmulps ymm2, ymm0, [r11 + 64]
+    vmulps ymm3, ymm1, [r11 + 128]
+    vsubps ymm2, ymm2, ymm3
+    vmovdqu [rbx + 32], ymm2
+    vmovdqa ymm0, ymm1
+    add r11, 160
+    add rbx, 64
+    add rbp, -1
+    jne strict short L.nvol_biquad8_f32_avx2 + 88
+; .L10:
+    vmovdqu [r10], ymm0
+    add r10, 32
+    cmp r10, r9
+    jb strict short L.nvol_biquad8_f32_avx2 + 64
+; .L8:
+    xor eax, eax
+    vzeroupper
+    pop rbp
+    pop rbx
+    ret
+; .L5:
+    cmp rbp, 0
+    jbe strict near L.nvol_biquad8_f32_avx2 + 4692
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+; .L11:
+    mov rax, rbp
+    cmp rbp, 5
+    jbe strict short L.nvol_biquad8_f32_avx2 + 245
+    mov ecx, 8
+    cmp rax, rcx
+    cmovb rax, rcx
+    add rax, -5
+    mov ecx, 5
+    cmp rax, rcx
+    cmova rax, rcx
+; .L13:
+    cmp rax, 3
+    jne strict near L.nvol_biquad8_f32_avx2 + 969
+    vmovdqu ymm0, [rbx]
+    vmovdqu ymm1, [rbx + 64]
+    vmovdqu ymm2, [rbx + 128]
+    vpxor xmm3, xmm3, xmm3
+    vpxor xmm4, xmm4, xmm4
+    mov r10, rdi
+    vmovdqu ymm5, [r10]
+    vmulps ymm6, ymm5, [r11]
+    vaddps ymm6, ymm6, ymm0
+    vmulps ymm7, ymm5, [r11 + 32]
+    vmulps ymm8, ymm6, [r11 + 96]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm0, ymm7, [rbx + 32]
+    vmulps ymm5, ymm5, [r11 + 64]
+    vmulps ymm7, ymm6, [r11 + 128]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 32], ymm5
+    vmulps ymm5, ymm6, [r11 + 160]
+    vaddps ymm5, ymm5, ymm1
+    vmulps ymm7, ymm6, [r11 + 192]
+    vmulps ymm8, ymm5, [r11 + 256]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm1, ymm7, [rbx + 96]
+    vmulps ymm6, ymm6, [r11 + 224]
+    vmulps ymm7, ymm5, [r11 + 288]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 96], ymm6
+    vmovdqa ymm4, ymm5
+    vmovdqu ymm5, [r10 + 32]
+    vmulps ymm6, ymm5, [r11]
+    vaddps ymm6, ymm6, ymm0
+    vmulps ymm7, ymm5, [r11 + 32]
+    vmulps ymm8, ymm6, [r11 + 96]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm0, ymm7, [rbx + 32]
+    vmulps ymm5, ymm5, [r11 + 64]
+    vmulps ymm7, ymm6, [r11 + 128]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 32], ymm5
+    vmovdqa ymm3, ymm6
+    lea rcx, [r9 - 64]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_avx2 + 723
+    db 0xf, 0x1f, 0x0
+; .L17:
+    vmulps ymm5, ymm4, [r11 + 320]
+    vaddps ymm5, ymm5, ymm2
+    vmulps ymm6, ymm4, [r11 + 352]
+    vmulps ymm7, ymm5, [r11 + 416]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm2, ymm6, [rbx + 160]
+    vmulps ymm6, ymm4, [r11 + 384]
+    vmulps ymm7, ymm5, [r11 + 448]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 160], ymm6
+    vmovdqu [r10], ymm5
+    vmulps ymm5, ymm3, [r11 + 160]
+    vaddps ymm5, ymm5, ymm1
+    vmulps ymm6, ymm3, [r11 + 192]
+    vmulps ymm7, ymm5, [r11 + 256]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm1, ymm6, [rbx + 96]
+    vmulps ymm6, ymm3, [r11 + 224]
+    vmulps ymm7, ymm5, [r11 + 288]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 96], ymm6
+    vmovdqa ymm4, ymm5
+    vmovdqu ymm5, [r10 + 64]
+    vmulps ymm6, ymm5, [r11]
+    vaddps ymm6, ymm6, ymm0
+    vmulps ymm7, ymm5, [r11 + 32]
+    vmulps ymm8, ymm6, [r11 + 96]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm0, ymm7, [rbx + 32]
+    vmulps ymm5, ymm5, [r11 + 64]
+    vmulps ymm7, ymm6, [r11 + 128]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 32], ymm5
+    vmovdqa ymm3, ymm6
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_avx2 + 496
+; .L18:
+    vmulps ymm5, ymm4, [r11 + 320]
+    vaddps ymm5, ymm5, ymm2
+    vmulps ymm6, ymm4, [r11 + 352]
+    vmulps ymm7, ymm5, [r11 + 416]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm2, ymm6, [rbx + 160]
+    vmulps ymm4, ymm4, [r11 + 384]
+    vmulps ymm6, ymm5, [r11 + 448]
+    vsubps ymm4, ymm4, ymm6
+    vmovdqu [rbx + 160], ymm4
+    vmovdqu [r10], ymm5
+    vmulps ymm4, ymm3, [r11 + 160]
+    vaddps ymm4, ymm4, ymm1
+    vmulps ymm5, ymm3, [r11 + 192]
+    vmulps ymm6, ymm4, [r11 + 256]
+    vsubps ymm5, ymm5, ymm6
+    vaddps ymm1, ymm5, [rbx + 96]
+    vmulps ymm3, ymm3, [r11 + 224]
+    vmulps ymm5, ymm4, [r11 + 288]
+    vsubps ymm3, ymm3, ymm5
+    vmovdqu [rbx + 96], ymm3
+    vmulps ymm3, ymm4, [r11 + 320]
+    vaddps ymm3, ymm3, ymm2
+    vmulps ymm5, ymm4, [r11 + 352]
+    vmulps ymm6, ymm3, [r11 + 416]
+    vsubps ymm5, ymm5, ymm6
+    vaddps ymm2, ymm5, [rbx + 160]
+    vmulps ymm4, ymm4, [r11 + 384]
+    vmulps ymm5, ymm3, [r11 + 448]
+    vsubps ymm4, ymm4, ymm5
+    vmovdqu [rbx + 160], ymm4
+    vmovdqu [r10 + 32], ymm3
+    vmovdqu [rbx], ymm0
+    vmovdqu [rbx + 64], ymm1
+    vmovdqu [rbx + 128], ymm2
+    jmp strict near L.nvol_biquad8_f32_avx2 + 4653
+; .L15:
+    cmp rax, 4
+    jne strict near L.nvol_biquad8_f32_avx2 + 2242
+    vmovdqu ymm0, [rbx]
+    vmovdqu ymm1, [rbx + 64]
+    vmovdqu ymm2, [rbx + 128]
+    vmovdqu ymm3, [rbx + 192]
+    vpxor xmm4, xmm4, xmm4
+    vpxor xmm5, xmm5, xmm5
+    vpxor xmm6, xmm6, xmm6
+    mov r10, rdi
+    vmovdqu ymm7, [r10]
+    vmulps ymm8, ymm7, [r11]
+    vaddps ymm8, ymm8, ymm0
+    vmulps ymm9, ymm7, [r11 + 32]
+    vmulps ymm10, ymm8, [r11 + 96]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm0, ymm9, [rbx + 32]
+    vmulps ymm7, ymm7, [r11 + 64]
+    vmulps ymm9, ymm8, [r11 + 128]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 32], ymm7
+    vmulps ymm7, ymm8, [r11 + 160]
+    vaddps ymm7, ymm7, ymm1
+    vmulps ymm9, ymm8, [r11 + 192]
+    vmulps ymm10, ymm7, [r11 + 256]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm1, ymm9, [rbx + 96]
+    vmulps ymm8, ymm8, [r11 + 224]
+    vmulps ymm9, ymm7, [r11 + 288]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 96], ymm8
+    vmulps ymm8, ymm7, [r11 + 320]
+    vaddps ymm8, ymm8, ymm2
+    vmulps ymm9, ymm7, [r11 + 352]
+    vmulps ymm10, ymm8, [r11 + 416]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm2, ymm9, [rbx + 160]
+    vmulps ymm7, ymm7, [r11 + 384]
+    vmulps ymm9, ymm8, [r11 + 448]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 160], ymm7
+    db 0xc5, 0x7d, 0x7f, 0xc6    ; vmovdqa ymm6, ymm8
+    vmovdqu ymm7, [r10 + 32]
+    vmulps ymm8, ymm7, [r11]
+    vaddps ymm8, ymm8, ymm0
+    vmulps ymm9, ymm7, [r11 + 32]
+    vmulps ymm10, ymm8, [r11 + 96]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm0, ymm9, [rbx + 32]
+    vmulps ymm7, ymm7, [r11 + 64]
+    vmulps ymm9, ymm8, [r11 + 128]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 32], ymm7
+    vmulps ymm7, ymm8, [r11 + 160]
+    vaddps ymm7, ymm7, ymm1
+    vmulps ymm9, ymm8, [r11 + 192]
+    vmulps ymm10, ymm7, [r11 + 256]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm1, ymm9, [rbx + 96]
+    vmulps ymm8, ymm8, [r11 + 224]
+    vmulps ymm9, ymm7, [r11 + 288]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 96], ymm8
+    vmovdqa ymm5, ymm7
+    vmovdqu ymm7, [r10 + 64]
+    vmulps ymm8, ymm7, [r11]
+    vaddps ymm8, ymm8, ymm0
+    vmulps ymm9, ymm7, [r11 + 32]
+    vmulps ymm10, ymm8, [r11 + 96]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm0, ymm9, [rbx + 32]
+    vmulps ymm7, ymm7, [r11 + 64]
+    vmulps ymm9, ymm8, [r11 + 128]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 32], ymm7
+    db 0xc5, 0x7d, 0x7f, 0xc4    ; vmovdqa ymm4, ymm8
+    lea rcx, [r9 - 96]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_avx2 + 1759
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
+; .L21:
+    vmulps ymm7, ymm6, [r11 + 480]
+    vaddps ymm7, ymm7, ymm3
+    vmulps ymm8, ymm6, [r11 + 512]
+    vmulps ymm9, ymm7, [r11 + 576]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm3, ymm8, [rbx + 224]
+    vmulps ymm8, ymm6, [r11 + 544]
+    vmulps ymm9, ymm7, [r11 + 608]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 224], ymm8
+    vmovdqu [r10], ymm7
+    vmulps ymm7, ymm5, [r11 + 320]
+    vaddps ymm7, ymm7, ymm2
+    vmulps ymm8, ymm5, [r11 + 352]
+    vmulps ymm9, ymm7, [r11 + 416]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm2, ymm8, [rbx + 160]
+    vmulps ymm8, ymm5, [r11 + 384]
+    vmulps ymm9, ymm7, [r11 + 448]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 160], ymm8
+    vmovdqa ymm6, ymm7
+    vmulps ymm7, ymm4, [r11 + 160]
+    vaddps ymm7, ymm7, ymm1
+    vmulps ymm8, ymm4, [r11 + 192]
+    vmulps ymm9, ymm7, [r11 + 256]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm1, ymm8, [rbx + 96]
+    vmulps ymm8, ymm4, [r11 + 224]
+    vmulps ymm9, ymm7, [r11 + 288]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 96], ymm8
+    vmovdqa ymm5, ymm7
+    vmovdqu ymm7, [r10 + 96]
+    vmulps ymm8, ymm7, [r11]
+    vaddps ymm8, ymm8, ymm0
+    vmulps ymm9, ymm7, [r11 + 32]
+    vmulps ymm10, ymm8, [r11 + 96]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm0, ymm9, [rbx + 32]
+    vmulps ymm7, ymm7, [r11 + 64]
+    vmulps ymm9, ymm8, [r11 + 128]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 32], ymm7
+    db 0xc5, 0x7d, 0x7f, 0xc4    ; vmovdqa ymm4, ymm8
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_avx2 + 1448
+; .L22:
+    vmulps ymm7, ymm6, [r11 + 480]
+    vaddps ymm7, ymm7, ymm3
+    vmulps ymm8, ymm6, [r11 + 512]
+    vmulps ymm9, ymm7, [r11 + 576]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm3, ymm8, [rbx + 224]
+    vmulps ymm6, ymm6, [r11 + 544]
+    vmulps ymm8, ymm7, [r11 + 608]
+    vsubps ymm6, ymm6, ymm8
+    vmovdqu [rbx + 224], ymm6
+    vmovdqu [r10], ymm7
+    vmulps ymm6, ymm5, [r11 + 320]
+    vaddps ymm6, ymm6, ymm2
+    vmulps ymm7, ymm5, [r11 + 352]
+    vmulps ymm8, ymm6, [r11 + 416]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm2, ymm7, [rbx + 160]
+    vmulps ymm5, ymm5, [r11 + 384]
+    vmulps ymm7, ymm6, [r11 + 448]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 160], ymm5
+    vmulps ymm5, ymm6, [r11 + 480]
+    vaddps ymm5, ymm5, ymm3
+    vmulps ymm7, ymm6, [r11 + 512]
+    vmulps ymm8, ymm5, [r11 + 576]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm3, ymm7, [rbx + 224]
+    vmulps ymm6, ymm6, [r11 + 544]
+    vmulps ymm7, ymm5, [r11 + 608]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 224], ymm6
+    vmovdqu [r10 + 32], ymm5
+    vmulps ymm5, ymm4, [r11 + 160]
+    vaddps ymm5, ymm5, ymm1
+    vmulps ymm6, ymm4, [r11 + 192]
+    vmulps ymm7, ymm5, [r11 + 256]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm1, ymm6, [rbx + 96]
+    vmulps ymm4, ymm4, [r11 + 224]
+    vmulps ymm6, ymm5, [r11 + 288]
+    vsubps ymm4, ymm4, ymm6
+    vmovdqu [rbx + 96], ymm4
+    vmulps ymm4, ymm5, [r11 + 320]
+    vaddps ymm4, ymm4, ymm2
+    vmulps ymm6, ymm5, [r11 + 352]
+    vmulps ymm7, ymm4, [r11 + 416]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm2, ymm6, [rbx + 160]
+    vmulps ymm5, ymm5, [r11 + 384]
+    vmulps ymm6, ymm4, [r11 + 448]
+    vsubps ymm5, ymm5, ymm6
+    vmovdqu [rbx + 160], ymm5
+    vmulps ymm5, ymm4, [r11 + 480]
+    vaddps ymm5, ymm5, ymm3
+    vmulps ymm6, ymm4, [r11 + 512]
+    vmulps ymm7, ymm5, [r11 + 576]
+    vsubps ymm6, ymm6, ymm7
+    vaddps ymm3, ymm6, [rbx + 224]
+    vmulps ymm4, ymm4, [r11 + 544]
+    vmulps ymm6, ymm5, [r11 + 608]
+    vsubps ymm4, ymm4, ymm6
+    vmovdqu [rbx + 224], ymm4
+    vmovdqu [r10 + 64], ymm5
+    vmovdqu [rbx], ymm0
+    vmovdqu [rbx + 64], ymm1
+    vmovdqu [rbx + 128], ymm2
+    vmovdqu [rbx + 192], ymm3
+    jmp strict near L.nvol_biquad8_f32_avx2 + 4653
+; .L19:
+    cmp rax, 5
+    jne strict near L.nvol_biquad8_f32_avx2 + 4219
+    vmovdqu ymm0, [rbx]
+    vmovdqu ymm1, [rbx + 64]
+    vmovdqu ymm2, [rbx + 128]
+    vmovdqu ymm3, [rbx + 192]
+    vmovdqu ymm4, [rbx + 256]
+    vpxor xmm5, xmm5, xmm5
+    vpxor xmm6, xmm6, xmm6
+    vpxor xmm7, xmm7, xmm7
+    vpxor xmm8, xmm8, xmm8
+    mov r10, rdi
+    vmovdqu ymm9, [r10]
+    vmulps ymm10, ymm9, [r11]
+    vaddps ymm10, ymm10, ymm0
+    vmulps ymm11, ymm9, [r11 + 32]
+    vmulps ymm12, ymm10, [r11 + 96]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm0, ymm11, [rbx + 32]
+    vmulps ymm9, ymm9, [r11 + 64]
+    vmulps ymm11, ymm10, [r11 + 128]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 32], ymm9
+    vmulps ymm9, ymm10, [r11 + 160]
+    vaddps ymm9, ymm9, ymm1
+    vmulps ymm11, ymm10, [r11 + 192]
+    vmulps ymm12, ymm9, [r11 + 256]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm1, ymm11, [rbx + 96]
+    vmulps ymm10, ymm10, [r11 + 224]
+    vmulps ymm11, ymm9, [r11 + 288]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 96], ymm10
+    vmulps ymm10, ymm9, [r11 + 320]
+    vaddps ymm10, ymm10, ymm2
+    vmulps ymm11, ymm9, [r11 + 352]
+    vmulps ymm12, ymm10, [r11 + 416]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm2, ymm11, [rbx + 160]
+    vmulps ymm9, ymm9, [r11 + 384]
+    vmulps ymm11, ymm10, [r11 + 448]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 160], ymm9
+    vmulps ymm9, ymm10, [r11 + 480]
+    vaddps ymm9, ymm9, ymm3
+    vmulps ymm11, ymm10, [r11 + 512]
+    vmulps ymm12, ymm9, [r11 + 576]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm3, ymm11, [rbx + 224]
+    vmulps ymm10, ymm10, [r11 + 544]
+    vmulps ymm11, ymm9, [r11 + 608]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 224], ymm10
+    vmovdqa ymm8, ymm9
+    vmovdqu ymm9, [r10 + 32]
+    vmulps ymm10, ymm9, [r11]
+    vaddps ymm10, ymm10, ymm0
+    vmulps ymm11, ymm9, [r11 + 32]
+    vmulps ymm12, ymm10, [r11 + 96]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm0, ymm11, [rbx + 32]
+    vmulps ymm9, ymm9, [r11 + 64]
+    vmulps ymm11, ymm10, [r11 + 128]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 32], ymm9
+    vmulps ymm9, ymm10, [r11 + 160]
+    vaddps ymm9, ymm9, ymm1
+    vmulps ymm11, ymm10, [r11 + 192]
+    vmulps ymm12, ymm9, [r11 + 256]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm1, ymm11, [rbx + 96]
+    vmulps ymm10, ymm10, [r11 + 224]
+    vmulps ymm11, ymm9, [r11 + 288]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 96], ymm10
+    vmulps ymm10, ymm9, [r11 + 320]
+    vaddps ymm10, ymm10, ymm2
+    vmulps ymm11, ymm9, [r11 + 352]
+    vmulps ymm12, ymm10, [r11 + 416]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm2, ymm11, [rbx + 160]
+    vmulps ymm9, ymm9, [r11 + 384]
+    vmulps ymm11, ymm10, [r11 + 448]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 160], ymm9
+    db 0xc5, 0x7d, 0x7f, 0xd7    ; vmovdqa ymm7, ymm10
+    vmovdqu ymm9, [r10 + 64]
+    vmulps ymm10, ymm9, [r11]
+    vaddps ymm10, ymm10, ymm0
+    vmulps ymm11, ymm9, [r11 + 32]
+    vmulps ymm12, ymm10, [r11 + 96]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm0, ymm11, [rbx + 32]
+    vmulps ymm9, ymm9, [r11 + 64]
+    vmulps ymm11, ymm10, [r11 + 128]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 32], ymm9
+    vmulps ymm9, ymm10, [r11 + 160]
+    vaddps ymm9, ymm9, ymm1
+    vmulps ymm11, ymm10, [r11 + 192]
+    vmulps ymm12, ymm9, [r11 + 256]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm1, ymm11, [rbx + 96]
+    vmulps ymm10, ymm10, [r11 + 224]
+    vmulps ymm11, ymm9, [r11 + 288]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 96], ymm10
+    db 0xc5, 0x7d, 0x7f, 0xce    ; vmovdqa ymm6, ymm9
+    vmovdqu ymm9, [r10 + 96]
+    vmulps ymm10, ymm9, [r11]
+    vaddps ymm10, ymm10, ymm0
+    vmulps ymm11, ymm9, [r11 + 32]
+    vmulps ymm12, ymm10, [r11 + 96]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm0, ymm11, [rbx + 32]
+    vmulps ymm9, ymm9, [r11 + 64]
+    vmulps ymm11, ymm10, [r11 + 128]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 32], ymm9
+    db 0xc5, 0x7d, 0x7f, 0xd5    ; vmovdqa ymm5, ymm10
+    lea rcx, [r9 - 128]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_avx2 + 3418
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x90
+; .L25:
+    vmulps ymm9, ymm8, [r11 + 640]
+    vaddps ymm9, ymm9, ymm4
+    vmulps ymm10, ymm8, [r11 + 672]
+    vmulps ymm11, ymm9, [r11 + 736]
+    vsubps ymm10, ymm10, ymm11
+    vaddps ymm4, ymm10, [rbx + 288]
+    vmulps ymm10, ymm8, [r11 + 704]
+    vmulps ymm11, ymm9, [r11 + 768]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 288], ymm10
+    vmovdqu [r10], ymm9
+    vmulps ymm9, ymm7, [r11 + 480]
+    vaddps ymm9, ymm9, ymm3
+    vmulps ymm10, ymm7, [r11 + 512]
+    vmulps ymm11, ymm9, [r11 + 576]
+    vsubps ymm10, ymm10, ymm11
+    vaddps ymm3, ymm10, [rbx + 224]
+    vmulps ymm10, ymm7, [r11 + 544]
+    vmulps ymm11, ymm9, [r11 + 608]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 224], ymm10
+    vmovdqa ymm8, ymm9
+    vmulps ymm9, ymm6, [r11 + 320]
+    vaddps ymm9, ymm9, ymm2
+    vmulps ymm10, ymm6, [r11 + 352]
+    vmulps ymm11, ymm9, [r11 + 416]
+    vsubps ymm10, ymm10, ymm11
+    vaddps ymm2, ymm10, [rbx + 160]
+    vmulps ymm10, ymm6, [r11 + 384]
+    vmulps ymm11, ymm9, [r11 + 448]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 160], ymm10
+    db 0xc5, 0x7d, 0x7f, 0xcf    ; vmovdqa ymm7, ymm9
+    vmulps ymm9, ymm5, [r11 + 160]
+    vaddps ymm9, ymm9, ymm1
+    vmulps ymm10, ymm5, [r11 + 192]
+    vmulps ymm11, ymm9, [r11 + 256]
+    vsubps ymm10, ymm10, ymm11
+    vaddps ymm1, ymm10, [rbx + 96]
+    vmulps ymm10, ymm5, [r11 + 224]
+    vmulps ymm11, ymm9, [r11 + 288]
+    vsubps ymm10, ymm10, ymm11
+    vmovdqu [rbx + 96], ymm10
+    db 0xc5, 0x7d, 0x7f, 0xce    ; vmovdqa ymm6, ymm9
+    vmovdqu ymm9, [r10 + 128]
+    vmulps ymm10, ymm9, [r11]
+    vaddps ymm10, ymm10, ymm0
+    vmulps ymm11, ymm9, [r11 + 32]
+    vmulps ymm12, ymm10, [r11 + 96]
+    vsubps ymm11, ymm11, ymm12
+    vaddps ymm0, ymm11, [rbx + 32]
+    vmulps ymm9, ymm9, [r11 + 64]
+    vmulps ymm11, ymm10, [r11 + 128]
+    vsubps ymm9, ymm9, ymm11
+    vmovdqu [rbx + 32], ymm9
+    db 0xc5, 0x7d, 0x7f, 0xd5    ; vmovdqa ymm5, ymm10
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_avx2 + 3024
+; .L26:
+    vmulps ymm9, ymm8, [r11 + 640]
+    vaddps ymm9, ymm9, ymm4
+    vmulps ymm10, ymm8, [r11 + 672]
+    vmulps ymm11, ymm9, [r11 + 736]
+    vsubps ymm10, ymm10, ymm11
+    vaddps ymm4, ymm10, [rbx + 288]
+    vmulps ymm8, ymm8, [r11 + 704]
+    vmulps ymm10, ymm9, [r11 + 768]
+    vsubps ymm8, ymm8, ymm10
+    vmovdqu [rbx + 288], ymm8
+    vmovdqu [r10], ymm9
+    vmulps ymm8, ymm7, [r11 + 480]
+    vaddps ymm8, ymm8, ymm3
+    vmulps ymm9, ymm7, [r11 + 512]
+    vmulps ymm10, ymm8, [r11 + 576]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm3, ymm9, [rbx + 224]
+    vmulps ymm7, ymm7, [r11 + 544]
+    vmulps ymm9, ymm8, [r11 + 608]
+    vsubps ymm7, ymm7, ymm9
+    vmovdqu [rbx + 224], ymm7
+    vmulps ymm7, ymm8, [r11 + 640]
+    vaddps ymm7, ymm7, ymm4
+    vmulps ymm9, ymm8, [r11 + 672]
+    vmulps ymm10, ymm7, [r11 + 736]
+    vsubps ymm9, ymm9, ymm10
+    vaddps ymm4, ymm9, [rbx + 288]
+    vmulps ymm8, ymm8, [r11 + 704]
+    vmulps ymm9, ymm7, [r11 + 768]
+    vsubps ymm8, ymm8, ymm9
+    vmovdqu [rbx + 288], ymm8
+    vmovdqu [r10 + 32], ymm7
+    vmulps ymm7, ymm6, [r11 + 320]
+    vaddps ymm7, ymm7, ymm2
+    vmulps ymm8, ymm6, [r11 + 352]
+    vmulps ymm9, ymm7, [r11 + 416]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm2, ymm8, [rbx + 160]
+    vmulps ymm6, ymm6, [r11 + 384]
+    vmulps ymm8, ymm7, [r11 + 448]
+    vsubps ymm6, ymm6, ymm8
+    vmovdqu [rbx + 160], ymm6
+    vmulps ymm6, ymm7, [r11 + 480]
+    vaddps ymm6, ymm6, ymm3
+    vmulps ymm8, ymm7, [r11 + 512]
+    vmulps ymm9, ymm6, [r11 + 576]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm3, ymm8, [rbx + 224]
+    vmulps ymm7, ymm7, [r11 + 544]
+    vmulps ymm8, ymm6, [r11 + 608]
+    vsubps ymm7, ymm7, ymm8
+    vmovdqu [rbx + 224], ymm7
+    vmulps ymm7, ymm6, [r11 + 640]
+    vaddps ymm7, ymm7, ymm4
+    vmulps ymm8, ymm6, [r11 + 672]
+    vmulps ymm9, ymm7, [r11 + 736]
+    vsubps ymm8, ymm8, ymm9
+    vaddps ymm4, ymm8, [rbx + 288]
+    vmulps ymm6, ymm6, [r11 + 704]
+    vmulps ymm8, ymm7, [r11 + 768]
+    vsubps ymm6, ymm6, ymm8
+    vmovdqu [rbx + 288], ymm6
+    vmovdqu [r10 + 64], ymm7
+    vmulps ymm6, ymm5, [r11 + 160]
+    vaddps ymm6, ymm6, ymm1
+    vmulps ymm7, ymm5, [r11 + 192]
+    vmulps ymm8, ymm6, [r11 + 256]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm1, ymm7, [rbx + 96]
+    vmulps ymm5, ymm5, [r11 + 224]
+    vmulps ymm7, ymm6, [r11 + 288]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 96], ymm5
+    vmulps ymm5, ymm6, [r11 + 320]
+    vaddps ymm5, ymm5, ymm2
+    vmulps ymm7, ymm6, [r11 + 352]
+    vmulps ymm8, ymm5, [r11 + 416]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm2, ymm7, [rbx + 160]
+    vmulps ymm6, ymm6, [r11 + 384]
+    vmulps ymm7, ymm5, [r11 + 448]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 160], ymm6
+    vmulps ymm6, ymm5, [r11 + 480]
+    vaddps ymm6, ymm6, ymm3
+    vmulps ymm7, ymm5, [r11 + 512]
+    vmulps ymm8, ymm6, [r11 + 576]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm3, ymm7, [rbx + 224]
+    vmulps ymm5, ymm5, [r11 + 544]
+    vmulps ymm7, ymm6, [r11 + 608]
+    vsubps ymm5, ymm5, ymm7
+    vmovdqu [rbx + 224], ymm5
+    vmulps ymm5, ymm6, [r11 + 640]
+    vaddps ymm5, ymm5, ymm4
+    vmulps ymm7, ymm6, [r11 + 672]
+    vmulps ymm8, ymm5, [r11 + 736]
+    vsubps ymm7, ymm7, ymm8
+    vaddps ymm4, ymm7, [rbx + 288]
+    vmulps ymm6, ymm6, [r11 + 704]
+    vmulps ymm7, ymm5, [r11 + 768]
+    vsubps ymm6, ymm6, ymm7
+    vmovdqu [rbx + 288], ymm6
+    vmovdqu [r10 + 96], ymm5
+    vmovdqu [rbx], ymm0
+    vmovdqu [rbx + 64], ymm1
+    vmovdqu [rbx + 128], ymm2
+    vmovdqu [rbx + 192], ymm3
+    vmovdqu [rbx + 256], ymm4
+    jmp strict near L.nvol_biquad8_f32_avx2 + 4653
+; .L23:
+    cmp rax, 2
+    jne strict near L.nvol_biquad8_f32_avx2 + 4560
+    vmovdqu ymm0, [rbx]
+    vmovdqu ymm1, [rbx + 64]
+    vpxor xmm2, xmm2, xmm2
+    mov r10, rdi
+    vmovdqu ymm3, [r10]
+    vmulps ymm4, ymm3, [r11]
+    vaddps ymm4, ymm4, ymm0
+    vmulps ymm5, ymm3, [r11 + 32]
+    vmulps ymm6, ymm4, [r11 + 96]
+    vsubps ymm5, ymm5, ymm6
+    vaddps ymm0, ymm5, [rbx + 32]
+    vmulps ymm3, ymm3, [r11 + 64]
+    vmulps ymm5, ymm4, [r11 + 128]
+    vsubps ymm3, ymm3, ymm5
+    vmovdqu [rbx + 32], ymm3
+    vmovdqa ymm2, ymm4
+    lea rcx, [r9 - 32]
+    cmp r10, rcx
+    jae strict near L.nvol_biquad8_f32_avx2 + 4477
+    db 0xf, 0x1f, 0x80, 0x0, 0x0, 0x0, 0x0
+; .L29:
+    vmulps ymm3, ymm2, [r11 + 160]
+    vaddps ymm3, ymm3, ymm1
+    vmulps ymm4, ymm2, [r11 + 192]
+    vmulps ymm5, ymm3, [r11 + 256]
+    vsubps ymm4, ymm4, ymm5
+    vaddps ymm1, ymm4, [rbx + 96]
+    vmulps ymm4, ymm2, [r11 + 224]
+    vmulps ymm5, ymm3, [r11 + 288]
+    vsubps ymm4, ymm4, ymm5
+    vmovdqu [rbx + 96], ymm4
+    vmovdqu [r10], ymm3
+    vmovdqu ymm3, [r10 + 32]
+    vmulps ymm4, ymm3, [r11]
+    vaddps ymm4, ymm4, ymm0
+    vmulps ymm5, ymm3, [r11 + 32]
+    vmulps ymm6, ymm4, [r11 + 96]
+    vsubps ymm5, ymm5, ymm6
+    vaddps ymm0, ymm5, [rbx + 32]
+    vmulps ymm3, ymm3, [r11 + 64]
+    vmulps ymm5, ymm4, [r11 + 128]
+    vsubps ymm3, ymm3, ymm5
+    vmovdqu [rbx + 32], ymm3
+    vmovdqa ymm2, ymm4
+    add r10, 32
+    cmp r10, rcx
+    jb strict near L.nvol_biquad8_f32_avx2 + 4328
+; .L30:
+    vmulps ymm3, ymm2, [r11 + 160]
+    vaddps ymm3, ymm3, ymm1
+    vmulps ymm4, ymm2, [r11 + 192]
+    vmulps ymm5, ymm3, [r11 + 256]
+    vsubps ymm4, ymm4, ymm5
+    vaddps ymm1, ymm4, [rbx + 96]
+    vmulps ymm2, ymm2, [r11 + 224]
+    vmulps ymm4, ymm3, [r11 + 288]
+    vsubps ymm2, ymm2, ymm4
+    vmovdqu [rbx + 96], ymm2
+    vmovdqu [r10], ymm3
+    vmovdqu [rbx], ymm0
+    vmovdqu [rbx + 64], ymm1
+    jmp strict short L.nvol_biquad8_f32_avx2 + 4653
+; .L27:
+    vmovdqu ymm0, [rbx]
+    mov r10, rdi
+    mov rcx, r9
+    cmp r10, rcx
+    jae strict short L.nvol_biquad8_f32_avx2 + 4649
+    db 0x90
+; .L31:
+    vmovdqu ymm1, [r10]
+    vmulps ymm2, ymm1, [r11]
+    vaddps ymm2, ymm2, ymm0
+    vmulps ymm3, ymm1, [r11 + 32]
+    vmulps ymm4, ymm2, [r11 + 96]
+    vsubps ymm3, ymm3, ymm4
+    vaddps ymm0, ymm3, [rbx + 32]
+    vmulps ymm1, ymm1, [r11 + 64]
+    vmulps ymm3, ymm2, [r11 + 128]
+    vsubps ymm1, ymm1, ymm3
+    vmovdqu [rbx + 32], ymm1
+    vmovdqu [r10], ymm2
+    add r10, 32
+    cmp r10, rcx
+    jb strict short L.nvol_biquad8_f32_avx2 + 4576
+; .L32:
+    vmovdqu [rbx], ymm0
+; .L28:
+; .L24:
+; .L20:
+; .L16:
+    mov rcx, rax
+    mov edx, 160
+    imul rcx, rdx
+    add r11, rcx
+    mov rcx, rax
+    mov edx, 64
+    imul rcx, rdx
+    add rbx, rcx
+    sub rbp, rax
+    jne strict near L.nvol_biquad8_f32_avx2 + 208
+; .L12:
+    xor eax, eax
+; .L1:
+    vzeroupper
+    pop rbp
+    pop rbx
+    ret
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+global nvol_biquad8_f32:function 6
+nvol_biquad8_f32:
+L.nvol_biquad8_f32:
+    jmp qword [rel L.nvol_biquad8_f32_ptr]
+
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
+    db 0xf, 0x1f, 0x40, 0x0
+global nvol_biquad8_f32_resolve:function hidden 64
+nvol_biquad8_f32_resolve:
+L.nvol_biquad8_f32_resolve:
+    push rdi
+    push rsi
+    push rdx
+    push rcx
+    push r8
+    push r9
+    sub rsp, 8
+    call nvol_cpu_avx2 wrt ..plt
+    test eax, eax
+    jne strict short L.nvol_biquad8_f32_resolve + 30
+    lea rax, [rel L.nvol_biquad8_f32_sse2]
+    jmp strict short L.nvol_biquad8_f32_resolve + 39
+; .T0:
+    lea rax, [rel L.nvol_biquad8_f32_avx2]
+    jmp strict short L.nvol_biquad8_f32_resolve + 39
+; .done:
+    mov qword [rel L.nvol_biquad8_f32_ptr], rax
+    add rsp, 8
+    pop r9
+    pop r8
+    pop rcx
+    pop rdx
+    pop rsi
+    pop rdi
+    jmp qword [rel L.nvol_biquad8_f32_ptr]
+
 global nvol_json_index_scalar:function hidden 6122
 nvol_json_index_scalar:
 L.nvol_json_index_scalar:
@@ -265042,6 +268057,26 @@ nvol_cie:
     dd 68
     dd $ - nvol_cie
     dd L.nvol_transpose_f32_resolve - $
+    dd 64
+    db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 56
+    dd $ - nvol_cie
+    dd L.nvol_biquad8_f32_sse2 - $
+    dd 11483
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 76, 10, 65, 14, 16, 65, 14, 8, 65, 11, 3, 35, 1, 10, 65, 14, 16, 65, 14, 8, 65, 11, 3, 162, 43, 14, 16, 65, 14, 8, 0, 0, 0
+    dd 52
+    dd $ - nvol_cie
+    dd L.nvol_biquad8_f32_avx2 - $
+    dd 4700
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 79, 10, 65, 14, 16, 65, 14, 8, 65, 11, 2, 166, 10, 65, 14, 16, 65, 14, 8, 65, 11, 3, 157, 17, 14, 16, 65, 14, 8
+    dd 16
+    dd $ - nvol_cie
+    dd L.nvol_biquad8_f32 - $
+    dd 6
+    db 0, 0, 0, 0
+    dd 68
+    dd $ - nvol_cie
+    dd L.nvol_biquad8_f32_resolve - $
     dd 64
     db 0, 65, 14, 16, 133, 2, 65, 14, 24, 132, 3, 65, 14, 32, 129, 4, 65, 14, 40, 130, 5, 66, 14, 48, 136, 6, 66, 14, 56, 137, 7, 68, 14, 64, 102, 14, 56, 66, 14, 48, 66, 14, 40, 65, 14, 32, 65, 14, 24, 65, 14, 16, 65, 14, 8, 0
     dd 76

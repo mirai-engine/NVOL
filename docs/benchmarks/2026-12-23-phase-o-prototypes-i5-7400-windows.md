@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -196,8 +196,8 @@ best of 9 rounds):
 
 The real FFT of 512 (O6), eight at once with the split in scalar: 697 ns with the kernel, 728 with the prototype, 2132
 the scalar (3.06× and 2.93×). For O10, eight lines of 256 frames there and back cost 2048 x (0.077 + 0.105) = 373 ns, 47 ns a
-cascade, so its 169 ns of eight lines interleaved would be 216 (computed, not measured; the prototype with its own
-transpositions: 222).
+cascade, so its 169 ns of eight lines interleaved would be 216 (computed; the prototype with its own
+transpositions: 222; the kernel with these, measured below: 199).
 
 Every language beside NVOL's assembly (`harness/bench-family.sh transpose`, WSL Arch, right after; user-mode instructions /
 cycles a call, the others as their difference). `transpose` is 8 rows of `size` values, `transpose_back` `size` rows
@@ -308,6 +308,162 @@ straight code as it is, with no kernel. There it takes a call from 57.6 to 14.1 
 A line's filter is recursive in time, so the lanes go across lines: eight filters step together. The
 last row pays two 8 x 8 transpositions for every eight samples, from mirai's layout (a line's samples
 together) and back to it. The cascades here all have three stages.
+
+## O10, the kernel
+
+Measured on 2026-12-24 on an idle machine. `nvol_biquad8_f32` (`nvol/kernels/biquad8.py`) against mirai's `eq_stages`,
+copied with its arrays, which runs one cascade after another:
+
+```sh
+odin run harness/odin/biquadbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+ns a call, for eight cascades: the median of five rounds with the forms interleaved, and their range; the time of a round is
+the best of 5 laps of about 2 ms. The samples are copied in again before each call, and that copy is timed alone and taken
+off. The gains are over the scalar, the median of those of each round. Every form gives the scalar's bits, samples and
+state. The arrays are aligned to 64 bytes. A second run gave medians within 3 % of these.
+
+- **The kernel:** the samples already in rows of 8.
+- **With its transpositions:** `nvol_transpose_f32`, the kernel, `nvol_transpose_f32`, from eight lines `frames` values
+  apart and back to them.
+- **From lines 256 apart:** the same from the scratch array of mirai's network. In a chunk of fewer frames its lines are
+  not contiguous, so this transposes all 256 columns both ways.
+
+| stages | frames | scalar | the kernel, AVX2 | with its transpositions, AVX2 | from lines 256 apart, AVX2 | the kernel, SSE2 | with its transpositions, SSE2 | from lines 256 apart, SSE2 |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 79 (78-79) | 16 (16-16), 4.82× | 52 (52-52), 1.50× | 352 (350-363), 0.22× | 14 (14-14), 5.59× | 50 (49-51), 1.58× | 656 (655-675), 0.12× |
+| 3 | 2 | 115 (115-116) | 15 (15-16), 7.67× | 66 (66-68), 1.75× | 356 (355-366), 0.32× | 24 (24-25), 4.81× | 66 (66-68), 1.74× | 665 (665-685), 0.17× |
+| 3 | 4 | 195 (195-195) | 26 (26-26), 7.55× | 58 (58-58), 3.39× | 367 (367-378), 0.53× | 43 (42-44), 4.59× | 65 (65-67), 3.02× | 682 (681-683), 0.29× |
+| 3 | 8 | 354 (354-354) | 47 (47-47), 7.58× | 71 (71-71), 5.01× | 381 (381-382), 0.93× | 78 (78-78), 4.51× | 108 (108-108), 3.27× | 720 (720-741), 0.49× |
+| 3 | 16 | 673 (672-692) | 84 (84-86), 7.96× | 117 (117-121), 5.73× | 422 (422-434), 1.59× | 146 (145-150), 4.61× | 193 (193-199), 3.48× | 788 (787-811), 0.85× |
+| 3 | 32 | 1308 (1305-1308) | 162 (161-162), 8.09× | 213 (213-213), 6.14× | 500 (499-500), 2.61× | 282 (282-282), 4.64× | 367 (367-367), 3.56× | 929 (929-929), 1.41× |
+| 3 | 64 | 2625 (2618-2626) | 322 (322-323), 8.14× | 408 (407-408), 6.44× | 660 (660-661), 3.97× | 559 (559-560), 4.69× | 717 (717-718), 3.66× | 1199 (1199-1199), 2.19× |
+| 3 | 256 | 10285 (10270-10291) | 1254 (1253-1256), 8.19× | 1594 (1593-1596), 6.45× | 1591 (1590-1593), 6.46× | 2250 (2249-2250), 4.57× | 2893 (2893-2894), 3.55× | 2889 (2888-2890), 3.56× |
+| 4 | 1 | 78 (77-78) | 19 (19-19), 4.06× | 55 (55-55), 1.41× | 352 (352-363), 0.22× | 17 (17-17), 4.50× | 52 (52-52), 1.48× | 659 (659-659), 0.12× |
+| 4 | 2 | 139 (139-139) | 20 (20-20), 7.13× | 70 (70-70), 1.99× | 362 (360-373), 0.39× | 30 (30-31), 4.58× | 72 (72-72), 1.95× | 672 (672-672), 0.21× |
+| 4 | 4 | 290 (290-291) | 31 (31-32), 9.47× | 62 (62-64), 4.66× | 373 (371-384), 0.78× | 56 (56-58), 5.18× | 78 (78-80), 3.71× | 696 (696-698), 0.42× |
+| 4 | 8 | 667 (666-667) | 55 (55-56), 12.22× | 78 (78-81), 8.50× | 387 (387-399), 1.72× | 105 (104-108), 6.37× | 135 (135-136), 4.95× | 746 (746-748), 0.89× |
+| 4 | 16 | 1423 (1423-1466) | 97 (97-97), 14.68× | 130 (130-130), 10.91× | 434 (434-435), 3.28× | 197 (196-197), 7.24× | 243 (243-243), 5.86× | 840 (837-843), 1.69× |
+| 4 | 32 | 3054 (2969-3055) | 185 (185-191), 16.08× | 236 (236-243), 12.57× | 523 (523-538), 5.68× | 382 (382-388), 7.88× | 466 (466-466), 6.55× | 1033 (1029-1060), 2.96× |
+| 4 | 64 | 5972 (5972-6165) | 366 (366-368), 16.31× | 452 (451-453), 13.23× | 705 (703-706), 8.47× | 761 (760-761), 7.85× | 917 (916-918), 6.51× | 1399 (1399-1399), 4.27× |
+| 4 | 256 | 24024 (24023-24024) | 1424 (1424-1427), 16.87× | 1760 (1760-1811), 13.65× | 1761 (1756-1813), 13.64× | 3036 (3036-3124), 7.91× | 3715 (3709-3818), 6.47× | 3705 (3690-3706), 6.48× |
+| 5 | 1 | 98 (98-101) | 22 (22-22), 4.53× | 58 (58-59), 1.71× | 356 (356-363), 0.28× | 20 (20-21), 4.80× | 55 (55-57), 1.78× | 662 (662-663), 0.15× |
+| 5 | 2 | 177 (176-177) | 23 (23-24), 7.64× | 73 (73-75), 2.41× | 366 (364-377), 0.48× | 36 (36-37), 4.85× | 78 (78-78), 2.28× | 677 (677-677), 0.26× |
+| 5 | 4 | 367 (367-367) | 37 (37-37), 9.93× | 68 (68-68), 5.40× | 378 (377-379), 0.97× | 70 (70-70), 5.25× | 92 (92-92), 3.98× | 710 (710-711), 0.52× |
+| 5 | 8 | 746 (745-767) | 65 (65-67), 11.39× | 89 (89-92), 8.35× | 399 (399-411), 1.87× | 129 (129-132), 5.80× | 158 (158-163), 4.71× | 771 (771-793), 0.97× |
+| 5 | 16 | 1552 (1550-1553) | 117 (117-120), 13.26× | 150 (150-155), 10.31× | 454 (454-467), 3.42× | 240 (240-240), 6.47× | 287 (287-287), 5.41× | 886 (885-886), 1.75× |
+| 5 | 32 | 3063 (3063-3064) | 225 (225-231), 13.63× | 275 (275-283), 11.15× | 561 (561-579), 5.46× | 469 (466-483), 6.54× | 551 (550-567), 5.56× | 1118 (1117-1119), 2.74× |
+| 5 | 64 | 6092 (6090-6096) | 442 (441-454), 13.78× | 528 (527-542), 11.55× | 780 (780-803), 7.81× | 923 (921-950), 6.60× | 1080 (1080-1081), 5.64× | 1615 (1614-1616), 3.77× |
+| 5 | 256 | 24271 (24260-24973) | 1721 (1720-1771), 14.10× | 2059 (2059-2060), 11.78× | 2055 (2055-2055), 11.81× | 3687 (3682-3689), 6.58× | 4343 (4329-4471), 5.61× | 4338 (4336-4467), 5.60× |
+
+- **At its clients' whole chunk, transpositions included,** it gains 6.45×, 13.65× and 11.78× on AVX2 at 3, 4 and 5 stages,
+  and 3.55×, 6.47× and 5.61× on SSE2. The gain is larger from 4 stages on because there the scalar takes 2.3-2.4 times
+  what it takes at 3.
+- **The transpositions** cost 336-340 ns there and back at 256 frames on AVX2, 27 % of the kernel's own time at 3 stages and
+  20 % at 5.
+- **Where it loses:** short chunks from lines 256 apart. On AVX2 that is up to 4 frames at any of the three counts (0.22× to
+  0.97×), and 8 frames at 3 stages (0.93×). On SSE2 it is up to 8 frames at any count (0.12× to 0.97×), and 16 at 3 stages
+  (0.85×). With the lines packed `frames` apart it does not lose at any size measured, one frame included (1.41-1.78×).
+- Nothing here was measured inside mirai.
+
+Counts of stages that no client has, over 256 frames (6, 7 and 8 go in two passes):
+
+| stages | frames | scalar | the kernel, AVX2 | with its transpositions, AVX2 | from lines 256 apart, AVX2 | the kernel, SSE2 | with its transpositions, SSE2 | from lines 256 apart, SSE2 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 256 | 9266 (9266-9267) | 1178 (1177-1178), 7.87× | 1512 (1512-1515), 6.13× | 1509 (1508-1511), 6.14× | 1180 (1180-1181), 7.85× | 1867 (1866-1867), 4.96× | 1863 (1861-1863), 4.97× |
+| 2 | 256 | 9480 (9479-9759) | 1187 (1186-1223), 7.99× | 1525 (1523-1567), 6.22× | 1518 (1518-1563), 6.24× | 1558 (1557-1558), 6.09× | 2198 (2197-2198), 4.31× | 2195 (2195-2197), 4.32× |
+| 6 | 256 | 24728 (24715-24732) | 2499 (2498-2500), 9.90× | 2838 (2833-2841), 8.71× | 2833 (2831-2834), 8.73× | 4452 (4451-4457), 5.55× | 5096 (5094-5098), 4.85× | 5091 (5090-5243), 4.86× |
+| 7 | 256 | 25569 (25568-26097) | 2670 (2669-2671), 9.58× | 3009 (3006-3011), 8.50× | 3009 (3004-3013), 8.50× | 5239 (5237-5242), 4.88× | 5911 (5900-5914), 4.33× | 5887 (5877-5967), 4.34× |
+| 8 | 256 | 24789 (24775-24800) | 2967 (2967-2968), 8.35× | 3309 (3305-3309), 7.49× | 3303 (3303-3306), 7.50× | 5892 (5890-5896), 4.21× | 6544 (6539-6556), 3.79× | 6538 (6538-6554), 3.79× |
+
+**Subnormals.** 256 frames of 3 stages, the samples and the state subnormal in some of the filters; the state is put back each
+call:
+
+| subnormal | scalar | the kernel, AVX2 | the kernel, SSE2 |
+|---|---|---|---|
+| none, default mode | 10286 (10278-10291) | 1253 (1252-1253), 8.21× | 2248 (2248-2249), 4.57× |
+| one filter of 8 | 161700 (161683-161708) | 158558 (158558-158575), 1.02× | 153577 (153569-153585), 1.05× |
+| all 8 | 1201600 (1201500-1201700) | 158567 (158558-158575), 7.58× | 303283 (303283-303300), 3.96× |
+| none, with FTZ and DAZ | 10285 (10276-10290) | 1253 (1253-1253), 8.21× | 2248 (2248-2249), 4.57× |
+| one filter of 8, with FTZ and DAZ | 10280 (10277-10286) | 1253 (1253-1254), 8.20× | 2248 (2248-2248), 4.57× |
+| all 8, with FTZ and DAZ | 10278 (10275-10280) | 1253 (1252-1254), 8.20× | 2248 (2248-2249), 4.57× |
+
+- In the default mode one filter among subnormals makes the whole bank take 126 times longer on AVX2, and the kernel gains
+  nothing (1.02×): that one filter costs both about the same, and it is nearly all the time of either.
+- With FTZ and DAZ set by the caller, as mirai's mixer does around its audio, they cost nothing, and the bits are those of the
+  scalar loop in that mode (`biquad8_tests` in `harness/odin/tests`).
+
+**Where the arrays lie.** The kernel alone, 256 frames, ns a call. "At one offset" is from the start of a page of 4 KiB:
+
+| arrays | 3 stages, AVX2 | 4, AVX2 | 5, AVX2 | 3 stages, SSE2 | 4, SSE2 | 5, SSE2 |
+|---|---|---|---|---|---|---|
+| aligned to 32, no two at one offset | 1254 (1253-1254) | 1446 (1444-1447) | 1722 (1722-1722) | 2248 (2248-2249) | 3066 (3066-3068) | 3680 (3679-3684) |
+| the same, x 16 bytes off | 1254 (1254-1255) | 1473 (1472-1473) | 1735 (1735-1736) | 2242 (2241-2242) | 3018 (3018-3028) | 3680 (3666-3683) |
+| the same, coeffs 16 off | 1264 (1263-1264) | 1503 (1502-1503) | 1815 (1815-1816) | 2246 (2246-2247) | 3062 (3056-3063) | 3674 (3672-3694) |
+| the same, state 16 off | 1257 (1257-1259) | 1462 (1458-1462) | 1745 (1744-1797) | 2247 (2247-2247) | 3057 (3051-3059) | 3672 (3671-3685) |
+| the same, all three 16 off | 1347 (1346-1348) | 1695 (1695-1695) | 1942 (1942-1942) | 2245 (2245-2275) | 3032 (3030-3119) | 3692 (3684-3693) |
+| the same, all three 4 off | 1347 (1346-1348) | 1695 (1695-1695) | 1942 (1942-1942) | 2305 (2305-2305) | 3203 (3203-3210) | 3861 (3851-3861) |
+| coeffs and state at one offset, aligned | 1324 (1324-1326) | 1594 (1594-1641) | 1848 (1848-1902) | 2380 (2379-2448) | 3403 (3402-3408) | 4052 (4047-4054) |
+| coeffs and state at one offset, 16 off | 1701 (1701-1701) | 1963 (1963-1963) | 2385 (2384-2385) | 2377 (2377-2377) | 3403 (3403-3407) | 4027 (4025-4067) |
+
+- With `coeffs` and `state` at one offset, a load of a coefficient has the low 12 bits of the address of the `z2` just stored,
+  and the CPU makes it wait: 6-13 % on AVX2 over three runs. Off the 32 bytes of a vector the loads cross lines: up to 17 %. Both together
+  take 35-39 % more. The bits do not change.
+- One structure that holds `coeffs` and then `state` keeps them apart, up to 25 stages.
+
+**The forms it was chosen from**, in cycles a row (256 rows, WSL Arch, user mode, `perf_event_open`; NVOL's assembly / GCC 16.2.1
+/ Clang 23.1.5; a second run within 3 %). `archive/biquad8_forms.py` makes them and says how to run them. AVX2:
+
+| stages | state in memory, a loop over the stages | z1 and z2 in registers, rows in order | stages on different rows, z1 and z2 in registers | the same with z2 in memory: the kernel |
+|---|---|---|---|---|
+| 1 | 21.94 / 21.94 / 21.94 | 15.95 / 15.95 / 15.96 | 15.96 / 15.95 / 15.96 | 15.95 / 15.99 / 15.96 |
+| 2 | 22.01 / 22.20 / 22.02 | 16.06 / 16.03 / 16.10 | 16.05 / 16.05 / 16.12 | 16.07 / 16.07 / 16.15 |
+| 3 | 22.76 / 22.51 / 22.53 | 18.22 / 18.39 / 17.86 | 17.03 / 17.35 / 17.02 | 17.12 / 17.43 / 17.02 |
+| 4 | 25.91 / 25.73 / 25.93 | 22.02 / 21.49 / 21.58 | 19.59 / 22.94 / 18.77 | 19.63 / 19.97 / 19.38 |
+| 5 | 32.63 / 31.43 / 32.22 | 28.06 / 26.67 / 27.45 | 23.91 / 25.07 / 22.94 | 23.34 / 24.62 / 23.48 |
+
+- The floor is 16 cycles a row up to 3 stages, 18 at 4 and 22.5 at 5: the sum, product, difference and sum from one z1 to the
+  next, of 4 cycles each, and 9 operations a stage at two a cycle.
+- With z2 in registers too, Clang gains 3 % at 4 stages and the assembly nothing (on SSE2 4 % and 6 %), and GCC loses 15 %:
+  it keeps part of the state on the stack.
+
+SSE2, the kernel's form, by how it takes the two halves of a row:
+
+| stages | one half, then the other | both in one iteration |
+|---|---|---|
+| 1 | 32.10 / 32.11 / 32.11 | 16.01 / 16.00 / 16.02 |
+| 2 | 32.72 / 32.66 / 32.67 | 21.22 / 21.06 / 21.15 |
+| 3 | 33.79 / 34.15 / 35.00 | 30.90 / 31.26 / 30.60 |
+| 4 | 41.03 / 41.48 / 40.91 | 41.70 / 43.44 / 40.69 |
+| 5 | 50.49 / 52.20 / 50.07 | 54.77 / 55.65 / 51.38 |
+
+Every language beside NVOL's assembly (`harness/bench-family.sh biquad8`, WSL Arch, right after; user-mode instructions /
+cycles a call, the others as their difference). `biquad8_3` is 3 stages over `size` frames; path 1 is AVX2, 0 is SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| biquad8_3 | 16 | 1 | 649 / 286.4 | +4% / +0% | -5% / -2% | +4% / +0% | -5% / -2% | -4% / -1% | -4% / -2% |
+| biquad8_3 | 16 | 0 | 1774 / 494.4 | +4% / +2% | -1% / -0% | — | — | — | -1% / -0% |
+| biquad8_3 | 64 | 1 | 2425 / 1115.7 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
+| biquad8_3 | 64 | 0 | 6910 / 1943.5 | +5% / +2% | -1% / -1% | — | — | — | -1% / -1% |
+| biquad8_3 | 256 | 1 | 9529 / 4443.1 | +5% / +1% | -5% / -2% | +5% / +1% | -5% / -2% | -5% / -2% | -5% / -2% |
+| biquad8_3 | 256 | 0 | 27454 / 7745.5 | +6% / +2% | -1% / -1% | — | — | — | -1% / -1% |
+| biquad8_4 | 16 | 1 | 823 / 330.5 | +5% / +2% | -6% / -2% | +5% / +2% | -6% / -1% | -5% / -2% | -5% / -0% |
+| biquad8_4 | 16 | 0 | 2358 / 665.5 | +3% / -0% | -2% / +0% | — | — | — | -1% / +1% |
+| biquad8_4 | 64 | 1 | 3127 / 1270.1 | +6% / +3% | -6% / -1% | +6% / +3% | -6% / -0% | -6% / -1% | -6% / -0% |
+| biquad8_4 | 64 | 0 | 9270 / 2599.8 | +4% / +0% | -1% / +1% | — | — | — | -1% / +1% |
+| biquad8_4 | 256 | 1 | 12343 / 5043.9 | +6% / +3% | -6% / -1% | +6% / +3% | -6% / -1% | -6% / -2% | -6% / +2% |
+| biquad8_4 | 256 | 0 | 36918 / 10362.3 | +4% / +0% | -1% / +0% | — | — | — | -1% / -0% |
+| biquad8_5 | 16 | 1 | 996 / 399.8 | +5% / +3% | -6% / -1% | +5% / +3% | -6% / -2% | -6% / -1% | -5% / -1% |
+| biquad8_5 | 16 | 0 | 2892 / 830.0 | +3% / +2% | -3% / -1% | — | — | — | -2% / -1% |
+| biquad8_5 | 64 | 1 | 3828 / 1519.7 | +6% / +6% | -7% / -0% | +6% / +6% | -7% / -1% | -7% / -0% | -6% / -0% |
+| biquad8_5 | 64 | 0 | 11436 / 3227.1 | +4% / +3% | -2% / -1% | — | — | — | -2% / -1% |
+| biquad8_5 | 256 | 1 | 15156 / 6007.0 | +7% / +6% | -7% / -0% | +7% / +6% | -7% / -0% | -7% / -0% | -7% / +0% |
+| biquad8_5 | 256 | 0 | 45612 / 12753.3 | +4% / +4% | -2% / -0% | — | — | — | -2% / -0% |
+
+- NVOL's assembly is within 2 % of LLVM's cycles, and 0-6 % ahead of GCC's.
+- Before this run the benchmarks had `coeffs` and `state` at one offset, and Rust's and Odin's arrays were also not
+  aligned: they showed 18-28 % more cycles than the assembly on AVX2, for the same code.
 
 ## O11: the mollifier of the VOF
 
