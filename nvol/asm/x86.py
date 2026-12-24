@@ -37,7 +37,7 @@ POPCNT8 = bytes(bin(i).count("1") for i in range(256))   # (aligned 32 like ever
 # 16-byte aligned only), and those whose two sources commute
 _FOLD = {"pcmpeqb", "por", "pand", "psubb", "pminub", "paddq", "pshufb", "punpcklbw",
          "punpckhbw", "psadbw", "pxor", "paddd", "pmuludq", "aesenc", "aesenclast", "aesdec",
-         "aesdeclast", "addps", "subps", "mulps", "divps", "cmpps", "addpd", "subpd", "mulpd", "psubusb", "pandn"}
+         "aesdeclast", "addps", "subps", "mulps", "divps", "minps", "cmpps", "addpd", "subpd", "mulpd", "psubusb", "pandn"}
 _COMMUTE = {"pcmpeqb", "por", "pand", "pminub", "paddq", "pxor", "paddd", "pmuludq"}
 _LOADS = {"movdqa", "movdqu", "vmovdqa", "vmovdqu"}
 # general-register operations whose second operand may be memory (_memsrc)
@@ -725,6 +725,10 @@ class X86Lower(Lower):
             t = self.new("v")
             self.emit("vpermq", [Reg(t, 256), Reg(d, 256), Imm(0xD8)], defs=[t], uses=[d])    # a0 a1 b0 b1 | a2 ...
             return self.vop("pshufd", t, imm=0xD8)
+        if n in _floats.X86_UN:            # sqrtps d, a (nvol/floats.py)
+            a, d = self.gen(e.args[0]), self.new("v")
+            self.emit(self._v(_floats.X86_UN[n]), [Reg(d, self.vw), Reg(a, self.vw)], defs=[d], uses=[a])
+            return d
         if n in _floats.X86_CMP:           # cmpps a, b, predicate (nvol/floats.py)
             a, b = self.gen(e.args[0]), self.gen(e.args[1])
             pred, swap = _floats.X86_CMP[n]
