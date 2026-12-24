@@ -381,8 +381,8 @@ def _fn_half(name):
     return b.build()
 
 
-# The two folds of a load into the operation that reads it (nvol/asm/x86.py _fold_splats and _fold_halves; the C's
-# join): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
+# The folds of a load into the operation that reads it (nvol/asm/x86.py _fold_splats and _fold_halves, _mark_splats on
+# SSE2; the C's join): t_avx2_fold_<case> and t_ssse3_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
 # which is which, by the instructions
 def _halves(b, src, out):
     """The two loads are operands of the join."""
@@ -480,10 +480,11 @@ FOLDS = {f.__name__[1:]: f for f in (_halves, _halves_let, _halves_first_twice, 
                                      _halves_crossed, _halves_store, _halves_store_first, _splat, _splat_twice,
                                      _splat_store, _splat_moved, _splat_replaced, _splat_16,
                                      _vector_replaced)}
+SPLATS = [name for name in FOLDS if name.startswith("splat")]          # on SSSE3 too: SSE2's encodings, with the same fold
 
 
-def _fn_fold(name):
-    b = ir.Builder(f"t_avx2_fold_{name}", ir.VOID, isa="avx2", public=True)
+def _fn_fold(name, isa="avx2"):
+    b = ir.Builder(f"t_{isa}_fold_{name}", ir.VOID, isa=isa, public=True)
     src, out = b.param("src", ir.PTR), b.param("out", ir.MPTR)
     b.store_vec(out, b.let("r", FOLDS[name](b, src, out)))
     return b.build()
@@ -518,7 +519,7 @@ def _module():
         mod.functions += [_fn_vec(isa, n) for n in INT16_VEC] + [_fn_splat16(isa)]
         mod.functions += [_fn_vec(isa, n) for n in INT32_VEC] + [_fn_load(isa, "load16sx")]
     mod.functions += [_fn_fused(isa) for isa in ("sse2", "avx2")]
-    mod.functions += [_fn_fold(name) for name in FOLDS]
+    mod.functions += [_fn_fold(name) for name in FOLDS] + [_fn_fold(name, "ssse3") for name in SPLATS]
     return mod
 
 
@@ -720,7 +721,8 @@ def test_lowerings_match_reference(built, isa):
                                           "store32", "prefix_xor"] + NEON_U32
     else:
         names = [n for d in (VEC_TO_VEC, VEC_TO_SCALAR, BLOCK, U64_TO_SCALAR, U32_TO_SCALAR, STORES, HELPERS, CONSTS, LOADS)
-                 for n in d.get(isa, [])] + (["load_half_bcast"] + [f"fold_{n}" for n in FOLDS] if isa == "avx2" else [])
+                 for n in d.get(isa, [])] + \
+            {"avx2": ["load_half_bcast"] + [f"fold_{n}" for n in FOLDS], "ssse3": [f"fold_{n}" for n in SPLATS]}.get(isa, [])
     for name in names:
         f = mod.fn(f"t_{isa}_{name}")
         cfn = getattr(lib, f.name)

@@ -1319,7 +1319,10 @@ was a `mov`, a `vmovd` and a `vpbroadcastd` on AVX2, and is one `vpbroadcastd` f
   is slower past the noise.
 - It asks what the fold of O5 asks: the word read once, by the splat, in the same block, with no store, call or write of its address in between. So a
   word that is also read as a number keeps its register, and one of 16 bits is not taken for one of 32.
-- On SSE2 the same splat is a `mov`, a `movd` and a `pshufd`, and `movd` can load too. Nobody asked for it, and it was not tried.
+- **On SSE2** the same splat was a `mov`, a `movd` and a `pshufd`, and since 2026-12-24 the `movd` loads (`_mark_splats` and `_loaded_splats`). O4's correlation takes
+  20 % fewer cycles there, O2 4-6 % up to 256 points, and rows of 1 to 3 cells in O11 and O13 3-7 %. Nothing is slower past the noise. The two instructions
+  are joined after the registers are allocated: joined before, BLAKE3 on SSE2 took 0.2-0.6 % more
+  ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#the-same-splat-on-sse2)).
 
 **O7.** `nvol_cossin_turns(out, t, n)`: the cosine and the sine of 2 pi t, t in [0, 1) f64, each rounded to
 f32, interleaved.

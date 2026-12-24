@@ -1196,6 +1196,31 @@ def _fold_splats(code: list, count: dict) -> set:
     return drop
 
 
+def _mark_splats(code: list, count: dict) -> None:
+    """The same splat on SSE2: `mov r, [m]; movd x, r; pshufd x, x, 0`, r read by nothing else, becomes
+    `movd x, [m]; pshufd x, x, 0`. Here the movd only gets a mark, and _loaded_splats joins the two once the registers are
+    allocated. Joined before, the allocator gave the loops of BLAKE3 other registers, with longer encodings, and its SSE2 code took
+    0.2-0.6 % more cycles."""
+    for ld, mv, use in zip(code, code[1:], code[2:]):
+        if _loads(ld, "mov") and ld.args[0].w == 32 and mv.op == "movd" and mv.args[1] == ld.args[0] \
+                and count.get(ld.args[0].r) == 1 and use.op == "pshufd" and use.args[2].v == 0 \
+                and use.args[1].r is mv.args[0].r and use.defs == mv.defs:
+            mv.hint = "load"
+
+
+def _loaded_splats(code: list) -> list:
+    """`mov r, [m]; movd x, r` with _mark_splats's mark, still side by side (r was not spilled): `movd x, [m]`."""
+    out = []
+    for ins in code:
+        if ins.hint == "load":
+            ld = out[-1]
+            if ld.op == "mov" and ld.args[0] == ins.args[1] and isinstance(ld.args[1], Mem):
+                out.pop()
+                ins = Ins("movd", [ins.args[0], _at(ld.args[1], 32)], ins.defs, regs_in(ld.args[1]))
+        out.append(ins)
+    return out
+
+
 def _fold_halves(code: list, count: dict) -> set:
     """vperm128_20 of two load_half_bcast: `vbroadcasti128 a, [m]; vbroadcasti128 b, [n]; vperm2i128 d, a, b, 0x20`
     becomes `vmovdqu a.xmm, [m]; vinserti128 d, a, [n], 1`, as LLVM writes it: from memory a vinserti128 does not use
@@ -1231,6 +1256,8 @@ def _fold_loads(code: list, vex: bool) -> list:
             if isinstance(r, VReg):
                 count[r] = count.get(r, 0) + 1
     drop = (_fold_splats(code, count) | _fold_halves(code, count)) if vex else set()
+    if not vex:
+        _mark_splats(code, count)
     for i, ld in enumerate(code):
         if i in drop or not any(_loads(ld, op) for op in _LOADS):
             continue
@@ -1501,6 +1528,7 @@ def copy_ins(c: VReg, v: VReg, avx: bool) -> Ins:
 
 
 def _peephole(code: list) -> list:
+    code = _loaded_splats(code)
     # identity moves go (a 32-bit `mov` stays: it zeroes the upper half). A 128-bit VEX move to
     # itself would zero bits 255:128 too, which no lowering relies on: a 256-bit value is never
     # read after a 128-bit move of the same register; a lowering that did would need it kept.

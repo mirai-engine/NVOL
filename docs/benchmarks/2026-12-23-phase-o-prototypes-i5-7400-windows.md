@@ -637,6 +637,50 @@ of before and of after in turn, and their range; the change in this run and in a
 - **None is slower** by more than its rounds spread: the most is +0.7 %, in ChaCha20-Poly1305 at 8 and 64 KiB, whose ranges overlap.
 - The assembly's FFT still takes 7-12 % more cycles than GCC's and Clang's, and the split and the merge 5-10 % more than GCC's.
 
+### The same splat on SSE2
+
+SSE2 has no broadcast from memory, but `movd` loads:
+
+```
+before   mov    edx, [r9]         41 8b 11              now   movd   xmm1, [r9]         66 41 0f 6e 09
+         movd   xmm1, edx         66 0f 6e ca                 pshufd xmm1, xmm1, 0      66 0f 70 c9 00
+         pshufd xmm1, xmm1, 0     66 0f 70 c9 00
+```
+
+Fifteen functions change on SSE2 and SSSE3, the same in the two ABIs: the mollifier (54 splats, in its rows under 4 cells), the f32 correlation (13), BLAKE3's
+`many` and `parents` (8 each, on both), the FFT, the Q15 correlation and the merge (6 each), the split (4), the slopes (3), the velocities (2), and one
+in three of the conversions. User-mode instructions / cycles a call on the SSE2 path, by the same programs (BLAKE3 also with SSSE3 off), the median of seven
+rounds and their range; the change in this run and in a second one:
+
+| kernel | size | before | after | | second run |
+|---|---|---|---|---|---|
+| `fft` (O2) | 16 | 4178 / 1194.7 (1184.3-1210.6) | 4098 / 1123.4 (1121.7-1146.1) | -6.0 % | -5.3 % |
+| `fft` (O2) | 64 | 21254 / 6494.5 (6446.0-6552.2) | 20918 / 6172.8 (6134.5-6204.5) | -5.0 % | -4.2 % |
+| `fft` (O2) | 256 | 105062 / 34656.3 (34483.4-34779.5) | 103702 / 33424.3 (33304.9-33579.9) | -3.6 % | -3.5 % |
+| `fft` (O2) | 1024 | 502719 / 243939.5 (234306.5-270507.6) | 497263 / 239509.8 (230313.6-254277.7) | -1.8 % | -2.1 % |
+| `conv13` (O3) | 64 | 1144552 / 609569.2 (609358.7-610196.2) | 971496 / 609706.9 (609523.8-610155.0) | +0.0 % | +0.0 % |
+| `conv13_q15` (O4) | 16 | 38153 / 11735.9 (11724.3-11826.7) | 35657 / 9427.7 (9415.3-9444.6) | -19.7 % | -19.6 % |
+| `conv13_q15` (O4) | 64 | 607529 / 186680.8 (186539.2-186736.9) | 567593 / 148399.6 (148193.1-149012.2) | -20.5 % | -20.5 % |
+| `conv13_q15` (O4) | 256 | 9710642 / 2994926.2 (2993590.0-2998278.7) | 9071666 / 2380040.7 (2377441.2-2381481.5) | -20.5 % | -20.5 % |
+| `rfft_split` (O6) | 512 | 57453 / 16132.2 (16111.8-16145.3) | 56429 / 16046.1 (16035.0-16074.2) | -0.5 % | -0.6 % |
+| `rfft_merge` (O6) | 512 | 57520 / 16233.9 (16197.0-16249.1) | 56494 / 16119.5 (16074.6-17121.4) | -0.7 % | -0.8 % |
+| `mollify27` (O11) | 1 | 476 / 148.9 (148.4-153.2) | 422 / 141.1 (140.8-141.3) | -5.2 % | -4.7 % |
+| `mollify27` (O11) | 3 | 1282 / 409.6 (409.3-409.8) | 1120 / 384.3 (383.7-386.4) | -6.2 % | -6.2 % |
+| `mollify27` (O11) | 32 | 942 / 412.0 (410.3-413.4) | 943 / 411.8 (408.2-417.3) | -0.0 % | -0.2 % |
+| `shallow_slopes` (O13) | 1 | 82 / 23.3 (23.1-23.5) | 79 / 21.6 (21.3-23.8) | -7.4 % | -7.5 % |
+| `shallow_slopes` (O13) | 3 | 164 / 46.9 (46.7-47.0) | 155 / 43.7 (43.5-43.9) | -6.9 % | -6.6 % |
+| `shallow_deep` (O13) | 3 | 130 / 39.4 (39.1-39.6) | 124 / 37.6 (37.5-37.9) | -4.5 % | -4.1 % |
+| `shallow_deep` (O13) | 32 | 166 / 39.3 (38.6-39.8) | 165 / 38.1 (37.5-38.8) | -2.9 % | -2.9 % |
+| BLAKE3, SSSE3 | 65536 | 461367 / 165624.5 (165252.0-166251.1) | 461131 / 165241.9 (164952.3-165980.5) | -0.2 % | -1.0 % |
+| BLAKE3, SSE2 | 65536 | 581431 / 190848.4 (190652.1-191236.0) | 581195 / 190227.4 (190043.6-190432.8) | -0.3 % | -0.0 % |
+
+- **The Q15 correlation takes 20 % fewer cycles,** as it did on AVX2 and for the same reason: the shuffle port. The FFT takes 4-6 % fewer up to 256 points.
+- **Rows of 1 to 3 cells take 3-7 % fewer.** That code goes a cell at a time, and is the SSE2 one on a CPU with AVX2 too.
+- **The f32 correlation, the conversions, BLAKE3 and the longer rows stay within their spread.** None is slower past it in both runs.
+- **The two instructions are joined after the registers are allocated.** Joined before, as on AVX2, the splats that go are the same, but the allocator then
+  gives the loops of BLAKE3 other registers, whose encodings are longer: its SSE2 code took 0.2-0.6 % more cycles from 8 KiB on in each of four runs, and its
+  SSSE3 code 0.5-1.6 % fewer. Nothing else moved by more than its spread between the two ways.
+
 ## O7: sines and cosines of the spectrum
 
 A step takes the cosine and the sine of 2 pi t for 20164 kept modes, t in [0, 1), in f64, and rounds

@@ -209924,42 +209924,35 @@ L_L2:
     mov rbx, rdi
     shl rbx, 10
     add rbx, rdx
-    mov ebp, dword ptr [r9]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 128], xmm15
-    mov ebp, dword ptr [r9 + 4]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 4]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 160], xmm15
-    mov ebp, dword ptr [r9 + 8]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 8]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 192], xmm15
-    mov ebp, dword ptr [r9 + 12]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 12]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 224], xmm15
-    mov ebp, dword ptr [r9 + 16]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 16]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 256], xmm15
-    mov ebp, dword ptr [r9 + 20]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 20]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 288], xmm15
-    mov ebp, dword ptr [r9 + 24]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 24]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 320], xmm15
-    mov ebp, dword ptr [r9 + 28]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 28]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 352], xmm15
     xor ebp, ebp
     cmp ebp, 16
     jae NEAR PTR L_L5
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L4:
     mov r12, rbp
     shl r12, 6
@@ -213856,7 +213849,9 @@ L_L8:
 nvol_blake3_many_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
 nvol_blake3_many_ssse3 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -213927,42 +213922,35 @@ L_L2:
     mov rbx, rdi
     shl rbx, 10
     add rbx, rdx
-    mov ebp, dword ptr [r9]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 128], xmm15
-    mov ebp, dword ptr [r9 + 4]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 4]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 160], xmm15
-    mov ebp, dword ptr [r9 + 8]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 8]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 192], xmm15
-    mov ebp, dword ptr [r9 + 12]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 12]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 224], xmm15
-    mov ebp, dword ptr [r9 + 16]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 16]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 256], xmm15
-    mov ebp, dword ptr [r9 + 20]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 20]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 288], xmm15
-    mov ebp, dword ptr [r9 + 24]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 24]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 320], xmm15
-    mov ebp, dword ptr [r9 + 28]
-    movd xmm15, ebp
+    movd xmm15, dword ptr [r9 + 28]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 352], xmm15
     xor ebp, ebp
     cmp ebp, 16
     jae NEAR PTR L_L5
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L4:
     mov r12, rbp
     shl r12, 6
@@ -217412,7 +217400,9 @@ nvol_blake3_many_ssse3 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 nvol_blake3_many_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -219130,36 +219120,28 @@ L_L2:
     mov rsi, r10
     shl rsi, 6
     add rsi, rdx
-    mov edi, dword ptr [rax]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 64], xmm15
-    mov edi, dword ptr [rax + 4]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 4]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 96], xmm15
-    mov edi, dword ptr [rax + 8]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 8]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 128], xmm15
-    mov edi, dword ptr [rax + 12]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 12]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 160], xmm15
-    mov edi, dword ptr [rax + 16]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 16]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 192], xmm15
-    mov edi, dword ptr [rax + 20]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 20]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 224], xmm15
-    mov edi, dword ptr [rax + 24]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 24]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 256], xmm15
-    mov edi, dword ptr [rax + 28]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 28]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 288], xmm15
     xor edi, edi
@@ -222923,7 +222905,8 @@ nvol_blake3_parents_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 nvol_blake3_parents_ssse3 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -222978,36 +222961,28 @@ L_L2:
     mov rsi, r10
     shl rsi, 6
     add rsi, rdx
-    mov edi, dword ptr [rax]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 64], xmm15
-    mov edi, dword ptr [rax + 4]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 4]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 96], xmm15
-    mov edi, dword ptr [rax + 8]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 8]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 128], xmm15
-    mov edi, dword ptr [rax + 12]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 12]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 160], xmm15
-    mov edi, dword ptr [rax + 16]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 16]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 192], xmm15
-    mov edi, dword ptr [rax + 20]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 20]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 224], xmm15
-    mov edi, dword ptr [rax + 24]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 24]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 256], xmm15
-    mov edi, dword ptr [rax + 28]
-    movd xmm15, edi
+    movd xmm15, dword ptr [rax + 28]
     pshufd xmm15, xmm15, 0
     movdqu xmmword ptr [rsp + 288], xmm15
     xor edi, edi
@@ -226318,7 +226293,9 @@ L_L7:
     ret
 nvol_blake3_parents_ssse3 ENDP
 
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
 nvol_blake3_parents_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -254350,27 +254327,23 @@ L_L10:
     DB 15, 31, 128, 0, 0, 0, 0
 L_L12:
     mov r11, [rsp + 64]
-    mov r13d, dword ptr [r11 + rdx]
-    movd xmm2, r13d
+    movd xmm2, dword ptr [r11 + rdx]
     pshufd xmm2, xmm2, 0
     mov r11, [rsp + 64]
-    mov r13d, dword ptr [r11 + rdx + 4]
-    movd xmm3, r13d
+    movd xmm3, dword ptr [r11 + rdx + 4]
     pshufd xmm3, xmm3, 0
     pxor xmm3, xmm0
     mov r11, [rsp + 64]
-    mov r13d, dword ptr [r11 + rdi]
-    movd xmm4, r13d
+    movd xmm4, dword ptr [r11 + rdi]
     pshufd xmm4, xmm4, 0
     mov r11, [rsp + 64]
-    mov r13d, dword ptr [r11 + rdi + 4]
-    movd xmm5, r13d
+    movd xmm5, dword ptr [r11 + rdi + 4]
     pshufd xmm5, xmm5, 0
     pxor xmm5, xmm0
     mov r13, qword ptr [rsp + 256]
     cmp r13, rbx
     jae NEAR PTR L_L15
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 L_L14:
     lea rbp, [rsi + r13]
     lea r14, [rbp + r12]
@@ -254549,17 +254522,15 @@ L_Lrare2:
     mov r15, qword ptr [rsp + 96]
     DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L18:
-    mov edi, dword ptr [r14 + r9]
-    movd xmm2, edi
+    movd xmm2, dword ptr [r14 + r9]
     pshufd xmm2, xmm2, 0
-    mov edi, dword ptr [r14 + r9 + 4]
-    movd xmm3, edi
+    movd xmm3, dword ptr [r14 + r9 + 4]
     pshufd xmm3, xmm3, 0
     pxor xmm3, xmm0
     mov rdi, rdx
     cmp rdi, rbx
     jae SHORT L_L21
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 L_L20:
     lea rbp, [rsi + rdi]
     lea r13, [rbp + r12]
@@ -254603,7 +254574,10 @@ nvol_fft_complex_batch_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
 nvol_fft_complex_batch_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -254993,8 +254967,6 @@ nvol_conv13_f32_sse2 PROC PUBLIC FRAME
     .PUSHREG rbp
     push rdi
     .PUSHREG rdi
-    push rsi
-    .PUSHREG rsi
     push r12
     .PUSHREG r12
     push r13
@@ -255003,10 +254975,10 @@ nvol_conv13_f32_sse2 PROC PUBLIC FRAME
     .PUSHREG r14
     push r15
     .PUSHREG r15
-    sub rsp, 72
-    .ALLOCSTACK 72
+    sub rsp, 64
+    .ALLOCSTACK 64
     .ENDPROLOG
-    mov r11, qword ptr [rsp + 176]
+    mov r11, qword ptr [rsp + 160]
     mov [rsp], r11
     lea r10, [r9 + 12]
     shl r10, 2
@@ -255018,8 +254990,7 @@ nvol_conv13_f32_sse2 PROC PUBLIC FRAME
     xor ebx, ebx
     cmp r11, [rsp]
     jae NEAR PTR L_L3
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 144
+    DB 15, 31, 0
 L_L2:
     xor ebp, ebp
     cmp rbp, r9
@@ -255032,84 +255003,70 @@ L_L4:
     xor r14d, r14d
     cmp r14, 13
     jae NEAR PTR L_L7
-    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L6:
     lea r15, [rdx + r12]
     lea rax, [r8 + r13]
-    mov esi, dword ptr [rax]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 4]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 4]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 4]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 8]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 8]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 8]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 12]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 12]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 12]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 16]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 16]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 16]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 20]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 20]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 20]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 24]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 24]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 24]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 28]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 28]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 28]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 32]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 32]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 32]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 36]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 36]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 36]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 40]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 40]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 40]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov esi, dword ptr [rax + 44]
-    movd xmm2, esi
+    movd xmm2, dword ptr [rax + 44]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 44]
     mulps xmm2, xmm3
     addps xmm1, xmm2
-    mov eax, dword ptr [rax + 48]
-    movd xmm2, eax
+    movd xmm2, dword ptr [rax + 48]
     pshufd xmm2, xmm2, 0
     movdqu xmm3, xmmword ptr [r15 + 48]
     mulps xmm2, xmm3
@@ -255135,12 +255092,11 @@ L_L5:
     jb NEAR PTR L_L2
 L_L3:
     xor eax, eax
-    add rsp, 72
+    add rsp, 64
     pop r15
     pop r14
     pop r13
     pop r12
-    pop rsi
     pop rdi
     pop rbp
     pop rbx
@@ -255148,10 +255104,7 @@ L_L3:
 nvol_conv13_f32_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 nvol_conv13_f32_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -256743,8 +256696,6 @@ nvol_conv13_q15_sse2 PROC PUBLIC FRAME
     .PUSHREG rbx
     push rbp
     .PUSHREG rbp
-    push rdi
-    .PUSHREG rdi
     push rsi
     .PUSHREG rsi
     push r12
@@ -256755,14 +256706,14 @@ nvol_conv13_q15_sse2 PROC PUBLIC FRAME
     .PUSHREG r14
     push r15
     .PUSHREG r15
-    sub rsp, 120
-    .ALLOCSTACK 120
+    sub rsp, 112
+    .ALLOCSTACK 112
     movdqu xmmword ptr [rsp + 96], xmm6
     .SAVEXMM128 xmm6, 96
     .ENDPROLOG
     mov qword ptr [rsp], r9
     mov rsi, r9
-    mov r11, qword ptr [rsp + 224]
+    mov r11, qword ptr [rsp + 208]
     mov [rsp + 32], r11
     lea r10, [rsi + 12]
     shl r10, 1
@@ -256774,7 +256725,7 @@ nvol_conv13_q15_sse2 PROC PUBLIC FRAME
     xor ebp, ebp
     cmp r11, [rsp + 32]
     jae NEAR PTR L_L3
-    DB 15, 31, 68, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L2:
     xor r12d, r12d
     cmp r12, rsi
@@ -256794,8 +256745,7 @@ L_L6:
     lea rax, [r8 + r14]
     movdqu xmm3, xmmword ptr [r9 + 2]
     movdqu xmm4, xmmword ptr [r9]
-    mov edi, dword ptr [rax]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256806,8 +256756,7 @@ L_L6:
     paddd xmm2, xmm4
     movdqu xmm3, xmmword ptr [r9 + 6]
     movdqu xmm4, xmmword ptr [r9 + 4]
-    mov edi, dword ptr [rax + 4]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax + 4]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256818,8 +256767,7 @@ L_L6:
     paddd xmm2, xmm4
     movdqu xmm3, xmmword ptr [r9 + 10]
     movdqu xmm4, xmmword ptr [r9 + 8]
-    mov edi, dword ptr [rax + 8]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax + 8]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256830,8 +256778,7 @@ L_L6:
     paddd xmm2, xmm4
     movdqu xmm3, xmmword ptr [r9 + 14]
     movdqu xmm4, xmmword ptr [r9 + 12]
-    mov edi, dword ptr [rax + 12]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax + 12]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256842,8 +256789,7 @@ L_L6:
     paddd xmm2, xmm4
     movdqu xmm3, xmmword ptr [r9 + 18]
     movdqu xmm4, xmmword ptr [r9 + 16]
-    mov edi, dword ptr [rax + 16]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax + 16]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256854,8 +256800,7 @@ L_L6:
     paddd xmm2, xmm4
     movdqu xmm3, xmmword ptr [r9 + 22]
     movdqu xmm4, xmmword ptr [r9 + 20]
-    mov edi, dword ptr [rax + 20]
-    movd xmm5, edi
+    movd xmm5, dword ptr [rax + 20]
     pshufd xmm5, xmm5, 0
     movdqa xmm6, xmm4
     punpcklwd xmm6, xmm3
@@ -256900,13 +256845,12 @@ L_L5:
 L_L3:
     xor eax, eax
     movdqu xmm6, xmmword ptr [rsp + 96]
-    add rsp, 120
+    add rsp, 112
     pop r15
     pop r14
     pop r13
     pop r12
     pop rsi
-    pop rdi
     pop rbp
     pop rbx
     ret
@@ -256914,7 +256858,9 @@ nvol_conv13_q15_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 0
 nvol_conv13_q15_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -258379,110 +258325,89 @@ L_L4:
     lea r8, [r15 + r11]
     mov r11, [rsp + 64]
     lea rbp, [r8 + r11]
-    mov esi, dword ptr [r13 + rdi]
-    movd xmm5, esi
+    movd xmm5, dword ptr [r13 + rdi]
     pshufd xmm5, xmm5, 0
-    mov esi, dword ptr [r13]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13]
     pshufd xmm6, xmm6, 0
     movdqa xmm7, xmm5
     pxor xmm7, xmm6
-    mov esi, dword ptr [r8]
-    movd xmm8, esi
+    movd xmm8, dword ptr [r8]
     pshufd xmm8, xmm8, 0
     pand xmm7, xmm8
     pxor xmm7, xmm6
-    mov esi, dword ptr [r13 - 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 - 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm8, xmm7
     pxor xmm8, xmm6
-    mov esi, dword ptr [r8 - 4]
-    movd xmm9, esi
+    movd xmm9, dword ptr [r8 - 4]
     pshufd xmm9, xmm9, 0
     pand xmm8, xmm9
     pxor xmm8, xmm6
-    mov esi, dword ptr [r13 + 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm9, xmm7
     pxor xmm9, xmm6
-    mov esi, dword ptr [r8 + 4]
-    movd xmm10, esi
+    movd xmm10, dword ptr [r8 + 4]
     pshufd xmm10, xmm10, 0
     pand xmm9, xmm10
     pxor xmm9, xmm6
-    mov esi, dword ptr [r13 + rdi - 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + rdi - 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm10, xmm5
     pxor xmm10, xmm6
-    mov esi, dword ptr [r8 + rdi - 4]
-    movd xmm11, esi
+    movd xmm11, dword ptr [r8 + rdi - 4]
     pshufd xmm11, xmm11, 0
     pand xmm10, xmm11
     pxor xmm10, xmm6
-    mov esi, dword ptr [r13 + rdi + 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + rdi + 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm11, xmm5
     pxor xmm11, xmm6
-    mov esi, dword ptr [r8 + rdi + 4]
-    movd xmm12, esi
+    movd xmm12, dword ptr [r8 + rdi + 4]
     pshufd xmm12, xmm12, 0
     pand xmm11, xmm12
     pxor xmm11, xmm6
-    mov esi, dword ptr [r13 + rax]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + rax]
     pshufd xmm6, xmm6, 0
     movdqa xmm12, xmm5
     pxor xmm12, xmm6
-    mov esi, dword ptr [r8 + rax]
-    movd xmm13, esi
+    movd xmm13, dword ptr [r8 + rax]
     pshufd xmm13, xmm13, 0
     pand xmm12, xmm13
     pxor xmm12, xmm6
-    mov esi, dword ptr [r13 + rax - 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + rax - 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm13, xmm12
     pxor xmm13, xmm6
-    mov esi, dword ptr [r8 + rax - 4]
-    movd xmm14, esi
+    movd xmm14, dword ptr [r8 + rax - 4]
     pshufd xmm14, xmm14, 0
     pand xmm13, xmm14
     movdqa xmm15, xmm13
     pxor xmm15, xmm6
     movdqu xmmword ptr [rsp], xmm15
-    mov esi, dword ptr [r13 + rax + 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r13 + rax + 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm14, xmm12
     pxor xmm14, xmm6
-    mov esi, dword ptr [r8 + rax + 4]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r8 + rax + 4]
     pshufd xmm4, xmm4, 0
     pand xmm14, xmm4
     movdqa xmm15, xmm14
     pxor xmm15, xmm6
     movdqu xmmword ptr [rsp + 192], xmm15
-    mov esi, dword ptr [r9]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r9]
     pshufd xmm4, xmm4, 0
-    mov esi, dword ptr [r15]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r15]
     pshufd xmm6, xmm6, 0
     movdqa xmm3, xmm4
-    mov esi, dword ptr [r9 - 4]
-    movd xmm0, esi
+    movd xmm0, dword ptr [r9 - 4]
     pshufd xmm0, xmm0, 0
     movdqa xmm14, xmm8
     pxor xmm14, xmm3
     pand xmm14, xmm6
     pxor xmm14, xmm3
     pxor xmm14, xmm0
-    mov esi, dword ptr [r15 - 4]
-    movd xmm3, esi
+    movd xmm3, dword ptr [r15 - 4]
     pshufd xmm3, xmm3, 0
     pand xmm14, xmm3
     pxor xmm14, xmm0
@@ -258494,37 +258419,31 @@ L_L4:
     movdqa xmm0, xmm1
     mulps xmm0, xmm3
     addps xmm14, xmm0
-    mov esi, dword ptr [r9 + 4]
-    movd xmm0, esi
+    movd xmm0, dword ptr [r9 + 4]
     pshufd xmm0, xmm0, 0
     movdqa xmm3, xmm9
     pxor xmm3, xmm4
     pand xmm3, xmm6
     pxor xmm3, xmm4
     pxor xmm3, xmm0
-    mov esi, dword ptr [r15 + 4]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r15 + 4]
     pshufd xmm4, xmm4, 0
     pand xmm3, xmm4
     pxor xmm3, xmm0
     addps xmm14, xmm3
-    mov esi, dword ptr [r9 + rdi]
-    movd xmm0, esi
+    movd xmm0, dword ptr [r9 + rdi]
     pshufd xmm0, xmm0, 0
-    mov esi, dword ptr [r15 + rdi]
-    movd xmm3, esi
+    movd xmm3, dword ptr [r15 + rdi]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm0
-    mov esi, dword ptr [r9 + rdi - 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r9 + rdi - 4]
     pshufd xmm6, xmm6, 0
     movdqa xmm13, xmm10
     pxor xmm13, xmm4
     pand xmm13, xmm3
     pxor xmm13, xmm4
     pxor xmm13, xmm6
-    mov esi, dword ptr [r15 + rdi - 4]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r15 + rdi - 4]
     pshufd xmm4, xmm4, 0
     pand xmm13, xmm4
     pxor xmm13, xmm6
@@ -258539,39 +258458,33 @@ L_L4:
     movdqa xmm4, xmm2
     mulps xmm4, xmm6
     addps xmm14, xmm4
-    mov esi, dword ptr [r9 + rdi + 4]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r9 + rdi + 4]
     pshufd xmm4, xmm4, 0
     movdqa xmm6, xmm11
     pxor xmm6, xmm0
     pand xmm6, xmm3
     pxor xmm6, xmm0
     pxor xmm6, xmm4
-    mov esi, dword ptr [r15 + rdi + 4]
-    movd xmm0, esi
+    movd xmm0, dword ptr [r15 + rdi + 4]
     pshufd xmm0, xmm0, 0
     pand xmm6, xmm0
     pxor xmm6, xmm4
     movdqa xmm0, xmm1
     mulps xmm0, xmm6
     addps xmm14, xmm0
-    mov esi, dword ptr [r9 + rax]
-    movd xmm0, esi
+    movd xmm0, dword ptr [r9 + rax]
     pshufd xmm0, xmm0, 0
-    mov esi, dword ptr [r15 + rax]
-    movd xmm3, esi
+    movd xmm3, dword ptr [r15 + rax]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm0
-    mov esi, dword ptr [r9 + rax - 4]
-    movd xmm6, esi
+    movd xmm6, dword ptr [r9 + rax - 4]
     pshufd xmm6, xmm6, 0
     movdqu xmm13, xmmword ptr [rsp]
     pxor xmm13, xmm4
     pand xmm13, xmm3
     pxor xmm13, xmm4
     pxor xmm13, xmm6
-    mov esi, dword ptr [r15 + rax - 4]
-    movd xmm4, esi
+    movd xmm4, dword ptr [r15 + rax - 4]
     pshufd xmm4, xmm4, 0
     pand xmm13, xmm4
     pxor xmm13, xmm6
@@ -258584,16 +258497,14 @@ L_L4:
     movdqa xmm4, xmm1
     mulps xmm4, xmm6
     addps xmm14, xmm4
-    mov r9d, dword ptr [r9 + rax + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r9 + rax + 4]
     pshufd xmm4, xmm4, 0
     movdqa xmm6, xmm15
     pxor xmm6, xmm0
     pand xmm6, xmm3
     pxor xmm6, xmm0
     pxor xmm6, xmm4
-    mov r9d, dword ptr [r15 + rax + 4]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [r15 + rax + 4]
     pshufd xmm0, xmm0, 0
     pand xmm6, xmm0
     pxor xmm6, xmm4
@@ -258627,22 +258538,18 @@ L_L4:
     movdqu xmm15, xmmword ptr [rsp + 192]
     mulps xmm0, xmm15
     addps xmm14, xmm0
-    mov r9d, dword ptr [r14]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [r14]
     pshufd xmm0, xmm0, 0
-    mov r9d, dword ptr [rbp]
-    movd xmm3, r9d
+    movd xmm3, dword ptr [rbp]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm0
-    mov r9d, dword ptr [r14 - 4]
-    movd xmm6, r9d
+    movd xmm6, dword ptr [r14 - 4]
     pshufd xmm6, xmm6, 0
     pxor xmm8, xmm4
     pand xmm8, xmm3
     pxor xmm8, xmm4
     pxor xmm8, xmm6
-    mov r9d, dword ptr [rbp - 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [rbp - 4]
     pshufd xmm4, xmm4, 0
     pand xmm8, xmm4
     pxor xmm8, xmm6
@@ -258654,35 +258561,29 @@ L_L4:
     movdqa xmm4, xmm1
     mulps xmm4, xmm7
     addps xmm14, xmm4
-    mov r9d, dword ptr [r14 + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r14 + 4]
     pshufd xmm4, xmm4, 0
     pxor xmm9, xmm0
     pand xmm9, xmm3
     pxor xmm9, xmm0
     pxor xmm9, xmm4
-    mov r9d, dword ptr [rbp + 4]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [rbp + 4]
     pshufd xmm0, xmm0, 0
     pand xmm9, xmm0
     pxor xmm9, xmm4
     addps xmm14, xmm9
-    mov r9d, dword ptr [r14 + rdi]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [r14 + rdi]
     pshufd xmm0, xmm0, 0
-    mov r9d, dword ptr [rbp + rdi]
-    movd xmm3, r9d
+    movd xmm3, dword ptr [rbp + rdi]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm0
-    mov r9d, dword ptr [r14 + rdi - 4]
-    movd xmm6, r9d
+    movd xmm6, dword ptr [r14 + rdi - 4]
     pshufd xmm6, xmm6, 0
     pxor xmm10, xmm4
     pand xmm10, xmm3
     pxor xmm10, xmm4
     pxor xmm10, xmm6
-    mov r9d, dword ptr [rbp + rdi - 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [rbp + rdi - 4]
     pshufd xmm4, xmm4, 0
     pand xmm10, xmm4
     pxor xmm10, xmm6
@@ -258696,38 +258597,32 @@ L_L4:
     movdqa xmm4, xmm2
     mulps xmm4, xmm5
     addps xmm14, xmm4
-    mov r9d, dword ptr [r14 + rdi + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r14 + rdi + 4]
     pshufd xmm4, xmm4, 0
     pxor xmm11, xmm0
     pand xmm11, xmm3
     pxor xmm11, xmm0
     pxor xmm11, xmm4
-    mov r9d, dword ptr [rbp + rdi + 4]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [rbp + rdi + 4]
     pshufd xmm0, xmm0, 0
     pand xmm11, xmm0
     pxor xmm11, xmm4
     movdqa xmm0, xmm1
     mulps xmm0, xmm11
     addps xmm14, xmm0
-    mov r9d, dword ptr [r14 + rax]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [r14 + rax]
     pshufd xmm0, xmm0, 0
-    mov r9d, dword ptr [rbp + rax]
-    movd xmm3, r9d
+    movd xmm3, dword ptr [rbp + rax]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm0
-    mov r9d, dword ptr [r14 + rax - 4]
-    movd xmm5, r9d
+    movd xmm5, dword ptr [r14 + rax - 4]
     pshufd xmm5, xmm5, 0
     movdqu xmm6, xmmword ptr [rsp]
     pxor xmm6, xmm4
     pand xmm6, xmm3
     pxor xmm6, xmm4
     pxor xmm6, xmm5
-    mov r9d, dword ptr [rbp + rax - 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [rbp + rax - 4]
     pshufd xmm4, xmm4, 0
     pand xmm6, xmm4
     pxor xmm6, xmm5
@@ -258739,16 +258634,14 @@ L_L4:
     movdqa xmm4, xmm1
     mulps xmm4, xmm12
     addps xmm14, xmm4
-    mov r9d, dword ptr [r14 + rax + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r14 + rax + 4]
     pshufd xmm4, xmm4, 0
     movdqu xmm5, xmmword ptr [rsp + 192]
     pxor xmm5, xmm0
     pand xmm5, xmm3
     pxor xmm5, xmm0
     pxor xmm5, xmm4
-    mov r9d, dword ptr [rbp + rax + 4]
-    movd xmm0, r9d
+    movd xmm0, dword ptr [rbp + rax + 4]
     pshufd xmm0, xmm0, 0
     pand xmm5, xmm0
     pxor xmm5, xmm4
@@ -258757,8 +258650,7 @@ L_L4:
     mulps xmm0, xmmword ptr [NVOL_K98]
     movdqu xmm15, xmmword ptr [rsp + 96]
     cmpps xmm14, xmm15, 0
-    mov r8d, dword ptr [r8 + rdi]
-    movd xmm3, r8d
+    movd xmm3, dword ptr [r8 + rdi]
     pshufd xmm3, xmm3, 0
     por xmm14, xmm3
     pandn xmm14, xmm0
@@ -258778,7 +258670,7 @@ L_L2:
     lea r8, [rcx - 4]
     cmp r12, rcx
     jae NEAR PTR L_L7
-    DB 15, 31, 68, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L6:
     cmp r12, r8
     ja NEAR PTR L_L9
@@ -259230,6 +259122,8 @@ nvol_mollify27_row_f32_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 nvol_mollify27_row_f32_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -263741,22 +263635,19 @@ L_L6:
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 144
 L_L7:
-    mov r9d, dword ptr [r11]
-    movd xmm1, r9d
+    movd xmm1, dword ptr [r11]
     pshufd xmm1, xmm1, 0
-    mov r9d, dword ptr [r11 + 4]
-    movd xmm2, r9d
+    movd xmm2, dword ptr [r11 + 4]
     pshufd xmm2, xmm2, 0
-    mov r9d, dword ptr [r8]
-    movd xmm3, r9d
+    movd xmm3, dword ptr [r8]
     pshufd xmm3, xmm3, 0
-    mov r9d, dword ptr [r8 + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r8 + 4]
     pshufd xmm4, xmm4, 0
     xor r9d, r9d
     cmp r9, r10
     jae NEAR PTR L_L10
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 L_L9:
     lea rbx, [r9 + r10]
     movdqu xmm5, xmmword ptr [rsi + r9]
@@ -263841,7 +263732,8 @@ nvol_rfft_split_batch_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 nvol_rfft_split_batch_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -264085,15 +263977,13 @@ L_L2:
     mov r11, r9
     imul r11, rax
     movdqa xmm0, xmmword ptr [NVOL_K103]
-    mov esi, dword ptr [r8]
-    movd xmm1, esi
+    movd xmm1, dword ptr [r8]
     pshufd xmm1, xmm1, 0
-    mov esi, dword ptr [r8 + 4]
-    movd xmm2, esi
+    movd xmm2, dword ptr [r8 + 4]
     pshufd xmm2, xmm2, 0
     xor esi, esi
     cmp rsi, r10
-    jae SHORT L_L6
+    jae NEAR PTR L_L6
     DB 15, 31, 64, 0
 L_L5:
     lea rdi, [rsi + r10]
@@ -264142,22 +264032,18 @@ L_L6:
     ja NEAR PTR L_L8
     DB 102, 15, 31, 68, 0, 0
 L_L7:
-    mov r9d, dword ptr [r11]
-    movd xmm1, r9d
+    movd xmm1, dword ptr [r11]
     pshufd xmm1, xmm1, 0
-    mov r9d, dword ptr [r11 + 4]
-    movd xmm2, r9d
+    movd xmm2, dword ptr [r11 + 4]
     pshufd xmm2, xmm2, 0
-    mov r9d, dword ptr [r8]
-    movd xmm3, r9d
+    movd xmm3, dword ptr [r8]
     pshufd xmm3, xmm3, 0
-    mov r9d, dword ptr [r8 + 4]
-    movd xmm4, r9d
+    movd xmm4, dword ptr [r8 + 4]
     pshufd xmm4, xmm4, 0
     xor r9d, r9d
     cmp r9, r10
     jae NEAR PTR L_L10
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 144
 L_L9:
     lea rbx, [r9 + r10]
     movdqu xmm5, xmmword ptr [rsi + r9]
@@ -264241,7 +264127,9 @@ nvol_rfft_merge_batch_sse2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 68, 0, 0
 nvol_rfft_merge_batch_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -264490,14 +264378,11 @@ nvol_minmod_slopes_f32_sse2 PROC PUBLIC FRAME
     jae NEAR PTR L_L5
     DB 15, 31, 128, 0, 0, 0, 0
 L_L4:
-    mov eax, dword ptr [rdx + rsi]
-    movd xmm5, eax
+    movd xmm5, dword ptr [rdx + rsi]
     pshufd xmm5, xmm5, 0
-    mov eax, dword ptr [r8 + rsi]
-    movd xmm6, eax
+    movd xmm6, dword ptr [r8 + rsi]
     pshufd xmm6, xmm6, 0
-    mov eax, dword ptr [r9 + rsi]
-    movd xmm7, eax
+    movd xmm7, dword ptr [r9 + rsi]
     pshufd xmm7, xmm7, 0
     movdqa xmm8, xmm6
     subps xmm8, xmm5
@@ -264538,7 +264423,7 @@ L_L2:
     lea rax, [r10 - 16]
     cmp rsi, r10
     jae NEAR PTR L_L7
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 L_L6:
     cmp rsi, rax
     jbe SHORT L_L8
@@ -264589,7 +264474,8 @@ L_L1:
 nvol_minmod_slopes_f32_sse2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 144
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 nvol_minmod_slopes_f32_avx2 PROC PUBLIC FRAME
     push rbx
     .PUSHREG rbx
@@ -264743,11 +264629,9 @@ nvol_shallow_velocity_f32_sse2 PROC PUBLIC FRAME
     jae SHORT L_L5
     DB 102, 15, 31, 68, 0, 0
 L_L4:
-    mov eax, dword ptr [rdx + r10]
-    movd xmm2, eax
+    movd xmm2, dword ptr [rdx + r10]
     pshufd xmm2, xmm2, 0
-    mov eax, dword ptr [r8 + r10]
-    movd xmm3, eax
+    movd xmm3, dword ptr [r8 + r10]
     pshufd xmm3, xmm3, 0
     movdqa xmm4, xmm2
     mulps xmm4, xmm2
@@ -264794,7 +264678,7 @@ L_L2:
     pmovmskb r11d, xmm3
     test r11d, r11d
     jne SHORT L_L7
-    DB 15, 31, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L6:
     movdqu xmm2, xmmword ptr [rdx + r10]
     movdqu xmm3, xmmword ptr [r8 + r10]
@@ -265030,8 +264914,7 @@ nvol_max_abs_f32_sse2 PROC PUBLIC FRAME
     jae SHORT L_L5
     DB 102, 144
 L_L4:
-    mov eax, dword ptr [r9]
-    movd xmm2, eax
+    movd xmm2, dword ptr [r9]
     pshufd xmm2, xmm2, 0
     pand xmm2, xmm0
     maxps xmm2, xmm1
@@ -265049,6 +264932,7 @@ L_L5:
 L_L2:
     cmp r8, 32
     jb NEAR PTR L_L7
+    DB 102, 144
 L_L6:
     movdqu xmm9, xmmword ptr [r9]
     pand xmm9, xmm0
@@ -265301,8 +265185,7 @@ nvol_f32_to_q15_sse2 PROC PUBLIC FRAME
     jae SHORT L_L5
     DB 144
 L_L4:
-    mov eax, dword ptr [r8]
-    movd xmm4, eax
+    movd xmm4, dword ptr [r8]
     pshufd xmm4, xmm4, 0
     mulps xmm4, xmm0
     movdqa xmm5, xmm4
@@ -265337,7 +265220,7 @@ L_L2:
     lea rax, [rdx - 32]
     cmp r8, rax
     jae SHORT L_L7
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 144
 L_L6:
     movdqu xmm4, xmmword ptr [r8]
     mulps xmm4, xmm0
@@ -265403,7 +265286,8 @@ L_L1:
     ret
 nvol_f32_to_q15_sse2 ENDP
 
-    DB 102, 15, 31, 68, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 68, 0, 0
 nvol_f32_to_q15_avx2 PROC PUBLIC FRAME
     sub rsp, 24
     .ALLOCSTACK 24
@@ -265733,8 +265617,7 @@ nvol_i32_to_f32_sse2 PROC PUBLIC
     jae SHORT L_L5
     DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L4:
-    mov eax, dword ptr [r8]
-    movd xmm1, eax
+    movd xmm1, dword ptr [r8]
     pshufd xmm1, xmm1, 0
     cvtdq2ps xmm1, xmm1
     mulps xmm1, xmm0
@@ -265757,7 +265640,7 @@ L_L2:
     add rcx, rdx
     cmp r9, 8
     jbe SHORT L_L7
-    DB 102, 15, 31, 68, 0, 0
+    DB 15, 31, 132, 0, 0, 0, 0, 0
 L_L6:
     movdqu xmm1, xmmword ptr [r8]
     cvtdq2ps xmm1, xmm1

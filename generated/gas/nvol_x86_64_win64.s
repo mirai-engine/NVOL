@@ -210993,42 +210993,35 @@ nvol_blake3_many_sse2:
     mov %rdi, %rbx
     shl $10, %rbx
     add %rdx, %rbx
-    mov (%r9), %ebp
-    movd %ebp, %xmm15
+    movd (%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 128(%rsp)
-    mov 4(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 4(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 160(%rsp)
-    mov 8(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 8(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 192(%rsp)
-    mov 12(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 12(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 224(%rsp)
-    mov 16(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 16(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 256(%rsp)
-    mov 20(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 20(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 288(%rsp)
-    mov 24(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 24(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 320(%rsp)
-    mov 28(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 28(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 352(%rsp)
     xor %ebp, %ebp
     cmp $16, %ebp
     {disp32} jae .Lnvol_blake3_many_sse2.L5
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_blake3_many_sse2.L4:
     mov %rbp, %r12
     shl $6, %r12
@@ -214925,7 +214918,9 @@ nvol_blake3_many_sse2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .globl nvol_blake3_many_ssse3
 .def nvol_blake3_many_ssse3; .scl 2; .type 32; .endef
 nvol_blake3_many_ssse3:
@@ -214999,42 +214994,35 @@ nvol_blake3_many_ssse3:
     mov %rdi, %rbx
     shl $10, %rbx
     add %rdx, %rbx
-    mov (%r9), %ebp
-    movd %ebp, %xmm15
+    movd (%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 128(%rsp)
-    mov 4(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 4(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 160(%rsp)
-    mov 8(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 8(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 192(%rsp)
-    mov 12(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 12(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 224(%rsp)
-    mov 16(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 16(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 256(%rsp)
-    mov 20(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 20(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 288(%rsp)
-    mov 24(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 24(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 320(%rsp)
-    mov 28(%r9), %ebp
-    movd %ebp, %xmm15
+    movd 28(%r9), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 352(%rsp)
     xor %ebp, %ebp
     cmp $16, %ebp
     {disp32} jae .Lnvol_blake3_many_ssse3.L5
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_blake3_many_ssse3.L4:
     mov %rbp, %r12
     shl $6, %r12
@@ -218484,7 +218472,9 @@ nvol_blake3_many_ssse3:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_blake3_many_avx2
 .def nvol_blake3_many_avx2; .scl 2; .type 32; .endef
 nvol_blake3_many_avx2:
@@ -220208,36 +220198,28 @@ nvol_blake3_parents_sse2:
     mov %r10, %rsi
     shl $6, %rsi
     add %rdx, %rsi
-    mov (%rax), %edi
-    movd %edi, %xmm15
+    movd (%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 64(%rsp)
-    mov 4(%rax), %edi
-    movd %edi, %xmm15
+    movd 4(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 96(%rsp)
-    mov 8(%rax), %edi
-    movd %edi, %xmm15
+    movd 8(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 128(%rsp)
-    mov 12(%rax), %edi
-    movd %edi, %xmm15
+    movd 12(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 160(%rsp)
-    mov 16(%rax), %edi
-    movd %edi, %xmm15
+    movd 16(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 192(%rsp)
-    mov 20(%rax), %edi
-    movd %edi, %xmm15
+    movd 20(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 224(%rsp)
-    mov 24(%rax), %edi
-    movd %edi, %xmm15
+    movd 24(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 256(%rsp)
-    mov 28(%rax), %edi
-    movd %edi, %xmm15
+    movd 28(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 288(%rsp)
     xor %edi, %edi
@@ -224001,7 +223983,8 @@ nvol_blake3_parents_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_blake3_parents_ssse3
 .def nvol_blake3_parents_ssse3; .scl 2; .type 32; .endef
 nvol_blake3_parents_ssse3:
@@ -224059,36 +224042,28 @@ nvol_blake3_parents_ssse3:
     mov %r10, %rsi
     shl $6, %rsi
     add %rdx, %rsi
-    mov (%rax), %edi
-    movd %edi, %xmm15
+    movd (%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 64(%rsp)
-    mov 4(%rax), %edi
-    movd %edi, %xmm15
+    movd 4(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 96(%rsp)
-    mov 8(%rax), %edi
-    movd %edi, %xmm15
+    movd 8(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 128(%rsp)
-    mov 12(%rax), %edi
-    movd %edi, %xmm15
+    movd 12(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 160(%rsp)
-    mov 16(%rax), %edi
-    movd %edi, %xmm15
+    movd 16(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 192(%rsp)
-    mov 20(%rax), %edi
-    movd %edi, %xmm15
+    movd 20(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 224(%rsp)
-    mov 24(%rax), %edi
-    movd %edi, %xmm15
+    movd 24(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 256(%rsp)
-    mov 28(%rax), %edi
-    movd %edi, %xmm15
+    movd 28(%rax), %xmm15
     pshufd $0, %xmm15, %xmm15
     movdqu %xmm15, 288(%rsp)
     xor %edi, %edi
@@ -227399,7 +227374,9 @@ nvol_blake3_parents_ssse3:
     ret
 .seh_endproc
 
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .globl nvol_blake3_parents_avx2
 .def nvol_blake3_parents_avx2; .scl 2; .type 32; .endef
 nvol_blake3_parents_avx2:
@@ -255496,27 +255473,23 @@ nvol_fft_complex_batch_sse2:
     .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_fft_complex_batch_sse2.L12:
     mov 64(%rsp), %r11
-    mov (%r11,%rdx), %r13d
-    movd %r13d, %xmm2
+    movd (%r11,%rdx), %xmm2
     pshufd $0, %xmm2, %xmm2
     mov 64(%rsp), %r11
-    mov 4(%r11,%rdx), %r13d
-    movd %r13d, %xmm3
+    movd 4(%r11,%rdx), %xmm3
     pshufd $0, %xmm3, %xmm3
     pxor %xmm0, %xmm3
     mov 64(%rsp), %r11
-    mov (%r11,%rdi), %r13d
-    movd %r13d, %xmm4
+    movd (%r11,%rdi), %xmm4
     pshufd $0, %xmm4, %xmm4
     mov 64(%rsp), %r11
-    mov 4(%r11,%rdi), %r13d
-    movd %r13d, %xmm5
+    movd 4(%r11,%rdi), %xmm5
     pshufd $0, %xmm5, %xmm5
     pxor %xmm0, %xmm5
     mov 256(%rsp), %r13
     cmp %rbx, %r13
     {disp32} jae .Lnvol_fft_complex_batch_sse2.L15
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_fft_complex_batch_sse2.L14:
     lea (%rsi,%r13), %rbp
     lea (%rbp,%r12), %r14
@@ -255695,17 +255668,15 @@ nvol_fft_complex_batch_sse2:
     mov 96(%rsp), %r15
     .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_fft_complex_batch_sse2.L18:
-    mov (%r14,%r9), %edi
-    movd %edi, %xmm2
+    movd (%r14,%r9), %xmm2
     pshufd $0, %xmm2, %xmm2
-    mov 4(%r14,%r9), %edi
-    movd %edi, %xmm3
+    movd 4(%r14,%r9), %xmm3
     pshufd $0, %xmm3, %xmm3
     pxor %xmm0, %xmm3
     mov %rdx, %rdi
     cmp %rbx, %rdi
     {disp8} jae .Lnvol_fft_complex_batch_sse2.L21
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_fft_complex_batch_sse2.L20:
     lea (%rsi,%rdi), %rbp
     lea (%rbp,%r12), %r13
@@ -255749,7 +255720,10 @@ nvol_fft_complex_batch_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 64, 0
 .globl nvol_fft_complex_batch_avx2
 .def nvol_fft_complex_batch_avx2; .scl 2; .type 32; .endef
 nvol_fft_complex_batch_avx2:
@@ -256149,8 +256123,6 @@ nvol_conv13_f32_sse2:
 .seh_pushreg %rbp
     push %rdi
 .seh_pushreg %rdi
-    push %rsi
-.seh_pushreg %rsi
     push %r12
 .seh_pushreg %r12
     push %r13
@@ -256159,10 +256131,10 @@ nvol_conv13_f32_sse2:
 .seh_pushreg %r14
     push %r15
 .seh_pushreg %r15
-    sub $72, %rsp
-.seh_stackalloc 72
+    sub $64, %rsp
+.seh_stackalloc 64
 .seh_endprologue
-    mov 176(%rsp), %r11
+    mov 160(%rsp), %r11
     mov %r11, (%rsp)
     lea 12(%r9), %r10
     shl $2, %r10
@@ -256174,8 +256146,7 @@ nvol_conv13_f32_sse2:
     xor %ebx, %ebx
     cmp (%rsp), %r11
     {disp32} jae .Lnvol_conv13_f32_sse2.L3
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 144
+    .byte 15, 31, 0
 .Lnvol_conv13_f32_sse2.L2:
     xor %ebp, %ebp
     cmp %r9, %rbp
@@ -256188,84 +256159,70 @@ nvol_conv13_f32_sse2:
     xor %r14d, %r14d
     cmp $13, %r14
     {disp32} jae .Lnvol_conv13_f32_sse2.L7
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_conv13_f32_sse2.L6:
     lea (%rdx,%r12), %r15
     lea (%r8,%r13), %rax
-    mov (%rax), %esi
-    movd %esi, %xmm2
+    movd (%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu (%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 4(%rax), %esi
-    movd %esi, %xmm2
+    movd 4(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 4(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 8(%rax), %esi
-    movd %esi, %xmm2
+    movd 8(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 8(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 12(%rax), %esi
-    movd %esi, %xmm2
+    movd 12(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 12(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 16(%rax), %esi
-    movd %esi, %xmm2
+    movd 16(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 16(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 20(%rax), %esi
-    movd %esi, %xmm2
+    movd 20(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 20(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 24(%rax), %esi
-    movd %esi, %xmm2
+    movd 24(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 24(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 28(%rax), %esi
-    movd %esi, %xmm2
+    movd 28(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 28(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 32(%rax), %esi
-    movd %esi, %xmm2
+    movd 32(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 32(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 36(%rax), %esi
-    movd %esi, %xmm2
+    movd 36(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 36(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 40(%rax), %esi
-    movd %esi, %xmm2
+    movd 40(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 40(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 44(%rax), %esi
-    movd %esi, %xmm2
+    movd 44(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 44(%r15), %xmm3
     mulps %xmm3, %xmm2
     addps %xmm2, %xmm1
-    mov 48(%rax), %eax
-    movd %eax, %xmm2
+    movd 48(%rax), %xmm2
     pshufd $0, %xmm2, %xmm2
     movdqu 48(%r15), %xmm3
     mulps %xmm3, %xmm2
@@ -256291,12 +256248,11 @@ nvol_conv13_f32_sse2:
     {disp32} jb .Lnvol_conv13_f32_sse2.L2
 .Lnvol_conv13_f32_sse2.L3:
     xor %eax, %eax
-    add $72, %rsp
+    add $64, %rsp
     pop %r15
     pop %r14
     pop %r13
     pop %r12
-    pop %rsi
     pop %rdi
     pop %rbp
     pop %rbx
@@ -256304,10 +256260,7 @@ nvol_conv13_f32_sse2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_conv13_f32_avx2
 .def nvol_conv13_f32_avx2; .scl 2; .type 32; .endef
 nvol_conv13_f32_avx2:
@@ -257922,8 +257875,6 @@ nvol_conv13_q15_sse2:
 .seh_pushreg %rbx
     push %rbp
 .seh_pushreg %rbp
-    push %rdi
-.seh_pushreg %rdi
     push %rsi
 .seh_pushreg %rsi
     push %r12
@@ -257934,14 +257885,14 @@ nvol_conv13_q15_sse2:
 .seh_pushreg %r14
     push %r15
 .seh_pushreg %r15
-    sub $120, %rsp
-.seh_stackalloc 120
+    sub $112, %rsp
+.seh_stackalloc 112
     movdqu %xmm6, 96(%rsp)
 .seh_savexmm %xmm6, 96
 .seh_endprologue
     mov %r9, (%rsp)
     mov %r9, %rsi
-    mov 224(%rsp), %r11
+    mov 208(%rsp), %r11
     mov %r11, 32(%rsp)
     lea 12(%rsi), %r10
     shl $1, %r10
@@ -257953,7 +257904,7 @@ nvol_conv13_q15_sse2:
     xor %ebp, %ebp
     cmp 32(%rsp), %r11
     {disp32} jae .Lnvol_conv13_q15_sse2.L3
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_conv13_q15_sse2.L2:
     xor %r12d, %r12d
     cmp %rsi, %r12
@@ -257973,8 +257924,7 @@ nvol_conv13_q15_sse2:
     lea (%r8,%r14), %rax
     movdqu 2(%r9), %xmm3
     movdqu (%r9), %xmm4
-    mov (%rax), %edi
-    movd %edi, %xmm5
+    movd (%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -257985,8 +257935,7 @@ nvol_conv13_q15_sse2:
     paddd %xmm4, %xmm2
     movdqu 6(%r9), %xmm3
     movdqu 4(%r9), %xmm4
-    mov 4(%rax), %edi
-    movd %edi, %xmm5
+    movd 4(%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -257997,8 +257946,7 @@ nvol_conv13_q15_sse2:
     paddd %xmm4, %xmm2
     movdqu 10(%r9), %xmm3
     movdqu 8(%r9), %xmm4
-    mov 8(%rax), %edi
-    movd %edi, %xmm5
+    movd 8(%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -258009,8 +257957,7 @@ nvol_conv13_q15_sse2:
     paddd %xmm4, %xmm2
     movdqu 14(%r9), %xmm3
     movdqu 12(%r9), %xmm4
-    mov 12(%rax), %edi
-    movd %edi, %xmm5
+    movd 12(%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -258021,8 +257968,7 @@ nvol_conv13_q15_sse2:
     paddd %xmm4, %xmm2
     movdqu 18(%r9), %xmm3
     movdqu 16(%r9), %xmm4
-    mov 16(%rax), %edi
-    movd %edi, %xmm5
+    movd 16(%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -258033,8 +257979,7 @@ nvol_conv13_q15_sse2:
     paddd %xmm4, %xmm2
     movdqu 22(%r9), %xmm3
     movdqu 20(%r9), %xmm4
-    mov 20(%rax), %edi
-    movd %edi, %xmm5
+    movd 20(%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqa %xmm4, %xmm6
     punpcklwd %xmm3, %xmm6
@@ -258079,13 +258024,12 @@ nvol_conv13_q15_sse2:
 .Lnvol_conv13_q15_sse2.L3:
     xor %eax, %eax
     movdqu 96(%rsp), %xmm6
-    add $120, %rsp
+    add $112, %rsp
     pop %r15
     pop %r14
     pop %r13
     pop %r12
     pop %rsi
-    pop %rdi
     pop %rbp
     pop %rbx
     ret
@@ -258093,7 +258037,9 @@ nvol_conv13_q15_sse2:
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 0
 .globl nvol_conv13_q15_avx2
 .def nvol_conv13_q15_avx2; .scl 2; .type 32; .endef
 nvol_conv13_q15_avx2:
@@ -259608,110 +259554,89 @@ nvol_mollify27_row_f32_sse2:
     lea (%r15,%r11), %r8
     mov 64(%rsp), %r11
     lea (%r8,%r11), %rbp
-    mov (%r13,%rdi), %esi
-    movd %esi, %xmm5
+    movd (%r13,%rdi), %xmm5
     pshufd $0, %xmm5, %xmm5
-    mov (%r13), %esi
-    movd %esi, %xmm6
+    movd (%r13), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm5, %xmm7
     pxor %xmm6, %xmm7
-    mov (%r8), %esi
-    movd %esi, %xmm8
+    movd (%r8), %xmm8
     pshufd $0, %xmm8, %xmm8
     pand %xmm8, %xmm7
     pxor %xmm6, %xmm7
-    mov -4(%r13), %esi
-    movd %esi, %xmm6
+    movd -4(%r13), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm7, %xmm8
     pxor %xmm6, %xmm8
-    mov -4(%r8), %esi
-    movd %esi, %xmm9
+    movd -4(%r8), %xmm9
     pshufd $0, %xmm9, %xmm9
     pand %xmm9, %xmm8
     pxor %xmm6, %xmm8
-    mov 4(%r13), %esi
-    movd %esi, %xmm6
+    movd 4(%r13), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm7, %xmm9
     pxor %xmm6, %xmm9
-    mov 4(%r8), %esi
-    movd %esi, %xmm10
+    movd 4(%r8), %xmm10
     pshufd $0, %xmm10, %xmm10
     pand %xmm10, %xmm9
     pxor %xmm6, %xmm9
-    mov -4(%r13,%rdi), %esi
-    movd %esi, %xmm6
+    movd -4(%r13,%rdi), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm5, %xmm10
     pxor %xmm6, %xmm10
-    mov -4(%r8,%rdi), %esi
-    movd %esi, %xmm11
+    movd -4(%r8,%rdi), %xmm11
     pshufd $0, %xmm11, %xmm11
     pand %xmm11, %xmm10
     pxor %xmm6, %xmm10
-    mov 4(%r13,%rdi), %esi
-    movd %esi, %xmm6
+    movd 4(%r13,%rdi), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm5, %xmm11
     pxor %xmm6, %xmm11
-    mov 4(%r8,%rdi), %esi
-    movd %esi, %xmm12
+    movd 4(%r8,%rdi), %xmm12
     pshufd $0, %xmm12, %xmm12
     pand %xmm12, %xmm11
     pxor %xmm6, %xmm11
-    mov (%r13,%rax), %esi
-    movd %esi, %xmm6
+    movd (%r13,%rax), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm5, %xmm12
     pxor %xmm6, %xmm12
-    mov (%r8,%rax), %esi
-    movd %esi, %xmm13
+    movd (%r8,%rax), %xmm13
     pshufd $0, %xmm13, %xmm13
     pand %xmm13, %xmm12
     pxor %xmm6, %xmm12
-    mov -4(%r13,%rax), %esi
-    movd %esi, %xmm6
+    movd -4(%r13,%rax), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm12, %xmm13
     pxor %xmm6, %xmm13
-    mov -4(%r8,%rax), %esi
-    movd %esi, %xmm14
+    movd -4(%r8,%rax), %xmm14
     pshufd $0, %xmm14, %xmm14
     pand %xmm14, %xmm13
     movdqa %xmm13, %xmm15
     pxor %xmm6, %xmm15
     movdqu %xmm15, (%rsp)
-    mov 4(%r13,%rax), %esi
-    movd %esi, %xmm6
+    movd 4(%r13,%rax), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm12, %xmm14
     pxor %xmm6, %xmm14
-    mov 4(%r8,%rax), %esi
-    movd %esi, %xmm4
+    movd 4(%r8,%rax), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm14
     movdqa %xmm14, %xmm15
     pxor %xmm6, %xmm15
     movdqu %xmm15, 192(%rsp)
-    mov (%r9), %esi
-    movd %esi, %xmm4
+    movd (%r9), %xmm4
     pshufd $0, %xmm4, %xmm4
-    mov (%r15), %esi
-    movd %esi, %xmm6
+    movd (%r15), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm4, %xmm3
-    mov -4(%r9), %esi
-    movd %esi, %xmm0
+    movd -4(%r9), %xmm0
     pshufd $0, %xmm0, %xmm0
     movdqa %xmm8, %xmm14
     pxor %xmm3, %xmm14
     pand %xmm6, %xmm14
     pxor %xmm3, %xmm14
     pxor %xmm0, %xmm14
-    mov -4(%r15), %esi
-    movd %esi, %xmm3
+    movd -4(%r15), %xmm3
     pshufd $0, %xmm3, %xmm3
     pand %xmm3, %xmm14
     pxor %xmm0, %xmm14
@@ -259723,37 +259648,31 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm1, %xmm0
     mulps %xmm3, %xmm0
     addps %xmm0, %xmm14
-    mov 4(%r9), %esi
-    movd %esi, %xmm0
+    movd 4(%r9), %xmm0
     pshufd $0, %xmm0, %xmm0
     movdqa %xmm9, %xmm3
     pxor %xmm4, %xmm3
     pand %xmm6, %xmm3
     pxor %xmm4, %xmm3
     pxor %xmm0, %xmm3
-    mov 4(%r15), %esi
-    movd %esi, %xmm4
+    movd 4(%r15), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm3
     pxor %xmm0, %xmm3
     addps %xmm3, %xmm14
-    mov (%r9,%rdi), %esi
-    movd %esi, %xmm0
+    movd (%r9,%rdi), %xmm0
     pshufd $0, %xmm0, %xmm0
-    mov (%r15,%rdi), %esi
-    movd %esi, %xmm3
+    movd (%r15,%rdi), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm0, %xmm4
-    mov -4(%r9,%rdi), %esi
-    movd %esi, %xmm6
+    movd -4(%r9,%rdi), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqa %xmm10, %xmm13
     pxor %xmm4, %xmm13
     pand %xmm3, %xmm13
     pxor %xmm4, %xmm13
     pxor %xmm6, %xmm13
-    mov -4(%r15,%rdi), %esi
-    movd %esi, %xmm4
+    movd -4(%r15,%rdi), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm13
     pxor %xmm6, %xmm13
@@ -259768,39 +259687,33 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm2, %xmm4
     mulps %xmm6, %xmm4
     addps %xmm4, %xmm14
-    mov 4(%r9,%rdi), %esi
-    movd %esi, %xmm4
+    movd 4(%r9,%rdi), %xmm4
     pshufd $0, %xmm4, %xmm4
     movdqa %xmm11, %xmm6
     pxor %xmm0, %xmm6
     pand %xmm3, %xmm6
     pxor %xmm0, %xmm6
     pxor %xmm4, %xmm6
-    mov 4(%r15,%rdi), %esi
-    movd %esi, %xmm0
+    movd 4(%r15,%rdi), %xmm0
     pshufd $0, %xmm0, %xmm0
     pand %xmm0, %xmm6
     pxor %xmm4, %xmm6
     movdqa %xmm1, %xmm0
     mulps %xmm6, %xmm0
     addps %xmm0, %xmm14
-    mov (%r9,%rax), %esi
-    movd %esi, %xmm0
+    movd (%r9,%rax), %xmm0
     pshufd $0, %xmm0, %xmm0
-    mov (%r15,%rax), %esi
-    movd %esi, %xmm3
+    movd (%r15,%rax), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm0, %xmm4
-    mov -4(%r9,%rax), %esi
-    movd %esi, %xmm6
+    movd -4(%r9,%rax), %xmm6
     pshufd $0, %xmm6, %xmm6
     movdqu (%rsp), %xmm13
     pxor %xmm4, %xmm13
     pand %xmm3, %xmm13
     pxor %xmm4, %xmm13
     pxor %xmm6, %xmm13
-    mov -4(%r15,%rax), %esi
-    movd %esi, %xmm4
+    movd -4(%r15,%rax), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm13
     pxor %xmm6, %xmm13
@@ -259813,16 +259726,14 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm1, %xmm4
     mulps %xmm6, %xmm4
     addps %xmm4, %xmm14
-    mov 4(%r9,%rax), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r9,%rax), %xmm4
     pshufd $0, %xmm4, %xmm4
     movdqa %xmm15, %xmm6
     pxor %xmm0, %xmm6
     pand %xmm3, %xmm6
     pxor %xmm0, %xmm6
     pxor %xmm4, %xmm6
-    mov 4(%r15,%rax), %r9d
-    movd %r9d, %xmm0
+    movd 4(%r15,%rax), %xmm0
     pshufd $0, %xmm0, %xmm0
     pand %xmm0, %xmm6
     pxor %xmm4, %xmm6
@@ -259856,22 +259767,18 @@ nvol_mollify27_row_f32_sse2:
     movdqu 192(%rsp), %xmm15
     mulps %xmm15, %xmm0
     addps %xmm0, %xmm14
-    mov (%r14), %r9d
-    movd %r9d, %xmm0
+    movd (%r14), %xmm0
     pshufd $0, %xmm0, %xmm0
-    mov (%rbp), %r9d
-    movd %r9d, %xmm3
+    movd (%rbp), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm0, %xmm4
-    mov -4(%r14), %r9d
-    movd %r9d, %xmm6
+    movd -4(%r14), %xmm6
     pshufd $0, %xmm6, %xmm6
     pxor %xmm4, %xmm8
     pand %xmm3, %xmm8
     pxor %xmm4, %xmm8
     pxor %xmm6, %xmm8
-    mov -4(%rbp), %r9d
-    movd %r9d, %xmm4
+    movd -4(%rbp), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm8
     pxor %xmm6, %xmm8
@@ -259883,35 +259790,29 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm1, %xmm4
     mulps %xmm7, %xmm4
     addps %xmm4, %xmm14
-    mov 4(%r14), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r14), %xmm4
     pshufd $0, %xmm4, %xmm4
     pxor %xmm0, %xmm9
     pand %xmm3, %xmm9
     pxor %xmm0, %xmm9
     pxor %xmm4, %xmm9
-    mov 4(%rbp), %r9d
-    movd %r9d, %xmm0
+    movd 4(%rbp), %xmm0
     pshufd $0, %xmm0, %xmm0
     pand %xmm0, %xmm9
     pxor %xmm4, %xmm9
     addps %xmm9, %xmm14
-    mov (%r14,%rdi), %r9d
-    movd %r9d, %xmm0
+    movd (%r14,%rdi), %xmm0
     pshufd $0, %xmm0, %xmm0
-    mov (%rbp,%rdi), %r9d
-    movd %r9d, %xmm3
+    movd (%rbp,%rdi), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm0, %xmm4
-    mov -4(%r14,%rdi), %r9d
-    movd %r9d, %xmm6
+    movd -4(%r14,%rdi), %xmm6
     pshufd $0, %xmm6, %xmm6
     pxor %xmm4, %xmm10
     pand %xmm3, %xmm10
     pxor %xmm4, %xmm10
     pxor %xmm6, %xmm10
-    mov -4(%rbp,%rdi), %r9d
-    movd %r9d, %xmm4
+    movd -4(%rbp,%rdi), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm10
     pxor %xmm6, %xmm10
@@ -259925,38 +259826,32 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm2, %xmm4
     mulps %xmm5, %xmm4
     addps %xmm4, %xmm14
-    mov 4(%r14,%rdi), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r14,%rdi), %xmm4
     pshufd $0, %xmm4, %xmm4
     pxor %xmm0, %xmm11
     pand %xmm3, %xmm11
     pxor %xmm0, %xmm11
     pxor %xmm4, %xmm11
-    mov 4(%rbp,%rdi), %r9d
-    movd %r9d, %xmm0
+    movd 4(%rbp,%rdi), %xmm0
     pshufd $0, %xmm0, %xmm0
     pand %xmm0, %xmm11
     pxor %xmm4, %xmm11
     movdqa %xmm1, %xmm0
     mulps %xmm11, %xmm0
     addps %xmm0, %xmm14
-    mov (%r14,%rax), %r9d
-    movd %r9d, %xmm0
+    movd (%r14,%rax), %xmm0
     pshufd $0, %xmm0, %xmm0
-    mov (%rbp,%rax), %r9d
-    movd %r9d, %xmm3
+    movd (%rbp,%rax), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm0, %xmm4
-    mov -4(%r14,%rax), %r9d
-    movd %r9d, %xmm5
+    movd -4(%r14,%rax), %xmm5
     pshufd $0, %xmm5, %xmm5
     movdqu (%rsp), %xmm6
     pxor %xmm4, %xmm6
     pand %xmm3, %xmm6
     pxor %xmm4, %xmm6
     pxor %xmm5, %xmm6
-    mov -4(%rbp,%rax), %r9d
-    movd %r9d, %xmm4
+    movd -4(%rbp,%rax), %xmm4
     pshufd $0, %xmm4, %xmm4
     pand %xmm4, %xmm6
     pxor %xmm5, %xmm6
@@ -259968,16 +259863,14 @@ nvol_mollify27_row_f32_sse2:
     movdqa %xmm1, %xmm4
     mulps %xmm12, %xmm4
     addps %xmm4, %xmm14
-    mov 4(%r14,%rax), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r14,%rax), %xmm4
     pshufd $0, %xmm4, %xmm4
     movdqu 192(%rsp), %xmm5
     pxor %xmm0, %xmm5
     pand %xmm3, %xmm5
     pxor %xmm0, %xmm5
     pxor %xmm4, %xmm5
-    mov 4(%rbp,%rax), %r9d
-    movd %r9d, %xmm0
+    movd 4(%rbp,%rax), %xmm0
     pshufd $0, %xmm0, %xmm0
     pand %xmm0, %xmm5
     pxor %xmm4, %xmm5
@@ -259986,8 +259879,7 @@ nvol_mollify27_row_f32_sse2:
     mulps NVOL_K98(%rip), %xmm0
     movdqu 96(%rsp), %xmm15
     cmpps $0, %xmm15, %xmm14
-    mov (%r8,%rdi), %r8d
-    movd %r8d, %xmm3
+    movd (%r8,%rdi), %xmm3
     pshufd $0, %xmm3, %xmm3
     por %xmm3, %xmm14
     pandn %xmm0, %xmm14
@@ -260007,7 +259899,7 @@ nvol_mollify27_row_f32_sse2:
     lea -4(%rcx), %r8
     cmp %rcx, %r12
     {disp32} jae .Lnvol_mollify27_row_f32_sse2.L7
-    .byte 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_mollify27_row_f32_sse2.L6:
     cmp %r8, %r12
     {disp32} ja .Lnvol_mollify27_row_f32_sse2.L9
@@ -260459,6 +260351,8 @@ nvol_mollify27_row_f32_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_mollify27_row_f32_avx2
 .def nvol_mollify27_row_f32_avx2; .scl 2; .type 32; .endef
 nvol_mollify27_row_f32_avx2:
@@ -265010,22 +264904,19 @@ nvol_rfft_split_batch_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 144
 .Lnvol_rfft_split_batch_sse2.L7:
-    mov (%r11), %r9d
-    movd %r9d, %xmm1
+    movd (%r11), %xmm1
     pshufd $0, %xmm1, %xmm1
-    mov 4(%r11), %r9d
-    movd %r9d, %xmm2
+    movd 4(%r11), %xmm2
     pshufd $0, %xmm2, %xmm2
-    mov (%r8), %r9d
-    movd %r9d, %xmm3
+    movd (%r8), %xmm3
     pshufd $0, %xmm3, %xmm3
-    mov 4(%r8), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r8), %xmm4
     pshufd $0, %xmm4, %xmm4
     xor %r9d, %r9d
     cmp %r10, %r9
     {disp32} jae .Lnvol_rfft_split_batch_sse2.L10
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_rfft_split_batch_sse2.L9:
     lea (%r9,%r10), %rbx
     movdqu (%rsi,%r9), %xmm5
@@ -265110,7 +265001,8 @@ nvol_rfft_split_batch_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_rfft_split_batch_avx2
 .def nvol_rfft_split_batch_avx2; .scl 2; .type 32; .endef
 nvol_rfft_split_batch_avx2:
@@ -265364,15 +265256,13 @@ nvol_rfft_merge_batch_sse2:
     mov %r9, %r11
     imul %rax, %r11
     movdqa NVOL_K103(%rip), %xmm0
-    mov (%r8), %esi
-    movd %esi, %xmm1
+    movd (%r8), %xmm1
     pshufd $0, %xmm1, %xmm1
-    mov 4(%r8), %esi
-    movd %esi, %xmm2
+    movd 4(%r8), %xmm2
     pshufd $0, %xmm2, %xmm2
     xor %esi, %esi
     cmp %r10, %rsi
-    {disp8} jae .Lnvol_rfft_merge_batch_sse2.L6
+    {disp32} jae .Lnvol_rfft_merge_batch_sse2.L6
     .byte 15, 31, 64, 0
 .Lnvol_rfft_merge_batch_sse2.L5:
     lea (%rsi,%r10), %rdi
@@ -265421,22 +265311,18 @@ nvol_rfft_merge_batch_sse2:
     {disp32} ja .Lnvol_rfft_merge_batch_sse2.L8
     .byte 102, 15, 31, 68, 0, 0
 .Lnvol_rfft_merge_batch_sse2.L7:
-    mov (%r11), %r9d
-    movd %r9d, %xmm1
+    movd (%r11), %xmm1
     pshufd $0, %xmm1, %xmm1
-    mov 4(%r11), %r9d
-    movd %r9d, %xmm2
+    movd 4(%r11), %xmm2
     pshufd $0, %xmm2, %xmm2
-    mov (%r8), %r9d
-    movd %r9d, %xmm3
+    movd (%r8), %xmm3
     pshufd $0, %xmm3, %xmm3
-    mov 4(%r8), %r9d
-    movd %r9d, %xmm4
+    movd 4(%r8), %xmm4
     pshufd $0, %xmm4, %xmm4
     xor %r9d, %r9d
     cmp %r10, %r9
     {disp32} jae .Lnvol_rfft_merge_batch_sse2.L10
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 144
 .Lnvol_rfft_merge_batch_sse2.L9:
     lea (%r9,%r10), %rbx
     movdqu (%rsi,%r9), %xmm5
@@ -265520,7 +265406,9 @@ nvol_rfft_merge_batch_sse2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 68, 0, 0
 .globl nvol_rfft_merge_batch_avx2
 .def nvol_rfft_merge_batch_avx2; .scl 2; .type 32; .endef
 nvol_rfft_merge_batch_avx2:
@@ -265779,14 +265667,11 @@ nvol_minmod_slopes_f32_sse2:
     {disp32} jae .Lnvol_minmod_slopes_f32_sse2.L5
     .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_minmod_slopes_f32_sse2.L4:
-    mov (%rdx,%rsi), %eax
-    movd %eax, %xmm5
+    movd (%rdx,%rsi), %xmm5
     pshufd $0, %xmm5, %xmm5
-    mov (%r8,%rsi), %eax
-    movd %eax, %xmm6
+    movd (%r8,%rsi), %xmm6
     pshufd $0, %xmm6, %xmm6
-    mov (%r9,%rsi), %eax
-    movd %eax, %xmm7
+    movd (%r9,%rsi), %xmm7
     pshufd $0, %xmm7, %xmm7
     movdqa %xmm6, %xmm8
     subps %xmm5, %xmm8
@@ -265827,7 +265712,7 @@ nvol_minmod_slopes_f32_sse2:
     lea -16(%r10), %rax
     cmp %r10, %rsi
     {disp32} jae .Lnvol_minmod_slopes_f32_sse2.L7
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .Lnvol_minmod_slopes_f32_sse2.L6:
     cmp %rax, %rsi
     {disp8} jbe .Lnvol_minmod_slopes_f32_sse2.L8
@@ -265878,7 +265763,8 @@ nvol_minmod_slopes_f32_sse2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .globl nvol_minmod_slopes_f32_avx2
 .def nvol_minmod_slopes_f32_avx2; .scl 2; .type 32; .endef
 nvol_minmod_slopes_f32_avx2:
@@ -266042,11 +265928,9 @@ nvol_shallow_velocity_f32_sse2:
     {disp8} jae .Lnvol_shallow_velocity_f32_sse2.L5
     .byte 102, 15, 31, 68, 0, 0
 .Lnvol_shallow_velocity_f32_sse2.L4:
-    mov (%rdx,%r10), %eax
-    movd %eax, %xmm2
+    movd (%rdx,%r10), %xmm2
     pshufd $0, %xmm2, %xmm2
-    mov (%r8,%r10), %eax
-    movd %eax, %xmm3
+    movd (%r8,%r10), %xmm3
     pshufd $0, %xmm3, %xmm3
     movdqa %xmm2, %xmm4
     mulps %xmm2, %xmm4
@@ -266093,7 +265977,7 @@ nvol_shallow_velocity_f32_sse2:
     pmovmskb %xmm3, %r11d
     test %r11d, %r11d
     {disp8} jne .Lnvol_shallow_velocity_f32_sse2.L7
-    .byte 15, 31, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_shallow_velocity_f32_sse2.L6:
     movdqu (%rdx,%r10), %xmm2
     movdqu (%r8,%r10), %xmm3
@@ -266339,8 +266223,7 @@ nvol_max_abs_f32_sse2:
     {disp8} jae .Lnvol_max_abs_f32_sse2.L5
     .byte 102, 144
 .Lnvol_max_abs_f32_sse2.L4:
-    mov (%r9), %eax
-    movd %eax, %xmm2
+    movd (%r9), %xmm2
     pshufd $0, %xmm2, %xmm2
     pand %xmm0, %xmm2
     maxps %xmm1, %xmm2
@@ -266358,6 +266241,7 @@ nvol_max_abs_f32_sse2:
 .Lnvol_max_abs_f32_sse2.L2:
     cmp $32, %r8
     {disp32} jb .Lnvol_max_abs_f32_sse2.L7
+    .byte 102, 144
 .Lnvol_max_abs_f32_sse2.L6:
     movdqu (%r9), %xmm9
     pand %xmm0, %xmm9
@@ -266620,8 +266504,7 @@ nvol_f32_to_q15_sse2:
     {disp8} jae .Lnvol_f32_to_q15_sse2.L5
     .byte 144
 .Lnvol_f32_to_q15_sse2.L4:
-    mov (%r8), %eax
-    movd %eax, %xmm4
+    movd (%r8), %xmm4
     pshufd $0, %xmm4, %xmm4
     mulps %xmm0, %xmm4
     movdqa %xmm4, %xmm5
@@ -266656,7 +266539,7 @@ nvol_f32_to_q15_sse2:
     lea -32(%rdx), %rax
     cmp %rax, %r8
     {disp8} jae .Lnvol_f32_to_q15_sse2.L7
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 144
 .Lnvol_f32_to_q15_sse2.L6:
     movdqu (%r8), %xmm4
     mulps %xmm0, %xmm4
@@ -266722,7 +266605,8 @@ nvol_f32_to_q15_sse2:
     ret
 .seh_endproc
 
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 15, 31, 68, 0, 0
 .globl nvol_f32_to_q15_avx2
 .def nvol_f32_to_q15_avx2; .scl 2; .type 32; .endef
 nvol_f32_to_q15_avx2:
@@ -267067,8 +266951,7 @@ nvol_i32_to_f32_sse2:
     {disp8} jae .Lnvol_i32_to_f32_sse2.L5
     .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_i32_to_f32_sse2.L4:
-    mov (%r8), %eax
-    movd %eax, %xmm1
+    movd (%r8), %xmm1
     pshufd $0, %xmm1, %xmm1
     cvtdq2ps %xmm1, %xmm1
     mulps %xmm0, %xmm1
@@ -267091,7 +266974,7 @@ nvol_i32_to_f32_sse2:
     add %rdx, %rcx
     cmp $8, %r9
     {disp8} jbe .Lnvol_i32_to_f32_sse2.L7
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_i32_to_f32_sse2.L6:
     movdqu (%r8), %xmm1
     cvtdq2ps %xmm1, %xmm1
