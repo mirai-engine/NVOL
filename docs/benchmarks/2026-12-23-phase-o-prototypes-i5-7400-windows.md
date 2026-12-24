@@ -2,7 +2,7 @@
 
 What the open kernels of phase O ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02))
 could gain, measured on prototypes before any of them is designed in the IR. Only the sections
-"O12, the kernel", "O5, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
+"O12, the kernel", "O5, the kernel", "O6, the kernel", "O10, the kernel" and "O11, the kernel" and the last rows of O7 are about kernels of NVOL.
 
 Odin dev-2026-12 (`dev-2026-12-nightly:709b1cf`), `-o:speed`, one thread, best of 9 rounds:
 
@@ -246,6 +246,205 @@ mirai's binaural mix runs one forward real FFT of 512 for each voice and chunk o
 For 64 voices in 10 ms the forward transforms alone are 64 x 1.875 x 2125 ns = 255 µs (17.5 %), of a median of
 1457 µs (`benchmark_mixing_ten_milliseconds`, Headphones_Near). Their share was computed, not
 sampled. Batching asks the mixer to window eight voices before it transforms them.
+
+## O6, the kernel
+
+Measured on 2026-12-24 on an idle machine. `nvol_rfft_split_batch` and `nvol_rfft_merge_batch` (`nvol/kernels/rfft.py`)
+against the loops of mirai's `fft_forward` and `fft_inverse`, copied, which run one sequence after another:
+
+```sh
+odin run harness/odin/rfftbench -collection:nvol=generated -define:NVOL_TESTING=true -o:speed
+```
+
+ns a call, for all its sequences: the median of five rounds with the forms interleaved, and their range; the time of a round
+is the best of 5 laps of about 2 ms. The gains are over the scalar, the median of those of each round. Every form of the
+whole transform gives the scalar's bits. In a second run each of the 357 medians was within 3 % of these. A run before them,
+with something else at work on the machine (medians up to 18 % apart), was set aside.
+
+- **The kernels:** `nvol_transpose_f32`, `nvol_fft_complex_batch`, the split in the same array, `nvol_transpose_f32`, from
+  contiguous signals to contiguous spectra; the inverse the other way, with the scaling by 1 / m in a loop at the end.
+- **Scalar split:** the same chain without O6, mirai's loop on each sequence once it is interleaved: what the prototype did.
+- The FFT's lanes come in eights, so 1, 2 and 4 sequences go as 8, the rest zeros.
+
+The forward transform (512 real samples are the client's size):
+
+| real samples | sequences | scalar | the kernels, AVX2 | scalar split, AVX2 | the kernels, SSE2 | scalar split, SSE2 |
+|---|---|---|---|---|---|---|
+| 128 | 1 | 488 (486-500) | 781 (781-804), 0.62× | 684 (683-703), 0.71× | 1508 (1507-1552), 0.32× | 1280 (1278-1317), 0.38× |
+| 128 | 2 | 977 (974-982) | 781 (781-786), 1.25× | 747 (747-769), 1.30× | 1507 (1507-1554), 0.65× | 1342 (1341-1384), 0.73× |
+| 128 | 4 | 1943 (1943-1945) | 781 (781-786), 2.49× | 874 (873-875), 2.22× | 1507 (1507-1508), 1.29× | 1469 (1468-1470), 1.32× |
+| 128 | 8 | 3899 (3899-3903) | 781 (781-781), 4.99× | 1141 (1141-1142), 3.42× | 1508 (1507-1508), 2.59× | 1738 (1736-1738), 2.24× |
+| 128 | 16 | 7786 (7772-7793) | 1537 (1532-1540), 5.07× | 2281 (2278-2285), 3.41× | 2940 (2938-2940), 2.65× | 3408 (3406-3408), 2.29× |
+| 512 | 1 | 2364 (2352-2370) | 3949 (3939-3955), 0.60× | 3481 (3459-3485), 0.68× | 7080 (7077-7085), 0.33× | 6087 (6080-6089), 0.39× |
+| 512 | 2 | 4730 (4700-4758) | 3952 (3928-3959), 1.20× | 3695 (3591-3707), 1.28× | 7085 (7074-7087), 0.67× | 6317 (6314-6322), 0.75× |
+| 512 | 4 | 9457 (9372-9464) | 3956 (3953-3959), 2.39× | 4153 (4102-4157), 2.28× | 7086 (7073-7088), 1.33× | 6784 (6772-6786), 1.39× |
+| 512 | 8 | 18813 (18797-19430) | 3946 (3941-4020), 4.77× | 5097 (5096-5218), 3.69× | 7085 (7081-7297), 2.65× | 7705 (7695-7933), 2.44× |
+| 512 | 16 | 37812 (37679-37927) | 8838 (8783-9095), 4.28× | 11294 (11291-11616), 3.35× | 15040 (15032-15486), 2.51× | 16868 (16863-17369), 2.24× |
+| 1024 | 1 | 5190 (5180-5215) | 10342 (10315-10375), 0.50× | 9036 (9016-9077), 0.58× | 17923 (17911-17930), 0.29× | 16055 (16051-16059), 0.32× |
+| 1024 | 2 | 10430 (10382-10441) | 10370 (10228-10698), 1.01× | 9479 (9355-9506), 1.10× | 17902 (17763-17968), 0.58× | 16523 (16511-16530), 0.63× |
+| 1024 | 4 | 20798 (20785-20946) | 10358 (10308-10382), 2.01× | 10465 (10332-10478), 2.00× | 17920 (17742-17961), 1.17× | 17418 (17405-17448), 1.19× |
+| 1024 | 8 | 41574 (41574-41596) | 10366 (10215-10379), 4.01× | 12204 (12094-12223), 3.41× | 17919 (17895-17930), 2.32× | 19164 (19154-19174), 2.17× |
+| 1024 | 16 | 83104 (83070-83670) | 26344 (26145-26489), 3.16× | 28957 (28945-28975), 2.87× | 46052 (45969-46167), 1.80× | 49140 (49100-50538), 1.69× |
+
+The inverse:
+
+| real samples | sequences | scalar | the kernels, AVX2 | scalar split, AVX2 | the kernels, SSE2 | scalar split, SSE2 |
+|---|---|---|---|---|---|---|
+| 128 | 1 | 485 (482-493) | 794 (794-795), 0.61× | 694 (694-694), 0.70× | 1533 (1531-1533), 0.32× | 1287 (1286-1288), 0.38× |
+| 128 | 2 | 972 (971-975) | 804 (804-804), 1.21× | 763 (763-764), 1.27× | 1542 (1539-1543), 0.63× | 1355 (1354-1357), 0.72× |
+| 128 | 4 | 1937 (1932-1987) | 822 (822-847), 2.36× | 900 (898-925), 2.15× | 1562 (1561-1607), 1.24× | 1490 (1490-1493), 1.30× |
+| 128 | 8 | 3862 (3857-3875) | 862 (862-864), 4.47× | 1177 (1176-1180), 3.28× | 1601 (1600-1604), 2.41× | 1774 (1772-1774), 2.18× |
+| 128 | 16 | 7736 (7724-7753) | 1711 (1706-1713), 4.53× | 2357 (2354-2360), 3.28× | 3112 (3109-3115), 2.48× | 3498 (3498-3628), 2.21× |
+| 512 | 1 | 2330 (2327-2341) | 3836 (3817-3842), 0.61× | 3482 (3473-3484), 0.67× | 7105 (7096-7118), 0.33× | 6117 (6099-6122), 0.38× |
+| 512 | 2 | 4657 (4648-4673) | 3893 (3886-3899), 1.20× | 3721 (3720-3721), 1.25× | 7141 (7139-7144), 0.65× | 6374 (6372-6379), 0.73× |
+| 512 | 4 | 9309 (9231-9319) | 3976 (3974-3978), 2.34× | 4213 (4201-4321), 2.21× | 7226 (7188-7227), 1.29× | 6900 (6880-6905), 1.35× |
+| 512 | 8 | 18721 (18630-18774) | 4131 (4059-4134), 4.53× | 5317 (5283-5323), 3.52× | 7386 (7377-7394), 2.53× | 7987 (7986-7993), 2.34× |
+| 512 | 16 | 37560 (37475-37562) | 9601 (9410-9649), 3.91× | 12014 (11894-12024), 3.13× | 16319 (16058-16325), 2.30× | 17630 (17410-17654), 2.13× |
+| 1024 | 1 | 5185 (5182-5198) | 9987 (9953-10016), 0.52× | 9118 (9099-9253), 0.57× | 18183 (18144-18739), 0.29× | 16162 (16144-16624), 0.32× |
+| 1024 | 2 | 10420 (10398-10432) | 10081 (9953-10104), 1.03× | 9687 (9452-9708), 1.08× | 18262 (18101-18308), 0.57× | 16716 (16550-16744), 0.62× |
+| 1024 | 4 | 20816 (20779-21390) | 10253 (10180-10598), 2.03× | 10816 (10737-11159), 1.92× | 18478 (18469-18985), 1.13× | 17812 (17802-18344), 1.17× |
+| 1024 | 8 | 41543 (41504-41747) | 10696 (10672-10741), 3.89× | 12871 (12807-12899), 3.23× | 18871 (18682-18893), 2.20× | 19912 (19719-19945), 2.09× |
+| 1024 | 16 | 83371 (83004-85696) | 26560 (25866-26689), 3.14× | 30240 (30234-31108), 2.75× | 48161 (48080-49483), 1.72× | 50510 (50410-51933), 1.65× |
+
+- **What O6 adds.** For eight sequences on AVX2 the chain with it takes 32 %, 23 % and 15 % less time than the chain with the
+  scalar split at 128, 512 and 1024 samples, and the inverse 27 %, 22 % and 17 %. At the client's size that is 1151 ns of
+  5097, or 3.69× turned into 4.77×. On SSE2 it is 5-13 %, 8 % at 512.
+- **It is more than the design expected**, 221 ns of 2125 a sequence: once the transform runs in lanes, the scalar
+  split is a third of what is left.
+- **Where the chain loses to mirai's loop:** one sequence, always (0.50-0.62× on AVX2, 0.29-0.33× on SSE2), and two on
+  SSE2 (0.57-0.67×). Two on AVX2 tie at 1024 samples (1.01× and 1.03×) and gain 1.20-1.25× under it.
+- **Where O6 loses to the scalar split:** it always computes eight sequences. With one or two of them on AVX2, and up to
+  four on SSE2, mirai's loop after the chain is faster: at 512 samples 3695 ns against 3952 for two on AVX2, and 6784 against 7086 for
+  four on SSE2.
+- Nothing here was measured inside mirai, whose mixer transforms one signal at a time today: at one, all this loses. It
+  gains when the mixer windows several voices before it transforms them.
+
+**Sixteen sequences, in one batch or in two of eight:**
+
+| real samples | sequences | scalar | one batch, AVX2 | two of eight, AVX2 | one batch, SSE2 | two of eight, SSE2 |
+|---|---|---|---|---|---|---|
+| 128 | 16 | 7777 (7771-7786) | 1536 (1535-1537), 5.06× | 1593 (1589-1604), 4.88× | 2938 (2938-2941), 2.65× | 3031 (3026-3034), 2.57× |
+| 512 | 16 | 37667 (37663-37996) | 8881 (8869-8892), 4.24× | 7932 (7927-7936), 4.75× | 15052 (15044-15070), 2.50× | 14157 (14156-14162), 2.66× |
+| 1024 | 16 | 83459 (83005-83577) | 26362 (26248-27092), 3.16× | 20519 (20493-20524), 4.07× | 46274 (45995-46760), 1.80× | 35735 (35716-35782), 2.33× |
+| 128 | 16 | 7743 (7713-7767) | 1707 (1706-1710), 4.54× | 1732 (1726-1737), 4.49× | 3112 (3110-3114), 2.49× | 3186 (3184-3190), 2.43× |
+| 512 | 16 | 37377 (37298-37549) | 9605 (9604-9629), 3.89× | 8402 (8354-8418), 4.46× | 16330 (16275-16348), 2.29× | 14941 (14915-14943), 2.50× |
+| 1024 | 16 | 83309 (83017-83361) | 26496 (25938-26797), 3.14× | 21314 (21276-21331), 3.91× | 48820 (48258-48925), 1.71× | 37733 (37725-37810), 2.20× |
+
+The first three rows are the forward transform, the others the inverse. At 512 samples a batch of 16 has 32 KiB, the whole
+L1. Two of eight take 11-13 % less time on AVX2 there, 20-22 % at 1024, and 1-4 % more at 128.
+
+**The step alone,** from one array to another and in place, the copy that puts the rows back taken off. The split:
+
+| real samples | sequences | scalar | the kernel, AVX2 | in place, AVX2 | the kernel, SSE2 | in place, SSE2 |
+|---|---|---|---|---|---|---|
+| 128 | 1 | 65 (65-65) | 162 (162-162), 0.40× | 156 (156-160), 0.42× | 291 (291-291), 0.22× | 291 (291-291), 0.22× |
+| 128 | 2 | 127 (126-128) | 162 (162-162), 0.78× | 156 (156-160), 0.81× | 291 (291-291), 0.43× | 291 (291-291), 0.43× |
+| 128 | 4 | 253 (253-254) | 162 (162-172), 1.56× | 159 (156-160), 1.59× | 291 (291-291), 0.87× | 291 (291-291), 0.87× |
+| 128 | 8 | 512 (512-512) | 162 (162-162), 3.16× | 160 (156-160), 3.21× | 291 (291-291), 1.76× | 291 (291-291), 1.76× |
+| 128 | 16 | 1014 (1014-1018) | 297 (297-297), 3.42× | 294 (294-294), 3.45× | 562 (562-562), 1.81× | 561 (561-562), 1.81× |
+| 512 | 1 | 220 (220-220) | 629 (626-633), 0.35× | 625 (622-628), 0.35× | 1208 (1206-1213), 0.18× | 1163 (1161-1165), 0.19× |
+| 512 | 2 | 438 (438-438) | 629 (625-632), 0.70× | 626 (621-627), 0.70× | 1206 (1205-1215), 0.36× | 1164 (1161-1168), 0.38× |
+| 512 | 4 | 878 (877-904) | 631 (629-650), 1.39× | 625 (623-643), 1.40× | 1207 (1205-1248), 0.73× | 1165 (1163-1201), 0.75× |
+| 512 | 8 | 1752 (1751-1754) | 629 (629-633), 2.79× | 625 (623-627), 2.80× | 1207 (1196-1207), 1.45× | 1165 (1161-1167), 1.50× |
+| 512 | 16 | 3519 (3519-3521) | 1333 (1332-1334), 2.64× | 1269 (1269-1273), 2.77× | 2293 (2293-2293), 1.53× | 2275 (2270-2285), 1.55× |
+| 1024 | 1 | 436 (435-436) | 1312 (1310-1316), 0.33× | 1301 (1234-1328), 0.33× | 2553 (2553-2555), 0.17× | 2488 (2443-2491), 0.18× |
+| 1024 | 2 | 871 (865-872) | 1309 (1308-1316), 0.66× | 1301 (1247-1302), 0.67× | 2554 (2537-2555), 0.34× | 2492 (2446-2499), 0.35× |
+| 1024 | 4 | 1724 (1722-1725) | 1312 (1309-1316), 1.31× | 1303 (1300-1308), 1.32× | 2553 (2553-2555), 0.67× | 2488 (2453-2492), 0.69× |
+| 1024 | 8 | 3464 (3463-3464) | 1311 (1308-1312), 2.64× | 1301 (1247-1310), 2.66× | 2553 (2553-2554), 1.36× | 2488 (2365-2495), 1.39× |
+| 1024 | 16 | 6912 (6910-6914) | 2646 (2643-2648), 2.61× | 2598 (2588-2606), 2.66× | 4566 (4565-4567), 1.51× | 4617 (4610-4618), 1.50× |
+
+The merge:
+
+| real samples | sequences | scalar | the kernel, AVX2 | in place, AVX2 | the kernel, SSE2 | in place, SSE2 |
+|---|---|---|---|---|---|---|
+| 128 | 1 | 62 (62-62) | 163 (162-163), 0.38× | 155 (155-155), 0.40× | 293 (293-300), 0.21× | 293 (293-293), 0.21× |
+| 128 | 2 | 120 (120-123) | 163 (162-167), 0.73× | 155 (155-157), 0.77× | 293 (293-302), 0.41× | 293 (293-301), 0.41× |
+| 128 | 4 | 237 (236-237) | 163 (162-164), 1.45× | 155 (155-157), 1.53× | 293 (293-293), 0.81× | 293 (293-293), 0.81× |
+| 128 | 8 | 476 (476-476) | 162 (162-163), 2.94× | 155 (155-155), 3.07× | 293 (293-296), 1.62× | 293 (293-293), 1.63× |
+| 128 | 16 | 942 (942-942) | 298 (298-308), 3.16× | 294 (294-295), 3.20× | 570 (570-574), 1.65× | 570 (569-570), 1.65× |
+| 512 | 1 | 215 (215-215) | 633 (632-634), 0.34× | 614 (595-615), 0.35× | 1227 (1221-1261), 0.18× | 1149 (1142-1155), 0.19× |
+| 512 | 2 | 421 (421-421) | 632 (632-633), 0.67× | 614 (610-616), 0.69× | 1221 (1220-1222), 0.35× | 1148 (1144-1156), 0.37× |
+| 512 | 4 | 846 (846-849) | 633 (632-636), 1.34× | 612 (610-614), 1.38× | 1224 (1221-1231), 0.69× | 1156 (1154-1157), 0.73× |
+| 512 | 8 | 1693 (1689-1738) | 633 (632-655), 2.67× | 615 (611-632), 2.75× | 1224 (1221-1266), 1.38× | 1156 (1152-1197), 1.46× |
+| 512 | 16 | 3409 (3408-3411) | 1347 (1347-1347), 2.53× | 1281 (1279-1284), 2.66× | 2328 (2326-2328), 1.46× | 2277 (2275-2281), 1.50× |
+| 1024 | 1 | 426 (425-426) | 1322 (1321-1323), 0.32× | 1305 (1301-1309), 0.33× | 2571 (2566-2571), 0.17× | 2497 (2488-2502), 0.17× |
+| 1024 | 2 | 850 (840-850) | 1320 (1319-1324), 0.64× | 1309 (1249-1337), 0.65× | 2572 (2567-2644), 0.33× | 2501 (2454-2592), 0.34× |
+| 1024 | 4 | 1679 (1678-1729) | 1321 (1311-1365), 1.27× | 1310 (1243-1317), 1.28× | 2571 (2570-2572), 0.65× | 2503 (2451-2521), 0.67× |
+| 1024 | 8 | 3361 (3361-3460) | 1319 (1314-1360), 2.55× | 1305 (1303-1310), 2.58× | 2572 (2570-2642), 1.31× | 2503 (2499-2530), 1.34× |
+| 1024 | 16 | 6711 (6709-6712) | 2670 (2667-2674), 2.51× | 2618 (2604-2622), 2.56× | 4625 (4625-4626), 1.45× | 4651 (4641-4653), 1.44× |
+
+**Where the time goes.** The forward chain of eight sequences on AVX2, cut after each step; a step is the difference of two
+columns:
+
+| real samples | sequences | gathered | and transformed | the same, no row reversed | and split | and scattered: all |
+|---|---|---|---|---|---|---|
+| 128 | 8 | 81 (81-81) | 515 (515-515) | 475 (475-475) | 671 (671-672) | 781 (781-781) |
+| 512 | 8 | 300 (300-300) | 2519 (2519-2520) | 2360 (2360-2360) | 3128 (3128-3128) | 3948 (3945-3951) |
+| 1024 | 8 | 965 (940-980) | 6483 (6442-6490) | 6047 (6029-6055) | 7703 (7690-7718) | 10369 (10312-10384) |
+
+At 512 samples: the first transposition 300 ns, the bit reversal of the FFT 159, the rest of the FFT 2060, the split 609, the
+last transposition 820. That one alone, by the distance from one spectrum to the next:
+
+| real samples | sequences | n + 2 floats apart, AVX2 | n + 8, AVX2 | n + 2, SSE2 | n + 8, SSE2 |
+|---|---|---|---|---|---|
+| 128 | 8 | 107 (107-111) | 107 (107-110) | 177 (177-183) | 176 (176-181) |
+| 512 | 8 | 449 (447-459) | 415 (415-427) | 694 (694-714) | 674 (671-692) |
+| 1024 | 8 | 2269 (2233-2329) | 1346 (1329-1377) | 2693 (2585-2719) | 1610 (1608-1611) |
+
+At 1024 samples n + 2 floats are 4104 bytes, so the lines of the eight spectra share a few sets of the L1. With 4128 bytes it takes
+41 % less on AVX2, and a caller gets that by asking for h = n + 8 and leaving six floats unused after each spectrum.
+
+**The forms it was chosen from**, in cycles a complex value, m x count of them (WSL Arch, user mode, `perf_event_open`; NVOL's
+assembly / GCC 16.2.1 / Clang 23.1.5; a second run within 11 %). `archive/rfft_forms.py` makes them and says how to run
+them:
+
+| step | loop inside | arrays | 64 x 8 | 256 x 8 | 512 x 8 | 256 x 16 | 512 x 16 | 256 x 32 |
+|---|---|---|---|---|---|---|---|---|
+| split, AVX2 | the lanes: the kernel | apart | 1.21 / 1.14 / 1.19 | 1.17 / 1.09 / 1.12 | 1.16 / 1.09 / 1.12 | 1.14 / 1.11 / 1.13 | 1.13 / 1.17 / 1.13 | 1.05 / 1.01 / 1.05 |
+| split, AVX2 | the lanes: the kernel | in place | 1.21 / 1.14 / 1.19 | 1.10 / 1.02 / 1.06 | 1.12 / 1.05 / 1.09 | 1.09 / 1.04 / 1.07 | 1.09 / 1.08 / 1.11 | 1.03 / 0.97 / 1.02 |
+| split, AVX2 | the bins | apart | 1.19 / 1.08 / 1.18 | 1.14 / 1.01 / 1.10 | 1.12 / 1.00 / 1.09 | 1.33 / 1.23 / 1.30 | 1.31 / 1.36 / 1.35 | 1.56 / 1.55 / 1.67 |
+| split, AVX2 | the bins | in place | 1.17 / 1.08 / 1.17 | 1.07 / 0.96 / 1.04 | 1.09 / 0.96 / 1.05 | 1.11 / 0.98 / 1.07 | 1.14 / 1.01 / 1.13 | 1.23 / 1.20 / 1.24 |
+| merge, AVX2 | the lanes: the kernel | apart | 1.24 / 1.20 / 1.22 | 1.18 / 1.10 / 1.15 | 1.16 / 1.09 / 1.13 | 1.16 / 1.11 / 1.14 | 1.15 / 1.11 / 1.15 | 1.06 / 1.04 / 1.06 |
+| merge, AVX2 | the lanes: the kernel | in place | 1.23 / 1.18 / 1.19 | 1.11 / 1.03 / 1.06 | 1.13 / 1.06 / 1.09 | 1.10 / 1.04 / 1.08 | 1.10 / 1.06 / 1.13 | 1.03 / 0.97 / 1.03 |
+| merge, AVX2 | the bins | apart | 1.19 / 1.12 / 1.19 | 1.14 / 1.04 / 1.12 | 1.12 / 1.03 / 1.10 | 1.26 / 1.28 / 1.28 | 1.34 / 1.34 / 1.39 | 1.50 / 1.54 / 1.70 |
+| merge, AVX2 | the bins | in place | 1.20 / 1.10 / 1.18 | 1.07 / 0.98 / 1.04 | 1.08 / 1.00 / 1.05 | 1.11 / 1.01 / 1.08 | 1.14 / 1.04 / 1.14 | 1.23 / 1.20 / 1.24 |
+| split, SSE2 | the lanes: the kernel | apart | 2.11 / 2.08 / 2.08 | 2.15 / 2.10 / 2.16 | 2.14 / 2.12 / 2.17 | 2.00 / 1.93 / 1.98 | 2.00 / 1.93 / 1.97 | 1.94 / 1.86 / 1.92 |
+| split, SSE2 | the lanes: the kernel | in place | 2.12 / 2.09 / 2.08 | 2.02 / 1.96 / 1.98 | 2.08 / 2.02 / 2.09 | 1.95 / 1.85 / 1.93 | 1.96 / 1.87 / 1.97 | 1.92 / 1.84 / 1.92 |
+| split, SSE2 | the bins | apart | 2.24 / 2.06 / 2.21 | 2.18 / 1.96 / 2.15 | 2.21 / 1.99 / 2.17 | 2.64 / 2.57 / 2.60 | 2.60 / 2.62 / 2.76 | 3.06 / 3.12 / 3.36 |
+| split, SSE2 | the bins | in place | 2.25 / 2.06 / 2.21 | 2.14 / 1.93 / 2.07 | 2.16 / 1.93 / 2.10 | 2.17 / 1.94 / 2.12 | 2.26 / 2.00 / 2.25 | 2.49 / 2.46 / 2.51 |
+| merge, SSE2 | the lanes: the kernel | apart | 2.14 / 2.17 / 2.13 | 2.19 / 2.17 / 2.20 | 2.17 / 2.17 / 2.21 | 2.02 / 1.94 / 1.99 | 2.01 / 1.97 / 1.99 | 1.95 / 1.86 / 1.93 |
+| merge, SSE2 | the lanes: the kernel | in place | 2.16 / 2.15 / 2.12 | 2.03 / 2.02 / 2.00 | 2.06 / 2.06 / 2.13 | 1.95 / 1.85 / 1.93 | 1.97 / 1.88 / 1.97 | 1.94 / 1.84 / 1.92 |
+| merge, SSE2 | the bins | apart | 2.29 / 2.28 / 2.27 | 2.18 / 2.16 / 2.19 | 2.20 / 2.16 / 2.19 | 2.61 / 3.08 / 2.57 | 2.58 / 3.25 / 2.77 | 3.02 / 3.58 / 3.37 |
+| merge, SSE2 | the bins | in place | 2.27 / 2.27 / 2.26 | 2.13 / 2.12 / 2.10 | 2.15 / 2.11 / 2.13 | 2.17 / 2.12 / 2.15 | 2.27 / 2.19 / 2.29 | 2.49 / 2.47 / 2.51 |
+
+- The floor is 14 cycles for two rows of a vector: 0.88 a value on AVX2 and 1.75 on SSE2.
+- With the bins inside, 8 sequences on AVX2 save an inner loop of one iteration, 1-8 %, about 1 % of the whole transform.
+  At 32 sequences it takes 19-92 % more.
+- In place takes up to 9 % fewer cycles.
+
+Every language beside NVOL's assembly (`harness/bench-family.sh rfft`, WSL Arch, right after; user-mode instructions / cycles a
+call of 16 sequences in place, the others as their difference). Path 1 is AVX2, 0 is SSE2:
+
+| op | size | path | asm | gcc | clang | gxx | clangxx | rust | odin |
+|---|---|---|---|---|---|---|---|---|---|
+| rfft_split | 64 | 1 | 3402 / 1039.1 | -1% / -10% | -4% / -2% | -1% / -10% | -4% / -2% | -7% / -2% | -4% / -2% |
+| rfft_split | 64 | 0 | 7277 / 1990.7 | -1% / -6% | -3% / -1% | — | — | — | -3% / -1% |
+| rfft_split | 256 | 1 | 13386 / 4285.3 | -1% / -8% | -5% / -3% | -1% / -9% | -5% / -2% | -8% / -3% | -5% / -3% |
+| rfft_split | 256 | 0 | 28781 / 7909.8 | -1% / -5% | -3% / -1% | — | — | — | -3% / -1% |
+| rfft_split | 512 | 1 | 26698 / 9002.1 | -1% / -4% | -5% / -3% | -1% / -5% | -5% / -3% | -8% / -3% | -5% / -3% |
+| rfft_split | 512 | 0 | 57453 / 16122.3 | -1% / -4% | -3% / -1% | — | — | — | -3% / -1% |
+| rfft_merge | 64 | 1 | 3433 / 1040.8 | -1% / -9% | -4% / -2% | -1% / -9% | -4% / -2% | -7% / -2% | -4% / -2% |
+| rfft_merge | 64 | 0 | 7344 / 1987.8 | +0% / -6% | -1% / -1% | — | — | — | -1% / -1% |
+| rfft_merge | 256 | 1 | 13417 / 4277.2 | -1% / -8% | -5% / -2% | -1% / -7% | -5% / -2% | -8% / -3% | -5% / -2% |
+| rfft_merge | 256 | 0 | 28848 / 7892.8 | +0% / -5% | -1% / -0% | — | — | — | -1% / -0% |
+| rfft_merge | 512 | 1 | 26729 / 9036.3 | -1% / -5% | -5% / -2% | -1% / -5% | -5% / -2% | -8% / -3% | -5% / -2% |
+| rfft_merge | 512 | 0 | 57520 / 16229.1 | +0% / -3% | -1% / -0% | — | — | — | -1% / -1% |
+
+- **NVOL's assembly is behind here:** LLVM takes 0-3 % fewer cycles, GCC 3-10 %. Part of it is the four factors that a pair of
+  rows spreads over the lanes: a load, a `vmovd` and a `vpbroadcastd` each, where the compilers use one `vpbroadcastd` from
+  memory. With that lowering, tried on a copy of the assembler, the AVX2 kernels take 0-6 % fewer cycles
+  ([PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02), O6). Another order of the operations of a pair
+  moved nothing past 4 % in any of the three, and helped none of them everywhere.
 
 ## O7: sines and cosines of the spectrum
 
