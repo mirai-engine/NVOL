@@ -264502,8 +264502,8 @@ L.nvol_biquad8_f32_avx2:
     cmp $4, %r8
     {disp32} jae .Lnvol_biquad8_f32_avx2.L5
     cmp %r9, %r10
-    {disp32} jae .Lnvol_biquad8_f32_avx2.L8
-    .byte 102, 144
+    {disp8} jae .Lnvol_biquad8_f32_avx2.L8
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_biquad8_f32_avx2.L7:
     vmovdqu (%r10), %ymm0
     mov %rsi, %r11
@@ -264513,20 +264513,15 @@ L.nvol_biquad8_f32_avx2:
     {disp8} jbe .Lnvol_biquad8_f32_avx2.L10
     .byte 15, 31, 64, 0
 .Lnvol_biquad8_f32_avx2.L9:
-    vmovdqu (%r11), %ymm1
-    vmulps %ymm0, %ymm1, %ymm1
+    vmulps (%r11), %ymm0, %ymm1
     vaddps (%rbx), %ymm1, %ymm1
-    vmovdqu 32(%r11), %ymm2
-    vmulps %ymm0, %ymm2, %ymm2
-    vmovdqu 96(%r11), %ymm3
-    vmulps %ymm1, %ymm3, %ymm3
+    vmulps 32(%r11), %ymm0, %ymm2
+    vmulps 96(%r11), %ymm1, %ymm3
     vsubps %ymm3, %ymm2, %ymm2
     vaddps 32(%rbx), %ymm2, %ymm2
     vmovdqu %ymm2, (%rbx)
-    vmovdqu 64(%r11), %ymm2
-    vmulps %ymm0, %ymm2, %ymm2
-    vmovdqu 128(%r11), %ymm3
-    vmulps %ymm1, %ymm3, %ymm3
+    vmulps 64(%r11), %ymm0, %ymm2
+    vmulps 128(%r11), %ymm1, %ymm3
     vsubps %ymm3, %ymm2, %ymm2
     vmovdqu %ymm2, 32(%rbx)
     vmovdqa %ymm1, %ymm0
@@ -264538,7 +264533,7 @@ L.nvol_biquad8_f32_avx2:
     vmovdqu %ymm0, (%r10)
     add $32, %r10
     cmp %r9, %r10
-    {disp32} jb .Lnvol_biquad8_f32_avx2.L7
+    {disp8} jb .Lnvol_biquad8_f32_avx2.L7
 .Lnvol_biquad8_f32_avx2.L8:
     xor %eax, %eax
     vzeroupper
@@ -264552,7 +264547,7 @@ L.nvol_biquad8_f32_avx2:
 .cfi_restore_state
     cmp $0, %rbp
     {disp32} jbe .Lnvol_biquad8_f32_avx2.L12
-    .byte 144
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .Lnvol_biquad8_f32_avx2.L11:
     mov %rbp, %rax
     cmp $5, %rbp
@@ -264574,105 +264569,75 @@ L.nvol_biquad8_f32_avx2:
     vpxor %xmm4, %xmm4, %xmm4
     mov %rdi, %r10
     vmovdqu (%r10), %ymm5
-    vmovdqu (%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps (%r11), %ymm5, %ymm6
     vaddps %ymm0, %ymm6, %ymm6
-    vmovdqu 32(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 96(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 32(%r11), %ymm5, %ymm7
+    vmulps 96(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 32(%rbx), %ymm7, %ymm0
-    vmovdqu 64(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 128(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 64(%r11), %ymm5, %ymm5
+    vmulps 128(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 32(%rbx)
-    vmovdqu 160(%r11), %ymm5
-    vmulps %ymm6, %ymm5, %ymm5
+    vmulps 160(%r11), %ymm6, %ymm5
     vaddps %ymm1, %ymm5, %ymm5
-    vmovdqu 192(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
-    vmovdqu 256(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
+    vmulps 192(%r11), %ymm6, %ymm7
+    vmulps 256(%r11), %ymm5, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 96(%rbx), %ymm7, %ymm1
-    vmovdqu 224(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm6
-    vmovdqu 288(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 224(%r11), %ymm6, %ymm6
+    vmulps 288(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 96(%rbx)
     vmovdqa %ymm5, %ymm4
     vmovdqu 32(%r10), %ymm5
-    vmovdqu (%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps (%r11), %ymm5, %ymm6
     vaddps %ymm0, %ymm6, %ymm6
-    vmovdqu 32(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 96(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 32(%r11), %ymm5, %ymm7
+    vmulps 96(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 32(%rbx), %ymm7, %ymm0
-    vmovdqu 64(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 128(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 64(%r11), %ymm5, %ymm5
+    vmulps 128(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 32(%rbx)
     vmovdqa %ymm6, %ymm3
     lea -64(%r9), %rcx
     cmp %rcx, %r10
     {disp32} jae .Lnvol_biquad8_f32_avx2.L18
-    .byte 15, 31, 128, 0, 0, 0, 0
+    .byte 15, 31, 0
 .Lnvol_biquad8_f32_avx2.L17:
-    vmovdqu 320(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 320(%r11), %ymm4, %ymm5
     vaddps %ymm2, %ymm5, %ymm5
-    vmovdqu 352(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
-    vmovdqu 416(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 352(%r11), %ymm4, %ymm6
+    vmulps 416(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 160(%rbx), %ymm6, %ymm2
-    vmovdqu 384(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
-    vmovdqu 448(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 384(%r11), %ymm4, %ymm6
+    vmulps 448(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 160(%rbx)
     vmovdqu %ymm5, (%r10)
-    vmovdqu 160(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
+    vmulps 160(%r11), %ymm3, %ymm5
     vaddps %ymm1, %ymm5, %ymm5
-    vmovdqu 192(%r11), %ymm6
-    vmulps %ymm3, %ymm6, %ymm6
-    vmovdqu 256(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 192(%r11), %ymm3, %ymm6
+    vmulps 256(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 96(%rbx), %ymm6, %ymm1
-    vmovdqu 224(%r11), %ymm6
-    vmulps %ymm3, %ymm6, %ymm6
-    vmovdqu 288(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 224(%r11), %ymm3, %ymm6
+    vmulps 288(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 96(%rbx)
     vmovdqa %ymm5, %ymm4
     vmovdqu 64(%r10), %ymm5
-    vmovdqu (%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps (%r11), %ymm5, %ymm6
     vaddps %ymm0, %ymm6, %ymm6
-    vmovdqu 32(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 96(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 32(%r11), %ymm5, %ymm7
+    vmulps 96(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 32(%rbx), %ymm7, %ymm0
-    vmovdqu 64(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 128(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 64(%r11), %ymm5, %ymm5
+    vmulps 128(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 32(%rbx)
     vmovdqa %ymm6, %ymm3
@@ -264680,50 +264645,35 @@ L.nvol_biquad8_f32_avx2:
     cmp %rcx, %r10
     {disp32} jb .Lnvol_biquad8_f32_avx2.L17
 .Lnvol_biquad8_f32_avx2.L18:
-    vmovdqu 320(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 320(%r11), %ymm4, %ymm5
     vaddps %ymm2, %ymm5, %ymm5
-    vmovdqu 352(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
-    vmovdqu 416(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 352(%r11), %ymm4, %ymm6
+    vmulps 416(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 160(%rbx), %ymm6, %ymm2
-    vmovdqu 384(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm4
-    vmovdqu 448(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 384(%r11), %ymm4, %ymm4
+    vmulps 448(%r11), %ymm5, %ymm6
     vsubps %ymm6, %ymm4, %ymm4
     vmovdqu %ymm4, 160(%rbx)
     vmovdqu %ymm5, (%r10)
-    vmovdqu 160(%r11), %ymm4
-    vmulps %ymm3, %ymm4, %ymm4
+    vmulps 160(%r11), %ymm3, %ymm4
     vaddps %ymm1, %ymm4, %ymm4
-    vmovdqu 192(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
-    vmovdqu 256(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
+    vmulps 192(%r11), %ymm3, %ymm5
+    vmulps 256(%r11), %ymm4, %ymm6
     vsubps %ymm6, %ymm5, %ymm5
     vaddps 96(%rbx), %ymm5, %ymm1
-    vmovdqu 224(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm3
-    vmovdqu 288(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 224(%r11), %ymm3, %ymm3
+    vmulps 288(%r11), %ymm4, %ymm5
     vsubps %ymm5, %ymm3, %ymm3
     vmovdqu %ymm3, 96(%rbx)
-    vmovdqu 320(%r11), %ymm3
-    vmulps %ymm4, %ymm3, %ymm3
+    vmulps 320(%r11), %ymm4, %ymm3
     vaddps %ymm2, %ymm3, %ymm3
-    vmovdqu 352(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
-    vmovdqu 416(%r11), %ymm6
-    vmulps %ymm3, %ymm6, %ymm6
+    vmulps 352(%r11), %ymm4, %ymm5
+    vmulps 416(%r11), %ymm3, %ymm6
     vsubps %ymm6, %ymm5, %ymm5
     vaddps 160(%rbx), %ymm5, %ymm2
-    vmovdqu 384(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm4
-    vmovdqu 448(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
+    vmulps 384(%r11), %ymm4, %ymm4
+    vmulps 448(%r11), %ymm3, %ymm5
     vsubps %ymm5, %ymm4, %ymm4
     vmovdqu %ymm4, 160(%rbx)
     vmovdqu %ymm3, 32(%r10)
@@ -264743,167 +264693,118 @@ L.nvol_biquad8_f32_avx2:
     vpxor %xmm6, %xmm6, %xmm6
     mov %rdi, %r10
     vmovdqu (%r10), %ymm7
-    vmovdqu (%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps (%r11), %ymm7, %ymm8
     vaddps %ymm0, %ymm8, %ymm8
-    vmovdqu 32(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 96(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 32(%r11), %ymm7, %ymm9
+    vmulps 96(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 32(%rbx), %ymm9, %ymm0
-    vmovdqu 64(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 128(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 64(%r11), %ymm7, %ymm7
+    vmulps 128(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 32(%rbx)
-    vmovdqu 160(%r11), %ymm7
-    vmulps %ymm8, %ymm7, %ymm7
+    vmulps 160(%r11), %ymm8, %ymm7
     vaddps %ymm1, %ymm7, %ymm7
-    vmovdqu 192(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
-    vmovdqu 256(%r11), %ymm10
-    vmulps %ymm7, %ymm10, %ymm10
+    vmulps 192(%r11), %ymm8, %ymm9
+    vmulps 256(%r11), %ymm7, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 96(%rbx), %ymm9, %ymm1
-    vmovdqu 224(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm8
-    vmovdqu 288(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 224(%r11), %ymm8, %ymm8
+    vmulps 288(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 96(%rbx)
-    vmovdqu 320(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps 320(%r11), %ymm7, %ymm8
     vaddps %ymm2, %ymm8, %ymm8
-    vmovdqu 352(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 416(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 352(%r11), %ymm7, %ymm9
+    vmulps 416(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 160(%rbx), %ymm9, %ymm2
-    vmovdqu 384(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 448(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 384(%r11), %ymm7, %ymm7
+    vmulps 448(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 160(%rbx)
     vmovdqa %ymm8, %ymm6
     vmovdqu 32(%r10), %ymm7
-    vmovdqu (%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps (%r11), %ymm7, %ymm8
     vaddps %ymm0, %ymm8, %ymm8
-    vmovdqu 32(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 96(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 32(%r11), %ymm7, %ymm9
+    vmulps 96(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 32(%rbx), %ymm9, %ymm0
-    vmovdqu 64(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 128(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 64(%r11), %ymm7, %ymm7
+    vmulps 128(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 32(%rbx)
-    vmovdqu 160(%r11), %ymm7
-    vmulps %ymm8, %ymm7, %ymm7
+    vmulps 160(%r11), %ymm8, %ymm7
     vaddps %ymm1, %ymm7, %ymm7
-    vmovdqu 192(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
-    vmovdqu 256(%r11), %ymm10
-    vmulps %ymm7, %ymm10, %ymm10
+    vmulps 192(%r11), %ymm8, %ymm9
+    vmulps 256(%r11), %ymm7, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 96(%rbx), %ymm9, %ymm1
-    vmovdqu 224(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm8
-    vmovdqu 288(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 224(%r11), %ymm8, %ymm8
+    vmulps 288(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 96(%rbx)
     vmovdqa %ymm7, %ymm5
     vmovdqu 64(%r10), %ymm7
-    vmovdqu (%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps (%r11), %ymm7, %ymm8
     vaddps %ymm0, %ymm8, %ymm8
-    vmovdqu 32(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 96(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 32(%r11), %ymm7, %ymm9
+    vmulps 96(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 32(%rbx), %ymm9, %ymm0
-    vmovdqu 64(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 128(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 64(%r11), %ymm7, %ymm7
+    vmulps 128(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 32(%rbx)
     vmovdqa %ymm8, %ymm4
     lea -96(%r9), %rcx
     cmp %rcx, %r10
     {disp32} jae .Lnvol_biquad8_f32_avx2.L22
+    .byte 102, 15, 31, 68, 0, 0
 .Lnvol_biquad8_f32_avx2.L21:
-    vmovdqu 480(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 480(%r11), %ymm6, %ymm7
     vaddps %ymm3, %ymm7, %ymm7
-    vmovdqu 512(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
-    vmovdqu 576(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 512(%r11), %ymm6, %ymm8
+    vmulps 576(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 224(%rbx), %ymm8, %ymm3
-    vmovdqu 544(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
-    vmovdqu 608(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 544(%r11), %ymm6, %ymm8
+    vmulps 608(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 224(%rbx)
     vmovdqu %ymm7, (%r10)
-    vmovdqu 320(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 320(%r11), %ymm5, %ymm7
     vaddps %ymm2, %ymm7, %ymm7
-    vmovdqu 352(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
-    vmovdqu 416(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 352(%r11), %ymm5, %ymm8
+    vmulps 416(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 160(%rbx), %ymm8, %ymm2
-    vmovdqu 384(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
-    vmovdqu 448(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 384(%r11), %ymm5, %ymm8
+    vmulps 448(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 160(%rbx)
     vmovdqa %ymm7, %ymm6
-    vmovdqu 160(%r11), %ymm7
-    vmulps %ymm4, %ymm7, %ymm7
+    vmulps 160(%r11), %ymm4, %ymm7
     vaddps %ymm1, %ymm7, %ymm7
-    vmovdqu 192(%r11), %ymm8
-    vmulps %ymm4, %ymm8, %ymm8
-    vmovdqu 256(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 192(%r11), %ymm4, %ymm8
+    vmulps 256(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 96(%rbx), %ymm8, %ymm1
-    vmovdqu 224(%r11), %ymm8
-    vmulps %ymm4, %ymm8, %ymm8
-    vmovdqu 288(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 224(%r11), %ymm4, %ymm8
+    vmulps 288(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 96(%rbx)
     vmovdqa %ymm7, %ymm5
     vmovdqu 96(%r10), %ymm7
-    vmovdqu (%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps (%r11), %ymm7, %ymm8
     vaddps %ymm0, %ymm8, %ymm8
-    vmovdqu 32(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 96(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 32(%r11), %ymm7, %ymm9
+    vmulps 96(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 32(%rbx), %ymm9, %ymm0
-    vmovdqu 64(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 128(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 64(%r11), %ymm7, %ymm7
+    vmulps 128(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 32(%rbx)
     vmovdqa %ymm8, %ymm4
@@ -264911,96 +264812,66 @@ L.nvol_biquad8_f32_avx2:
     cmp %rcx, %r10
     {disp32} jb .Lnvol_biquad8_f32_avx2.L21
 .Lnvol_biquad8_f32_avx2.L22:
-    vmovdqu 480(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 480(%r11), %ymm6, %ymm7
     vaddps %ymm3, %ymm7, %ymm7
-    vmovdqu 512(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
-    vmovdqu 576(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 512(%r11), %ymm6, %ymm8
+    vmulps 576(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 224(%rbx), %ymm8, %ymm3
-    vmovdqu 544(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm6
-    vmovdqu 608(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps 544(%r11), %ymm6, %ymm6
+    vmulps 608(%r11), %ymm7, %ymm8
     vsubps %ymm8, %ymm6, %ymm6
     vmovdqu %ymm6, 224(%rbx)
     vmovdqu %ymm7, (%r10)
-    vmovdqu 320(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 320(%r11), %ymm5, %ymm6
     vaddps %ymm2, %ymm6, %ymm6
-    vmovdqu 352(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 416(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 352(%r11), %ymm5, %ymm7
+    vmulps 416(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 160(%rbx), %ymm7, %ymm2
-    vmovdqu 384(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 448(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 384(%r11), %ymm5, %ymm5
+    vmulps 448(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 160(%rbx)
-    vmovdqu 480(%r11), %ymm5
-    vmulps %ymm6, %ymm5, %ymm5
+    vmulps 480(%r11), %ymm6, %ymm5
     vaddps %ymm3, %ymm5, %ymm5
-    vmovdqu 512(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
-    vmovdqu 576(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
+    vmulps 512(%r11), %ymm6, %ymm7
+    vmulps 576(%r11), %ymm5, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 224(%rbx), %ymm7, %ymm3
-    vmovdqu 544(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm6
-    vmovdqu 608(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 544(%r11), %ymm6, %ymm6
+    vmulps 608(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 224(%rbx)
     vmovdqu %ymm5, 32(%r10)
-    vmovdqu 160(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 160(%r11), %ymm4, %ymm5
     vaddps %ymm1, %ymm5, %ymm5
-    vmovdqu 192(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
-    vmovdqu 256(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 192(%r11), %ymm4, %ymm6
+    vmulps 256(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 96(%rbx), %ymm6, %ymm1
-    vmovdqu 224(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm4
-    vmovdqu 288(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 224(%r11), %ymm4, %ymm4
+    vmulps 288(%r11), %ymm5, %ymm6
     vsubps %ymm6, %ymm4, %ymm4
     vmovdqu %ymm4, 96(%rbx)
-    vmovdqu 320(%r11), %ymm4
-    vmulps %ymm5, %ymm4, %ymm4
+    vmulps 320(%r11), %ymm5, %ymm4
     vaddps %ymm2, %ymm4, %ymm4
-    vmovdqu 352(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
-    vmovdqu 416(%r11), %ymm7
-    vmulps %ymm4, %ymm7, %ymm7
+    vmulps 352(%r11), %ymm5, %ymm6
+    vmulps 416(%r11), %ymm4, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 160(%rbx), %ymm6, %ymm2
-    vmovdqu 384(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm5
-    vmovdqu 448(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
+    vmulps 384(%r11), %ymm5, %ymm5
+    vmulps 448(%r11), %ymm4, %ymm6
     vsubps %ymm6, %ymm5, %ymm5
     vmovdqu %ymm5, 160(%rbx)
-    vmovdqu 480(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 480(%r11), %ymm4, %ymm5
     vaddps %ymm3, %ymm5, %ymm5
-    vmovdqu 512(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
-    vmovdqu 576(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 512(%r11), %ymm4, %ymm6
+    vmulps 576(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vaddps 224(%rbx), %ymm6, %ymm3
-    vmovdqu 544(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm4
-    vmovdqu 608(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 544(%r11), %ymm4, %ymm4
+    vmulps 608(%r11), %ymm5, %ymm6
     vsubps %ymm6, %ymm4, %ymm4
     vmovdqu %ymm4, 224(%rbx)
     vmovdqu %ymm5, 64(%r10)
@@ -265023,246 +264894,172 @@ L.nvol_biquad8_f32_avx2:
     vpxor %xmm8, %xmm8, %xmm8
     mov %rdi, %r10
     vmovdqu (%r10), %ymm9
-    vmovdqu (%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps (%r11), %ymm9, %ymm10
     vaddps %ymm0, %ymm10, %ymm10
-    vmovdqu 32(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 96(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 32(%r11), %ymm9, %ymm11
+    vmulps 96(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 32(%rbx), %ymm11, %ymm0
-    vmovdqu 64(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 128(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 64(%r11), %ymm9, %ymm9
+    vmulps 128(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 32(%rbx)
-    vmovdqu 160(%r11), %ymm9
-    vmulps %ymm10, %ymm9, %ymm9
+    vmulps 160(%r11), %ymm10, %ymm9
     vaddps %ymm1, %ymm9, %ymm9
-    vmovdqu 192(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
-    vmovdqu 256(%r11), %ymm12
-    vmulps %ymm9, %ymm12, %ymm12
+    vmulps 192(%r11), %ymm10, %ymm11
+    vmulps 256(%r11), %ymm9, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 96(%rbx), %ymm11, %ymm1
-    vmovdqu 224(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm10
-    vmovdqu 288(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 224(%r11), %ymm10, %ymm10
+    vmulps 288(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 96(%rbx)
-    vmovdqu 320(%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps 320(%r11), %ymm9, %ymm10
     vaddps %ymm2, %ymm10, %ymm10
-    vmovdqu 352(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 416(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 352(%r11), %ymm9, %ymm11
+    vmulps 416(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 160(%rbx), %ymm11, %ymm2
-    vmovdqu 384(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 448(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 384(%r11), %ymm9, %ymm9
+    vmulps 448(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 160(%rbx)
-    vmovdqu 480(%r11), %ymm9
-    vmulps %ymm10, %ymm9, %ymm9
+    vmulps 480(%r11), %ymm10, %ymm9
     vaddps %ymm3, %ymm9, %ymm9
-    vmovdqu 512(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
-    vmovdqu 576(%r11), %ymm12
-    vmulps %ymm9, %ymm12, %ymm12
+    vmulps 512(%r11), %ymm10, %ymm11
+    vmulps 576(%r11), %ymm9, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 224(%rbx), %ymm11, %ymm3
-    vmovdqu 544(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm10
-    vmovdqu 608(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 544(%r11), %ymm10, %ymm10
+    vmulps 608(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 224(%rbx)
     vmovdqa %ymm9, %ymm8
     vmovdqu 32(%r10), %ymm9
-    vmovdqu (%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps (%r11), %ymm9, %ymm10
     vaddps %ymm0, %ymm10, %ymm10
-    vmovdqu 32(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 96(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 32(%r11), %ymm9, %ymm11
+    vmulps 96(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 32(%rbx), %ymm11, %ymm0
-    vmovdqu 64(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 128(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 64(%r11), %ymm9, %ymm9
+    vmulps 128(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 32(%rbx)
-    vmovdqu 160(%r11), %ymm9
-    vmulps %ymm10, %ymm9, %ymm9
+    vmulps 160(%r11), %ymm10, %ymm9
     vaddps %ymm1, %ymm9, %ymm9
-    vmovdqu 192(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
-    vmovdqu 256(%r11), %ymm12
-    vmulps %ymm9, %ymm12, %ymm12
+    vmulps 192(%r11), %ymm10, %ymm11
+    vmulps 256(%r11), %ymm9, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 96(%rbx), %ymm11, %ymm1
-    vmovdqu 224(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm10
-    vmovdqu 288(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 224(%r11), %ymm10, %ymm10
+    vmulps 288(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 96(%rbx)
-    vmovdqu 320(%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps 320(%r11), %ymm9, %ymm10
     vaddps %ymm2, %ymm10, %ymm10
-    vmovdqu 352(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 416(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 352(%r11), %ymm9, %ymm11
+    vmulps 416(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 160(%rbx), %ymm11, %ymm2
-    vmovdqu 384(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 448(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 384(%r11), %ymm9, %ymm9
+    vmulps 448(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 160(%rbx)
     vmovdqa %ymm10, %ymm7
     vmovdqu 64(%r10), %ymm9
-    vmovdqu (%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps (%r11), %ymm9, %ymm10
     vaddps %ymm0, %ymm10, %ymm10
-    vmovdqu 32(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 96(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 32(%r11), %ymm9, %ymm11
+    vmulps 96(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 32(%rbx), %ymm11, %ymm0
-    vmovdqu 64(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 128(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 64(%r11), %ymm9, %ymm9
+    vmulps 128(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 32(%rbx)
-    vmovdqu 160(%r11), %ymm9
-    vmulps %ymm10, %ymm9, %ymm9
+    vmulps 160(%r11), %ymm10, %ymm9
     vaddps %ymm1, %ymm9, %ymm9
-    vmovdqu 192(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
-    vmovdqu 256(%r11), %ymm12
-    vmulps %ymm9, %ymm12, %ymm12
+    vmulps 192(%r11), %ymm10, %ymm11
+    vmulps 256(%r11), %ymm9, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 96(%rbx), %ymm11, %ymm1
-    vmovdqu 224(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm10
-    vmovdqu 288(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 224(%r11), %ymm10, %ymm10
+    vmulps 288(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 96(%rbx)
     vmovdqa %ymm9, %ymm6
     vmovdqu 96(%r10), %ymm9
-    vmovdqu (%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps (%r11), %ymm9, %ymm10
     vaddps %ymm0, %ymm10, %ymm10
-    vmovdqu 32(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 96(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 32(%r11), %ymm9, %ymm11
+    vmulps 96(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 32(%rbx), %ymm11, %ymm0
-    vmovdqu 64(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 128(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 64(%r11), %ymm9, %ymm9
+    vmulps 128(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 32(%rbx)
     vmovdqa %ymm10, %ymm5
     lea -128(%r9), %rcx
     cmp %rcx, %r10
     {disp32} jae .Lnvol_biquad8_f32_avx2.L26
-    .byte 102, 15, 31, 68, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 144
 .Lnvol_biquad8_f32_avx2.L25:
-    vmovdqu 640(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 640(%r11), %ymm8, %ymm9
     vaddps %ymm4, %ymm9, %ymm9
-    vmovdqu 672(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
-    vmovdqu 736(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 672(%r11), %ymm8, %ymm10
+    vmulps 736(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vaddps 288(%rbx), %ymm10, %ymm4
-    vmovdqu 704(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
-    vmovdqu 768(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 704(%r11), %ymm8, %ymm10
+    vmulps 768(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 288(%rbx)
     vmovdqu %ymm9, (%r10)
-    vmovdqu 480(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 480(%r11), %ymm7, %ymm9
     vaddps %ymm3, %ymm9, %ymm9
-    vmovdqu 512(%r11), %ymm10
-    vmulps %ymm7, %ymm10, %ymm10
-    vmovdqu 576(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 512(%r11), %ymm7, %ymm10
+    vmulps 576(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vaddps 224(%rbx), %ymm10, %ymm3
-    vmovdqu 544(%r11), %ymm10
-    vmulps %ymm7, %ymm10, %ymm10
-    vmovdqu 608(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 544(%r11), %ymm7, %ymm10
+    vmulps 608(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 224(%rbx)
     vmovdqa %ymm9, %ymm8
-    vmovdqu 320(%r11), %ymm9
-    vmulps %ymm6, %ymm9, %ymm9
+    vmulps 320(%r11), %ymm6, %ymm9
     vaddps %ymm2, %ymm9, %ymm9
-    vmovdqu 352(%r11), %ymm10
-    vmulps %ymm6, %ymm10, %ymm10
-    vmovdqu 416(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 352(%r11), %ymm6, %ymm10
+    vmulps 416(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vaddps 160(%rbx), %ymm10, %ymm2
-    vmovdqu 384(%r11), %ymm10
-    vmulps %ymm6, %ymm10, %ymm10
-    vmovdqu 448(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 384(%r11), %ymm6, %ymm10
+    vmulps 448(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 160(%rbx)
     vmovdqa %ymm9, %ymm7
-    vmovdqu 160(%r11), %ymm9
-    vmulps %ymm5, %ymm9, %ymm9
+    vmulps 160(%r11), %ymm5, %ymm9
     vaddps %ymm1, %ymm9, %ymm9
-    vmovdqu 192(%r11), %ymm10
-    vmulps %ymm5, %ymm10, %ymm10
-    vmovdqu 256(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 192(%r11), %ymm5, %ymm10
+    vmulps 256(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vaddps 96(%rbx), %ymm10, %ymm1
-    vmovdqu 224(%r11), %ymm10
-    vmulps %ymm5, %ymm10, %ymm10
-    vmovdqu 288(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 224(%r11), %ymm5, %ymm10
+    vmulps 288(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vmovdqu %ymm10, 96(%rbx)
     vmovdqa %ymm9, %ymm6
     vmovdqu 128(%r10), %ymm9
-    vmovdqu (%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps (%r11), %ymm9, %ymm10
     vaddps %ymm0, %ymm10, %ymm10
-    vmovdqu 32(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
-    vmovdqu 96(%r11), %ymm12
-    vmulps %ymm10, %ymm12, %ymm12
+    vmulps 32(%r11), %ymm9, %ymm11
+    vmulps 96(%r11), %ymm10, %ymm12
     vsubps %ymm12, %ymm11, %ymm11
     vaddps 32(%rbx), %ymm11, %ymm0
-    vmovdqu 64(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm9
-    vmovdqu 128(%r11), %ymm11
-    vmulps %ymm10, %ymm11, %ymm11
+    vmulps 64(%r11), %ymm9, %ymm9
+    vmulps 128(%r11), %ymm10, %ymm11
     vsubps %ymm11, %ymm9, %ymm9
     vmovdqu %ymm9, 32(%rbx)
     vmovdqa %ymm10, %ymm5
@@ -265270,157 +265067,107 @@ L.nvol_biquad8_f32_avx2:
     cmp %rcx, %r10
     {disp32} jb .Lnvol_biquad8_f32_avx2.L25
 .Lnvol_biquad8_f32_avx2.L26:
-    vmovdqu 640(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 640(%r11), %ymm8, %ymm9
     vaddps %ymm4, %ymm9, %ymm9
-    vmovdqu 672(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
-    vmovdqu 736(%r11), %ymm11
-    vmulps %ymm9, %ymm11, %ymm11
+    vmulps 672(%r11), %ymm8, %ymm10
+    vmulps 736(%r11), %ymm9, %ymm11
     vsubps %ymm11, %ymm10, %ymm10
     vaddps 288(%rbx), %ymm10, %ymm4
-    vmovdqu 704(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm8
-    vmovdqu 768(%r11), %ymm10
-    vmulps %ymm9, %ymm10, %ymm10
+    vmulps 704(%r11), %ymm8, %ymm8
+    vmulps 768(%r11), %ymm9, %ymm10
     vsubps %ymm10, %ymm8, %ymm8
     vmovdqu %ymm8, 288(%rbx)
     vmovdqu %ymm9, (%r10)
-    vmovdqu 480(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps 480(%r11), %ymm7, %ymm8
     vaddps %ymm3, %ymm8, %ymm8
-    vmovdqu 512(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
-    vmovdqu 576(%r11), %ymm10
-    vmulps %ymm8, %ymm10, %ymm10
+    vmulps 512(%r11), %ymm7, %ymm9
+    vmulps 576(%r11), %ymm8, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 224(%rbx), %ymm9, %ymm3
-    vmovdqu 544(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm7
-    vmovdqu 608(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
+    vmulps 544(%r11), %ymm7, %ymm7
+    vmulps 608(%r11), %ymm8, %ymm9
     vsubps %ymm9, %ymm7, %ymm7
     vmovdqu %ymm7, 224(%rbx)
-    vmovdqu 640(%r11), %ymm7
-    vmulps %ymm8, %ymm7, %ymm7
+    vmulps 640(%r11), %ymm8, %ymm7
     vaddps %ymm4, %ymm7, %ymm7
-    vmovdqu 672(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm9
-    vmovdqu 736(%r11), %ymm10
-    vmulps %ymm7, %ymm10, %ymm10
+    vmulps 672(%r11), %ymm8, %ymm9
+    vmulps 736(%r11), %ymm7, %ymm10
     vsubps %ymm10, %ymm9, %ymm9
     vaddps 288(%rbx), %ymm9, %ymm4
-    vmovdqu 704(%r11), %ymm9
-    vmulps %ymm8, %ymm9, %ymm8
-    vmovdqu 768(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 704(%r11), %ymm8, %ymm8
+    vmulps 768(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vmovdqu %ymm8, 288(%rbx)
     vmovdqu %ymm7, 32(%r10)
-    vmovdqu 320(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 320(%r11), %ymm6, %ymm7
     vaddps %ymm2, %ymm7, %ymm7
-    vmovdqu 352(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
-    vmovdqu 416(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 352(%r11), %ymm6, %ymm8
+    vmulps 416(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 160(%rbx), %ymm8, %ymm2
-    vmovdqu 384(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm6
-    vmovdqu 448(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps 384(%r11), %ymm6, %ymm6
+    vmulps 448(%r11), %ymm7, %ymm8
     vsubps %ymm8, %ymm6, %ymm6
     vmovdqu %ymm6, 160(%rbx)
-    vmovdqu 480(%r11), %ymm6
-    vmulps %ymm7, %ymm6, %ymm6
+    vmulps 480(%r11), %ymm7, %ymm6
     vaddps %ymm3, %ymm6, %ymm6
-    vmovdqu 512(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
-    vmovdqu 576(%r11), %ymm9
-    vmulps %ymm6, %ymm9, %ymm9
+    vmulps 512(%r11), %ymm7, %ymm8
+    vmulps 576(%r11), %ymm6, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 224(%rbx), %ymm8, %ymm3
-    vmovdqu 544(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm7
-    vmovdqu 608(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 544(%r11), %ymm7, %ymm7
+    vmulps 608(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vmovdqu %ymm7, 224(%rbx)
-    vmovdqu 640(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 640(%r11), %ymm6, %ymm7
     vaddps %ymm4, %ymm7, %ymm7
-    vmovdqu 672(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
-    vmovdqu 736(%r11), %ymm9
-    vmulps %ymm7, %ymm9, %ymm9
+    vmulps 672(%r11), %ymm6, %ymm8
+    vmulps 736(%r11), %ymm7, %ymm9
     vsubps %ymm9, %ymm8, %ymm8
     vaddps 288(%rbx), %ymm8, %ymm4
-    vmovdqu 704(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm6
-    vmovdqu 768(%r11), %ymm8
-    vmulps %ymm7, %ymm8, %ymm8
+    vmulps 704(%r11), %ymm6, %ymm6
+    vmulps 768(%r11), %ymm7, %ymm8
     vsubps %ymm8, %ymm6, %ymm6
     vmovdqu %ymm6, 288(%rbx)
     vmovdqu %ymm7, 64(%r10)
-    vmovdqu 160(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 160(%r11), %ymm5, %ymm6
     vaddps %ymm1, %ymm6, %ymm6
-    vmovdqu 192(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 256(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 192(%r11), %ymm5, %ymm7
+    vmulps 256(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 96(%rbx), %ymm7, %ymm1
-    vmovdqu 224(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 288(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 224(%r11), %ymm5, %ymm5
+    vmulps 288(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 96(%rbx)
-    vmovdqu 320(%r11), %ymm5
-    vmulps %ymm6, %ymm5, %ymm5
+    vmulps 320(%r11), %ymm6, %ymm5
     vaddps %ymm2, %ymm5, %ymm5
-    vmovdqu 352(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
-    vmovdqu 416(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
+    vmulps 352(%r11), %ymm6, %ymm7
+    vmulps 416(%r11), %ymm5, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 160(%rbx), %ymm7, %ymm2
-    vmovdqu 384(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm6
-    vmovdqu 448(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 384(%r11), %ymm6, %ymm6
+    vmulps 448(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 160(%rbx)
-    vmovdqu 480(%r11), %ymm6
-    vmulps %ymm5, %ymm6, %ymm6
+    vmulps 480(%r11), %ymm5, %ymm6
     vaddps %ymm3, %ymm6, %ymm6
-    vmovdqu 512(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
-    vmovdqu 576(%r11), %ymm8
-    vmulps %ymm6, %ymm8, %ymm8
+    vmulps 512(%r11), %ymm5, %ymm7
+    vmulps 576(%r11), %ymm6, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 224(%rbx), %ymm7, %ymm3
-    vmovdqu 544(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm5
-    vmovdqu 608(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
+    vmulps 544(%r11), %ymm5, %ymm5
+    vmulps 608(%r11), %ymm6, %ymm7
     vsubps %ymm7, %ymm5, %ymm5
     vmovdqu %ymm5, 224(%rbx)
-    vmovdqu 640(%r11), %ymm5
-    vmulps %ymm6, %ymm5, %ymm5
+    vmulps 640(%r11), %ymm6, %ymm5
     vaddps %ymm4, %ymm5, %ymm5
-    vmovdqu 672(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm7
-    vmovdqu 736(%r11), %ymm8
-    vmulps %ymm5, %ymm8, %ymm8
+    vmulps 672(%r11), %ymm6, %ymm7
+    vmulps 736(%r11), %ymm5, %ymm8
     vsubps %ymm8, %ymm7, %ymm7
     vaddps 288(%rbx), %ymm7, %ymm4
-    vmovdqu 704(%r11), %ymm7
-    vmulps %ymm6, %ymm7, %ymm6
-    vmovdqu 768(%r11), %ymm7
-    vmulps %ymm5, %ymm7, %ymm7
+    vmulps 704(%r11), %ymm6, %ymm6
+    vmulps 768(%r11), %ymm5, %ymm7
     vsubps %ymm7, %ymm6, %ymm6
     vmovdqu %ymm6, 288(%rbx)
     vmovdqu %ymm5, 96(%r10)
@@ -265438,57 +265185,42 @@ L.nvol_biquad8_f32_avx2:
     vpxor %xmm2, %xmm2, %xmm2
     mov %rdi, %r10
     vmovdqu (%r10), %ymm3
-    vmovdqu (%r11), %ymm4
-    vmulps %ymm3, %ymm4, %ymm4
+    vmulps (%r11), %ymm3, %ymm4
     vaddps %ymm0, %ymm4, %ymm4
-    vmovdqu 32(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
-    vmovdqu 96(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
+    vmulps 32(%r11), %ymm3, %ymm5
+    vmulps 96(%r11), %ymm4, %ymm6
     vsubps %ymm6, %ymm5, %ymm5
     vaddps 32(%rbx), %ymm5, %ymm0
-    vmovdqu 64(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm3
-    vmovdqu 128(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 64(%r11), %ymm3, %ymm3
+    vmulps 128(%r11), %ymm4, %ymm5
     vsubps %ymm5, %ymm3, %ymm3
     vmovdqu %ymm3, 32(%rbx)
     vmovdqa %ymm4, %ymm2
     lea -32(%r9), %rcx
     cmp %rcx, %r10
     {disp32} jae .Lnvol_biquad8_f32_avx2.L30
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .Lnvol_biquad8_f32_avx2.L29:
-    vmovdqu 160(%r11), %ymm3
-    vmulps %ymm2, %ymm3, %ymm3
+    vmulps 160(%r11), %ymm2, %ymm3
     vaddps %ymm1, %ymm3, %ymm3
-    vmovdqu 192(%r11), %ymm4
-    vmulps %ymm2, %ymm4, %ymm4
-    vmovdqu 256(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
+    vmulps 192(%r11), %ymm2, %ymm4
+    vmulps 256(%r11), %ymm3, %ymm5
     vsubps %ymm5, %ymm4, %ymm4
     vaddps 96(%rbx), %ymm4, %ymm1
-    vmovdqu 224(%r11), %ymm4
-    vmulps %ymm2, %ymm4, %ymm4
-    vmovdqu 288(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
+    vmulps 224(%r11), %ymm2, %ymm4
+    vmulps 288(%r11), %ymm3, %ymm5
     vsubps %ymm5, %ymm4, %ymm4
     vmovdqu %ymm4, 96(%rbx)
     vmovdqu %ymm3, (%r10)
     vmovdqu 32(%r10), %ymm3
-    vmovdqu (%r11), %ymm4
-    vmulps %ymm3, %ymm4, %ymm4
+    vmulps (%r11), %ymm3, %ymm4
     vaddps %ymm0, %ymm4, %ymm4
-    vmovdqu 32(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
-    vmovdqu 96(%r11), %ymm6
-    vmulps %ymm4, %ymm6, %ymm6
+    vmulps 32(%r11), %ymm3, %ymm5
+    vmulps 96(%r11), %ymm4, %ymm6
     vsubps %ymm6, %ymm5, %ymm5
     vaddps 32(%rbx), %ymm5, %ymm0
-    vmovdqu 64(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm3
-    vmovdqu 128(%r11), %ymm5
-    vmulps %ymm4, %ymm5, %ymm5
+    vmulps 64(%r11), %ymm3, %ymm3
+    vmulps 128(%r11), %ymm4, %ymm5
     vsubps %ymm5, %ymm3, %ymm3
     vmovdqu %ymm3, 32(%rbx)
     vmovdqa %ymm4, %ymm2
@@ -265496,19 +265228,14 @@ L.nvol_biquad8_f32_avx2:
     cmp %rcx, %r10
     {disp32} jb .Lnvol_biquad8_f32_avx2.L29
 .Lnvol_biquad8_f32_avx2.L30:
-    vmovdqu 160(%r11), %ymm3
-    vmulps %ymm2, %ymm3, %ymm3
+    vmulps 160(%r11), %ymm2, %ymm3
     vaddps %ymm1, %ymm3, %ymm3
-    vmovdqu 192(%r11), %ymm4
-    vmulps %ymm2, %ymm4, %ymm4
-    vmovdqu 256(%r11), %ymm5
-    vmulps %ymm3, %ymm5, %ymm5
+    vmulps 192(%r11), %ymm2, %ymm4
+    vmulps 256(%r11), %ymm3, %ymm5
     vsubps %ymm5, %ymm4, %ymm4
     vaddps 96(%rbx), %ymm4, %ymm1
-    vmovdqu 224(%r11), %ymm4
-    vmulps %ymm2, %ymm4, %ymm2
-    vmovdqu 288(%r11), %ymm4
-    vmulps %ymm3, %ymm4, %ymm4
+    vmulps 224(%r11), %ymm2, %ymm2
+    vmulps 288(%r11), %ymm3, %ymm4
     vsubps %ymm4, %ymm2, %ymm2
     vmovdqu %ymm2, 96(%rbx)
     vmovdqu %ymm3, (%r10)
@@ -265521,22 +265248,17 @@ L.nvol_biquad8_f32_avx2:
     mov %r9, %rcx
     cmp %rcx, %r10
     {disp8} jae .Lnvol_biquad8_f32_avx2.L32
-    .byte 15, 31, 68, 0, 0
+    .byte 144
 .Lnvol_biquad8_f32_avx2.L31:
     vmovdqu (%r10), %ymm1
-    vmovdqu (%r11), %ymm2
-    vmulps %ymm1, %ymm2, %ymm2
+    vmulps (%r11), %ymm1, %ymm2
     vaddps %ymm0, %ymm2, %ymm2
-    vmovdqu 32(%r11), %ymm3
-    vmulps %ymm1, %ymm3, %ymm3
-    vmovdqu 96(%r11), %ymm4
-    vmulps %ymm2, %ymm4, %ymm4
+    vmulps 32(%r11), %ymm1, %ymm3
+    vmulps 96(%r11), %ymm2, %ymm4
     vsubps %ymm4, %ymm3, %ymm3
     vaddps 32(%rbx), %ymm3, %ymm0
-    vmovdqu 64(%r11), %ymm3
-    vmulps %ymm1, %ymm3, %ymm1
-    vmovdqu 128(%r11), %ymm3
-    vmulps %ymm2, %ymm3, %ymm3
+    vmulps 64(%r11), %ymm1, %ymm1
+    vmulps 128(%r11), %ymm2, %ymm3
     vsubps %ymm3, %ymm1, %ymm1
     vmovdqu %ymm1, 32(%rbx)
     vmovdqu %ymm2, (%r10)
@@ -265575,8 +265297,6 @@ L.nvol_biquad8_f32_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 0
 .globl nvol_biquad8_f32
 .type nvol_biquad8_f32, @function
 nvol_biquad8_f32:

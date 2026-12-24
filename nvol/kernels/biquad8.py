@@ -45,6 +45,10 @@ no less than 16 cycles, and from 4 stages on no less than 4.5 a stage. Hence, ea
 Contract: any stages and frames, 0 included (then nothing is read or written); any alignment; x, coeffs
 and state do not overlap. A NaN or an infinity stays in its filter; which NaN results is not specified.
 
+Any place gives the same bits, but not the same time. It is least with coeffs and state aligned to 32 and at
+different offsets within a page of 4 KiB; at one offset the CPU takes a load of the one for a load of what it has
+just stored in the other. On AVX2 that costs 6-13 %, arrays off the 32 bytes up to 17 %, and both 35-38 %.
+
 Subnormals are part of the bits, and a filter that decays to silence reaches them. The kernel neither flushes them nor
 changes MXCSR or FPCR: it runs in the mode it is called in, and in each gives what the scalar loop
 gives in it. In the default mode an x86 CPU takes many times longer on them, and one filter there slows
@@ -84,12 +88,17 @@ def core(isa) -> Function:
     p = b.var("p", x + 0)
     c, z, left = b.var("c", coeffs + 0), b.var("z", state + 0), b.var("left", stages)
 
+    def times(coeff, v):
+        """The same bits either way. NVOL's assembly takes the second factor from memory on AVX2; on SSE2, where
+        an operand in memory must be aligned, the product is made in the register the coefficient is loaded to."""
+        return prim("vmulf32", *((v, coeff) if isa.name == "avx2" else (coeff, v)))
+
     def stage(at, v, z1, z2):
         """One stage of one vector, its coefficients from `at`: (y, the new z1, the new z2)."""
         b0, b1, b2, a1, a2 = (prim("load_u", at + 32 * i) for i in range(5))
-        y = b.let("y", prim("vaddf32", prim("vmulf32", b0, v), z1))
-        return (y, prim("vaddf32", prim("vsubf32", prim("vmulf32", b1, v), prim("vmulf32", a1, y)), z2),
-                prim("vsubf32", prim("vmulf32", b2, v), prim("vmulf32", a2, y)))
+        y = b.let("y", prim("vaddf32", times(b0, v), z1))
+        return (y, prim("vaddf32", prim("vsubf32", times(b1, v), times(a1, y)), z2),
+                prim("vsubf32", times(b2, v), times(a2, y)))
 
     with b.if_(frames < SPREAD, likely=False):
         with b.while_(p < end):

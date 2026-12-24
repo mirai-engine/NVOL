@@ -262439,9 +262439,9 @@ L_L2:
     mov rbx, r8
     mov rbp, r9
     cmp r10, 4
-    jae NEAR PTR L_L5
+    jae SHORT L_L5
     cmp rsi, r11
-    jae NEAR PTR L_L8
+    jae SHORT L_L8
     DB 15, 31, 64, 0
 L_L7:
     vmovdqu ymm0, ymmword ptr [rsi]
@@ -262452,20 +262452,15 @@ L_L7:
     jbe SHORT L_L10
     DB 15, 31, 68, 0, 0
 L_L9:
-    vmovdqu ymm1, ymmword ptr [rdi]
-    vmulps ymm1, ymm1, ymm0
+    vmulps ymm1, ymm0, ymmword ptr [rdi]
     vaddps ymm1, ymm1, ymmword ptr [rbx]
-    vmovdqu ymm2, ymmword ptr [rdi + 32]
-    vmulps ymm2, ymm2, ymm0
-    vmovdqu ymm3, ymmword ptr [rdi + 96]
-    vmulps ymm3, ymm3, ymm1
+    vmulps ymm2, ymm0, ymmword ptr [rdi + 32]
+    vmulps ymm3, ymm1, ymmword ptr [rdi + 96]
     vsubps ymm2, ymm2, ymm3
     vaddps ymm2, ymm2, ymmword ptr [rbx + 32]
     vmovdqu ymmword ptr [rbx], ymm2
-    vmovdqu ymm2, ymmword ptr [rdi + 64]
-    vmulps ymm2, ymm2, ymm0
-    vmovdqu ymm3, ymmword ptr [rdi + 128]
-    vmulps ymm3, ymm3, ymm1
+    vmulps ymm2, ymm0, ymmword ptr [rdi + 64]
+    vmulps ymm3, ymm1, ymmword ptr [rdi + 128]
     vsubps ymm2, ymm2, ymm3
     vmovdqu ymmword ptr [rbx + 32], ymm2
     vmovdqa ymm0, ymm1
@@ -262477,7 +262472,7 @@ L_L10:
     vmovdqu ymmword ptr [rsi], ymm0
     add rsi, 32
     cmp rsi, r11
-    jb NEAR PTR L_L7
+    jb SHORT L_L7
 L_L8:
     xor eax, eax
     jmp NEAR PTR L_L1
@@ -262505,105 +262500,75 @@ L_L13:
     vpxor xmm4, xmm4, xmm4
     mov rsi, rcx
     vmovdqu ymm5, ymmword ptr [rsi]
-    vmovdqu ymm6, ymmword ptr [rdi]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi]
     vaddps ymm6, ymm6, ymm0
-    vmovdqu ymm7, ymmword ptr [rdi + 32]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 96]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 32]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 96]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm0, ymm7, ymmword ptr [rbx + 32]
-    vmovdqu ymm7, ymmword ptr [rdi + 64]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 128]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 64]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 128]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 32], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 160]
-    vmulps ymm5, ymm5, ymm6
+    vmulps ymm5, ymm6, ymmword ptr [rdi + 160]
     vaddps ymm5, ymm5, ymm1
-    vmovdqu ymm7, ymmword ptr [rdi + 192]
-    vmulps ymm7, ymm7, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 256]
-    vmulps ymm8, ymm8, ymm5
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 192]
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 256]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm1, ymm7, ymmword ptr [rbx + 96]
-    vmovdqu ymm7, ymmword ptr [rdi + 224]
-    vmulps ymm6, ymm7, ymm6
-    vmovdqu ymm7, ymmword ptr [rdi + 288]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 224]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 288]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 96], ymm6
     vmovdqa ymm4, ymm5
     vmovdqu ymm5, ymmword ptr [rsi + 32]
-    vmovdqu ymm6, ymmword ptr [rdi]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi]
     vaddps ymm6, ymm6, ymm0
-    vmovdqu ymm7, ymmword ptr [rdi + 32]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 96]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 32]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 96]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm0, ymm7, ymmword ptr [rbx + 32]
-    vmovdqu ymm7, ymmword ptr [rdi + 64]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 128]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 64]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 128]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 32], ymm5
     vmovdqa ymm3, ymm6
     lea rdx, [r11 - 64]
     cmp rsi, rdx
     jae NEAR PTR L_L18
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 15, 31, 64, 0
 L_L17:
-    vmovdqu ymm5, ymmword ptr [rdi + 320]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 320]
     vaddps ymm5, ymm5, ymm2
-    vmovdqu ymm6, ymmword ptr [rdi + 352]
-    vmulps ymm6, ymm6, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 416]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 352]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 416]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm2, ymm6, ymmword ptr [rbx + 160]
-    vmovdqu ymm6, ymmword ptr [rdi + 384]
-    vmulps ymm6, ymm6, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 448]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 384]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 448]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 160], ymm6
     vmovdqu ymmword ptr [rsi], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 160]
-    vmulps ymm5, ymm5, ymm3
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 160]
     vaddps ymm5, ymm5, ymm1
-    vmovdqu ymm6, ymmword ptr [rdi + 192]
-    vmulps ymm6, ymm6, ymm3
-    vmovdqu ymm7, ymmword ptr [rdi + 256]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm3, ymmword ptr [rdi + 192]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 256]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm1, ymm6, ymmword ptr [rbx + 96]
-    vmovdqu ymm6, ymmword ptr [rdi + 224]
-    vmulps ymm6, ymm6, ymm3
-    vmovdqu ymm7, ymmword ptr [rdi + 288]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm3, ymmword ptr [rdi + 224]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 288]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 96], ymm6
     vmovdqa ymm4, ymm5
     vmovdqu ymm5, ymmword ptr [rsi + 64]
-    vmovdqu ymm6, ymmword ptr [rdi]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi]
     vaddps ymm6, ymm6, ymm0
-    vmovdqu ymm7, ymmword ptr [rdi + 32]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 96]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 32]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 96]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm0, ymm7, ymmword ptr [rbx + 32]
-    vmovdqu ymm7, ymmword ptr [rdi + 64]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 128]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 64]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 128]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 32], ymm5
     vmovdqa ymm3, ymm6
@@ -262611,50 +262576,35 @@ L_L17:
     cmp rsi, rdx
     jb NEAR PTR L_L17
 L_L18:
-    vmovdqu ymm5, ymmword ptr [rdi + 320]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 320]
     vaddps ymm5, ymm5, ymm2
-    vmovdqu ymm6, ymmword ptr [rdi + 352]
-    vmulps ymm6, ymm6, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 416]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 352]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 416]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm2, ymm6, ymmword ptr [rbx + 160]
-    vmovdqu ymm6, ymmword ptr [rdi + 384]
-    vmulps ymm4, ymm6, ymm4
-    vmovdqu ymm6, ymmword ptr [rdi + 448]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm4, ymm4, ymmword ptr [rdi + 384]
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 448]
     vsubps ymm4, ymm4, ymm6
     vmovdqu ymmword ptr [rbx + 160], ymm4
     vmovdqu ymmword ptr [rsi], ymm5
-    vmovdqu ymm4, ymmword ptr [rdi + 160]
-    vmulps ymm4, ymm4, ymm3
+    vmulps ymm4, ymm3, ymmword ptr [rdi + 160]
     vaddps ymm4, ymm4, ymm1
-    vmovdqu ymm5, ymmword ptr [rdi + 192]
-    vmulps ymm5, ymm5, ymm3
-    vmovdqu ymm6, ymmword ptr [rdi + 256]
-    vmulps ymm6, ymm6, ymm4
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 192]
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 256]
     vsubps ymm5, ymm5, ymm6
     vaddps ymm1, ymm5, ymmword ptr [rbx + 96]
-    vmovdqu ymm5, ymmword ptr [rdi + 224]
-    vmulps ymm3, ymm5, ymm3
-    vmovdqu ymm5, ymmword ptr [rdi + 288]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm3, ymm3, ymmword ptr [rdi + 224]
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 288]
     vsubps ymm3, ymm3, ymm5
     vmovdqu ymmword ptr [rbx + 96], ymm3
-    vmovdqu ymm3, ymmword ptr [rdi + 320]
-    vmulps ymm3, ymm3, ymm4
+    vmulps ymm3, ymm4, ymmword ptr [rdi + 320]
     vaddps ymm3, ymm3, ymm2
-    vmovdqu ymm5, ymmword ptr [rdi + 352]
-    vmulps ymm5, ymm5, ymm4
-    vmovdqu ymm6, ymmword ptr [rdi + 416]
-    vmulps ymm6, ymm6, ymm3
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 352]
+    vmulps ymm6, ymm3, ymmword ptr [rdi + 416]
     vsubps ymm5, ymm5, ymm6
     vaddps ymm2, ymm5, ymmword ptr [rbx + 160]
-    vmovdqu ymm5, ymmword ptr [rdi + 384]
-    vmulps ymm4, ymm5, ymm4
-    vmovdqu ymm5, ymmword ptr [rdi + 448]
-    vmulps ymm5, ymm5, ymm3
+    vmulps ymm4, ymm4, ymmword ptr [rdi + 384]
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 448]
     vsubps ymm4, ymm4, ymm5
     vmovdqu ymmword ptr [rbx + 160], ymm4
     vmovdqu ymmword ptr [rsi + 32], ymm3
@@ -262674,168 +262624,118 @@ L_L15:
     vpxor xmm6, xmm6, xmm6
     mov rsi, rcx
     vmovdqu ymm7, ymmword ptr [rsi]
-    vmovdqu ymm8, ymmword ptr [rdi]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi]
     vaddps ymm8, ymm8, ymm0
-    vmovdqu ymm9, ymmword ptr [rdi + 32]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 96]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 32]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 96]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm0, ymm9, ymmword ptr [rbx + 32]
-    vmovdqu ymm9, ymmword ptr [rdi + 64]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 128]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 64]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 128]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 32], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 160]
-    vmulps ymm7, ymm7, ymm8
+    vmulps ymm7, ymm8, ymmword ptr [rdi + 160]
     vaddps ymm7, ymm7, ymm1
-    vmovdqu ymm9, ymmword ptr [rdi + 192]
-    vmulps ymm9, ymm9, ymm8
-    vmovdqu ymm10, ymmword ptr [rdi + 256]
-    vmulps ymm10, ymm10, ymm7
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 192]
+    vmulps ymm10, ymm7, ymmword ptr [rdi + 256]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm1, ymm9, ymmword ptr [rbx + 96]
-    vmovdqu ymm9, ymmword ptr [rdi + 224]
-    vmulps ymm8, ymm9, ymm8
-    vmovdqu ymm9, ymmword ptr [rdi + 288]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm8, ymmword ptr [rdi + 224]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 288]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 96], ymm8
-    vmovdqu ymm8, ymmword ptr [rdi + 320]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 320]
     vaddps ymm8, ymm8, ymm2
-    vmovdqu ymm9, ymmword ptr [rdi + 352]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 416]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 352]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 416]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm2, ymm9, ymmword ptr [rbx + 160]
-    vmovdqu ymm9, ymmword ptr [rdi + 384]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 448]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 384]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 448]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 160], ymm7
     DB 197, 125, 127, 198    ; vmovdqa ymm6, ymm8
     vmovdqu ymm7, ymmword ptr [rsi + 32]
-    vmovdqu ymm8, ymmword ptr [rdi]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi]
     vaddps ymm8, ymm8, ymm0
-    vmovdqu ymm9, ymmword ptr [rdi + 32]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 96]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 32]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 96]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm0, ymm9, ymmword ptr [rbx + 32]
-    vmovdqu ymm9, ymmword ptr [rdi + 64]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 128]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 64]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 128]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 32], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 160]
-    vmulps ymm7, ymm7, ymm8
+    vmulps ymm7, ymm8, ymmword ptr [rdi + 160]
     vaddps ymm7, ymm7, ymm1
-    vmovdqu ymm9, ymmword ptr [rdi + 192]
-    vmulps ymm9, ymm9, ymm8
-    vmovdqu ymm10, ymmword ptr [rdi + 256]
-    vmulps ymm10, ymm10, ymm7
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 192]
+    vmulps ymm10, ymm7, ymmword ptr [rdi + 256]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm1, ymm9, ymmword ptr [rbx + 96]
-    vmovdqu ymm9, ymmword ptr [rdi + 224]
-    vmulps ymm8, ymm9, ymm8
-    vmovdqu ymm9, ymmword ptr [rdi + 288]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm8, ymmword ptr [rdi + 224]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 288]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 96], ymm8
     vmovdqa ymm5, ymm7
     vmovdqu ymm7, ymmword ptr [rsi + 64]
-    vmovdqu ymm8, ymmword ptr [rdi]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi]
     vaddps ymm8, ymm8, ymm0
-    vmovdqu ymm9, ymmword ptr [rdi + 32]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 96]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 32]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 96]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm0, ymm9, ymmword ptr [rbx + 32]
-    vmovdqu ymm9, ymmword ptr [rdi + 64]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 128]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 64]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 128]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 32], ymm7
     DB 197, 125, 127, 196    ; vmovdqa ymm4, ymm8
     lea rdx, [r11 - 96]
     cmp rsi, rdx
     jae NEAR PTR L_L22
-    DB 15, 31, 0
+    DB 144
 L_L21:
-    vmovdqu ymm7, ymmword ptr [rdi + 480]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 480]
     vaddps ymm7, ymm7, ymm3
-    vmovdqu ymm8, ymmword ptr [rdi + 512]
-    vmulps ymm8, ymm8, ymm6
-    vmovdqu ymm9, ymmword ptr [rdi + 576]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 512]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 576]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm3, ymm8, ymmword ptr [rbx + 224]
-    vmovdqu ymm8, ymmword ptr [rdi + 544]
-    vmulps ymm8, ymm8, ymm6
-    vmovdqu ymm9, ymmword ptr [rdi + 608]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 544]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 608]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 224], ymm8
     vmovdqu ymmword ptr [rsi], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 320]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 320]
     vaddps ymm7, ymm7, ymm2
-    vmovdqu ymm8, ymmword ptr [rdi + 352]
-    vmulps ymm8, ymm8, ymm5
-    vmovdqu ymm9, ymmword ptr [rdi + 416]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 352]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 416]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm2, ymm8, ymmword ptr [rbx + 160]
-    vmovdqu ymm8, ymmword ptr [rdi + 384]
-    vmulps ymm8, ymm8, ymm5
-    vmovdqu ymm9, ymmword ptr [rdi + 448]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 384]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 448]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 160], ymm8
     vmovdqa ymm6, ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 160]
-    vmulps ymm7, ymm7, ymm4
+    vmulps ymm7, ymm4, ymmword ptr [rdi + 160]
     vaddps ymm7, ymm7, ymm1
-    vmovdqu ymm8, ymmword ptr [rdi + 192]
-    vmulps ymm8, ymm8, ymm4
-    vmovdqu ymm9, ymmword ptr [rdi + 256]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm4, ymmword ptr [rdi + 192]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 256]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm1, ymm8, ymmword ptr [rbx + 96]
-    vmovdqu ymm8, ymmword ptr [rdi + 224]
-    vmulps ymm8, ymm8, ymm4
-    vmovdqu ymm9, ymmword ptr [rdi + 288]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm4, ymmword ptr [rdi + 224]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 288]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 96], ymm8
     vmovdqa ymm5, ymm7
     vmovdqu ymm7, ymmword ptr [rsi + 96]
-    vmovdqu ymm8, ymmword ptr [rdi]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi]
     vaddps ymm8, ymm8, ymm0
-    vmovdqu ymm9, ymmword ptr [rdi + 32]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 96]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 32]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 96]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm0, ymm9, ymmword ptr [rbx + 32]
-    vmovdqu ymm9, ymmword ptr [rdi + 64]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 128]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 64]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 128]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 32], ymm7
     DB 197, 125, 127, 196    ; vmovdqa ymm4, ymm8
@@ -262843,96 +262743,66 @@ L_L21:
     cmp rsi, rdx
     jb NEAR PTR L_L21
 L_L22:
-    vmovdqu ymm7, ymmword ptr [rdi + 480]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 480]
     vaddps ymm7, ymm7, ymm3
-    vmovdqu ymm8, ymmword ptr [rdi + 512]
-    vmulps ymm8, ymm8, ymm6
-    vmovdqu ymm9, ymmword ptr [rdi + 576]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 512]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 576]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm3, ymm8, ymmword ptr [rbx + 224]
-    vmovdqu ymm8, ymmword ptr [rdi + 544]
-    vmulps ymm6, ymm8, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 608]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 544]
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 608]
     vsubps ymm6, ymm6, ymm8
     vmovdqu ymmword ptr [rbx + 224], ymm6
     vmovdqu ymmword ptr [rsi], ymm7
-    vmovdqu ymm6, ymmword ptr [rdi + 320]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 320]
     vaddps ymm6, ymm6, ymm2
-    vmovdqu ymm7, ymmword ptr [rdi + 352]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 416]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 352]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 416]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm2, ymm7, ymmword ptr [rbx + 160]
-    vmovdqu ymm7, ymmword ptr [rdi + 384]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 448]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 384]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 448]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 160], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 480]
-    vmulps ymm5, ymm5, ymm6
+    vmulps ymm5, ymm6, ymmword ptr [rdi + 480]
     vaddps ymm5, ymm5, ymm3
-    vmovdqu ymm7, ymmword ptr [rdi + 512]
-    vmulps ymm7, ymm7, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 576]
-    vmulps ymm8, ymm8, ymm5
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 512]
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 576]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm3, ymm7, ymmword ptr [rbx + 224]
-    vmovdqu ymm7, ymmword ptr [rdi + 544]
-    vmulps ymm6, ymm7, ymm6
-    vmovdqu ymm7, ymmword ptr [rdi + 608]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 544]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 608]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 224], ymm6
     vmovdqu ymmword ptr [rsi + 32], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 160]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 160]
     vaddps ymm5, ymm5, ymm1
-    vmovdqu ymm6, ymmword ptr [rdi + 192]
-    vmulps ymm6, ymm6, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 256]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 192]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 256]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm1, ymm6, ymmword ptr [rbx + 96]
-    vmovdqu ymm6, ymmword ptr [rdi + 224]
-    vmulps ymm4, ymm6, ymm4
-    vmovdqu ymm6, ymmword ptr [rdi + 288]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm4, ymm4, ymmword ptr [rdi + 224]
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 288]
     vsubps ymm4, ymm4, ymm6
     vmovdqu ymmword ptr [rbx + 96], ymm4
-    vmovdqu ymm4, ymmword ptr [rdi + 320]
-    vmulps ymm4, ymm4, ymm5
+    vmulps ymm4, ymm5, ymmword ptr [rdi + 320]
     vaddps ymm4, ymm4, ymm2
-    vmovdqu ymm6, ymmword ptr [rdi + 352]
-    vmulps ymm6, ymm6, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 416]
-    vmulps ymm7, ymm7, ymm4
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 352]
+    vmulps ymm7, ymm4, ymmword ptr [rdi + 416]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm2, ymm6, ymmword ptr [rbx + 160]
-    vmovdqu ymm6, ymmword ptr [rdi + 384]
-    vmulps ymm5, ymm6, ymm5
-    vmovdqu ymm6, ymmword ptr [rdi + 448]
-    vmulps ymm6, ymm6, ymm4
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 384]
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 448]
     vsubps ymm5, ymm5, ymm6
     vmovdqu ymmword ptr [rbx + 160], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 480]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 480]
     vaddps ymm5, ymm5, ymm3
-    vmovdqu ymm6, ymmword ptr [rdi + 512]
-    vmulps ymm6, ymm6, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 576]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 512]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 576]
     vsubps ymm6, ymm6, ymm7
     vaddps ymm3, ymm6, ymmword ptr [rbx + 224]
-    vmovdqu ymm6, ymmword ptr [rdi + 544]
-    vmulps ymm4, ymm6, ymm4
-    vmovdqu ymm6, ymmword ptr [rdi + 608]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm4, ymm4, ymmword ptr [rdi + 544]
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 608]
     vsubps ymm4, ymm4, ymm6
     vmovdqu ymmword ptr [rbx + 224], ymm4
     vmovdqu ymmword ptr [rsi + 64], ymm5
@@ -262955,246 +262825,171 @@ L_L19:
     vpxor xmm8, xmm8, xmm8
     mov rsi, rcx
     vmovdqu ymm9, ymmword ptr [rsi]
-    vmovdqu ymm10, ymmword ptr [rdi]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi]
     vaddps ymm10, ymm10, ymm0
-    vmovdqu ymm11, ymmword ptr [rdi + 32]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 96]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 32]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 96]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm0, ymm11, ymmword ptr [rbx + 32]
-    vmovdqu ymm11, ymmword ptr [rdi + 64]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 128]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 64]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 128]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 32], ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 160]
-    vmulps ymm9, ymm9, ymm10
+    vmulps ymm9, ymm10, ymmword ptr [rdi + 160]
     vaddps ymm9, ymm9, ymm1
-    vmovdqu ymm11, ymmword ptr [rdi + 192]
-    vmulps ymm11, ymm11, ymm10
-    vmovdqu ymm12, ymmword ptr [rdi + 256]
-    vmulps ymm12, ymm12, ymm9
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 192]
+    vmulps ymm12, ymm9, ymmword ptr [rdi + 256]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm1, ymm11, ymmword ptr [rbx + 96]
-    vmovdqu ymm11, ymmword ptr [rdi + 224]
-    vmulps ymm10, ymm11, ymm10
-    vmovdqu ymm11, ymmword ptr [rdi + 288]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm10, ymmword ptr [rdi + 224]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 288]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 96], ymm10
-    vmovdqu ymm10, ymmword ptr [rdi + 320]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi + 320]
     vaddps ymm10, ymm10, ymm2
-    vmovdqu ymm11, ymmword ptr [rdi + 352]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 416]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 352]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 416]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm2, ymm11, ymmword ptr [rbx + 160]
-    vmovdqu ymm11, ymmword ptr [rdi + 384]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 448]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 384]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 448]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 160], ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 480]
-    vmulps ymm9, ymm9, ymm10
+    vmulps ymm9, ymm10, ymmword ptr [rdi + 480]
     vaddps ymm9, ymm9, ymm3
-    vmovdqu ymm11, ymmword ptr [rdi + 512]
-    vmulps ymm11, ymm11, ymm10
-    vmovdqu ymm12, ymmword ptr [rdi + 576]
-    vmulps ymm12, ymm12, ymm9
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 512]
+    vmulps ymm12, ymm9, ymmword ptr [rdi + 576]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm3, ymm11, ymmword ptr [rbx + 224]
-    vmovdqu ymm11, ymmword ptr [rdi + 544]
-    vmulps ymm10, ymm11, ymm10
-    vmovdqu ymm11, ymmword ptr [rdi + 608]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm10, ymmword ptr [rdi + 544]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 608]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 224], ymm10
     vmovdqa ymm8, ymm9
     vmovdqu ymm9, ymmword ptr [rsi + 32]
-    vmovdqu ymm10, ymmword ptr [rdi]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi]
     vaddps ymm10, ymm10, ymm0
-    vmovdqu ymm11, ymmword ptr [rdi + 32]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 96]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 32]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 96]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm0, ymm11, ymmword ptr [rbx + 32]
-    vmovdqu ymm11, ymmword ptr [rdi + 64]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 128]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 64]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 128]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 32], ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 160]
-    vmulps ymm9, ymm9, ymm10
+    vmulps ymm9, ymm10, ymmword ptr [rdi + 160]
     vaddps ymm9, ymm9, ymm1
-    vmovdqu ymm11, ymmword ptr [rdi + 192]
-    vmulps ymm11, ymm11, ymm10
-    vmovdqu ymm12, ymmword ptr [rdi + 256]
-    vmulps ymm12, ymm12, ymm9
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 192]
+    vmulps ymm12, ymm9, ymmword ptr [rdi + 256]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm1, ymm11, ymmword ptr [rbx + 96]
-    vmovdqu ymm11, ymmword ptr [rdi + 224]
-    vmulps ymm10, ymm11, ymm10
-    vmovdqu ymm11, ymmword ptr [rdi + 288]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm10, ymmword ptr [rdi + 224]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 288]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 96], ymm10
-    vmovdqu ymm10, ymmword ptr [rdi + 320]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi + 320]
     vaddps ymm10, ymm10, ymm2
-    vmovdqu ymm11, ymmword ptr [rdi + 352]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 416]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 352]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 416]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm2, ymm11, ymmword ptr [rbx + 160]
-    vmovdqu ymm11, ymmword ptr [rdi + 384]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 448]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 384]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 448]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 160], ymm9
     DB 197, 125, 127, 215    ; vmovdqa ymm7, ymm10
     vmovdqu ymm9, ymmword ptr [rsi + 64]
-    vmovdqu ymm10, ymmword ptr [rdi]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi]
     vaddps ymm10, ymm10, ymm0
-    vmovdqu ymm11, ymmword ptr [rdi + 32]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 96]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 32]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 96]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm0, ymm11, ymmword ptr [rbx + 32]
-    vmovdqu ymm11, ymmword ptr [rdi + 64]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 128]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 64]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 128]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 32], ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 160]
-    vmulps ymm9, ymm9, ymm10
+    vmulps ymm9, ymm10, ymmword ptr [rdi + 160]
     vaddps ymm9, ymm9, ymm1
-    vmovdqu ymm11, ymmword ptr [rdi + 192]
-    vmulps ymm11, ymm11, ymm10
-    vmovdqu ymm12, ymmword ptr [rdi + 256]
-    vmulps ymm12, ymm12, ymm9
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 192]
+    vmulps ymm12, ymm9, ymmword ptr [rdi + 256]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm1, ymm11, ymmword ptr [rbx + 96]
-    vmovdqu ymm11, ymmword ptr [rdi + 224]
-    vmulps ymm10, ymm11, ymm10
-    vmovdqu ymm11, ymmword ptr [rdi + 288]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm10, ymmword ptr [rdi + 224]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 288]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 96], ymm10
     DB 197, 125, 127, 206    ; vmovdqa ymm6, ymm9
     vmovdqu ymm9, ymmword ptr [rsi + 96]
-    vmovdqu ymm10, ymmword ptr [rdi]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi]
     vaddps ymm10, ymm10, ymm0
-    vmovdqu ymm11, ymmword ptr [rdi + 32]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 96]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 32]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 96]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm0, ymm11, ymmword ptr [rbx + 32]
-    vmovdqu ymm11, ymmword ptr [rdi + 64]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 128]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 64]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 128]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 32], ymm9
     DB 197, 125, 127, 213    ; vmovdqa ymm5, ymm10
     lea rdx, [r11 - 128]
     cmp rsi, rdx
     jae NEAR PTR L_L26
-    DB 15, 31, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 L_L25:
-    vmovdqu ymm9, ymmword ptr [rdi + 640]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 640]
     vaddps ymm9, ymm9, ymm4
-    vmovdqu ymm10, ymmword ptr [rdi + 672]
-    vmulps ymm10, ymm10, ymm8
-    vmovdqu ymm11, ymmword ptr [rdi + 736]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 672]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 736]
     vsubps ymm10, ymm10, ymm11
     vaddps ymm4, ymm10, ymmword ptr [rbx + 288]
-    vmovdqu ymm10, ymmword ptr [rdi + 704]
-    vmulps ymm10, ymm10, ymm8
-    vmovdqu ymm11, ymmword ptr [rdi + 768]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 704]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 768]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 288], ymm10
     vmovdqu ymmword ptr [rsi], ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 480]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 480]
     vaddps ymm9, ymm9, ymm3
-    vmovdqu ymm10, ymmword ptr [rdi + 512]
-    vmulps ymm10, ymm10, ymm7
-    vmovdqu ymm11, ymmword ptr [rdi + 576]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm7, ymmword ptr [rdi + 512]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 576]
     vsubps ymm10, ymm10, ymm11
     vaddps ymm3, ymm10, ymmword ptr [rbx + 224]
-    vmovdqu ymm10, ymmword ptr [rdi + 544]
-    vmulps ymm10, ymm10, ymm7
-    vmovdqu ymm11, ymmword ptr [rdi + 608]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm7, ymmword ptr [rdi + 544]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 608]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 224], ymm10
     vmovdqa ymm8, ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 320]
-    vmulps ymm9, ymm9, ymm6
+    vmulps ymm9, ymm6, ymmword ptr [rdi + 320]
     vaddps ymm9, ymm9, ymm2
-    vmovdqu ymm10, ymmword ptr [rdi + 352]
-    vmulps ymm10, ymm10, ymm6
-    vmovdqu ymm11, ymmword ptr [rdi + 416]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm6, ymmword ptr [rdi + 352]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 416]
     vsubps ymm10, ymm10, ymm11
     vaddps ymm2, ymm10, ymmword ptr [rbx + 160]
-    vmovdqu ymm10, ymmword ptr [rdi + 384]
-    vmulps ymm10, ymm10, ymm6
-    vmovdqu ymm11, ymmword ptr [rdi + 448]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm6, ymmword ptr [rdi + 384]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 448]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 160], ymm10
     DB 197, 125, 127, 207    ; vmovdqa ymm7, ymm9
-    vmovdqu ymm9, ymmword ptr [rdi + 160]
-    vmulps ymm9, ymm9, ymm5
+    vmulps ymm9, ymm5, ymmword ptr [rdi + 160]
     vaddps ymm9, ymm9, ymm1
-    vmovdqu ymm10, ymmword ptr [rdi + 192]
-    vmulps ymm10, ymm10, ymm5
-    vmovdqu ymm11, ymmword ptr [rdi + 256]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm5, ymmword ptr [rdi + 192]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 256]
     vsubps ymm10, ymm10, ymm11
     vaddps ymm1, ymm10, ymmword ptr [rbx + 96]
-    vmovdqu ymm10, ymmword ptr [rdi + 224]
-    vmulps ymm10, ymm10, ymm5
-    vmovdqu ymm11, ymmword ptr [rdi + 288]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm5, ymmword ptr [rdi + 224]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 288]
     vsubps ymm10, ymm10, ymm11
     vmovdqu ymmword ptr [rbx + 96], ymm10
     DB 197, 125, 127, 206    ; vmovdqa ymm6, ymm9
     vmovdqu ymm9, ymmword ptr [rsi + 128]
-    vmovdqu ymm10, ymmword ptr [rdi]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm10, ymm9, ymmword ptr [rdi]
     vaddps ymm10, ymm10, ymm0
-    vmovdqu ymm11, ymmword ptr [rdi + 32]
-    vmulps ymm11, ymm11, ymm9
-    vmovdqu ymm12, ymmword ptr [rdi + 96]
-    vmulps ymm12, ymm12, ymm10
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 32]
+    vmulps ymm12, ymm10, ymmword ptr [rdi + 96]
     vsubps ymm11, ymm11, ymm12
     vaddps ymm0, ymm11, ymmword ptr [rbx + 32]
-    vmovdqu ymm11, ymmword ptr [rdi + 64]
-    vmulps ymm9, ymm11, ymm9
-    vmovdqu ymm11, ymmword ptr [rdi + 128]
-    vmulps ymm11, ymm11, ymm10
+    vmulps ymm9, ymm9, ymmword ptr [rdi + 64]
+    vmulps ymm11, ymm10, ymmword ptr [rdi + 128]
     vsubps ymm9, ymm9, ymm11
     vmovdqu ymmword ptr [rbx + 32], ymm9
     DB 197, 125, 127, 213    ; vmovdqa ymm5, ymm10
@@ -263202,157 +262997,107 @@ L_L25:
     cmp rsi, rdx
     jb NEAR PTR L_L25
 L_L26:
-    vmovdqu ymm9, ymmword ptr [rdi + 640]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 640]
     vaddps ymm9, ymm9, ymm4
-    vmovdqu ymm10, ymmword ptr [rdi + 672]
-    vmulps ymm10, ymm10, ymm8
-    vmovdqu ymm11, ymmword ptr [rdi + 736]
-    vmulps ymm11, ymm11, ymm9
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 672]
+    vmulps ymm11, ymm9, ymmword ptr [rdi + 736]
     vsubps ymm10, ymm10, ymm11
     vaddps ymm4, ymm10, ymmword ptr [rbx + 288]
-    vmovdqu ymm10, ymmword ptr [rdi + 704]
-    vmulps ymm8, ymm10, ymm8
-    vmovdqu ymm10, ymmword ptr [rdi + 768]
-    vmulps ymm10, ymm10, ymm9
+    vmulps ymm8, ymm8, ymmword ptr [rdi + 704]
+    vmulps ymm10, ymm9, ymmword ptr [rdi + 768]
     vsubps ymm8, ymm8, ymm10
     vmovdqu ymmword ptr [rbx + 288], ymm8
     vmovdqu ymmword ptr [rsi], ymm9
-    vmovdqu ymm8, ymmword ptr [rdi + 480]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 480]
     vaddps ymm8, ymm8, ymm3
-    vmovdqu ymm9, ymmword ptr [rdi + 512]
-    vmulps ymm9, ymm9, ymm7
-    vmovdqu ymm10, ymmword ptr [rdi + 576]
-    vmulps ymm10, ymm10, ymm8
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 512]
+    vmulps ymm10, ymm8, ymmword ptr [rdi + 576]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm3, ymm9, ymmword ptr [rbx + 224]
-    vmovdqu ymm9, ymmword ptr [rdi + 544]
-    vmulps ymm7, ymm9, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 608]
-    vmulps ymm9, ymm9, ymm8
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 544]
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 608]
     vsubps ymm7, ymm7, ymm9
     vmovdqu ymmword ptr [rbx + 224], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 640]
-    vmulps ymm7, ymm7, ymm8
+    vmulps ymm7, ymm8, ymmword ptr [rdi + 640]
     vaddps ymm7, ymm7, ymm4
-    vmovdqu ymm9, ymmword ptr [rdi + 672]
-    vmulps ymm9, ymm9, ymm8
-    vmovdqu ymm10, ymmword ptr [rdi + 736]
-    vmulps ymm10, ymm10, ymm7
+    vmulps ymm9, ymm8, ymmword ptr [rdi + 672]
+    vmulps ymm10, ymm7, ymmword ptr [rdi + 736]
     vsubps ymm9, ymm9, ymm10
     vaddps ymm4, ymm9, ymmword ptr [rbx + 288]
-    vmovdqu ymm9, ymmword ptr [rdi + 704]
-    vmulps ymm8, ymm9, ymm8
-    vmovdqu ymm9, ymmword ptr [rdi + 768]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm8, ymmword ptr [rdi + 704]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 768]
     vsubps ymm8, ymm8, ymm9
     vmovdqu ymmword ptr [rbx + 288], ymm8
     vmovdqu ymmword ptr [rsi + 32], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 320]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 320]
     vaddps ymm7, ymm7, ymm2
-    vmovdqu ymm8, ymmword ptr [rdi + 352]
-    vmulps ymm8, ymm8, ymm6
-    vmovdqu ymm9, ymmword ptr [rdi + 416]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 352]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 416]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm2, ymm8, ymmword ptr [rbx + 160]
-    vmovdqu ymm8, ymmword ptr [rdi + 384]
-    vmulps ymm6, ymm8, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 448]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 384]
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 448]
     vsubps ymm6, ymm6, ymm8
     vmovdqu ymmword ptr [rbx + 160], ymm6
-    vmovdqu ymm6, ymmword ptr [rdi + 480]
-    vmulps ymm6, ymm6, ymm7
+    vmulps ymm6, ymm7, ymmword ptr [rdi + 480]
     vaddps ymm6, ymm6, ymm3
-    vmovdqu ymm8, ymmword ptr [rdi + 512]
-    vmulps ymm8, ymm8, ymm7
-    vmovdqu ymm9, ymmword ptr [rdi + 576]
-    vmulps ymm9, ymm9, ymm6
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 512]
+    vmulps ymm9, ymm6, ymmword ptr [rdi + 576]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm3, ymm8, ymmword ptr [rbx + 224]
-    vmovdqu ymm8, ymmword ptr [rdi + 544]
-    vmulps ymm7, ymm8, ymm7
-    vmovdqu ymm8, ymmword ptr [rdi + 608]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm7, ymmword ptr [rdi + 544]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 608]
     vsubps ymm7, ymm7, ymm8
     vmovdqu ymmword ptr [rbx + 224], ymm7
-    vmovdqu ymm7, ymmword ptr [rdi + 640]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 640]
     vaddps ymm7, ymm7, ymm4
-    vmovdqu ymm8, ymmword ptr [rdi + 672]
-    vmulps ymm8, ymm8, ymm6
-    vmovdqu ymm9, ymmword ptr [rdi + 736]
-    vmulps ymm9, ymm9, ymm7
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 672]
+    vmulps ymm9, ymm7, ymmword ptr [rdi + 736]
     vsubps ymm8, ymm8, ymm9
     vaddps ymm4, ymm8, ymmword ptr [rbx + 288]
-    vmovdqu ymm8, ymmword ptr [rdi + 704]
-    vmulps ymm6, ymm8, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 768]
-    vmulps ymm8, ymm8, ymm7
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 704]
+    vmulps ymm8, ymm7, ymmword ptr [rdi + 768]
     vsubps ymm6, ymm6, ymm8
     vmovdqu ymmword ptr [rbx + 288], ymm6
     vmovdqu ymmword ptr [rsi + 64], ymm7
-    vmovdqu ymm6, ymmword ptr [rdi + 160]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 160]
     vaddps ymm6, ymm6, ymm1
-    vmovdqu ymm7, ymmword ptr [rdi + 192]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 256]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 192]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 256]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm1, ymm7, ymmword ptr [rbx + 96]
-    vmovdqu ymm7, ymmword ptr [rdi + 224]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 288]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 224]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 288]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 96], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 320]
-    vmulps ymm5, ymm5, ymm6
+    vmulps ymm5, ymm6, ymmword ptr [rdi + 320]
     vaddps ymm5, ymm5, ymm2
-    vmovdqu ymm7, ymmword ptr [rdi + 352]
-    vmulps ymm7, ymm7, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 416]
-    vmulps ymm8, ymm8, ymm5
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 352]
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 416]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm2, ymm7, ymmword ptr [rbx + 160]
-    vmovdqu ymm7, ymmword ptr [rdi + 384]
-    vmulps ymm6, ymm7, ymm6
-    vmovdqu ymm7, ymmword ptr [rdi + 448]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 384]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 448]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 160], ymm6
-    vmovdqu ymm6, ymmword ptr [rdi + 480]
-    vmulps ymm6, ymm6, ymm5
+    vmulps ymm6, ymm5, ymmword ptr [rdi + 480]
     vaddps ymm6, ymm6, ymm3
-    vmovdqu ymm7, ymmword ptr [rdi + 512]
-    vmulps ymm7, ymm7, ymm5
-    vmovdqu ymm8, ymmword ptr [rdi + 576]
-    vmulps ymm8, ymm8, ymm6
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 512]
+    vmulps ymm8, ymm6, ymmword ptr [rdi + 576]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm3, ymm7, ymmword ptr [rbx + 224]
-    vmovdqu ymm7, ymmword ptr [rdi + 544]
-    vmulps ymm5, ymm7, ymm5
-    vmovdqu ymm7, ymmword ptr [rdi + 608]
-    vmulps ymm7, ymm7, ymm6
+    vmulps ymm5, ymm5, ymmword ptr [rdi + 544]
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 608]
     vsubps ymm5, ymm5, ymm7
     vmovdqu ymmword ptr [rbx + 224], ymm5
-    vmovdqu ymm5, ymmword ptr [rdi + 640]
-    vmulps ymm5, ymm5, ymm6
+    vmulps ymm5, ymm6, ymmword ptr [rdi + 640]
     vaddps ymm5, ymm5, ymm4
-    vmovdqu ymm7, ymmword ptr [rdi + 672]
-    vmulps ymm7, ymm7, ymm6
-    vmovdqu ymm8, ymmword ptr [rdi + 736]
-    vmulps ymm8, ymm8, ymm5
+    vmulps ymm7, ymm6, ymmword ptr [rdi + 672]
+    vmulps ymm8, ymm5, ymmword ptr [rdi + 736]
     vsubps ymm7, ymm7, ymm8
     vaddps ymm4, ymm7, ymmword ptr [rbx + 288]
-    vmovdqu ymm7, ymmword ptr [rdi + 704]
-    vmulps ymm6, ymm7, ymm6
-    vmovdqu ymm7, ymmword ptr [rdi + 768]
-    vmulps ymm7, ymm7, ymm5
+    vmulps ymm6, ymm6, ymmword ptr [rdi + 704]
+    vmulps ymm7, ymm5, ymmword ptr [rdi + 768]
     vsubps ymm6, ymm6, ymm7
     vmovdqu ymmword ptr [rbx + 288], ymm6
     vmovdqu ymmword ptr [rsi + 96], ymm5
@@ -263370,57 +263115,42 @@ L_L23:
     vpxor xmm2, xmm2, xmm2
     mov rsi, rcx
     vmovdqu ymm3, ymmword ptr [rsi]
-    vmovdqu ymm4, ymmword ptr [rdi]
-    vmulps ymm4, ymm4, ymm3
+    vmulps ymm4, ymm3, ymmword ptr [rdi]
     vaddps ymm4, ymm4, ymm0
-    vmovdqu ymm5, ymmword ptr [rdi + 32]
-    vmulps ymm5, ymm5, ymm3
-    vmovdqu ymm6, ymmword ptr [rdi + 96]
-    vmulps ymm6, ymm6, ymm4
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 32]
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 96]
     vsubps ymm5, ymm5, ymm6
     vaddps ymm0, ymm5, ymmword ptr [rbx + 32]
-    vmovdqu ymm5, ymmword ptr [rdi + 64]
-    vmulps ymm3, ymm5, ymm3
-    vmovdqu ymm5, ymmword ptr [rdi + 128]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm3, ymm3, ymmword ptr [rdi + 64]
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 128]
     vsubps ymm3, ymm3, ymm5
     vmovdqu ymmword ptr [rbx + 32], ymm3
     vmovdqa ymm2, ymm4
     lea rdx, [r11 - 32]
     cmp rsi, rdx
     jae NEAR PTR L_L30
-    DB 15, 31, 64, 0
+    DB 102, 15, 31, 68, 0, 0
 L_L29:
-    vmovdqu ymm3, ymmword ptr [rdi + 160]
-    vmulps ymm3, ymm3, ymm2
+    vmulps ymm3, ymm2, ymmword ptr [rdi + 160]
     vaddps ymm3, ymm3, ymm1
-    vmovdqu ymm4, ymmword ptr [rdi + 192]
-    vmulps ymm4, ymm4, ymm2
-    vmovdqu ymm5, ymmword ptr [rdi + 256]
-    vmulps ymm5, ymm5, ymm3
+    vmulps ymm4, ymm2, ymmword ptr [rdi + 192]
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 256]
     vsubps ymm4, ymm4, ymm5
     vaddps ymm1, ymm4, ymmword ptr [rbx + 96]
-    vmovdqu ymm4, ymmword ptr [rdi + 224]
-    vmulps ymm4, ymm4, ymm2
-    vmovdqu ymm5, ymmword ptr [rdi + 288]
-    vmulps ymm5, ymm5, ymm3
+    vmulps ymm4, ymm2, ymmword ptr [rdi + 224]
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 288]
     vsubps ymm4, ymm4, ymm5
     vmovdqu ymmword ptr [rbx + 96], ymm4
     vmovdqu ymmword ptr [rsi], ymm3
     vmovdqu ymm3, ymmword ptr [rsi + 32]
-    vmovdqu ymm4, ymmword ptr [rdi]
-    vmulps ymm4, ymm4, ymm3
+    vmulps ymm4, ymm3, ymmword ptr [rdi]
     vaddps ymm4, ymm4, ymm0
-    vmovdqu ymm5, ymmword ptr [rdi + 32]
-    vmulps ymm5, ymm5, ymm3
-    vmovdqu ymm6, ymmword ptr [rdi + 96]
-    vmulps ymm6, ymm6, ymm4
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 32]
+    vmulps ymm6, ymm4, ymmword ptr [rdi + 96]
     vsubps ymm5, ymm5, ymm6
     vaddps ymm0, ymm5, ymmword ptr [rbx + 32]
-    vmovdqu ymm5, ymmword ptr [rdi + 64]
-    vmulps ymm3, ymm5, ymm3
-    vmovdqu ymm5, ymmword ptr [rdi + 128]
-    vmulps ymm5, ymm5, ymm4
+    vmulps ymm3, ymm3, ymmword ptr [rdi + 64]
+    vmulps ymm5, ymm4, ymmword ptr [rdi + 128]
     vsubps ymm3, ymm3, ymm5
     vmovdqu ymmword ptr [rbx + 32], ymm3
     vmovdqa ymm2, ymm4
@@ -263428,19 +263158,14 @@ L_L29:
     cmp rsi, rdx
     jb NEAR PTR L_L29
 L_L30:
-    vmovdqu ymm3, ymmword ptr [rdi + 160]
-    vmulps ymm3, ymm3, ymm2
+    vmulps ymm3, ymm2, ymmword ptr [rdi + 160]
     vaddps ymm3, ymm3, ymm1
-    vmovdqu ymm4, ymmword ptr [rdi + 192]
-    vmulps ymm4, ymm4, ymm2
-    vmovdqu ymm5, ymmword ptr [rdi + 256]
-    vmulps ymm5, ymm5, ymm3
+    vmulps ymm4, ymm2, ymmword ptr [rdi + 192]
+    vmulps ymm5, ymm3, ymmword ptr [rdi + 256]
     vsubps ymm4, ymm4, ymm5
     vaddps ymm1, ymm4, ymmword ptr [rbx + 96]
-    vmovdqu ymm4, ymmword ptr [rdi + 224]
-    vmulps ymm2, ymm4, ymm2
-    vmovdqu ymm4, ymmword ptr [rdi + 288]
-    vmulps ymm4, ymm4, ymm3
+    vmulps ymm2, ymm2, ymmword ptr [rdi + 224]
+    vmulps ymm4, ymm3, ymmword ptr [rdi + 288]
     vsubps ymm2, ymm2, ymm4
     vmovdqu ymmword ptr [rbx + 96], ymm2
     vmovdqu ymmword ptr [rsi], ymm3
@@ -263453,22 +263178,17 @@ L_L27:
     mov rdx, r11
     cmp rsi, rdx
     jae SHORT L_L32
-    DB 15, 31, 128, 0, 0, 0, 0
+    DB 15, 31, 0
 L_L31:
     vmovdqu ymm1, ymmword ptr [rsi]
-    vmovdqu ymm2, ymmword ptr [rdi]
-    vmulps ymm2, ymm2, ymm1
+    vmulps ymm2, ymm1, ymmword ptr [rdi]
     vaddps ymm2, ymm2, ymm0
-    vmovdqu ymm3, ymmword ptr [rdi + 32]
-    vmulps ymm3, ymm3, ymm1
-    vmovdqu ymm4, ymmword ptr [rdi + 96]
-    vmulps ymm4, ymm4, ymm2
+    vmulps ymm3, ymm1, ymmword ptr [rdi + 32]
+    vmulps ymm4, ymm2, ymmword ptr [rdi + 96]
     vsubps ymm3, ymm3, ymm4
     vaddps ymm0, ymm3, ymmword ptr [rbx + 32]
-    vmovdqu ymm3, ymmword ptr [rdi + 64]
-    vmulps ymm1, ymm3, ymm1
-    vmovdqu ymm3, ymmword ptr [rdi + 128]
-    vmulps ymm3, ymm3, ymm2
+    vmulps ymm1, ymm1, ymmword ptr [rdi + 64]
+    vmulps ymm3, ymm2, ymmword ptr [rdi + 128]
     vsubps ymm1, ymm1, ymm3
     vmovdqu ymmword ptr [rbx + 32], ymm1
     vmovdqu ymmword ptr [rsi], ymm2
@@ -263511,12 +263231,7 @@ L_L1:
 nvol_biquad8_f32_avx2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 144
 nvol_biquad8_f32 PROC PUBLIC
     jmp qword ptr [nvol_biquad8_f32_ptr]
 nvol_biquad8_f32 ENDP
