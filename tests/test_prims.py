@@ -9,6 +9,7 @@ and as compiled C (via ctypes)."""
 import ctypes
 import os
 import random
+import struct
 import subprocess
 import sys
 
@@ -203,7 +204,8 @@ def _lane_functions(isa):
     return fs
 
 
-FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32", "vdivf32", "vcmpeqf32", "vcmpgtf32")
+FLOAT_PRIMS = ("vaddf32", "vsubf32", "vmulf32", "vdivf32", "vcmpeqf32", "vcmpgtf32",
+               "vaddf64", "vsubf64", "vmulf64", "vcvtf64f32x2")
 
 
 # i16 lanes (nvol/ints16.py): vector to vector, and the splat of a u32's low half
@@ -834,6 +836,12 @@ def _canon(words):
     return [QNAN if is_nan(w) else w for w in words]
 
 
+def _canon64(bs):
+    """The f64 lanes of bs, every NaN the same."""
+    qs = [int.from_bytes(bs[i:i + 8], "little") for i in range(0, len(bs), 8)]
+    return ["nan" if q & 0x7FF0_0000_0000_0000 == 0x7FF0_0000_0000_0000 and q & 0xF_FFFF_FFFF_FFFF else q for q in qs]
+
+
 def _words(bs):
     return [int.from_bytes(bs[i:i + 4], "little") for i in range(0, len(bs), 4)]
 
@@ -874,6 +882,15 @@ def test_float_reference():
     assert f32_cmp("eq", 0x7FC0_0000, 0x7FC0_0000) == 0 and f32_cmp("gt", 0x7FC0_0000, one) == 0
     assert f32_cmp("gt", 1, 0) == ones and f32_cmp("gt", 0, 1) == 0  # the smallest subnormal
     assert f32_cmp("gt", 0x7F80_0000, 0x7F7F_FFFF) == ones and f32_cmp("gt", one, one) == 0
+    # the f64 lanes, and their narrowing: one rounding, to even, overflow to infinity
+    d = lambda *xs: struct.pack(f"<{len(xs)}d", *xs)
+
+    class C:
+        nbytes = 16
+    r = lambda n, a, b: bytes(PRIMS[n].ref(C, tuple(a), tuple(b)))
+    assert r("vaddf64", d(1, -0.0), d(2.0 ** -53, -0.0)) == d(1, -0.0)             # a tie, to even
+    assert r("vsubf64", d(1, 0.0), d(1, 0.0)) == d(0.0, 0.0) and r("vmulf64", d(3, 1e300), d(-0.0, 1e300)) == d(-0.0, float("inf"))
+    assert r("vcvtf64f32x2", d(1 + 2.0 ** -24, 1e39), d(1 + 3 * 2.0 ** -24, -0.0)) == struct.pack("<4f", 1, 1 + 2.0 ** -22, float("inf"), -0.0)
     # a product of two f32 is exact in f64: its one rounding to f32 is the only one
     a = 0x3F80_0800                                        # (1 + 2^-12)^2 = 1 + 2^-11 + 2^-24:
     assert f32_op("mul", a, a) == from_f32(to_f32(a) * to_f32(a)) == 0x3F80_1000   # a tie, to even
@@ -899,8 +916,9 @@ def test_float_lowerings(built, isa):
             mem = Memory(src, 0x1000)
             mem.add(bytes(V), 0x9000)
             Interpreter(mod, mem).call(f.name, [0x1000, 0x9000])
-            got, want = _canon(_words(bytes(out))), _canon(_words(mem.region(0x9000)))
-            assert got == want, (f.name, src.hex(), [hex(x) for x in got], [hex(x) for x in want])
+            canon = _canon64 if name in ("vaddf64", "vsubf64", "vmulf64") else lambda bs: _canon(_words(bs))
+            got, want = canon(bytes(out)), canon(mem.region(0x9000))
+            assert got == want, (f.name, src.hex(), bytes(out).hex(), mem.region(0x9000).hex())
 
 
 def test_float_no_contraction(tmp_path):

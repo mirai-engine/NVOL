@@ -59,7 +59,8 @@ def _locked(path: Path):
 
 def _entry(name: str, make, root: Path = None, key: str = None) -> Path:
     """The directory of the entry `name`; make() -> {file name: text or bytes} runs only on a
-    miss, in one process at a time (the others wait for it)."""
+    miss, in one process at a time (the others wait for it; one of another system may make it
+    too, and the first to finish stays)."""
     root, key = root or ROOT, key or source_key()
     entry = root / key / name
     if not entry.is_dir():
@@ -70,7 +71,11 @@ def _entry(name: str, make, root: Path = None, key: str = None) -> Path:
                 try:
                     for file, text in make().items():
                         (tmp / file).write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
-                    os.replace(tmp, entry)      # complete or absent
+                    try:
+                        os.replace(tmp, entry)  # complete or absent
+                    except OSError:             # verify's PARALLEL=1: a process of the other system
+                        if not entry.is_dir():  # (Windows, WSL), whose locks this one does not see,
+                            raise               # made the same entry first
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
                 _prune(root, key)

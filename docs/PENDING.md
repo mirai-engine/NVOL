@@ -79,9 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O5 (transposition), O6 (real FFT), O7 (f64 sin/cos), O8
-   (f32 <-> Q15), and O9-O13 (audio and fluid), whose design the maintainer approves before they
-   are written.
+6. **Phase O's open kernels:** O5 (transposition), O6 (real FFT), O8 (f32 <-> Q15), O10, O11 and O13
+   (audio and fluid), whose design the maintainer approves before they are written.
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1192,7 +1191,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
 | O5 | A transposition kernel (interleaved complex rows to the batch layout and back): the naive gather costs more than the f32 transform saves | open, needs design; prototype: with it, interleaved sequences gain 1.41-1.71× on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O6 | The real FFT (mirai's audio: the HRTF convolution) on top of O2 | open, needs design and O5; prototype: 2.94× for eight of 512 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
-| O7 | The spectrum's f64 sin/cos (mirai computes the modes in scalar f64) | open, needs design; prototype: 4.80× `core:math`, reduced in turns ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
+| O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O9 | `nvol_fwht16_f32`: the 16-point fast Walsh-Hadamard transform of the room reverb's feedback, once per sample (O9-O13 below) | open, needs design; measured: 10 % of a chunk with the network ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: mirai's loop written straight gains 3.72×, four lanes 4.41×, so mirai fixes its loop and the kernel is not needed for now ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 | O10 | A bank of biquad cascades, one filter per lane (the reverb's 16 lines, the formants, the bands) | open, needs design; measured: 19 % of a chunk with the network, 32-34 % with 64 voices' EQ ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 7.57×, 5.76× with the transpositions; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1200,7 +1199,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O12 | Red-black Gauss-Seidel of a 7-point operator over a row of a grid split by colours, its residual and its operator (`kernels/gs7.py`): the VOF's pressure on every level of its multigrid, mirai's `vof_relax`, `vof_residual_at` and `vof_operate` bit for bit. f32 division and comparison are primitives (`nvol/floats.py`) | done: 2.92× mirai's loop at 32 x 64 x 32, 0.92× at 8 x 16 x 8 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o12-the-kernel)); design and what it changed below |
 | O13 | The shallow sheet's row kernels: generalized minmod and the desingularized velocity | open, needs design; measured: the minmod 34 % of a shallow step, the velocity 4 % ([report](benchmarks/2026-12-21-fluid-gallery-candidates-i5-7400-windows.md)); prototype: 2.23× the slopes and their minmod, 1.12× the velocity; proposal below ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
 
-#### O5-O7: the proposed designs (2026-12-23, wait for the maintainer's approval)
+#### O5-O7: the designs (2026-12-23; O7 approved and written, O5 and O6 wait for the maintainer's approval)
 
 Prototypes in `harness/odin/obench`, times in the
 [report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md).
@@ -1225,14 +1224,15 @@ of m into the real FFT of 2 m, for `count` sequences in O2's batch layout.
 **O7.** `nvol_cossin_turns(out, t, n)`: the cosine and the sine of 2 pi t, t in [0, 1) f64, each rounded to
 f32, interleaved.
 
-- r = t - round(4 t) / 4 is exact, so there is no reduction by pi. Taylor polynomials to r^17 and r^16,
-  then a swap and two signs by the quadrant.
+- r = t - round(4 t) / 4 is exact, so there is no reduction by pi. Taylor polynomials to r^13 and r^12,
+  then a swap and two signs by the quadrant. The design went to r^17 and r^16; what the four terms add,
+  4e-13 at most, is a hundred thousandth of a unit in the last place of the f32 result.
 - Its bits are its own, the same on every path; they differ from a C library's in the last bit of a few
   results. A caller that keeps a scalar path takes the scalar form of the same polynomial.
-- New primitives: f64 lanes (sum, difference, product, floor, narrowing to f32). It is the first kernel
-  with f64, so it is the most work of the three for the generator.
+- New primitives: f64 lanes (sum, difference, product, narrowing to f32). The design had a floor too:
+  4 t + 2^52 rounds to a whole number by itself and leaves it in the low bits, so none is needed.
 
-**Order:** O5 first, since O6 and O10 use it; then O7 and O6.
+**Order:** O5 first, since O6 and O10 use it; then O6.
 
 #### O9-O13: the loops of mirai's fluid gallery (2026-12-21)
 

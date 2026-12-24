@@ -577,6 +577,7 @@ main :: proc() {
 			if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
 			if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 			if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+			if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 			if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 			if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 			if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -603,6 +604,7 @@ main :: proc() {
 		if want("aead") { aead_tests(); fmt.printfln("[%v] aead ok=%v", path, failures == 0) }
 		if want("fft") { fft_tests(); fmt.printfln("[%v] fft ok=%v", path, failures == 0) }
 		if want("conv") { conv_tests(); fmt.printfln("[%v] conv ok=%v", path, failures == 0) }
+		if want("turns") { turns_tests(); fmt.printfln("[%v] turns ok=%v", path, failures == 0) }
 		if want("gs7") { gs7_tests(); fmt.printfln("[%v] gs7 ok=%v", path, failures == 0) }
 		if want("fixed") { fixed_tests(path); fmt.printfln("[%v] fixed ok=%v", path, failures == 0) }
 		if want("json") { json_tests(); fmt.printfln("[%v] json ok=%v", path, failures == 0) }
@@ -1087,6 +1089,43 @@ conv_tests :: proc() {
 		for x, i in want { same &= transmute(u32)x == transmute(u32)got[i] }
 		check(same, "conv13_f32 != mirai's Appendix loop", W, H)
 	}
+	free_all(context.temp_allocator)
+}
+
+// ---- the cosine and sine in turns (nvol/kernels/turns.py) against mirai's scalar form (std/math/deterministic.odin,
+// sincos_turns_det, verbatim), bit for bit
+
+sincos_turns_det :: #force_inline proc "contextless" (t: f64) -> (sin, cos: f32) {
+	Two :: #simd[2]f64
+	WHOLE :: 4503599627370496.0
+	k := 4 * t + WHOLE
+	r := (t - (k - WHOLE) * 0.25) * (2 * math.PI)
+	r2 := Two(r * r)
+	p := Two{1.0 / 6227020800, 1.0 / 479001600}
+	p = p * r2 + Two{-1.0 / 39916800, -1.0 / 3628800}
+	p = p * r2 + Two{1.0 / 362880, 1.0 / 40320}
+	p = p * r2 + Two{-1.0 / 5040, -1.0 / 720}
+	p = p * r2 + Two{1.0 / 120, 1.0 / 24}
+	p = p * r2 + Two{-1.0 / 6, -1.0 / 2}
+	p = (p * r2 + 1) * Two{r, 1}
+	q := transmute(u64)k
+	a, b := transmute(u64)intrinsics.simd_extract(p, 0), transmute(u64)intrinsics.simd_extract(p, 1)
+	swap := (a ~ b) & -(q & 1)
+	return f32(transmute(f64)(a ~ swap ~ ((q & 2) << 62))), f32(transmute(f64)(b ~ swap ~ (((q + 1) & 2) << 62)))
+}
+
+turns_tests :: proc() {
+	N :: 4096
+	rng := Rng{0x0DDC_0FFE_E15B_AD00}
+	t := make([]f64, N, context.temp_allocator)
+	out := make([][2]f32, N, context.temp_allocator)
+	for &x, i in t { x = i < 1024 ? f64(i) / 1024 : f64(next(&rng) >> 11) / 9007199254740992 }     // the eighths of a turn first
+	same := nvol.nvol_cossin_turns(([^]u8)(raw_data(out)), ([^]u8)(raw_data(t)), N) == 0
+	for x, i in t {
+		s, c := sincos_turns_det(x)
+		same &= transmute(u32)c == transmute(u32)out[i][0] && transmute(u32)s == transmute(u32)out[i][1]
+	}
+	check(same, "cossin_turns != mirai's sincos_turns_det", N, 0)
 	free_all(context.temp_allocator)
 }
 

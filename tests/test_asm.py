@@ -508,6 +508,10 @@ def _gen(rng, name, maxlen):
         return _blake2(rng, c, name)
     if name.startswith(("nvol_fft", "nvol_conv13")):
         return _ocean(rng, c, name)
+    if name.startswith("nvol_cossin_turns"):
+        from test_turns import _angles
+        t = _angles(rng, 4 * rng.randrange(8))
+        return c, [_ptr(c.region(bytes(8 * len(t))), 0), _ptr(c.region(struct.pack(f"<{len(t)}d", *t)), 0), len(t)]
     if name.startswith("nvol_gs7"):
         from test_gs7 import Row
         op = name.split("_")[2]

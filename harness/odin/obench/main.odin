@@ -1,4 +1,4 @@
-// O5, O6, O7 and O8 of phase O (docs/PENDING.md): what each could gain, with prototypes. None is a kernel of NVOL.
+// O5, O6, O7 and O8 of phase O (docs/PENDING.md): what each could gain, with prototypes; and of O7, the kernel.
 // Each is checked against its scalar before it is timed. Needs AVX2. Run:
 //   odin run harness/odin/obench -collection:nvol=generated -o:speed
 // Times are the best of 9 rounds. The scalar code is mirai's (std/math/fft.odin, std/simd/simd.odin).
@@ -174,7 +174,8 @@ o6 :: proc() {
 Turns :: struct { t: []f64, out: [][2]f32 }
 sines :: proc(d: rawptr) { s := (^Turns)(d); #no_bounds_check { for t, i in s.t { a := 2 * math.PI * t; s.out[i] = {f32(math.cos(a)), f32(math.sin(a))} } } }
 // t is reduced exactly, r = t - round(4 t) / 4 in [-1/8, 1/8]; then the Taylor polynomials of sin and cos of 2 pi r to
-// r^17 and r^16 (the first term left out is under 1e-19 and 2.1e-18), and a swap and two signs by the quadrant.
+// r^17 and r^16 (the first term left out is under 1e-19 and 2.1e-18), and a swap and two signs by the quadrant. The
+// kernel it led to (nvol/kernels/turns.py) stops at r^13 and r^12, 2.1e-14 and 4e-13, which an f32 result cannot tell.
 turn_poly :: #force_inline proc "contextless" (x: $V) -> (s, c: V) {
 	z := x * x
 	s = x * (1 + z * (-1.0/6 + z * (1.0/120 + z * (-1.0/5040 + z * (1.0/362880 + z * (-1.0/39916800 + z * (1.0/6227020800 + z * (-1.0/1307674368000 + z * (1.0/355687428096000)))))))))
@@ -217,8 +218,12 @@ o7 :: proc() {
 	turns4(&s); differ, off := 0, 0
 	for v, i in s.out { for x in 0..<2 { if transmute(u32)v[x] != transmute(u32)one[i][x] { differ += 1 }; if v[x] != want[i][x] { off += 1 } } }
 	a := best(&s, 10, sines); b := best(&s, 20, proc(d: rawptr) { turns_scalar((^Turns)(d)) }); c := best(&s, 40, proc(d: rawptr) { turns4((^Turns)(d)) })
+	kernel := best(&s, 40, proc(d: rawptr) { s := (^Turns)(d); nvol.nvol_cossin_turns(([^]u8)(raw_data(s.out)), ([^]u8)(raw_data(s.t)), uint(len(s.t))) })
+	apart := 0
+	for v, i in s.out { for x in 0..<2 { if v[x] != want[i][x] { apart += 1 } } }
 	fmt.printfln("O7: cos and sin of %d phases: core:math %.0f us (%.1f ns each pair); polynomial in turns %.0f us; the same x4 %.0f us (%.2fx core:math)", N, a / 1000, a / N, b / 1000, c / 1000, a / c)
 	fmt.printfln("    x4 against its scalar: %d of %d differ; against core:math after rounding to f32: %d of %d", differ, 2 * N, off, 2 * N)
+	fmt.printfln("    the kernel, nvol_cossin_turns: %.0f us (%.1f ns each pair, %.2fx core:math); against core:math: %d of %d", kernel / 1000, kernel / N, a / kernel, apart, 2 * N)
 }
 
 // ---- O8: f32 to Q15 and back, a row of `n` sequences each with its scale

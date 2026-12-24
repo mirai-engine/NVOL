@@ -328,7 +328,8 @@ FP_CONTRACT_POP = r"""
 #  pragma GCC pop_options
 #endif
 """
-_F32_LOWERED = ("_add_ps(", "_sub_ps(", "_mul_ps(", "vaddq_f32(", "vsubq_f32(", "vmulq_f32(")
+_F32_LOWERED = ("_add_ps(", "_sub_ps(", "_mul_ps(", "vaddq_f32(", "vsubq_f32(", "vmulq_f32(",
+                "_add_pd(", "_sub_pd(", "_mul_pd(", "vaddq_f64(", "vsubq_f64(", "vmulq_f64(")
 
 
 def _fp_contract(out: list, start: int) -> list:

@@ -1,4 +1,4 @@
-"""The FFT, the 13x13 correlation and the rows of the 7-point operator in the Rust and C++ harnesses, and simdjson's four kernels in
+"""The FFT, the 13x13 correlation the rows of the 7-point operator and the cosine and sine in turns in the Rust and C++ harnesses, and simdjson's four kernels in
 those two and Odin's: they run the kernels on inputs drawn from one xorshift and compare a
 signature (64-bit FNV-1a) of every output byte with a constant. This test computes those constants from the scalar oracles (nvol/oracle_fft.py, nvol/oracle.py), so
 they are not whatever the kernels gave the day they were written."""
@@ -72,6 +72,12 @@ def _gs7(d):
     return h
 
 
+def _turns(d):
+    """64 angles of 53 random bits."""
+    t = [(d.next() >> 11) * 2.0 ** -53 for _ in range(64)]
+    return _fnv(0xCBF29CE484222325, of.cossin_turns(t), 4)
+
+
 JSON_ALPHABET = b'{}[]:,"\\ \t\n\rabc019.-xyz"\\\\"true!'
 # good units first (ASCII, 2, 3 and 4 bytes), then what must be refused: a lead byte alone, a
 # continuation alone, an overlong form, a surrogate, a code point above U+10FFFF
@@ -143,7 +149,7 @@ def _signatures():
         "conv": _conv(d[1].f32, d[1].f32, of.conv13),
         "fft16": _fft(lambda n: d[2].ints(n, 23170), lambda n: d[2].ints(n, 32767), of.fft_q15, 2),
         "conv16": _conv(lambda n: d[3].ints(n, 32767), lambda n: d[3].ints(n, 387), of.conv13_q15),
-        "gs7": _gs7(Draw()),
+        "gs7": _gs7(Draw()), "turns": _turns(Draw()),
     }
 
 
@@ -152,7 +158,7 @@ def signatures():
     return _signatures()
 
 
-TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7"}      # Odin's harness compares those with mirai's loops
+TRANSFORMS = {"fft", "conv", "fft16", "conv16", "gs7", "turns"}      # Odin's harness compares those with mirai's loops
 
 
 @pytest.mark.parametrize("path,form,absent", [

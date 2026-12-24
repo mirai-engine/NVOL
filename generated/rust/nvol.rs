@@ -60817,6 +60817,137 @@ pub mod raw {
         unsafe { core::mem::transmute::<*mut (), F>(f)(out, q, o, e, w, stride_w, h, hm, s, n) }
     }
 
+    /// nvol_cossin_turns: the sse2 lanes (2 angles per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_cossin_turns_sse2(out: *mut u8, t: *const u8, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 3usize);
+            let whole: __m128i = _mm_setr_epi32(0u32 as i32, 1127219200u32 as i32, 0u32 as i32, 1127219200u32 as i32);
+            let four: __m128i = _mm_setr_epi32(0u32 as i32, 1074790400u32 as i32, 0u32 as i32, 1074790400u32 as i32);
+            let quarter: __m128i = _mm_setr_epi32(0u32 as i32, 1070596096u32 as i32, 0u32 as i32, 1070596096u32 as i32);
+            let tau: __m128i = _mm_setr_epi32(1413754136u32 as i32, 1075388923u32 as i32, 1413754136u32 as i32, 1075388923u32 as i32);
+            let s0: __m128i = _mm_setr_epi32(0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32);
+            let s1: __m128i = _mm_setr_epi32(1431655765u32 as i32, 3217380693u32 as i32, 1431655765u32 as i32, 3217380693u32 as i32);
+            let s2: __m128i = _mm_setr_epi32(286331153u32 as i32, 1065423121u32 as i32, 286331153u32 as i32, 1065423121u32 as i32);
+            let s3: __m128i = _mm_setr_epi32(436314138u32 as i32, 3207201184u32 as i32, 436314138u32 as i32, 3207201184u32 as i32);
+            let s4: __m128i = _mm_setr_epi32(2773927732u32 as i32, 1053236707u32 as i32, 2773927732u32 as i32, 1053236707u32 as i32);
+            let s5: __m128i = _mm_setr_epi32(1744127204u32 as i32, 3193628229u32 as i32, 1744127204u32 as i32, 3193628229u32 as i32);
+            let s6: __m128i = _mm_setr_epi32(329805065u32 as i32, 1038488134u32 as i32, 329805065u32 as i32, 1038488134u32 as i32);
+            let c0: __m128i = _mm_setr_epi32(0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32);
+            let c1: __m128i = _mm_setr_epi32(0u32 as i32, 3219128320u32 as i32, 0u32 as i32, 3219128320u32 as i32);
+            let c2: __m128i = _mm_setr_epi32(1431655765u32 as i32, 1067799893u32 as i32, 1431655765u32 as i32, 1067799893u32 as i32);
+            let c3: __m128i = _mm_setr_epi32(381774871u32 as i32, 3210133868u32 as i32, 381774871u32 as i32, 3210133868u32 as i32);
+            let c4: __m128i = _mm_setr_epi32(436314138u32 as i32, 1056571808u32 as i32, 436314138u32 as i32, 1056571808u32 as i32);
+            let c5: __m128i = _mm_setr_epi32(3078135644u32 as i32, 3197271631u32 as i32, 3078135644u32 as i32, 3197271631u32 as i32);
+            let c6: __m128i = _mm_setr_epi32(4026063000u32 as i32, 1042411224u32 as i32, 4026063000u32 as i32, 1042411224u32 as i32);
+            let uno: __m128i = _mm_setr_epi32(1u32 as i32, 0u32 as i32, 1u32 as i32, 0u32 as i32);
+            let ones: __m128i = _mm_setr_epi32(4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32);
+            let sign: __m128i = _mm_setr_epi32(0u32 as i32, 2147483648u32 as i32, 0u32 as i32, 2147483648u32 as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let turn: __m128i = _mm_loadu_si128(t.add(x) as *const __m128i);
+                let k: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(turn), _mm_castsi128_pd(four)))), _mm_castsi128_pd(whole)));
+                let r: __m128i = _mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_sub_pd(_mm_castsi128_pd(turn), _mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_sub_pd(_mm_castsi128_pd(k), _mm_castsi128_pd(whole)))), _mm_castsi128_pd(quarter))))))), _mm_castsi128_pd(tau)));
+                let z: __m128i = _mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(r), _mm_castsi128_pd(r)));
+                let p: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(s6), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s5)));
+                let p1: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s4)));
+                let p2: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p1), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s3)));
+                let p3: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p2), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s2)));
+                let p4: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p3), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s1)));
+                let p5: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p4), _mm_castsi128_pd(z)))), _mm_castsi128_pd(s0)));
+                let sn: __m128i = _mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(p5), _mm_castsi128_pd(r)));
+                let q: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(c6), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c5)));
+                let q1: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(q), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c4)));
+                let q2: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(q1), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c3)));
+                let q3: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(q2), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c2)));
+                let q4: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(q3), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c1)));
+                let q5: __m128i = _mm_castpd_si128(_mm_add_pd(_mm_castsi128_pd(_mm_castpd_si128(_mm_mul_pd(_mm_castsi128_pd(q4), _mm_castsi128_pd(z)))), _mm_castsi128_pd(c0)));
+                let even: __m128i = _mm_add_epi64(_mm_and_si128(k, uno), ones);
+                let swap: __m128i = _mm_andnot_si128(even, _mm_xor_si128(sn, q5));
+                let sv: __m128i = _mm_xor_si128(_mm_xor_si128(sn, swap), _mm_and_si128(_mm_slli_epi64::<62>(k), sign));
+                let cv: __m128i = _mm_xor_si128(_mm_xor_si128(q5, swap), _mm_and_si128(_mm_slli_epi64::<62>(_mm_add_epi64(k, uno)), sign));
+                _mm_storeu_si128(out.add(x) as *mut __m128i, _mm_unpacklo_epi32(_mm_castps_si128(_mm_cvtpd_ps(_mm_castsi128_pd(cv))), _mm_castps_si128(_mm_cvtpd_ps(_mm_castsi128_pd(sv)))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// nvol_cossin_turns: the avx2 lanes (4 angles per vector)
+    #[target_feature(enable = "avx2,popcnt,pclmulqdq")]
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_cossin_turns_avx2(out: *mut u8, t: *const u8, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 3usize);
+            let whole: __m256i = _mm256_setr_epi32(0u32 as i32, 1127219200u32 as i32, 0u32 as i32, 1127219200u32 as i32, 0u32 as i32, 1127219200u32 as i32, 0u32 as i32, 1127219200u32 as i32);
+            let four: __m256i = _mm256_setr_epi32(0u32 as i32, 1074790400u32 as i32, 0u32 as i32, 1074790400u32 as i32, 0u32 as i32, 1074790400u32 as i32, 0u32 as i32, 1074790400u32 as i32);
+            let quarter: __m256i = _mm256_setr_epi32(0u32 as i32, 1070596096u32 as i32, 0u32 as i32, 1070596096u32 as i32, 0u32 as i32, 1070596096u32 as i32, 0u32 as i32, 1070596096u32 as i32);
+            let tau: __m256i = _mm256_setr_epi32(1413754136u32 as i32, 1075388923u32 as i32, 1413754136u32 as i32, 1075388923u32 as i32, 1413754136u32 as i32, 1075388923u32 as i32, 1413754136u32 as i32, 1075388923u32 as i32);
+            let s0: __m256i = _mm256_setr_epi32(0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32);
+            let s1: __m256i = _mm256_setr_epi32(1431655765u32 as i32, 3217380693u32 as i32, 1431655765u32 as i32, 3217380693u32 as i32, 1431655765u32 as i32, 3217380693u32 as i32, 1431655765u32 as i32, 3217380693u32 as i32);
+            let s2: __m256i = _mm256_setr_epi32(286331153u32 as i32, 1065423121u32 as i32, 286331153u32 as i32, 1065423121u32 as i32, 286331153u32 as i32, 1065423121u32 as i32, 286331153u32 as i32, 1065423121u32 as i32);
+            let s3: __m256i = _mm256_setr_epi32(436314138u32 as i32, 3207201184u32 as i32, 436314138u32 as i32, 3207201184u32 as i32, 436314138u32 as i32, 3207201184u32 as i32, 436314138u32 as i32, 3207201184u32 as i32);
+            let s4: __m256i = _mm256_setr_epi32(2773927732u32 as i32, 1053236707u32 as i32, 2773927732u32 as i32, 1053236707u32 as i32, 2773927732u32 as i32, 1053236707u32 as i32, 2773927732u32 as i32, 1053236707u32 as i32);
+            let s5: __m256i = _mm256_setr_epi32(1744127204u32 as i32, 3193628229u32 as i32, 1744127204u32 as i32, 3193628229u32 as i32, 1744127204u32 as i32, 3193628229u32 as i32, 1744127204u32 as i32, 3193628229u32 as i32);
+            let s6: __m256i = _mm256_setr_epi32(329805065u32 as i32, 1038488134u32 as i32, 329805065u32 as i32, 1038488134u32 as i32, 329805065u32 as i32, 1038488134u32 as i32, 329805065u32 as i32, 1038488134u32 as i32);
+            let c0: __m256i = _mm256_setr_epi32(0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32, 0u32 as i32, 1072693248u32 as i32);
+            let c1: __m256i = _mm256_setr_epi32(0u32 as i32, 3219128320u32 as i32, 0u32 as i32, 3219128320u32 as i32, 0u32 as i32, 3219128320u32 as i32, 0u32 as i32, 3219128320u32 as i32);
+            let c2: __m256i = _mm256_setr_epi32(1431655765u32 as i32, 1067799893u32 as i32, 1431655765u32 as i32, 1067799893u32 as i32, 1431655765u32 as i32, 1067799893u32 as i32, 1431655765u32 as i32, 1067799893u32 as i32);
+            let c3: __m256i = _mm256_setr_epi32(381774871u32 as i32, 3210133868u32 as i32, 381774871u32 as i32, 3210133868u32 as i32, 381774871u32 as i32, 3210133868u32 as i32, 381774871u32 as i32, 3210133868u32 as i32);
+            let c4: __m256i = _mm256_setr_epi32(436314138u32 as i32, 1056571808u32 as i32, 436314138u32 as i32, 1056571808u32 as i32, 436314138u32 as i32, 1056571808u32 as i32, 436314138u32 as i32, 1056571808u32 as i32);
+            let c5: __m256i = _mm256_setr_epi32(3078135644u32 as i32, 3197271631u32 as i32, 3078135644u32 as i32, 3197271631u32 as i32, 3078135644u32 as i32, 3197271631u32 as i32, 3078135644u32 as i32, 3197271631u32 as i32);
+            let c6: __m256i = _mm256_setr_epi32(4026063000u32 as i32, 1042411224u32 as i32, 4026063000u32 as i32, 1042411224u32 as i32, 4026063000u32 as i32, 1042411224u32 as i32, 4026063000u32 as i32, 1042411224u32 as i32);
+            let uno: __m256i = _mm256_setr_epi32(1u32 as i32, 0u32 as i32, 1u32 as i32, 0u32 as i32, 1u32 as i32, 0u32 as i32, 1u32 as i32, 0u32 as i32);
+            let ones: __m256i = _mm256_setr_epi32(4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32, 4294967295u32 as i32);
+            let sign: __m256i = _mm256_setr_epi32(0u32 as i32, 2147483648u32 as i32, 0u32 as i32, 2147483648u32 as i32, 0u32 as i32, 2147483648u32 as i32, 0u32 as i32, 2147483648u32 as i32);
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let turn: __m256i = _mm256_loadu_si256(t.add(x) as *const __m256i);
+                let k: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(turn), _mm256_castsi256_pd(four)))), _mm256_castsi256_pd(whole)));
+                let r: __m256i = _mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_sub_pd(_mm256_castsi256_pd(turn), _mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_sub_pd(_mm256_castsi256_pd(k), _mm256_castsi256_pd(whole)))), _mm256_castsi256_pd(quarter))))))), _mm256_castsi256_pd(tau)));
+                let z: __m256i = _mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(r), _mm256_castsi256_pd(r)));
+                let p: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(s6), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s5)));
+                let p1: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s4)));
+                let p2: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p1), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s3)));
+                let p3: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p2), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s2)));
+                let p4: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p3), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s1)));
+                let p5: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p4), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(s0)));
+                let sn: __m256i = _mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(p5), _mm256_castsi256_pd(r)));
+                let q: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(c6), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c5)));
+                let q1: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(q), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c4)));
+                let q2: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(q1), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c3)));
+                let q3: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(q2), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c2)));
+                let q4: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(q3), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c1)));
+                let q5: __m256i = _mm256_castpd_si256(_mm256_add_pd(_mm256_castsi256_pd(_mm256_castpd_si256(_mm256_mul_pd(_mm256_castsi256_pd(q4), _mm256_castsi256_pd(z)))), _mm256_castsi256_pd(c0)));
+                let even: __m256i = _mm256_add_epi64(_mm256_and_si256(k, uno), ones);
+                let swap: __m256i = _mm256_andnot_si256(even, _mm256_xor_si256(sn, q5));
+                let sv: __m256i = _mm256_xor_si256(_mm256_xor_si256(sn, swap), _mm256_and_si256(_mm256_slli_epi64::<62>(k), sign));
+                let cv: __m256i = _mm256_xor_si256(_mm256_xor_si256(q5, swap), _mm256_and_si256(_mm256_slli_epi64::<62>(_mm256_add_epi64(k, uno)), sign));
+                _mm256_storeu_si256(out.add(x) as *mut __m256i, _mm256_shuffle_epi32::<0xD8>(_mm256_permute4x64_epi64::<0xD8>(_mm256_inserti128_si256::<1>(_mm256_castsi128_si256(_mm_castps_si128(_mm256_cvtpd_ps(_mm256_castsi256_pd(cv)))), _mm_castps_si128(_mm256_cvtpd_ps(_mm256_castsi256_pd(sv)))))));
+                x = (x + 32usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[2i], out[2i + 1] = cos and sin of 2 pi t[i] (t f64 in [0, 1), out f32), within 0.50001 units in the last place; the same bits on every path. n a multiple of 4. Returns 0.
+    #[inline(always)]
+    pub unsafe fn nvol_cossin_turns(out: *mut u8, t: *const u8, n: usize) -> usize {
+        use core::sync::atomic::{AtomicPtr, Ordering};
+        type F = unsafe fn(*mut u8, *const u8, usize) -> usize;
+        static FN: AtomicPtr<()> = AtomicPtr::new(resolve as F as *mut ());
+        #[cfg(nvol_testing)]
+        { return unsafe { resolve(out, t, n) }; }
+        unsafe fn resolve(out: *mut u8, t: *const u8, n: usize) -> usize {
+            let mut f: F = nvol_cossin_turns_sse2;
+            if nvol_cpu_avx2() { f = nvol_cossin_turns_avx2; }
+            FN.store(f as *mut (), Ordering::Relaxed);
+            unsafe { f(out, t, n) }
+        }
+        let f = FN.load(Ordering::Relaxed);
+        unsafe { core::mem::transmute::<*mut (), F>(f)(out, t, n) }
+    }
+
     /// stage 1, scalar masks
     #[inline(always)]
     pub(crate) unsafe fn nvol_json_index_scalar(state: *mut u8, blocks: *const u8, nblocks: usize, idx: usize, out: *mut u8) -> usize {
@@ -105094,6 +105225,70 @@ pub mod raw {
     pub unsafe fn nvol_gs7_apply_row_f32(out: *mut u8, q: *const u8, o: *const u8, e: *const u8, w: *const u8, stride_w: usize, h: usize, hm: usize, s: usize, n: usize) -> usize {
         unsafe {
             return nvol_gs7_apply_row_f32_neon(out, q, o, e, w, stride_w, h, hm, s, n);
+        }
+    }
+
+    /// nvol_cossin_turns: the neon lanes (2 angles per vector)
+    #[inline(never)]
+    pub(crate) unsafe fn nvol_cossin_turns_neon(out: *mut u8, t: *const u8, n: usize) -> usize {
+        unsafe {
+            let end: usize = (n << 3usize);
+            let whole: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1127219200u32, 0u32, 1127219200u32].as_ptr()));
+            let four: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1074790400u32, 0u32, 1074790400u32].as_ptr()));
+            let quarter: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1070596096u32, 0u32, 1070596096u32].as_ptr()));
+            let tau: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1413754136u32, 1075388923u32, 1413754136u32, 1075388923u32].as_ptr()));
+            let s0: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1072693248u32, 0u32, 1072693248u32].as_ptr()));
+            let s1: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1431655765u32, 3217380693u32, 1431655765u32, 3217380693u32].as_ptr()));
+            let s2: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([286331153u32, 1065423121u32, 286331153u32, 1065423121u32].as_ptr()));
+            let s3: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([436314138u32, 3207201184u32, 436314138u32, 3207201184u32].as_ptr()));
+            let s4: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([2773927732u32, 1053236707u32, 2773927732u32, 1053236707u32].as_ptr()));
+            let s5: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1744127204u32, 3193628229u32, 1744127204u32, 3193628229u32].as_ptr()));
+            let s6: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([329805065u32, 1038488134u32, 329805065u32, 1038488134u32].as_ptr()));
+            let c0: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 1072693248u32, 0u32, 1072693248u32].as_ptr()));
+            let c1: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 3219128320u32, 0u32, 3219128320u32].as_ptr()));
+            let c2: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1431655765u32, 1067799893u32, 1431655765u32, 1067799893u32].as_ptr()));
+            let c3: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([381774871u32, 3210133868u32, 381774871u32, 3210133868u32].as_ptr()));
+            let c4: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([436314138u32, 1056571808u32, 436314138u32, 1056571808u32].as_ptr()));
+            let c5: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([3078135644u32, 3197271631u32, 3078135644u32, 3197271631u32].as_ptr()));
+            let c6: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([4026063000u32, 1042411224u32, 4026063000u32, 1042411224u32].as_ptr()));
+            let uno: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([1u32, 0u32, 1u32, 0u32].as_ptr()));
+            let ones: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([4294967295u32, 4294967295u32, 4294967295u32, 4294967295u32].as_ptr()));
+            let sign: uint8x16_t = vreinterpretq_u8_u32(vld1q_u32([0u32, 2147483648u32, 0u32, 2147483648u32].as_ptr()));
+            let mut x: usize = 0usize;
+            while (x < end) {
+                let turn: uint8x16_t = vld1q_u8(t.add(x));
+                let k: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(turn), vreinterpretq_f64_u8(four)))), vreinterpretq_f64_u8(whole)));
+                let r: uint8x16_t = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vsubq_f64(vreinterpretq_f64_u8(turn), vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vsubq_f64(vreinterpretq_f64_u8(k), vreinterpretq_f64_u8(whole)))), vreinterpretq_f64_u8(quarter))))))), vreinterpretq_f64_u8(tau)));
+                let z: uint8x16_t = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(r), vreinterpretq_f64_u8(r)));
+                let p: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(s6), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s5)));
+                let p1: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s4)));
+                let p2: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p1), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s3)));
+                let p3: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p2), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s2)));
+                let p4: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p3), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s1)));
+                let p5: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p4), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(s0)));
+                let sn: uint8x16_t = vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(p5), vreinterpretq_f64_u8(r)));
+                let q: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(c6), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c5)));
+                let q1: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c4)));
+                let q2: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q1), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c3)));
+                let q3: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q2), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c2)));
+                let q4: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q3), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c1)));
+                let q5: uint8x16_t = vreinterpretq_u8_f64(vaddq_f64(vreinterpretq_f64_u8(vreinterpretq_u8_f64(vmulq_f64(vreinterpretq_f64_u8(q4), vreinterpretq_f64_u8(z)))), vreinterpretq_f64_u8(c0)));
+                let even: uint8x16_t = vreinterpretq_u8_u64(vaddq_u64(vreinterpretq_u64_u8(vandq_u8(k, uno)), vreinterpretq_u64_u8(ones)));
+                let swap: uint8x16_t = vbicq_u8(veorq_u8(sn, q5), even);
+                let sv: uint8x16_t = veorq_u8(veorq_u8(sn, swap), vandq_u8(vreinterpretq_u8_u64(vshlq_n_u64::<62>(vreinterpretq_u64_u8(k))), sign));
+                let cv: uint8x16_t = veorq_u8(veorq_u8(q5, swap), vandq_u8(vreinterpretq_u8_u64(vshlq_n_u64::<62>(vreinterpretq_u64_u8(vreinterpretq_u8_u64(vaddq_u64(vreinterpretq_u64_u8(k), vreinterpretq_u64_u8(uno)))))), sign));
+                vst1q_u8(out.add(x), vreinterpretq_u8_f32(vzip1q_f32(vcombine_f32(vcvt_f32_f64(vreinterpretq_f64_u8(cv)), vdup_n_f32(0.0)), vcombine_f32(vcvt_f32_f64(vreinterpretq_f64_u8(sv)), vdup_n_f32(0.0)))));
+                x = (x + 16usize);
+            }
+            return 0usize;
+        }
+    }
+
+    /// out[2i], out[2i + 1] = cos and sin of 2 pi t[i] (t f64 in [0, 1), out f32), within 0.50001 units in the last place; the same bits on every path. n a multiple of 4. Returns 0.
+    #[inline(never)]
+    pub unsafe fn nvol_cossin_turns(out: *mut u8, t: *const u8, n: usize) -> usize {
+        unsafe {
+            return nvol_cossin_turns_neon(out, t, n);
         }
     }
 

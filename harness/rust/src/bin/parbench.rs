@@ -4,7 +4,7 @@
 //!     parbench OP SIZE N
 //!
 //! OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
-//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply;
+//!     byteset byteset_not pair teddy; fft fft_q15 conv13 conv13_q15; gs7_relax gs7_residual gs7_apply cossin;
 //!     json utf8 digits copy_and_find
 //!     (as in bench.c)
 //! The Rust module has no test hook, so this is the CPU's own path (AVX2 on x86_64).
@@ -84,6 +84,7 @@ fn main() {
         "fft_q15" => times!(unsafe { nvol::raw::nvol_fft_complex_batch_q15(black_box(wi), size, 16, rp, wo, 0) }),
         "conv13" => times!(unsafe { nvol::raw::nvol_conv13_f32(black_box(wo), wi, tp, size, size) }),
         "conv13_q15" => times!(unsafe { nvol::raw::nvol_conv13_q15(black_box(wo), wi, tp, size, size) }),
+        "cossin" if size <= 65536 && size % 4 == 0 => times!(unsafe { nvol::raw::nvol_cossin_turns(black_box(wo), wi, size) }),
         "gs7_relax" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));
             nvol::raw::nvol_gs7_relax_row_f32(wo, a, a.add(1 << 16), a.add(2 << 16), a.add(4 << 16), size, size, 2 * size, 1, size) }),
         "gs7_residual" => times!(unsafe { let a = black_box(wi).add(4 * (2 * size + 8));

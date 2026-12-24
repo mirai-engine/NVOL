@@ -7,7 +7,8 @@
  *     OP: memchr memrchr memchr2 memchr3 count count_parity first_non_ascii memmem memmem2
  *         byteset byteset_not pair teddy; fft fft_q15 (16 transforms of SIZE points, a power
  *         of two up to 1024) conv13 conv13_q15 (a SIZE x SIZE output, a multiple of 16 up to 256);
- *         gs7_relax gs7_residual gs7_apply (a row of SIZE cells, the same sizes);
+ *         gs7_relax gs7_residual gs7_apply (a row of SIZE cells, the same sizes); cossin (SIZE angles, a
+ *         multiple of 4 up to 65536);
  *         simdjson's (PENDING 37b): json (stage 1 over SIZE / 64 blocks, the state reset each
  *         call), utf8 (nvol_utf8_valid), digits (SIZE / 8 nvol_parse_eight_digits),
  *         copy_and_find (SIZE / 32 steps)
@@ -73,10 +74,11 @@ enum { WORK = 1 << 19 };
 ALIGNED64 static uint8_t work_in[WORK], work_out[WORK], taps[13 * 13 * 4];
 static uint32_t reverse[1024];
 
-static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3); }
+static int is_transform(const char *op) { return !strncmp(op, "fft", 3) || !strncmp(op, "conv13", 6) || !strncmp(op, "gs7", 3) || !strcmp(op, "cossin"); }
 
 static int transform_size_ok(const char *op, size_t size) {
     if (op[0] == 'f') return size >= 2 && size <= 1024 && !(size & (size - 1));
+    if (!strcmp(op, "cossin")) return size <= WORK / 8 && size % 4 == 0;
     return size >= 16 && size <= 256 && size % 16 == 0;
 }
 
@@ -124,6 +126,7 @@ static size_t run(const char *op, size_t size, size_t n) {
     else if (!strcmp(op, "fft_q15"))    for (i = 0; i < n; i++) sink += nvol_fft_complex_batch_q15(work_in, size, 16, (const uint8_t *)reverse, work_out, 0);
     else if (!strcmp(op, "conv13"))     for (i = 0; i < n; i++) sink += nvol_conv13_f32(work_out, work_in, taps, size, size);
     else if (!strcmp(op, "conv13_q15")) for (i = 0; i < n; i++) sink += nvol_conv13_q15(work_out, work_in, taps, size, size);
+    else if (!strcmp(op, "cossin"))     for (i = 0; i < n; i++) sink += nvol_cossin_turns(work_out, work_in, size);
     else if (!strncmp(op, "gs7_", 4))   for (i = 0; i < n; i++) sink += gs7(op[6], size);
     else {
         fprintf(stderr, "unknown op %s\n", op);
