@@ -79,8 +79,8 @@ faster verify (item 54), and phase 6 (items 33-38).
    starts.
 5. **grepper**, `docs/DEBT.md` M2 and M3 (in its own repository). G6, its submodule moved to the
    current `main`, is no longer blocked.
-6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. One proposal about
-   O5 waits, two about O6, and one about the arrays of the benchmarks (O10).
+6. **Phase O's open kernels:** O8 (f32 <-> Q15) and O13 (fluid), whose design is approved. Two proposals about
+   O6 wait, and one about the arrays of the benchmarks (O10).
 7. **The rest of grepper;** of its asks here, G2 (UTF-16 to UTF-8) and G4 (PCRE2's features).
 8. **Items 52 and 53:** every variant of each algorithm, and their names and headers.
 9. **Objective: NVOL in place of other projects' SIMD** (not optional). The target projects are
@@ -1189,7 +1189,7 @@ compares the hashes of machines): branch `feat/oceanography`. Benchmarks and evi
 | O2 | `nvol_fft_complex_batch`: many complex f32 FFTs at once, one lane each, mirai's `fft_complex` bit for bit (`kernels/fft.py`, `oracle_fft.py`) | done |
 | O3 | `nvol_conv13_f32`: the ripples' 13 x 13 correlation, the scalar loop bit for bit (`kernels/conv.py`) | done |
 | O4 | i16 lanes (`nvol/ints16.py`: saturating sums, pmulhrsw with SSE2's emulation, pmaddwd, arithmetic shifts) and the Q15 FFT and correlation (`kernels/fft16.py`, `conv16.py`): one result on every path, an approximation | done |
-| O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back; `nvol_transpose_strided_f32`, the same for rows a stride apart | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design and what it changed below, and one proposal |
+| O5 | `nvol_transpose_f32`: the transposition of an f32 matrix (`kernels/transpose.py`), interleaved complex rows to the batch layout and back; `nvol_transpose_strided_f32`, the same for rows a stride apart | done: interleaved sequences gain 1.50-1.77× on AVX2; 2.05-5.16× a scalar loop in blocks at its clients' shapes ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-kernel)); design and what it changed below |
 | O6 | `nvol_rfft_split_batch` and `nvol_rfft_merge_batch`: what turns O2's complex FFTs of m into real ones of 2 m, and back (mirai's audio: the HRTF convolution), mirai's `fft_forward` and `fft_inverse` bit for bit (`kernels/rfft.py`) | done: with O5 and O2, eight transforms of 512 samples 4.77× as fast as mirai's loop on AVX2, 3.69× with the split left in scalar; the inverse 4.53× and 3.52×; one sequence at a time it loses ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o6-the-kernel)); design, what it changed and two proposals below |
 | O7 | `nvol_cossin_turns`: the cosine and the sine of 2 pi t, f64 in, f32 out, the phases of a spectral sea (`kernels/turns.py`), the same bits on every path and as mirai's scalar `sincos_turns_det`. f64 sums, differences, products and the narrowing to f32 are primitives (`nvol/floats.py`) | done: 6.46× `core:math` ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o7-sines-and-cosines-of-the-spectrum)); design and what it changed below |
 | O8 | f32 <-> Q15 conversion kernels (scale by a sequence's exponent, round, saturate, and back): mirai converts per sequence in scalar code, which makes its Integer FFTs 1.4-1.8x the scalar ([TRADEOFFS 1.8](TRADEOFFS.md#18-q15-fft-and-correlation-phase-o)) | open, without a client: mirai no longer uses Q15; prototype: 11.5× in, 6.2× back ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md)) |
@@ -1230,11 +1230,18 @@ What writing O5 changed, each time after a measurement (the
   shuffles are the same 24, but LLVM folds 8 of them into `vinsertf128` from memory, which does not use the shuffle
   port: 256 x 8 goes from 0.112 to 0.077 ns a value in Odin.
 
-**O5, open: that fold in NVOL's assembly and for GCC (a proposal, waits for the maintainer's approval).** Both make each
-pair two broadcasts and a `vperm2i128`, so on AVX2 Clang, Rust and Odin run the kernel in 15-33 % fewer cycles than NVOL's
-assembly, but for matrices past the L1. Two lowerings would close it: `vperm128_20` of two `load_half_bcast` as
-`vmovdqu xmm` and `vinserti128 ymm, m128` in `nvol/asm/x86.py`, and the same in the C templates. No other kernel has the
-pattern, but the code is shared, so it asks for the whole verify.
+**O5, that fold in NVOL's assembly and for GCC (proposed with O5, approved and done on 2026-12-24).** `vperm128_20` of two
+`load_half_bcast` is a `vmovdqu xmm` and a `vinserti128` from memory: `_fold_halves` in `nvol/asm/x86.py`, for the three syntaxes, and the
+same intrinsics in the C and C++ (`nvol/backends/c.py`, `e`).
+
+- What it gave on AVX2 ([report](benchmarks/2026-12-23-phase-o-prototypes-i5-7400-windows.md#o5-the-halves-of-a-block-joined-from-memory)): 28-29 % fewer cycles at 8
+  rows of 256 values and 19-25 % at 64, in the assembly and in GCC's C; up to 6 % at rows of 8; nothing past the L1. At 8 rows of 256 the
+  assembly takes 3 % more cycles than Clang's code, and took 45 %.
+- What it left: at `size` rows of 8 the assembly still takes 23 % more than Clang, which keeps fewer registers on the stack
+  around each block.
+- It applies where each load is read once, by the join, in the same block, with no store, call or write of its address in between
+  (`_reader`). In C the two loads are operands of the join itself. `tests/test_asm_select.py` and the `fold_*` functions of `tests/test_prims.py`
+  hold the cases where it must not.
 
 **O5, rows that are not contiguous (proposed with O5, approved and done on 2026-12-24).**
 

@@ -60264,10 +60264,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_transpose_f32_avx2(uint8_t *ou
                 }
                 uint8_t *const q = (out + to);
                 const uint8_t *const fifth = (p + four_right);
-                const __m256i r = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(p))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(fifth))), 0x20);
-                const __m256i r1 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch)))), 0x20);
-                const __m256i r2 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch2)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch2)))), 0x20);
-                const __m256i r3 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch3)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch3)))), 0x20);
+                const __m256i r = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(p))), _mm_loadu_si128((const __m128i *)(fifth)), 1);
+                const __m256i r1 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch)))), _mm_loadu_si128((const __m128i *)((fifth + pitch))), 1);
+                const __m256i r2 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch2)))), _mm_loadu_si128((const __m128i *)((fifth + pitch2))), 1);
+                const __m256i r3 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch3)))), _mm_loadu_si128((const __m128i *)((fifth + pitch3))), 1);
                 const __m256i t = _mm256_unpacklo_epi32(r, r1);
                 const __m256i t1 = _mm256_unpackhi_epi32(r, r1);
                 const __m256i t2 = _mm256_unpacklo_epi32(r2, r3);
@@ -60281,10 +60281,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_transpose_f32_avx2(uint8_t *ou
                 _mm256_storeu_si256((__m256i *)((q + turned2)), u2);
                 _mm256_storeu_si256((__m256i *)((q + turned3)), u3);
                 uint8_t *const fifth_out = (q + four_down);
-                const __m256i r4 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + ((size_t)16u))))), 0x20);
-                const __m256i r5 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch) + ((size_t)16u))))), 0x20);
-                const __m256i r6 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch2) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch2) + ((size_t)16u))))), 0x20);
-                const __m256i r7 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch3) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch3) + ((size_t)16u))))), 0x20);
+                const __m256i r4 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)((fifth + ((size_t)16u)))), 1);
+                const __m256i r5 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch) + ((size_t)16u)))), 1);
+                const __m256i r6 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch2) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch2) + ((size_t)16u)))), 1);
+                const __m256i r7 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch3) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch3) + ((size_t)16u)))), 1);
                 const __m256i t4 = _mm256_unpacklo_epi32(r4, r5);
                 const __m256i t5 = _mm256_unpackhi_epi32(r4, r5);
                 const __m256i t6 = _mm256_unpacklo_epi32(r6, r7);
@@ -60435,10 +60435,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_transpose_strided_f32_avx2(uin
                 }
                 uint8_t *const q = (out + to);
                 const uint8_t *const fifth = (p + four_right);
-                const __m256i r = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(p))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(fifth))), 0x20);
-                const __m256i r1 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch)))), 0x20);
-                const __m256i r2 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch2)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch2)))), 0x20);
-                const __m256i r3 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch3)))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + pitch3)))), 0x20);
+                const __m256i r = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(p))), _mm_loadu_si128((const __m128i *)(fifth)), 1);
+                const __m256i r1 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch)))), _mm_loadu_si128((const __m128i *)((fifth + pitch))), 1);
+                const __m256i r2 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch2)))), _mm_loadu_si128((const __m128i *)((fifth + pitch2))), 1);
+                const __m256i r3 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + pitch3)))), _mm_loadu_si128((const __m128i *)((fifth + pitch3))), 1);
                 const __m256i t = _mm256_unpacklo_epi32(r, r1);
                 const __m256i t1 = _mm256_unpackhi_epi32(r, r1);
                 const __m256i t2 = _mm256_unpacklo_epi32(r2, r3);
@@ -60452,10 +60452,10 @@ NVOL_TARGET_AVX2 NVOL_NOINLINE inline size_t nvol_transpose_strided_f32_avx2(uin
                 _mm256_storeu_si256((__m256i *)((q + turned2)), u2);
                 _mm256_storeu_si256((__m256i *)((q + turned3)), u3);
                 uint8_t *const fifth_out = (q + four_down);
-                const __m256i r4 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)((fifth + ((size_t)16u))))), 0x20);
-                const __m256i r5 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch) + ((size_t)16u))))), 0x20);
-                const __m256i r6 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch2) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch2) + ((size_t)16u))))), 0x20);
-                const __m256i r7 = _mm256_permute2x128_si256(_mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch3) + ((size_t)16u))))), _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i *)(((fifth + pitch3) + ((size_t)16u))))), 0x20);
+                const __m256i r4 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)((p + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)((fifth + ((size_t)16u)))), 1);
+                const __m256i r5 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch) + ((size_t)16u)))), 1);
+                const __m256i r6 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch2) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch2) + ((size_t)16u)))), 1);
+                const __m256i r7 = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_loadu_si128((const __m128i *)(((p + pitch3) + ((size_t)16u))))), _mm_loadu_si128((const __m128i *)(((fifth + pitch3) + ((size_t)16u)))), 1);
                 const __m256i t4 = _mm256_unpacklo_epi32(r4, r5);
                 const __m256i t5 = _mm256_unpackhi_epi32(r4, r5);
                 const __m256i t6 = _mm256_unpacklo_epi32(r6, r7);

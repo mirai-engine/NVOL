@@ -227,8 +227,8 @@ of 8, `transpose_square` `size` x `size`; path 1 is AVX2, 0 is SSE2:
 - **On AVX2, NVOL's assembly and GCC are behind LLVM.** Clang, Rust and Odin take 15-33 % fewer cycles than the
   assembly at every size but 256 x 256. A block joins two halves as it loads them. LLVM makes each pair a load and a
   `vinsertf128` from memory, which needs no shuffle port on this CPU; the assembly and GCC make it two broadcasts and a
-  `vperm2i128`, which does: 24 uops for the one shuffle port, not 16. The lowering that would close it is in
-  [PENDING](../PENDING.md#phase-o-oceanography-mirais-water-2026-12-02) (O5).
+  `vperm2i128`, which does: 24 uops for the one shuffle port, not 16. The lowering that closes it at
+  8 rows came later the same day: "O5: the halves of a block joined from memory", below.
 - **At 256 x 256 Rust and Odin take 19 % and 23 % more cycles** than the assembly with 20 % fewer instructions, and
   Clang 6 % fewer. The cause was not looked for.
 
@@ -322,6 +322,43 @@ change. The last column is a form that was rejected, where it was a call to the 
 - **As a call it lost,** 5-9 % at 8 columns, 6-16 % under 16 x 16, and gained 3-6 % at 256 x 1 and 256 x 3. In NVOL's assembly and in
   the C of GCC and Clang too it took 0-6 % more cycles at 8 columns. A caller's w and h then take registers of their own beside
   the strides, and the call takes 1.7 ns. The price of the two copies is 0.6 KiB of code on SSE2 and 0.9 on AVX2.
+
+## O5: the halves of a block joined from memory
+
+Measured on 2026-12-24 on an idle machine. A block of 8 x 8 starts by joining two loads of 16 bytes, eight times. NVOL's assembly
+(NASM, MASM and GNU as) and the C now write what LLVM made of it, 24 shuffles of the one shuffle port down to 16:
+
+```
+before   vbroadcasti128 ymm0, [rsi]              c4 e2 7d 5a 06            now   vmovdqu     xmm0, [rsi]              c5 fa 6f 06
+         vbroadcasti128 ymm1, [rdx]              c4 e2 7d 5a 0a                  vinserti128 ymm0, ymm0, [rdx], 1     c4 e3 7d 38 02 01
+         vperm2i128     ymm0, ymm0, ymm1, 0x20   c4 e3 7d 46 c1 20
+```
+
+`nvol_transpose_f32` in WSL Arch, user-mode instructions / cycles a call by `harness/asm/bench.c` and `harness/parity/count.c`, AVX2: the median
+of five rounds, the builds of before and of after in turn, and their range; the change in this run and in a second one. `transpose` is 8 rows
+of `size` values, `transpose_back` `size` rows of 8, `transpose_square` `size` x `size`:
+
+| op | size | asm, before | after | | second run | GCC's C, before | after | | second run | Clang's C, after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| transpose | 16 | 234 / 74.1 (73.6-81.4) | 218 / 69.1 (68.9-69.4) | -6.7 % | -6.0 % | 239 / 73.9 (73.8-75.5) | 229 / 71.7 (71.6-76.8) | -3.0 % | -3.5 % | 186 / 55.4 |
+| transpose | 64 | 606 / 216.6 (216.0-218.8) | 542 / 164.5 (164.2-214.2) | -24.1 % | -24.8 % | 617 / 218.0 (214.5-224.7) | 571 / 168.4 (168.3-169.9) | -22.8 % | -18.7 % | 480 / 148.6 |
+| transpose | 256 | 2094 / 793.1 (792.9-817.0) | 1838 / 560.0 (557.2-625.5) | -29.4 % | -28.6 % | 2129 / 806.9 (805.3-810.4) | 1939 / 579.1 (569.6-580.7) | -28.2 % | -29.0 % | 1656 / 544.7 |
+| transpose_back | 16 | 262 / 77.7 (77.6-77.7) | 246 / 77.5 (77.5-78.7) | -0.3 % | -0.3 % | 265 / 84.9 (84.8-84.9) | 256 / 84.1 (84.0-85.5) | -0.9 % | -0.9 % | 208 / 61.3 |
+| transpose_back | 64 | 790 / 249.1 (243.5-256.2) | 726 / 234.9 (232.3-240.0) | -5.7 % | -4.9 % | 799 / 267.1 (265.0-268.6) | 760 / 261.9 (256.3-289.8) | -1.9 % | -3.1 % | 634 / 195.2 |
+| transpose_back | 256 | 2902 / 922.5 (920.4-1034.4) | 2646 / 868.5 (862.8-1072.5) | -5.9 % | -6.4 % | 2935 / 1014.4 (1009.1-1037.9) | 2776 / 958.1 (955.8-961.5) | -5.6 % | -6.2 % | 2338 / 704.0 |
+| transpose_square | 16 | 386 / 123.8 (123.8-137.4) | 354 / 116.6 (115.7-120.4) | -5.8 % | -6.7 % | 391 / 122.8 (122.7-136.6) | 370 / 120.6 (120.6-126.6) | -1.8 % | -4.2 % | 306 / 89.2 |
+| transpose_square | 64 | 4946 / 1611.9 (1607.5-1767.4) | 4434 / 1468.3 (1455.5-1546.3) | -8.9 % | -8.6 % | 5017 / 1592.3 (1581.9-1603.7) | 4666 / 1513.4 (1491.6-1609.6) | -5.0 % | -5.4 % | 3963 / 1159.2 |
+| transpose_square | 256 | 77186 / 33554.7 (33123.5-34192.0) | 68994 / 33708.4 (33612.2-33889.1) | +0.5 % | -0.8 % | 78241 / 36297.5 (35469.7-36778.7) | 72610 / 36314.9 (35799.1-36907.2) | +0.0 % | -0.2 % | 61791 / 31789.8 |
+
+- **At 8 rows it gains 28-29 % at 256 values and 19-25 % at 64** in both, 3-7 % at 16. At 256 the assembly is within 3 % of Clang's cycles, GCC's C
+  within 6 %.
+- **At `size` rows of 8 it gains less,** up to 6 %, and the assembly stays 23 % behind Clang at 256: a row of blocks is one block, and the work around it, with
+  registers kept on the stack, is most of what is left.
+- **Past the L1 it gives nothing:** 256 x 256 within 1 %. No size loses past the noise.
+- Clang's C, whose source changes too, keeps its instructions, and its cycles within 2 % but for `transpose_back` at 64 (+6.8 % in one run, whose
+  rounds span 9 %).
+- Only the two transpositions change: no other kernel joins two loads. Rust's and Odin's files are the same, since their LLVM already does it. MSVC's
+  C was not measured.
 
 ## O6: the real FFT
 

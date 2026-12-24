@@ -23,8 +23,9 @@ interleaves (8 shuffles for 16 values), 8 x 8 by the same two rounds in each 128
 of halves (24 for 64).
 
 - On AVX2 the halves are exchanged first, as they are loaded: four values of row k and four of row k + 4
-  make a vector, whose two rounds then give a whole row of out. LLVM (Clang, Rust, Odin) turns each such
-  pair of loads into a vinsertf128 from memory, which leaves 16 of the 24 to Intel's one shuffle port.
+  make a vector, whose two rounds then give a whole row of out. Each such pair of loads becomes a
+  vinserti128 from memory (in LLVM by itself; nvol/asm/x86.py and nvol/backends/c.py write it), which leaves 16 of
+  the 24 to Intel's one shuffle port.
 - Past the last whole block, the last block backs up to end with the matrix and moves again values it
   has already moved. This is why out must not overlap src.
 - A matrix of more than one row of blocks is taken 16 columns at a time, top to bottom. The next

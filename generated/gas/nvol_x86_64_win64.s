@@ -261321,18 +261321,14 @@ nvol_transpose_f32_avx2:
     lea (%r11,%rcx), %r14
     mov 96(%rsp), %r11
     lea (%rdx,%r11), %r8
-    vbroadcasti128 (%rdx), %ymm0
-    vbroadcasti128 (%r8), %ymm1
-    vperm2i128 $32, %ymm1, %ymm0, %ymm0
-    vbroadcasti128 (%rdx,%rax), %ymm1
-    vbroadcasti128 (%r8,%rax), %ymm2
-    vperm2i128 $32, %ymm2, %ymm1, %ymm1
-    vbroadcasti128 (%rdx,%rdi), %ymm2
-    vbroadcasti128 (%r8,%rdi), %ymm3
-    vperm2i128 $32, %ymm3, %ymm2, %ymm2
-    vbroadcasti128 (%rdx,%rbx), %ymm3
-    vbroadcasti128 (%r8,%rbx), %ymm4
-    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vmovdqu (%rdx), %xmm0
+    vinserti128 $1, (%r8), %ymm0, %ymm0
+    vmovdqu (%rdx,%rax), %xmm1
+    vinserti128 $1, (%r8,%rax), %ymm1, %ymm1
+    vmovdqu (%rdx,%rdi), %xmm2
+    vinserti128 $1, (%r8,%rdi), %ymm2, %ymm2
+    vmovdqu (%rdx,%rbx), %xmm3
+    vinserti128 $1, (%r8,%rbx), %ymm3, %ymm3
     vpunpckldq %ymm1, %ymm0, %ymm4
     vpunpckhdq %ymm1, %ymm0, %ymm0
     vpunpckldq %ymm3, %ymm2, %ymm1
@@ -261347,18 +261343,14 @@ nvol_transpose_f32_avx2:
     vmovdqu %ymm0, (%r14,%r12)
     mov 128(%rsp), %r11
     add %r11, %r14
-    vbroadcasti128 16(%rdx), %ymm0
-    vbroadcasti128 16(%r8), %ymm1
-    vperm2i128 $32, %ymm1, %ymm0, %ymm0
-    vbroadcasti128 16(%rdx,%rax), %ymm1
-    vbroadcasti128 16(%r8,%rax), %ymm2
-    vperm2i128 $32, %ymm2, %ymm1, %ymm1
-    vbroadcasti128 16(%rdx,%rdi), %ymm2
-    vbroadcasti128 16(%r8,%rdi), %ymm3
-    vperm2i128 $32, %ymm3, %ymm2, %ymm2
-    vbroadcasti128 16(%rdx,%rbx), %ymm3
-    vbroadcasti128 16(%r8,%rbx), %ymm4
-    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vmovdqu 16(%rdx), %xmm0
+    vinserti128 $1, 16(%r8), %ymm0, %ymm0
+    vmovdqu 16(%rdx,%rax), %xmm1
+    vinserti128 $1, 16(%r8,%rax), %ymm1, %ymm1
+    vmovdqu 16(%rdx,%rdi), %xmm2
+    vinserti128 $1, 16(%r8,%rdi), %ymm2, %ymm2
+    vmovdqu 16(%rdx,%rbx), %xmm3
+    vinserti128 $1, 16(%r8,%rbx), %ymm3, %ymm3
     vpunpckldq %ymm1, %ymm0, %ymm4
     vpunpckhdq %ymm1, %ymm0, %ymm0
     vpunpckldq %ymm3, %ymm2, %ymm1
@@ -261408,9 +261400,7 @@ nvol_transpose_f32_avx2:
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 68, 0, 0
+    .byte 15, 31, 128, 0, 0, 0, 0
 .globl nvol_transpose_f32
 .def nvol_transpose_f32; .scl 2; .type 32; .endef
 nvol_transpose_f32:
@@ -261791,18 +261781,14 @@ nvol_transpose_strided_f32_avx2:
     lea (%r11,%rcx), %r15
     mov 176(%rsp), %r11
     lea (%rdi,%r11), %r8
-    vbroadcasti128 (%rdi), %ymm0
-    vbroadcasti128 (%r8), %ymm1
-    vperm2i128 $32, %ymm1, %ymm0, %ymm0
-    vbroadcasti128 (%rdi,%rax), %ymm1
-    vbroadcasti128 (%r8,%rax), %ymm2
-    vperm2i128 $32, %ymm2, %ymm1, %ymm1
-    vbroadcasti128 (%rdi,%rbp), %ymm2
-    vbroadcasti128 (%r8,%rbp), %ymm3
-    vperm2i128 $32, %ymm3, %ymm2, %ymm2
-    vbroadcasti128 (%rdi,%r12), %ymm3
-    vbroadcasti128 (%r8,%r12), %ymm4
-    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vmovdqu (%rdi), %xmm0
+    vinserti128 $1, (%r8), %ymm0, %ymm0
+    vmovdqu (%rdi,%rax), %xmm1
+    vinserti128 $1, (%r8,%rax), %ymm1, %ymm1
+    vmovdqu (%rdi,%rbp), %xmm2
+    vinserti128 $1, (%r8,%rbp), %ymm2, %ymm2
+    vmovdqu (%rdi,%r12), %xmm3
+    vinserti128 $1, (%r8,%r12), %ymm3, %ymm3
     vpunpckldq %ymm1, %ymm0, %ymm4
     vpunpckhdq %ymm1, %ymm0, %ymm0
     vpunpckldq %ymm3, %ymm2, %ymm1
@@ -261817,18 +261803,14 @@ nvol_transpose_strided_f32_avx2:
     vmovdqu %ymm0, (%r15,%r14)
     mov 208(%rsp), %r11
     add %r11, %r15
-    vbroadcasti128 16(%rdi), %ymm0
-    vbroadcasti128 16(%r8), %ymm1
-    vperm2i128 $32, %ymm1, %ymm0, %ymm0
-    vbroadcasti128 16(%rdi,%rax), %ymm1
-    vbroadcasti128 16(%r8,%rax), %ymm2
-    vperm2i128 $32, %ymm2, %ymm1, %ymm1
-    vbroadcasti128 16(%rdi,%rbp), %ymm2
-    vbroadcasti128 16(%r8,%rbp), %ymm3
-    vperm2i128 $32, %ymm3, %ymm2, %ymm2
-    vbroadcasti128 16(%rdi,%r12), %ymm3
-    vbroadcasti128 16(%r8,%r12), %ymm4
-    vperm2i128 $32, %ymm4, %ymm3, %ymm3
+    vmovdqu 16(%rdi), %xmm0
+    vinserti128 $1, 16(%r8), %ymm0, %ymm0
+    vmovdqu 16(%rdi,%rax), %xmm1
+    vinserti128 $1, 16(%r8,%rax), %ymm1, %ymm1
+    vmovdqu 16(%rdi,%rbp), %xmm2
+    vinserti128 $1, 16(%r8,%rbp), %ymm2, %ymm2
+    vmovdqu 16(%rdi,%r12), %xmm3
+    vinserti128 $1, 16(%r8,%r12), %ymm3, %ymm3
     vpunpckldq %ymm1, %ymm0, %ymm4
     vpunpckhdq %ymm1, %ymm0, %ymm0
     vpunpckldq %ymm3, %ymm2, %ymm1
@@ -261877,7 +261859,12 @@ nvol_transpose_strided_f32_avx2:
 .seh_endproc
 
     .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
-    .byte 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
+    .byte 102, 15, 31, 132, 0, 0, 0, 0, 0
 .globl nvol_transpose_strided_f32
 .def nvol_transpose_strided_f32; .scl 2; .type 32; .endef
 nvol_transpose_strided_f32:

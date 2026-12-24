@@ -260095,18 +260095,14 @@ L_L15:
     lea r14, [r11 + rcx]
     mov r11, [rsp + 96]
     lea r8, [rdx + r11]
-    vbroadcasti128 ymm0, xmmword ptr [rdx]
-    vbroadcasti128 ymm1, xmmword ptr [r8]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, xmmword ptr [rdx + rax]
-    vbroadcasti128 ymm2, xmmword ptr [r8 + rax]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, xmmword ptr [rdx + rdi]
-    vbroadcasti128 ymm3, xmmword ptr [r8 + rdi]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, xmmword ptr [rdx + rbx]
-    vbroadcasti128 ymm4, xmmword ptr [r8 + rbx]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, xmmword ptr [rdx]
+    vinserti128 ymm0, ymm0, xmmword ptr [r8], 1
+    vmovdqu xmm1, xmmword ptr [rdx + rax]
+    vinserti128 ymm1, ymm1, xmmword ptr [r8 + rax], 1
+    vmovdqu xmm2, xmmword ptr [rdx + rdi]
+    vinserti128 ymm2, ymm2, xmmword ptr [r8 + rdi], 1
+    vmovdqu xmm3, xmmword ptr [rdx + rbx]
+    vinserti128 ymm3, ymm3, xmmword ptr [r8 + rbx], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -260121,18 +260117,14 @@ L_L15:
     vmovdqu ymmword ptr [r14 + r12], ymm0
     mov r11, [rsp + 128]
     add r14, r11
-    vbroadcasti128 ymm0, xmmword ptr [rdx + 16]
-    vbroadcasti128 ymm1, xmmword ptr [r8 + 16]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, xmmword ptr [rdx + rax + 16]
-    vbroadcasti128 ymm2, xmmword ptr [r8 + rax + 16]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, xmmword ptr [rdx + rdi + 16]
-    vbroadcasti128 ymm3, xmmword ptr [r8 + rdi + 16]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, xmmword ptr [rdx + rbx + 16]
-    vbroadcasti128 ymm4, xmmword ptr [r8 + rbx + 16]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, xmmword ptr [rdx + 16]
+    vinserti128 ymm0, ymm0, xmmword ptr [r8 + 16], 1
+    vmovdqu xmm1, xmmword ptr [rdx + rax + 16]
+    vinserti128 ymm1, ymm1, xmmword ptr [r8 + rax + 16], 1
+    vmovdqu xmm2, xmmword ptr [rdx + rdi + 16]
+    vinserti128 ymm2, ymm2, xmmword ptr [r8 + rdi + 16], 1
+    vmovdqu xmm3, xmmword ptr [rdx + rbx + 16]
+    vinserti128 ymm3, ymm3, xmmword ptr [r8 + rbx + 16], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -260182,9 +260174,7 @@ nvol_transpose_f32_avx2 ENDP
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 68, 0, 0
+    DB 15, 31, 128, 0, 0, 0, 0
 nvol_transpose_f32 PROC PUBLIC
     jmp qword ptr [nvol_transpose_f32_ptr]
 nvol_transpose_f32 ENDP
@@ -260555,18 +260545,14 @@ L_L15:
     lea r15, [r11 + rcx]
     mov r11, [rsp + 176]
     lea r8, [rdi + r11]
-    vbroadcasti128 ymm0, xmmword ptr [rdi]
-    vbroadcasti128 ymm1, xmmword ptr [r8]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, xmmword ptr [rdi + rax]
-    vbroadcasti128 ymm2, xmmword ptr [r8 + rax]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, xmmword ptr [rdi + rbp]
-    vbroadcasti128 ymm3, xmmword ptr [r8 + rbp]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, xmmword ptr [rdi + r12]
-    vbroadcasti128 ymm4, xmmword ptr [r8 + r12]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, xmmword ptr [rdi]
+    vinserti128 ymm0, ymm0, xmmword ptr [r8], 1
+    vmovdqu xmm1, xmmword ptr [rdi + rax]
+    vinserti128 ymm1, ymm1, xmmword ptr [r8 + rax], 1
+    vmovdqu xmm2, xmmword ptr [rdi + rbp]
+    vinserti128 ymm2, ymm2, xmmword ptr [r8 + rbp], 1
+    vmovdqu xmm3, xmmword ptr [rdi + r12]
+    vinserti128 ymm3, ymm3, xmmword ptr [r8 + r12], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -260581,18 +260567,14 @@ L_L15:
     vmovdqu ymmword ptr [r15 + r14], ymm0
     mov r11, [rsp + 208]
     add r15, r11
-    vbroadcasti128 ymm0, xmmword ptr [rdi + 16]
-    vbroadcasti128 ymm1, xmmword ptr [r8 + 16]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, xmmword ptr [rdi + rax + 16]
-    vbroadcasti128 ymm2, xmmword ptr [r8 + rax + 16]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, xmmword ptr [rdi + rbp + 16]
-    vbroadcasti128 ymm3, xmmword ptr [r8 + rbp + 16]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, xmmword ptr [rdi + r12 + 16]
-    vbroadcasti128 ymm4, xmmword ptr [r8 + r12 + 16]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, xmmword ptr [rdi + 16]
+    vinserti128 ymm0, ymm0, xmmword ptr [r8 + 16], 1
+    vmovdqu xmm1, xmmword ptr [rdi + rax + 16]
+    vinserti128 ymm1, ymm1, xmmword ptr [r8 + rax + 16], 1
+    vmovdqu xmm2, xmmword ptr [rdi + rbp + 16]
+    vinserti128 ymm2, ymm2, xmmword ptr [r8 + rbp + 16], 1
+    vmovdqu xmm3, xmmword ptr [rdi + r12 + 16]
+    vinserti128 ymm3, ymm3, xmmword ptr [r8 + r12 + 16], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -260641,7 +260623,12 @@ L_L1:
 nvol_transpose_strided_f32_avx2 ENDP
 
     DB 102, 15, 31, 132, 0, 0, 0, 0, 0
-    DB 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
+    DB 102, 15, 31, 132, 0, 0, 0, 0, 0
 nvol_transpose_strided_f32 PROC PUBLIC
     jmp qword ptr [nvol_transpose_strided_f32_ptr]
 nvol_transpose_strided_f32 ENDP

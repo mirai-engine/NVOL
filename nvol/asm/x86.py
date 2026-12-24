@@ -1154,6 +1154,33 @@ def _loads(ins: Ins, op: str) -> bool:
         and isinstance(ins.args[1], Mem) and ins.args[1].spill is None and ins.args[1].arg is None
 
 
+def _at(m: Mem, w: int) -> Mem:
+    return Mem(m.base, m.index, m.scale, m.disp, m.sym, w)
+
+
+def _fold_halves(code: list, count: dict) -> set:
+    """vperm128_20 of two load_half_bcast: `vbroadcasti128 a, [m]; vbroadcasti128 b, [n]; vperm2i128 d, a, b, 0x20`
+    becomes `vmovdqu a.xmm, [m]; vinserti128 d, a, [n], 1`, as LLVM writes it: from memory a vinserti128 does not use
+    the shuffle port, which is the only one a vperm2i128 has. The indices of the instructions that go."""
+    drop, found = set(), {}
+    for i, ld in enumerate(code):
+        if _loads(ld, "vbroadcasti128"):
+            j = _reader(code, i, count)
+            if j is not None and code[j].op == "vperm2i128" and code[j].args[3].v == 0x20:
+                found.setdefault(j, {})[ld.args[0].r] = i
+    for j, at in found.items():
+        use = code[j]
+        d, a, b = use.args[:3]
+        if a.r not in at or b.r not in at:
+            continue
+        lo, hi = code[at[a.r]], code[at[b.r]]
+        lo.op, lo.args = "vmovdqu", [Reg(a.r, 128), _at(lo.args[1], 0)]
+        use.op, use.args = "vinserti128", [d, a, _at(hi.args[1], 128), Imm(1)]
+        use.uses = [a.r] + regs_in(hi.args[1])
+        drop.add(at[b.r])
+    return drop
+
+
 def _fold_loads(code: list, vex: bool) -> list:
     """A vector load used once, by the next operation that can take it as a memory operand in
     the same block, becomes that operand (`vpcmpeqb ymm1, ymm0, [rdx]`, as GCC and Clang emit):
@@ -1165,9 +1192,9 @@ def _fold_loads(code: list, vex: bool) -> list:
         for r in ins.uses:
             if isinstance(r, VReg):
                 count[r] = count.get(r, 0) + 1
-    drop = set()
+    drop = _fold_halves(code, count) if vex else set()
     for i, ld in enumerate(code):
-        if not any(_loads(ld, op) for op in _LOADS):
+        if i in drop or not any(_loads(ld, op) for op in _LOADS):
             continue
         lv, mem = ld.args[0].r, ld.args[1]
         j = _reader(code, i, count)

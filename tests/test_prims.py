@@ -355,8 +355,54 @@ def _fn_half(name):
     return b.build()
 
 
-# A load folded into the operation that reads it (nvol/asm/x86.py _fold_loads): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
+# A load folded into the operation that reads it (nvol/asm/x86.py _fold_halves and _fold_loads; the C's join): t_avx2_fold_<case>, where a fold applies and where it would give another result. tests/test_asm_select.py says
 # which is which, by the instructions
+def _halves(b, src, out):
+    """The two loads are operands of the join."""
+    return ir.prim("vperm128_20", ir.prim("load_half_bcast", src + 3), ir.prim("load_half_bcast", src + 29))
+
+
+def _halves_let(b, src, out):
+    x, y = b.let("x", ir.prim("load_half_bcast", src + 48)), b.let("y", ir.prim("load_half_bcast", src))
+    return ir.prim("vperm128_20", x, y)
+
+
+def _halves_first_twice(b, src, out):
+    """The first is read again, whole: loaded as 16 bytes, its upper half would be 0."""
+    x = b.let("x", ir.prim("load_half_bcast", src + 5))
+    return ir.prim("vxor", ir.prim("vperm128_20", x, ir.prim("load_half_bcast", src + 40)), x)
+
+
+def _halves_second_twice(b, src, out):
+    y = b.let("y", ir.prim("load_half_bcast", src + 5))
+    return ir.prim("vxor", ir.prim("vperm128_20", ir.prim("load_half_bcast", src + 40), y), y)
+
+
+def _halves_same(b, src, out):
+    x = b.let("x", ir.prim("load_half_bcast", src + 7))
+    return ir.prim("vperm128_20", x, x)
+
+
+def _halves_crossed(b, src, out):
+    """Another immediate: the second operand's half goes below."""
+    return ir.prim("vperm128_02", ir.prim("load_half_bcast", src), ir.prim("load_half_bcast", src + 16))
+
+
+def _halves_store(b, src, out):
+    """The second half is overwritten between its load and the join."""
+    b.store_vec(out, ir.prim("load_u", src))
+    x, y = b.let("x", ir.prim("load_half_bcast", src + 32)), b.let("y", ir.prim("load_half_bcast", out + 8))
+    b.store64(out + 8, 0x0123456789ABCDEF)
+    return ir.prim("vperm128_20", x, y)
+
+
+def _halves_store_first(b, src, out):
+    b.store_vec(out, ir.prim("load_u", src))
+    x, y = b.let("x", ir.prim("load_half_bcast", out + 8)), b.let("y", ir.prim("load_half_bcast", src + 32))
+    b.store64(out + 8, 0x0123456789ABCDEF)
+    return ir.prim("vperm128_20", x, y)
+
+
 def _vector_replaced(b, src, out):
     """The variable is loaded again before the vpxor that could take the load as an operand."""
     x = b.var("x", ir.prim("load_u", src))
@@ -364,7 +410,8 @@ def _vector_replaced(b, src, out):
     return ir.prim("vxor", ir.prim("vsplat32", 0x01020304), x)
 
 
-FOLDS = {f.__name__[1:]: f for f in (_vector_replaced,)}
+FOLDS = {f.__name__[1:]: f for f in (_halves, _halves_let, _halves_first_twice, _halves_second_twice, _halves_same,
+                                     _halves_crossed, _halves_store, _halves_store_first, _vector_replaced)}
 
 
 def _fn_fold(name):

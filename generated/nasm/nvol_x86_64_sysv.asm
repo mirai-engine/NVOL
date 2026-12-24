@@ -255005,7 +255005,7 @@ L.nvol_transpose_f32_sse2:
     ret
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-global nvol_transpose_f32_avx2:function hidden 836
+global nvol_transpose_f32_avx2:function hidden 790
 nvol_transpose_f32_avx2:
 L.nvol_transpose_f32_avx2:
     push rbx
@@ -255064,7 +255064,7 @@ L.nvol_transpose_f32_avx2:
     xor r11d, r11d
     mov [rsp + 256], r11
     cmp r11, rdx
-    jae strict near L.nvol_transpose_f32_avx2 + 813
+    jae strict near L.nvol_transpose_f32_avx2 + 767
     db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L7:
     mov r15, qword [rsp + 224]
@@ -255079,7 +255079,7 @@ L.nvol_transpose_f32_avx2:
     xor r11d, r11d
     mov [rsp + 320], r11
     cmp r11, rcx
-    jae strict near L.nvol_transpose_f32_avx2 + 775
+    jae strict near L.nvol_transpose_f32_avx2 + 729
     db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L9:
     mov r11, [rsp + 320]
@@ -255104,7 +255104,7 @@ L.nvol_transpose_f32_avx2:
     mov r11, [rsp + 160]
     add r15, r11
     cmp rsi, r13
-    jae strict near L.nvol_transpose_f32_avx2 + 746
+    jae strict near L.nvol_transpose_f32_avx2 + 700
     db 0xf, 0x1f, 0x0
 ; .L13:
     cmp rsi, r15
@@ -255119,18 +255119,14 @@ L.nvol_transpose_f32_avx2:
     lea r14, [r11 + rdi]
     mov r11, [rsp + 96]
     lea rdx, [rsi + r11]
-    vbroadcasti128 ymm0, oword [rsi]
-    vbroadcasti128 ymm1, oword [rdx]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, oword [rsi + rax]
-    vbroadcasti128 ymm2, oword [rdx + rax]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, oword [rsi + r9]
-    vbroadcasti128 ymm3, oword [rdx + r9]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, oword [rsi + rbx]
-    vbroadcasti128 ymm4, oword [rdx + rbx]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, [rsi]
+    vinserti128 ymm0, ymm0, oword [rdx], 1
+    vmovdqu xmm1, [rsi + rax]
+    vinserti128 ymm1, ymm1, oword [rdx + rax], 1
+    vmovdqu xmm2, [rsi + r9]
+    vinserti128 ymm2, ymm2, oword [rdx + r9], 1
+    vmovdqu xmm3, [rsi + rbx]
+    vinserti128 ymm3, ymm3, oword [rdx + rbx], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -255145,18 +255141,14 @@ L.nvol_transpose_f32_avx2:
     vmovdqu [r14 + r12], ymm0
     mov r11, [rsp + 128]
     add r14, r11
-    vbroadcasti128 ymm0, oword [rsi + 16]
-    vbroadcasti128 ymm1, oword [rdx + 16]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, oword [rsi + rax + 16]
-    vbroadcasti128 ymm2, oword [rdx + rax + 16]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, oword [rsi + r9 + 16]
-    vbroadcasti128 ymm3, oword [rdx + r9 + 16]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, oword [rsi + rbx + 16]
-    vbroadcasti128 ymm4, oword [rdx + rbx + 16]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, [rsi + 16]
+    vinserti128 ymm0, ymm0, oword [rdx + 16], 1
+    vmovdqu xmm1, [rsi + rax + 16]
+    vinserti128 ymm1, ymm1, oword [rdx + rax + 16], 1
+    vmovdqu xmm2, [rsi + r9 + 16]
+    vinserti128 ymm2, ymm2, oword [rdx + r9 + 16], 1
+    vmovdqu xmm3, [rsi + rbx + 16]
+    vinserti128 ymm3, ymm3, oword [rdx + rbx + 16], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -255200,8 +255192,6 @@ L.nvol_transpose_f32_avx2:
     pop rbx
     ret
 
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
@@ -255436,7 +255426,7 @@ L.nvol_transpose_strided_f32_sse2:
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
     db 0xf, 0x1f, 0x0
-global nvol_transpose_strided_f32_avx2:function hidden 857
+global nvol_transpose_strided_f32_avx2:function hidden 817
 nvol_transpose_strided_f32_avx2:
 L.nvol_transpose_strided_f32_avx2:
     push rbx
@@ -255499,7 +255489,7 @@ L.nvol_transpose_strided_f32_avx2:
     xor r11d, r11d
     mov [rsp + 288], r11
     cmp r11, r15
-    jae strict near L.nvol_transpose_strided_f32_avx2 + 834
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 794
     db 0xf, 0x1f, 0x44, 0x0, 0x0
 ; .L7:
     mov r8, qword [rsp + 256]
@@ -255514,7 +255504,7 @@ L.nvol_transpose_strided_f32_avx2:
     xor r11d, r11d
     mov [rsp + 352], r11
     cmp r11, [rsp + 96]
-    jae strict near L.nvol_transpose_strided_f32_avx2 + 796
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 756
     db 0xf, 0x1f, 0x40, 0x0
 ; .L9:
     mov r11, [rsp + 352]
@@ -255539,7 +255529,7 @@ L.nvol_transpose_strided_f32_avx2:
     mov r11, [rsp + 192]
     add r8, r11
     cmp r9, rcx
-    jae strict near L.nvol_transpose_strided_f32_avx2 + 765
+    jae strict near L.nvol_transpose_strided_f32_avx2 + 725
     db 0xf, 0x1f, 0x0
 ; .L13:
     cmp r9, r8
@@ -255554,18 +255544,14 @@ L.nvol_transpose_strided_f32_avx2:
     lea r15, [r11 + rdi]
     mov r11, [rsp + 128]
     lea rdx, [r9 + r11]
-    vbroadcasti128 ymm0, oword [r9]
-    vbroadcasti128 ymm1, oword [rdx]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, oword [r9 + rax]
-    vbroadcasti128 ymm2, oword [rdx + rax]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, oword [r9 + rbp]
-    vbroadcasti128 ymm3, oword [rdx + rbp]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, oword [r9 + r12]
-    vbroadcasti128 ymm4, oword [rdx + r12]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, [r9]
+    vinserti128 ymm0, ymm0, oword [rdx], 1
+    vmovdqu xmm1, [r9 + rax]
+    vinserti128 ymm1, ymm1, oword [rdx + rax], 1
+    vmovdqu xmm2, [r9 + rbp]
+    vinserti128 ymm2, ymm2, oword [rdx + rbp], 1
+    vmovdqu xmm3, [r9 + r12]
+    vinserti128 ymm3, ymm3, oword [rdx + r12], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -255580,18 +255566,14 @@ L.nvol_transpose_strided_f32_avx2:
     vmovdqu [r15 + r14], ymm0
     mov r11, [rsp + 160]
     add r15, r11
-    vbroadcasti128 ymm0, oword [r9 + 16]
-    vbroadcasti128 ymm1, oword [rdx + 16]
-    vperm2i128 ymm0, ymm0, ymm1, 32
-    vbroadcasti128 ymm1, oword [r9 + rax + 16]
-    vbroadcasti128 ymm2, oword [rdx + rax + 16]
-    vperm2i128 ymm1, ymm1, ymm2, 32
-    vbroadcasti128 ymm2, oword [r9 + rbp + 16]
-    vbroadcasti128 ymm3, oword [rdx + rbp + 16]
-    vperm2i128 ymm2, ymm2, ymm3, 32
-    vbroadcasti128 ymm3, oword [r9 + r12 + 16]
-    vbroadcasti128 ymm4, oword [rdx + r12 + 16]
-    vperm2i128 ymm3, ymm3, ymm4, 32
+    vmovdqu xmm0, [r9 + 16]
+    vinserti128 ymm0, ymm0, oword [rdx + 16], 1
+    vmovdqu xmm1, [r9 + rax + 16]
+    vinserti128 ymm1, ymm1, oword [rdx + rax + 16], 1
+    vmovdqu xmm2, [r9 + rbp + 16]
+    vinserti128 ymm2, ymm2, oword [rdx + rbp + 16], 1
+    vmovdqu xmm3, [r9 + r12 + 16]
+    vinserti128 ymm3, ymm3, oword [rdx + r12 + 16], 1
     vpunpckldq ymm4, ymm0, ymm1
     vpunpckhdq ymm0, ymm0, ymm1
     vpunpckldq ymm1, ymm2, ymm3
@@ -255636,10 +255618,7 @@ L.nvol_transpose_strided_f32_avx2:
     ret
 
     db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0x66, 0xf, 0x1f, 0x84, 0x0, 0x0, 0x0, 0x0, 0x0
-    db 0xf, 0x1f, 0x0
+    db 0x66, 0xf, 0x1f, 0x44, 0x0, 0x0
 global nvol_transpose_strided_f32:function 6
 nvol_transpose_strided_f32:
 L.nvol_transpose_strided_f32:
@@ -269168,8 +269147,8 @@ nvol_cie:
     dd 96
     dd $ - nvol_cie
     dd L.nvol_transpose_f32_avx2 - $
-    dd 836
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 160, 3, 93, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 69, 11, 3, 245, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 790
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 160, 3, 93, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 69, 11, 3, 199, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_transpose_f32 - $
@@ -269188,8 +269167,8 @@ nvol_cie:
     dd 96
     dd $ - nvol_cie
     dd L.nvol_transpose_strided_f32_avx2 - $
-    dd 857
-    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 3, 104, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 69, 11, 3, 255, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0
+    dd 817
+    db 0, 65, 14, 16, 131, 2, 65, 14, 24, 134, 3, 66, 14, 32, 140, 4, 66, 14, 40, 141, 5, 66, 14, 48, 142, 6, 66, 14, 56, 143, 7, 71, 14, 192, 3, 104, 10, 71, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 69, 11, 3, 215, 2, 14, 56, 66, 14, 48, 66, 14, 40, 66, 14, 32, 66, 14, 24, 65, 14, 16, 65, 14, 8, 0
     dd 16
     dd $ - nvol_cie
     dd L.nvol_transpose_strided_f32 - $
